@@ -98,7 +98,7 @@ ArtistUseCase.VerifyMBID SHALL fail with NotFound when no artist has the id, and
 - **THEN** Artist.UpdateMBID fails with AlreadyExists, VerifyMBID marks the artist Ambiguous and succeeds, and the error logged names the artist, the MBID and that another artist holds it
 
 ### Requirement: VerifyMBID runs when an artist is registered and daily for unverified artists
-When an artist is announced as created (Artist.Created), VerifyMBID SHALL run for it; when the run fails, it SHALL be retried up to 3 more times. An ambiguous result is not a failure and is not retried. Once a day at 05:00 Japan time, before the daily refresh of ArtistUseCase.Refresh, VerifyMBID SHALL run, one artist at a time, for every artist that Artist.ListByMBIDStatus returns as Unverified, oldest first; the run SHALL stop after 3 consecutive failed artists and when it is asked to shut down, and an artist that failed stays Unverified for the next day.
+When an artist is announced as created (Artist.Created), VerifyMBID SHALL run for it; when the run fails, it SHALL be retried up to 3 more times. An ambiguous result is not a failure and is not retried. Once a day at 05:00 Japan time, after the daily refresh of ArtistUseCase.Refresh, VerifyMBID SHALL run, one artist at a time, for every artist that Artist.ListByMBIDStatus returns as Unverified, oldest first; the run SHALL stop after 3 consecutive failed artists, and an artist that failed stays Unverified for the next day. When the run is asked to shut down while it verifies, it SHALL stop there and end without an error; the artists it did not reach stay Unverified for the next day.
 
 #### Scenario: Artist announced
 - **WHEN** an artist is announced as created with mbid_status Unverified
@@ -111,6 +111,14 @@ When an artist is announced as created (Artist.Created), VerifyMBID SHALL run fo
 #### Scenario: Announcement retries exhausted
 - **WHEN** VerifyMBID failed for an announced artist on every retry
 - **THEN** the artist stays Unverified and the next daily run verifies it
+
+#### Scenario: Refresh slot first
+- **WHEN** the daily run starts with artists in its refresh slot and Unverified artists
+- **THEN** it refreshes the slot's artists before it verifies any Unverified artist
+
+#### Scenario: Run stopped while verifying
+- **WHEN** the daily run is asked to shut down while it verifies an Unverified artist
+- **THEN** it stops, ends without an error, and that artist and the ones after it stay Unverified
 
 #### Scenario: Consecutive failures in the daily run
 - **WHEN** the catalog is unreachable for 3 Unverified artists in a row
