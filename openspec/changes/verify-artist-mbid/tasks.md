@@ -39,7 +39,7 @@
 
 ## 8. production check and corrections
 
-- [ ] 8.1 Start the `artist-refresh` job by hand and watch it until no artist is Unverified, reading its log for stops; then list the Ambiguous artists read-only and record their count and names in the task report
+- [ ] 8.1 Start the `artist-refresh` job by hand and start it again after each run that ends while artists are still Unverified (a run evicted on Spot ends without an error and leaves the rest), until no artist is Unverified, reading each run's log for stops; then list the Ambiguous artists read-only and record their count and names in the task report
 - [ ] 8.2 Measure `Search` for three names never searched before (Fan API logs or a timed request): record the timings in the task report; each must answer within the fan app's 10-second deadline
 - [ ] 8.3 Check read-only in prod that `ListSimilar` for sumika returns similar artists, and that `ListTop` for Japan, a name search for sumika and one for Penthouse return only Verified artists whose activity has not ended
 - [ ] 8.4 The owner chooses or enters the right MBID for each Ambiguous artist on the screen (production writes the owner makes, including any of Ado, Aimer, Yama, Sumika, Saji and Penthouse still Ambiguous); then verify read-only for each: Verified, the chosen `mbid`, `listening_mbid` unchanged, and the next search for its name registers nothing
