@@ -41,7 +41,7 @@ Not in this change: a listener-count floor (a namesake's MBID comes with the rig
 - `components/usecase/artist/search` (Purpose, at archive): registers new matches Unverified, without reading the catalog; returns only Verified artists whose activity has not ended, also from a reused result.
 - `components/usecase/artist/list-top` (Purpose, at archive): returns only Verified artists whose activity has not ended.
 - `components/usecase/artist/list-similar` (Purpose, at archive): the same, and the seed is looked up by its `listening_mbid`.
-- `components/usecase/artist/refresh`: no longer runs on registration (VerifyMBID does); the daily run is unchanged.
+- `components/usecase/artist/refresh` (Purpose, at archive): no longer runs on registration (VerifyMBID does), and its daily run covers only the Verified artists of the slot, so an artist is not renamed before its MBID is checked.
 - `components/usecase/artist/correct-mbid` (Purpose, at archive): reads the catalog first and stores the MBID, name and activity status with one write that marks the artist Verified; reached from the admin console.
 - `components/usecase/artist/create`: registers the artist Verified, since the caller names the MBID, with the catalog's activity status.
 - `components/adapter/fan/api/rpc/artist`: Create is no longer offered.
