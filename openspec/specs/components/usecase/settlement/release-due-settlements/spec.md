@@ -2,7 +2,7 @@
 
 ## Purpose
 
-SettlementUseCase.ReleaseDueSettlements pays out every Held Settlement whose event is not CANCELLED and started more than 7 days ago and whose Organizer can receive payouts, then marks it Released.
+SettlementUseCase.ReleaseDueSettlements claims every Held Settlement whose event is not CANCELLED and started more than 7 days ago, whose Order is not disputed and whose Organizer can receive payouts, and starts SettlementUseCase.Release to pay it out.
 
 ```mermaid
 sequenceDiagram
@@ -11,17 +11,27 @@ participant UC as SettlementUseCase.ReleaseDueSettlements
 participant Settlement
 participant Order
 participant Event
+participant Dispute
 participant PayoutAccount
+participant Release as SettlementUseCase.Release
 Note over UC: runs every 5 minutes
+UC->>Settlement: ListReleasing
+break ListReleasing fails
+  Note over UC: fail, start nothing
+end
+loop each Releasing Settlement
+  UC->>Release: start "nothing when this claim's Release already ran"
+end
 UC->>Settlement: ListHeld
 break ListHeld fails
-  Note over UC: fail, release nothing
+  Note over UC: fail, claim nothing
 end
-loop each Held Settlement, a failed one stays Held
+loop each Held Settlement, a failed one does not stop the others
   UC->>Order: Get
   UC->>Event: Get
   UC->>Event: GetEventStartTime
-  break event does not exist, is CANCELLED, or is not 7 days past its start
+  UC->>Dispute: ListByOrder
+  break event does not exist, is CANCELLED, is not 7 days past its start, or the Order is disputed
     Note over UC: skip or withhold
   end
   UC->>PayoutAccount: GetByOrganizerID
@@ -32,11 +42,11 @@ loop each Held Settlement, a failed one stays Held
   break splits break the Settlement split rules
     Note over UC: fail that Settlement, it stays Held
   end
-  UC->>Order: GetProviderChargeID
-  loop each split
-    UC->>Settlement: CreatePayout
+  UC->>Settlement: Claim "under a new release claim"
+  break FailedPrecondition, no longer Held or now disputed
+    Note over UC: skip
   end
-  UC->>Settlement: MarkReleased "FailedPrecondition is skipped"
+  UC->>Release: start
 end
 ```
 

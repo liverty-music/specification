@@ -2,7 +2,7 @@
 
 ## Purpose
 
-A Settlement is the payout record for one Order's captured money under the 収納代行 (collection agency) scheme, with the Organizer as the 販売業者 (the business that sells the tickets in law): the money stays with the platform while the Settlement is Held, each payee's split is paid out to the payee's payout account when it is Released, the platform keeps the remainder as its fee, and payouts are clawed back when it is Reversed. The platform bears any negative balance on an Organizer's payout account.
+A Settlement is the payout record for one Order's captured money under the 収納代行 (collection agency) scheme, with the Organizer as the 販売業者 (the business that sells the tickets in law): the money stays with the platform while the Settlement is Held, each payee's split is paid out to the payee's payout account while it is Releasing under a release claim and it is then Released, the platform keeps the remainder as its fee, and payouts are clawed back when it is Reversed. The platform bears any negative balance on an Organizer's payout account.
 
 | attribute | meaning | constraint |
 |-----------|---------|------------|
@@ -16,8 +16,9 @@ A Settlement is the payout record for one Order's captured money under the 収�
 | split amount | the payee's net share, in whole yen | required, greater than 0 |
 | split provider payout ID | the payment provider's ID for the payout of the split | empty until released |
 | split provider payout reversal ID | the payment provider's ID for the claw-back of the split | empty unless reversed |
-| status | lifecycle | Held, Released or Reversed |
-| release time | when the splits were paid out | empty while Held |
+| status | lifecycle | Held, Releasing, Released or Reversed |
+| release claim | names the one release that may pay out a Releasing Settlement | present while Releasing, kept once Released; empty while Held |
+| release time | when the splits were paid out | empty while Held or Releasing |
 | create time | when the Settlement was recorded | required |
 
 ```mermaid
@@ -32,7 +33,9 @@ erDiagram
 ```mermaid
 stateDiagram-v2
   [*] --> Held
-  Held --> Released
+  Held --> Releasing
+  Releasing --> Released
+  Releasing --> Held
   Held --> Reversed
   Released --> Reversed
   Reversed --> [*]

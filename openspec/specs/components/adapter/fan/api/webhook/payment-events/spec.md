@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Receives notices from the payment provider about the platform's charges and payouts, applies each at most once, and turns a dispute opened by the card issuer of an Order's user into a refund of the disputed Order.
+Receives notices from the payment provider about the platform's charges and payouts, applies each at most once, and has each dispute that the card issuer of an Order's user raises answered, and settled when it closes.
 
 ## Requirements
 

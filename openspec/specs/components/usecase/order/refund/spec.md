@@ -2,16 +2,18 @@
 
 ## Purpose
 
-OrderUseCase.Refund refunds one Paid Order for a stated reason — 中止 (cancellation) or a dispute — voiding its tickets, clawing back any payout already made, and marking the Order Refunded.
+OrderUseCase.Refund refunds one Paid Order of a 中止 (cancelled) Event, voiding its tickets, reversing its unpaid Settlement and marking the Order Refunded. A disputed Order is not refunded here: the dispute's outcome decides its money.
 
 ```mermaid
 sequenceDiagram
 autonumber
 participant UC as OrderUseCase.Refund
 participant Order
+participant Dispute
 participant Event
+participant Ticket
 participant Settlement
-Note over UC: InvalidArgument when no reason is given
+Note over UC: InvalidArgument unless the reason is Cancellation
 UC->>Order: Get
 break already Refunded
   Note over UC: return it unchanged
@@ -19,33 +21,30 @@ end
 break not refundable
   Note over UC: FailedPrecondition
 end
-opt reason Cancellation
-  UC->>Order: GetEventID
-  UC->>Event: Get
-  break Event is not CANCELLED
-    Note over UC: FailedPrecondition, no money moved
-  end
+UC->>Dispute: ListByOrder
+break the Order is disputed
+  Note over UC: FailedPrecondition, no money moved
+end
+UC->>Order: GetEventID
+UC->>Event: Get
+break Event is not CANCELLED
+  Note over UC: FailedPrecondition, no money moved
 end
 UC->>Settlement: GetByOrderID
-break no Settlement
-  Note over UC: Internal
+break no Settlement, Releasing or Released
+  Note over UC: Internal, no money moved
 end
-opt reason Cancellation and a Ticket still Issued
-  opt no charge recorded on the Settlement
-    UC->>Order: GetProviderChargeID
+UC->>Order: GetProviderRefund "the Order's own refund"
+opt none made yet
+  UC->>Ticket: ListByOrder
+  opt something left to refund
+    opt no charge recorded on the Settlement
+      UC->>Order: GetProviderChargeID
+    end
+    UC->>Order: CreateRefund "price of the Tickets still Issued, less settled partial disputes"
   end
-  UC->>Order: CreateRefund "price of the Tickets still Issued"
 end
-alt Settlement is Released
-  loop each paid split not yet reversed
-    UC->>Settlement: ReversePayout
-  end
-else Held
-  Note over UC: no payout reversed, Settlement becomes Reversed
-else already Reversed
-  Note over UC: nothing clawed back
-end
-UC->>Order: CommitRefund
+UC->>Order: CommitRefund "a Held Settlement becomes Reversed"
 opt FailedPrecondition, another refund got there first
   UC->>Order: Get
 end

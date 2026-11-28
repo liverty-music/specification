@@ -10,6 +10,7 @@ participant UC as NotificationUseCase.SendOrderRefunded
 participant Order
 participant User
 participant Concert
+participant ResaleListing
 Order-->>UC: CommitRefund (refunded)
 Note over UC: once per Order, a failure other than NotFound runs it again
 UC->>Order: Get
@@ -19,7 +20,8 @@ end
 UC->>User: Get
 UC->>Order: GetEventID
 UC->>Concert: ListByIDs
-break refund amount is 0, every Ticket resold
+UC->>ResaleListing: ListByOrder
+break every Ticket resold
   Note over UC: send nothing
 end
 UC->>Order: SendRefundEmail
