@@ -57,10 +57,14 @@ else collides, keep existing or adopt the candidate
     UC->>Concert: FillEventStartTimes
   end
   opt the Event is not an Organizer's and the Artist does not perform at it
-    opt the Artist has an Event without a start time at that Venue and date
+    alt the Artist has an Event without a start time at that Venue and date
       UC->>Concert: Merge
+      opt Merge refuses with FailedPrecondition
+        UC->>Concert: Create "the Artist at the Event's slot"
+      end
+    else otherwise
+      UC->>Concert: Create "the Artist at the Event's slot"
     end
-    UC->>Concert: Create "the Artist at the Event's slot"
   end
   UC->>ConcertCandidate: Delete
 else does not collide

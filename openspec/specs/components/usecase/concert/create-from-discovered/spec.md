@@ -19,12 +19,12 @@ loop each series with a title and events
     alt the Artist has an Event on its date listed under the name
       Note over UC: resolved at that Event's Venue
     else the event has no admin area or no time zone
-      UC->>ConcertCandidate: Upsert "no venue lookup, no resolved place id"
+      Note over UC: unresolved, staged below without a venue lookup
     else otherwise
       UC->>Venue: SearchPlace "once per name and admin area"
       UC->>Venue: SelectPlace "among places in the area, the one named like the listed venue, else the most relevant"
       alt no place chosen
-        UC->>ConcertCandidate: Upsert "no resolved place id"
+        Note over UC: unresolved, staged below without a resolved place id
       else place found
         UC->>Venue: GetByPlaceID
         opt not found by place id
@@ -48,7 +48,10 @@ loop each series with a title and events
   else otherwise
     UC->>Series: Create
   end
-  loop each resolved event
+  loop each event
+    alt the venue is unresolved
+      UC->>ConcertCandidate: Upsert
+    else resolved
     UC->>Concert: FindEventsByVenueAndDate
     alt the Artist's Event is already stored under the name
       Note over UC: nothing stored
@@ -70,6 +73,7 @@ loop each series with a title and events
       UC->>ConcertCandidate: Upsert
     else otherwise
       Note over UC: to be published
+    end
     end
   end
   opt the series publishes any event
