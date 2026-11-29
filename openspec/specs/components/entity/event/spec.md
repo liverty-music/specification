@@ -2,7 +2,7 @@
 
 ## Purpose
 
-An Event is one performance at one Venue on one local date, at an optional start time, belonging to exactly one Series. Two Events that are not DRAFT are the same performance exactly when their Venue, date and start time coincide. An Event of a first-party Series has its own publish state: it starts DRAFT, is PUBLISHED, and may later be CANCELLED; a DRAFT Event that will not happen is removed. An Event holds only what every kind of event has; what belongs to one kind lives in the type that extends it, such as the performing Artists of a Concert.
+An Event is one performance at one Venue on one local date, at an optional start time, belonging to exactly one Series. Two Events that are not DRAFT are the same performance exactly when their Venue, date and start time coincide. An Event of a first-party Series has its own publish state: it starts DRAFT, is PUBLISHED, and may later be CANCELLED; a DRAFT Event that will not happen is removed. An Event is listed under the name its source gave and under every other name it has been listed by. An Event holds only what every kind of event has; what belongs to one kind lives in the type that extends it, such as the performing Artists of a Concert.
 
 | attribute | meaning | constraint |
 |-----------|---------|------------|
@@ -11,6 +11,7 @@ An Event is one performance at one Venue on one local date, at an optional start
 | venue | where it happens | required |
 | listed venue name | venue text as listed by the source or Organizer, normalized | optional, 1–255 characters; absent on events stored before the name was kept |
 | local date | calendar date at the venue | required; a date without a time of day |
+| other listed venue names | the other names the performance has been listed under, kept when two sources or a review name the venue differently | zero or more, each 1–255 characters |
 | start time | performance start | optional, a time of day on the local date in the Venue's time zone; absent means unknown |
 | open time | doors open | optional, a time of day on the local date in the Venue's time zone; absent means unknown |
 | publish state | DRAFT, PUBLISHED or CANCELLED | first-party only; absent on a discovered Event |
@@ -198,3 +199,22 @@ An Event's start time and open time SHALL each be a time of day on its local dat
 #### Scenario: Start in the repeated hour
 - **WHEN** an Event at a Venue in America/New_York is on 2026-11-01 and starts at 01:30, which occurs twice that night
 - **THEN** its start is the instant 2026-11-01 05:30 UTC, the first 01:30
+
+### Requirement: Listed under a name
+
+An Event SHALL be listed under a venue name when its listed venue name or one of its other listed venue names is the same listed venue as that name (see Venue, "Same listed venue"). An Event with neither SHALL be listed under no name.
+
+#### Scenario: Listed venue name
+
+- **WHEN** an Event's listed venue name is "Zepp Haneda(TOKYO)"
+- **THEN** it is listed under "ZEPP HANEDA (TOKYO)"
+
+#### Scenario: Other listed venue name
+
+- **WHEN** an Event's listed venue name is "京セラドーム大阪" and its other listed venue names hold "Kyocera Dome Osaka"
+- **THEN** it is listed under "Kyocera Dome Osaka"
+
+#### Scenario: Name of another venue
+
+- **WHEN** an Event's listed venue name is "京セラドーム大阪" and it has no other listed venue names
+- **THEN** it is not listed under "Kyocera Dome Osaka"

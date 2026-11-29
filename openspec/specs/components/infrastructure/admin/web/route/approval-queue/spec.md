@@ -6,9 +6,10 @@ Concerts discovered by the search pipeline are staged for human review before
 they become fan-visible. A discovered concert whose venue cannot be resolved,
 or that collides with an existing event, is written as a `pending` concert
 candidate instead of being published; a developer approves (publishing
-the concert and notifying followers) or rejects (dropping it and appending to an
-analysis-only log). This gates AI-sourced data quality while keeping rejection
-non-permanent and re-discovery idempotent.
+the concert and notifying followers) or rejects (dropping it and appending to a
+log that also keeps discovery from staging the same listing again). This gates
+AI-sourced data quality while keeping re-discovery idempotent and a corrected
+listing reviewable.
 
 ## Requirements
 
@@ -111,3 +112,20 @@ Each concert row SHALL show its admin area by code, or 地域不明 when it has 
 
 - **WHEN** the admin approves and Approve fails with InvalidArgument
 - **THEN** the row stays and says that the area or the time zone was not accepted
+
+### Requirement: The conflict dialog says what each choice keeps
+
+The conflict dialog's lede SHALL say that both choices keep one event and list the candidate's artist as one of its performers, except an Organizer's event, whose performers, listed venue name and times stay as they are and which only Keep existing applies to, that Keep existing keeps the existing event's listed venue name and remembers the candidate's, that Adopt candidate shows the candidate's listed venue name and remembers the existing one, and that the candidate should be rejected instead when the two are not the same concert.
+
+#### Scenario: Dialog explains the choices
+
+- **WHEN** approval detects a duplicate and presents the conflict dialog
+- **THEN** the lede states that either choice keeps one event with the candidate's artist as a performer (an Organizer's event keeps its performers and only Keep existing applies to it), which listed venue name Keep existing and Adopt candidate each show, and that a different concert is to be rejected
+
+### Requirement: Adopt refused for an Organizer's event
+
+When Approve refuses adopt the candidate with FailedPrecondition (the existing event is an Organizer's), the conflict dialog SHALL stay open with the row kept in the queue and SHALL say that the event keeps its listed venue name and times and that Keep existing or rejecting the candidate remains.
+
+#### Scenario: Adopt refused
+- **WHEN** the admin chooses Adopt candidate and Approve fails with FailedPrecondition
+- **THEN** the dialog stays open, says to choose Keep existing or reject the candidate, and the row stays in the queue
