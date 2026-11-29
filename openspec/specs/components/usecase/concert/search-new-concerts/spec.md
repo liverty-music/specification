@@ -2,7 +2,7 @@
 
 ## Purpose
 
-SearchNewConcerts searches external sources for one Artist's newly announced concerts, keeps only those not already in the catalog or pending review, hands them on to ConcertCreationUseCase.CreateFromDiscovered once per search, and returns them as previews. It serves any caller, a daily schedule runs it for every followed Artist, and SearchNewConcertsOnFirstFollow runs it for an Artist followed for the first time.
+SearchNewConcerts searches external sources for one Artist's newly announced concerts, keeps only those not already in the catalog, pending review or settled by an admin (the same listing as a RejectedConcert), hands them on to ConcertCreationUseCase.CreateFromDiscovered once per search, and returns them as previews. It serves any caller, a daily schedule runs it for every followed Artist, and SearchNewConcertsOnFirstFollow runs it for an Artist followed for the first time.
 
 ```mermaid
 sequenceDiagram
@@ -11,6 +11,7 @@ participant UC as ConcertUseCase.SearchNewConcerts
 participant Follow
 participant ConcertSearch
 participant Concert
+participant RejectedConcert
 participant DiscoveredSeries
 Note over UC: also run by any caller and by SearchNewConcertsOnFirstFollow
 Note over UC: a schedule runs it every day at 18.00 JST
@@ -33,6 +34,8 @@ UC->>Concert: Search "from the current date"
 UC->>Concert: ListUpcomingByArtist
 UC->>DiscoveredSeries: FilterNewSeries
 Note over UC: drop events pending review as a ConcertCandidate
+UC->>RejectedConcert: ListByArtist
+Note over UC: drop events that are the same listing as one of them
 alt at least one event remains
   Note over UC: start ConcertCreationUseCase.CreateFromDiscovered once
   UC->>ConcertSearch: MarkFound
@@ -115,7 +118,7 @@ SearchNewConcerts SHALL fail with Internal, before any external search, when the
 
 ### Requirement: Only new concerts are kept
 
-SearchNewConcerts SHALL search from the current time (Concert.Search, which leaves out events dated before the current date at their Venue), then drop events already known among the Artist's upcoming Concerts (DiscoveredSeries.FilterNewSeries over Concert.ListUpcomingByArtist at the same time), then drop every event that has the local date and the same listed venue (see Venue, "Same listed venue") of one of the Artist's pending ConcertCandidates, whatever its start time. A series left with no events SHALL be dropped. The RejectedConcert SHALL NOT be consulted here.
+SearchNewConcerts SHALL search from the current time (Concert.Search, which leaves out events dated before the current date at their Venue), then drop events already known among the Artist's upcoming Concerts (DiscoveredSeries.FilterNewSeries over Concert.ListUpcomingByArtist at the same time), then drop every event that has the local date and the same listed venue (see Venue, "Same listed venue") of one of the Artist's pending ConcertCandidates, whatever its start time, then drop every event that is the same listing (see RejectedConcert, "Same listing") as one of the Artist's RejectedConcert entries (RejectedConcert.ListByArtist). A series left with no events SHALL be dropped.
 
 #### Scenario: Already in the catalog
 - **WHEN** a found event matches an upcoming Concert of the Artist
@@ -126,7 +129,11 @@ SearchNewConcerts SHALL search from the current time (Concert.Search, which leav
 - **THEN** the event is not handed on and the ConcertCandidate is not refreshed
 
 #### Scenario: Previously rejected
-- **WHEN** a found event matches only a RejectedConcert entry
+- **WHEN** a found event is the same listing as one of the Artist's RejectedConcert entries
+- **THEN** it is not handed on
+
+#### Scenario: Rejected listing corrected
+- **WHEN** a RejectedConcert entry of the Artist has no start time and a found event at its date and listed venue starts at 19:00
 - **THEN** it is handed on
 
 ### Requirement: Returned previews
