@@ -113,7 +113,7 @@ For a resolved event that the requirements above did not settle, CreateFromDisco
 - otherwise the event collides when an Event there has the same start time (or both have none), or when the event has no start time and an Event there has one, and a colliding event SHALL be staged (ConcertCandidate.Upsert) and not published; it carries the resolved place id when its venue was looked up, and none when it reused the Artist's existing Event's Venue;
 - any other event SHALL be published under the series' Series with the Artist as performer.
 
-A Concert this series has already decided to publish counts as an Event at its Venue and date for the events decided after it. Published events go out together with the series' other published events (see "The published events of a series are created together"). The RejectedConcert SHALL NOT be consulted.
+A Concert this series has already decided to publish counts as an Event at its Venue and date for the events decided after it, except that it is not stored and so cannot be filled: an event with the same start time as it, or with no start time, or when it has none, collides with it and SHALL be staged, whatever the other bullets say. Published events go out together with the series' other published events (see "The published events of a series are created together"). The RejectedConcert SHALL NOT be consulted.
 
 #### Scenario: Same slot as an existing event
 - **WHEN** another Artist's Event at the resolved Venue, date and start time exists under another listed venue name
