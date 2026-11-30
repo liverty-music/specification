@@ -14,7 +14,7 @@ GiveUpDisputedShare SHALL take a Held Settlement and a Lost or Accepted partial 
 - **THEN** the split is 4750 yen and the Dispute has its settle time
 
 #### Scenario: Dispute grown to the whole claim
-- **WHEN** GiveUpDisputedShare is called for a Lost 6000 yen Dispute of a 10000 yen Order whose other partial Dispute of 6000 yen was settled before
+- **WHEN** GiveUpDisputedShare is called for a Lost 5000 yen Dispute of a 10000 yen Order whose other partial Dispute of 5000 yen was settled before
 - **THEN** it fails with FailedPrecondition and nothing changes
 
 #### Scenario: Settlement claimed meanwhile
