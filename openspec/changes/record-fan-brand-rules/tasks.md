@@ -5,7 +5,7 @@
 
 ## 2. frontend: reason for the FAB notch (design D3)
 
-- [ ] 2.1 Add the comment above `.nav-bar[data-notch="true"]` in `src/components/bottom-nav-bar/bottom-nav-bar.css`: M3's navigation bar has no FAB and the bottom app bar is deprecated, the notch is a brand shape kept by `align-fan-web-with-m3`, and the centre slot keeps the four tabs fixed (`bottom-nav-bar` spec). Done when the diff of that file is the comment alone and the PR's visual baseline job reports no changed screenshot.
+- [ ] 2.1 Add the comment above `.nav-bar[data-notch="true"]` in `src/components/bottom-nav-bar/bottom-nav-bar.css`: M3's navigation bar has no FAB and the bottom app bar is deprecated; the `bottom-nav-bar` spec ("Centre slot and notch around the action menu") keeps the four tabs fixed through the centre slot and requires the notch so the sunk action menu reads as resting in its socket. Done when the diff of that file is the comment alone and the PR's visual baseline job reports no changed screenshot.
 
 ## 3. frontend: flaky Storybook stories (frontend#1166; design D4, D5)
 
