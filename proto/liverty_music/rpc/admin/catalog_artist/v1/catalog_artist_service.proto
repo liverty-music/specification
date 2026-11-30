@@ -17,12 +17,12 @@ import "liverty_music/entity/v1/catalog_artist.proto";
 // All RPCs are authorized only for the admin organization; callers outside it
 // are rejected with PERMISSION_DENIED at the admin server boundary.
 service CatalogArtistService {
-  // ListByArtist returns the music catalog's artists that shared the Artist's
-  // name when its MBID was found ambiguous, each with its official homepage,
-  // as they were recorded then: the Artist's own MBID first, then the
-  // catalog's artists of the same name in the catalog's order, so the current
-  // MBID is always one of the choices. It reads no catalog, so it answers at
-  // once and lists nothing for an Artist whose MBID is not Ambiguous.
+  // ListByArtist returns the well-known namesakes recorded when the Artist's
+  // MBID was found ambiguous, as they were recorded then, with their Japanese
+  // name and description: the Artist's own MBID first when it is well known,
+  // then the catalog's other well-known artists of the same name or alias in
+  // the catalog's order. It reads no catalog, so it answers at once and lists
+  // nothing for an Artist whose MBID is not Ambiguous.
   //
   // Possible errors:
   // - UNAUTHENTICATED: The request carries no valid sign-in.
@@ -40,8 +40,7 @@ message ListByArtistRequest {
 
 // ListByArtistResponse contains the Artist's namesake candidates.
 message ListByArtistResponse {
-  // The candidates recorded when the Artist's MBID was found ambiguous: the
-  // Artist's current MBID first, then the catalog's other artists of the same
-  // name in the catalog's order. Empty when none was recorded.
+  // The namesakes recorded when the Artist's MBID was found ambiguous, in the
+  // recorded order. Empty when none was recorded.
   repeated entity.v1.CatalogArtist catalog_artists = 1;
 }

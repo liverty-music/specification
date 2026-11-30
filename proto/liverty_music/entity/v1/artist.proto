@@ -3,6 +3,7 @@ syntax = "proto3";
 package liverty_music.entity.v1;
 
 import "buf/validate/validate.proto";
+import "google/api/field_behavior.proto";
 import "liverty_music/entity/v1/entity.proto";
 import "liverty_music/entity/v1/organizer.proto";
 
@@ -26,6 +27,14 @@ message Artist {
   // The Organizer that represents the artist. Absent when no Organizer does;
   // an artist has at most one.
   optional OrganizerId organizer_id = 5;
+
+  // Whether the artist's MBID was checked against the music catalog's other
+  // artists of the same name. A fan who follows an Ambiguous artist first
+  // chooses which of its recorded namesakes they mean. Server-owned.
+  ArtistMbidStatus mbid_status = 6 [
+    (google.api.field_behavior) = OUTPUT_ONLY,
+    (buf.validate.field).enum.defined_only = true
+  ];
 }
 
 // ArtistId is a globally unique identifier for an artist.
@@ -47,8 +56,9 @@ message Mbid {
 }
 
 // ArtistMbidStatus records whether an Artist's MBID was checked against the
-// music catalog's other artists of the same name. Only a Verified Artist is
-// offered to fans.
+// music catalog's other artists of the same name. A Verified Artist is offered
+// to fans; an Ambiguous one only in name search, where the fan chooses among
+// its recorded namesakes.
 enum ArtistMbidStatus {
   // The status is not set. Never stored on an Artist.
   ARTIST_MBID_STATUS_UNSPECIFIED = 0;
@@ -56,7 +66,8 @@ enum ArtistMbidStatus {
   ARTIST_MBID_STATUS_UNVERIFIED = 1;
   // The MBID was checked, automatically or by an admin, and names the artist.
   ARTIST_MBID_STATUS_VERIFIED = 2;
-  // The check found namesakes it could not tell apart; an admin chooses the
+  // The check found several well-known namesakes it could not tell apart: a
+  // fan who follows the artist chooses among them, and an admin can set the
   // MBID.
   ARTIST_MBID_STATUS_AMBIGUOUS = 3;
 }

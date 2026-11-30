@@ -1,0 +1,39 @@
+syntax = "proto3";
+
+// Package liverty_music.rpc.catalog_artist.v1 provides the fan
+// CatalogArtistService, which the fan app uses to show the namesakes a fan
+// chooses among when following an Ambiguous Artist.
+package liverty_music.rpc.catalog_artist.v1;
+
+import "buf/validate/validate.proto";
+import "liverty_music/entity/v1/artist.proto";
+import "liverty_music/entity/v1/catalog_artist.proto";
+
+// CatalogArtistService reads CatalogArtists: artists as the music catalog
+// records them. A fan compares an Ambiguous Artist's recorded namesakes to
+// choose whom to follow (ArtistService.ChooseNamesake). Like the rest of
+// discovery it can be called without signing in.
+service CatalogArtistService {
+  // ListByArtist returns the well-known namesakes recorded for the Artist when
+  // its MBID was found ambiguous, in the recorded order, each with its
+  // Japanese name and description. It reads no music catalog and lists
+  // nothing for an Artist whose MBID is not Ambiguous.
+  //
+  // Possible errors:
+  // - INVALID_ARGUMENT: The Artist id is missing or malformed.
+  // - NOT_FOUND: No Artist has the id.
+  rpc ListByArtist(ListByArtistRequest) returns (ListByArtistResponse);
+}
+
+// ListByArtistRequest names the Artist whose recorded namesakes to list.
+message ListByArtistRequest {
+  // Required. The Artist whose recorded namesakes are listed.
+  entity.v1.ArtistId artist_id = 1 [(buf.validate.field).required = true];
+}
+
+// ListByArtistResponse contains the Artist's recorded namesakes.
+message ListByArtistResponse {
+  // The namesakes recorded when the Artist's MBID was found ambiguous, in the
+  // recorded order. Empty when none was recorded.
+  repeated entity.v1.CatalogArtist catalog_artists = 1;
+}
