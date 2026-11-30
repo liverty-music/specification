@@ -33,7 +33,7 @@
 ## 7. frontend: the namesake choice (components/infrastructure/fan/web/route/discovery, my-artists; after 1.2)
 
 - [ ] 7.1 Add the fan catalog artist client and `ChooseNamesake` to the artist client; in Discovery, open the namesake sheet when an Ambiguous search result is followed (one namesake: no sheet), follow the chosen artist with the search-result absorption, show no image for an Ambiguous result; verify one vitest test per scenario of the ADDED requirement of `components/infrastructure/fan/web/route/discovery`
-- [ ] 7.2 In My Artists, show 同名のアーティストがいます and 選ぶ for a followed Ambiguous artist, and replace the follow with the chosen artist keeping the hype; verify one vitest test per scenario of the ADDED requirement of `components/infrastructure/fan/web/route/my-artists`
+- [ ] 7.2 In My Artists, show 同名のアーティストがいます and 選ぶ for a followed Ambiguous artist whose own mbid is not among its recorded namesakes, and replace the follow with the chosen artist keeping the hype; verify one vitest test per scenario of the ADDED requirement of `components/infrastructure/fan/web/route/my-artists`
 - [ ] 7.3 Merge and release the frontend, then run with Playwright on the deployed app as a guest: search "Lisa", follow it, check the sheet's rows, close it (nothing followed), follow again and choose LiSA (LiSA followed); record the run in design.md "Production checks"
 
 ## 8. production: re-decision and checks (design Migration Plan steps 4 and 5)

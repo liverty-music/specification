@@ -39,7 +39,7 @@ Ambiguous no longer logs an error: it is the expected outcome for a name like Li
 
 ### D3. The choice registers the chosen namesake without a catalog request
 
-The choice reads the recorded namesakes (fan `CatalogArtistService.ListByArtist`, which returns `mbid_candidates`) and calls `ArtistService.ChooseNamesake(artist_id, mbid)`. ChooseNamesake returns the registered artist holding the MBID, or registers one from the recorded CatalogArtist (name, activity status), Verified and with no listening MBID, and returns it; the screen then follows it through the existing follow flow (guest or signed in). Its known names and images arrive as for any new artist (Artist.Create announces it; the daily refresh reads the catalog for Verified artists). Only an MBID among the recorded namesakes of an Ambiguous artist is accepted, so the open call cannot register arbitrary artists.
+The choice reads the recorded namesakes (fan `CatalogArtistService.ListByArtist`, which returns `mbid_candidates`) and calls `ArtistService.ChooseNamesake(artist_id, mbid)`. ChooseNamesake passes the chosen namesake to Artist.Create, which returns the registered artist holding the MBID (also one a concurrent choice registered first, under its lock) or registers it from the recorded CatalogArtist (name, activity status), Verified and with no listening MBID; the screen then follows it through the existing follow flow (guest or signed in). Its known names and images arrive as for any new artist (Artist.Create announces it; the daily refresh reads the catalog for Verified artists). Only an MBID among the recorded namesakes of an Ambiguous artist is accepted, so the open call cannot register arbitrary artists.
 
 The fan's `entity.v1.Artist` gains `mbid_status` (the screens decide on it) and `entity.v1.CatalogArtist` gains `local_name` and `description`.
 
@@ -53,7 +53,7 @@ The open decision of verify-artist-mbid D4: a decision that would correct an art
 
 ### D6. My Artists repairs earlier follows
 
-A followed Ambiguous artist (on 2026-11-30: Ado and miwa, both followed by the owner) shows the choice; choosing follows the chosen artist with the same hype and unfollows the Ambiguous one, through the existing follow flows.
+A followed Ambiguous artist whose own MBID is not one of its recorded namesakes (on 2026-11-30 Ado, followed by the owner, under a UK techno artist's MBID) shows the choice; one whose own MBID is recorded shows none, since its follower may have chosen it (ChooseNamesake returns the Ambiguous artist itself for its own MBID, and it stays Ambiguous so later fans still get the choice, at the cost of staying out of charts and similar artists); choosing follows the chosen artist with the same hype and unfollows the Ambiguous one, through the existing follow flows.
 
 ### D7. Ambiguous search results show no image
 

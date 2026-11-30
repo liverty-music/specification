@@ -36,7 +36,7 @@ Not in this change: a choice for the bubbles; translating the catalog's English 
 - `components/infrastructure/fan/web/route/my-artists`: a followed Ambiguous artist offers the choice.
 - `stories/discover-artists` (Purpose, at archive): an Ambiguous artist is found by search and the fan chooses whom to follow (ArtistUseCase.ChooseNamesake joins the eventmodeling diagram); the admin path stays for corrections.
 
-Entity operations used and unchanged: Artist.Get, Artist.GetArtist, Artist.UpdateMBID, Artist.MarkMBIDAmbiguous, Artist.ListByMBIDStatus, Artist.ListByMBIDs, Follow.Follow, Follow.Unfollow; usecases unchanged: CatalogArtistUseCase.ListByArtist (it already returns the recorded namesakes), FollowUseCase.Follow and FollowUseCase.Unfollow (the screens call them with the chosen artist).
+Entity operations used and unchanged: Artist.Get, Artist.GetArtist, Artist.UpdateMBID, Artist.MarkMBIDAmbiguous, Artist.ListByMBIDStatus, Artist.ListByMBIDs, Follow.Follow, Follow.Unfollow (Artist.Create changes, above); usecases unchanged: CatalogArtistUseCase.ListByArtist (it already returns the recorded namesakes), FollowUseCase.Follow and FollowUseCase.Unfollow (the screens call them with the chosen artist).
 
 ## Impact
 
