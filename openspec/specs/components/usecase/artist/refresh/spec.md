@@ -1,7 +1,28 @@
 # components/usecase/artist/refresh Specification
 
 ## Purpose
-ArtistUseCase.Refresh reads an artist again from the music catalog and keeps the catalog's canonical name and whether the artist's activity has ended, so every artist shows the catalog's name and charts and similar artists stop suggesting artists whose activity has ended. It runs daily for the Verified artists among one thirtieth of all artists; an artist whose MBID is not Verified keeps its name until its MBID is checked or corrected, and a newly registered artist is read by ArtistUseCase.VerifyMBID instead.
+ArtistUseCase.Refresh reads an artist again from the music catalog and keeps the catalog's canonical name, the names the artist is found by (its known names) and whether the artist's activity has ended, so every artist shows the catalog's name and charts and similar artists stop suggesting artists whose activity has ended. It runs daily for the Verified artists among one thirtieth of all artists; an artist whose MBID is not Verified keeps its name until its MBID is checked or corrected, and a newly registered artist is read by ArtistUseCase.VerifyMBID instead.
+
+```mermaid
+sequenceDiagram
+autonumber
+participant UC as ArtistUseCase.Refresh
+participant Artist
+Note over UC: daily at 05:00 Japan time, one artist at a time
+UC->>Artist: ListRefreshDue "30 slots, today's slot"
+loop each Verified artist of the slot
+  UC->>Artist: GetArtist "the artist's MBID"
+  break the catalog does not know the MBID
+    Note over UC: change nothing
+  end
+  opt the catalog's name differs from the current name
+    UC->>Artist: UpdateName "the MBID it looked up"
+  end
+  UC->>Artist: UpdateKnownNames "the catalog's names and the artist's name, also when the name did not change"
+  UC->>Artist: UpdateActivityEnded "the activity status the catalog returned"
+end
+Note over UC: stop after 3 consecutive failed artists
+```
 
 ## Requirements
 
