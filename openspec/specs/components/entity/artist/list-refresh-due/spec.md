@@ -6,7 +6,7 @@ Returns the artists whose details a daily run reads again from the music catalog
 ## Requirements
 
 ### Requirement: ListRefreshDue returns one slot of all artists
-ListRefreshDue SHALL take a slot count and a slot number from 0 to the slot count minus 1. Every artist SHALL belong to exactly one slot, derived from its id alone, so an artist stays in the same slot on every call with the same slot count, and the artists SHALL be spread over the slots in about equal numbers. ListRefreshDue SHALL return, with their id, name and MBID, every artist in the given slot, whether or not anyone follows it.
+ListRefreshDue SHALL take a slot count and a slot number from 0 to the slot count minus 1. Every artist SHALL belong to exactly one slot, derived from its id alone, so an artist stays in the same slot on every call with the same slot count, and the artists SHALL be spread over the slots in about equal numbers. ListRefreshDue SHALL return, with their id, name, MBID and mbid_status, every artist in the given slot, whether or not anyone follows it.
 
 #### Scenario: Same slot on every call
 - **WHEN** ListRefreshDue is called twice with slot count 30 and slot 7

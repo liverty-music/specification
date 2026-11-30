@@ -8,13 +8,11 @@ sequenceDiagram
 autonumber
 participant UC as ArtistUseCase.CorrectMBID
 participant Artist
-UC->>Artist: Get "the artist"
 UC->>Artist: GetArtist "the given MBID"
 break the catalog does not know it
   Note over UC: report NotFound, store nothing
 end
 UC->>Artist: UpdateMBID "the canonical MBID, name and activity status, Verified"
-UC->>Artist: Get "the corrected artist"
 ```
 
 ## Requirements

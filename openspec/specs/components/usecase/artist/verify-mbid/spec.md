@@ -8,7 +8,11 @@ sequenceDiagram
 autonumber
 participant UC as ArtistUseCase.VerifyMBID
 participant Artist
-Artist-->>UC: Created
+alt announced as created
+  Note over UC: the announced artist
+else daily run
+  UC->>Artist: ListByMBIDStatus "Unverified, oldest first"
+end
 UC->>Artist: Get
 break mbid_status is not Unverified
   Note over UC: change nothing

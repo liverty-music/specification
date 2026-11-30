@@ -34,7 +34,7 @@ ArtistUseCase.ListTop SHALL take a country, a tag of at most 50 characters and a
 - **THEN** ListTop returns that artist and registers nothing
 
 ### Requirement: ListTop reuses a recent result
-ArtistUseCase.ListTop SHALL return the earlier result, without consulting the catalog, when the same country, tag and limit were answered within the last 6 hours, except the artists whose activity has ended by the time of this call.
+ArtistUseCase.ListTop SHALL return the earlier result, without consulting the catalog, when the same country, tag and limit were answered within the last 6 hours, including every registered artist the chart resolved to, also the ones it did not return because they were not offered to fans then (registered by that call or earlier), and leaving out the artists not offered to fans at the time of this call (mbid_status other than Verified, or activity_ended true).
 
 #### Scenario: Repeated call
 - **WHEN** ListTop is called twice with the same country, tag and limit 10 minutes apart
