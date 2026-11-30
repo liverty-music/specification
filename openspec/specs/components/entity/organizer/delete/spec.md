@@ -11,7 +11,7 @@ Delete SHALL remove, together or not at all:
 
 - the Organizer;
 - its first-party Series with their SeatTypes and TicketSales, and their Events, with each Event's TicketStocks, ticket journeys and performers;
-- the Void and Refunded Orders for those Events with their lottery entries, Checkouts, resale entries, CardAuthorizations and Tickets, the Orders' Reversed Settlements and the Tickets' ResaleListings;
+- the Void and Refunded Orders for those Events with their lottery entries, Checkouts, resale entries, CardAuthorizations, Disputes and Tickets, the Orders' Reversed Settlements and the Tickets' ResaleListings;
 - the Scanners of those Events, with their Admissions and RejectedScans;
 - its SeriesImage records and the Series' cover links;
 - its Artist associations and its payout-account record.
@@ -38,6 +38,11 @@ Fans' follows of the Artists, and every record unrelated to the Organizer, SHALL
 - **WHEN** an Event of the Organizer has only a Void Order of a Lost lottery entry whose card authorization was released
 - **THEN** the Order and the entry are removed with the Event
 
+#### Scenario: Settled dispute
+
+- **WHEN** an Event of the Organizer has one Order Refunded with the reason Dispute and its settled Lost Dispute
+- **THEN** the Order and the Dispute are removed with the Event
+
 ### Requirement: Unknown Organizer
 
 Delete SHALL fail with NotFound when no Organizer has the id.
@@ -55,6 +60,7 @@ Delete SHALL fail with FailedPrecondition and remove nothing when, at the moment
 - any of its Events has an Order that is Paid;
 - any of its Events has a Settlement that is not Reversed;
 - any of its Events has a purchase in progress: a Pending Order;
+- any of its Events has an Order with an open or unsettled Dispute;
 - the Organizer has a payout-account record.
 
 A purchase started while Delete runs SHALL either be seen by these checks or be refused; it SHALL NOT be removed.
@@ -82,6 +88,11 @@ A purchase started while Delete runs SHALL either be seen by these checks or be 
 #### Scenario: Won entry awaiting its order
 
 - **WHEN** an Event of the Organizer has a Won lottery entry whose Order is still Pending
+- **THEN** it fails with FailedPrecondition and nothing is removed
+
+#### Scenario: Contested dispute
+
+- **WHEN** an Event of the Organizer has a Refunded Order with a Contested Dispute
 - **THEN** it fails with FailedPrecondition and nothing is removed
 
 #### Scenario: Payout account

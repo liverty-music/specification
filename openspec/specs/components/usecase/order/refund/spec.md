@@ -2,16 +2,18 @@
 
 ## Purpose
 
-OrderUseCase.Refund refunds one Paid Order for a stated reason — 中止 (cancellation) or a dispute — voiding its tickets, clawing back any payout already made, and marking the Order Refunded.
+OrderUseCase.Refund refunds one Paid Order of a 中止 (cancelled) Event, voiding its tickets, reversing its unpaid Settlement and marking the Order Refunded. A disputed Order is not refunded here: the dispute's outcome decides its money.
 
 ```mermaid
 sequenceDiagram
 autonumber
 participant UC as OrderUseCase.Refund
 participant Order
+participant Dispute
 participant Event
+participant Ticket
 participant Settlement
-Note over UC: InvalidArgument when no reason is given
+Note over UC: InvalidArgument unless the reason is Cancellation
 UC->>Order: Get
 break already Refunded
   Note over UC: return it unchanged
@@ -19,33 +21,30 @@ end
 break not refundable
   Note over UC: FailedPrecondition
 end
-opt reason Cancellation
-  UC->>Order: GetEventID
-  UC->>Event: Get
-  break Event is not CANCELLED
-    Note over UC: FailedPrecondition, no money moved
-  end
+UC->>Dispute: ListByOrder
+break the Order is disputed
+  Note over UC: FailedPrecondition, no money moved
+end
+UC->>Order: GetEventID
+UC->>Event: Get
+break Event is not CANCELLED
+  Note over UC: FailedPrecondition, no money moved
 end
 UC->>Settlement: GetByOrderID
-break no Settlement
-  Note over UC: Internal
+break no Settlement, Releasing or Released
+  Note over UC: Internal, no money moved
 end
-opt reason Cancellation and a Ticket still Issued
-  opt no charge recorded on the Settlement
-    UC->>Order: GetProviderChargeID
+UC->>Order: GetProviderRefund "the Order's own refund"
+opt none made yet
+  UC->>Ticket: ListByOrder
+  opt something left to refund
+    opt no charge recorded on the Settlement
+      UC->>Order: GetProviderChargeID
+    end
+    UC->>Order: CreateRefund "price of the Tickets still Issued, less settled partial disputes"
   end
-  UC->>Order: CreateRefund "price of the Tickets still Issued"
 end
-alt Settlement is Released
-  loop each paid split not yet reversed
-    UC->>Settlement: ReversePayout
-  end
-else Held
-  Note over UC: no payout reversed, Settlement becomes Reversed
-else already Reversed
-  Note over UC: nothing clawed back
-end
-UC->>Order: CommitRefund
+UC->>Order: CommitRefund "a Held Settlement becomes Reversed"
 opt FailedPrecondition, another refund got there first
   UC->>Order: Get
 end
@@ -55,11 +54,16 @@ end
 
 ### Requirement: Reason and refundable order
 
-Refund SHALL take an Order and a reason — Cancellation or Dispute — and SHALL act at the current time. It SHALL fail with InvalidArgument when no reason is given. It SHALL read the Order with Order.Get, failing with NotFound when it does not exist. When the Order is already Refunded it SHALL return it unchanged and move no money. When the Order is not refundable it SHALL fail with FailedPrecondition. For the reason Cancellation it SHALL read the Order's Event with Order.GetEventID and Event.Get, and fail with FailedPrecondition, moving no money, when that Event is not CANCELLED; a 中止 (cancellation) refund is only for a cancelled Event. The reason Dispute SHALL be accepted whatever the Event's state.
+Refund SHALL take an Order and the reason Cancellation, and SHALL act at the current time. It SHALL fail with InvalidArgument when no reason is given or the reason is Dispute; a dispute is settled by its outcome (DisputeUseCase.Settle), not by a refund. It SHALL read the Order with Order.Get, failing with NotFound when it does not exist. When the Order is already Refunded it SHALL return it unchanged and move no money. When the Order is not refundable it SHALL fail with FailedPrecondition. It SHALL read the Order's Disputes with Dispute.ListByOrder and fail with FailedPrecondition, moving no money, while the Order is disputed (an open or unsettled Dispute, Dispute "Unsettled outcome"): the dispute's answer and outcome decide the money. It SHALL read the Order's Event with Order.GetEventID and Event.Get, and fail with FailedPrecondition, moving no money, when that Event is not CANCELLED; a 中止 (cancellation) refund is only for a cancelled Event.
 
 #### Scenario: Reason missing
 
 - **WHEN** Refund is called without a reason
+- **THEN** it fails with InvalidArgument and nothing changes
+
+#### Scenario: Dispute for an event still on sale
+
+- **WHEN** Refund is called with the reason Dispute for a Paid Order whose Event is PUBLISHED
 - **THEN** it fails with InvalidArgument and nothing changes
 
 #### Scenario: Repeated refund
@@ -82,23 +86,23 @@ Refund SHALL take an Order and a reason — Cancellation or Dispute — and SHAL
 - **WHEN** Refund is called with the reason Cancellation for a Paid Order whose Event is CANCELLED
 - **THEN** the Order is refunded
 
-#### Scenario: Dispute for an event still on sale
+#### Scenario: Payment disputed
 
-- **WHEN** Refund is called with the reason Dispute for a Paid Order whose Event is PUBLISHED
-- **THEN** the Order is refunded without a check of the Event's state
+- **WHEN** Refund is called for a Paid Order of a CANCELLED Event that has an Open Dispute
+- **THEN** it fails with FailedPrecondition, no money moves and the Order stays Paid
 
 ### Requirement: Fan refunded the full amount
 
-For the reason Cancellation, Refund SHALL refund the price of the Order's Tickets that are still Issued — the Order's amount divided by its number of Tickets, times the number still Issued — to the fan's original payment with Order.CreateRefund for the Order's own refund, against the charge recorded on the Order's Settlement or, when none is recorded, the charge found by Order.GetProviderChargeID. Tickets the fan resold through official resale were already refunded less the resale fee and are not refunded again. When no Ticket of the Order is Issued, it SHALL issue no refund. It SHALL fail with FailedPrecondition when the Order's payment provider cannot issue refunds or the Order has no provider payment ID. For the reason Dispute it SHALL issue no refund, because the dispute has already returned the money to the fan.
+Refund SHALL first read the refund already made for the Order's own refund with Order.GetProviderRefund and, when there is one, move no more money and record that one. Otherwise it SHALL read the Order's Tickets with Ticket.ListByOrder and refund the price of those that are still Issued — the Order's amount divided by its number of Tickets, times the number still Issued — less the amounts of the Order's settled partial Disputes, which the fan already got back, and not below 0, to the fan's original payment with Order.CreateRefund for the Order's own refund, against the charge recorded on the Order's Settlement or, when none is recorded, the charge found by Order.GetProviderChargeID. Tickets the fan resold through official resale were already refunded less the resale fee and are not refunded again. When no Ticket of the Order is Issued, it SHALL issue no refund. It SHALL fail with FailedPrecondition when the Order's payment provider cannot issue refunds or the Order has no provider payment ID.
 
 #### Scenario: Cancellation refund
 
-- **WHEN** an event is cancelled and a 16000 yen Order is refunded with the reason Cancellation
+- **WHEN** an event is cancelled and a 16000 yen Order is refunded
 - **THEN** 16000 yen is refunded to the fan's card
 
 #### Scenario: Cancellation after a resale
 
-- **WHEN** an event is cancelled and a 10000 yen Order for 2 tickets, one of which was resold, is refunded with the reason Cancellation
+- **WHEN** an event is cancelled and a 10000 yen Order for 2 tickets, one of which was resold, is refunded
 - **THEN** 5000 yen is refunded to the fan's card
 
 #### Scenario: Every ticket resold
@@ -106,19 +110,19 @@ For the reason Cancellation, Refund SHALL refund the price of the Order's Ticket
 - **WHEN** an event is cancelled and every Ticket of the Order was resold
 - **THEN** no refund is issued and the Order is recorded Refunded
 
+#### Scenario: After a settled partial dispute
+
+- **WHEN** an event is cancelled and a 10000 yen Order for 2 Issued Tickets has a settled partial Dispute of 5000 yen
+- **THEN** 5000 yen is refunded to the fan's card
+
 #### Scenario: Dispute
 
-- **WHEN** Refund runs with the reason Dispute
-- **THEN** no refund is issued to the fan and the rest of the refund still happens
+- **WHEN** Refund is called with the reason Dispute
+- **THEN** no refund is issued to the fan, because Refund fails with InvalidArgument before any money moves
 
 ### Requirement: Payout clawed back
 
-Refund SHALL read the Order's Settlement with Settlement.GetByOrderID; every Paid Order has one. A missing Settlement SHALL be returned as Internal, since it means the stored records are inconsistent, and any other failure to read it SHALL be returned unchanged, with no money moved and nothing recorded. When the Settlement is Released, Refund SHALL reverse every paid split that is not yet reversed with Settlement.ReversePayout for the split's amount. When it is Held, no payout is reversed and the Settlement becomes Reversed, so it is never paid out later. When it is already Reversed, as after every Ticket of the Order was resold, nothing is clawed back and no Settlement is given to Order.CommitRefund. Only the paid splits are reversed: the platform fee was never paid out, so it is not recovered from the Organizer, and when a Released Order is refunded — in practice a Dispute that arrives after the release — the platform bears its fee.
-
-#### Scenario: Payout already released
-
-- **WHEN** the Order's Settlement is Released
-- **THEN** each paid split is reversed and the Settlement becomes Reversed
+Refund SHALL read the Order's Settlement with Settlement.GetByOrderID; every Paid Order has one. A missing Settlement SHALL be returned as Internal, since it means the stored records are inconsistent, and any other failure to read it SHALL be returned unchanged, with no money moved and nothing recorded. When it is Held, no payout is reversed and the Settlement is given to Order.CommitRefund as Held, so it becomes Reversed and is never paid out later. When it is already Reversed, as after every Ticket of the Order was resold, nothing is clawed back and no Settlement is given to Order.CommitRefund. A Releasing or Released Settlement SHALL be returned as Internal, with no money moved: a CANCELLED Event is never eligible for release and cannot be cancelled once its payout is due, so such a Settlement means the stored records are inconsistent.
 
 #### Scenario: Payout not yet released
 
@@ -135,21 +139,30 @@ Refund SHALL read the Order's Settlement with Settlement.GetByOrderID; every Pai
 - **WHEN** Settlement.GetByOrderID fails with NotFound for a Paid Order
 - **THEN** Refund fails with Internal, no money moves and the Order stays Paid
 
+#### Scenario: Payout already released
+
+- **WHEN** the Order's Settlement is Released
+- **THEN** Refund fails with Internal, no money moves and the Order stays Paid
+
 ### Requirement: Refund recorded
 
-After the money has moved, Refund SHALL record the refund with Order.CommitRefund — the Order Refunded with the reason, the amount refunded to the fan's card (the price of the Tickets still Issued for the reason Cancellation, 0 for the reason Dispute), its provider refund ID and the current time, all of its Tickets Voided, its Settlement Reversed — and return the Refunded Order. When Order.CommitRefund fails with FailedPrecondition because another refund of the same Order got there first, Refund SHALL return the Order as read again with Order.Get. When a money movement fails, its error SHALL be returned and nothing is recorded; a retried Refund refunds and reverses at most once.
+After the money has moved, Refund SHALL record the refund with Order.CommitRefund — the Order Refunded with the reason Cancellation, the amount refunded, its provider refund ID and the current time, all of its Tickets Voided, its Settlement Reversed — and return the Refunded Order. When Order.CommitRefund fails with FailedPrecondition because another refund of the same Order got there first, Refund SHALL read the Order again with Order.Get and return it when it is Refunded; when it is not (a Dispute opened since the check, for one), Refund SHALL return the error and record nothing. When a money movement fails, its error SHALL be returned and nothing is recorded; a retried Refund refunds at most once.
 
 #### Scenario: Tickets voided
 - **WHEN** an Order with 2 Issued Tickets is refunded
 - **THEN** the Order is Refunded and both Tickets are Voided
 
+#### Scenario: Disputed after the check
+- **WHEN** a Dispute opens on a Paid Order after Refund checked for one and Order.CommitRefund refuses
+- **THEN** Refund fails with FailedPrecondition and the Order stays Paid
+
 #### Scenario: Cancellation refund recorded
-- **WHEN** a 6000 yen Order for 2 tickets, one of which was resold, is refunded with the reason Cancellation
+- **WHEN** a 6000 yen Order for 2 tickets, one of which was resold, is refunded
 - **THEN** the Order is recorded Refunded with the reason Cancellation and the amount 3000 yen
 
 #### Scenario: Dispute recorded
-- **WHEN** an Order is refunded with the reason Dispute
-- **THEN** the Order is recorded Refunded with the reason Dispute and the amount 0
+- **WHEN** Refund is called with the reason Dispute
+- **THEN** nothing is recorded; a lost or accepted dispute is recorded by DisputeUseCase.Settle
 
 #### Scenario: Concurrent refund
 - **WHEN** Order.CommitRefund fails with FailedPrecondition

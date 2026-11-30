@@ -10,7 +10,7 @@ ResaleEntryUseCase.Draw runs the official resale draws due at a time: for each T
 Draw SHALL run on a schedule every minute with the scheduled time. For every TicketStock whose event has a draw at that time ("Draw times of an event") and that has Entered entries, it SHALL draw that stock on its own, so a stock whose draw fails does not stop the draws of the other stocks at that time, and a stock is drawn at most once for a scheduled time. For each stock it SHALL:
 - list the candidates with ResaleEntry.ListEnteredByTicketStock;
 - end as lapsing every candidate that does not take part in the draw ("Taking part in a draw");
-- read the listings free for a draw at that time, oldest first, and go through the other candidates in a random order, giving each, all-or-nothing, as many listings as its ticket count while enough remain;
+- read the listings free for a draw at that time, oldest first, leaving out each listing whose Ticket's Order is disputed (an open or unsettled Dispute), and go through the other candidates in a random order, giving each, all-or-nothing, as many listings as its ticket count while enough remain;
 - at the last draw of the event, end as losing every candidate that won nothing, with the lost reason "no ticket left";
 - record the outcome with ResaleEntry.PersistDrawOutcome.
 A draw runs whether or not the stock is still SoldOut: when a ticket has come back to a stock that had sold out, its Listed listings are still allocated to its Entered entries, and only new listings and new applications are refused (entity/ticket-stock "Resale open at a time"). Draw SHALL start no other work itself: ResaleEntry.PersistDrawOutcome announces each entry it records, and the work that follows runs from that announcement: OrderUseCase.Issue for each Won entry's Order, and for each Lapsed or Lost entry OrderUseCase.ReleaseCardAuthorization for its Order and NotificationUseCase.SendResaleEntryEnded. When the event of a TicketStock with Entered entries is no longer PUBLISHED at a scheduled draw time of that stock, as for a 中止 (cancelled) concert, Draw SHALL allocate nothing and end every candidate as losing, as at the last draw, with the lost reason "concert cancelled". The schedule does not run a scheduled time that passed while it was stopped, so a stock that still has Entered entries after its event's resale deadline missed its last draw: at the next scheduled time Draw SHALL draw that stock as its last draw that allocates nothing, since every listing expired at the deadline, ending every candidate as losing with the lost reason "no ticket left", or "concert cancelled" when the event is no longer PUBLISHED.
@@ -43,3 +43,7 @@ A draw runs whether or not the stock is still SoldOut: when a ticket has come ba
 #### Scenario: Concert cancelled
 - **WHEN** at 12:00 the event of a stock with Entered entries is CANCELLED
 - **THEN** every entry is Lost with its Order Void, its card authorization released and the fan told, and no listing is allocated
+
+#### Scenario: Listing of a disputed order
+- **WHEN** at 12:00 a stock's only free listing is of a Ticket whose Order has an Open Dispute, and an entry for 1 ticket is Entered
+- **THEN** the listing is not allocated and the entry stays Entered

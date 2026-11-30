@@ -2,7 +2,7 @@
 
 ## Purpose
 
-A Settlement is the payout record for one Order's captured money under the 収納代行 (collection agency) scheme, with the Organizer as the 販売業者 (the business that sells the tickets in law): the money stays with the platform while the Settlement is Held, each payee's split is paid out to the payee's payout account when it is Released, the platform keeps the remainder as its fee, and payouts are clawed back when it is Reversed. The platform bears any negative balance on an Organizer's payout account.
+A Settlement is the payout record for one Order's captured money under the 収納代行 (collection agency) scheme, with the Organizer as the 販売業者 (the business that sells the tickets in law): the money stays with the platform while the Settlement is Held, each payee's split is paid out to the payee's payout account while it is Releasing under a release claim and it is then Released, the platform keeps the remainder as its fee, and payouts are clawed back when it is Reversed. The platform bears any negative balance on an Organizer's payout account.
 
 | attribute | meaning | constraint |
 |-----------|---------|------------|
@@ -16,8 +16,9 @@ A Settlement is the payout record for one Order's captured money under the 収�
 | split amount | the payee's net share, in whole yen | required, greater than 0 |
 | split provider payout ID | the payment provider's ID for the payout of the split | empty until released |
 | split provider payout reversal ID | the payment provider's ID for the claw-back of the split | empty unless reversed |
-| status | lifecycle | Held, Released or Reversed |
-| release time | when the splits were paid out | empty while Held |
+| status | lifecycle | Held, Releasing, Released or Reversed |
+| release claim | names the one release that may pay out a Releasing Settlement | present while Releasing, kept once Released; empty while Held |
+| release time | when the splits were paid out | empty while Held or Releasing |
 | create time | when the Settlement was recorded | required |
 
 ```mermaid
@@ -32,7 +33,9 @@ erDiagram
 ```mermaid
 stateDiagram-v2
   [*] --> Held
-  Held --> Released
+  Held --> Releasing
+  Releasing --> Released
+  Releasing --> Held
   Held --> Reversed
   Released --> Reversed
   Reversed --> [*]
@@ -75,7 +78,7 @@ A Settlement SHALL have at least one split, every split amount SHALL be greater 
 
 ### Requirement: Release eligibility
 
-A Settlement SHALL be eligible for release at an instant, given its event's publish state, its event's current start time and a dispute buffer, only when the event is not CANCELLED, the start time is known and the instant is after the start time plus the buffer. A Settlement of a CANCELLED Event is therefore never eligible for release.
+A Settlement SHALL be eligible for release at an instant, given its event's publish state, its event's current start time, a dispute buffer and its Order's Disputes, only when the event is not CANCELLED, the start time is known, the instant is after the start time plus the buffer, and the Order has no open and no unsettled Dispute (Dispute, "Unsettled outcome"). A Settlement of a CANCELLED Event is therefore never eligible for release.
 
 #### Scenario: Start time unknown
 
@@ -89,7 +92,7 @@ A Settlement SHALL be eligible for release at an instant, given its event's publ
 
 #### Scenario: Buffer elapsed
 
-- **WHEN** the event is PUBLISHED and the instant is after the start time plus the buffer
+- **WHEN** the event is PUBLISHED, the instant is after the start time plus the buffer and the Order has no open Dispute
 - **THEN** the Settlement is eligible for release
 
 #### Scenario: Cancelled event
@@ -97,14 +100,29 @@ A Settlement SHALL be eligible for release at an instant, given its event's publ
 - **WHEN** the event is CANCELLED and the instant is after the start time plus the buffer
 - **THEN** the Settlement is not eligible for release
 
+#### Scenario: Payment disputed
+
+- **WHEN** the buffer elapsed and the Order has a Contested Dispute
+- **THEN** the Settlement is not eligible for release
+
+#### Scenario: Lost dispute not yet settled
+
+- **WHEN** the buffer elapsed and the Order has a Lost Dispute with no settle time
+- **THEN** the Settlement is not eligible for release
+
 ### Requirement: Released only from Held
 
-A Settlement SHALL be releasable only while Held; a Released or Reversed Settlement is never released again.
+A Settlement SHALL be claimed for release only while Held, and recorded Released only while Releasing; a Released or Reversed Settlement is never released again. A Releasing Settlement SHALL become Released when its release is recorded, or Held again when its payout could not start; it SHALL NOT become Reversed until its release has ended.
 
 #### Scenario: Reversed settlement
 
 - **WHEN** the status is Reversed
 - **THEN** the Settlement is not releasable
+
+#### Scenario: Releasing settlement
+
+- **WHEN** the status is Releasing
+- **THEN** it cannot be claimed again and cannot become Reversed
 
 ### Requirement: Platform fee rate
 

@@ -18,7 +18,8 @@ Delete on an id that does not exist SHALL succeed and change nothing.
 Delete SHALL fail with FailedPrecondition, removing nothing, when the Event has:
 - an Order that is Paid;
 - a Settlement that is not Reversed;
-- a purchase in progress: a Pending Order.
+- a purchase in progress: a Pending Order;
+- an Order with an open or unsettled Dispute.
 
 A purchase started while Delete runs SHALL either be seen by this check or be refused; it SHALL NOT be removed.
 
@@ -42,11 +43,15 @@ A purchase started while Delete runs SHALL either be seen by this check or be re
 - **WHEN** an Event has a Won lottery entry whose payment is captured and whose Order is still Pending
 - **THEN** the call fails with FailedPrecondition and the Event and the entry remain
 
+#### Scenario: Concert with a contested dispute
+- **WHEN** a CANCELLED Event's only Order is Refunded and has a Contested Dispute
+- **THEN** the call fails with FailedPrecondition and the Event remains
+
 ### Requirement: Delete an event with its records
 
 Delete SHALL remove the Event and, with it:
 - its performers, its Concert and its TicketJourneys;
-- its TicketStocks, with the Orders that leave with their Event (see Order, "An Order leaves with its Event only when ended") and the lottery entries, Checkouts, resale entries and CardAuthorizations of those Orders;
+- its TicketStocks, with the Orders that leave with their Event (see Order, "An Order leaves with its Event only when ended") and the lottery entries, Checkouts, resale entries, CardAuthorizations and Disputes of those Orders;
 - the Tickets of those Orders and the Tickets' ResaleListings;
 - the Reversed Settlements of those Orders;
 - the Scanners of the Event, with their Admissions and RejectedScans;
@@ -70,6 +75,10 @@ All of these effects SHALL happen together or not at all. A discovered Series an
 #### Scenario: Cancelled concert with refunded purchases
 - **WHEN** a CANCELLED Event has only Refunded Orders, their Voided Tickets, one Sold ResaleListing, Reversed Settlements and a Scanner with Admissions
 - **THEN** the Event and every one of those records are removed
+
+#### Scenario: Refunded order with a settled dispute
+- **WHEN** a CANCELLED Event's only Order is Refunded with the reason Dispute and its Dispute is Lost and settled
+- **THEN** the Event, the Order and the Dispute are removed
 
 #### Scenario: Last event of a first-party series
 - **WHEN** the only Event of a first-party Series is deleted
