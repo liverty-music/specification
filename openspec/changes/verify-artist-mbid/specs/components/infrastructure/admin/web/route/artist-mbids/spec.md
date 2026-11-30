@@ -20,7 +20,7 @@ The admin console's navigation SHALL offer `Artist MBIDs`. The screen SHALL list
 
 ### Requirement: Selecting an artist shows its namesakes
 
-Selecting a listed artist SHALL read CatalogArtistService.ListByArtist for it and show each CatalogArtist in the returned order with its name, country, life span, shown as one of `<begin> to <end>`, `<begin> ended`, `<begin> active`, `to <end>`, `ended` or `active`: the begin when there is one, then `to` and the end when there is an end, otherwise `ended` when activity_ended is true and `active` when it is false, disambiguation and official site as a link. Each MBID SHALL link to the artist's page in the music catalog, opening in a new tab. The artist's current MBID SHALL be labelled `Current`. While the read is in progress the list shows `Loading namesakes…`; when it fails, the screen SHALL show `The music catalog could not be reached. Try again.` with a `Try again` button that reads it again.
+Selecting a listed artist SHALL read CatalogArtistService.ListByArtist for it, which returns the namesakes recorded when the artist's MBID was found ambiguous, and show each CatalogArtist in the returned order with its name, country, life span, shown as one of `<begin> to <end>`, `<begin> ended`, `<begin> active`, `to <end>`, `ended` or `active`: the begin when there is one, then `to` and the end when there is an end, otherwise `ended` when activity_ended is true and `active` when it is false, disambiguation and official site as a link. Each MBID SHALL link to the artist's page in the music catalog, opening in a new tab. The artist's current MBID SHALL be labelled `Current`. While the read is in progress the list shows `Loading namesakes…`; when it fails, the screen SHALL show `The namesakes could not be loaded. Try again.` with a `Try again` button that reads it again.
 
 #### Scenario: Namesakes shown
 
@@ -42,10 +42,10 @@ Selecting a listed artist SHALL read CatalogArtistService.ListByArtist for it an
 - **WHEN** a namesake has no begin and an end of 2002
 - **THEN** its life span is shown as `to 2002`
 
-#### Scenario: Catalog unreachable
+#### Scenario: Namesakes not loaded
 
-- **WHEN** CatalogArtistService.ListByArtist fails with Unavailable
-- **THEN** the screen shows `The music catalog could not be reached. Try again.` and `Try again`
+- **WHEN** CatalogArtistService.ListByArtist fails
+- **THEN** the screen shows `The namesakes could not be loaded. Try again.` and `Try again`
 
 ### Requirement: Choose sets the artist's MBID after a confirmation
 

@@ -1,35 +1,27 @@
 ## Purpose
 
-CatalogArtistUseCase.ListByArtist shows an admin the music catalog's artists that share a registered artist's name, each with the details that tell them apart, so the admin can choose which one the artist is.
+CatalogArtistUseCase.ListByArtist shows an admin the catalog artists that share an Ambiguous artist's name, each with the details that tell them apart, so the admin can choose which one the artist is. It returns what ArtistUseCase.VerifyMBID recorded when it compared them and reads nothing from the music catalog: an admin waits for the answer, and one official-homepage read per candidate at the catalog's 1 request per second outlasts the admin console's 10-second request deadline for a name with 10 or more candidates.
 
 ## ADDED Requirements
 
-### Requirement: ListByArtist returns the artist's namesakes with their official sites
-CatalogArtistUseCase.ListByArtist SHALL take an artist id, get the artist with Artist.Get, look its name up with Artist.ListNamesakes, and return those CatalogArtists in the catalog's order, each with its official_site_url read with Artist.ListOfficialSiteRelations and chosen with Artist.SelectOfficialSite (none when Artist.ListOfficialSiteRelations fails with NotFound, as for a namesake the catalog merged or deleted after its name search was indexed). When the artist's own mbid is not among them, it SHALL be listed first with the name and activity status Artist.GetArtist returns for it and its official_site_url (none when Artist.ListOfficialSiteRelations fails with NotFound), without country, begin, end or disambiguation, so the admin always sees the current MBID among the choices; when Artist.GetArtist fails with NotFound because the catalog no longer knows that MBID, it SHALL be listed with the artist's registered name and no official_site_url instead of failing.
+### Requirement: ListByArtist returns the candidates recorded for the artist
+CatalogArtistUseCase.ListByArtist SHALL take an artist id, get the artist with Artist.Get, and return the artist's mbid_candidates in their stored order, each with the name, country, life span, disambiguation and official_site_url that were recorded. It SHALL return none when the artist has none (it is not Ambiguous, or it was marked Ambiguous before candidates were recorded). It SHALL NOT read the music catalog.
 
-#### Scenario: Two namesakes
-- **WHEN** ListByArtist is called for an artist whose name the catalog gives to a UK band (its mbid) and a Japanese band with an official homepage
-- **THEN** both are returned, the Japanese band with its official_site_url and the UK band without one
+#### Scenario: Two candidates recorded
+- **WHEN** ListByArtist is called for an Ambiguous artist whose recorded candidates are a UK band (its own mbid) without an official homepage and a Japanese band with one
+- **THEN** both are returned in the recorded order, the Japanese band with its official_site_url and the UK band without one
 
-#### Scenario: Namesake unknown to the catalog
-- **WHEN** Artist.ListOfficialSiteRelations fails with NotFound for one namesake
-- **THEN** that namesake is listed without official_site_url and ListByArtist succeeds
+#### Scenario: Thirty-one candidates recorded
+- **WHEN** ListByArtist is called for an Ambiguous artist with 31 recorded candidates
+- **THEN** all 31 are returned and no music catalog operation is called
 
-#### Scenario: Current MBID not found by name
-- **WHEN** the catalog's search by the artist's name does not return the artist's own mbid
-- **THEN** the artist's mbid is listed first, followed by the namesakes
-
-#### Scenario: Current MBID unknown to the catalog
-- **WHEN** Artist.GetArtist fails with NotFound for the artist's own mbid
-- **THEN** that MBID is listed first with the artist's registered name, followed by the namesakes, and ListByArtist succeeds
+#### Scenario: Artist without candidates
+- **WHEN** ListByArtist is called for a Verified artist
+- **THEN** it returns none
 
 ### Requirement: ListByArtist reports failures
-CatalogArtistUseCase.ListByArtist SHALL fail with NotFound when no artist has the id, and with the error of Artist.ListNamesakes, Artist.ListOfficialSiteRelations or Artist.GetArtist other than the NotFound cases above, unchanged.
+CatalogArtistUseCase.ListByArtist SHALL fail with NotFound when no artist has the id, and otherwise with the error of Artist.Get, unchanged.
 
 #### Scenario: Unknown artist
 - **WHEN** no artist has the id
 - **THEN** ListByArtist fails with NotFound
-
-#### Scenario: Catalog unavailable
-- **WHEN** Artist.ListNamesakes fails with Unavailable
-- **THEN** ListByArtist fails with Unavailable
