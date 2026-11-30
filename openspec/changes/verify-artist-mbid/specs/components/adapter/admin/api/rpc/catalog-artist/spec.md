@@ -1,6 +1,6 @@
 ## Purpose
 
-The catalog artist service as the admin console reaches it: an admin reads the music catalog's namesakes of a registered artist to choose its MBID. Every call requires a signed-in caller with the admin role.
+The catalog artist service as the admin console reaches it: an admin reads the namesakes recorded for an Ambiguous artist to choose its MBID. Every call requires a signed-in caller with the admin role.
 
 ## ADDED Requirements
 
@@ -18,13 +18,13 @@ Every catalog artist call reached through the admin console SHALL require a sign
 - **WHEN** a signed-in caller without the admin role calls ListByArtist with a malformed ArtistId
 - **THEN** it fails with PermissionDenied and no usecase runs
 
-### Requirement: ListByArtist returns an artist's namesake candidates
+### Requirement: ListByArtist returns an artist's recorded namesake candidates
 
-CatalogArtistService.ListByArtist, which only the admin console offers, SHALL take an ArtistId and fail with InvalidArgument, before any usecase runs, when it is missing or malformed. It SHALL run CatalogArtistUseCase.ListByArtist and return the CatalogArtists it returns, in its order; errors from the usecase SHALL be returned unchanged.
+CatalogArtistService.ListByArtist, which only the admin console offers, SHALL take an ArtistId and fail with InvalidArgument, before any usecase runs, when it is missing or malformed. It SHALL run CatalogArtistUseCase.ListByArtist and return the CatalogArtists it returns, in its order; errors from the usecase SHALL be returned unchanged. It reads no music catalog, so it never fails with Unavailable.
 
 #### Scenario: Admin reads the candidates
 
-- **WHEN** a signed-in admin calls ListByArtist for an artist whose name two catalog artists share
+- **WHEN** a signed-in admin calls ListByArtist for an Ambiguous artist with two recorded candidates
 - **THEN** the two CatalogArtists are returned with their MBID, name, country, life span, disambiguation and official site
 
 #### Scenario: Unknown artist
