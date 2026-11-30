@@ -1,13 +1,18 @@
-## Purpose
+# components/usecase/artist/verify-mbid Specification
 
-ArtistUseCase.VerifyMBID checks that an Unverified artist's MBID names that artist and not a namesake in the music catalog: it marks the artist Verified, corrects it to the namesake that is clearly the artist, or marks it Ambiguous and alerts the owner so an admin decides.
+## Purpose
+ArtistUseCase.VerifyMBID checks that an Unverified artist's MBID names that artist and not a namesake in the music catalog: it marks the artist Verified, corrects it to the namesake that is clearly the artist, or marks it Ambiguous and alerts an admin, who decides.
 
 ```mermaid
 sequenceDiagram
 autonumber
 participant UC as ArtistUseCase.VerifyMBID
 participant Artist
-Artist-->>UC: Created
+alt announced as created
+  Note over UC: the announced artist
+else daily run
+  UC->>Artist: ListByMBIDStatus "Unverified, oldest first"
+end
 UC->>Artist: Get
 break mbid_status is not Unverified
   Note over UC: change nothing
@@ -29,14 +34,14 @@ else otherwise
 end
 ```
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: VerifyMBID decides the artist's MBID from its namesakes
 ArtistUseCase.VerifyMBID SHALL take an artist id, get the artist with Artist.Get and, when its mbid_status is not Unverified, change nothing and succeed. Otherwise it SHALL first read the artist's mbid with Artist.GetArtist to learn its canonical form, the MBID the music catalog returns for it (a merged MBID is answered with the surviving artist; when the read fails with NotFound, the catalog does not know the mbid and the mbid is its own canonical form). The artist's mbid and its canonical form count as one candidate, the artist's own. It SHALL then look the artist's name up with Artist.ListNamesakes and decide:
 - when no namesake has an MBID other than the artist's own, its canonical form is verified;
 - otherwise it SHALL read the official homepage of the artist's own canonical form and of every other namesake with Artist.ListOfficialSiteRelations and Artist.SelectOfficialSite; an MBID the catalog does not know (NotFound) counts as having no official homepage; when exactly one of them has an official homepage, that one's MBID is verified (it may be the artist's own canonical form);
 - otherwise the MBID is ambiguous.
-For a verified MBID it SHALL take the catalog's name and activity status from Artist.GetArtist for it (the first read, when it is the artist's own) and then store the MBID Artist.GetArtist returned, that name (when not empty; otherwise the current name) and that status with one Artist.UpdateMBID, which marks the artist Verified; nothing is stored before every catalog read has succeeded. An ambiguous MBID SHALL be recorded with Artist.MarkMBIDAmbiguous, leaving the artist's mbid, together with the CatalogArtists it compared, so that the admin console shows them without reading the catalog: the artist's own mbid first (as stored, so the admin console can label it `Current` also when the catalog merged it into another MBID), with the country, life span and disambiguation Artist.ListNamesakes returned when its name search returned the artist's mbid or its canonical form (none otherwise), the activity status Artist.GetArtist returned for it and its name (the registered name when the catalog does not know the MBID); then the other namesakes as Artist.ListNamesakes returned them; each with the official_site_url that was read for it (the own entry's from its canonical form; none where no official homepage was read or found). An error SHALL be logged naming the artist's id, its name and the namesakes' MBIDs, so the owner is alerted.
+For a verified MBID it SHALL take the catalog's name and activity status from Artist.GetArtist for it (the first read, when it is the artist's own) and then store the MBID Artist.GetArtist returned, that name (when not empty; otherwise the current name) and that status with one Artist.UpdateMBID, which marks the artist Verified; nothing is stored before every catalog read has succeeded. An ambiguous MBID SHALL be recorded with Artist.MarkMBIDAmbiguous, leaving the artist's mbid, together with the CatalogArtists it compared, so that the admin console shows them without reading the catalog: the artist's own mbid first (as stored, so the admin console can label it `Current` also when the catalog merged it into another MBID), with the country, life span and disambiguation Artist.ListNamesakes returned when its name search returned the artist's mbid or its canonical form (none otherwise), the activity status Artist.GetArtist returned for it and its name (the registered name when the catalog does not know the MBID); then the other namesakes as Artist.ListNamesakes returned them; each with the official_site_url that was read for it (the own entry's from its canonical form; none where no official homepage was read or found). An error SHALL be logged naming the artist's id, its name and the namesakes' MBIDs, so an admin is alerted.
 
 #### Scenario: Merged MBID
 - **WHEN** an Unverified artist's mbid M was merged in the catalog into X, and the catalog's only artist of its name is X

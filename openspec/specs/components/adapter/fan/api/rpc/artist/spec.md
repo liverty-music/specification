@@ -6,23 +6,22 @@ The fan-facing artist service boundary: which artist calls need a signed-in call
 
 ## Requirements
 
-### Requirement: Browsing artists needs no sign-in
+### Requirement: Browsing artists needs no sign-in; listing needs it
 
-ListTop, ListSimilar and Search SHALL be callable without sign-in. List and Create SHALL require a signed-in caller and SHALL fail with Unauthenticated, before any usecase runs, when the caller is not signed in. None of these calls acts for a particular fan, so no account is looked up.
+ListTop, ListSimilar and Search SHALL be callable without sign-in. List SHALL require a signed-in caller and SHALL fail with Unauthenticated, before any usecase runs, when the caller is not signed in. None of these calls acts for a particular fan, so no account is looked up.
 
 #### Scenario: Guest searches
 
 - **WHEN** a caller who is not signed in calls Search
 - **THEN** ArtistUseCase.Search runs and its result is returned
 
-#### Scenario: Guest creates an artist
+#### Scenario: Guest lists artists
 
-- **WHEN** a caller who is not signed in calls Create
+- **WHEN** a caller who is not signed in calls List
 - **THEN** the call fails with Unauthenticated and no usecase runs
 
-### Requirement: Artist requests are validated at the boundary
+### Requirement: Fan artist requests are validated at the boundary
 The boundary SHALL fail with InvalidArgument, before any usecase runs, when:
-- Create has no name, an empty name, or an MBID that is not a UUID;
 - Search has an empty query;
 - ListSimilar has no artist id, an artist id that is not a UUID, or a limit outside 0 to 50;
 - ListTop has a tag longer than 50 characters or a limit outside 0 to 100.
@@ -38,7 +37,3 @@ The boundary SHALL fail with InvalidArgument, before any usecase runs, when:
 #### Scenario: Similar-artist limit too large
 - **WHEN** ListSimilar is called with a limit of 51
 - **THEN** it fails with InvalidArgument and no usecase runs
-
-#### Scenario: Malformed MBID
-- **WHEN** Create is called with an MBID that is not a UUID
-- **THEN** it fails with InvalidArgument and no artist is created
