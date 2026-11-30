@@ -13,7 +13,7 @@ The prod alert review of 2026-11-23..30 found four problems in what alerts us:
 - Say in the zitadel dashboard panel that it shows one database, and point to the instance-wide alert.
 - Make `Container Crash Loop` ignore `csi-driver-registrar` in `kube-system`. Other `kube-system` containers still count.
 - Turn off the connector built-in metrics everywhere the connector or proxy runs: the backend dialer, the zitadel `cloud-sql-proxy` sidecar and the zitadel `db-grant` Jobs (the `db-proxy` Pod already has it off).
-- Treat a Gemini 429 whose message says a spending cap is reached or prepaid credits are depleted as permanent: no retry, logged at ERROR by the concert search, so the existing ERROR log alert fires. Record the first real refusal by the Cloud Billing cap and correct the match from it. Ordinary 429 rate limits and the busy flex tier (503, timeouts) stay transient and INFO.
+- Treat a Gemini 429 whose message says a spending cap is reached or prepaid credits are depleted as permanent: no retry, logged at ERROR by the concert search, so the existing ERROR log alert fires. Ordinary 429 rate limits and the busy flex tier (503, timeouts) stay transient and INFO.
 
 ## Capabilities
 
@@ -31,4 +31,4 @@ The prod alert review of 2026-11-23..30 found four problems in what alerts us:
 
 - **cloud-provisioning**: `src/gcp/components/monitoring.ts` (two new alert policies, Crash Loop filter), `src/gcp/components/zitadel-monitoring.ts` (panel note), `k8s/namespaces/zitadel/overlays/{dev,prod}/values.yaml` and `job-grant-db.yaml` (proxy flag), `docs/` runbook text for the new alerts. Merging to `main` runs the dev `pulumi up`; the prod `pulumi up` is the owner's step, and the prod overlays sync through ArgoCD on merge.
 - **backend**: `internal/infrastructure/database/rdb/postgres.go` (one dialer option), `internal/infrastructure/gcp/gemini/errors.go` (spend cap classification) with unit tests. Ships with the next backend release.
-- **Not in scope**: connection pool sizes and `max_connections` (measured fine in the 7 days), the cancellation handling of backend#978, the Artist Refresh triage, Concert Discovery (fixed by the flex tier move).
+- **Not in scope**: recording what the Cloud Billing cap actually returns once it is reached (it can be verified only then; [backend#980](https://github.com/liverty-music/backend/issues/980)), connection pool sizes and `max_connections` (measured fine in the 7 days), the cancellation handling of backend#978, the Artist Refresh triage, Concert Discovery (fixed by the flex tier move).
