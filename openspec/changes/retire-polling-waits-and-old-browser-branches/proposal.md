@@ -30,7 +30,7 @@ The platform now provides what these workarounds imitate. `scrollend` is Baselin
 
 **Replace three small hand-written mirrors in app code**
 
-- The welcome route's `NOTIF_EXIT_MS = 380`, a copy of the CSS duration, becomes a wait on the animation's `finished`.
+- The welcome route's `NOTIF_EXIT_MS = 380`, a copy of the CSS duration, becomes a wait for the exit animation's `animationend` event, registered before the exit starts and backed by a deadline so the demo cannot stall (design 6).
 - `ambient-glow` re-measures on `window` resize, which misses element-only size changes; it observes its canvas with `ResizeObserver`.
 - `[...x].sort()` copies become `toSorted()`. A wrong comment in `analytics-service.ts` ("Safari < 16 lacks `requestIdleCallback`") is corrected: Safari has no `requestIdleCallback` at all.
 
