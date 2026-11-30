@@ -32,7 +32,7 @@ Not in this change: a choice for the bubbles; translating the catalog's English 
 - `components/entity/artist/list-by-mbids`: also returns each artist's mbid_candidates (Search decides whether an Ambiguous artist is offered); an artist without a listening MBID is found by its mbid only.
 - `components/usecase/artist/list-similar`: a seed without a listening MBID is looked up by name.
 - `components/usecase/catalog-artist/list-by-artist`: returns each namesake's local_name and description.
-- `components/usecase/artist/verify-mbid` (Purpose, at archive): the decision of "What Changes", without an error log for Ambiguous; the sequence diagram drops the official-homepage reads and adds Artist.DescribeNamesakes.
+- `components/usecase/artist/verify-mbid` (Purpose, at archive): the decision of "What Changes", without an error log for Ambiguous except for an Ambiguous decision with no recorded namesake; the sequence diagram drops the official-homepage reads and adds Artist.DescribeNamesakes.
 - `components/usecase/artist/search`: also returns Ambiguous artists.
 - `components/adapter/fan/api/rpc/artist`: ChooseNamesake; an Artist carries its MBID status.
 - `components/infrastructure/fan/web/route/discovery`: following an Ambiguous search result opens the choice.
