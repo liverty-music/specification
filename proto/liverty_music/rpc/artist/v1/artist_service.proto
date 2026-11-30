@@ -47,6 +47,20 @@ service ArtistService {
   // Possible errors:
   // - INVALID_ARGUMENT: The specified country name is invalid.
   rpc ListTop(ListTopRequest) returns (ListTopResponse);
+
+  // ChooseNamesake returns the Artist a fan means among an Ambiguous Artist's
+  // recorded namesakes (CatalogArtistService.ListByArtist): the registered
+  // Artist holding the chosen MBID, registered Verified from the recorded
+  // namesake when there is none yet. The fan app then follows the returned
+  // Artist. It reads no music catalog, and it can be called without signing
+  // in, as the rest of discovery.
+  //
+  // Possible errors:
+  // - INVALID_ARGUMENT: The Artist id or the MBID is missing or malformed, or
+  //   the MBID is not one of the Artist's recorded namesakes.
+  // - NOT_FOUND: No Artist has the id.
+  // - FAILED_PRECONDITION: The Artist's MBID is not Ambiguous.
+  rpc ChooseNamesake(ChooseNamesakeRequest) returns (ChooseNamesakeResponse);
 }
 
 // ListRequest is the request for retrieving all registered artists.
@@ -109,6 +123,23 @@ message ListTopRequest {
     gte: 0
     lte: 100
   }];
+}
+
+// ChooseNamesakeRequest names an Ambiguous Artist and the namesake the fan
+// chose among its recorded ones.
+message ChooseNamesakeRequest {
+  // Required. The Ambiguous Artist the fan wanted to follow.
+  entity.v1.ArtistId artist_id = 1 [(buf.validate.field).required = true];
+
+  // Required. The MBID of the chosen namesake, one of the Artist's recorded
+  // namesakes.
+  entity.v1.Mbid mbid = 2 [(buf.validate.field).required = true];
+}
+
+// ChooseNamesakeResponse contains the Artist the fan chose.
+message ChooseNamesakeResponse {
+  // The registered Artist holding the chosen MBID.
+  entity.v1.Artist artist = 1;
 }
 
 // ListTopResponse contains the chart of popular artists.

@@ -9,8 +9,8 @@ import "liverty_music/entity/v1/artist.proto";
 import "liverty_music/entity/v1/entity.proto";
 
 // CatalogArtist is an artist as the music catalog records it, not a
-// registered Artist: an admin compares the CatalogArtists that share a
-// registered Artist's name to decide which one that Artist is.
+// registered Artist: a fan or an admin compares the CatalogArtists that share
+// a registered Artist's name to decide which one that Artist is.
 message CatalogArtist {
   // Required. The artist's identifier in the music catalog.
   Mbid mbid = 1 [(buf.validate.field).required = true];
@@ -43,6 +43,31 @@ message CatalogArtist {
   // dissolved, a solo artist died). The catalog records this apart from the
   // end date, so it can be true while end is absent.
   bool activity_ended = 8;
+
+  // The artist's name as the knowledge base writes it in Japanese (e.g.,
+  // "LiSA"). Absent when the knowledge base has no entry for the artist or no
+  // Japanese name.
+  optional LocalArtistName local_name = 9;
+
+  // The knowledge base's short description of the artist in Japanese (e.g.,
+  // "日本の歌手"). Absent when the knowledge base has no entry for the artist
+  // or no Japanese description.
+  optional CatalogArtistDescription description = 10;
+}
+
+// LocalArtistName is an artist's name as the knowledge base writes it in
+// Japanese.
+message LocalArtistName {
+  // The name, at least one character.
+  string value = 1 [(buf.validate.field).string.min_len = 1];
+}
+
+// CatalogArtistDescription is the knowledge base's short description of an
+// artist in Japanese, which tells a fan which of several namesakes it is
+// (e.g., "BLACKPINKのメンバー").
+message CatalogArtistDescription {
+  // The description, at least one character.
+  string value = 1 [(buf.validate.field).string.min_len = 1];
 }
 
 // ActivityDate is a day an artist's activity began or ended, as precise as the
