@@ -69,15 +69,19 @@ An Artist SHALL have an MBID that is a UUID of 36 characters and a name of at le
 - **THEN** the artist is invalid
 
 ### Requirement: A new artist starts without images
-A new Artist SHALL get a fresh unique id and SHALL start with no fanart, no fanart_sync_time, no official_site_check_time and activity_ended false.
+A new Artist SHALL get a fresh unique id and SHALL start with no fanart, no fanart_sync_time and no official_site_check_time. Its listening_mbid SHALL be the MBID the listening service returned for it, and its mbid_status SHALL be Unverified unless it is created with its MBID already verified or found ambiguous. Its activity_ended SHALL be false unless it is created Verified with the activity status the music catalog gives for its mbid.
 
 #### Scenario: New artist
 - **WHEN** an artist is created from a name and an MBID
-- **THEN** it has a fresh id, that name and MBID, no fanart, no fanart_sync_time, no official_site_check_time and activity_ended false
+- **THEN** it has a fresh id, that name, that MBID as its mbid and its listening_mbid, mbid_status Unverified, no fanart, no fanart_sync_time, no official_site_check_time and activity_ended false
 
 #### Scenario: Two new artists
 - **WHEN** two artists are created from the same name and MBID
 - **THEN** their ids differ
+
+#### Scenario: New artist created verified
+- **WHEN** an artist is created from a name, listening MBID A, MBID B, mbid_status Verified and activity ended true
+- **THEN** its listening_mbid is A, its mbid is B, its mbid_status is Verified and its activity_ended is true
 
 ### Requirement: The best image of a kind is the most liked
 For each image kind, the best image SHALL be the image with the highest like count; when several images share the highest count, the one listed first SHALL be the best; a kind with no images SHALL have no best image. Wherever an artist is presented to a client, each image kind SHALL show only its best image.
@@ -95,12 +99,27 @@ For each image kind, the best image SHALL be the image with the highest like cou
 - **THEN** the kind has no best image and the artist shows no image of that kind
 
 ### Requirement: One MBID names one artist
-An MBID SHALL be the MBID or among the other_mbids of at most one Artist, and an Artist's other_mbids SHALL not hold its own MBID. An Artist found under an MBID it was corrected from is the same Artist, with the same id.
+An MBID SHALL be the mbid or the listening_mbid of at most one Artist; one Artist may hold the same MBID as both. An Artist whose mbid was corrected keeps its listening_mbid, so the listening service's results still find the same Artist, with the same id.
 
 #### Scenario: Corrected artist keeps its identity
-- **WHEN** an artist's MBID is corrected from A to B
+- **WHEN** an artist with listening_mbid A has its mbid corrected from A to B
 - **THEN** looking it up by A or by B finds the same artist, with the same id and followers
 
 #### Scenario: One owner per MBID
-- **WHEN** MBID A is among the other_mbids of one artist
-- **THEN** no other artist has A as its MBID or among its other_mbids
+- **WHEN** MBID A is the listening_mbid of one artist
+- **THEN** no other artist has A as its mbid or its listening_mbid
+
+### Requirement: Only a verified artist whose activity has not ended is offered
+An Artist SHALL be offered to fans (in name search, charts and similar artists) only when its mbid_status is Verified and its activity_ended is false.
+
+#### Scenario: Verified and active
+- **WHEN** an artist's mbid_status is Verified and activity_ended is false
+- **THEN** it is offered
+
+#### Scenario: Not verified
+- **WHEN** an artist's mbid_status is Unverified or Ambiguous
+- **THEN** it is not offered, whatever its activity_ended
+
+#### Scenario: Activity ended
+- **WHEN** an artist's mbid_status is Verified and activity_ended is true
+- **THEN** it is not offered

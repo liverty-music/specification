@@ -130,3 +130,24 @@ Alternative rejected: keep `Create` on the fan service and return PermissionDeni
 7. cloud-provisioning: remove the runbook (task 9.1).
 
 Rollback: the migration is not reversible for `other_mbids` (empty in production). Rolling the backend back to v1.160.0 needs the column back; restore it with an empty default.
+
+## Moved to choose-namesake-at-follow
+
+On 2026-11-30 the re-decision run of task 11.7 was stopped after 57 artists, every one Ambiguous again: the official-homepage rule of D3 decided none of the names it was meant for. Of the 57, 30 had no candidate with an official homepage (aespa's only links are social networks) and 21 had several (TWICE: a Peruvian gospel group has one too). The owner chose a different approach, planned as the change `choose-namesake-at-follow`: a fan chooses among the namesakes when following, and only namesakes Wikidata knows are offered. These items move there:
+
+- Task 8.4 (the owner chooses an MBID for each Ambiguous artist): replaced by the fan's choice.
+- Task 11.7 (re-deciding the reset artists, then enabling the Artist Refresh ERROR Log alert policy again): the new change decides them with its own rule. State left in production on 2026-11-30: 57 artists Ambiguous with recorded candidates, 493 Unverified (both hidden from fans), and the alert policy disabled. Until the new change ships, the daily run keeps deciding Unverified artists with the rule above; its ERROR logs raise no alert.
+- The open decision of D4: how to resolve an artist that is a duplicate of another under a namesake's MBID (remove it, or merge it into the other). A fan's choice of namesake at follow time changes how such duplicates arise, so the new change decides it.
+- The production checks of the `stories/discover-artists` scenarios "Artist whose MBID is ambiguous" and "Admin resolves an ambiguous artist", whose behavior the new change replaces, and "Group dissolves after it was registered", which needs a group the catalog marks as ended up to 30 days after registration. All three are covered by the backend story test.
+
+## Production checks
+
+Task 10.1, on 2026-11-30, through the fan API without signing in and read-only database checks:
+
+- "Newly discovered artist": the first Search for "SPECIAL OTHERS" returned nothing; about two minutes later Search returned it, Verified and with images.
+- "Already registered artist" and "Artist first found in a chart": ListTop for the tag "city pop" returned 9 artists, then 16 two minutes later; the 7 added (杏里, 間宮貴子, 菊池桃子, Piper, Ginger Root, Hiroshi Sato, Bread & Butter) were registered by the first call and verified in between, and the 9 were returned both times. That no announcement was made for the 9 was not checked here; the backend tests cover it.
+- "Dissolved group in the chart": 大橋純子, registered by the same first ListTop call, is Verified with activity_ended true and was not in the second chart.
+- "Ended artist found for the first time": the first Search for "BOØWY" registered it; it is Verified with activity_ended true and neither search returned it.
+- "Name search for a dissolved group": JUDY AND MARY, NUMBER GIRL and SUPERCAR (Verified, activity_ended true) were not returned by Search.
+
+Task 7.2, on 2026-11-30, with Playwright driving the deployed admin console (frontend v1.179.5, backend v1.169.0) after an admin signed in: the Artist MBIDs screen listed 58 Ambiguous artists; selecting Ado showed its 6 recorded namesakes in 968 ms (before backend v1.169.0 the read timed out at 10 seconds), with exactly one labelled `Current` (its MBID ca195d97, the UK techno artist) and the Japanese vocalist's official site; `Choose` opened the confirmation with focus on `Cancel`, Escape closed it, and no CorrectMbid request was sent.

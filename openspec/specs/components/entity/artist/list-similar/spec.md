@@ -7,7 +7,7 @@ Looks up, in the listening service, artists musically similar to a given artist.
 ## Requirements
 
 ### Requirement: ListSimilar returns the catalog's similar artists
-ListSimilar SHALL return the artists the music catalog lists as similar to the given artist, identified by its MBID, in the catalog's order, each with a name and, when the catalog knows it, an MBID. When the limit is greater than 0 it SHALL return at most that many artists; when the limit is 0 the catalog's default number applies (TODO(threshold)). When the catalog lists none, ListSimilar SHALL return an empty list.
+ListSimilar SHALL return the artists the listening service lists as similar to the given artist, identified by its listening_mbid, in the service's order, each with a name and, when the service knows it, an MBID. When the limit is greater than 0 it SHALL return at most that many artists; when the limit is 0 the service's default number applies (TODO(threshold)). When the service lists none, ListSimilar SHALL return an empty list.
 
 #### Scenario: Limit given
 - **WHEN** ListSimilar is called with a limit of 10
@@ -20,6 +20,10 @@ ListSimilar SHALL return the artists the music catalog lists as similar to the g
 #### Scenario: No similar artists
 - **WHEN** the catalog lists no similar artist
 - **THEN** ListSimilar returns an empty list
+
+#### Scenario: Corrected artist
+- **WHEN** ListSimilar is called for an artist whose listening_mbid is A and whose mbid was corrected to B
+- **THEN** the listening service is asked for the artists similar to A
 
 ### Requirement: ListSimilar reports an unknown artist and catalog failures
 ListSimilar SHALL fail with NotFound when the catalog does not recognize the given artist, and with Unavailable when the catalog cannot be reached.
