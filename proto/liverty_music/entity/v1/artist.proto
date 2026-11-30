@@ -3,6 +3,7 @@ syntax = "proto3";
 package liverty_music.entity.v1;
 
 import "buf/validate/validate.proto";
+import "google/api/field_behavior.proto";
 import "liverty_music/entity/v1/entity.proto";
 import "liverty_music/entity/v1/organizer.proto";
 
@@ -29,8 +30,11 @@ message Artist {
 
   // Whether the artist's MBID was checked against the music catalog's other
   // artists of the same name. A fan who follows an Ambiguous artist first
-  // chooses which of its recorded namesakes they mean.
-  ArtistMbidStatus mbid_status = 6;
+  // chooses which of its recorded namesakes they mean. Server-owned.
+  ArtistMbidStatus mbid_status = 6 [
+    (google.api.field_behavior) = OUTPUT_ONLY,
+    (buf.validate.field).enum.defined_only = true
+  ];
 }
 
 // ArtistId is a globally unique identifier for an artist.

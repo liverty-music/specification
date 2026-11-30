@@ -36,7 +36,9 @@ message CatalogArtist {
 
   // The artist's official homepage, chosen from the catalog's links the same
   // way an Artist's official site is chosen. Absent when the catalog has no
-  // active official-homepage link.
+  // active official-homepage link, and for every namesake recorded since the
+  // MBID check stopped reading homepages (it decides by the knowledge base's
+  // entries instead).
   optional Url official_site_url = 7;
 
   // Whether the catalog marks the artist's activity as ended (a group
