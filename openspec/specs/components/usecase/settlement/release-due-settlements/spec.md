@@ -68,12 +68,12 @@ ReleaseDueSettlements SHALL withhold the Settlement, without failing it, when th
 
 ### Requirement: Pay out and mark Released
 
-For an eligible Settlement with an Active payout account, ReleaseDueSettlements SHALL fail that Settlement, leaving it Held, when its splits break the Settlement split rules against the Order's amount. Otherwise it SHALL resolve the Order's charge with Order.GetProviderChargeID, pay each split to the Organizer's payout account with Settlement.CreatePayout in the Order's currency, and record the release with Settlement.MarkReleased. When Settlement.MarkReleased fails with FailedPrecondition because the Settlement is no longer Held, the Settlement is skipped without error.
+For an eligible Settlement with an Active payout account, ReleaseDueSettlements SHALL fail that Settlement, leaving it Held, when its splits break the Settlement split rules against the Order's amount. Otherwise it SHALL claim it with Settlement.Claim under a new release claim and start SettlementUseCase.Release for the Order and that claim, which pays it out. When Settlement.Claim fails with FailedPrecondition, because the Settlement is no longer Held or its Order got an open or unsettled Dispute, the Settlement is skipped without error. On every run it SHALL also list the Releasing Settlements with Settlement.ListReleasing and start SettlementUseCase.Release for each one's Order and release claim, which starts nothing when that Release already ran, so a claim whose Release was never started is paid out by a later run.
 
 #### Scenario: Settlement released
 
 - **WHEN** a Held Settlement's event started 8 days ago and the Organizer's payout account is Active
-- **THEN** its split is paid to the Organizer's payout account and it is Released
+- **THEN** it is claimed, SettlementUseCase.Release starts for it, its split is paid to the Organizer's payout account and it is Released
 
 #### Scenario: Invalid splits
 
@@ -82,21 +82,26 @@ For an eligible Settlement with an Active payout account, ReleaseDueSettlements 
 
 #### Scenario: Released concurrently
 
-- **WHEN** Settlement.MarkReleased fails with FailedPrecondition
+- **WHEN** Settlement.Claim fails with FailedPrecondition
 - **THEN** the Settlement is skipped and no error is raised
+
+#### Scenario: Claimed but not started
+
+- **WHEN** a run claimed a Settlement and stopped before starting its Release
+- **THEN** the next run finds it Releasing and starts its Release
 
 ### Requirement: One failure does not block the others
 
-A Settlement whose release fails SHALL NOT stop the others and stays Held for the next run. When Settlement.ListHeld fails, ReleaseDueSettlements SHALL fail with that error and release nothing.
+A Settlement whose claim or release fails SHALL NOT stop the others. When Settlement.ListHeld or Settlement.ListReleasing fails, ReleaseDueSettlements SHALL fail with that error.
 
 #### Scenario: One payout fails
 
-- **WHEN** paying one Settlement fails with Unavailable
-- **THEN** the other due Settlements are still released and the failed one is tried again 5 minutes later
+- **WHEN** the release of one Settlement fails
+- **THEN** the other due Settlements are still released
 
-### Requirement: Release 7 days after the event's current start
+### Requirement: Release 7 days after the event's current start, not while disputed
 
-ReleaseDueSettlements SHALL run every 5 minutes over the Settlements from Settlement.ListHeld. For each, it SHALL read the Order with Order.Get, the event's current publish state with Event.Get and the event's current start time with Event.GetEventStartTime, and SHALL withhold the Settlement, without failing it, unless it is eligible for release with a dispute buffer of 7 days. Both are read for each Settlement on every run, before any of its splits is paid, so a start time that is filled in after the purchase and a cancellation made after the purchase apply from the next such read. The Settlement of a CANCELLED Event is withheld on every run and stays Held. A cancellation stored after a run has read the event does not stop that run's payout of the Settlement, which becomes Released like any other. When a run has paid a split but cannot record the release, and the event is then CANCELLED, the Settlement stays Held with the payout unrecorded, and no later run records it. A Settlement whose event does not exist is skipped.
+ReleaseDueSettlements SHALL run every 5 minutes over the Settlements from Settlement.ListHeld. For each, it SHALL read the Order with Order.Get, the event's current publish state with Event.Get, the event's current start time with Event.GetEventStartTime and the Order's Disputes with Dispute.ListByOrder, and SHALL withhold the Settlement, without failing it, unless it is eligible for release with a dispute buffer of 7 days. All of them are read for each Settlement on every run, so a start time filled in after the purchase, a cancellation made after the purchase and a dispute opened, closed or settled apply from the next such read. The Settlement of a CANCELLED Event is withheld on every run and stays Held. A Settlement whose Order has an open or unsettled Dispute is withheld until no such Dispute is left. A Settlement whose event does not exist is skipped.
 
 #### Scenario: Before the event plus 7 days
 
@@ -118,12 +123,17 @@ ReleaseDueSettlements SHALL run every 5 minutes over the Settlements from Settle
 - **WHEN** a Held Settlement's event is CANCELLED, it started 8 days ago and the Organizer's payout account is Active
 - **THEN** nothing is paid, no error is raised for the Settlement and it stays Held
 
-#### Scenario: Cancelled after the run read the event
+#### Scenario: Disputed payment past the buffer
 
-- **WHEN** a due Settlement's event is read as PUBLISHED and is cancelled before the split is paid
-- **THEN** that run pays the split and the Settlement is Released
+- **WHEN** a Held Settlement's event started 8 days ago and its Order has a Contested Dispute
+- **THEN** it is not claimed and stays Held
 
-#### Scenario: Cancelled before a failed release is recorded
+#### Scenario: Lost dispute not yet settled
 
-- **WHEN** a run paid a Settlement's split, Settlement.MarkReleased failed with Unavailable, and the event is cancelled before the next run
-- **THEN** the next run pays nothing, does not call Settlement.MarkReleased and the Settlement stays Held
+- **WHEN** a Held Settlement's Order has a Lost Dispute whose settlement has not been applied yet
+- **THEN** it is not claimed and stays Held until the Dispute is settled
+
+#### Scenario: Dispute won
+
+- **WHEN** the Order's only Dispute becomes Won
+- **THEN** the next run claims and releases the Settlement

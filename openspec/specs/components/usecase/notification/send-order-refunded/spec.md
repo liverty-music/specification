@@ -34,18 +34,20 @@ UC->>UC: Deliver "order_refunded, opens the Order"
 
 SendOrderRefunded SHALL run for each Order announced as refunded by Order.CommitRefund, once per Order: a run again for the same Order, after a stop or a repeated announcement, sends no second email and no second push. It SHALL read the Order with Order.Get and SHALL send nothing when its refund reason is Dispute. For the reason Cancellation it SHALL read:
 - the Order's user with User.Get and its event with Order.GetEventID;
-- the event's concert with Concert.ListByIDs.
+- the event's concert with Concert.ListByIDs;
+- the Order's resale listings with ResaleListing.ListByOrder.
 
-The number of tickets refunded SHALL be derived from the Order alone: its refund amount divided by its price per ticket (its amount divided by its ticket count). The rest of its ticket count were resold through official resale (公式リセール) before the refund. The Tickets are not read, because the refund Voided them all.
+The number of tickets refunded SHALL be the Order's ticket count less its Tickets whose listing was Sold through official resale (公式リセール) before the refund. The refund amount can be less than their price when the card issuer already returned part of the payment through a dispute.
 
 It SHALL send, with Order.SendRefundEmail to the user's email address and in the user's preferred language (Japanese when none), a message stating:
 - the concert's title, date and venue, and that it was 中止 (cancelled);
 - the refund amount, 税込 (tax-inclusive), and the number of tickets refunded;
 - that the refund went to the card with the Order's card brand and last four digits, and that when it appears on the statement depends on the card issuer;
 - when fewer tickets were refunded than the Order's ticket count, that the resold tickets were already refunded at their sale;
+- when the refund amount is less than the price of the tickets refunded, that the rest was already returned to the card through the card issuer;
 - that the refunded tickets are no longer valid for entry.
 
-When every Ticket of the Order was resold, so the refund amount is 0, it SHALL send nothing.
+When every Ticket of the Order was resold, it SHALL send nothing.
 
 After the email is sent, it SHALL start NotificationUseCase.Deliver for the user with a notification of type order_refunded, named after the type and the Order, whose message the Notification entity renders in the user's language with the refund amount, and opening the Order when tapped. A user with no registered browser receives the email only. When Order.Get fails with NotFound, SendOrderRefunded SHALL send nothing and finish. When reading or sending fails otherwise, it SHALL fail and run again.
 
@@ -56,6 +58,10 @@ After the email is sent, it SHALL start NotificationUseCase.Deliver for the user
 #### Scenario: One ticket resold
 - **WHEN** an Order of 2 tickets, one resold, is announced refunded for Cancellation with the amount 3000 yen
 - **THEN** the email states 1 ticket and 3000 yen, and that the resold ticket was already refunded
+
+#### Scenario: Part returned through a dispute
+- **WHEN** a 10000 yen Order of 2 tickets, none resold, that had a settled partial dispute of 5000 yen is announced refunded for Cancellation with the amount 5000 yen
+- **THEN** the email states 2 tickets and 5000 yen, and that the rest was already returned to the card through the card issuer
 
 #### Scenario: Every ticket resold
 - **WHEN** an Order is announced refunded for Cancellation with the amount 0 because every ticket was resold

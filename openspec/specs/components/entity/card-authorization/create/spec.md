@@ -7,11 +7,15 @@ Opens a CardAuthorization in yen for the amount of one purchase, a LotteryEntry,
 
 ### Requirement: One card authorization per purchase
 
-CardAuthorization.Create SHALL take the purchase it is for and an amount in whole yen. The purchase is a Checkout, with its Order's user, TicketStock and ticket count; a lottery entry, given by its user, Lottery TicketSale, TicketStock, ticket count and optional ReferralCode; or a resale entry, given by its user, TicketStock, ticket count and optional ReferralCode. It SHALL open a Pending CardAuthorization for that amount that carries the purchase and charges nothing until CardAuthorization.Capture runs. It SHALL return the CardAuthorization and its card authorization secret, which SHALL NOT be stored. Repeating it for the same Checkout SHALL return the same CardAuthorization and open no second one; each call for a lottery entry or a resale entry SHALL open a new one. It SHALL fail with InvalidArgument when the amount is zero or negative, and with Unavailable when the payment provider cannot be reached.
+CardAuthorization.Create SHALL take the purchase it is for and an amount in whole yen. The purchase is a Checkout, with its Order's user, TicketStock and ticket count; a lottery entry, given by its user, Lottery TicketSale, TicketStock, ticket count and optional ReferralCode; or a resale entry, given by its user, TicketStock, ticket count and optional ReferralCode. It SHALL open a Pending CardAuthorization for that amount that carries the purchase and charges nothing until CardAuthorization.Capture runs, and that asks the card issuer to authenticate the cardholder (3D Secure) for every card that supports it, so the fan confirms the payment with their card issuer before it is authorized. It SHALL return the CardAuthorization and its card authorization secret, which SHALL NOT be stored. Repeating it for the same Checkout SHALL return the same CardAuthorization and open no second one; each call for a lottery entry or a resale entry SHALL open a new one. It SHALL fail with InvalidArgument when the amount is zero or negative, and with Unavailable when the payment provider cannot be reached.
 
 #### Scenario: Card authorization opened
 - **WHEN** CardAuthorization.Create is called for a 6000 yen Checkout
 - **THEN** a Pending 6000 yen card authorization carrying the Checkout is opened, it and its card authorization secret are returned, and nothing is charged
+
+#### Scenario: Authentication asked for every card
+- **WHEN** CardAuthorization.Create is called for a Checkout paid with a debit card that supports 3D Secure
+- **THEN** the opened card authorization asks the card issuer to authenticate the cardholder
 
 #### Scenario: Retried after a lost response
 - **WHEN** CardAuthorization.Create is called again for the same Checkout
