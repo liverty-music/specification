@@ -5,7 +5,7 @@ Artist.DescribeNamesakes asks the knowledge base, an encyclopedia whose entries 
 ## ADDED Requirements
 
 ### Requirement: DescribeNamesakes describes the MBIDs the knowledge base has an entry for
-DescribeNamesakes SHALL take MBIDs and return, for each MBID that an entry of the knowledge base is linked to, that MBID with the entry's name in Japanese as local_name and its short description in Japanese as description, each absent when the entry has none in Japanese. An MBID no entry is linked to SHALL be left out. It SHALL ask the knowledge base once for all the given MBIDs, and return an empty list without asking when none is given.
+DescribeNamesakes SHALL take MBIDs and return, for each MBID that an entry of the knowledge base is linked to, that MBID with the entry's name in Japanese as local_name and its short description in Japanese as description, each absent when the entry has none in Japanese. An MBID no entry is linked to SHALL be left out. It SHALL describe every given MBID the knowledge base has an entry for, however many are given, and return an empty list without asking when none is given.
 
 #### Scenario: Two known namesakes and an unknown one
 - **WHEN** DescribeNamesakes is called with the MBIDs of LiSA, of BLACKPINK's Lisa and of an Italian singer the knowledge base has no entry for

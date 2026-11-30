@@ -34,3 +34,18 @@ Create SHALL take artists each with a name, a listening MBID (absent for an arti
 #### Scenario: No listening MBID
 - **WHEN** Create is called with an artist with MBID B and no listening MBID, and no registered artist has B
 - **THEN** the artist is registered with mbid B and no listening_mbid, and returned
+
+### Requirement: Create rejects an artist without a valid MBID
+Create SHALL fail with InvalidArgument and register nothing when any given artist has no MBID, or an MBID or a listening MBID that is not 36 characters long. An artist without a listening MBID is accepted (an artist a fan chose among namesakes).
+
+#### Scenario: Artist without MBID
+- **WHEN** Create is called with two artists and one has no MBID
+- **THEN** Create fails with InvalidArgument and neither artist is registered
+
+#### Scenario: Malformed MBID
+- **WHEN** Create is called with an artist whose MBID is not 36 characters long
+- **THEN** Create fails with InvalidArgument and nothing is registered
+
+#### Scenario: Malformed listening MBID
+- **WHEN** Create is called with an artist whose listening MBID is not 36 characters long
+- **THEN** Create fails with InvalidArgument and nothing is registered

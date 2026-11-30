@@ -11,7 +11,7 @@ ArtistUseCase.VerifyMBID SHALL take an artist id, get the artist with Artist.Get
 - when no candidate is well known, the artist's own canonical form is verified;
 - when exactly one candidate is well known, that one's MBID is verified (it may be the artist's own canonical form);
 - when several candidates are well known, the MBID is ambiguous.
-For a verified MBID it SHALL take the catalog's name and activity status from Artist.GetArtist for it (the first read, when it is the artist's own) and then store the MBID Artist.GetArtist returned, that name (when not empty; otherwise the current name) and that status with one Artist.UpdateMBID, which marks the artist Verified; nothing is stored before every read has succeeded. An ambiguous MBID SHALL be recorded with Artist.MarkMBIDAmbiguous, leaving the artist's mbid, together with the well-known candidates as CatalogArtists: the artist's own first when it is well known (under its mbid as stored, with the details Artist.ListNamesakes returned for its mbid or canonical form, or with the catalog's name and activity status when the search did not return it), then the other well-known namesakes in the order Artist.ListNamesakes returned them, each with the local_name and description Artist.DescribeNamesakes returned for it. VerifyMBID SHALL log nothing at error level for an ambiguous MBID: a fan chooses among the recorded namesakes.
+For a verified MBID it SHALL take the catalog's name and activity status from Artist.GetArtist for it (the first read, when it is the artist's own) and then store the MBID Artist.GetArtist returned, that name (when not empty; otherwise the current name) and that status with one Artist.UpdateMBID, which marks the artist Verified; nothing is stored before every read has succeeded. An ambiguous MBID SHALL be recorded with Artist.MarkMBIDAmbiguous, leaving the artist's mbid, together with the well-known candidates as CatalogArtists: the artist's own first when it is well known (under its mbid as stored, with the details Artist.ListNamesakes returned for its mbid or canonical form, or with the catalog's name and activity status when the search did not return it), then the other well-known namesakes in the order Artist.ListNamesakes returned them, each with the local_name and description Artist.DescribeNamesakes returned for it. VerifyMBID SHALL log nothing at error level for an ambiguous MBID with at least one recorded namesake: a fan chooses among them. With none recorded, no fan can choose, so it SHALL log an error naming the artist's id, its name and its MBID, which alerts an admin to set the MBID on the admin console.
 
 #### Scenario: Merged MBID
 - **WHEN** an Unverified artist's mbid M was merged in the catalog into X, and the catalog's only artist of its name is X
@@ -68,7 +68,7 @@ ArtistUseCase.VerifyMBID SHALL fail with NotFound when no artist has the id, and
 
 #### Scenario: MBID the catalog has never known
 - **WHEN** an Unverified artist has an MBID the catalog does not know, and the catalog has no artist of its name
-- **THEN** the artist becomes Ambiguous with no recorded namesake
+- **THEN** the artist becomes Ambiguous with no recorded namesake, and an error naming the artist and the MBID is logged
 
 #### Scenario: Catalog unavailable when reading the name
 - **WHEN** the MBID is decided and Artist.GetArtist then fails with Unavailable

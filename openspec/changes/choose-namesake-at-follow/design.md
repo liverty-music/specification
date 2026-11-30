@@ -35,7 +35,7 @@ Alternatives rejected: the official-homepage rule (decided none of 57 names); Li
 
 ### D2. Ambiguous is a choice for the fan, not an alert
 
-Ambiguous no longer logs an error: it is the expected outcome for a name like Lisa. Search offers an Ambiguous artist that has recorded namesakes (`entity/artist`: "An artist is offered when verified and active, and by name search when its namesakes are recorded"); following it opens the choice. The Artist MBIDs screen stays for an MBID the namesakes do not include.
+Ambiguous with recorded namesakes no longer logs an error: it is the expected outcome for a name like Lisa. An Ambiguous artist with none recorded (an MBID the catalog does not know and no namesake) cannot be chosen by a fan and is not offered, so it still logs an error and alerts an admin, who sets its MBID on the admin console. Search offers an Ambiguous artist that has recorded namesakes (`entity/artist`: "An artist is offered when verified and active, and by name search when its namesakes are recorded"); following it opens the choice. The Artist MBIDs screen stays for an MBID the namesakes do not include.
 
 ### D3. The choice registers the chosen namesake without a catalog request
 
@@ -70,9 +70,9 @@ An Ambiguous artist's images were looked up for the listening service's MBID, wh
 ## Migration Plan
 
 1. Proto release: `Artist.mbid_status`, `CatalogArtist.local_name` and `description`, fan `ArtistService.ChooseNamesake`, fan `rpc.catalog_artist.v1.CatalogArtistService.ListByArtist`; BSR generation.
-2. Backend: migration making `listening_mbid` nullable; Wikidata client; alias search; the new decision; ChooseNamesake; Search offers Ambiguous artists; Last.fm similar by name. Release, then enable the Artist Refresh ERROR Log alert policy again (`gcloud monitoring policies update ... --enabled`): with the new code an Ambiguous decision logs no error.
-3. Frontend: the choice in Discovery and My Artists; release.
-4. Reset: once no `artist-refresh` Job on an image older than step 2 runs, merge a migration that sets every Ambiguous artist back to Unverified (Ambiguous and Unverified artists are both hidden from fans until step 5 decides them), then start the daily job by hand until no artist is Unverified.
-5. Check in production: the counts per status, Lisa and Eve offered with their namesakes, the choice in Discovery and My Artists, the three moved story scenarios.
+2. Frontend release first: the choice in Discovery and My Artists. Until step 3 no Search result is Ambiguous and no followed artist shows the choice, so nothing calls the new fan RPCs. The other order would let the current app follow an Ambiguous result directly, without the choice.
+3. Backend release, one PR: `listening_mbid` nullable; the Wikidata client; alias search; the new decision; ChooseNamesake; Search offering Ambiguous artists; Last.fm similar by name; and a migration that sets every Ambiguous artist back to Unverified and clears its `mbid_candidates`. The migration applies on merge, before the new image rolls out, so the 58 artists recorded under the old rule are never offered with their old, undescribed namesakes. Between merge and rollout the old image still runs: merge outside the 05:00 Japan time job and check that no `artist-refresh` Job is running, and after the rollout read the old consumer's `artist MBID is ambiguous` logs of that window; an artist they name is reset by id in a second migration. Then enable the Artist Refresh ERROR Log alert policy again (`gcloud monitoring policies update ... --enabled`): with the new code only an Ambiguous artist with no namesake to choose logs an error.
+4. Start the daily job by hand until no artist is Unverified.
+5. Check in production: the counts per status (Ambiguous with and without recorded namesakes), Lisa and Eve offered with their namesakes, the choice in Discovery (Playwright as a guest) and My Artists, the three moved story scenarios.
 
-Rollback: the backend before step 2 cannot read an artist without a listening MBID. Roll back only before a namesake has been chosen, or first set such artists' `listening_mbid` to their `mbid`.
+Rollback: the backend before step 3 cannot read an artist without a listening MBID. Roll back only before a namesake has been chosen, or first set such artists' `listening_mbid` to their `mbid`.
