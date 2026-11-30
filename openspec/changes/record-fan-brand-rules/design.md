@@ -47,7 +47,8 @@ A new section, "Brand expression and copy voice", goes right after "Designing HT
   - Brand colours: magenta, electric blue and lime map to `primary`, `secondary` and `tertiary`. `--color-brand-primary` is used only where no text sits on it. Text on a magenta fill uses the darker `primary` role.
   - Glows are light in a brand colour, not elevation. Use one only where the surface's own spec describes it.
   - Display and headline styles use Righteous.
-  - Surfaces with no M3 counterpart (artist bubbles, celebration, virtual ticket) and the FAB's equalizer glyph are the brand, and so is the bar's notch around the FAB. Their own specs decide how they look (for the notch, the `bottom-nav-bar` spec); M3 does not.
+  - Surfaces with no M3 counterpart (artist bubbles, celebration, virtual ticket) and the FAB's equalizer glyph are the brand. Their own specs decide how they look; M3 does not.
+  - The navigation bar's notch around the FAB is a departure from M3 that the `bottom-nav-bar` spec requires (fixed tab positions, and the sunk action menu resting in its socket), not a brand element. The section names it with that reason, the same reason as the CSS comment (D3).
 - **Organizer console.** It keeps its own rule: magenta only for the page's primary action, the focus ring and the logo (organizer `design-tokens` spec). The section points to that rule instead of repeating it.
 
 ### D3. Where each M3 departure's reason goes
