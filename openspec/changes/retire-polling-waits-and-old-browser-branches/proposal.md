@@ -5,7 +5,7 @@ The frontend's nightly CI on `main` failed on 2026-11-30 (frontend issue #1166).
 - `ScrollingUpFromRestoredDate` (timetable-grid) timed out at 34 s against a 30 s limit. After every 240 px scroll it polls `requestAnimationFrame` until three values stop changing. Run on this machine, the loop is 28 steps and about 1.4 s of a 3.8 s story. On the CI runner the same story takes 22 s when it passes. `WindowGrowsWhileScrolling` sits at 26 to 28 s. Both are within a few seconds of the limit on every run.
 - `LinkTarget` (coach-mark) waited for a 200 ms fade with a bare `waitFor`, whose default timeout is one second. The same fade is already waited for with `transitionsEnded` in a sibling story (commit 8e942394). On this machine the fade ends at about 200 ms even under heavy CPU load, so the failure was most likely a main-thread stall longer than one second, which a timer-bounded wait cannot survive and a wait on the animation's own `finished` promise can.
 
-The same habit is spread through the frontend: fixed `pause(n)` calls after a scroll, a hand-copied `transitionEnded` that passes before the animation has started, a CSS duration repeated as a JavaScript constant, and branches for browsers the product does not support. Nothing in the repository says which browsers it supports. There is no `browserslist`, `AGENTS.md` names no version, the specs name no version, and CI's WebKit is already the newest (27.2). The oldest-browser branches are therefore dead weight that nobody tests.
+The same habit is spread through the frontend: fixed `pause(n)` calls after a scroll, a hand-copied `transitionEnded` that passes before the animation has started, a CSS duration repeated as a JavaScript constant, and branches for browsers the product does not support. The repository's records of a browser floor disagree, and none is enforced. Two specs, the tickets screen and the scanner screen, require "the current and previous major versions of Safari on iOS and Chrome on Android". A comment in the frontend's `tsconfig.json` cites Vite's default build floor (Chrome and Edge 107, Firefox 104, Safari 16), the build `target` is ES2022, there is no `browserslist`, and `AGENTS.md` names no version. CI's WebKit is the newest (27.2), so nothing older is ever tested. The branches for versions below the latest are untested weight, and the owner has decided to support only the latest release.
 
 The platform now provides what these workarounds imitate. `scrollend` is Baseline 2025 (Chrome 114, Firefox 109, Safari 26.2). `Animation.finished`, `expect.poll` and `vi.waitFor` are current Vitest and web APIs. Replacing the guesses makes the tests faster and removes their dependence on how busy the runner is.
 
@@ -23,7 +23,7 @@ The platform now provides what these workarounds imitate. `scrollend` is Baselin
 
 **Remove branches for browsers the product does not support**
 
-- The product supports the latest release of Chrome, Safari and Firefox on the latest OS, and this is written down in the frontend's `AGENTS.md`, together with the rule that tests wait on platform signals.
+- The product supports the latest release of Chrome, Safari and Firefox on the latest OS. This is written down in the frontend's `AGENTS.md` (with the rule that tests wait on platform signals), and the two "Supported browsers" requirements are narrowed from "current and previous major versions" to "the latest release" (see Capabilities). The `tsconfig.json` comment that cites the old floor is brought in line.
 - The `'onscrollend' in window` branches and their second timer constants in `bottom-sheet.ts` and `timetable-grid.ts` go, as do the `typeof IntersectionObserver` and `typeof ResizeObserver` guards. The timer that covers a scroll that moves nothing (where no `scrollend` is ever sent) stays, because that is not a browser-version case.
 - Engine differences are not version differences and stay: `@supports (timeline-trigger ...)`, the `scroll-initial-target` stand-in, and the `requestIdleCallback` fallback (Safari has none).
 - The build `target` and TypeScript `lib` rise to what the supported browsers run, so `toSorted()` is available.
@@ -38,7 +38,7 @@ The platform now provides what these workarounds imitate. `scrollend` is Baselin
 
 - The bottom sheet's hand-written focus trap and `inert` walk are an architecture decision already held by the sibling change `replace-handrolled-with-platform` (section 7), so they are not repeated here.
 - The `document.startViewTransition` guards stay until Firefox's support is confirmed. The specs name Firefox as a supported engine.
-- A mismatch between the bottom-sheet spec and its code was found while reading (design.md, "Open question") and needs its own decision.
+- A mismatch between the bottom-sheet spec and its code was found while reading (design.md, "Open Questions"). It is decided there (the spec will describe the code) and is carried out as a separate spec-only change.
 
 ## Capabilities
 
@@ -48,13 +48,18 @@ None.
 
 ### Modified Capabilities
 
-None. No requirement changes: no scenario states whether `onscrollend` exists, a timer value, a browser version or a build target, and the fixes change how tests wait, not what the app does. The change sets `skip_specs: true`. The scenarios whose tests are rewritten (and which the implementing pull requests cite as `OpenSpec-Spec`) are:
+- `components/infrastructure/fan/web/route/tickets`: requirement "Supported browsers" narrows from "the current and previous major versions of Safari on iOS and Chrome on Android" to "the latest release of Safari on iOS and Chrome on Android". Its three scenarios (iPhone, Virtual ticket on an iPhone, Virtual ticket on an Android phone) are unchanged and already say "the current iOS" or "the current Android".
+- `components/infrastructure/organizer/web/route/scanner`: the same narrowing of "Supported browsers". Its scenario "Staff iPhone" is unchanged.
+
+The scenarios whose tests are rewritten, which the implementing pull requests also cite as `OpenSpec-Spec`:
 
 - `components/infrastructure/fan/web/route/timetable`, "Scrolling up from a restored date reaches earlier dates without a jump"
-- `components/infrastructure/fan/web/global/coach-mark`, "A tap outside dismisses the coach mark with a fade" and "Nav tab tap through spotlight delegates to href"
+- `components/infrastructure/fan/web/global/coach-mark`, "A tap outside dismisses the coach mark with a fade", "Nav tab tap through spotlight delegates to href" and "Off-target tap light-dismisses without blocking the page"
+- any other scenario cited by a story or spec that tasks 1 and 2 rewrite (each task names the file; the cited scenarios are read from its `@spec` lines)
 
 ## Impact
 
-- **frontend** only: `src/components/timetable-grid/`, `src/components/coach-mark/`, `src/components/bottom-sheet/`, other `*.stories.ts` and `e2e/` files named in tasks.md, `src/routes/welcome/`, `src/custom-attributes/ambient-glow.ts`, `vite.config.ts`, `tsconfig.json`, `AGENTS.md`.
+- **specification**: two delta specs (the tickets and scanner "Supported browsers" requirements).
+- **frontend** only for code: `src/components/timetable-grid/`, `src/components/coach-mark/`, `src/components/bottom-sheet/`, other `*.stories.ts` and `e2e/` files named in tasks.md, `src/routes/welcome/`, `src/custom-attributes/ambient-glow.ts`, `vite.config.ts`, `tsconfig.json`, `AGENTS.md`.
 - No proto, backend, cloud-provisioning or production configuration changes. A merge to frontend `main` ships through the usual image build, so the app-code edits reach production; each keeps today's behavior.
 - Closes frontend #1166 once the next nightly `CI` run on `main` passes.

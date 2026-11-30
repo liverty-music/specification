@@ -2,4 +2,3 @@ schema: liverty-clean-arch
 created: 2026-11-30
 goal: Stop hand-rolled waits and old-browser branches in frontend tests and
   code; wait on platform signals; support the latest OS and browser only
-skip_specs: true
