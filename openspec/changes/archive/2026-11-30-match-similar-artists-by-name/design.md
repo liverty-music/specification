@@ -1,6 +1,6 @@
 ## Context
 
-See proposal.md - Why. On backend v1.162.0 (`internal/usecase/artist_uc.go`), `ListSimilar` calls Last.fm `artist.getsimilar`, drops entries without an MBID (`entity.FilterArtistsByMBID`) and registers the rest. `artists.name` holds MusicBrainz's name (often Japanese), while Last.fm lists many Japanese artists under a romanized name, so matching on `name` alone recovers about a quarter of the lost results (9 of 37 measured) and aliases most of the rest (24 of 37). The MusicBrainz client reads an artist with `GET /ws/2/artist/{mbid}?fmt=json` (`musicbrainz/client.go`, `GetArtist`), whose callers are VerifyMBID, Search, Create, CorrectMBID and Refresh. The `artists` table has 5,505 rows (2026-11-28).
+See proposal.md - Why. On backend v1.162.0 (`internal/usecase/artist_uc.go`), `ListSimilar` calls Last.fm `artist.getsimilar`, drops entries without an MBID (`entity.FilterArtistsByMBID`) and registers the rest. `artists.name` holds MusicBrainz's name (often Japanese), while Last.fm lists many Japanese artists under a romanized name, so matching on `name` alone recovers about a quarter of the lost results (9 of 37 measured) and aliases most of the rest (24 of 37). The MusicBrainz client reads an artist with `GET /ws/2/artist/{mbid}?fmt=json` (`musicbrainz/client.go`, `GetArtist`), whose callers are VerifyMBID, Create, CorrectMBID and Refresh (and Search until change verify-artist-mbid stopped it deciding new matches' MBIDs on 2026-11-29: a new match is now known by its name until VerifyMBID stores the catalog's names). The `artists` table has 5,505 rows (2026-11-28).
 
 ## Goals / Non-Goals
 
@@ -38,7 +38,7 @@ Alternative rejected: have `UpdateName` take the known names. The name and the a
 
 After the MBID results are registered, one `ListByKnownNames` call takes the names of every result without an MBID. A result is matched when exactly one returned artist is known by its name; that artist takes the result's position in the list, once, and is left out when it is the seed. Offered-to-fans filtering and the 6-hour cache apply to it like to any other artist. All registered artists count toward "exactly one", offered or not, so an unoffered namesake does not make the offered one look unique. No lock is needed: nothing is written from a match.
 
-The usecase logs at INFO `similar artists without MBID` with the seed id, the counts of matched, matched-several and unmatched results, and the unmatched names (public catalog names).
+The usecase logs at INFO `similar artists without MBID` with the seed id, the counts of matched, matched-several and unmatched results, and the unmatched names (public catalog names). The line is marked for analysis (`pkg/analyticslog`, topic `catalog_sync`), so it is kept in the analytics log bucket for 400 days: the default log bucket keeps 30 days, shorter than the wait before task 3.3's decision.
 
 ## Risks / Trade-offs
 
@@ -56,3 +56,9 @@ The usecase logs at INFO `similar artists without MBID` with the seed id, the co
 ## Open Questions
 
 - Whether stage 2 (a background lookup of unmatched names in the music catalog) is built: decided from the logged counts once aliases have filled; tracked in an issue (task 3.3).
+
+## Production Checks
+
+@spec-manual stories/discover-artists "Not registered" -- 2026-11-28 23:22 JST, prod v1.163.0: anonymous `ListSimilar` for sumika returned 36 artists and logged 11 unmatched names (`tomoo`, `Saucy dog` among them). A read-only query found no registered artist known by any of the 11, none of them was returned, and the number of artists stayed 5,563.
+
+@spec-manual stories/discover-artists "Romanized name" -- 2026-11-29 05:34 JST, prod v1.164.0, after the artist refresh had stored `ヨルシカ`'s alias: anonymous `ListSimilar` for sumika, whose listing names `Yorushika` without an MBID, returned `ヨルシカ` (the evening before, with no alias stored, it did not) and logged matched 1, unmatched 11.

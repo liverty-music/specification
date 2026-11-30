@@ -1,7 +1,28 @@
 # components/usecase/artist/refresh Specification
 
 ## Purpose
-ArtistUseCase.Refresh reads an artist again from the music catalog and keeps the catalog's canonical name and whether the artist's activity has ended, so every artist shows the catalog's name and charts and similar artists stop suggesting artists whose activity has ended. It runs daily for the Verified artists among one thirtieth of all artists; an artist whose MBID is not Verified keeps its name until its MBID is checked or corrected, and a newly registered artist is read by ArtistUseCase.VerifyMBID instead.
+ArtistUseCase.Refresh reads an artist again from the music catalog and keeps the catalog's canonical name, the names the artist is found by (its known names) and whether the artist's activity has ended, so every artist shows the catalog's name and charts and similar artists stop suggesting artists whose activity has ended. It runs daily for the Verified artists among one thirtieth of all artists; an artist whose MBID is not Verified keeps its name until its MBID is checked or corrected, and a newly registered artist is read by ArtistUseCase.VerifyMBID instead.
+
+```mermaid
+sequenceDiagram
+autonumber
+participant UC as ArtistUseCase.Refresh
+participant Artist
+Note over UC: daily at 05:00 Japan time, one artist at a time
+UC->>Artist: ListRefreshDue "30 slots, today's slot"
+loop each Verified artist of the slot
+  UC->>Artist: GetArtist "the artist's MBID"
+  break the catalog does not know the MBID
+    Note over UC: change nothing
+  end
+  opt the catalog's name differs from the current name
+    UC->>Artist: UpdateName "the MBID it looked up"
+  end
+  UC->>Artist: UpdateKnownNames "the catalog's names and the artist's name, also when the name did not change"
+  UC->>Artist: UpdateActivityEnded "the activity status the catalog returned"
+end
+Note over UC: stop after 3 consecutive failed artists
+```
 
 ## Requirements
 
@@ -65,3 +86,25 @@ Once a day at 05:00 Japan time, Refresh SHALL run, one artist at a time, for the
 #### Scenario: Unverified artist in the slot
 - **WHEN** today's slot holds an artist whose mbid_status is Unverified or Ambiguous
 - **THEN** the run does not read it, and its name stays the one it was registered or chosen under
+
+### Requirement: Refresh keeps the known names
+When Artist.GetArtist returns the artist, ArtistUseCase.Refresh SHALL, after adopting the name, set the artist's known names with Artist.UpdateKnownNames, naming the MBID it looked up, to the returned known names and the artist's name, also when the name did not change. It SHALL fail with the error of Artist.UpdateKnownNames. When Artist.GetArtist fails, the known names SHALL not change.
+
+#### Scenario: Alias added in the catalog
+- **WHEN** the catalog's name equals the current name and the catalog now lists a new alias
+- **THEN** the artist is found by the new alias
+
+#### Scenario: Catalog unavailable
+- **WHEN** Artist.GetArtist fails with Unavailable
+- **THEN** the known names are unchanged
+
+#### Scenario: Names cannot be stored
+- **WHEN** Artist.UpdateKnownNames fails with NotFound
+- **THEN** Refresh fails with NotFound
+
+### Requirement: Refresh writes only to the MBID it read
+ArtistUseCase.Refresh SHALL give Artist.UpdateName and Artist.UpdateActivityEnded the MBID it looked up, so a refresh that read an MBID replaced in the meantime changes nothing.
+
+#### Scenario: MBID corrected during a refresh
+- **WHEN** an admin corrects an artist's MBID after Refresh read the earlier MBID from the catalog and before Refresh writes
+- **THEN** the artist keeps the corrected name and activity status, and Refresh succeeds
