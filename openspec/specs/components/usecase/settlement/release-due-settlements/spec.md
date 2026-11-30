@@ -13,14 +13,13 @@ participant Order
 participant Event
 participant Dispute
 participant PayoutAccount
-participant Release as SettlementUseCase.Release
 Note over UC: runs every 5 minutes
 UC->>Settlement: ListReleasing
 break ListReleasing fails
   Note over UC: fail, start nothing
 end
 loop each Releasing Settlement
-  UC->>Release: start "nothing when this claim's Release already ran"
+  UC->>UC: Release "start; nothing when this claim's Release already ran"
 end
 UC->>Settlement: ListHeld
 break ListHeld fails
@@ -46,7 +45,7 @@ loop each Held Settlement, a failed one does not stop the others
   break FailedPrecondition, no longer Held or now disputed
     Note over UC: skip
   end
-  UC->>Release: start
+  UC->>UC: Release "start"
 end
 ```
 

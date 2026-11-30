@@ -146,11 +146,15 @@ Refund SHALL read the Order's Settlement with Settlement.GetByOrderID; every Pai
 
 ### Requirement: Refund recorded
 
-After the money has moved, Refund SHALL record the refund with Order.CommitRefund — the Order Refunded with the reason Cancellation, the amount refunded, its provider refund ID and the current time, all of its Tickets Voided, its Settlement Reversed — and return the Refunded Order. When Order.CommitRefund fails with FailedPrecondition because another refund of the same Order got there first, Refund SHALL return the Order as read again with Order.Get. When a money movement fails, its error SHALL be returned and nothing is recorded; a retried Refund refunds at most once.
+After the money has moved, Refund SHALL record the refund with Order.CommitRefund — the Order Refunded with the reason Cancellation, the amount refunded, its provider refund ID and the current time, all of its Tickets Voided, its Settlement Reversed — and return the Refunded Order. When Order.CommitRefund fails with FailedPrecondition because another refund of the same Order got there first, Refund SHALL read the Order again with Order.Get and return it when it is Refunded; when it is not (a Dispute opened since the check, for one), Refund SHALL return the error and record nothing. When a money movement fails, its error SHALL be returned and nothing is recorded; a retried Refund refunds at most once.
 
 #### Scenario: Tickets voided
 - **WHEN** an Order with 2 Issued Tickets is refunded
 - **THEN** the Order is Refunded and both Tickets are Voided
+
+#### Scenario: Disputed after the check
+- **WHEN** a Dispute opens on a Paid Order after Refund checked for one and Order.CommitRefund refuses
+- **THEN** Refund fails with FailedPrecondition and the Order stays Paid
 
 #### Scenario: Cancellation refund recorded
 - **WHEN** a 6000 yen Order for 2 tickets, one of which was resold, is refunded

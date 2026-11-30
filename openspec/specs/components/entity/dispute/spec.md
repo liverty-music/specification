@@ -13,9 +13,7 @@ A Dispute is a cardholder's claim, filed through their card issuer, against the 
 | amount | the disputed amount, in whole yen | required, greater than 0; may differ from the Order's amount |
 | status | lifecycle | Open, Contested, Accepted, Won or Lost |
 | evidence due time | the last moment the payment provider accepts evidence | absent when the payment provider accepts no evidence for the dispute; replaced when an inquiry escalates |
-| evidence submit time | when the platform's evidence was submitted | absent until Contested |
 | open time | when the card issuer opened the dispute | required |
-| close time | when the dispute was accepted or its outcome recorded | absent while Open or Contested |
 | settle time | when the money outcome of a Lost or Accepted Dispute was applied | absent until then; never set on a Won Dispute |
 | provider payout reversal IDs | the payment provider's IDs for the claw-backs of the Organizer's share made for this Dispute alone, for a partial Dispute after the payout | empty unless such a claw-back was made |
 
@@ -33,6 +31,7 @@ stateDiagram-v2
   Open --> Lost
   Contested --> Open : inquiry escalates
   Contested --> Won
+  Contested --> Accepted : inquiry refunded
   Contested --> Lost
   Accepted --> [*]
   Won --> [*]
@@ -77,7 +76,7 @@ Given whether the Order's own refund was made (recorded on the Order, or made at
 6. Review it for the reasons Duplicate, NotAsDescribed and Compliance: whether the fan was charged twice, got something other than what was sold, or a network rule was broken is a fact the records do not settle.
 7. Contest it for every other reason: the cardholder authorized the payment, the Tickets were delivered to their account, and the sale allows no returns except 中止 (返品特約, the no-returns term).
 
-A Dispute under review is decided by an admin; without a decision by 48 hours before the evidence due time, it is contested. Whether a Ticket of this Order was admitted SHALL NOT change the answer: a fan who did not come is not entitled to a refund under the sale.
+Whether a Ticket of this Order was admitted SHALL NOT change the answer: a fan who did not come is not entitled to a refund under the sale.
 
 #### Scenario: Cannot be contested
 - **WHEN** a chargeback has no evidence due time

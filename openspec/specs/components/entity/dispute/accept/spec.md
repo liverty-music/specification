@@ -7,11 +7,11 @@ Concedes an Open Dispute, or a Contested inquiry whose payment was refunded, and
 
 ### Requirement: Conceded once
 
-Accept SHALL record the given Dispute, Open or a Contested inquiry, Accepted with the given close time. For a chargeback it SHALL first concede it to the payment provider; for an inquiry it SHALL tell the payment provider nothing, since the caller has already refunded the payment, which resolves an inquiry. When the Dispute is already Accepted, or the payment provider reports the chargeback already conceded, Accept SHALL record it Accepted without conceding again. It SHALL fail with FailedPrecondition, changing nothing, when the Dispute is a Contested chargeback, Won or Lost, or when the payment provider reports it closed with another outcome or escalated, which the caller tells apart by syncing it (Dispute.Sync); with NotFound when no Dispute has the id; and with Unavailable, recording nothing, when the payment provider cannot be reached.
+Accept SHALL record the given Dispute, Open or a Contested inquiry, Accepted. For a chargeback it SHALL first concede it to the payment provider; for an inquiry it SHALL tell the payment provider nothing, since the caller has already refunded the payment, which resolves an inquiry. When the Dispute is already Accepted, or the payment provider reports the chargeback already conceded, Accept SHALL record it Accepted without conceding again. It SHALL fail with FailedPrecondition, changing nothing, when the Dispute is a Contested chargeback, Won or Lost, or when the payment provider reports it closed with another outcome or escalated, which the caller tells apart by syncing it (Dispute.Sync); with NotFound when no Dispute has the id; and with Unavailable, recording nothing, when the payment provider cannot be reached.
 
 #### Scenario: Open chargeback accepted
 - **WHEN** Accept is called for an Open chargeback
-- **THEN** the payment provider is told the platform concedes it, and the Dispute is Accepted with its close time
+- **THEN** the payment provider is told the platform concedes it, and the Dispute is Accepted
 
 #### Scenario: Open inquiry accepted
 - **WHEN** Accept is called for an Open inquiry whose payment was refunded

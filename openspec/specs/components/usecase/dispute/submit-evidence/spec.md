@@ -71,7 +71,7 @@ SubmitEvidence SHALL sync the Dispute with Dispute.Sync and do nothing when it i
 
 ### Requirement: Evidence gathered and submitted
 
-To contest, SubmitEvidence SHALL gather the Order's Tickets with Ticket.ListByOrder, the Admission of each admitted Ticket with Admission.GetByTicket, the resale refunds from the Order's payment with ResaleListing.ListByOrder, the account with User.Get and the Event's Venue with Venue.Get, and submit them with the purchase, the refund terms and the Order's own refund through Dispute.SubmitEvidence. When the account no longer exists (User.Get fails with NotFound, as after the fan deleted it), the evidence is submitted without it. When Dispute.SubmitEvidence fails with FailedPrecondition, SubmitEvidence SHALL sync the Dispute: when it is closed or escalated, it SHALL stop (an escalation is answered by its own Respond); when it is still Open, the dispute cannot be contested and SubmitEvidence SHALL accept it as Respond does. A call that fails with Unavailable or ResourceExhausted SHALL be retried until 1 hour before the evidence due time, or for 1 hour when that is sooner; after that, or on any other failure, SubmitEvidence SHALL end with the error and the Dispute stays Open.
+To contest, SubmitEvidence SHALL gather the Order's Tickets with Ticket.ListByOrder, the Admission of each admitted Ticket with Admission.GetByTicket, the resale refunds from the Order's payment with ResaleListing.ListByOrder, the account with User.Get and the Event's Venue with Venue.Get, and submit them with the purchase, the refund terms and the Order's own refund through Dispute.SubmitEvidence. When the account no longer exists (User.Get fails with NotFound, as after the fan deleted it), the evidence is submitted without it. When Dispute.SubmitEvidence fails with FailedPrecondition, SubmitEvidence SHALL sync the Dispute: when it is closed, it SHALL stop; when it is an escalation (the sync stored it, or it is stored as a chargeback although SubmitEvidence read an inquiry), SubmitEvidence SHALL start the answer of the escalation as Respond does, because the Respond of the escalation's own notice then finds it already stored and answers nothing; when it is still Open, the dispute cannot be contested and SubmitEvidence SHALL accept it as Respond does. A call that fails with Unavailable or ResourceExhausted SHALL be retried until 1 hour before the evidence due time, or for 1 hour when that is sooner; after that, or on any other failure, SubmitEvidence SHALL end with the error and the Dispute stays Open.
 
 #### Scenario: Attended concert
 - **WHEN** SubmitEvidence runs after the Event for an Open NotReceived Dispute whose two Tickets were admitted
@@ -84,6 +84,10 @@ To contest, SubmitEvidence SHALL gather the Order's Tickets with Ticket.ListByOr
 #### Scenario: Account deleted
 - **WHEN** SubmitEvidence runs for an Order whose fan deleted their account after the concert
 - **THEN** the evidence is submitted without the account
+
+#### Scenario: Escalated while the evidence was submitted
+- **WHEN** Dispute.SubmitEvidence fails with FailedPrecondition and the synced Dispute is a chargeback that this sync recorded as the escalation of the inquiry
+- **THEN** the answer of the escalation starts and SubmitEvidence ends
 
 #### Scenario: Dispute that cannot be contested
 - **WHEN** Dispute.SubmitEvidence fails with FailedPrecondition and the synced Dispute is still Open
