@@ -6,7 +6,7 @@ See proposal.md for why. Facts the decisions rest on, all checked on 2026-11-30:
 - **Existing alert shape.** `monitoring.ts` has log-based policies (`conditionMatchedLog`) per workload and metric threshold policies such as `Container Crash Loop` (`kubernetes.io/container/restart_count`, ALIGN_DELTA over 1800 s, REDUCE_SUM by `namespace_name` and `container_name`, threshold above 3). The zitadel dashboard has a `num_backends` panel scoped to the zitadel database with a line at 32.
 - **Crash Loop cause.** `pdcsi-node`, `gcsfusecsi-node` and `filestore-node` are GKE-managed DaemonSets in `kube-system`. Each Pod restarts `csi-driver-registrar` once at start. Autopilot (general profile `no-performance`, see `docs/runbooks/gke-autopilot-general-profile.md`) adds and removes nodes many times a day, so the per-container sum collects one restart per new node.
 - **Connector built-in metrics.** `cloudsqlconn` v1.27 and `cloud-sql-proxy` 2.28 export metrics every 60 s by default to `cloudsql.googleapis.com/client/connector/*`, which needs `roles/monitoring.metricWriter`. They describe the dial layer only. The `db-proxy` Pod already passes `--enable-builtin-metrics=false`; the pinned image digest is 2.28.1, which knows the flag.
-- **Gemini errors.** Official docs (`aistudio.google.com/docs/api-errors`, `/docs/billing`, `/docs/rate-limits`): prepaid balance zero is HTTP 402 `payment_required` ("Don't retry"); the spend-based rate limit (per 10 minutes) is 429 `RESOURCE_EXHAUSTED`, to wait and retry; the billing-account tier cap says only that service is paused until the next cycle, with no status. Observed in prod on 2026-09-30 (archived `cap-paid-api-spend`, design.md "Context"): the AI Studio monthly cap returned `Error 429 ... Your project has exceeded its monthly spending cap ... Status: RESOURCE_EXHAUSTED`. The backend maps 402 to FailedPrecondition and 403 to PermissionDenied (both permanent, logged ERROR by `logSearchFailure`), and retries every 429 as transient (`isRetryable`, `errors.go`).
+- **Gemini errors.** Official docs (`aistudio.google.com/docs/api-errors`, `/docs/billing`, `/docs/rate-limits`): prepaid balance zero is HTTP 402 `payment_required` ("Don't retry"); the spend-based rate limit (per 10 minutes) is 429 `RESOURCE_EXHAUSTED`, to wait and retry; the billing-account tier cap says only that service is paused until the next cycle, with no status. Two spending caps exist on `liverty-music-prod` (archived `cap-paid-api-spend`, design.md "Context" and "Gemini spend cap through the Budget API"): the Cloud Billing budget spend cap of ¥4,000, which is the one in force, and the AI Studio cap of ¥6,000, which acts only if the budget is removed. **Observed:** the AI Studio cap, enforced on 2026-09-30, returned `Error 429 ... Your project has exceeded its monthly spending cap ... Status: RESOURCE_EXHAUSTED`. **Not observed:** any refusal by the Cloud Billing cap, so its status and text are unknown. **Unofficial leads** (Google AI Developers Forum threads, 2026, not documentation): reports of 429 with "exceeded monthly spending cap" on current projects, and of 429 with "prepayment credits are depleted" where the docs say 402. The backend maps 402 to FailedPrecondition and 403 to PermissionDenied (permanent, logged ERROR by `logSearchFailure`), and retries every 429 as transient (`isRetryable`, `errors.go`).
 
 ## Goals / Non-Goals
 
@@ -14,7 +14,7 @@ See proposal.md for why. Facts the decisions rest on, all checked on 2026-11-30:
 - An exhausted connection pool alerts at once, from two sides: Postgres refusing a client, and the instance nearing its limit.
 - A normal node scale-up opens no `Container Crash Loop` incident.
 - No unread connector metrics, no `PermissionDenied` or exporter ERROR lines from them.
-- A reached Gemini monthly cap opens the existing concert search ERROR alert.
+- A Gemini refusal because a spending cap is reached or credits are depleted opens the existing concert search ERROR alert, whichever status it arrives with.
 
 **Non-Goals:**
 - Changing pool sizes, `max_connections` or the instance tier.
@@ -43,13 +43,19 @@ Add `NOT (resource.labels.namespace_name="kube-system" AND resource.labels.conta
 - **Not granting `metricWriter`:** see Non-Goals.
 - **`noiseFilter` entries stay.** `Monitoring exporter for Go is deprecated` and the `failed to upload metrics` shutdown line come from the exporter the connector creates. The backend change reaches prod only with the next backend release, and old Pods still print them, so the entries stay until a prod check after that release shows no such line for a week. Then the follow-up is a one-line removal; leaving them is harmless because they only hide those two known lines.
 
-### D4. Treat a Gemini 429 saying the monthly spending cap is reached as permanent
+### D4. Treat a Gemini 429 that names a spending cap or depleted credits as permanent
 
-In `internal/infrastructure/gcp/gemini/errors.go`, recognize a `genai.APIError` with HTTP status 429 whose message contains `spending cap` (case-insensitive). It is then:
+In `internal/infrastructure/gcp/gemini/errors.go`, recognize a `genai.APIError` with HTTP status 429 whose message contains, case-insensitively, `spending cap`, `spend cap` or `credits are depleted`. It is then:
 - not retryable (`isRetryable` returns false), so the searchers stop retrying and return the error instead of an empty result;
 - mapped by `apiErrorCode` to FailedPrecondition, the code of the depleted prepaid balance, so the workflow's `logSearchFailure` (permanent errors at ERROR) logs "concert search failed" and the existing ERROR alert fires.
 
-**Why a message match.** Status 429 alone cannot tell the cap (needs the owner) from a rate limit (passes by itself): the documented codes are `rate_limit_exceeded`, `quota_exceeded` and `too_many_requests`, none for the cap. The message is the only distinguishing text we have, taken from the observed prod response. **Risk:** Google rewords it. Mitigation: the match is one constant with a unit test quoting the observed message, and an unrecognized 429 stays transient, which is today's behavior, never worse. The spend-based rate limit (10-minute window) has a different message and stays transient, as the docs advise.
+**Why a message match.** Status 429 alone cannot tell a cap (needs the owner) from a rate limit (passes by itself): the documented codes are `rate_limit_exceeded`, `quota_exceeded` and `too_many_requests`, none for a cap. The message is the only distinguishing text.
+
+**What the phrases rest on, by strength.** `spending cap` is observed in prod (AI Studio cap, 2026-09-30). `credits are depleted` and the Cloud Billing cap's wording are not: the first is a forum report, the second is a guess that it names a cap as well (`spend cap` covers the budget's own term). So this match is verified for one of the two caps in force and unverified for the other, and the plan says so instead of claiming coverage.
+
+**Safety nets.** (1) An unrecognized 429 stays transient, which is today's behavior, never worse. (2) The owner already gets the budget's email at 100% of the ¥4,000 cap (`paid-api-spend-cap`, "Project spend alerts"), so a missed match loses only the Slack alert. (3) Every failed call is already logged with the full error text, so the first real refusal by the Cloud Billing cap can be read from prod logs and the match corrected (a separate issue, since it can be verified only when the cap is hit); the spec scenario "Cap reached mid-month" already describes the refusal without naming a status.
+
+**Rejected:** treating every 429 that exhausts its retries as an ERROR. It would also alert on a long ordinary rate limit and changes the searchers' "retries exhausted, empty result" contract, which is wider than this change; reconsider if that issue finds the cap's text does not name the cap.
 
 A busy flex tier (503, 504, timeouts) and ordinary 429s are untouched and stay INFO.
 
@@ -58,6 +64,7 @@ A busy flex tier (503, 504, timeouts) and ordinary 429s are untouched and stay I
 - [The 35 threshold pages on ordinary load] → One minute above 35 needs about 4 more than ever observed. After two weeks, re-measure and adjust.
 - [The log-based alert's filter does not match the real log line] → Verify the filter in Logs Explorer against the 2026-11-25 entries before merging, and read the same entries with `gcloud logging read`.
 - [The `kube-system` filter hides a real registrar crash] → Accepted: a registrar that cannot register volumes shows as Pod startup failures in the namespaces that mount them.
+- [The Cloud Billing cap refuses with a text the match does not know] → Stays transient as today; the owner's budget email still arrives; the issue reads the first real refusal and extends the phrase list. Google rewording a known message has the same remedy.
 - [Disabling metrics removes data someone later wants] → The metrics are one flag away; they could not see the exhaustion we had.
 
 ## Migration Plan

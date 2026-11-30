@@ -14,9 +14,9 @@
 ## 3. backend: connector metrics and spend cap (design D3, D4)
 
 - [ ] 3.1 In `internal/infrastructure/database/rdb/postgres.go`, add `cloudsqlconn.WithBuiltInMetrics(false)` to the dialer options. Verify with a unit test of the option list if the code has one; otherwise verify in prod after the release that the CronJob runs print no `Monitoring exporter for Go is deprecated` line (task 5.2).
-- [ ] 3.2 In `internal/infrastructure/gcp/gemini/errors.go`, recognize a 429 whose message contains `spending cap` (case-insensitive): `isRetryable` returns false and `apiErrorCode` maps it to FailedPrecondition. Add table tests that quote the observed message ("Your project has exceeded its monthly spending cap") and check it is permanent, an ordinary 429 and a spend-rate-limit 429 stay retryable, and 503 and 504 stay retryable.
+- [ ] 3.2 In `internal/infrastructure/gcp/gemini/errors.go`, recognize a 429 whose message contains `spending cap`, `spend cap` or `credits are depleted` (case-insensitive): `isRetryable` returns false and `apiErrorCode` maps it to FailedPrecondition. Add table tests that quote the observed AI Studio message ("Your project has exceeded its monthly spending cap") and the other two phrases, mark which are observed and which are not in the test names or comments, and check each is permanent, an ordinary 429 and a spend-rate-limit 429 stay retryable, and 503 and 504 stay retryable.
 - [ ] 3.3 In `internal/usecase` tests for the concert search workflow, add a case where the searcher returns that FailedPrecondition error and assert `logSearchFailure` logs at ERROR (`concert search failed`), and a case with a busy-tier Unavailable error that asserts INFO. Verify both pass.
-- [ ] 3.4 Fix the stale comment in `ticket_sale_searcher.go` ("429 spend cap") and in `errors.go`'s spend cap line so they match design D4 (cap is a 429 with the message above; 403 is a different denial). Verify the comments no longer contradict `errors.go`.
+- [ ] 3.4 Fix the stale comment in `ticket_sale_searcher.go` ("429 spend cap") and in `errors.go`'s spend cap line so they match design D4 (a cap arrives as a 429 whose message names it, observed for the AI Studio cap only; 403 is a different denial). Verify the comments no longer contradict `errors.go`.
 
 ## 4. Merge and release
 

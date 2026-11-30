@@ -5,7 +5,7 @@ The prod alert review of 2026-11-23..30 found four problems in what alerts us:
 - **No alert fires when Postgres runs out of connection slots.** Cloud SQL (`db-f1-micro`) allows 37 usable connections (`max_connections` 40, 3 reserved). During rollouts, an old Pod keeps its pool while the new Pod opens its own, and clients then got `remaining connection slots are reserved ...`. The only trace was other alerts firing later. The one existing `num_backends` view is a dashboard panel for the zitadel database alone.
 - **`Container Crash Loop` opens an incident on a normal node scale-up.** GKE-managed DaemonSets in `kube-system` restart `csi-driver-registrar` once at start on every new node. The policy sums restarts by namespace and container across all Pods, and Autopilot adds and removes nodes many times a day, so the sum passes the threshold with no real crash.
 - **The Cloud SQL connector built-in metrics are noise.** Nobody reads them, they cannot see the slot exhaustion above (it happens inside Postgres after the connection is dialed), the CronJobs print a deprecated-exporter ERROR line on every run, and zitadel logs `PermissionDenied` because its service account has no `roles/monitoring.metricWriter`.
-- **A reached Gemini monthly spending cap is retried as a busy tier and never alerts.** The cap returns HTTP 429 `RESOURCE_EXHAUSTED` ("Your project has exceeded its monthly spending cap", observed in prod on 2026-09-30). The backend treats every 429 as transient, retries, and logs INFO, so the owner is not told that discovery has stopped for the month. An empty prepaid balance (402) already alerts.
+- **A reached Gemini spending limit can be retried as a busy tier and never alert.** Two caps exist on the generative AI service: the Cloud Billing budget spend cap (¥4,000, the one in force) and the AI Studio cap (¥6,000). The AI Studio cap returned HTTP 429 `RESOURCE_EXHAUSTED` ("Your project has exceeded its monthly spending cap") in prod on 2026-09-30. What the Cloud Billing cap returns has never been observed. The backend treats every 429 as transient, retries, and logs INFO, so the owner is not told in Slack that discovery has stopped for the month (the owner does get the budget's own email). An empty prepaid balance (402) already alerts.
 
 ## What Changes
 
@@ -13,7 +13,7 @@ The prod alert review of 2026-11-23..30 found four problems in what alerts us:
 - Say in the zitadel dashboard panel that it shows one database, and point to the instance-wide alert.
 - Make `Container Crash Loop` ignore `csi-driver-registrar` in `kube-system`. Other `kube-system` containers still count.
 - Turn off the connector built-in metrics everywhere the connector or proxy runs: the backend dialer, the zitadel `cloud-sql-proxy` sidecar and the zitadel `db-grant` Jobs (the `db-proxy` Pod already has it off).
-- Treat a Gemini 429 that says the monthly spending cap is reached as permanent: no retry, logged at ERROR by the concert search, so the existing ERROR log alert fires. Ordinary 429 rate limits and the busy flex tier (503, timeouts) stay transient and INFO.
+- Treat a Gemini 429 whose message says a spending cap is reached or prepaid credits are depleted as permanent: no retry, logged at ERROR by the concert search, so the existing ERROR log alert fires. Record the first real refusal by the Cloud Billing cap and correct the match from it. Ordinary 429 rate limits and the busy flex tier (503, timeouts) stay transient and INFO.
 
 ## Capabilities
 
