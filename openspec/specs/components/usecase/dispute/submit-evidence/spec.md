@@ -42,7 +42,7 @@ else contest
   UC->>Dispute: SubmitEvidence
   opt FailedPrecondition
     UC->>Dispute: Sync
-    Note over UC: closed or escalated: stop; still Open: cannot be contested, accept
+    Note over UC: closed: stop; escalated: start the answer of the escalation; still Open: cannot be contested, accept
   end
 end
 ```
