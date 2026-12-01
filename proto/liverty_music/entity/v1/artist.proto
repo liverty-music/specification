@@ -20,8 +20,10 @@ message Artist {
   // Required. The unique identifier for the artist in MusicBrainz.
   Mbid mbid = 3 [(buf.validate.field).required = true];
 
-  // Community-curated artist images from fanart.tv.
-  // Absent when no image data has been fetched or the artist has no fanart.tv entry.
+  // Community-curated artist images from fanart.tv, and the app's own hero.
+  // Absent when no image data has been fetched, the artist has no fanart.tv
+  // entry and the artist has no hero. A stored hero is always returned, in a
+  // Fanart whose other fields may all be empty.
   optional Fanart fanart = 4;
 
   // The Organizer that represents the artist. Absent when no Organizer does;
@@ -90,9 +92,11 @@ message OfficialSiteId {
   string value = 1 [(buf.validate.field).string.uuid = true];
 }
 
-// Fanart holds community-curated artist images sourced from fanart.tv.
+// Fanart holds community-curated artist images sourced from fanart.tv, and the
+// app's own hero copy of the best background.
 // Each field carries the best image URL (highest community votes) for that image type.
-// All fields are optional because fanart.tv coverage varies by artist.
+// All fields are optional because fanart.tv coverage varies by artist; artist_hero
+// can be present while the fanart.tv fields are empty.
 message Fanart {
   // A square portrait or photo of the artist (1000x1000).
   optional Url artist_thumb = 1;
@@ -103,6 +107,27 @@ message Fanart {
   // A wide banner image for the artist (1000x185).
   optional Url music_banner = 5;
 
+  // The app's own copies of the best artist_background, one per standard width,
+  // narrowest first. Absent when the artist has no hero yet.
+  optional ArtistHero artist_hero = 7;
+
   reserved 3, 4, 6;
   reserved "hd_music_logo", "music_logo", "logo_color_profile";
+}
+
+// ArtistHero is the app's own set of copies of an artist's background image,
+// served from the app's CDN at several widths so a client can pick the one its
+// screen needs.
+message ArtistHero {
+  // The copies, narrowest first.
+  repeated ArtistHeroImage images = 1;
+}
+
+// ArtistHeroImage is one copy of an artist's hero at one width.
+message ArtistHeroImage {
+  // The address the copy is served at.
+  Url url = 1 [(buf.validate.field).required = true];
+
+  // The width in pixels the copy is offered at.
+  uint32 width = 2 [(buf.validate.field).uint32.gt = 0];
 }
