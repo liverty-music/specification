@@ -75,8 +75,20 @@ The story restores to an earlier date group than 30, so the number of scroll-and
 - [`AGENTS.md` is already 300 lines and every frontend session loads it] → Keep the section to about fifteen lines of rules. D1 says when the examples move out to a skill.
 - [A transition can be missing when the story reads `getAnimations()`, for example if the fade has not started yet] → Read the animations after `hidden` is set. In "Link Target" the click's handler sets it. An empty list resolves at once, and `overlayIsGone` then checks the computed `display` itself, so a missing transition cannot pass the check by accident.
 - [A nearer restore could make the timetable story too weak to catch a list that does not grow upwards] → D5's rule: confirm that a too-near start fails the `grew` assertion before choosing the start.
-- [A green nightly after the fix may be luck] → frontend#1166 closes only after the next scheduled `main` run passes. The story durations in its log are compared with the 34 s and 18 s of the failing run.
+- [A green nightly after the fix may be luck] → The fix's own evidence is the story durations in the PR's Storybook job, compared with the 34 s and 18 s of the failing run (see Implementation record). Whether a scheduled `main` run stays green is watched on #1166, which is closed there, not by this change.
 
 ## Migration Plan
 
 Documentation, comments and tests only. One frontend PR, merged when CI passes. Nothing is deployed and nothing needs rolling back.
+
+## Implementation record
+
+- **Restored start (D5).** Local runs of "Scrolling Up From Restored Date" in the `storybook` project, by the index into `DEAL_GROUPS` the list restores to:
+  - 6: fails, `expected 1 to be greater than 1` (the `grew` assertion).
+  - 12: fails, same assertion.
+  - 14: fails, same assertion.
+  - 15: passes (chosen: the nearest start that adds earlier dates twice).
+  - 16, 18, 24: pass.
+  - 30 (before): passes locally in about 12 s of test time; 15 takes about 3.3 s.
+- **Link Target (D4).** With the overlay's exit transition lengthened to 3 s (a temporary local edit of `coach-mark.css`, reverted), the story passes in both `storybook` and `storybook-ja`. The old wait used `waitFor`'s default of about 1 s, so the new wait follows the transition, not a clock.
+- **CI evidence (PR liverty-music/frontend#1169, run 46457578889).** "Link Target" passed in 835 ms in both Storybook projects. "Scrolling Up From Restored Date" passed in 9.3 s and 10.2 s, against 34 s in the failing run of #1166 (restore at index 30). The 18 s of its neighbour in that run was the slow-runner baseline.
