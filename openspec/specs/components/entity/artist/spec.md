@@ -16,6 +16,7 @@ An Artist is a musical performer or group that fans follow for concert news. It 
 | fanart | the artist's community-curated images, grouped by kind: artist_thumb (square portrait), artist_background (wide backdrop), music_banner (wide banner) | optional; absent when the images were never checked or the last check found none; each kind holds zero or more images |
 | fanart image | one image of a kind: its catalog id, URL, like count and language | URL required; like count 0 or more |
 | fanart_sync_time | when the artist's images were last checked | optional; absent means never checked |
+| hero_fanart_image_id | the catalog id of the background image the artist's ArtistHero was made from | optional; absent when the artist has no hero |
 | official_site_check_time | when the artist's official site was last checked in the music catalog, whatever the check found | optional; absent means never checked |
 | activity_ended | whether the music catalog marks the artist's activity as ended: the group dissolved or the solo artist died | required; false when the catalog records no end and when it was never checked; a hiatus is not an end |
 | organizer | the Organizer that represents the artist | optional; at most one |
@@ -30,6 +31,7 @@ Events announced about it:
 ```mermaid
 erDiagram
   Artist ||--o| OfficialSite : "has"
+  Artist ||--o| ArtistHero : "is shown by"
   User ||--o{ Follow : "makes"
   Follow }o--|| Artist : "targets"
   Event }o--o{ Artist : "is performed by"
