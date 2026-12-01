@@ -2,28 +2,30 @@
 
 ## Purpose
 
-A fan finds artists to follow by searching by name, browsing popular charts or exploring artists similar to one they know; every artist found is a registered artist whose MBID was checked against its namesakes in the music catalog, that shows the catalog's canonical name and soon its community images, and discovery offers only verified artists whose activity has not ended. An artist whose MBID cannot be decided automatically reaches an admin, who chooses it on the admin console.
+A fan finds artists to follow by searching by name, browsing popular charts or exploring artists similar to one they know; every artist found is a registered artist whose MBID was checked against its namesakes in the music catalog, that shows the catalog's canonical name and soon its community images, and discovery offers verified artists whose activity has not ended. An artist whose name several well-known artists share is Ambiguous: search returns it, and the fan who follows it chooses which namesake they mean. An admin can still correct an artist's MBID on the admin console.
 
 ```mermaid
 eventmodeling
 tf 01 ui Fan_Discovery
 tf 02 cmd ArtistUseCase_Search
-rf 03 cmd ArtistUseCase_ListTop ->> 01
-rf 04 cmd ArtistUseCase_ListSimilar ->> 01
-rf 05 ui Admin_Organizers
-tf 06 cmd ArtistUseCase_Create
-rf 07 evt Artist_Created ->> 02 ->> 03 ->> 04 ->> 06
-tf 08 cmd ArtistUseCase_VerifyMBID
-rf 09 cmd ArtistImageSyncUseCase_SyncArtistImage ->> 07
-rf 10 pcr Schedule_DailyArtistRefresh
-tf 11 cmd ArtistUseCase_VerifyMBID
-tf 12 cmd ArtistUseCase_Refresh
-rf 13 pcr Schedule_DailyArtistImageSync
-tf 14 cmd ArtistImageSyncUseCase_SyncArtistImage
-rf 15 ui Admin_ArtistMbids
-tf 16 rmo ArtistUseCase_ListByMBIDStatus
-tf 17 rmo CatalogArtistUseCase_ListByArtist
-tf 18 cmd ArtistUseCase_CorrectMBID
+tf 03 rmo CatalogArtistUseCase_ListByArtist
+tf 04 cmd ArtistUseCase_ChooseNamesake
+rf 05 cmd ArtistUseCase_ListTop ->> 01
+rf 06 cmd ArtistUseCase_ListSimilar ->> 01
+rf 07 ui Admin_Organizers
+tf 08 cmd ArtistUseCase_Create
+rf 09 evt Artist_Created ->> 02 ->> 05 ->> 06 ->> 08
+tf 10 cmd ArtistUseCase_VerifyMBID
+rf 11 cmd ArtistImageSyncUseCase_SyncArtistImage ->> 09
+rf 12 pcr Schedule_DailyArtistRefresh
+tf 13 cmd ArtistUseCase_VerifyMBID
+tf 14 cmd ArtistUseCase_Refresh
+rf 15 pcr Schedule_DailyArtistImageSync
+tf 16 cmd ArtistImageSyncUseCase_SyncArtistImage
+rf 17 ui Admin_ArtistMbids
+tf 18 rmo ArtistUseCase_ListByMBIDStatus
+tf 19 rmo CatalogArtistUseCase_ListByArtist
+tf 20 cmd ArtistUseCase_CorrectMBID
 ```
 
 ## Requirements

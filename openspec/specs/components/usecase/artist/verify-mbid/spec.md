@@ -1,7 +1,7 @@
 # components/usecase/artist/verify-mbid Specification
 
 ## Purpose
-ArtistUseCase.VerifyMBID checks that an Unverified artist's MBID names that artist and not a namesake in the music catalog: it marks the artist Verified, corrects it to the namesake that is clearly the artist, or marks it Ambiguous and alerts an admin, who decides.
+ArtistUseCase.VerifyMBID checks that an Unverified artist's MBID names that artist and not a namesake in the music catalog: it marks the artist Verified with the MBID of the one well-known namesake (its own when none is well known), or marks it Ambiguous with its well-known namesakes recorded, among which the fan who follows it chooses; an error is logged only for an Ambiguous artist with no recorded namesake.
 
 ```mermaid
 sequenceDiagram
@@ -19,18 +19,15 @@ break mbid_status is not Unverified
 end
 UC->>Artist: GetArtist "the canonical form of its MBID"
 UC->>Artist: ListNamesakes "the artist's name"
-alt a namesake other than its MBID
-  loop each namesake, its MBID included
-    UC->>Artist: ListOfficialSiteRelations
-    UC->>Artist: SelectOfficialSite
-  end
-end
-alt no other namesake, or exactly one namesake with an official site
-  UC->>Artist: GetArtist "name and activity status of that MBID"
+UC->>Artist: DescribeNamesakes "the artist's canonical form and every other namesake"
+alt no candidate is well known, or exactly one is
+  UC->>Artist: GetArtist "name and activity status of the MBID to verify"
   UC->>Artist: UpdateMBID "that MBID, name, activity status, Verified"
-else otherwise
-  UC->>Artist: MarkMBIDAmbiguous "with the candidates compared"
-  Note over UC: log an error naming the artist and its namesakes
+else several are well known
+  UC->>Artist: MarkMBIDAmbiguous "with the well-known candidates"
+  opt no candidate is recorded
+    Note over UC: log an error naming the artist and its MBID
+  end
 end
 ```
 
