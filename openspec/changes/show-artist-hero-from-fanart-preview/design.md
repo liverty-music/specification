@@ -22,7 +22,7 @@ The remaining wait after the size is removed is the connection: from this machin
 
 ### 1. The preview address is derived in the frontend, by a pure function
 
-`entities/artist.ts` gains a function that, for an address on `assets.fanart.tv` whose path starts with `/fanart/`, returns the address with that first segment replaced by `/bigpreview/`; any other address is returned unchanged. The hero's address goes through it in `eventBackgroundUrl` (`concert-sheet-utils.ts`); `bestBackgroundUrl` keeps returning the original for any caller that needs it. The size is one named constant, so changing to `/preview/` (200 px) is a one-line change that the requirement still allows. Serving the original, even after a preview (a blur-up), contradicts the requirement ("never as the original") and needs its own change that amends it first.
+`entities/artist.ts` gains a function that, for an address on `assets.fanart.tv` whose path starts with `/fanart/`, returns the address with that first segment replaced by the segment the size constant names (`/bigpreview/` as planned); any other address is returned unchanged. The hero's address goes through it in `eventBackgroundUrl` (`concert-sheet-utils.ts`); `bestBackgroundUrl` keeps returning the original for any caller that needs it. The size is one named constant, so changing to `/preview/` (200 px) is a one-line change that the requirement still allows. Serving the original, even after a preview (a blur-up), contradicts the requirement ("never as the original") and needs its own change that amends it first.
 
 Alternatives: the backend returns the preview address (a proto or mapping change and a release of the backend for what is a vendor URL convention; rejected). Self-hosted WebP on the app's CDN (removes the last 0.3 s, but needs a download, a resize, storage, a backfill and a rights decision; kept as a later option).
 
@@ -46,7 +46,7 @@ The component reflects `loading`, `loaded` or `failed` on its host as `data-stat
 
 ### 6. Production check
 
-After the release is live, a read-only Playwright run in a 390x844 phone context loads the timetable as a guest with followed artists seeded in `localStorage`, opens a concert sheet and records the hero request and the hero's opacity. It must show: the request path contains `/bigpreview/`, the response is under 30 KB, and opacity sampled each frame after `load` passes through a value between 0.05 and 0.95.
+After the release is live, a read-only Playwright run in a 390x844 phone context loads the timetable as a guest with followed artists seeded in `localStorage`, opens a concert sheet and records the hero request and the hero's opacity. It must show: the request path contains the constant's preview segment (`/bigpreview/` as planned), the response is under 30 KB, and opacity sampled each frame after `load` passes through a value between 0.05 and 0.95.
 
 ## Risks / Trade-offs
 

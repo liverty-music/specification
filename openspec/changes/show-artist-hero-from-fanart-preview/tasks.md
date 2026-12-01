@@ -1,6 +1,6 @@
 ## 1. frontend: the hero's address and connection (components/infrastructure/fan/web/global/concert-sheet)
 
-- [ ] 1.1 Add the pure function that turns an original fanart.tv background address into its `/bigpreview/` copy (design decision 1) to `src/entities/artist.ts`, use it in `eventBackgroundUrl`, and cover "Small copy requested" and "Other image host" with an `@spec`-annotated unit spec; verify the spec passes and that the sheet's hero `src` is the preview address
+- [ ] 1.1 Add the pure function that turns an original fanart.tv background address into its preview copy, the path segment the size constant names (`/bigpreview/` as planned; design decision 1) to `src/entities/artist.ts`, use it in `eventBackgroundUrl`, and cover "Small copy requested" and "Other image host" with an `@spec`-annotated unit spec; verify the spec passes and that the sheet's hero `src` is the preview address
 - [ ] 1.2 Add `<link rel="preconnect" href="https://assets.fanart.tv">` to `index.html` (design decision 2); verify in the production check of 3.1 that the hero request reuses an open connection (no new TLS handshake in its timing)
 
 ## 2. frontend: the hero's states and its story (components/infrastructure/fan/web/global/concert-sheet)
@@ -11,4 +11,4 @@
 
 ## 3. Production check (after the frontend release is live)
 
-- [ ] 3.1 Run the read-only Playwright check of design decision 6 against the deployed app and record its numbers (request path, response size, connection reuse, sampled opacities) in the pull request; it must show `/bigpreview/`, under 30 KB, and an opacity sampled between 0.05 and 0.95
+- [ ] 3.1 Run the read-only Playwright check of design decision 6 against the deployed app and record its numbers (request path, response size, connection reuse, sampled opacities) in the pull request; it must show the constant's preview segment (`/bigpreview/` as planned), under 30 KB, and an opacity sampled between 0.05 and 0.95
