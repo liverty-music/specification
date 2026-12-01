@@ -23,11 +23,14 @@ UC->>Artist: DescribeNamesakes "the artist's canonical form and every other name
 alt no candidate is well known, or exactly one is
   UC->>Artist: GetArtist "name and activity status of the MBID to verify"
   UC->>Artist: UpdateMBID "that MBID, name, activity status, Verified"
+  opt the catalog does not know the MBID, or another registered artist holds it
+    UC->>Artist: MarkMBIDAmbiguous "with the well-known candidates: none, or the artist holding the MBID"
+    opt no candidate is recorded
+      Note over UC: log an error naming the artist's id, name and MBID
+    end
+  end
 else several are well known
   UC->>Artist: MarkMBIDAmbiguous "with the well-known candidates"
-  opt no candidate is recorded
-    Note over UC: log an error naming the artist and its MBID
-  end
 end
 ```
 

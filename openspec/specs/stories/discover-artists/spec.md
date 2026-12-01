@@ -14,7 +14,7 @@ rf 05 cmd ArtistUseCase_ListTop ->> 01
 rf 06 cmd ArtistUseCase_ListSimilar ->> 01
 rf 07 ui Admin_Organizers
 tf 08 cmd ArtistUseCase_Create
-rf 09 evt Artist_Created ->> 02 ->> 05 ->> 06 ->> 08
+rf 09 evt Artist_Created ->> 02 ->> 04 ->> 05 ->> 06 ->> 08
 tf 10 cmd ArtistUseCase_VerifyMBID
 rf 11 cmd ArtistImageSyncUseCase_SyncArtistImage ->> 09
 rf 12 pcr Schedule_DailyArtistRefresh
