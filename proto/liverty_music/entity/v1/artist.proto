@@ -20,8 +20,10 @@ message Artist {
   // Required. The unique identifier for the artist in MusicBrainz.
   Mbid mbid = 3 [(buf.validate.field).required = true];
 
-  // Community-curated artist images from fanart.tv.
-  // Absent when no image data has been fetched or the artist has no fanart.tv entry.
+  // Community-curated artist images from fanart.tv, and the app's own hero.
+  // Absent when no image data has been fetched, the artist has no fanart.tv
+  // entry and the artist has no hero. A stored hero is always returned, in a
+  // Fanart whose other fields may all be empty.
   optional Fanart fanart = 4;
 
   // The Organizer that represents the artist. Absent when no Organizer does;
@@ -90,9 +92,11 @@ message OfficialSiteId {
   string value = 1 [(buf.validate.field).string.uuid = true];
 }
 
-// Fanart holds community-curated artist images sourced from fanart.tv.
+// Fanart holds community-curated artist images sourced from fanart.tv, and the
+// app's own hero copy of the best background.
 // Each field carries the best image URL (highest community votes) for that image type.
-// All fields are optional because fanart.tv coverage varies by artist.
+// All fields are optional because fanart.tv coverage varies by artist; artist_hero
+// can be present while the fanart.tv fields are empty.
 message Fanart {
   // A square portrait or photo of the artist (1000x1000).
   optional Url artist_thumb = 1;
