@@ -2,7 +2,7 @@
 
 ## Purpose
 
-A fan finds artists to follow by searching by name, browsing popular charts or exploring artists similar to one they know; every artist found is a registered artist whose MBID was checked against its namesakes in the music catalog, that shows the catalog's canonical name and soon its community images, and discovery offers verified artists whose activity has not ended. An artist whose name several well-known artists share is Ambiguous: search returns it, and the fan who follows it chooses which namesake they mean. An admin can still correct an artist's MBID on the admin console.
+A fan finds artists to follow by searching by name, browsing the artists with upcoming concerts near them or exploring artists similar to one they know; every artist found is a registered artist whose MBID was checked against its namesakes in the music catalog, that shows the catalog's canonical name and soon its community images, and discovery offers verified artists whose activity has not ended. An artist whose name several well-known artists share is Ambiguous: search returns it, and the fan who follows it chooses which namesake they mean. An admin can still correct an artist's MBID on the admin console.
 
 ```mermaid
 eventmodeling
@@ -14,7 +14,7 @@ rf 05 cmd ArtistUseCase_ListTop ->> 01
 rf 06 cmd ArtistUseCase_ListSimilar ->> 01
 rf 07 ui Admin_Organizers
 tf 08 cmd ArtistUseCase_Create
-rf 09 evt Artist_Created ->> 02 ->> 04 ->> 05 ->> 06 ->> 08
+rf 09 evt Artist_Created ->> 02 ->> 04 ->> 06 ->> 08
 tf 10 cmd ArtistUseCase_VerifyMBID
 rf 11 cmd ArtistImageSyncUseCase_SyncArtistImage ->> 09
 rf 12 pcr Schedule_DailyArtistRefresh

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-ArtistUseCase.ListSimilar returns artists musically similar to a given artist, up to a caller-chosen number. The listening service is asked with the seed's listening_mbid, the MBID it files the seed under. Each result is registered as an artist (Unverified when new), and only the artists offered to fans, Verified and with an activity that has not ended, are returned, so each can be followed. A result the listening service lists without an MBID, often a romanized name, stands for the registered artist that alone is known by its name.
+ArtistUseCase.ListSimilar returns artists musically similar to a given artist, up to a caller-chosen number. The listening service is asked with the seed's mbid, its own catalog identity. Each result is registered as an artist (Unverified when new), and only the artists offered to fans, Verified and with an activity that has not ended, are returned, so each can be followed. A result the listening service lists without an MBID, often a romanized name, stands for the registered artist that alone is known by its name.
 
 ```mermaid
 sequenceDiagram
@@ -13,7 +13,7 @@ alt same artist answered within the last 6 hours
   UC->>Artist: ListByMBIDs "current mbid_status and activity_ended"
 else otherwise
   UC->>Artist: Get "seed"
-  UC->>Artist: ListSimilar "the seed's listening_mbid, limit 50"
+  UC->>Artist: ListSimilar "the seed's mbid, limit 50"
   UC->>Artist: FilterArtistsByMBID
   UC->>Artist: ListByMBIDs
   UC->>Artist: Create "the unregistered ones, Unverified"
