@@ -34,5 +34,5 @@ None.
 - backend: `internal/infrastructure/music/lastfm` removed; a ListenBrainz Labs client; `ArtistSearcher.Search` on the MusicBrainz client; `Artist.ListTop` moves from the external searcher to the artist repository (one SQL query); `ArtistUseCase.ListTop` simplified; DI wiring; the Last.fm API key's secret and config removed (cloud-provisioning).
 - frontend: the genre chips, the Reset badge and the genre help tip removed from Discovery; the genre state and `ListTop` tag argument removed.
 - cloud-provisioning: the Last.fm key's Secret Manager entry, its Pulumi config and the `LASTFM_API_KEY` ExternalSecret mappings removed, after the backend release that stops requiring the key (`LASTFM_API_KEY` is a required setting today).
-- No proto change. No migration.
+- No proto field change: `ArtistService`'s comments (Last.fm, ListTop's three chart sources, `ListTopRequest.country` and `.tag`, ListSimilar's NOT_FOUND) are rewritten in a comment-only specification PR and Release, before the backend and frontend PRs. No migration.
 - Order: archive `refine-fan-web-screens-and-venue-names` first; this change's Discovery and page-help deltas start from that change's requirement texts.

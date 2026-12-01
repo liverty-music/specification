@@ -18,14 +18,14 @@
 
 ### Requirement: ListTop leaves out artists not offered to fans
 
-**Reason**: Merged into "ListTop returns the artists with upcoming concerts that are offered to fans", which now holds the rule for every call.
-**Migration**: "ListTop returns the artists with upcoming concerts that are offered to fans".
+**Reason**: Artist.ListTop now lists only the artists offered to fans, before its limit, so the use case has nothing left to filter.
+**Migration**: Artist.ListTop's "ListTop lists the artists with upcoming concerts, the country's first" (scenario "Artists not offered to fans").
 
 ## ADDED Requirements
 
 ### Requirement: ListTop returns the artists with upcoming concerts that are offered to fans
 
-ArtistUseCase.ListTop SHALL take a country, a tag of at most 50 characters and a limit from 0 to 100, ignore the tag, and return the artists Artist.ListTop lists for the country and the limit, in that order, leaving out every artist not offered to fans at the time of the call (mbid_status other than Verified, or activity_ended true). It SHALL register no artist and call no external service. A limit of 0 means 50. Because the limit applies to Artist.ListTop, ListTop may return fewer artists than the limit.
+ArtistUseCase.ListTop SHALL take a country, a tag of at most 50 characters and a limit from 0 to 100, ignore the tag, and return the artists Artist.ListTop lists for the country and the limit, in that order: the artists offered to fans at the time of the call (mbid_status Verified and activity_ended false). It SHALL register no artist and call no external service. A limit of 0 means 50.
 
 #### Scenario: Fan in Japan
 
@@ -36,16 +36,6 @@ ArtistUseCase.ListTop SHALL take a country, a tag of at most 50 characters and a
 
 - **WHEN** ListTop is called with the country "Japan" and the tag "rock"
 - **THEN** it returns the same artists as with no tag
-
-#### Scenario: Ended artist with concerts
-
-- **WHEN** Artist.ListTop lists three Verified artists and the second has activity_ended true
-- **THEN** ListTop returns the first and the third, in that order
-
-#### Scenario: Unverified artist with concerts
-
-- **WHEN** Artist.ListTop lists an artist whose mbid_status is Unverified
-- **THEN** ListTop does not return it
 
 #### Scenario: New concert found
 

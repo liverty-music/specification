@@ -18,7 +18,7 @@ See proposal.md (Why). Facts the approach rests on, checked on 2026-12-01 and 12
 
 **Non-Goals:**
 - The MetaBrainz data dumps and a local mirror (a later change).
-- A popularity order for name search, a new ranking signal (followers, listens) for the bubbles, or any proto change (`ListTop.tag` stays, ignored).
+- A popularity order for name search, a new ranking signal (followers, listens) for the bubbles, or any proto field change (`ListTop.tag` stays, ignored; only the comments of `ArtistService` are rewritten).
 - Renaming or removing the `listening_mbid` attribute; it keeps its stored values and keeps matching results under a replaced MBID.
 
 ## Decisions
@@ -54,13 +54,14 @@ JOIN series s ON s.id = e.series_id
 JOIN venues v ON v.id = e.venue_id
 JOIN artists a ON a.id = ca.artist_id
 WHERE <fanVisibleCondition>
+  AND a.mbid_status = 'verified' AND NOT a.activity_ended
   AND e.local_event_date >= (now() AT TIME ZONE v.time_zone)::date
 GROUP BY a.id
 ORDER BY (count(*) FILTER (WHERE v.country_code = $1) > 0) DESC, here DESC, anywhere DESC, a.id
 LIMIT $2
 ```
 
-With no recognised country `$1` is NULL, so `here` is 0 for every artist and the order is by `anywhere`. The country name is mapped to ISO 3166-1 alpha-2 by a table that covers the names the fan app's timezone table produces (`Japan` → `JP`, `United States` → `US`, ...); any other name maps to none, as the spec's "Country not recognized" requires. Upcoming uses each venue's own date, as the concert repository does. `ArtistUseCase.ListTop` calls it, drops the artists not offered to fans, and keeps no cache (the spec removes the 6-hour reuse: the query is cheap and a newly found concert should show at once). Alternative: count followers to rank. Rejected for now: two users, so followers carry no signal yet.
+With no recognised country `$1` is NULL, so `here` is 0 for every artist and the order is by `anywhere`. The country name is the English name the fan app derives from the time zone, not an ISO short name (`South Korea`, not "Korea, Republic of"); a table maps exactly the names of the fan app's timezone table (i18n "Mapping table coverage") to ISO 3166-1 alpha-2 (`Japan` → `JP`, `United States` → `US`, `South Korea` → `KR`, ...), and any other name maps to none, as the spec's "Country not recognized" requires. The offered-to-fans condition is in the query, before `LIMIT`, so the limit counts only artists the fan can be shown. Upcoming uses each venue's own date, as the concert repository does. `ArtistUseCase.ListTop` calls it and returns its result, and keeps no cache (the spec removes the 6-hour reuse: the query is cheap and a newly found concert should show at once). Alternative: count followers to rank. Rejected for now: two users, so followers carry no signal yet.
 
 ### D5. Last.fm leaves in three steps
 
@@ -82,13 +83,14 @@ With no recognised country `$1` is NULL, so `here` is 0 for every artist and the
 
 - [MusicBrainz answers 503 "busy" often, and the 1 request per second limit is per IP: the API pods and the concert jobs probably leave through one Cloud NAT address (not verified)] → The client's retries and the 6-hour search cache stay; a failed search shows the existing retryable search-failure snack. The dump change removes the dependency.
 - [Labs has no terms, rate limit or stability promise, and its host may serve a browser check] → A non-JSON answer is Unavailable, never parsed; the fan app already tops up the bubbles from ListTop when similar artists fail or run out ("Initial load tops up a sparse discovery field").
-- [Few artists may have upcoming concerts in Japan, so the first bubbles could be fewer than 50] → The query tops up with artists from other countries; task 1.1 counts them in prod before the backend PR, and the number goes in the PR.
+- [Few artists may have upcoming concerts in Japan, so the first bubbles could be fewer than 50] → The query tops up with artists from other countries, and counts only artists offered to fans before its limit, so it returns 50 whenever 50 offered artists have an upcoming concert anywhere; task 2.1 counts them in prod before the backend PR, and the number goes in the PR.
 - [MusicBrainz search has no popularity order, so an obscure namesake may rank above the famous artist] → Accepted until the dump change; the namesake choice already covers ambiguous names.
 - [The MusicBrainz web service asks commercial users to choose a paid plan, and Labs states no terms] → Owner's interim choice (2026-12-02), until the dump change; recorded here so it is not forgotten.
 - [This change's Discovery and page-help deltas start from texts that `refine-fan-web-screens-and-venue-names` adds] → Archive that change first.
 
 ## Migration Plan
 
+0. specification: a comment-only proto PR rewrites `ArtistService`'s comments (Last.fm, the ListTop data sources, `ListTopRequest.country` and `.tag`, ListSimilar's NOT_FOUND) and is released, so the contract backend and frontend read matches the behaviour; no generated code changes.
 1. backend: one PR for D1–D5 step 1 and its tests; merge and release; check in prod that Search, ListSimilar and ListTop answer.
 2. frontend: one PR for D6; merge and release (independent of 1, but released after it so the help and privacy text match the live backend).
 3. cloud-provisioning: remove the Last.fm key (D5 step 2) once the backend release runs in prod.
