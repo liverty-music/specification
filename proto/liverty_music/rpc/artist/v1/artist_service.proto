@@ -2,8 +2,9 @@ syntax = "proto3";
 
 // Package liverty_music.rpc.artist.v1 provides gRPC service definitions for artist management.
 //
-// This package includes the ArtistService which handles artist discovery and
-// integration with external recommendation engines. Registering an artist
+// This package includes the ArtistService which handles artist discovery: name
+// search in the music catalog, similar artists from a listening service, and
+// the artists with upcoming concerts. Registering an artist
 // directly is an admin operation (liverty_music.rpc.admin.artist.v1).
 package liverty_music.rpc.artist.v1;
 
@@ -11,8 +12,9 @@ import "buf/validate/validate.proto";
 import "liverty_music/entity/v1/artist.proto";
 
 // ArtistService provides operations for discovering and managing musical performers.
-// It acts as a gateway for artist metadata and handles integration with external
-// recommendation engines like Last.fm.
+// Name search reads the music catalog (MusicBrainz) and similar artists come from
+// a listening service (ListenBrainz); the top artists are read from Liverty
+// Music's own concerts.
 service ArtistService {
   // List retrieves a collection of all registered artists in the database.
   // This is primarily used for administrative views and full catalog lookups.
@@ -31,21 +33,26 @@ service ArtistService {
   // - INVALID_ARGUMENT: The search query is missing or too short.
   rpc Search(SearchRequest) returns (SearchResponse);
 
-  // ListSimilar retrieves artists similar to a specified artist using recommendation engines.
+  // ListSimilar retrieves artists similar to a specified artist from a listening
+  // service, looked up by the seed artist's MBID. A seed the service has no
+  // recommendations for gets an empty list.
   //
   // Possible errors:
-  // - NOT_FOUND: The specified seed artist could not be found or has no recommendations.
+  // - NOT_FOUND: No registered artist has the seed artist id.
+  // - UNAVAILABLE: The listening service cannot be reached.
   rpc ListSimilar(ListSimilarRequest) returns (ListSimilarResponse);
 
-  // ListTop retrieves popular artists from one of three data sources,
-  // selected by the following priority:
-  //
-  //   1. tag is set       → tag-based global chart (country is ignored)
-  //   2. country is set   → region-based chart
-  //   3. both empty       → global chart
+  // ListTop retrieves the registered artists offered to fans that have an
+  // upcoming concert, read from Liverty Music's own store. Artists with upcoming
+  // concerts in the given country come first, ordered by their number of
+  // upcoming concerts there; the rest are ordered by their upcoming concerts
+  // anywhere. With no country, or a country name it does not recognize, every
+  // artist is ordered by its upcoming concerts anywhere. The tag is ignored.
   //
   // Possible errors:
-  // - INVALID_ARGUMENT: The specified country name is invalid.
+  // - INVALID_ARGUMENT: The tag is longer than 50 characters or the limit is
+  //   out of range.
+  // - UNAVAILABLE: The store cannot be reached.
   rpc ListTop(ListTopRequest) returns (ListTopResponse);
 
   // ChooseNamesake returns the Artist a fan means among an Ambiguous Artist's
@@ -106,19 +113,18 @@ message ListSimilarResponse {
 
 // ListTopRequest specifies the parameters for retrieving popular artists.
 message ListTopRequest {
-  // Optional. ISO 3166-1 country name (e.g., "Japan").
-  // Used for region-based charts. Ignored when tag is set.
-  // If both country and tag are empty, the system returns a global chart.
+  // Optional. The English country name the fan app derives from the device's
+  // time zone (e.g., "Japan", "United States", "South Korea"); not an ISO
+  // 3166-1 short name. Artists with upcoming concerts in this country come
+  // first. When empty or not recognized, artists are ordered by their upcoming
+  // concerts in every country.
   string country = 1;
 
-  // Optional. Genre or tag filter (e.g., "rock", "pop", "anime").
-  // When set, returns a global genre chart — country is ignored because
-  // the upstream data source does not support combined tag + country filtering.
-  // When empty, returns top artists across all genres (regional or global).
+  // Ignored. Formerly a genre filter; kept for wire compatibility.
   string tag = 2 [(buf.validate.field).string.max_len = 50];
 
   // Optional. Maximum number of top artists to return.
-  // When 0 or omitted, the server applies its default limit.
+  // When 0 or omitted, the server returns at most 50.
   int32 limit = 3 [(buf.validate.field).int32 = {
     gte: 0
     lte: 100
@@ -142,8 +148,9 @@ message ChooseNamesakeResponse {
   entity.v1.Artist artist = 1;
 }
 
-// ListTopResponse contains the chart of popular artists.
+// ListTopResponse contains the artists with upcoming concerts.
 message ListTopResponse {
-  // The collection of top artist entities based on popularity charts.
+  // The artists offered to fans with upcoming concerts, the requested
+  // country's first.
   repeated entity.v1.Artist artists = 1;
 }
