@@ -7,7 +7,7 @@
 
 - [ ] 2.1 Rework `concert-sheet-hero` to the three states of design decision 4 (empty `src` is loading, `decode()` before loaded, `error` removes the hero and logs a warning), with the skeleton on `loading` and the reduced-motion presentation; verify with the stories of 2.2
 - [ ] 2.2 Add `concert-sheet-hero.stories.ts` with `Loading`, `Loaded`, `Failed`, the `reduced-motion`-tagged story and the `PreviewAndOriginal` story of design decision 5; the play functions carry `@spec` annotations for "Skeleton while the image loads", "Image fades in after decoding", "Image cannot be loaded" and "Reduced motion"; verify that `npm run test-storybook` passes the new stories in the four Storybook projects, and open `PreviewAndOriginal` in Storybook to judge the 400 px image by eye on a 390 px column
-- [ ] 2.3 Add the `PreviewAndOriginal` finding to the pull request description: a screenshot of the two images and the owner's verdict on the softness (accept, or switch the constant to the original, or plan the blur-up)
+- [ ] 2.3 Add the `PreviewAndOriginal` finding to the pull request description: a screenshot of the two images and the owner's verdict on the softness (accept; or switch the constant to the 200 px `/preview/` copy, which the requirement still allows; or open a new change that amends the requirement for a blur-up or the original)
 
 ## 3. Production check (after the frontend release is live)
 

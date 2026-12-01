@@ -22,7 +22,7 @@ The remaining wait after the size is removed is the connection: from this machin
 
 ### 1. The preview address is derived in the frontend, by a pure function
 
-`entities/artist.ts` gains a function that, for an address on `assets.fanart.tv` whose path starts with `/fanart/`, returns the address with that first segment replaced by `/bigpreview/`; any other address is returned unchanged. The hero's address goes through it in `eventBackgroundUrl` (`concert-sheet-utils.ts`); `bestBackgroundUrl` keeps returning the original for any caller that needs it. The size is one named constant, so changing to `/preview/` or back to the original is a one-line change.
+`entities/artist.ts` gains a function that, for an address on `assets.fanart.tv` whose path starts with `/fanart/`, returns the address with that first segment replaced by `/bigpreview/`; any other address is returned unchanged. The hero's address goes through it in `eventBackgroundUrl` (`concert-sheet-utils.ts`); `bestBackgroundUrl` keeps returning the original for any caller that needs it. The size is one named constant, so changing to `/preview/` (200 px) is a one-line change that the requirement still allows. Serving the original, even after a preview (a blur-up), contradicts the requirement ("never as the original") and needs its own change that amends it first.
 
 Alternatives: the backend returns the preview address (a proto or mapping change and a release of the backend for what is a vendor URL convention; rejected). Self-hosted WebP on the app's CDN (removes the last 0.3 s, but needs a download, a resize, storage, a backfill and a rights decision; kept as a later option).
 
@@ -50,7 +50,7 @@ After the release is live, a read-only Playwright run in a 390x844 phone context
 
 ## Risks / Trade-offs
 
-- [A 400 px image is soft on a 2x or 3x screen] → judged by eye in the `PreviewAndOriginal` story and on a phone; the size is one constant, and a blur-up is the next step.
+- [A 400 px image is soft on a 2x or 3x screen] → judged by eye in the `PreviewAndOriginal` story and on a phone; the size is one constant, and a blur-up is a later change that amends the requirement.
 - [fanart.tv changes or removes the preview paths] → the hero is removed and a warning is logged (decision 4); the prod check and the log show it.
 - [The first byte still takes about 0.3 s once connected, and up to 1 s on a cold connection if `preconnect` is ignored] → measured after release; the own-CDN option below is the remedy.
 - [Rights] → the images are shown as they are today, from fanart.tv's own host at a URL its API description recommends; nothing is stored or re-served by the app.
