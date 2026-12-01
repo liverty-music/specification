@@ -8,11 +8,11 @@ The system SHALL provide the onboarding Artists view as a reusable discovery exp
 - **THEN** the system SHALL display the physics-based artist Artists view (same as onboarding)
 - **AND** the Discovery Orb SHALL be displayed at the bottom
 - **AND** tapping a bubble SHALL trigger the absorption animation and follow the artist (kept on the device for a guest, sent to the server for a signed-in fan)
-- **AND** the page SHALL be laid out as the search bar, the onboarding progress row under it while onboarding, and the bubble area filling the rest, with no genre chip row until the search bar has focus (see "The search bar's trailing slot and the genre chips")
+- **AND** the page SHALL be laid out as the search bar, the onboarding progress row under it while onboarding, and the bubble area filling the rest, with no genre chip row until focus is on the search bar (see "The search bar's trailing slot and the genre chips")
 
 #### Scenario: Genre filtering
 - **WHEN** the Artists view is displayed
-- **THEN** genre/tag chips SHALL be available under the search bar while it has focus, above the bubble area (e.g., Rock, Pop, Anime, Jazz, Electronic, Hip-Hop)
+- **THEN** genre/tag chips SHALL be available under the search bar while focus is on the search bar or the chips, above the bubble area (e.g., Rock, Pop, Anime, Jazz, Electronic, Hip-Hop)
 - **AND** tapping a genre chip SHALL regenerate bubbles with artists from that genre via `ArtistService.ListTop` with the selected tag
 - **AND** genre results SHALL be global (not country-filtered), because the top-artist listing does not accept a genre and a country together
 - **AND** the active genre chip SHALL be visually highlighted
@@ -65,7 +65,7 @@ The Discovery tab SHALL provide a Reset control that returns the bubble field to
 - **THEN** the Reset control SHALL be shown in the trailing slot of the search bar, and no other control SHALL be shown in that slot
 
 #### Scenario: A genre is active
-- **WHEN** a genre filter is active and the search bar has no focus
+- **WHEN** a genre filter is active and focus is on neither the search bar nor the chips
 - **THEN** the Reset control SHALL carry its badge, so the fan can tell the bubbles are filtered while the genre chips are closed
 
 #### Scenario: Reset control is accessible
@@ -74,7 +74,7 @@ The Discovery tab SHALL provide a Reset control that returns the bubble field to
 - **AND** SHALL be operable as a button
 
 ### Requirement: Search and genre filter available during onboarding
-The search bar SHALL be visible and functional during onboarding, and the genre filter chips SHALL be available and functional (they open while the search bar has focus), allowing users to find specific artists they already know.
+The search bar SHALL be visible and functional during onboarding, and the genre filter chips SHALL be available and functional (they open while focus is on the search bar or the chips), allowing users to find specific artists they already know.
 
 #### Scenario: Onboarding user searches for an artist
 - **WHEN** the user is in onboarding mode and types a query into the search bar
@@ -246,7 +246,7 @@ A tap SHALL switch the view. The arrows SHALL make a half turn, always in the sa
 
 ### Requirement: The search bar's trailing slot and the genre chips
 
-The Discovery search bar SHALL hold one control in its trailing slot at a time: the Clear control while the query is not empty, and the Reset control otherwise. The genre chips SHALL NOT take a row of their own at rest: they open directly under the search bar, drawn over the progress row and the top of the bubble area without moving either, while it has focus and its query is empty, and close when it loses focus or the fan starts typing. Choosing a chip SHALL take focus off the search bar, close the chips and load the bubbles of that genre. Pressing Enter in the search bar, and the 2000 ms wait before a search is sent, are unchanged.
+The Discovery search bar SHALL hold one control in its trailing slot at a time: the Clear control while the query is not empty, and the Reset control otherwise. The genre chips SHALL NOT take a row of their own at rest: they open directly under the search bar, drawn over the progress row and the top of the bubble area without moving either, while focus is on the search bar or on one of the chips and the query is empty, and close when focus leaves both or the fan starts typing. Choosing a chip SHALL take focus off the search bar, close the chips and load the bubbles of that genre. Pressing Enter in the search bar, and the 2000 ms wait before a search is sent, are unchanged.
 
 #### Scenario: At rest
 
@@ -258,6 +258,11 @@ The Discovery search bar SHALL hold one control in its trailing slot at a time: 
 - **WHEN** the fan focuses the search bar while its query is empty
 - **THEN** the genre chips open under the search bar
 - **AND** the bubble field is not rebuilt
+
+#### Scenario: Moving to a chip keeps the chips open
+
+- **WHEN** the chips are open and the fan moves focus from the search bar's input to a chip, by Tab or by touch
+- **THEN** the chips stay open and the chip can be chosen
 
 #### Scenario: Typing swaps Reset for Clear
 

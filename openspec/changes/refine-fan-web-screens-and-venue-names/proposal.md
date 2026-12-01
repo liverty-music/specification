@@ -37,6 +37,7 @@ None.
 - `components/infrastructure/fan/web/global/ui-primitives`: adds a limit on the row-by-row fade's total time.
 - `components/infrastructure/fan/web/route/timetable`: adds the translucent month-jump capsule.
 - `components/infrastructure/fan/web/route/discovery`: "Artists view re-experience on Discovery tab", "Reset to Top 50 control", "Search and genre filter available during onboarding", "Onboarding progress row", "DNA Extraction UI Concept", "Small-screen bubble and orb density adaptation" and "Swap tile switches between the Artists view and the Concerts view" (one row, trailing slot, chips on focus), plus a new requirement for the trailing slot and the chips.
+- `components/infrastructure/fan/web/global/page-help`: "Page-specific Help Content" (the Discovery genre tip says to tap the search bar).
 - `components/infrastructure/fan/web/route/tickets`: "Tickets grouped by event with their face" (renamed "Tickets grouped by event"), "A ticket opens as a virtual ticket" and "One QR code for the tickets entering together"; "A ticket card answers a pointer" is replaced by "A ticket row answers a pointer".
 - `components/entity/venue`: "Listed venue name normalization" (a repeated leading prefecture).
 
