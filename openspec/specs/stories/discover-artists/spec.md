@@ -62,8 +62,8 @@ An artist's images SHALL be checked again by the daily image run once its last c
 - **WHEN** an artist is registered through ArtistUseCase.Create
 - **THEN** its images are first checked once its announcement is handled
 
-### Requirement: Discovery offers only verified artists whose activity has not ended
-ArtistUseCase.Search, ArtistUseCase.ListTop and ArtistUseCase.ListSimilar SHALL return only artists whose mbid_status is Verified and whose activity_ended is false, so every artist a fan is offered to follow is one concert search looks for and whose MBID was checked against its namesakes. An artist whose MBID is Ambiguous SHALL reach an admin: an error is logged, which alerts an admin, and the admin console's Artist MBIDs screen offers its namesakes until the admin chooses one with ArtistUseCase.CorrectMBID. ArtistUseCase.VerifyMBID SHALL read an artist's activity status when the artist is registered, and ArtistUseCase.Refresh SHALL read it again at least once every 30 days, whether or not anyone follows it, to keep activity_ended in line with the music catalog. A hiatus is not an ended activity: an artist on hiatus is still offered.
+### Requirement: Discovery offers verified artists whose activity has not ended, and lets a fan choose among ambiguous namesakes
+ArtistUseCase.ListTop and ArtistUseCase.ListSimilar SHALL return only artists whose mbid_status is Verified and whose activity_ended is false, and ArtistUseCase.Search SHALL return those and also the Ambiguous artists with recorded namesakes, so every artist a fan follows is one concert search looks for and whose MBID was checked against its namesakes. Following an Ambiguous artist SHALL let the fan choose among its well-known namesakes (ArtistUseCase.ChooseNamesake), and the chosen artist is followed. The admin console's Artist MBIDs screen still lists the Ambiguous artists, so an admin can set an MBID the namesakes do not include with ArtistUseCase.CorrectMBID. ArtistUseCase.VerifyMBID SHALL read an artist's activity status when the artist is registered, and ArtistUseCase.Refresh SHALL read it again at least once every 30 days, whether or not anyone follows it, to keep activity_ended in line with the music catalog. A hiatus is not an ended activity: an artist on hiatus is still offered.
 
 #### Scenario: Dissolved group in the chart
 - **WHEN** a dissolved group whose activity_ended is true is in the Japan chart
@@ -82,8 +82,8 @@ ArtistUseCase.Search, ArtistUseCase.ListTop and ArtistUseCase.ListSimilar SHALL 
 - **THEN** that call does not return it, and after its announcement is handled it is Verified with activity_ended true and still not returned
 
 #### Scenario: Artist whose MBID is ambiguous
-- **WHEN** a fan searches for a name that two catalog artists without an official homepage share, and the result was not registered before
-- **THEN** the search does not return it; after its announcement is handled it is Ambiguous, an admin is alerted, the Artist MBIDs screen lists it with both namesakes, and searches still do not return it
+- **WHEN** a fan searches for a name that two well-known catalog artists share, and the result was not registered before
+- **THEN** the search does not return it; after its announcement is handled it is Ambiguous with both namesakes recorded, no error is logged, the next search returns it, and following it lets the fan choose one of the two, which is followed
 
 #### Scenario: Admin resolves an ambiguous artist
 - **WHEN** an admin chooses one of an Ambiguous artist's namesakes on the Artist MBIDs screen
