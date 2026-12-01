@@ -53,9 +53,9 @@ ListTop SHALL take a country, given as its ISO 3166-1 English short name (for ex
 
 ### Requirement: ListTop reports a store failure
 
-ListTop SHALL fail with Internal when the store cannot be read.
+ListTop SHALL fail with Unavailable when the store cannot be reached.
 
-#### Scenario: Store unavailable
+#### Scenario: Store unreachable
 
-- **WHEN** the store cannot be read
-- **THEN** ListTop fails with Internal
+- **WHEN** the store cannot be reached
+- **THEN** ListTop fails with Unavailable

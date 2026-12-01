@@ -56,7 +56,7 @@ ArtistUseCase.ListTop SHALL take a country, a tag of at most 50 characters and a
 
 ArtistUseCase.ListTop SHALL return the errors of Artist.ListTop unchanged.
 
-#### Scenario: Store unavailable
+#### Scenario: Store unreachable
 
-- **WHEN** Artist.ListTop fails with Internal
-- **THEN** ListTop fails with Internal
+- **WHEN** Artist.ListTop fails with Unavailable
+- **THEN** ListTop fails with Unavailable
