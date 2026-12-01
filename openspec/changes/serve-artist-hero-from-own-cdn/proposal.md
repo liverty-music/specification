@@ -38,7 +38,7 @@ The app also shows none of the credit CC BY 3.0 asks for, although it shows fana
 ## Impact
 
 - **specification**: proto `Fanart.artist_hero` (new message `ArtistHero`, field 7; 3, 4 and 6 stay reserved), then a Release and BSR generation.
-- **backend**: a migration adds `artists.hero_fanart_image_id` (nullable text), a new job `artist-hero-mirror` and its Docker target (libvips, like `series-image-consumer`), the hero processor, storage and the pb mapper. Merging applies the migration to production.
+- **backend**: a migration adds `artists.hero_fanart_image_id` (nullable text), a new job `artist-hero-mirror` and its Docker target (libvips, like `series-image-consumer`), the hero processor, storage, and an `ArtistHeroURLBuilder` that the fan-facing handlers use to set `artist_hero`. Merging applies the migration and a grant migration to production.
 - **cloud-provisioning**: a CronJob (19:30 JST, 512Mi), its service account and write access to the served bucket through `ObjectStorageComponent`. The production `pulumi up` is the owner's step; merging to `main` runs the dev `pulumi up` automatically, and dev is stopped.
 - **frontend**: `concert-sheet-hero` (`srcset`, `sizes`), removal of `fanartPreviewUrl` and its spec, `index.html` (preconnect and content security policy), the Settings row and the licences page, `ja` and `en` locales.
 - **Production check** (dev is stopped): the job's first run (1,823 of 5,859 artists have a background), objects served from the CDN host, and the width the browser picks at 390 px and 3x.

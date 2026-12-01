@@ -45,7 +45,7 @@ When the artist has a hero_fanart_image_id that is not the catalog id of any art
 - **THEN** hero_fanart_image_id is not removed, MirrorHero fails, and the next run tries again
 
 ### Requirement: Only safe originals from the image catalog become heroes
-MirrorHero SHALL fetch an original only from the image catalog's own image host, with a limit of 30 seconds, and SHALL accept it only when it is a JPEG, PNG or WebP of at most 10 MB whose width and height are each at most 8000 px and whose pixel count is at most 50,000,000, checked before the image is fully decoded. It SHALL remove all embedded metadata from the images it makes. An original that fails these checks, is on another host, is reached only through a redirect to another host, or no longer exists at the catalog (the host answers not found or gone) SHALL give no new hero, SHALL leave the artist's hero and hero_fanart_image_id as they were except as the removal requirement says, SHALL be logged, and SHALL NOT make MirrorHero fail.
+MirrorHero SHALL fetch an original only from the image catalog's own image host, with a limit of 30 seconds, and SHALL accept it only when it is a JPEG, PNG or WebP of at most 10 MB whose width and height are each at most 8000 px and whose pixel count is at most 50,000,000, checked before the image is fully decoded. It SHALL remove all embedded metadata from the images it makes. An original that fails these checks, is on another host, is answered with a redirect, or no longer exists at the catalog (the host answers not found or gone) SHALL give no new hero, SHALL leave the artist's hero and hero_fanart_image_id as they were except as the removal requirement says, SHALL be logged, and SHALL NOT make MirrorHero fail.
 
 #### Scenario: Valid original
 - **WHEN** the original is a 1920×1080 JPEG of 560 KB from the image catalog's host
@@ -55,9 +55,9 @@ MirrorHero SHALL fetch an original only from the image catalog's own image host,
 - **WHEN** the best background's address is on a host other than the image catalog's image host
 - **THEN** nothing is fetched, the artist keeps what it had, the case is logged, and MirrorHero succeeds
 
-#### Scenario: Redirect to another host
-- **WHEN** the image catalog's host answers with a redirect to another host
-- **THEN** nothing is fetched from that host, the artist keeps what it had, the case is logged, and MirrorHero succeeds
+#### Scenario: Redirect
+- **WHEN** the image catalog's host answers with a redirect
+- **THEN** the redirect is not followed, the artist keeps what it had, the case is logged, and MirrorHero succeeds
 
 #### Scenario: Original gone
 - **WHEN** the image catalog's host answers that the original does not exist
@@ -72,7 +72,7 @@ MirrorHero SHALL fetch an original only from the image catalog's own image host,
 - **THEN** it is rejected and the artist keeps what it had
 
 ### Requirement: MirrorHero reports infrastructure failures
-MirrorHero SHALL fail with Unavailable when the image catalog's host cannot be reached or answers with any status other than success, not found or gone (a refusal or a rate limit included), or when Artist.UpdateHero, ArtistHero.Store or ArtistHero.Delete fails with Unavailable; it SHALL return any other error of those operations unchanged.
+MirrorHero SHALL fail with Unavailable when the image catalog's host cannot be reached or answers with any status other than success, a redirect, not found or gone (a refusal or a rate limit included), or when Artist.UpdateHero, ArtistHero.Store or ArtistHero.Delete fails with Unavailable; it SHALL return any other error of those operations unchanged.
 
 #### Scenario: Image host unreachable
 - **WHEN** the image catalog's host cannot be reached
