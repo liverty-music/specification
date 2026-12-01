@@ -2,7 +2,7 @@
 
 ## Purpose
 
-ArtistUseCase.Search finds artists whose names match a fan's query in the listening service and returns the registered ones offered to fans: Verified, with an activity that has not ended, so any result can be followed. A match not registered before is registered Unverified without reading the music catalog and is not returned; its announcement verifies its MBID, and a later search returns it. A result reused from an earlier search is filtered again with the artists' current status.
+ArtistUseCase.Search finds artists whose names match a fan's query in the music catalog's search and returns the registered ones offered to fans: Verified, with an activity that has not ended, so any result can be followed. A match not registered before is registered Unverified without reading the music catalog and is not returned; its announcement verifies its MBID, and a later search returns it. A result reused from an earlier search is filtered again with the artists' current status.
 
 ## Requirements
 

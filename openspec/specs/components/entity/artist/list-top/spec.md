@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Looks up the currently popular artists in the music catalog, for a genre tag, a country, or worldwide.
+Lists the registered artists with upcoming concerts, those with the most upcoming concerts in a given country first: Liverty Music's own store, read in place of a listening chart.
 
 ## Requirements
 

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-ArtistUseCase.ListTop returns the currently popular artists for a genre tag, else for a country, else worldwide. Each result is registered as an artist (Unverified when new), and only the artists offered to fans, Verified and with an activity that has not ended, are returned, so each can be followed.
+ArtistUseCase.ListTop returns the registered artists with upcoming concerts, the most in the fan's country first, that are offered to fans: Verified and with an activity that has not ended, so each can be followed. It reads only Liverty Music's own store, registers nothing and ignores a genre tag.
 
 ## Requirements
 

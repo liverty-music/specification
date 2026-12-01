@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Looks up, in the listening service, artists musically similar to a given artist.
+Looks up, in the listening service (listening-based similarity data), artists musically similar to a given artist, by that artist's MBID.
 
 ## Requirements
 
