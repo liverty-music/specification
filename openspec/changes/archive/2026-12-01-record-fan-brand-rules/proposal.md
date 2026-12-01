@@ -32,6 +32,6 @@ None. This change is documentation, code comments and two test fixes. No require
 ## Impact
 
 - frontend: `AGENTS.md`, `src/components/bottom-nav-bar/bottom-nav-bar.css` (comment only), `src/components/coach-mark/coach-mark.stories.ts`, `src/components/timetable-grid/timetable-grid.stories.ts`.
-- frontend#1166 is closed when `main` CI passes after the merge.
+- frontend#1166 is closed on the issue itself once a scheduled `main` run passes; that close-out is not a task of this change.
 - The local agent memory `feedback-fan-copy-tone` is replaced by a pointer to `AGENTS.md`, so the rule lives in one place.
 - No production effect: the app's code and styles do not change.
