@@ -66,6 +66,10 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     env:
+      # The id of the `liverty-music-ci-reader` App, only so that a step `if`
+      # can tell whether the secret is set (the `secrets` context is not
+      # available there). It is not a secret; the private key is.
+      CI_READER_APP_ID: ${{ secrets.CI_READER_APP_ID }}
       # Keep in sync with the version pinned in README.md / AGENTS.md.
       OPENSPEC_VERSION: 1.13.2
       OPENSPEC_TELEMETRY: "0"
@@ -171,17 +175,33 @@ jobs:
       # branches must carry an @spec-annotated test for every ADDED/MODIFIED
       # scenario (or an @spec-manual exemption in the change). The repos are
       # public, so an anonymous shallow clone works today. With the
-      # IMPLEMENTING_REPOS_TOKEN secret set (Contents: read on the three
-      # repositories), the clone authenticates, so it keeps working when one
-      # of them turns private (cloud-provisioning
-      # docs/runbooks/repository-visibility.md). The token reaches git through
-      # GIT_CONFIG_* environment variables, never a URL or an argument. An
-      # expired token fails the clone even of a public repository: renew the
-      # secret, or delete it while every repository is public.
+      # `liverty-music-ci-reader` App configured (the CI_READER_APP_ID and
+      # CI_READER_APP_PRIVATE_KEY secrets), the clone authenticates with a
+      # one-hour token that can only read the contents of the three
+      # repositories, so it keeps working when one of them turns private
+      # (cloud-provisioning docs/runbooks/repository-visibility.md and
+      # ci-reader-app.md). A key that is set but wrong fails the mint step
+      # instead of falling back to the anonymous clone.
+      - name: Mint a read-only token for the implementing repositories
+        id: reader-token
+        if: steps.archived.outputs.names != '' && env.CI_READER_APP_ID != ''
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
+        with:
+          app-id: ${{ secrets.CI_READER_APP_ID }}
+          private-key: ${{ secrets.CI_READER_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: |
+            backend
+            frontend
+            cloud-provisioning
+          permission-contents: read
+
+      # The token reaches git through GIT_CONFIG_* environment variables, never
+      # a URL or an argument.
       - name: Clone implementing repositories
         if: steps.archived.outputs.names != ''
         env:
-          TOKEN: ${{ secrets.IMPLEMENTING_REPOS_TOKEN }}
+          TOKEN: ${{ steps.reader-token.outputs.token }}
         run: |
           if [ -n "${TOKEN}" ]; then
             export GIT_CONFIG_COUNT=1
