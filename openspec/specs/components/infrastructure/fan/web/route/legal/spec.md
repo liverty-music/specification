@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Defines the in-app Terms of Service, Privacy Policy, and OSS Licenses pages: their stable routes, guest reachability, ja/en localization, the required disclosure content for each document, and the build-time auto-generation of the OSS license list.
+Defines the in-app Terms of Service, Privacy Policy, and Licenses and Credits pages: their stable routes, guest reachability, ja/en localization, the required disclosure content for each document, and the build-time auto-generation of the OSS license list.
 
 ## Requirements
 
