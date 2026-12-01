@@ -7,7 +7,7 @@ An ArtistHero is the app's own served copy of an artist's best background image,
 | attribute | meaning | constraint |
 |-----------|---------|------------|
 | artist | the Artist the hero shows | required |
-| fanart_image_id | the catalog id of the background image the hero was made from | required; the id of one image in the artist's artist_background |
+| fanart_image_id | the catalog id of the background image the hero was made from | required; the id the image had in the artist's artist_background when the hero was made, which the artist's images may no longer list |
 | images | the copies, one per standard width | exactly four; each holds the width it is offered at and the address it is served at |
 
 ```mermaid

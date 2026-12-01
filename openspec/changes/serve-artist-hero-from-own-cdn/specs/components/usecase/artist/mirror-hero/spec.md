@@ -25,19 +25,27 @@ ArtistHeroMirrorUseCase.MirrorHero SHALL take an artist and compare the catalog 
 - **WHEN** ArtistHero.Delete fails for the hero from A after the hero from B was stored
 - **THEN** hero_fanart_image_id is still A, MirrorHero fails, and the next run makes the same replacement again
 
-### Requirement: MirrorHero removes the hero of an artist whose background is gone
-When the artist has a hero_fanart_image_id and no artist_background image, MirrorHero SHALL call ArtistHero.Delete for that hero and then Artist.UpdateHero with no id, so no image the image catalog no longer lists stays served and the artist shows no hero.
+### Requirement: MirrorHero removes a hero whose image the image catalog no longer lists
+When the artist has a hero_fanart_image_id that is not the catalog id of any artist_background image the artist now has, MirrorHero SHALL call ArtistHero.Delete for that hero and then Artist.UpdateHero with no id, unless it makes a new hero from the artist's best background (the replacement requirement above), so no image the image catalog no longer lists stays served and the artist shows no hero it cannot show. A hero whose image is still listed SHALL be kept while no new hero can be made.
 
 #### Scenario: Background withdrawn at the catalog
 - **WHEN** an artist's hero_fanart_image_id is A and its fanart now has no artist_background image
 - **THEN** the images of the hero from A are deleted and hero_fanart_image_id is removed
+
+#### Scenario: Withdrawn image and an unusable new background
+- **WHEN** an artist's hero_fanart_image_id is A, its fanart now lists only image B as a background, and B's original cannot be used (see the safety requirement)
+- **THEN** the images of the hero from A are deleted and hero_fanart_image_id is removed
+
+#### Scenario: Still listed but no longer best, new background unusable
+- **WHEN** an artist's hero_fanart_image_id is A, A is still listed, the best background is now B, and B's original cannot be used
+- **THEN** the hero from A and hero_fanart_image_id stay as they were
 
 #### Scenario: Deletion fails
 - **WHEN** ArtistHero.Delete fails
 - **THEN** hero_fanart_image_id is not removed, MirrorHero fails, and the next run tries again
 
 ### Requirement: Only safe originals from the image catalog become heroes
-MirrorHero SHALL fetch an original only from the image catalog's own image host, with a limit of 30 seconds, and SHALL accept it only when it is a JPEG, PNG or WebP of at most 10 MB whose width and height are each at most 8000 px and whose pixel count is at most 50,000,000, checked before the image is fully decoded. It SHALL remove all embedded metadata from the images it makes. An original that fails these checks, is on another host, or no longer exists at the catalog SHALL give no hero, SHALL leave the artist's hero and hero_fanart_image_id as they were, SHALL be logged, and SHALL NOT make MirrorHero fail.
+MirrorHero SHALL fetch an original only from the image catalog's own image host, with a limit of 30 seconds, and SHALL accept it only when it is a JPEG, PNG or WebP of at most 10 MB whose width and height are each at most 8000 px and whose pixel count is at most 50,000,000, checked before the image is fully decoded. It SHALL remove all embedded metadata from the images it makes. An original that fails these checks, is on another host, is reached only through a redirect to another host, or no longer exists at the catalog (the host answers not found or gone) SHALL give no new hero, SHALL leave the artist's hero and hero_fanart_image_id as they were except as the removal requirement says, SHALL be logged, and SHALL NOT make MirrorHero fail.
 
 #### Scenario: Valid original
 - **WHEN** the original is a 1920×1080 JPEG of 560 KB from the image catalog's host
@@ -46,6 +54,10 @@ MirrorHero SHALL fetch an original only from the image catalog's own image host,
 #### Scenario: Other host
 - **WHEN** the best background's address is on a host other than the image catalog's image host
 - **THEN** nothing is fetched, the artist keeps what it had, the case is logged, and MirrorHero succeeds
+
+#### Scenario: Redirect to another host
+- **WHEN** the image catalog's host answers with a redirect to another host
+- **THEN** nothing is fetched from that host, the artist keeps what it had, the case is logged, and MirrorHero succeeds
 
 #### Scenario: Original gone
 - **WHEN** the image catalog's host answers that the original does not exist
@@ -60,10 +72,14 @@ MirrorHero SHALL fetch an original only from the image catalog's own image host,
 - **THEN** it is rejected and the artist keeps what it had
 
 ### Requirement: MirrorHero reports infrastructure failures
-MirrorHero SHALL fail with Unavailable when the image catalog's host cannot be reached or answers with a server error, or when Artist.UpdateHero, ArtistHero.Store or ArtistHero.Delete fails with Unavailable; it SHALL return any other error of those operations unchanged.
+MirrorHero SHALL fail with Unavailable when the image catalog's host cannot be reached or answers with any status other than success, not found or gone (a refusal or a rate limit included), or when Artist.UpdateHero, ArtistHero.Store or ArtistHero.Delete fails with Unavailable; it SHALL return any other error of those operations unchanged.
 
 #### Scenario: Image host unreachable
 - **WHEN** the image catalog's host cannot be reached
+- **THEN** MirrorHero fails with Unavailable and nothing is stored or recorded
+
+#### Scenario: Image host rate-limits
+- **WHEN** the image catalog's host answers that too many requests were made
 - **THEN** MirrorHero fails with Unavailable and nothing is stored or recorded
 
 #### Scenario: Recording fails
