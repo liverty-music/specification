@@ -164,15 +164,13 @@ The system SHALL provide access to legal and licensing information via in-app ro
 
 #### Scenario: Legal links
 - **WHEN** the About section is displayed
-- **THEN** the system SHALL show links to Terms of Service, Privacy Policy, and OSS Licenses
+- **THEN** the system SHALL show links to Terms of Service, Privacy Policy, and Licenses and Credits (「ライセンスとクレジット」)
 - **AND** each link SHALL target its in-app route (`/legal/terms`, `/legal/privacy`, `/legal/licenses`) rather than an external URL
 - **AND** tapping a link SHALL navigate to the corresponding in-app legal document page
 
 #### Scenario: Contact support
 - **WHEN** a fan taps the お問い合わせ (Contact) row in the About section
 - **THEN** the device's mail app opens a new message to the support email address
-
----
 
 ### Requirement: Sign Out
 The system SHALL allow authenticated users to sign out of their account. The Sign Out control SHALL be rendered only when the user is authenticated and SHALL be hidden for guest (unauthenticated) users. It SHALL stand apart from every other control, in a group of its own below the About section with at least 24px between them, so a tap meant for another row never reaches it. Only the Delete account control SHALL come after it. Activating Sign Out SHALL open a modal confirmation dialog whose Cancel control receives initial focus; only confirming SHALL sign the user out, and Cancel or Escape SHALL close the dialog with the user still signed in.

@@ -12,3 +12,7 @@ Every Artist the fan API returns (in search results, charts, similar artists, a 
 #### Scenario: Artist without a hero
 - **WHEN** the fan API returns an artist that has a background image but no hero yet
 - **THEN** the returned Artist carries no hero
+
+#### Scenario: Hero without catalog images
+- **WHEN** the fan API returns an artist that has a hero but whose cached fanart has no images
+- **THEN** the returned Artist carries a fanart holding only the hero

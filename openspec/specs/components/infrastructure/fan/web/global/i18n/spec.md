@@ -235,7 +235,7 @@ The system SHALL maintain a single registry table in this spec listing every Lay
   - `Screen title — Privacy & Analytics` — JA: `Privacy & Analytics` / EN: `Privacy & Analytics` (key `nav.consent`)
   - `Screen title — Terms of Service` — JA: `Terms of Service` / EN: `Terms of Service` (key `nav.legalTerms`)
   - `Screen title — Privacy Policy` — JA: `Privacy Policy` / EN: `Privacy Policy` (key `nav.legalPrivacy`)
-  - `Screen title — OSS Licenses` — JA: `OSS Licenses` / EN: `OSS Licenses` (key `nav.legalLicenses`)
+  - `Screen title — Licenses & Credits` — JA: `Licenses & Credits` / EN: `Licenses & Credits` (key `nav.legalLicenses`)
   - `Screen title — Signing In` — JA: `Signing In` / EN: `Signing In` (key `nav.signInCallback`)
   - `Screen title — Identity Verification` — JA: `Identity Verification` / EN: `Identity Verification` (key `nav.identityVerificationCallback`)
   - `Screen title — Passkeys` — JA: `Passkeys` / EN: `Passkeys` (key `nav.passkeysCallback`)
