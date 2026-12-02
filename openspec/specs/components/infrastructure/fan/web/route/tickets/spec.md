@@ -1,23 +1,24 @@
 # components/infrastructure/fan/web/route/tickets Specification
 
 ## Purpose
-The fan's tickets screen: the tickets issued to their account, each showing its 特定興行入場券 (covered ticket) face, and the entry QR code the device makes for the tickets entering together, which works without a connection at the venue.
+The fan's tickets screen: the tickets issued to their account, grouped by event (the artist, the title, when and where, and one row per ticket with its seat type and state), each opening as a virtual ticket that carries its 特定興行入場券 (covered ticket) face, and the entry QR code the device makes for the tickets entering together, which works without a connection at the venue.
 
 ## Requirements
 
-### Requirement: Tickets grouped by event with their face
+### Requirement: Tickets grouped by event
 
-The screen SHALL list the signed-in fan's tickets grouped by event, nearest event first. Each ticket SHALL show its event's title, date, venue, open and start times, its seat type's name, and its covered-ticket face: that resale without the Organizer's consent is prohibited, the eligible person's full name and phone number as the fan's User currently records them, and that no seat is assigned. Each ticket SHALL show its state: 未入場 (not yet entered), 出品中 (listed for official resale), 入場済み (entered) with the admit time, リセール済み (resold) for a ticket voided by its Sold listing, or 無効 (void) for any other voided ticket. The last loaded list SHALL stay viewable without a connection.
+The screen SHALL list the signed-in fan's tickets grouped by event, nearest event first. Each event SHALL show the performing artist's name, the event's title, its date, its open and start times and its venue with a link to the venue on a map, and the link that adds it to a calendar, as the concert sheet shows them, followed by the button that shows the entry QR code (see "One QR code for the tickets entering together"). Each of the event's tickets SHALL be one row that shows its seat type's name and its state: 未入場 (not yet entered), 出品中 (listed for official resale), 入場済み (entered) with the admit time, リセール済み (resold) for a ticket voided by its Sold listing, or 無効 (void) for any other voided ticket. A row SHALL NOT repeat the covered-ticket face: that resale without the Organizer's consent is prohibited, the eligible person's full name and phone number as the fan's User currently records them, and that no seat is assigned are on the ticket's virtual ticket (see "A ticket opens as a virtual ticket"), which each row opens. The last loaded list SHALL stay viewable without a connection.
 
 #### Scenario: Fan opens their tickets
 
 - **WHEN** a fan with 3 S席 tickets for one event opens the screen
-- **THEN** the event is shown once with its 3 tickets, each with S席, the resale notice, the fan's full name and phone number and 未入場
+- **THEN** the event is shown once, with its artist, title, date, times, venue and map link, and the button that shows the entry QR code
+- **AND** its 3 tickets are shown as 3 rows, each with S席 and 未入場, and no row shows the fan's name, phone number, the resale notice or 指定なし
 
 #### Scenario: Fan corrected their phone number
 
-- **WHEN** the fan changed their phone number after the tickets were issued and opens the screen with a connection
-- **THEN** each ticket's face shows the new phone number
+- **WHEN** the fan changed their phone number after the tickets were issued, opens the screen with a connection and turns a ticket's virtual ticket over
+- **THEN** its back shows the new phone number
 
 #### Scenario: Refunded ticket
 
@@ -33,6 +34,11 @@ The screen SHALL list the signed-in fan's tickets grouped by event, nearest even
 
 - **WHEN** the fan opens the screen without a connection after loading it earlier
 - **THEN** the tickets loaded earlier are shown
+
+#### Scenario: The artist is named
+
+- **WHEN** a fan with tickets for an event of 米津玄師 opens the screen
+- **THEN** the event shows 米津玄師 together with the event's title
 
 ### Requirement: The entry device is chosen once and moves only when the fan asks
 
@@ -85,12 +91,12 @@ When the fan's WalletPublicKey cannot be read although the screen has a connecti
 
 ### Requirement: One QR code for the tickets entering together
 
-For an event with tickets that are not yet entered, the screen SHALL offer to show the entry QR code. The code SHALL present every not-yet-entered ticket of the event, up to 10, with no way to leave one out, because the fan and their companions enter together, and SHALL state how many people it admits. The device SHALL make a new code every 15 seconds while it is shown, signed with its private key, with or without a connection, and SHALL never show a code older than 15 seconds. While the code is shown the screen SHALL keep the display awake, and stop doing so when the code is closed.
+For an event with tickets that are not yet entered, the screen SHALL offer to show the entry QR code. The code SHALL present every not-yet-entered ticket of the event, up to 10, with no way to leave one out, because the fan and their companions enter together, and SHALL state how many people it admits and which event it is for, naming the artist and the event's title. The device SHALL make a new code every 15 seconds while it is shown, signed with its private key, with or without a connection, and SHALL never show a code older than 15 seconds. While the code is shown the screen SHALL keep the display awake, and stop doing so when the code is closed.
 
 #### Scenario: Whole group
 
 - **WHEN** the fan shows the code for an event with 3 not-yet-entered tickets
-- **THEN** one QR code stating 3名 is shown and it changes every 15 seconds
+- **THEN** one QR code stating 3名 and naming the artist and the event's title is shown and it changes every 15 seconds
 
 #### Scenario: No ticket left out
 
@@ -173,12 +179,12 @@ A ticket shown as 出品中 SHALL offer to withdraw the listing, which calls Res
 
 ### Requirement: A ticket opens as a virtual ticket
 
-Tapping a ticket on the screen SHALL open its virtual ticket in a dialog over the list. The virtual ticket SHALL have two sides, and the fan SHALL be able to turn it over by tapping it or with a button below it.
+Tapping a ticket row on the screen SHALL open its virtual ticket in a dialog over the list. The virtual ticket SHALL have two sides, and the fan SHALL be able to turn it over by tapping it or with a button below it.
 
 - The front SHALL show the event's cover image, its performers and title, the date, the venue and its prefecture, the open and start times, the ticket's seat type's name and that no seat is assigned. It SHALL hold no personal details, no QR code and no ticket id.
 - The back SHALL show the same event and seat items, the eligible person's full name and phone number, a statement that the eligible person's name and contact details were confirmed at the sale, and a statement that paid transfer without the organizer's consent is prohibited.
 
-The text of both sides SHALL be selectable and SHALL be read by a screen reader; the side that is turned away SHALL NOT be reachable. The actions the list offers for that ticket (show the QR code, list for official resale, withdraw a listing) and sharing its image SHALL be placed outside the ticket. The virtual ticket SHALL open without a connection from the last loaded list; when the cover image cannot be loaded, the front SHALL be shown without it.
+The text of both sides SHALL be selectable and SHALL be read by a screen reader; the side that is turned away SHALL NOT be reachable. The actions for that ticket (show the QR code, list for official resale, withdraw a listing, view its order) and sharing its image SHALL be placed outside the ticket, below it in the dialog; the list's rows offer none of them. The virtual ticket SHALL open without a connection from the last loaded list; when the cover image cannot be loaded, the front SHALL be shown without it.
 
 #### Scenario: Fan taps a ticket
 
@@ -192,8 +198,13 @@ The text of both sides SHALL be selectable and SHALL be read by a screen reader;
 
 #### Scenario: Tapping a button in the list
 
-- **WHEN** the fan taps a ticket's resale button in the list
-- **THEN** the resale action runs and no virtual ticket opens
+- **WHEN** the fan taps an event's entry-code button in the list
+- **THEN** the entry QR code opens and no virtual ticket opens
+
+#### Scenario: Resale from the dialog
+
+- **WHEN** the fan opens a ticket that is 未入場 and whose seat type has its resale open, and taps its resale button below the ticket
+- **THEN** the resale action runs and the dialog stays open
 
 #### Scenario: Opened in the venue without a connection
 
@@ -295,11 +306,11 @@ The tickets screen SHALL be served at `/tickets`.
 - **WHEN** a fan taps the Tickets tab
 - **THEN** the address bar shows `/tickets`
 
-### Requirement: A ticket card answers a pointer
+### Requirement: A ticket row answers a pointer
 
-A ticket card, which opens the ticket when tapped anywhere outside its buttons and links, SHALL show the shared state layer while a pointer is over it and while it is pressed, as any control does. The ticket number stays the card's keyboard control.
+A ticket row, which opens the ticket when tapped anywhere on it, SHALL show the shared state layer while a pointer is over it and while it is pressed, as any control does. The row's own button, named by its seat type and its state, stays its keyboard control.
 
-#### Scenario: A ticket card answers a pointer
+#### Scenario: A ticket row answers a pointer
 
-- **WHEN** the fan moves a pointer over a ticket card
-- **THEN** the card shows the hover state layer
+- **WHEN** the fan moves a pointer over a ticket row
+- **THEN** the row shows the hover state layer
