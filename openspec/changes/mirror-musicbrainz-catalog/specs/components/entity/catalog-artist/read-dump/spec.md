@@ -7,15 +7,15 @@ Reads one full dump of the music catalog and returns what Liverty Music keeps of
 ## ADDED Requirements
 
 ### Requirement: ReadDump returns the catalog artists and merged MBIDs of one dump
-ReadDump SHALL take a dump identifier and return, from the catalog's openly licensed core data only, every catalog artist of that dump with its mbid, name, country, begin, end, activity_ended, disambiguation, aliases (each with its locale when the catalog gives one), release_countries, whether it has a knowledge-base entry, and its official-homepage links (each with its URL, its credit and whether it has ended, in the catalog's order), and every merged MBID with the MBID it was merged into. An artist's country SHALL be the country that contains the area the catalog records for the artist, else the area where its activity began, and absent when neither lies in a country. It SHALL leave out the catalog's special-purpose artists (Various Artists, [unknown], [anonymous], [no artist], [data], [traditional], [dialogue]).
+ReadDump SHALL take a dump identifier and return, from the catalog's openly licensed core data only, every catalog artist of that dump with its mbid, name, country, begin, end, activity_ended, disambiguation, aliases (each with its locale when the catalog gives one, its type when the catalog gives one: artist name, legal name or search hint, and whether it is the primary alias for its locale), release_countries, whether it has a knowledge-base entry, and its official-homepage links (each with its URL, its credit and whether it has ended, in the catalog's order), and every merged MBID with the MBID it was merged into. An artist's country SHALL be the country that contains the area the catalog records for the artist, else the area where its activity began, and absent when neither lies in a country. It SHALL leave out the catalog's special-purpose artists (Various Artists, [unknown], [anonymous], [no artist], [data], [traditional], [dialogue]).
 
 #### Scenario: Artist from a city
 - **WHEN** the dump records an artist whose area is 渋谷区, which lies in 東京都 in Japan
 - **THEN** ReadDump returns it with country JP
 
 #### Scenario: Artist with aliases and links
-- **WHEN** the dump records ヨルシカ with the alias Yorushika (locale en), a knowledge-base link and one official-homepage link
-- **THEN** ReadDump returns ヨルシカ with that alias and locale, a knowledge-base entry, and that link
+- **WHEN** the dump records ヨルシカ with the alias Yorushika (locale en, type artist name, primary for en), a knowledge-base link and one official-homepage link
+- **THEN** ReadDump returns ヨルシカ with that alias, its locale, type and primary flag, a knowledge-base entry, and that link
 
 #### Scenario: Merged MBID
 - **WHEN** the dump records that MBID A was merged into MBID B

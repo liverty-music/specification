@@ -31,10 +31,10 @@ Same Cloud SQL instance and database, so a search can join registered artists in
 | table | rows (2026-11-28) | holds |
 |---|---|---|
 | `musicbrainz.artists` | 3.05 M | mbid (PK), name, `search_name`, disambiguation, country, begin, end, activity_ended, has_knowledge_base_entry, `fingerprint` |
-| `musicbrainz.artist_aliases` | 0.56 M | mbid, name, `search_name`, locale |
+| `musicbrainz.artist_aliases` | 0.56 M | mbid, name, `search_name`, locale, type (artist name, legal name, search hint), primary for its locale |
 | `musicbrainz.artist_homepage_links` | ~0.4 M (est.) | mbid, position, url, credit, ended |
 | `musicbrainz.artist_redirects` | 0.09 M | merged mbid (PK), mbid |
-| `musicbrainz.dump_state` | 1 | applied dump id, applied at |
+| `musicbrainz.dump_state` | 1 | applied dump id, the markets it was applied with, artist count |
 | `app.artist_markets` | 0.14 M (JP) | mbid, market (PK both) |
 | `app.artist_search_terms` | 0.23 M (JP) | mbid, term: names and aliases of artists relevant to a market |
 
@@ -49,7 +49,7 @@ The `musicbrainz` schema, its tables, the two `app` tables, `CREATE EXTENSION pg
 `cmd/job/musicbrainz-import` runs `CatalogArtistUseCase.Import`:
 
 1. **GetPublishedDump** reads `LATEST` and checks that the directory's `SHA256SUMS` lists `mbdump.tar.bz2`; otherwise it walks back to the previous directory. **GetAppliedDump** reads `musicbrainz.dump_state`.
-2. **ReadDump** streams `mbdump.tar.bz2` over HTTP through SHA-256 and a bzip2 reader into a tar reader, with no file on disk. It reads `SCHEMA_SEQUENCE` and fails with FailedPrecondition unless it equals the constant the code was written for. Members it needs (`artist`, `artist_alias`, `artist_gid_redirect`, `area`, `l_area_area`, `iso_3166_1`, `link`, `link_type`, `l_artist_url`, `url`, `release`, `release_country`, `artist_credit_name`) are parsed into compact in-memory maps in whatever order the tar has them (rows whose meaning depends on a later member, such as `l_artist_url` before `link_type`, are buffered as integers), and every other member is skipped while still hashed. At the end the digest must equal `SHA256SUMS`, otherwise Internal and nothing is returned. Countries come from walking `l_area_area` "part of" links up to an area with an `iso_3166_1` code; link types are matched by their MusicBrainz gid (official homepage `fe33d22f-…`, Wikidata `689870a4-…`, part of `de7cc874-…`). Special-purpose artists are left out by their fixed MBIDs.
+2. **ReadDump** streams `mbdump.tar.bz2` over HTTP through SHA-256 and a bzip2 reader into a tar reader, with no file on disk. It reads `SCHEMA_SEQUENCE` and fails with FailedPrecondition unless it equals the constant the code was written for. Members it needs (`artist`, `artist_alias`, `artist_gid_redirect`, `area`, `l_area_area`, `iso_3166_1`, `link`, `link_type`, `l_artist_url`, `url`, `release`, `release_country`, `artist_credit_name`, `artist_alias_type`) are parsed into compact in-memory maps in whatever order the tar has them (rows whose meaning depends on a later member, such as `l_artist_url` before `link_type`, are buffered as integers), and every other member is skipped while still hashed. At the end the digest must equal `SHA256SUMS`, otherwise Internal and nothing is returned. Countries come from walking `l_area_area` "part of" links up to an area with an `iso_3166_1` code; link types are matched by their MusicBrainz gid (official homepage `fe33d22f-…`, Wikidata `689870a4-…`, part of `de7cc874-…`). Special-purpose artists are left out by their fixed MBIDs.
 3. **Relevance** (the entity rule) is a pure Go function over each artist's country, release countries, names and knowledge-base flag, given the markets from configuration (`MUSIC_CATALOG_MARKETS=JP:ja`).
 4. **Sync**: compute each artist's fingerprint, SHA-256 over its row, sorted aliases, homepage links and markets. Before Sync, the usecase compares the dump's artist count with the copy's count from GetAppliedDump (the shrink guard). Sync reads `(mbid, fingerprint)` from `musicbrainz.artists` (16.5 s measured) and the redirect set, then in one transaction: COPY the changed and new artists' rows (artist, aliases, links, markets, search terms) into temporary tables, delete those artists' child rows, upsert the artists, insert the child rows, delete removed artists and their child rows, apply the redirect differences, and update `dump_state`. Nothing is renamed or swapped, so prepared statements in API pods (pgx caches table OIDs) stay valid, and MVCC gives readers the before or after state.
 
@@ -62,15 +62,15 @@ Memory: the Python prototype peaked at 3.6 GB for all 8 markets; Go with integer
 A new adapter `internal/infrastructure/database/rdb` (or a `musicbrainz` package under it) implements the ports the web client implemented, with the same Go method names: `Search`, `ListNamesakes`, `GetArtist`, `ListOfficialSiteRelations`.
 
 - **Search**: one query `UNION ALL` of exact and prefix matches over `artists.search_name` and `artist_aliases.search_name`, partial matches over `app.artist_search_terms.term` (trigram GIN) and over registered artists' known names, each tagged with its match rank; then `DISTINCT ON (mbid)` keeping the best rank, joined with `app.artists` (registered), `app.artist_markets` (relevant) and `has_knowledge_base_entry`, ordered as the spec says, `LIMIT 25`. A query shorter than 3 characters gets no trigram, so its partial match scans `artist_search_terms` (about 100 ms measured on the f1-micro stand-in); acceptable for a search box, revisit if prod logs show otherwise.
-- **GetArtist / ListOfficialSiteRelations**: resolve the MBID through `artist_redirects` first, then read by primary key.
-- **ListNamesakes**: equality on `search_name` (case-folded) over artists and aliases.
+- **GetArtist / ListOfficialSiteRelations**: one statement that resolves the MBID through `artist_redirects` and reads the artist (`COALESCE` over a left join), so under READ COMMITTED a Sync committing between two statements cannot make a merged MBID read as NotFound.
+- **ListNamesakes**: equality on `search_name` over artists and aliases selects candidates through the index, then Go keeps only names equal to the given name ignoring letter case alone, since the spec does not fold width or kana (「よるしか」 is not a namesake of ヨルシカ).
 - All four fail with Unavailable when `dump_state` is empty, so a database without a first import fails loudly instead of answering "no match".
 
 The existing contract tests that ran against recorded MusicBrainz responses are rewritten against the test database with a small fixture copy.
 
 ### D4. Ranking signals and markets
 
-Registered artists come first because the fan app can follow only registered artists and those are the ones fans already chose; then market relevance; then a knowledge-base entry, the existing "well known" signal (`artist_mbid_uc.go`); then name and MBID for a stable order. Popularity from listening data is left to the similar-artist change. Markets are configuration rather than a table because nothing else reads them and a new market needs a deploy of the job's ConfigMap anyway; the stored `app.artist_markets.market` already allows several.
+Registered artists come first because the fan app can follow only registered artists and those are the ones fans already chose; then market relevance; then a knowledge-base entry, the existing "well known" signal (`artist_mbid_uc.go`); then name and MBID for a stable order. Popularity from listening data is left to the similar-artist change. Markets are configuration rather than a table because nothing else reads them and a new market needs a deploy of the job's ConfigMap anyway; the stored `app.artist_markets.market` already allows several. `dump_state` records the markets a dump was applied with, and Import skips only when both the dump and the markets are unchanged, so a ConfigMap change takes effect at the next daily run instead of waiting for the next dump.
 
 ### D5. Job identity and schedule
 

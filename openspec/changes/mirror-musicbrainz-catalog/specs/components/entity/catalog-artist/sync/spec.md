@@ -7,7 +7,7 @@ Brings Liverty Music's copy of the music catalog in line with one dump: the cata
 ## ADDED Requirements
 
 ### Requirement: Sync makes the copy equal to the dump, all or nothing
-Sync SHALL take a dump identifier, the dump's catalog artists and merged MBIDs, and for each catalog artist the markets it is relevant to, and make the copy hold exactly those: it adds the artists the copy lacks, changes the ones that differ, and removes the ones the dump no longer has, and likewise for aliases, links, merged MBIDs and markets. It SHALL record the dump as applied in the same step. Every reader SHALL see either the copy before Sync or the copy after it, never a mix. Sync SHALL NOT change any registered Artist.
+Sync SHALL take a dump identifier, the configured markets, the dump's catalog artists and merged MBIDs, and for each catalog artist the markets it is relevant to, and make the copy hold exactly those: it adds the artists the copy lacks, changes the ones that differ, and removes the ones the dump no longer has, and likewise for aliases, links, merged MBIDs and markets. It SHALL record the dump as applied with those markets in the same step. Every reader SHALL see either the copy before Sync or the copy after it, never a mix. Sync SHALL NOT change any registered Artist.
 
 #### Scenario: Name changed in the catalog
 - **WHEN** the copy holds an artist named "the band" and the dump names it "The Band"

@@ -7,15 +7,19 @@ CatalogArtistUseCase.Import keeps Liverty Music's copy of the music catalog curr
 ## ADDED Requirements
 
 ### Requirement: Import applies the newest published dump once
-CatalogArtistUseCase.Import SHALL get the newest dump with CatalogArtist.GetPublishedDump and the copy's dump with CatalogArtist.GetAppliedDump; when they are the same it SHALL do nothing more and succeed. Otherwise it SHALL read the dump with CatalogArtist.ReadDump, determine for each catalog artist the configured markets it is relevant to, and apply the dump with CatalogArtist.Sync. The configured markets SHALL be Japan (JP, Japanese).
+CatalogArtistUseCase.Import SHALL get the newest dump with CatalogArtist.GetPublishedDump and the copy's dump and markets with CatalogArtist.GetAppliedDump; when the dump is the same and was applied with the configured markets, it SHALL do nothing more and succeed. Otherwise it SHALL read the dump with CatalogArtist.ReadDump, determine for each catalog artist the configured markets it is relevant to, and apply the dump with CatalogArtist.Sync. The configured markets SHALL be Japan (JP, Japanese).
 
 #### Scenario: Nothing new
-- **WHEN** the newest published dump is the applied one
+- **WHEN** the newest published dump is the applied one and was applied with the configured markets
 - **THEN** Import reads no dump and changes nothing
 
 #### Scenario: New dump
 - **WHEN** the newest published dump is 20261202-002233 and the applied one is 20261128-002205
 - **THEN** Import reads 20261202-002233 and applies it with each artist's markets
+
+#### Scenario: Market added
+- **WHEN** the newest published dump is the applied one, which was applied with Japan only, and the configured markets are Japan and Korea
+- **THEN** Import reads the dump again and applies it with each artist's markets for Japan and Korea
 
 #### Scenario: First import
 - **WHEN** no dump was ever applied

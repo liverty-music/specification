@@ -15,7 +15,7 @@ A CatalogArtist is an artist as the music catalog records it, not a registered A
 | local_name | the artist's name as the knowledge base writes it in Japanese (リサ, LiSA) | optional; absent when the knowledge base has no entry for the artist or no Japanese name |
 | description | the knowledge base's short description of the artist in Japanese (日本の歌手) | optional; absent when the knowledge base has no entry for the artist or no Japanese description |
 | official_site_url | the artist's official homepage, chosen from the catalog's links as Artist.SelectOfficialSite chooses | optional; absent when the catalog has no active official-homepage link |
-| aliases | the other names the catalog lists for the artist, each with the locale (language) the catalog gives it | zero or more; locale optional |
+| aliases | the other names the catalog lists for the artist, each with the locale (language) the catalog gives it, its type (artist name, legal name or search hint) and whether it is the primary alias for its locale | zero or more; locale and type optional; only an alias with a locale can be primary |
 | release_countries | the countries in which a release crediting the artist came out, as the catalog records them | zero or more ISO 3166-1 alpha-2 codes; a release published for the whole world names no country |
 | knowledge_base_entry | whether the catalog links the artist to an entry of the knowledge base | required; false when there is no link |
 | official_homepage_links | the catalog's official-homepage links for the artist, each with its URL, its credit and whether it has ended, in the catalog's order | zero or more |

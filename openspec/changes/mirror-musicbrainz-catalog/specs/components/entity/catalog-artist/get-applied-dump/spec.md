@@ -7,11 +7,11 @@ Tells which dump Liverty Music's copy of the music catalog was last brought in l
 ## ADDED Requirements
 
 ### Requirement: GetAppliedDump returns the dump the copy holds
-GetAppliedDump SHALL return the identifier of the dump that CatalogArtist.Sync last applied and the number of catalog artists the copy holds, and none when no dump was ever applied.
+GetAppliedDump SHALL return the identifier of the dump that CatalogArtist.Sync last applied, the markets it was applied with, and the number of catalog artists the copy holds, and none when no dump was ever applied.
 
 #### Scenario: Copy holds a dump
-- **WHEN** CatalogArtist.Sync applied 20261128-002205 last, with 3,054,886 catalog artists
-- **THEN** GetAppliedDump returns 20261128-002205 and 3,054,886
+- **WHEN** CatalogArtist.Sync applied 20261128-002205 last with the market Japan, and the copy holds 3,054,886 catalog artists
+- **THEN** GetAppliedDump returns 20261128-002205, Japan and 3,054,886
 
 #### Scenario: Copy never filled
 - **WHEN** no dump was ever applied
