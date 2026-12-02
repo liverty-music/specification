@@ -24,7 +24,7 @@ The system SHALL provide a gamified artist discovery interface using a "DNA Extr
 - **WHEN** the Discovery screen is displayed for the first time during onboarding
 - **THEN** the page-help sheet for Discovery SHALL NOT open on its own
 - **AND** the bubble-field guide moment SHALL guide the fan, as "The bubble field's guide moment" states
-- **AND** the onboarding progress row SHALL be shown under the genre chips
+- **AND** the onboarding progress row SHALL be shown directly under the search bar
 
 #### Scenario: Background visual depth
 - **WHEN** the Artist Discovery screen is displayed
@@ -154,7 +154,7 @@ On narrow canvases (width < 390px), the system SHALL limit the number of simulta
 
 #### Scenario: Bubble area top edge fades gracefully
 - **WHEN** artist bubbles are rendered near the top boundary of the Discovery canvas
-- **THEN** the bubble area SHALL apply a fade-out at its top edge so that bubbles dissolve toward the genre-chip bar rather than being hard-clipped at the boundary
+- **THEN** the bubble area SHALL apply a fade-out at its top edge so that bubbles dissolve toward the search bar and the progress row rather than being hard-clipped at the boundary
 
 #### Scenario: Discovery Orb grows from a fixed bottom baseline on narrow screens
 - **WHEN** the Discovery canvas width is less than 390px
@@ -409,18 +409,18 @@ The invariants — exclude followed artists, deduplicate by name/id/mbid, and en
 - **AND** the physics layer SHALL receive a field already within capacity and SHALL NOT re-cap it
 
 ### Requirement: Artists view re-experience on Discovery tab
-The system SHALL provide the onboarding Artists view as a reusable discovery experience on the Discovery tab, with a simplified 3-row grid layout. After following an artist, the Discovery page SHALL call `ConcertService.ListByArtist` to check for existing concerts and update the onboarding progress row. The page SHALL NOT call `SearchNewConcerts` directly.
+The system SHALL provide the onboarding Artists view as a reusable discovery experience on the Discovery tab, with a simplified grid layout. After following an artist, the Discovery page SHALL call `ConcertService.ListByArtist` to check for existing concerts and update the onboarding progress row. The page SHALL NOT call `SearchNewConcerts` directly.
 
 #### Scenario: Default Artists view display
 - **WHEN** the Discovery tab is opened
 - **THEN** the system SHALL display the physics-based artist Artists view (same as onboarding)
 - **AND** the Discovery Orb SHALL be displayed at the bottom
 - **AND** tapping a bubble SHALL trigger the absorption animation and follow the artist (kept on the device for a guest, sent to the server for a signed-in fan)
-- **AND** the page SHALL be laid out as the search bar, the genre chips (with the onboarding progress row under them while onboarding), and the bubble area filling the rest
+- **AND** the page SHALL be laid out as the search bar, the onboarding progress row under it while onboarding, and the bubble area filling the rest, with no genre chip row until focus is on the search bar (see "The search bar's trailing slot and the genre chips")
 
 #### Scenario: Genre filtering
 - **WHEN** the Artists view is displayed
-- **THEN** genre/tag chips SHALL be displayed above the bubble area (e.g., Rock, Pop, Anime, Jazz, Electronic, Hip-Hop)
+- **THEN** genre/tag chips SHALL be available under the search bar while focus is on the search bar or the chips, above the bubble area (e.g., Rock, Pop, Anime, Jazz, Electronic, Hip-Hop)
 - **AND** tapping a genre chip SHALL regenerate bubbles with artists from that genre via `ArtistService.ListTop` with the selected tag
 - **AND** genre results SHALL be global (not country-filtered), because the top-artist listing does not accept a genre and a country together
 - **AND** the active genre chip SHALL be visually highlighted
@@ -513,7 +513,7 @@ The system SHALL manage Artists view resources efficiently while the bubble fiel
 - **THEN** the bubble field SHALL be drawn again from the cached field, as "Discovery bubble pool caching on re-entry" states
 
 ### Requirement: Reset to Top 50 control
-The Discovery tab SHALL provide a Reset control that returns the bubble field to the global Top 50 artists, independent of the user's followed artists. The control SHALL be an icon-only (refresh/reset) button placed at the leading edge of the genre row as a fixed sibling beside the horizontally-scrollable genre chips, so it remains visible while the chips scroll. The control SHALL expose an accessible label.
+The Discovery tab SHALL provide a Reset control that returns the bubble field to the global Top 50 artists, independent of the user's followed artists. The control SHALL be an icon-only (refresh/reset) button in the trailing slot of the search bar, where it gives its place to the Clear control while the fan types a query (see "The search bar's trailing slot and the genre chips"). While a genre filter is active the control SHALL carry a small badge. The control SHALL expose an accessible label.
 
 #### Scenario: Reset restores global Top 50
 - **WHEN** the user activates the Reset control
@@ -525,11 +525,20 @@ The Discovery tab SHALL provide a Reset control that returns the bubble field to
 - **WHEN** a genre chip is active and the user activates the Reset control
 - **THEN** the system SHALL clear the active genre selection
 - **AND** no genre chip SHALL remain in the active state after reset
+- **AND** the Reset control's badge SHALL be gone
 
 #### Scenario: Reset control stays visible while chips scroll
-- **WHEN** the genre chips are scrolled horizontally
-- **THEN** the Reset control SHALL remain visible at the leading edge of the genre row
-- **AND** the genre chips SHALL scroll within their own container beside the control, never overlapping or obscuring it
+- **WHEN** the genre chips are open under the search bar and are scrolled horizontally
+- **THEN** the Reset control SHALL remain visible in the trailing slot of the search bar
+- **AND** the genre chips SHALL scroll within their own container under the bar, never overlapping or obscuring it
+
+#### Scenario: Reset control sits in the search bar
+- **WHEN** Discovery is shown with an empty query
+- **THEN** the Reset control SHALL be shown in the trailing slot of the search bar, and no other control SHALL be shown in that slot
+
+#### Scenario: A genre is active
+- **WHEN** a genre filter is active and focus is on neither the search bar nor the chips
+- **THEN** the Reset control SHALL carry its badge, so the fan can tell the bubbles are filtered while the genre chips are closed
 
 #### Scenario: Reset control is accessible
 - **WHEN** assistive technology inspects the Reset control
@@ -731,7 +740,7 @@ The count of followed artists SHALL update at once whenever the fan follows, unf
 - **AND** the orb's base intensity SHALL NOT decrease (visual intensity is one-directional within a session)
 
 ### Requirement: Search and genre filter available during onboarding
-The search bar and genre filter chips SHALL be visible and functional during onboarding, allowing users to find specific artists they already know.
+The search bar SHALL be visible and functional during onboarding, and the genre filter chips SHALL be available and functional (they open while focus is on the search bar or the chips), allowing users to find specific artists they already know.
 
 #### Scenario: Onboarding user searches for an artist
 - **WHEN** the user is in onboarding mode and types a query into the search bar
@@ -872,7 +881,7 @@ While the fan is a guest, each follow that takes effect SHALL send one usage ana
 - **THEN** no timetable-ready event is sent until the search is closed and the row is shown
 
 ### Requirement: Onboarding progress row
-While the fan is onboarding, the Discovery screen SHALL show a progress row directly under the genre chips that tells how close the fan's timetable is to ready. The row SHALL sit outside the bubble field, so it never overlaps a bubble or the orb. Its value SHALL be (followed artists without a found concert) / 5 + (followed artists with a found concert) / 3, capped at 1, where a concert is found for an artist when the catalog lookup after its follow returns at least one concert. Below 1 the row SHALL show the label 「タイムテーブル完成まで」, a bar filled to the value and the value in percent; the bar SHALL move to a new value with a short animation (none with a reduced-motion preference). At 1 the row SHALL become a button labelled 「完成しました！」 that opens the Timetable, with an icon of the finished timetable that invites the tap in place of an arrow; its accessible name also says where it leads (「タイムテーブルを見る」). The row SHALL expose its value to assistive technology as a progress value from 0 to 100 percent. The row SHALL be hidden in search mode, like the genre chips, and SHALL NOT be shown once onboarding is complete.
+While the fan is onboarding, the Discovery screen SHALL show a progress row directly under the search bar (the genre chips, while they are open, are drawn over it) that tells how close the fan's timetable is to ready. The row SHALL sit outside the bubble field, so it never overlaps a bubble or the orb. Its value SHALL be (followed artists without a found concert) / 5 + (followed artists with a found concert) / 3, capped at 1, where a concert is found for an artist when the catalog lookup after its follow returns at least one concert. Below 1 the row SHALL show the label 「タイムテーブル完成まで」, a bar filled to the value and the value in percent; the bar SHALL move to a new value with a short animation (none with a reduced-motion preference). At 1 the row SHALL become a button labelled 「完成しました！」 that opens the Timetable, with an icon of the finished timetable that invites the tap in place of an arrow; its accessible name also says where it leads (「タイムテーブルを見る」). The row SHALL expose its value to assistive technology as a progress value from 0 to 100 percent. The row SHALL be hidden in search mode, like the genre chips, and SHALL NOT be shown once onboarding is complete.
 
 #### Scenario: Follow without a found concert
 - **WHEN** an onboarding fan with no follows follows an artist whose catalog lookup returns no concert
@@ -988,7 +997,7 @@ A tap SHALL switch the view. The arrows SHALL make a half turn, always in the sa
 
 #### Scenario: Switching back to the artist bubbles
 - **WHEN** the fan taps the swap tile on the Concerts view
-- **THEN** Discovery shows the artist bubbles, the search bar and the genre chips again
+- **THEN** Discovery shows the artist bubbles and the search bar again, with the genre chips available under it as at rest
 - **AND** the tile shows the bubbles large and the ticket as the corner badge, and its accessible name is 「ライブ」
 
 #### Scenario: Reduced motion
@@ -1471,3 +1480,39 @@ When the fan follows a search result whose mbid_status is Ambiguous, Discovery S
 #### Scenario: One namesake recorded
 - **WHEN** the fan follows an Ambiguous search result with exactly one recorded namesake
 - **THEN** no sheet opens and the artist ChooseNamesake returns for it is followed
+
+### Requirement: The search bar's trailing slot and the genre chips
+
+The Discovery search bar SHALL hold one control in its trailing slot at a time: the Clear control while the query is not empty, and the Reset control otherwise. The genre chips SHALL NOT take a row of their own at rest: they open directly under the search bar, drawn over the progress row and the top of the bubble area without moving either, while focus is on the search bar or on one of the chips and the query is empty, and close when focus leaves both or the fan starts typing. Choosing a chip SHALL take focus off the search bar, close the chips and load the bubbles of that genre. Pressing Enter in the search bar, and the 2000 ms wait before a search is sent, are unchanged.
+
+#### Scenario: At rest
+
+- **WHEN** Discovery is opened
+- **THEN** the search bar's trailing slot shows the Reset control, no genre chip is shown, and the bubble area starts under the search bar (or under the progress row while onboarding)
+
+#### Scenario: Focus opens the chips
+
+- **WHEN** the fan focuses the search bar while its query is empty
+- **THEN** the genre chips open under the search bar
+- **AND** the bubble field is not rebuilt
+
+#### Scenario: Moving to a chip keeps the chips open
+
+- **WHEN** the chips are open and the fan moves focus from the search bar's input to a chip, by Tab or by touch
+- **THEN** the chips stay open and the chip can be chosen
+
+#### Scenario: Typing swaps Reset for Clear
+
+- **WHEN** the fan types the first character of a query
+- **THEN** the Clear control takes the trailing slot in place of Reset, the genre chips close, and search mode begins
+
+#### Scenario: Clearing restores Reset
+
+- **WHEN** the fan clears the query
+- **THEN** the Reset control takes the trailing slot again
+
+#### Scenario: Choosing a chip
+
+- **WHEN** the chips are open and the fan taps the "Rock" chip
+- **THEN** focus leaves the search bar, the chips close, and the bubbles of Rock are loaded
+- **AND** the Reset control shows its badge

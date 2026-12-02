@@ -64,31 +64,6 @@ The app shell's navigation-visibility state SHALL be `false` for fullscreen rout
 - **WHEN** the active route path is `timetable` or `about`
 - **THEN** the navigation SHALL be shown
 
-### Requirement: Animated selection state
-
-Selection controls (bottom-nav tabs, filter chips) SHALL animate into the selected state driven by a real
-selection attribute (not hover), with a reduced-motion fallback. A shape morph SHALL be used only where it
-reads as intentional: the bottom-nav tab morphs rounder with a spatial spring. Filter chips SHALL NOT
-shape-morph — a Material 3 chip keeps its shape in every state; instead a chip signals selection with the
-`secondary-container` fill and a leading checkmark.
-
-#### Scenario: Selecting a nav tab springs into state
-
-- **WHEN** a user selects a navigation tab
-- **THEN** the selected tab animates into its selected treatment — color plus a spatial-spring shape morph
-  (rounder) — rather than switching statically
-
-#### Scenario: Selecting a filter chip is clearly signalled without a shape morph
-
-- **WHEN** a user selects a filter chip
-- **THEN** the chip takes its selected treatment via the `secondary-container` fill and a leading checkmark
-  (its shape is unchanged), avoiding a radius tween
-
-#### Scenario: Selection is driven by state, not hover
-
-- **WHEN** the selected treatment is evaluated
-- **THEN** it reflects the actual selected/`aria`-state attribute and does not trigger on hover alone
-
 ### Requirement: In-flight state is shown via the route's existing UI
 While a menu-tab route's data is loading, the attached view SHALL present that route's existing loading indicator (spinner/skeleton) or empty state, and SHALL surface an error state if the fetch fails. This SHALL hold on re-entry as well as on first load: a route serving cached content SHALL present its loading indicator for as long as the content is not yet reflected, and SHALL NOT present an empty state during that window.
 
@@ -217,3 +192,30 @@ The navigation bar SHALL be 64 px tall, not counting the safe area of the device
 
 - **WHEN** a screen with the navigation bar is opened on a 320 px wide phone
 - **THEN** the tab labels use the label-small size with no letter spacing, no two labels are closer than 4 px, and a tap in any tab's 48 px target never lands on the floating button
+
+### Requirement: Selection controls show their selected state
+
+Selection controls (bottom-nav tabs, filter chips) SHALL show their selected state driven by a real
+selection attribute (not hover), with a reduced-motion fallback. The selected bottom-nav tab SHALL show a
+pill behind its icon, the Material 3 active indicator, which spans the icon only and leaves the label
+outside it, and the pill SHALL be round from its first frame: no tab SHALL animate its corner radius, and
+nothing SHALL be drawn along a tab's top edge. Filter chips SHALL NOT shape-morph — a Material 3 chip keeps
+its shape in every state; instead a chip signals selection with the `secondary-container` fill and a
+leading checkmark.
+
+#### Scenario: Selecting a nav tab shows its pill
+
+- **WHEN** a user selects a navigation tab
+- **THEN** a pill appears behind the selected tab's icon, round from its first frame, and the tab's label takes the selected color and weight
+- **AND** the tab's own corner radius does not change, and no line is drawn along its top edge
+
+#### Scenario: Selecting a filter chip is clearly signalled without a shape morph
+
+- **WHEN** a user selects a filter chip
+- **THEN** the chip takes its selected treatment via the `secondary-container` fill and a leading checkmark
+  (its shape is unchanged), avoiding a radius tween
+
+#### Scenario: Selection is driven by state, not hover
+
+- **WHEN** the selected treatment is evaluated
+- **THEN** it reflects the actual selected/`aria`-state attribute and does not trigger on hover alone

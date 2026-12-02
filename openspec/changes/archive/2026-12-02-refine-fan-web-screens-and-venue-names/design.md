@@ -36,6 +36,10 @@ Alternative: keep the morph and only transition the background (fixes the square
 
 A translucent surface (`color-mix` of the surface color at about 40 percent), a 1 px light edge, a shallow shadow. `backdrop-filter: blur() saturate()` is added only if the scroll measurement below stays within 5 percent; otherwise the capsule keeps the translucent surface without it. The measurement is a Playwright scroll of the timetable on the reference profile (4x CPU, the same one `meet-timetable-render-budget` uses), taking the median frame time over the same scroll with the capsule shown and with it hidden, three runs each. The icon's contrast over the brightest glow is checked in the story. Latest browsers only are supported (the project's stated baseline), so there is no fallback for browsers without `backdrop-filter`.
 
+Measured on 2026-12-01 (production build, 390x844, 225 dates, 4x CPU, three fresh runs each, rAF frame intervals over a 60-step wheel scroll): median 33.3 ms with the capsule hidden and 33.3 ms shown without blur; with `backdrop-filter: blur(12px) saturate(1.4)` the medians were 33.4, 33.4 and 50.0 ms and the mean rose by about 25 percent. The capsule ships without the blur. Its surface is 55 percent, not 40: the capsule floats over the bottom edge of the cards, where the artist's name is white, and at 40 percent the icon over that name was 2.52:1 (the MonthJump story checks it).
+
+@spec-manual components/infrastructure/fan/web/route/timetable "Scrolling stays as cheap" -- measured with a Playwright scroll on the 4x CPU reference profile, numbers recorded in the pull request
+
 ### 4. Discovery: one row, a trailing slot, chips on focus
 
 - The reset control moves from the genre row into the search bar's trailing slot; the slot shows Clear while the query is not empty and Reset otherwise (one control at a time, as in the Material 3 search bar, which swaps its trailing icons by state). Reset gets a small badge (Material 3 small badge) while `genre.activeTag` is set. Enter and the 2000 ms debounce are untouched; the bar has no submit button today and gets none.
@@ -90,3 +94,16 @@ Each added or modified scenario has a test annotated `@spec <capability> "<scena
 ## Open Questions
 
 None that change the specs or the task list. The push line's wording and the stagger cap are recorded for the owner to adjust while implementing.
+
+## Scenarios removed after release
+
+The Discovery genre chips this change built (#1182) were removed with the genre filter by `restore-discovery-without-lastfm` (frontend v1.184.0, 2026-12-02) after Last.fm stopped serving genre charts; that change's deltas remove these scenarios. Their stories ran in CI on frontend #1182 before the removal, and the owner checked the search bar on Android on 2026-12-02.
+
+@spec-manual components/infrastructure/fan/web/route/discovery "Genre filtering" -- verified by the discovery-search-bar stories of frontend #1182 (CI, all four Storybook projects); the feature was removed by restore-discovery-without-lastfm
+@spec-manual components/infrastructure/fan/web/route/discovery "Genre deselection reverts to regional results" -- verified by discovery-route.spec.ts in frontend #1182; removed by restore-discovery-without-lastfm
+@spec-manual components/infrastructure/fan/web/route/discovery "Reset clears active genre filter" -- verified by the ResetClearsGenre story and discovery-route.spec.ts in frontend #1182; removed by restore-discovery-without-lastfm
+@spec-manual components/infrastructure/fan/web/route/discovery "Reset control stays visible while chips scroll" -- verified by the ChipsScroll story in frontend #1182; removed by restore-discovery-without-lastfm
+@spec-manual components/infrastructure/fan/web/route/discovery "A genre is active" -- verified by the GenreActive story in frontend #1182; removed by restore-discovery-without-lastfm
+@spec-manual components/infrastructure/fan/web/route/discovery "Focus opens the chips" -- verified by the FocusOpensChips story in frontend #1182; removed by restore-discovery-without-lastfm
+@spec-manual components/infrastructure/fan/web/route/discovery "Moving to a chip keeps the chips open" -- verified by the MovingToAChip story in frontend #1182; removed by restore-discovery-without-lastfm
+@spec-manual components/infrastructure/fan/web/route/discovery "Choosing a chip" -- verified by the ChoosingAChip story in frontend #1182; removed by restore-discovery-without-lastfm
