@@ -115,7 +115,7 @@ The system SHALL detect the user's country from the browser's IANA timezone iden
 - **THEN** the system SHALL return an empty string without throwing an error
 
 ### Requirement: Mapping table coverage
-The system SHALL maintain a static mapping table covering major IANA timezones for countries with meaningful Last.fm chart data.
+The system SHALL maintain a static mapping table covering major IANA timezones for the countries whose name the top-artist listing (`ArtistService.ListTop`) recognizes, so a fan's country picks the artists with upcoming concerts there first.
 
 #### Scenario: Mapping table entries
 - **WHEN** the mapping table is consulted
