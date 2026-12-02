@@ -2,7 +2,7 @@
 
 ## Purpose
 
-An Artist is a musical performer or group that fans follow for concert news. It is registered once per music-catalog identity (MBID) and carries community-curated images of itself. Artists are found by name search in the music catalog, among the similar artists the listening service lists for an artist, and among the registered artists with upcoming concerts; the music catalog says which artist an MBID names.
+An Artist is a musical performer or group that fans follow for concert news. It is registered once per music-catalog identity (MBID) and carries community-curated images of itself. Artists are found by name search in the music catalog, among the similar artists the listening service lists for an artist, and among the registered artists with upcoming concerts; the music catalog says which artist an MBID names. The music catalog is read from Liverty Music's copy of the catalog's published data, brought in line with each new dump the catalog publishes.
 
 | attribute | meaning | constraint |
 |-----------|---------|------------|
