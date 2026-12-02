@@ -6,8 +6,8 @@ Looks up, in the listening service (listening-based similarity data), artists mu
 
 ## Requirements
 
-### Requirement: ListSimilar returns the catalog's similar artists
-ListSimilar SHALL return the artists the listening service lists as similar to the given artist, identified by its listening_mbid, or by its name when it has none, in the service's order, each with a name and, when the service knows it, an MBID. When the limit is greater than 0 it SHALL return at most that many artists; when the limit is 0 the service's default number applies (TODO(threshold)). When the service lists none, ListSimilar SHALL return an empty list.
+### Requirement: ListSimilar asks the listening service by the artist's mbid
+ListSimilar SHALL return the artists the listening service lists as similar to the given artist, identified by its mbid (the artist's own catalog identity, also when its listening_mbid differs), in the service's order, each with a name and, when the service knows it, an MBID. When the limit is greater than 0 it SHALL return at most that many artists; when the limit is 0 the service's default number applies (TODO(threshold)). When the service lists none, or does not know the artist's mbid, ListSimilar SHALL return an empty list.
 
 #### Scenario: Limit given
 - **WHEN** ListSimilar is called with a limit of 10
@@ -23,19 +23,23 @@ ListSimilar SHALL return the artists the listening service lists as similar to t
 
 #### Scenario: Corrected artist
 - **WHEN** ListSimilar is called for an artist whose listening_mbid is A and whose mbid was corrected to B
-- **THEN** the listening service is asked for the artists similar to A
+- **THEN** the listening service is asked for the artists similar to B
 
-#### Scenario: Artist without a listening MBID
-- **WHEN** ListSimilar is called for an artist named "LiSA" that has no listening_mbid
-- **THEN** the listening service is asked for the artists similar to the name "LiSA"
+#### Scenario: Artist chosen among namesakes
+- **WHEN** ListSimilar is called for an artist registered from a fan's choice among namesakes, which has an mbid and no listening_mbid
+- **THEN** the listening service is asked for the artists similar to its mbid
 
-### Requirement: ListSimilar reports an unknown artist and catalog failures
-ListSimilar SHALL fail with NotFound when the catalog does not recognize the given artist, and with Unavailable when the catalog cannot be reached.
+#### Scenario: Artist the service does not know
+- **WHEN** the listening service has no similar-artist data for the artist's mbid
+- **THEN** ListSimilar returns an empty list
 
-#### Scenario: Artist unknown to the catalog
-- **WHEN** the catalog does not recognize the given artist's MBID
-- **THEN** ListSimilar fails with NotFound
+### Requirement: ListSimilar reports catalog failures without NotFound
+ListSimilar SHALL fail with Unavailable when the listening service cannot be reached, is rate-limiting after retries, or answers with anything other than its similar-artist data (for example a page asking a browser to prove it is one). It SHALL NOT fail with NotFound: an artist the service does not know has no similar artists.
 
 #### Scenario: Catalog unreachable
 - **WHEN** the catalog cannot be reached
+- **THEN** ListSimilar fails with Unavailable
+
+#### Scenario: Answer that is not data
+- **WHEN** the listening service answers with an HTML page instead of its similar-artist data
 - **THEN** ListSimilar fails with Unavailable

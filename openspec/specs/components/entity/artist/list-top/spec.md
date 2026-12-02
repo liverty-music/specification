@@ -6,32 +6,60 @@ Lists the registered artists with upcoming concerts, those with the most upcomin
 
 ## Requirements
 
-### Requirement: ListTop picks the chart from tag, then country, then worldwide
-ListTop SHALL return the catalog's popular artists for the given tag when a tag is given, ignoring the country; otherwise for the given country when a country is given; otherwise worldwide. Results are in chart order, each with a name and, when the catalog knows it, an MBID. When the limit is greater than 0 it SHALL return at most that many artists; when the limit is 0 the catalog's default number applies (TODO(threshold)). When the chart is empty, ListTop SHALL return an empty list.
+### Requirement: ListTop lists the artists with upcoming concerts, the country's first
 
-#### Scenario: Tag and country given
-- **WHEN** ListTop is called with the tag "rock" and the country "Japan"
-- **THEN** it returns the worldwide "rock" chart
+ListTop SHALL take a country, given as the English country name the fan app derives from the device's time zone (for example "Japan", "United States", "South Korea"), and a limit, and SHALL return the registered artists offered to fans (mbid_status Verified and activity_ended false) that perform in at least one upcoming concert: a concert visible to fans (a discovered concert, or a published concert of a public first-party series, so never a cancelled or draft one) whose date at its venue is today or later. It SHALL list first the artists with an upcoming concert at a venue in that country, ordered by their number of upcoming concerts in that country, most first; then, when fewer than the limit, the other artists with an upcoming concert anywhere, ordered by their number of upcoming concerts, most first. Artists with the same number keep a stable order. An artist is listed once. When the country is empty or is not a name ListTop recognizes, every artist is ordered by its upcoming concerts anywhere. ListTop SHALL return at most the limit, counted after leaving out the artists not offered to fans, so it returns the limit whenever that many offered artists have an upcoming concert; a limit of 0 means 50.
 
-#### Scenario: Country only
-- **WHEN** ListTop is called with the country "Japan" and no tag
-- **THEN** it returns the chart for Japan
+#### Scenario: Country with concerts
 
-#### Scenario: Neither given
-- **WHEN** ListTop is called with no tag and no country
-- **THEN** it returns the worldwide chart
+- **WHEN** ListTop is called with the country "Japan" and a limit of 3, artist A has 4 upcoming concerts in Japan, B has 2, C has 1 and D has 5 only in Korea
+- **THEN** it returns A, B and C, in that order
 
-#### Scenario: Limit given
-- **WHEN** ListTop is called with a limit of 20
-- **THEN** it returns at most 20 artists
+#### Scenario: Country with too few artists
 
-### Requirement: ListTop reports an unknown country and catalog failures
-ListTop SHALL fail with NotFound when the catalog rejects the given country, and with Unavailable when the catalog cannot be reached.
+- **WHEN** ListTop is called with the country "Japan" and a limit of 3, and only A has an upcoming concert in Japan while D has 5 in Korea and E has 2 in Taiwan
+- **THEN** it returns A, D and E, in that order
 
-#### Scenario: Unknown country
-- **WHEN** ListTop is called with a country the catalog does not recognize
-- **THEN** ListTop fails with NotFound
+#### Scenario: Country not given
 
-#### Scenario: Catalog unreachable
-- **WHEN** the catalog cannot be reached
+- **WHEN** ListTop is called with no country
+- **THEN** the artists are ordered by their upcoming concerts anywhere
+
+#### Scenario: Country name that is not an ISO short name
+
+- **WHEN** ListTop is called with the country "South Korea", and artist D has an upcoming concert in Korea
+- **THEN** D is listed among the artists of that country, first
+
+#### Scenario: Artists not offered to fans
+
+- **WHEN** ListTop is called with the country "Japan" and a limit of 2, A has 4 upcoming concerts in Japan but is Unverified, B has 3 and its activity has ended, and C and E have 2 and 1
+- **THEN** it returns C and E, in that order
+
+#### Scenario: Country not recognized
+
+- **WHEN** ListTop is called with the country "Atlantis"
+- **THEN** it returns the same artists as with no country
+
+#### Scenario: Past and cancelled concerts
+
+- **WHEN** an artist's only concerts in Japan took place yesterday or are cancelled
+- **THEN** that artist is not counted for Japan
+
+#### Scenario: Draft event
+
+- **WHEN** an artist's only event in Japan is a draft of a first-party series
+- **THEN** that artist is not counted for Japan
+
+#### Scenario: No concert at all
+
+- **WHEN** no artist has an upcoming concert
+- **THEN** ListTop returns an empty list
+
+### Requirement: ListTop reports a store failure
+
+ListTop SHALL fail with Unavailable when the store cannot be reached.
+
+#### Scenario: Store unreachable
+
+- **WHEN** the store cannot be reached
 - **THEN** ListTop fails with Unavailable

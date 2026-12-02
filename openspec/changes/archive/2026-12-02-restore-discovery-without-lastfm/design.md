@@ -91,7 +91,7 @@ With no recognised country `$1` is NULL, so `here` is 0 for every artist and the
 ## Migration Plan
 
 0. specification: a comment-only proto PR rewrites `ArtistService`'s comments (Last.fm, the ListTop data sources, `ListTopRequest.country` and `.tag`, ListSimilar's NOT_FOUND) and is released, so the contract backend and frontend read matches the behaviour; no generated code changes.
-1. backend: one PR for D1–D5 step 1 and its tests; merge and release; check in prod that Search, ListSimilar and ListTop answer.
+1. backend: one PR for D1–D5 step 1 and its tests; merge and release; check in prod that Search, ListSimilar and ListTop answer. The PR carries one comment-only migration: the column comments of `artists.mbid` and `artists.listening_mbid` still said that Last.fm's search, charts and similar artists return `listening_mbid` and that similar artists are looked up by it, so they are rewritten to the `components/entity/artist` attribute table (no column changes).
 2. frontend: one PR for D6; merge and release (independent of 1, but released after it so the help and privacy text match the live backend).
 3. cloud-provisioning: remove the Last.fm key (D5 step 2) once the backend release runs in prod.
 4. Rollback: reverting the backend PR brings back a client that fails with 403, so there is nothing to roll back to; a fault is fixed forward.

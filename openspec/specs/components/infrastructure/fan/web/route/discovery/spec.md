@@ -218,24 +218,6 @@ The system SHALL initialize the bubble pool differently based on whether the use
 - **AND** the restored followed-artist IDs SHALL be used for deduplication when loading the initial bubble pool
 - **AND** the restored followed artists SHALL be passed as input when initializing the bubble pool
 
-### Requirement: Bubble pool deduplication
-The system SHALL remove duplicate and already-followed artists from the bubble field. The followed artists SHALL be the fan's current follows at the moment the field is produced or updated.
-
-#### Scenario: Deduplication on initial load (Step 2)
-- **WHEN** the bubble field is populated from any source
-- **THEN** the system SHALL remove artists that match any already-seen artist by name (case-insensitive), internal ID, or MBID
-- **AND** the system SHALL remove artists the fan currently follows
-- **AND** the system SHALL cap the field at a maximum of 50 bubbles
-
-#### Scenario: Deduplication after tap refill (Step 5)
-- **WHEN** similar artists are added to the field after a tap
-- **THEN** the system SHALL apply the same deduplication rules as Step 2, against the fan's current follows
-- **AND** already-seen artists from prior fetches SHALL be excluded
-
-#### Scenario: Deduplication on genre reload
-- **WHEN** the genre filter reloads the bubble field
-- **THEN** the system SHALL apply the same deduplication rules as Step 2, against the fan's current follows
-
 ### Requirement: Tap-to-refill flow
 The system SHALL fetch similar artists on each bubble tap and manage the bubble pool's lifecycle accordingly.
 
@@ -333,11 +315,11 @@ The system SHALL NOT read canvas dimensions while the canvas element has `displa
 - **AND** SHALL NOT spawn bubbles at position (0, 0)
 
 ### Requirement: Bubble field reset restores global top artists
-The system SHALL provide a reset operation that discards the current bubble field and re-seeds it with the global top artists, keeping pool state and physics state synchronized. The reset SHALL be independent of the user's followed artists and SHALL NOT use the follow-seeded similar-artist path.
+The system SHALL provide a reset operation that discards the current bubble field and re-seeds it with the top artists, the artists `ArtistService.ListTop` returns for the fan's country (the artists with upcoming concerts there first), keeping pool state and physics state synchronized. The reset SHALL be independent of the user's followed artists and SHALL NOT use the follow-seeded similar-artist path.
 
 #### Scenario: Reset replaces the pool with global top artists
 - **WHEN** the reset operation is invoked
-- **THEN** the system SHALL fetch the global top artists for the user's country with no genre filter, up to 50 artists
+- **THEN** the system SHALL fetch the top artists for the user's country, up to 50 artists
 - **AND** SHALL exclude followed artists from the result
 - **AND** SHALL replace the entire pool with the deduplicated result capped at the 50-bubble limit
 
@@ -396,10 +378,10 @@ The physics/canvas layer SHALL render the field it is given and SHALL NOT own bu
 - **AND** the total active body count SHALL remain within 50 throughout the transition
 
 ### Requirement: Bubble invariants are applied once at the field boundary
-The invariants — exclude followed artists, deduplicate by name/id/mbid, and enforce the 50-bubble capacity — SHALL be applied exactly once, when the field owner produces or updates the field. Downstream consumers (router hooks, genre/reset/search flows, the physics layer) SHALL NOT re-apply these invariants independently.
+The invariants — exclude followed artists, deduplicate by name/id/mbid, and enforce the 50-bubble capacity — SHALL be applied exactly once, when the field owner produces or updates the field. Downstream consumers (router hooks, reset/search flows, the physics layer) SHALL NOT re-apply these invariants independently.
 
 #### Scenario: Followed exclusion happens once
-- **WHEN** the field is produced or updated from any source (initial load, cache re-entry, genre, reset, similar top-up)
+- **WHEN** the field is produced or updated from any source (initial load, cache re-entry, reset, similar top-up)
 - **THEN** followed-artist exclusion SHALL be applied by the field owner as part of producing the field
 - **AND** no consumer SHALL re-filter followed artists after the field is produced
 
@@ -407,46 +389,6 @@ The invariants — exclude followed artists, deduplicate by name/id/mbid, and en
 - **WHEN** the field is produced or updated
 - **THEN** the 50-bubble capacity SHALL be enforced by the field owner
 - **AND** the physics layer SHALL receive a field already within capacity and SHALL NOT re-cap it
-
-### Requirement: Artists view re-experience on Discovery tab
-The system SHALL provide the onboarding Artists view as a reusable discovery experience on the Discovery tab, with a simplified grid layout. After following an artist, the Discovery page SHALL call `ConcertService.ListByArtist` to check for existing concerts and update the onboarding progress row. The page SHALL NOT call `SearchNewConcerts` directly.
-
-#### Scenario: Default Artists view display
-- **WHEN** the Discovery tab is opened
-- **THEN** the system SHALL display the physics-based artist Artists view (same as onboarding)
-- **AND** the Discovery Orb SHALL be displayed at the bottom
-- **AND** tapping a bubble SHALL trigger the absorption animation and follow the artist (kept on the device for a guest, sent to the server for a signed-in fan)
-- **AND** the page SHALL be laid out as the search bar, the onboarding progress row under it while onboarding, and the bubble area filling the rest, with no genre chip row until focus is on the search bar (see "The search bar's trailing slot and the genre chips")
-
-#### Scenario: Genre filtering
-- **WHEN** the Artists view is displayed
-- **THEN** genre/tag chips SHALL be available under the search bar while focus is on the search bar or the chips, above the bubble area (e.g., Rock, Pop, Anime, Jazz, Electronic, Hip-Hop)
-- **AND** tapping a genre chip SHALL regenerate bubbles with artists from that genre via `ArtistService.ListTop` with the selected tag
-- **AND** genre results SHALL be global (not country-filtered), because the top-artist listing does not accept a genre and a country together
-- **AND** the active genre chip SHALL be visually highlighted
-
-#### Scenario: Genre deselection reverts to regional results
-- **WHEN** a genre chip is active
-- **AND** the user taps the same genre chip again (deselection)
-- **THEN** the system SHALL regenerate bubbles using `ArtistService.ListTop` with the detected country and no tag
-- **AND** the system SHALL return to showing regional top artists
-
-#### Scenario: Already-followed artists
-- **WHEN** the bubble field is shown
-- **THEN** no bubble SHALL represent an artist the fan already follows, as "Bubble pool deduplication" states
-- **AND** a bubble SHALL leave the field as soon as its artist is followed
-
-#### Scenario: Concert check after follow uses List RPC
-- **WHEN** a user follows an artist from the Discovery page (bubble tap or search follow)
-- **THEN** the page SHALL call `ConcertService.ListByArtist(artistId)` to check for existing upcoming concerts
-- **AND** SHALL NOT call `SearchNewConcerts`
-- **AND** if concerts exist, the page SHALL show a snack notification and count the artist as having a found concert for the onboarding progress row
-
-#### Scenario: Concert check at page load uses List RPC
-- **WHEN** the Discovery page loads and there are pre-seeded guest follows
-- **THEN** the page SHALL call `ConcertService.ListByArtist(artistId)` for each followed artist
-- **AND** SHALL NOT call `SearchNewConcerts`
-- **AND** each artist that has stored concerts SHALL count as having a found concert for the onboarding progress row
 
 ### Requirement: Manual search on Discovery tab
 The system SHALL provide a text search for targeted artist discovery.
@@ -511,39 +453,6 @@ The system SHALL manage Artists view resources efficiently while the bubble fiel
 #### Scenario: Tab reactivation
 - **WHEN** the user returns to the Discovery tab
 - **THEN** the bubble field SHALL be drawn again from the cached field, as "Discovery bubble pool caching on re-entry" states
-
-### Requirement: Reset to Top 50 control
-The Discovery tab SHALL provide a Reset control that returns the bubble field to the global Top 50 artists, independent of the user's followed artists. The control SHALL be an icon-only (refresh/reset) button in the trailing slot of the search bar, where it gives its place to the Clear control while the fan types a query (see "The search bar's trailing slot and the genre chips"). While a genre filter is active the control SHALL carry a small badge. The control SHALL expose an accessible label.
-
-#### Scenario: Reset restores global Top 50
-- **WHEN** the user activates the Reset control
-- **THEN** the system SHALL replace the entire bubble pool with the global Top 50 artists fetched via `listTop(country, '', 50)`
-- **AND** SHALL NOT use the follow-seeded similar-artist load path
-- **AND** the followed artists SHALL be excluded from the displayed bubbles
-
-#### Scenario: Reset clears active genre filter
-- **WHEN** a genre chip is active and the user activates the Reset control
-- **THEN** the system SHALL clear the active genre selection
-- **AND** no genre chip SHALL remain in the active state after reset
-- **AND** the Reset control's badge SHALL be gone
-
-#### Scenario: Reset control stays visible while chips scroll
-- **WHEN** the genre chips are open under the search bar and are scrolled horizontally
-- **THEN** the Reset control SHALL remain visible in the trailing slot of the search bar
-- **AND** the genre chips SHALL scroll within their own container under the bar, never overlapping or obscuring it
-
-#### Scenario: Reset control sits in the search bar
-- **WHEN** Discovery is shown with an empty query
-- **THEN** the Reset control SHALL be shown in the trailing slot of the search bar, and no other control SHALL be shown in that slot
-
-#### Scenario: A genre is active
-- **WHEN** a genre filter is active and focus is on neither the search bar nor the chips
-- **THEN** the Reset control SHALL carry its badge, so the fan can tell the bubbles are filtered while the genre chips are closed
-
-#### Scenario: Reset control is accessible
-- **WHEN** assistive technology inspects the Reset control
-- **THEN** the control SHALL expose a descriptive accessible label
-- **AND** SHALL be operable as a button
 
 ### Requirement: Discovery bubble pool caching on re-entry
 The system SHALL cache the last successfully generated bubble field (`Artist[]`) in a single app-lifetime store so that discovery page re-entries can paint real artists immediately without waiting on network RPCs. There SHALL be exactly one authoritative bubble-field cache; the raw `listTop` SWR cache and the display-field cache SHALL NOT be maintained as two independent snapshots of the same field.
@@ -667,60 +576,6 @@ The tap and landing sounds SHALL honor the user's existing mute and volume prefe
 - **WHEN** audio has not yet been unlocked by a user gesture
 - **THEN** no AudioContext SHALL be forcibly started outside a gesture, consistent with the existing lazy-unlock behavior
 
-### Requirement: Discovery page debounces search with stale response guard
-The Discovery screen SHALL send an artist search 2000 ms after the fan's last input in the search bar, or at once when the fan presses Enter (the keyboard's search key) there. An Enter that confirms an input method conversion SHALL NOT send a search. The screen SHALL search the query with leading and trailing white space removed, and SHALL NOT search an empty query or a query that is a single half-width Latin letter or digit; for such a single letter or digit it SHALL show neither results, nor loading, nor the no-results message. One query SHALL NOT be sent again while it is being answered or after it has been answered, until the query changes. A query whose search failed SHALL be sent again only when the fan presses Enter, until the query changes.
-
-When the query changes, the fan clears it or the fan leaves Discovery, the screen SHALL cancel the search being answered, and nothing that search returns or fails with SHALL change the screen.
-
-#### Scenario: Search is debounced
-- **WHEN** the search query changes
-- **THEN** no search request SHALL be sent until 2000 ms after the last change
-- **AND** exactly one request SHALL be sent then
-
-#### Scenario: Enter searches at once
-- **WHEN** the fan presses Enter in the search bar 500 ms after typing a query
-- **THEN** one search request SHALL be sent at once
-- **AND** no second request SHALL be sent when 2000 ms have passed since the last input
-
-#### Scenario: Enter on an answered query
-- **WHEN** the fan presses Enter on a query that has already been answered
-- **THEN** no search request SHALL be sent
-
-#### Scenario: Enter that confirms a conversion
-- **WHEN** the fan presses Enter to confirm a Japanese conversion in the search bar
-- **THEN** no search request SHALL be sent at that moment
-
-#### Scenario: Single letter or digit
-- **WHEN** the query is `a` or `7` and 2000 ms pass or the fan presses Enter
-- **THEN** no search request SHALL be sent
-- **AND** neither results, loading nor the no-results message SHALL be shown
-
-#### Scenario: Single non-Latin character
-- **WHEN** the query is `嵐` and 2000 ms pass
-- **THEN** a search request for `嵐` SHALL be sent
-
-#### Scenario: Stale search response is discarded
-- **WHEN** the search query changes again before a previous search responds
-- **THEN** the previous search SHALL be cancelled
-- **AND** its response SHALL be discarded
-
-#### Scenario: Stale search fails after the newer one answered
-- **WHEN** a newer search has shown its results and an earlier search then fails
-- **THEN** the shown results SHALL stay
-- **AND** no search-failure snack SHALL be shown
-
-#### Scenario: Cleared or left while a search is outstanding
-- **WHEN** the fan clears the query or leaves Discovery while a search is waiting to be sent or is being answered
-- **THEN** no results and no search-failure snack SHALL appear for it
-
-#### Scenario: Genre tag toggle activates and deactivates
-- **WHEN** a genre chip is selected and then selected again
-- **THEN** the first selection SHALL load the top artists of that genre and the second SHALL load the regional top artists with no genre
-
-#### Scenario: Clear search restores Artists view
-- **WHEN** the fan clears the search
-- **THEN** the search query SHALL be emptied and the bubble canvas SHALL resume
-
 ### Requirement: Followed count reflects localStorage state
 The count of followed artists SHALL update at once whenever the fan follows, unfollows, or clears all followed artists, so that everything that shows the count changes immediately. The orb's intensity SHALL grow with the follows made during the current visit to Discovery.
 
@@ -739,8 +594,8 @@ The count of followed artists SHALL update at once whenever the fan follows, unf
 - **THEN** the followed count SHALL decrement by 1 immediately
 - **AND** the orb's base intensity SHALL NOT decrease (visual intensity is one-directional within a session)
 
-### Requirement: Search and genre filter available during onboarding
-The search bar SHALL be visible and functional during onboarding, and the genre filter chips SHALL be available and functional (they open while focus is on the search bar or the chips), allowing users to find specific artists they already know.
+### Requirement: Search available during onboarding
+The search bar SHALL be visible and functional during onboarding, allowing users to find specific artists they already know.
 
 #### Scenario: Onboarding user searches for an artist
 - **WHEN** the user is in onboarding mode and types a query into the search bar
@@ -881,7 +736,7 @@ While the fan is a guest, each follow that takes effect SHALL send one usage ana
 - **THEN** no timetable-ready event is sent until the search is closed and the row is shown
 
 ### Requirement: Onboarding progress row
-While the fan is onboarding, the Discovery screen SHALL show a progress row directly under the search bar (the genre chips, while they are open, are drawn over it) that tells how close the fan's timetable is to ready. The row SHALL sit outside the bubble field, so it never overlaps a bubble or the orb. Its value SHALL be (followed artists without a found concert) / 5 + (followed artists with a found concert) / 3, capped at 1, where a concert is found for an artist when the catalog lookup after its follow returns at least one concert. Below 1 the row SHALL show the label 「タイムテーブル完成まで」, a bar filled to the value and the value in percent; the bar SHALL move to a new value with a short animation (none with a reduced-motion preference). At 1 the row SHALL become a button labelled 「完成しました！」 that opens the Timetable, with an icon of the finished timetable that invites the tap in place of an arrow; its accessible name also says where it leads (「タイムテーブルを見る」). The row SHALL expose its value to assistive technology as a progress value from 0 to 100 percent. The row SHALL be hidden in search mode, like the genre chips, and SHALL NOT be shown once onboarding is complete.
+While the fan is onboarding, the Discovery screen SHALL show a progress row directly under the search bar that tells how close the fan's timetable is to ready. The row SHALL sit outside the bubble field, so it never overlaps a bubble or the orb. Its value SHALL be (followed artists without a found concert) / 5 + (followed artists with a found concert) / 3, capped at 1, where a concert is found for an artist when the catalog lookup after its follow returns at least one concert. Below 1 the row SHALL show the label 「タイムテーブル完成まで」, a bar filled to the value and the value in percent; the bar SHALL move to a new value with a short animation (none with a reduced-motion preference). At 1 the row SHALL become a button labelled 「完成しました！」 that opens the Timetable, with an icon of the finished timetable that invites the tap in place of an arrow; its accessible name also says where it leads (「タイムテーブルを見る」). The row SHALL expose its value to assistive technology as a progress value from 0 to 100 percent. The row SHALL be hidden in search mode and SHALL NOT be shown once onboarding is complete.
 
 #### Scenario: Follow without a found concert
 - **WHEN** an onboarding fan with no follows follows an artist whose catalog lookup returns no concert
@@ -917,7 +772,7 @@ While the fan is onboarding, the Discovery screen SHALL show a progress row dire
 
 #### Scenario: Search mode hides the row
 - **WHEN** the fan types in the search bar
-- **THEN** the progress row is hidden together with the genre chips, and returns when search mode ends
+- **THEN** the progress row is hidden, and returns when search mode ends
 
 #### Scenario: Onboarding complete
 - **WHEN** a fan whose onboarding is complete opens Discovery
@@ -997,7 +852,7 @@ A tap SHALL switch the view. The arrows SHALL make a half turn, always in the sa
 
 #### Scenario: Switching back to the artist bubbles
 - **WHEN** the fan taps the swap tile on the Concerts view
-- **THEN** Discovery shows the artist bubbles and the search bar again, with the genre chips available under it as at rest
+- **THEN** Discovery shows the artist bubbles and the search bar again
 - **AND** the tile shows the bubbles large and the ticket as the corner badge, and its accessible name is 「ライブ」
 
 #### Scenario: Reduced motion
@@ -1015,7 +870,7 @@ A tap SHALL switch the view. The arrows SHALL make a half turn, always in the sa
 
 #### Scenario: Search mode
 - **WHEN** the fan types in the search bar
-- **THEN** the swap tile is hidden together with the genre chips, and returns when search mode ends
+- **THEN** the swap tile is hidden, and returns when search mode ends
 
 #### Scenario: The action menu is open
 - **WHEN** the action menu action arc is open on Discovery
@@ -1481,38 +1336,135 @@ When the fan follows a search result whose mbid_status is Ambiguous, Discovery S
 - **WHEN** the fan follows an Ambiguous search result with exactly one recorded namesake
 - **THEN** no sheet opens and the artist ChooseNamesake returns for it is followed
 
-### Requirement: The search bar's trailing slot and the genre chips
+### Requirement: Bubble field deduplication
+The system SHALL remove duplicate and already-followed artists from the bubble field. The followed artists SHALL be the fan's current follows at the moment the field is produced or updated.
 
-The Discovery search bar SHALL hold one control in its trailing slot at a time: the Clear control while the query is not empty, and the Reset control otherwise. The genre chips SHALL NOT take a row of their own at rest: they open directly under the search bar, drawn over the progress row and the top of the bubble area without moving either, while focus is on the search bar or on one of the chips and the query is empty, and close when focus leaves both or the fan starts typing. Choosing a chip SHALL take focus off the search bar, close the chips and load the bubbles of that genre. Pressing Enter in the search bar, and the 2000 ms wait before a search is sent, are unchanged.
+#### Scenario: Deduplication on initial load (Step 2)
+- **WHEN** the bubble field is populated from any source
+- **THEN** the system SHALL remove artists that match any already-seen artist by name (case-insensitive), internal ID, or MBID
+- **AND** the system SHALL remove artists the fan currently follows
+- **AND** the system SHALL cap the field at a maximum of 50 bubbles
+
+#### Scenario: Deduplication after tap refill (Step 5)
+- **WHEN** similar artists are added to the field after a tap
+- **THEN** the system SHALL apply the same deduplication rules as Step 2, against the fan's current follows
+- **AND** already-seen artists from prior fetches SHALL be excluded
+
+### Requirement: Discovery debounces search and discards stale responses
+The Discovery screen SHALL send an artist search 2000 ms after the fan's last input in the search bar, or at once when the fan presses Enter (the keyboard's search key) there. An Enter that confirms an input method conversion SHALL NOT send a search. The screen SHALL search the query with leading and trailing white space removed, and SHALL NOT search an empty query or a query that is a single half-width Latin letter or digit; for such a single letter or digit it SHALL show neither results, nor loading, nor the no-results message. One query SHALL NOT be sent again while it is being answered or after it has been answered, until the query changes. A query whose search failed SHALL be sent again only when the fan presses Enter, until the query changes.
+
+When the query changes, the fan clears it or the fan leaves Discovery, the screen SHALL cancel the search being answered, and nothing that search returns or fails with SHALL change the screen.
+
+#### Scenario: Search is debounced
+- **WHEN** the search query changes
+- **THEN** no search request SHALL be sent until 2000 ms after the last change
+- **AND** exactly one request SHALL be sent then
+
+#### Scenario: Enter searches at once
+- **WHEN** the fan presses Enter in the search bar 500 ms after typing a query
+- **THEN** one search request SHALL be sent at once
+- **AND** no second request SHALL be sent when 2000 ms have passed since the last input
+
+#### Scenario: Enter on an answered query
+- **WHEN** the fan presses Enter on a query that has already been answered
+- **THEN** no search request SHALL be sent
+
+#### Scenario: Enter that confirms a conversion
+- **WHEN** the fan presses Enter to confirm a Japanese conversion in the search bar
+- **THEN** no search request SHALL be sent at that moment
+
+#### Scenario: Single letter or digit
+- **WHEN** the query is `a` or `7` and 2000 ms pass or the fan presses Enter
+- **THEN** no search request SHALL be sent
+- **AND** neither results, loading nor the no-results message SHALL be shown
+
+#### Scenario: Single non-Latin character
+- **WHEN** the query is `嵐` and 2000 ms pass
+- **THEN** a search request for `嵐` SHALL be sent
+
+#### Scenario: Stale search response is discarded
+- **WHEN** the search query changes again before a previous search responds
+- **THEN** the previous search SHALL be cancelled
+- **AND** its response SHALL be discarded
+
+#### Scenario: Stale search fails after the newer one answered
+- **WHEN** a newer search has shown its results and an earlier search then fails
+- **THEN** the shown results SHALL stay
+- **AND** no search-failure snack SHALL be shown
+
+#### Scenario: Cleared or left while a search is outstanding
+- **WHEN** the fan clears the query or leaves Discovery while a search is waiting to be sent or is being answered
+- **THEN** no results and no search-failure snack SHALL appear for it
+
+#### Scenario: Clear search restores Artists view
+- **WHEN** the fan clears the search
+- **THEN** the search query SHALL be emptied and the bubble canvas SHALL resume
+
+### Requirement: Artists view on the Discovery tab
+The system SHALL provide the onboarding Artists view as a reusable discovery experience on the Discovery tab, with a simplified grid layout. After following an artist, the Discovery page SHALL call `ConcertService.ListByArtist` to check for existing concerts and update the onboarding progress row. The page SHALL NOT call `SearchNewConcerts` directly.
+
+#### Scenario: Default Artists view display
+- **WHEN** the Discovery tab is opened
+- **THEN** the system SHALL display the physics-based artist Artists view (same as onboarding)
+- **AND** the Discovery Orb SHALL be displayed at the bottom
+- **AND** tapping a bubble SHALL trigger the absorption animation and follow the artist (kept on the device for a guest, sent to the server for a signed-in fan)
+- **AND** the page SHALL be laid out as the search bar, the onboarding progress row under it while onboarding, and the bubble area filling the rest, with no genre filter
+
+#### Scenario: Already-followed artists
+- **WHEN** the bubble field is shown
+- **THEN** no bubble SHALL represent an artist the fan already follows, as "Bubble field deduplication" states
+- **AND** a bubble SHALL leave the field as soon as its artist is followed
+
+#### Scenario: Concert check after follow uses List RPC
+- **WHEN** a user follows an artist from the Discovery page (bubble tap or search follow)
+- **THEN** the page SHALL call `ConcertService.ListByArtist(artistId)` to check for existing upcoming concerts
+- **AND** SHALL NOT call `SearchNewConcerts`
+- **AND** if concerts exist, the page SHALL show a snack notification and count the artist as having a found concert for the onboarding progress row
+
+#### Scenario: Concert check at page load uses List RPC
+- **WHEN** the Discovery page loads and there are pre-seeded guest follows
+- **THEN** the page SHALL call `ConcertService.ListByArtist(artistId)` for each followed artist
+- **AND** SHALL NOT call `SearchNewConcerts`
+- **AND** each artist that has stored concerts SHALL count as having a found concert for the onboarding progress row
+
+### Requirement: Reset control in the search bar
+The Discovery tab SHALL provide a Reset control that returns the bubble field to the top artists for the fan's country (see "Bubble field reset restores global top artists"), independent of the user's followed artists. The control SHALL be an icon-only (refresh/reset) button in the trailing slot of the search bar, where it gives its place to the Clear control while the fan types a query (see "The search bar's trailing slot"). The control SHALL expose an accessible label.
+
+#### Scenario: Reset restores global Top 50
+- **WHEN** the user activates the Reset control
+- **THEN** the system SHALL replace the entire bubble pool with the top artists fetched via `ArtistService.ListTop(country, '', 50)`
+- **AND** SHALL NOT use the follow-seeded similar-artist path
+- **AND** the followed artists SHALL be excluded from the displayed bubbles
+
+#### Scenario: Reset control sits in the search bar
+- **WHEN** Discovery is shown with an empty query
+- **THEN** the Reset control SHALL be shown in the trailing slot of the search bar, with no badge, and no other control SHALL be shown in that slot
+
+#### Scenario: Reset control is accessible
+- **WHEN** assistive technology inspects the Reset control
+- **THEN** the control SHALL expose a descriptive accessible label
+- **AND** SHALL be operable as a button
+
+### Requirement: The search bar's trailing slot
+
+The Discovery search bar SHALL hold one control in its trailing slot at a time: the Clear control while the query is not empty, and the Reset control otherwise. Focusing the search bar SHALL open nothing under it. Pressing Enter in the search bar, and the 2000 ms wait before a search is sent, are unchanged.
 
 #### Scenario: At rest
 
 - **WHEN** Discovery is opened
-- **THEN** the search bar's trailing slot shows the Reset control, no genre chip is shown, and the bubble area starts under the search bar (or under the progress row while onboarding)
+- **THEN** the search bar's trailing slot shows the Reset control, and the bubble area starts under the search bar (or under the progress row while onboarding)
 
-#### Scenario: Focus opens the chips
+#### Scenario: Focus opens nothing
 
 - **WHEN** the fan focuses the search bar while its query is empty
-- **THEN** the genre chips open under the search bar
-- **AND** the bubble field is not rebuilt
-
-#### Scenario: Moving to a chip keeps the chips open
-
-- **WHEN** the chips are open and the fan moves focus from the search bar's input to a chip, by Tab or by touch
-- **THEN** the chips stay open and the chip can be chosen
+- **THEN** nothing opens under the search bar and the bubble field is not rebuilt
 
 #### Scenario: Typing swaps Reset for Clear
 
 - **WHEN** the fan types the first character of a query
-- **THEN** the Clear control takes the trailing slot in place of Reset, the genre chips close, and search mode begins
+- **THEN** the Clear control takes the trailing slot in place of Reset, and search mode begins
 
 #### Scenario: Clearing restores Reset
 
 - **WHEN** the fan clears the query
 - **THEN** the Reset control takes the trailing slot again
-
-#### Scenario: Choosing a chip
-
-- **WHEN** the chips are open and the fan taps the "Rock" chip
-- **THEN** focus leaves the search bar, the chips close, and the bubbles of Rock are loaded
-- **AND** the Reset control shows its badge

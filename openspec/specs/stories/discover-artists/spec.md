@@ -30,21 +30,6 @@ tf 20 cmd ArtistUseCase_CorrectMBID
 
 ## Requirements
 
-### Requirement: A discovered artist is registered and enriched
-When ArtistUseCase.Search, ArtistUseCase.ListTop or ArtistUseCase.ListSimilar finds an artist that was not registered before, the artist SHALL be registered at once and announced as created. Each of them SHALL register it Unverified, so none of them returns it on the call that registers it. The announcement SHALL run ArtistUseCase.VerifyMBID and ArtistImageSyncUseCase.SyncArtistImage for it, so that the artist then carries a verified MBID, the catalog's canonical name, whether its activity has ended, and its images.
-
-#### Scenario: Newly discovered artist
-- **WHEN** a fan searches for a name and a result with no namesake in the catalog was not registered before
-- **THEN** the result is registered Unverified and not returned; after the announcement is handled it is Verified with the catalog's canonical name and activity status and has its images, and the next search for the name returns it
-
-#### Scenario: Already registered artist
-- **WHEN** a chart lists an artist that is already registered
-- **THEN** the registered artist is returned when it is offered to fans, and no announcement is made for it
-
-#### Scenario: Artist first found in a chart
-- **WHEN** a chart lists an artist that was not registered before
-- **THEN** it is registered Unverified and not returned, and once its announcement is handled and it is Verified, the next ListTop call returns it
-
 ### Requirement: Artist images are kept current
 An artist's images SHALL be checked again by the daily image run once its last check is more than 7 days old, while at least one fan follows the artist. An artist that nobody follows SHALL keep the images of its last check. An artist registered through ArtistUseCase.Create is announced by Artist.Create like any other registered artist, so its first image check follows that announcement.
 
@@ -64,12 +49,38 @@ An artist's images SHALL be checked again by the daily image run once its last c
 - **WHEN** an artist is registered through ArtistUseCase.Create
 - **THEN** its images are first checked once its announcement is handled
 
-### Requirement: Discovery offers verified artists whose activity has not ended, and lets a fan choose among ambiguous namesakes
+### Requirement: Similar artists listed only by name are offered when registered
+When the similar-artist list names an artist without an MBID, ArtistUseCase.ListSimilar SHALL offer the registered artist that alone has that name, in the catalog's name or one of its aliases, so a fan finds an artist the listing service files under a romanized name.
+
+#### Scenario: Romanized name
+- **WHEN** a fan looks at artists similar to a seed, the listing includes `Yorushika` without an MBID, and `ヨルシカ` is registered and offered to fans
+- **THEN** the similar artists include `ヨルシカ`
+
+#### Scenario: Not registered
+- **WHEN** the listing includes a name without an MBID that no registered artist has
+- **THEN** no artist is added for it
+
+### Requirement: A discovered artist is registered and enriched by search and similar artists
+When ArtistUseCase.Search or ArtistUseCase.ListSimilar finds an artist that was not registered before, the artist SHALL be registered at once and announced as created. Each of them SHALL register it Unverified, so neither returns it on the call that registers it. The announcement SHALL run ArtistUseCase.VerifyMBID and ArtistImageSyncUseCase.SyncArtistImage for it, so that the artist then carries a verified MBID, the catalog's canonical name, whether its activity has ended, and its images. ArtistUseCase.ListTop lists only registered artists and registers none.
+
+#### Scenario: Newly discovered artist
+- **WHEN** a fan searches for a name and a result with no namesake in the catalog was not registered before
+- **THEN** the result is registered Unverified and not returned; after the announcement is handled it is Verified with the catalog's canonical name and activity status and has its images, and the next search for the name returns it
+
+#### Scenario: Already registered artist
+- **WHEN** the similar-artist list names an artist that is already registered
+- **THEN** the registered artist is returned when it is offered to fans, and no announcement is made for it
+
+#### Scenario: Artist first found among similar artists
+- **WHEN** the similar-artist list names an artist that was not registered before
+- **THEN** it is registered Unverified and not returned, and once its announcement is handled and it is Verified, the next ListSimilar call for the same seed made more than 6 hours later returns it
+
+### Requirement: Discovery offers verified artists whose activity has not ended, and lets a fan choose among their namesakes
 ArtistUseCase.ListTop and ArtistUseCase.ListSimilar SHALL return only artists whose mbid_status is Verified and whose activity_ended is false, and ArtistUseCase.Search SHALL return those and also the Ambiguous artists with recorded namesakes, so every artist a fan follows is one concert search looks for and whose MBID was checked against its namesakes. Following an Ambiguous artist SHALL let the fan choose among its well-known namesakes (ArtistUseCase.ChooseNamesake), and the chosen artist is followed. The admin console's Artist MBIDs screen still lists the Ambiguous artists, so an admin can set an MBID the namesakes do not include with ArtistUseCase.CorrectMBID. ArtistUseCase.VerifyMBID SHALL read an artist's activity status when the artist is registered, and ArtistUseCase.Refresh SHALL read it again at least once every 30 days, whether or not anyone follows it, to keep activity_ended in line with the music catalog. A hiatus is not an ended activity: an artist on hiatus is still offered.
 
-#### Scenario: Dissolved group in the chart
-- **WHEN** a dissolved group whose activity_ended is true is in the Japan chart
-- **THEN** the chart returned by ArtistUseCase.ListTop does not include it
+#### Scenario: Dissolved group with upcoming concerts
+- **WHEN** a dissolved group whose activity_ended is true still has an upcoming concert in Japan
+- **THEN** the artists returned by ArtistUseCase.ListTop for Japan do not include it
 
 #### Scenario: Name search for a dissolved group
 - **WHEN** a fan searches for the name of a group whose activity_ended is true
@@ -90,14 +101,3 @@ ArtistUseCase.ListTop and ArtistUseCase.ListSimilar SHALL return only artists wh
 #### Scenario: Admin resolves an ambiguous artist
 - **WHEN** an admin chooses one of an Ambiguous artist's namesakes on the Artist MBIDs screen
 - **THEN** the artist is Verified with that MBID and the next search for its name returns it
-
-### Requirement: Similar artists listed only by name are offered when registered
-When the similar-artist list names an artist without an MBID, ArtistUseCase.ListSimilar SHALL offer the registered artist that alone has that name, in the catalog's name or one of its aliases, so a fan finds an artist the listing service files under a romanized name.
-
-#### Scenario: Romanized name
-- **WHEN** a fan looks at artists similar to a seed, the listing includes `Yorushika` without an MBID, and `ヨルシカ` is registered and offered to fans
-- **THEN** the similar artists include `ヨルシカ`
-
-#### Scenario: Not registered
-- **WHEN** the listing includes a name without an MBID that no registered artist has
-- **THEN** no artist is added for it

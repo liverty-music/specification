@@ -47,7 +47,7 @@ The help bottom-sheet SHALL display page-specific guide content when opened. Onl
 
 - **WHEN** the help bottom-sheet opens on the Discovery page for a signed-in fan
 - **THEN** the sheet renders three sub-sections:
-  - "アーティストの探し方" / "Finding Artists" — containing the description that tapping artist bubbles follows them, the inline chip demo, the two tips (tapping the search bar opens the genre chips, and the search bar finds an artist by name), and, while the artist bubbles are shown, the 「チュートリアル」 button that replays the bubble field's guide moment
+  - "アーティストの探し方" / "Finding Artists" — containing the description that tapping artist bubbles follows them, the one tip that the search bar finds an artist by name (no genre tip and no picture of genre chips), and, while the artist bubbles are shown, the 「チュートリアル」 button that replays the bubble field's guide moment
   - "ライブ" / "Concerts" — for a signed-in fan only — containing the description that the swap tile beside the orb opens the concerts near the chosen area within a chosen period, including artists the fan does not follow yet, and that an artist can be followed from a concert's detail, and the 「チュートリアル」 button that replays the swap tile's guide moment on the artist bubbles or the Concerts view's guide moment on the Concerts view
   - "フォロー解除" / "Unfollowing" — containing the single sentence pointing users to the My Artists page for unfollow operations
 - **WHEN** the help bottom-sheet opens on the Discovery page for a guest
