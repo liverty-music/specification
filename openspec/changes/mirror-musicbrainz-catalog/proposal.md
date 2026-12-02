@@ -21,7 +21,7 @@ Measured on the dump of 2026-11-28 (3,054,886 artists): a thin table of every ar
 - `components/entity/catalog-artist/get-applied-dump`: the dump the copy was last brought in line with.
 - `components/entity/catalog-artist/read-dump`: the artist data the copy keeps, read from one dump.
 - `components/entity/catalog-artist/sync`: brings the copy and each artist's markets in line with one dump, all or nothing.
-- `components/usecase/catalog-artist/import`: the daily import: skip an applied dump, refuse a dump that would empty the copy, derive market relevance, sync, and report.
+- `components/usecase/catalog-artist/import`: the daily import: skip an applied dump, refuse a dump that would shrink the copy, derive market relevance, sync, and report.
 
 ### Modified Capabilities
 

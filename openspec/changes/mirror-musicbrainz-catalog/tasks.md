@@ -17,7 +17,7 @@
 
 ## 4. backend: the import usecase and job (components/usecase/catalog-artist/import)
 
-- [ ] 4.1 Implement `CatalogArtistUseCase.Import` with the markets from `MUSIC_CATALOG_MARKETS` (a required setting, `JP:ja`), the 5% removal guard and its logging, and verify one unit test per scenario ("Nothing new", "New dump", "First import", "Truncated dump", "Ordinary removals", "Dump in a new format", "Download site unreachable", "Shut down during a run") passes with the operations mocked, each annotated `@spec`
+- [ ] 4.1 Implement `CatalogArtistUseCase.Import` with the markets from `MUSIC_CATALOG_MARKETS` (a required setting, `JP:ja`), the shrink guard and its logging, and verify one unit test per scenario ("Nothing new", "New dump", "First import", "Truncated dump", "Ordinary change", "Dump in a new format", "Download site unreachable", "Shut down during a run") passes with the operations mocked, each annotated `@spec`
 - [ ] 4.2 Add `cmd/job/musicbrainz-import` and its wiring, add the image to `.github/workflows/deploy.yml` (`IMAGES` and the matrix), and verify the job runs against the local database and a local HTTP fixture and exits 0 twice in a row, the second time without reading the dump
 - [ ] 4.3 Open the backend pull request (release 1: migrations, job, copy store; the copy's read adapter of section 6 not wired yet), merge it and cut the backend release; verify read-only in prod that the AtlasMigration status is applied and the `musicbrainz` schema exists and is empty
 

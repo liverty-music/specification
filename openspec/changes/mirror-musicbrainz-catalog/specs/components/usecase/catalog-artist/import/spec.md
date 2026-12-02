@@ -21,15 +21,15 @@ CatalogArtistUseCase.Import SHALL get the newest dump with CatalogArtist.GetPubl
 - **WHEN** no dump was ever applied
 - **THEN** Import reads the newest published dump and applies it
 
-### Requirement: Import refuses a dump that would empty the copy
-When the copy holds a dump and the new dump would remove more than 5% of the copy's catalog artists, CatalogArtistUseCase.Import SHALL fail with FailedPrecondition without calling CatalogArtist.Sync, and log an error naming both dumps and the number of artists that would be removed.
+### Requirement: Import refuses a dump that would shrink the copy
+When the copy holds a dump and the new dump has fewer than 95% as many catalog artists as the copy holds (the count CatalogArtist.GetAppliedDump returns), CatalogArtistUseCase.Import SHALL fail with FailedPrecondition without calling CatalogArtist.Sync, and log an error naming both dumps and both counts.
 
 #### Scenario: Truncated dump
-- **WHEN** the copy holds 3,054,886 catalog artists and the new dump holds 1,500,000 of them
+- **WHEN** the copy holds 3,054,886 catalog artists and the new dump has 1,500,000
 - **THEN** Import fails with FailedPrecondition and the copy is unchanged
 
-#### Scenario: Ordinary removals
-- **WHEN** the new dump removes 2,000 of the copy's 3,054,886 catalog artists
+#### Scenario: Ordinary change
+- **WHEN** the copy holds 3,054,886 catalog artists and the new dump has 3,060,000
 - **THEN** Import applies it
 
 ### Requirement: Import reports failures and leaves the copy as it was
