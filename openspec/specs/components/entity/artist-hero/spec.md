@@ -7,7 +7,9 @@ An ArtistHero is the app's own served copy of an artist's best background image,
 |-----------|---------|------------|
 | artist | the Artist the hero shows | required |
 | fanart_image_id | the catalog id of the background image the hero was made from | required; the id the image had in the artist's artist_background when the hero was made, which the artist's images may no longer list |
-| images | the copies, one per standard width | exactly four; each holds the width it is offered at and the address it is served at |
+| images | the copies, one per standard width | exactly four; each holds the offered width (640, 960, 1280 or 1920 px: the name of the copy, the same whatever the original) and the address it is served at |
+
+Two widths are kept apart in this spec: the **offered width** names a copy and is what a client, the wire and Store use; the **pixel width** is the copy's own width, which is lower than its offered width when the original is narrower.
 
 ```mermaid
 erDiagram

@@ -344,8 +344,8 @@ The concert sheet SHALL display the artist's hero image as a hero section above 
 - **THEN** the hero fetches the 1920 px image and no other
 
 #### Scenario: Hero with fewer images than the screen needs
-- **WHEN** the detail sheet opens for an artist whose hero offers only an image 500 px wide, on a screen 390 px wide at 3x density
-- **THEN** the hero fetches the 500 px image
+- **WHEN** the detail sheet opens for an artist whose hero lists only one image, offered at 500 px, on a screen 390 px wide at 3x density
+- **THEN** the hero fetches that image
 
 #### Scenario: No request to the image catalog
 - **WHEN** the detail sheet opens for any artist
