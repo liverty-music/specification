@@ -47,19 +47,19 @@ The Terms of Service SHALL include, at minimum: the service description, account
 - **WHEN** the Terms of Service is displayed
 - **THEN** it SHALL state that concert, ticket, and sales-timing information originates from third parties and is provided without a guarantee of accuracy or timeliness
 
-### Requirement: OSS Licenses content is generated from the shipped dependencies
+### Requirement: The open-source licence list is generated from the shipped dependencies
 
-The OSS Licenses page content SHALL be generated at build time from the production dependency tree, listing each bundled third-party package with its license and required attribution, so that the displayed list reflects what is actually distributed and does not require manual maintenance.
+The open-source section of the Licenses and Credits page SHALL be generated at build time from the production dependency tree, listing each bundled third-party package with its license and required attribution, so that the displayed list reflects what is actually distributed and does not require manual maintenance.
 
 #### Scenario: License list reflects the production bundle
 
-- **WHEN** the OSS Licenses page is displayed
-- **THEN** it SHALL list the third-party packages included in the production build with their license names and attribution / copyright notices
+- **WHEN** the Licenses and Credits page is displayed
+- **THEN** its open-source section SHALL list the third-party packages included in the production build with their license names and attribution / copyright notices
 
 #### Scenario: List regenerates on dependency change
 
 - **WHEN** the production dependency set changes and the app is rebuilt
-- **THEN** the OSS Licenses content SHALL regenerate to match the new dependency set
+- **THEN** the open-source section SHALL regenerate to match the new dependency set
 
 ### Requirement: Terms of Service state the official resale rules
 
@@ -96,3 +96,18 @@ The Privacy Policy SHALL state that a fan can delete their account from Settings
 
 - **WHEN** the Privacy Policy is displayed
 - **THEN** it states how to delete an account, what blocks it, what is removed, that order and ticket records are kept with their retention period in years and why, and what happens to analytics data
+
+### Requirement: The Licenses and Credits page credits the source of artist images
+The Licenses and Credits page SHALL carry an image credit section, headed 「画像提供」 in Japanese and "Image credits" in English, that names fanart.tv as the source of the artist images the app shows, names the licence they are shared under (Creative Commons Attribution 3.0) and links to fanart.tv and to the text of that licence. The section SHALL be written by hand and SHALL NOT depend on the generated open-source list.
+
+#### Scenario: Credit shown
+- **WHEN** the Licenses and Credits page is displayed
+- **THEN** it shows the image credit section with the name fanart.tv, the licence name, and links to fanart.tv and to the licence text
+
+#### Scenario: Reachable without signing in
+- **WHEN** a guest opens `/legal/licenses`
+- **THEN** the image credit section is shown
+
+#### Scenario: Language
+- **WHEN** the app's language is English
+- **THEN** the section is headed "Image credits" and its text is in English
