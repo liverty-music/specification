@@ -120,7 +120,7 @@ For an event with tickets that are not yet entered, the screen SHALL offer to sh
 
 ### Requirement: Supported browsers
 
-The screen, including making the QR code without a connection, opening a virtual ticket, its admission stamp and sharing its image, SHALL work in the current and previous major versions of Safari on iOS and Chrome on Android.
+The screen, including making the QR code without a connection, opening a virtual ticket, its admission stamp and sharing its image, SHALL work in the latest release of Safari on iOS and Chrome on Android.
 
 #### Scenario: iPhone
 
