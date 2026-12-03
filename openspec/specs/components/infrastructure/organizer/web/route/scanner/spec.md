@@ -97,7 +97,7 @@ The screen SHALL offer a link to the staff guide, a static page for venue staff 
 
 ### Requirement: Supported browsers
 
-The screen SHALL work in a browser tab of the current and previous major versions of Safari on iOS and Chrome on Android, on phones with a rear camera.
+The screen SHALL work in a browser tab of the latest release of Safari on iOS and Chrome on Android, on phones with a rear camera.
 
 #### Scenario: Staff iPhone
 
