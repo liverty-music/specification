@@ -22,7 +22,7 @@ A push notification's title reads `[<artist>] <headline>`, such as [Mrs. GREEN A
 - `components/usecase/notification/notify-new-concerts`: the Japanese scenario of "The message names the artist, counts the concerts in the fan's language and links to the earliest" follows the new title and copy.
 - `components/usecase/ticket-sale/announce-discovered-sale`: the scenarios of "The announcement names the sale and the tour" follow the new title and copy.
 - `components/usecase/ticket-sale/scan-due-reminders`: the Japanese scenario of "A reminder's message names the sale and the tour" follows the new title and copy.
-- `stories/get-notified-of-new-concerts`, `stories/review-received-notifications`, `stories/hear-about-a-new-ticket-sale`, `stories/get-reminded-of-ticket-sale-milestones`: scenarios that name a push by its old title name it by its new title and text.
+- `stories/get-notified-of-new-concerts`, `stories/review-received-notifications`, `stories/hear-about-a-new-ticket-sale`, `stories/get-reminded-of-ticket-sale-milestones`: scenarios that name a push by its old title, or describe the artist name in brackets, name it by its new title and text.
 
 The usecases only request a Notification of a type and subject; what they request is unchanged, so no other entity behavior changes.
 
