@@ -1,6 +1,6 @@
 name: liverty-clean-arch
 version: 2
-description: OpenSpec spec-driven workflow with a typed Clean Architecture spec tree - proposal → specs (stories, entity, entity operations, usecase, outer components) → design → tasks
+description: OpenSpec spec-driven workflow with a typed Clean Architecture spec tree - proposal → specs (stories, entity, entity behaviors, usecase, outer components) → design → tasks
 artifacts:
   - id: proposal
     generates: proposal.md
@@ -13,8 +13,8 @@ artifacts:
       - **Why**: 1-2 sentences on the problem or opportunity. What problem does this solve? Why now?
       - **What Changes**: Bullet list of changes. Be specific about new capabilities, modifications, or removals. Mark breaking changes with **BREAKING**.
       - **Capabilities**: Identify which specs will be created or modified:
-        - **New Capabilities**: List capabilities being introduced. Each becomes a new `specs/<capability-path>/spec.md`. The path is one of the spec-tree slots defined in the specs instruction - `stories/<story>`, `components/entity/<entity>`, `components/entity/<entity>/<operation>`, `components/usecase/<entity>/<method>`, `components/adapter|infrastructure/<audience>/<delivery>/.../<component>` - in kebab-case.
-        - **Modified Capabilities**: List existing capabilities whose REQUIREMENTS are changing. Only include if spec-level behavior changes (not just implementation details). Each needs a delta spec file. Use the exact existing path under `openspec/specs/`. Leave empty if no requirement changes. An entity's Purpose (its attribute table, events table and state diagram), a story's Purpose (its eventmodeling diagram) and a usecase's Purpose (its sequence diagram) are edited directly in the main spec, never through a delta: list the entity or story here marked (Purpose) so reviewers see it, and if that is the change's only spec edit set `skip_specs: true` and say so. When a usecase is listed, also list the entity and the entity operations it relies on, or state here why they are unchanged.
+        - **New Capabilities**: List capabilities being introduced. Each becomes a new `specs/<capability-path>/spec.md`. The path is one of the spec-tree slots defined in the specs instruction - `stories/<story>`, `components/entity/<entity>`, `components/entity/<entity>/<behavior>`, `components/usecase/<entity>/<method>`, `components/adapter|infrastructure/<audience>/<delivery>/.../<component>` - in kebab-case.
+        - **Modified Capabilities**: List existing capabilities whose REQUIREMENTS are changing. Only include if spec-level behavior changes (not just implementation details). Each needs a delta spec file. Use the exact existing path under `openspec/specs/`. Leave empty if no requirement changes. An entity's Purpose (its attribute table, events table and state diagram), a story's Purpose (its eventmodeling diagram) and a usecase's Purpose (its sequence diagram) are edited directly in the main spec, never through a delta: list the entity or story here marked (Purpose) so reviewers see it, and if that is the change's only spec edit set `skip_specs: true` and say so. When a usecase is listed, also list the entity and the entity behaviors it relies on, or state here why they are unchanged.
       - **Impact**: Affected code, APIs, dependencies, or systems.
 
       IMPORTANT: The Capabilities section is critical. It creates the contract between
@@ -88,30 +88,34 @@ artifacts:
           derived from it. Scenarios correspond to entity unit tests or to
           schema validation rules.
 
-        components/entity/<entity>/<operation>/spec.md
-          One named operation on the entity: a store access (create, get,
-          list), a lookup in an external catalog (search) or a computation
-          (draw). The operation becomes one method on an interface the entity
-          layer declares; which interface, and whether a repository, an
-          external client or a pure function realizes it, is a design
-          decision. Scenarios correspond to contract tests run against the
-          implementation. Every operation a usecase calls has a spec, a plain
-          get or list included (its not-found or empty-result scenario is its
-          promise); an operation with no promise to state is a definition
-          still missing, not a spec to skip. When a spec is written for code
-          that already exists, the operation takes the name of the existing
-          method with the same meaning, and the method's interface is the one
-          the spec binds to; renaming the method, or moving its interface to
-          where the project context binds operations, is a change of its own.
+        components/entity/<entity>/<behavior>/spec.md
+          One named behavior of the entity: a method on an interface the
+          entity layer declares (a store access such as create, get or list,
+          a lookup in an external catalog such as search, or a computation
+          such as draw). Whether a store or a service realizes it is the
+          implementation's concern, and which interface it sits on is a
+          design decision; the business rules it applies are the entity's
+          own pure logic, stated in the entity spec, which the implementation
+          calls and never decides itself: the implementation only stores,
+          reads or calls out. Scenarios correspond to contract tests run
+          against the implementation. Every behavior a usecase calls has a
+          spec, a plain get or list included (its not-found or empty-result
+          scenario is its promise); a behavior with no promise to state is a
+          definition still missing, not a spec to skip. When a spec is
+          written for code that already exists, the behavior takes the name
+          of the existing method with the same meaning, and the method's
+          interface is the one the spec binds to; renaming the method, or
+          moving its interface to where the project context binds behaviors,
+          is a change of its own.
 
         components/usecase/<entity>/<method>/spec.md
           One method on the exported usecase interface, composing entity
-          operations into business logic. Scenarios correspond to usecase
-          unit tests with the operations mocked. No audience here: usecases
+          behaviors into business logic. Scenarios correspond to usecase
+          unit tests with the behaviors mocked. No audience here: usecases
           are shared by every audience. `<entity>` is the entity the method's
-          primary effect is stored on (the one whose create or set operation
+          primary effect is stored on (the one whose create or set behavior
           it calls); a method that only reads goes under the entity it
-          returns. A usecase composes the operations of any entity and may
+          returns. A usecase composes the behaviors of any entity and may
           call another method of its own usecase interface; it never calls a
           method of another usecase interface - a flow that spans usecases is
           a story, and each usecase's spec states only its own part.
@@ -132,17 +136,17 @@ artifacts:
           worker, a server-wide rule such as rate limiting.
 
           Both are what a story needs to reach the user or the outside world
-          and no entity operation or usecase describes, and both are written
+          and no entity behavior or usecase describes, and both are written
           from one audience's point of view; a webhook takes the audience
           whose delivery serves it, as the project context states. A schedule
           or an internal event is a trigger of the usecase it runs, written as
           that usecase's requirement, not a component. The audiences, the deliveries and
           the segments under each delivery, with the code they map to, are
           listed in the project context; a new segment is added there first.
-          An implementation of an entity operation - a repository, a provider
-          adapter - has no spec here: the operation's spec is its contract.
+          An implementation of an entity behavior - a repository, a provider
+          adapter - has no spec here: the behavior's spec is its contract.
 
-        An <operation> or <method> directory name is the method name in
+        A <behavior> or <method> directory name is the method name in
         kebab-case (void-by-order → VoidByOrder). A contract several
         audiences rely on is written under each audience; a flow that crosses
         audiences is a story. There is one shared slot,
@@ -157,16 +161,16 @@ artifacts:
 
       1. components/entity/<entity>/spec.md first: the vocabulary everything
          below is written in.
-      2. components/entity/<entity>/<operation>/ next, then components/usecase/.
+      2. components/entity/<entity>/<behavior>/ next, then components/usecase/.
       3. Outer components, then stories/<story>/ last, composing the above
          into the user's goal.
 
       ## Layer contents
 
       The test for where a sentence goes: a sentence belongs in the entity
-      spec only if it stays true no matter which operation or usecase touched
-      the entity. A sentence about one named operation belongs in that
-      operation's spec. A sentence that answers "when", "after what", "by
+      spec only if it stays true no matter which behavior or usecase touched
+      the entity. A sentence about one named behavior belongs in that
+      behavior's spec. A sentence that answers "when", "after what", "by
       whom", "in what order" or "how many times" is about handling the entity
       and belongs in a usecase spec.
 
@@ -190,7 +194,7 @@ artifacts:
           each transition is a usecase concern. States and attributes come
           from the requirements' own conditions; none is added that no
           requirement mentions.
-          When an operation announces something about the entity, list each
+          When a behavior announces something about the entity, list each
           domain event after the attribute table, as a table: event |
           announced by | carries. The event is named <Entity>.<What>, in
           the entity's own vocabulary. When it tells that the entity entered
@@ -198,14 +202,14 @@ artifacts:
           otherwise it is what happened to the entity, in the past tense
           (Follow.Created, TicketJourney.StatusChanged). The entity is the
           one the event is about, which may differ from the announcing
-          operation's own (Series.CancelEvents announces Event.Cancelled).
+          behavior's own (Series.CancelEvents announces Event.Cancelled).
           Split an event by state only where some consumer reacts to the
           states differently (LotteryEntry.Won and LotteryEntry.Lost);
           when every consumer treats every state the same, keep one
           StatusChanged-style event that carries the state. "announced by"
-          lists every operation that announces it; "carries" says what the
+          lists every behavior that announces it; "carries" says what the
           event holds, in attribute terms. Each event is listed once, by its
-          own entity. The requirement of each announcing operation states
+          own entity. The requirement of each announcing behavior states
           when it announces and names the event in parentheses, so a reader
           and a grep find the same string: "announce the entry as won
           (LotteryEntry.Won)".
@@ -231,13 +235,13 @@ artifacts:
             - classification: a value derived from the instance and an
               argument (whether an address is inside a delivery zone)
           Anything with a name of its own - a store access, a lookup, a
-          computation - is an <operation> spec, not a requirement here.
+          computation - is a <behavior> spec, not a requirement here.
 
-      components/entity/<entity>/<operation>/spec.md
+      components/entity/<entity>/<behavior>/spec.md
 
-        ## Purpose       What the operation does for the entity, in one or
+        ## Purpose       What the behavior does for the entity, in one or
                          two sentences.
-        ## Requirements  What the operation promises and which errors it
+        ## Requirements  What the behavior promises and which errors it
                          returns - inputs, outputs, atomicity, idempotency,
                          uniqueness, not-found - never how the implementation
                          achieves it (no index, lock, transaction shape,
@@ -247,17 +251,17 @@ artifacts:
       components/usecase/<entity>/<method>/spec.md
 
         ## Purpose
-          The operation and its caller-facing intent. When the spec's text
-          names 5 or more distinct entity operations (<Entity>.<Operation>
+          The method and its caller-facing intent. When the spec's text
+          names 5 or more distinct entity behaviors (<Entity>.<Behavior>
           whose Entity has a spec under components/entity/), draw its flow in
           a `mermaid` sequenceDiagram fence:
             - participants: first `participant UC as <Interface>.<Method>`,
               then one `participant <Entity>` per entity it calls, named
               exactly as the entity;
-            - messages: each call is `UC->><Entity>: <Operation>`, optionally
+            - messages: each call is `UC->><Entity>: <Behavior>`, optionally
               followed by a short argument note; a call to another method of
               the same interface is `UC->>UC: <Method>`;
-            - triggers: an entity operation the text names as what starts the
+            - triggers: an entity behavior the text names as what starts the
               usecase, rather than as a call it makes, is an incoming dashed
               message before the first call (`LotteryEntry-->>UC:
               PersistDrawOutcome (Won)`); a usecase method that starts it is
@@ -265,7 +269,7 @@ artifacts:
             - branches: `alt`/`else`, `opt`, `loop` and `break` carry the
               branches the requirements state, labelled in their own terms;
               retries and time limits are a `Note over`; `autonumber` is on.
-          The operations in the messages and triggers are exactly the ones
+          The behaviors in the messages and triggers are exactly the ones
           the text names, no more and no fewer. The diagram summarizes the
           requirements and is not normative: when the two disagree, the
           requirements win and the diagram is fixed. Like an entity's
@@ -285,11 +289,11 @@ artifacts:
         ## Requirements  Everything about driving the entity: the trigger and
                          input in entity terms; preconditions as entity
                          states and guards, in the entity spec's words; the
-                         effect - entity operations called, state changes
+                         effect - entity behaviors called, state changes
                          made; failure handling (repeated signal,
                          precondition not met, not found); what is delegated
                          to another capability. A rule the entity spec states
-                         or a promise an operation spec makes is never
+                         or a promise a behavior spec makes is never
                          restated here; a rule that must hold no matter who
                          calls goes in the entity spec.
 
@@ -376,7 +380,7 @@ artifacts:
 
       ## What may be named in a spec
 
-      The subject of a requirement or scenario is an entity, an operation or
+      The subject of a requirement or scenario is an entity, a behavior or
       usecase method (Order.Create, OrderUseCase.Checkout), a domain event
       an entity's Purpose lists (Order.Paid), an audience and
       screen name, a surface name, or a UI vocabulary term defined by the
@@ -465,7 +469,7 @@ artifacts:
       If adding new concerns without changing existing behavior, use ADDED instead.
 
       Example (a new entity, so its delta's first section is `## Purpose`; the
-      paired operation delta follows):
+      paired behavior delta follows):
       ````
       # Spec Delta
 
@@ -502,7 +506,7 @@ artifacts:
       **Migration**: Existing free-text values are mapped by the backfill in this change's tasks
       ````
 
-      Paired operation delta at components/entity/order/create:
+      Paired behavior delta at components/entity/order/create:
       ```
       # Spec Delta
 
@@ -543,14 +547,14 @@ artifacts:
       - **Goals / Non-Goals**: What this design achieves and explicitly excludes. Don't restate the proposal's scope - add only design-level boundaries.
       - **Decisions**: Key technical choices with rationale (why X over Y?). Include alternatives considered for each decision.
         This is also where the HOW behind a spec lives: which interface an entity
-        operation is placed on and what realizes it (a repository with a unique
+        behavior is placed on and what realizes it (a repository with a unique
         index, an external client, a pure function), how a state change is
         realized in code, and every provider or vendor name and object type.
         None of these belong in a spec.
         Two decisions are required whenever they apply:
         - Every value a new or changed screen shows names the RPC response
           field it is read from. A value no RPC returns is a gap: add the read
-          to the change (proto, entity operation, usecase). Never carry the
+          to the change (proto, entity behavior, usecase). Never carry the
           value from another screen in the URL or in client state.
         - Every write that checks a condition and then acts (a delete refused
           while a record exists, a create limited by a count) names the rows it
@@ -598,7 +602,7 @@ artifacts:
       - Order tasks by dependency (what must be done first?)
       - Derive tasks from the spec paths: an entity spec yields the data
         schemas, the entity code and one unit test per scenario; an entity
-        operation yields the interface method, its implementation and one
+        behavior yields the interface method, its implementation and one
         contract test per scenario; a usecase yields the method and one unit
         test per scenario; an outer component yields the component and its
         tests; a story yields its E2E test. Every test task names the
@@ -630,13 +634,13 @@ artifacts:
       - [ ] 1.1 Add the Order data schema from the attribute table, with a validation rule per constraint, and verify schema validation passes
       - [ ] 1.2 Implement the Order entity rules and verify one unit test per scenario passes
 
-      ## 2. Entity operation (components/entity/order/create)
+      ## 2. Entity behavior (components/entity/order/create)
 
       - [ ] 2.1 Declare Create on the order interface, implement it in the store, and verify one contract test per scenario passes
 
       ## 3. Usecase (components/usecase/order/checkout)
 
-      - [ ] 3.1 Implement Checkout and verify one unit test per scenario passes with the operations mocked
+      - [ ] 3.1 Implement Checkout and verify one unit test per scenario passes with the behaviors mocked
 
       ## 4. Story (stories/check-out-a-cart)
 

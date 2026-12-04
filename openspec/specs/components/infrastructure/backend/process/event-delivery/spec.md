@@ -7,7 +7,7 @@ How every backend process announces a fact to the rest of the system and receive
 
 ### Requirement: An announcement is recorded with its fact
 
-An entity operation that announces SHALL record the announcement together with the change it announces: both are stored or neither is. An operation that finds its change already made SHALL change nothing and announce nothing. No announcement SHALL be made without a stored change.
+An entity behavior that announces SHALL record the announcement together with the change it announces: both are stored or neither is. A behavior that finds its change already made SHALL change nothing and announce nothing. No announcement SHALL be made without a stored change.
 
 #### Scenario: Change and announcement together
 

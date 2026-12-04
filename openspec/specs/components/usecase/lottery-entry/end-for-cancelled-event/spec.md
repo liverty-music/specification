@@ -7,7 +7,7 @@ LotteryEntryUseCase.EndForCancelledEvent ends the lottery entries of an Event th
 
 ### Requirement: Runs for each cancelled event
 
-EndForCancelledEvent SHALL run for each Event that Series.CancelEvents announces as cancelled, and SHALL call LotteryEntry.EndEnteredByEvent for it. It starts no other work itself: the entity operation announces each entry it ends, and the card authorization is released and the fan told from that announcement. When the operation fails, EndForCancelledEvent SHALL fail with that error and run again. The cancellation SHALL stand whatever happens here: a failure here SHALL NOT undo or delay it.
+EndForCancelledEvent SHALL run for each Event that Series.CancelEvents announces as cancelled, and SHALL call LotteryEntry.EndEnteredByEvent for it. It starts no other work itself: the entity behavior announces each entry it ends, and the card authorization is released and the fan told from that announcement. When the behavior fails, EndForCancelledEvent SHALL fail with that error and run again. The cancellation SHALL stand whatever happens here: a failure here SHALL NOT undo or delay it.
 
 #### Scenario: Concert cancelled during the window
 - **WHEN** a member cancels an Event whose lottery window is open and which has Entered entries

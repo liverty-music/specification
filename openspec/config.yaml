@@ -9,7 +9,7 @@ context: |
   ├── stories/<story>/                  one user goal across all layers; verified by an E2E test
   └── components/
       ├── entity/<entity>/              the noun -> proto message, Go and TS entity
-      │   └── <operation>/              one operation on it -> interface method declared in backend/internal/entity
+      │   └── <behavior>/               one behavior of it -> interface method declared in backend/internal/entity
       ├── usecase/<entity>/<method>/    -> usecase method in backend/internal/usecase (exposed as a Connect RPC)
       ├── adapter/<audience>/api/
       │   ├── rpc/<handler>/            the audience gate of an RPC handler

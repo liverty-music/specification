@@ -14,9 +14,9 @@ summarize prose, and this script keeps each in step with the prose it draws:
   (LotteryEntry.Won). An event is listed once, by the entity its name
   starts with.
 - Usecases: a usecase spec whose text outside the fence names 5 or more
-  distinct entity operations (Order.Issue: an entity with a spec under
-  components/entity/ and one of its operations) draws its flow in a
-  `mermaid` sequenceDiagram fence in its Purpose. The operations in the
+  distinct entity behaviors (Order.Issue: an entity with a spec under
+  components/entity/ and one of its behaviors) draws its flow in a
+  `mermaid` sequenceDiagram fence in its Purpose. The behaviors in the
   fence's messages are exactly the ones its text names. A usecase spec that
   has the fence is held to it below the threshold too.
 
@@ -87,8 +87,8 @@ for p in sorted((specs / "components" / "entity").glob("*/spec.md")):
             bad.append(f"{rel(p)}: event {name} is listed by {p.parent.name}, not by the entity its name starts with")
 
 
-def operations(text):
-    """Distinct entity operations a text names (events are names, not operations)."""
+def behaviors(text):
+    """Distinct entity behaviors a text names (events are names, not behaviors)."""
     return {f"{a}.{b}" for a, b in DOTTED.findall(text) if entity(a) and f"{a}.{b}" not in listed}
 
 
@@ -111,14 +111,14 @@ for p in sorted((specs / "stories").glob("*/spec.md")):
     if unlisted:
         bad.append(f"{rel(p)}: the eventmodeling fence draws {', '.join(unlisted)}, which no entity lists as an event")
 
-# Usecases: 5 or more named entity operations need a sequenceDiagram naming exactly them.
+# Usecases: 5 or more named entity behaviors need a sequenceDiagram naming exactly them.
 for p in sorted((specs / "components" / "usecase").glob("*/*/spec.md")):
     text = p.read_text()
     body, rest = fence(text, "sequenceDiagram")
-    named = operations(rest)
+    named = behaviors(rest)
     if body is None:
         if len(named) >= THRESHOLD:
-            bad.append(f"{rel(p)}: names {len(named)} entity operations but its Purpose has no sequenceDiagram fence")
+            bad.append(f"{rel(p)}: names {len(named)} entity behaviors but its Purpose has no sequenceDiagram fence")
         continue
     alias = {a: (b or a).strip() for a, b in PARTICIPANT.findall(body)}
     drawn = set()
