@@ -50,7 +50,7 @@ A TicketSale SHALL have a pending milestone at an instant, within a lookahead an
 
 ### Requirement: Time zone of a discovered sale
 
-A sale found on an artist's pages SHALL take, given the time zone its pages state or imply and the time zone given with its Series, the time zone its pages state or imply, and only when they state or imply none, the time zone given with its Series. When neither gives one, or the one taken is not a time zone ("Every sale has a time zone"), the sale SHALL have no time zone and SHALL NOT be kept.
+A sale found on an artist's pages SHALL take, given the time zone read from its pages (stated or implied, as the search reports it) and the time zone given with its Series, the time zone read from its pages, and only when the pages give none, the time zone given with its Series. A zone read from the pages that is not a time zone (such as "JST") SHALL NOT fall back to the Series' time zone. When neither gives one, or the one taken is not a time zone ("Every sale has a time zone"), the sale SHALL have no time zone and SHALL NOT be kept.
 
 #### Scenario: Zone the page implies
 

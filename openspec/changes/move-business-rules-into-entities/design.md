@@ -47,6 +47,6 @@ The schema's slot `components/entity/<entity>/<operation>/spec.md` becomes `.../
 ## Migration Plan
 
 1. specification: this plan PR (the delta specs), then a pull request for section 1 of tasks.md (schema, docs, scripts, main spec wording). Merging that changes the schema every later change is written in.
-2. backend: one pull request per group of rules in `tasks.md`, each with its entity tests; no migration. Each merge reaches prod through the usual release; nothing a user sees changes.
+2. backend: one pull request per group of rules in `tasks.md`, each with its entity tests; the only migration rewrites the `watermill_events_outbox` table comment (task 2.1) and changes no schema. Each merge reaches prod through the usual release; nothing a user sees changes.
 3. cloud-provisioning: the comment change; merging it runs the dev `pulumi up`, which has nothing to apply.
 4. Rollback: revert the backend pull request; the specs stay valid since they state today's behavior.

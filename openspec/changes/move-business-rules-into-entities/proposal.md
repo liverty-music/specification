@@ -32,6 +32,7 @@ None.
 - `components/entity/series/list-upcoming-tours-by-artist`: "Upcoming discovered tours of an artist" selects by the Event rule "Upcoming at an instant".
 - `components/entity/lottery-entry`: adds "An entry the fan may make" (sale, one entry per fan per sale and event, the application fits the event).
 - `components/entity/lottery-entry/create`: "One entry per account, sale and event, before the end time" applies "An entry the fan may make".
+- `components/entity/resale-entry/create`: "Store an entry with its Order" states the InvalidArgument of an Order without its card authorization, from Order's rule.
 - `components/entity/order`: adds "An entry's Order holds its card authorization", "A refund to record is complete" and "What recording a refund does by the Order's status".
 - `components/entity/order/commit-refund`: "Refund recorded together" applies the Order's refund rules and the Dispute rule "Settled by a refund of its Order", and states the InvalidArgument for a Settlement given in a status other than Held or Released, which the implementation already returns.
 - `components/entity/dispute`: adds "Accepted while Open or a Contested inquiry", "Takes evidence only while Open" and "Settled by a refund of its Order".
@@ -56,6 +57,6 @@ None.
 ## Impact
 
 - **specification**: the schema `openspec/schemas/liverty-clean-arch/schema.yaml`, `docs/event-delivery-design.md`, `scripts/check-diagrams.py`, and the delta specs below.
-- **backend**: `internal/entity` (new methods and functions, unit tests), `internal/infrastructure/database/rdb` (concert, lottery entry, resale entry, refund, dispute, resale listing, series events, organizer, series, ticket sale repositories), `internal/infrastructure/gcp/gemini`, `internal/infrastructure/music/musicbrainzdump`, `AGENTS.md`, the `schema.sql` table comment. No migration, no proto change, no RPC change.
+- **backend**: `internal/entity` (new methods and functions, unit tests), `internal/infrastructure/database/rdb` (concert, lottery entry, resale entry, refund, dispute, resale listing, series events, organizer, series, ticket sale repositories), `internal/infrastructure/gcp/gemini`, `internal/infrastructure/music/musicbrainzdump`, `AGENTS.md`, the `schema.sql` table comment and one migration that only rewrites that comment (`COMMENT ON TABLE`, no schema change). No proto change, no RPC change.
 - **cloud-provisioning**: one comment in `src/gcp/components/monitoring.ts`; no resource changes.
 - Every repository's contract tests keep passing unchanged, which is the evidence that no observable behavior moved.
