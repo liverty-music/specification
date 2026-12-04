@@ -2,7 +2,7 @@
 
 ### Requirement: Times are read in the time zone of the page
 
-Every milestone time SHALL be returned as the local date-time the source page states, with the IANA time zone the page states or implies, such as Asia/Taipei for a time given as Taipei time; it SHALL NOT be converted to another zone. The sale's time zone SHALL be chosen by the TicketSale rule "Time zone of a discovered sale": when the page implies no time zone, the sale SHALL take the time zone given with its series; when the series was given without one, the sale SHALL be discarded. Whether a sale has opened SHALL be judged by the instant of its start time in its time zone. When a page omits the year of a date, the year SHALL be the one that places the date before the end of the series' event period. A time the page states with seconds SHALL be returned cut to the minute.
+Every milestone time SHALL be returned as the local date-time the source page states, with the IANA time zone the page states or implies, such as Asia/Taipei for a time given as Taipei time; it SHALL NOT be converted to another zone. The sale's time zone SHALL be chosen by the TicketSale rule "Time zone of a discovered sale" from the zone the search reports for the page: when the search reports none, the sale SHALL take the time zone given with its series; when the series was given without one, the sale SHALL be discarded; when the search reports a value that is not an IANA time zone (such as JST), the sale SHALL be discarded rather than given the series' zone. Whether a sale has opened SHALL be judged by the instant of its start time in its time zone. When a page omits the year of a date, the year SHALL be the one that places the date before the end of the series' event period. A time the page states with seconds SHALL be returned cut to the minute.
 
 #### Scenario: Seconds are cut
 - **WHEN** a page states that a sale ends at 20:00:30
@@ -18,6 +18,10 @@ Every milestone time SHALL be returned as the local date-time the source page st
 
 #### Scenario: No zone anywhere
 - **WHEN** a page states a sale's times and implies no time zone, and the series, with events in Asia/Tokyo and Asia/Seoul, was given without a time zone
+- **THEN** that sale is not returned
+
+#### Scenario: Zone reported that is not an IANA name
+- **WHEN** the search reports the zone JST for a sale's times, and the series was given with the time zone Asia/Tokyo
 - **THEN** that sale is not returned
 
 #### Scenario: Year omitted

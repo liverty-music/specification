@@ -67,9 +67,9 @@ A sale found on an artist's pages SHALL take, given the time zone read from its 
 - **WHEN** a page implies no time zone and the Series was given without one
 - **THEN** the sale is not kept
 
-#### Scenario: Page names no time zone
+#### Scenario: Zone read that is not a time zone
 
-- **WHEN** a page gives a sale's times in JST and the Series was given with Asia/Tokyo
+- **WHEN** the zone read from the pages is "JST" and the Series was given with Asia/Tokyo
 - **THEN** the sale is not kept
 
 ### Requirement: Result date kept from the pages
