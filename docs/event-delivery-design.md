@@ -8,9 +8,9 @@ Status: decided 2026-10-28, implemented by the OpenSpec change `publish-events-t
 
 1. **An event is written in the transaction that commits its fact.** The fact and its event are both recorded, or neither is. No code publishes to NATS directly.
 2. **An event's id is made once, when the event is written** (UUIDv7), and is stored with it. Every send of the event, first or repeated, carries that id. No id is derived from a workflow step, a counter or business values.
-3. **No change, no event.** An operation that finds its change already made writes nothing, so a retried request, a redelivered message or a step that runs again announces nothing a second time.
-4. **The entity operation announces, not the usecase.** Its name and its Go doc tell the usecase what it announces (see "The entity operation contract").
-5. **The payload is the changed entity, as its `entity/v1` proto message in binary**, or the entities of one type one operation changed together (a list message declared next to the entity). There are no event-only fields: a list of one entity type is a plain `repeated` message of that entity. The subject names the fact; what the announcement is about, when the payload does not say it, is the CloudEvents `subject` attribute.
+3. **No change, no event.** A behavior that finds its change already made writes nothing, so a retried request, a redelivered message or a step that runs again announces nothing a second time.
+4. **The entity behavior announces, not the usecase.** Its name and its Go doc tell the usecase what it announces (see "The entity behavior contract").
+5. **The payload is the changed entity, as its `entity/v1` proto message in binary**, or the entities of one type one behavior changed together (a list message declared next to the entity). There are no event-only fields: a list of one entity type is a plain `repeated` message of that entity. The subject names the fact; what the announcement is about, when the payload does not say it, is the CloudEvents `subject` attribute.
 6. **Work that must follow a fact is started by the event's consumer, as a workflow whose id is the business key** (`issue:<order>`). DBOS runs one workflow per id, so a repeated event starts nothing new. **A request for one receiver with no fact behind it is not an event**: the requester starts the receiver's workflow, or the repository starts it in the transaction of the change it follows. **An observation from outside** (a webhook notice) is recorded as entity state, and that record is announced.
 7. **A consumer treats an event it has seen as done.** JetStream drops a repeated id for only 2 minutes; past that, the consumer's own state (a send time, a unique key, PostHog's `uuid`) drops it.
 
@@ -42,7 +42,7 @@ The transactional outbox is the only pattern that removes both the lost event an
 ```
  usecase (no messaging code)
    |
-   |  entity operation = one repository method, one DB transaction
+   |  entity behavior = one repository method, one DB transaction
    |  +------------------------------------------------------------------+
    |  | UPDATE lottery_entries SET state = 'lost' ... WHERE state = 'won'  |  the fact
    |  | if rows changed:                                                   |
@@ -95,9 +95,9 @@ One name follows an event from the spec to the consumer (OpenSpec change `align-
 - **PostHog event** forwarded from a domain event: the subject in lower case (`lottery_entry.won`).
 - **Split by state** only where consumers react to the states differently (LotteryEntry, ResaleEntry). A consumer of several states binds one durable whose `filterSubjects` lists them, and tells the state from the subject. When every consumer treats every state the same, one `StatusChanged` event carries the state (TicketJourney).
 
-## The entity operation contract
+## The entity behavior contract
 
-The usecase must know what an operation announces without knowing that an outbox exists. The name and the Go doc carry it, as they already carry the rest of the contract; the return value does not change.
+The usecase must know what a behavior announces without knowing that an outbox exists. The name and the Go doc carry it, as they already carry the rest of the contract; the return value does not change.
 
 ```go
 // RevertWin makes a Won entry whose Order is Pending Lost, and its Order Void,
@@ -116,13 +116,13 @@ RevertWin(ctx context.Context, id LotteryEntryID) error
 
 - **Name**: a domain verb (`RevertWin`), never a suffix such as `AndPublish`. The announcement is a consequence of the fact.
 - **Go doc**: an `# Announces` section next to `# Possible errors`: the subject, the entity in the payload, and when nothing is announced. "In the same transaction" is always true and is not repeated.
-- **Spec**: the entity operation's scenario names the announcement ("THEN the entry is Lost and the lottery result is announced"). Usecase specs no longer announce.
-- **Checks**: a comment proves nothing, so each announcing operation has a repository contract test that asserts one outbox row when the state changes and none when it does not.
-- The usecase packages lose `EventPublisher`, so an announcement outside an entity operation does not compile.
+- **Spec**: the entity behavior's scenario names the announcement ("THEN the entry is Lost and the lottery result is announced"). Usecase specs no longer announce.
+- **Checks**: a comment proves nothing, so each announcing behavior has a repository contract test that asserts one outbox row when the state changes and none when it does not.
+- The usecase packages lose `EventPublisher`, so an announcement outside an entity behavior does not compile.
 
 Rejected:
 
-- **An event type returned by the operation** (`RevertWin(...) (LotteryEntryDrawn, error)`): a second definition of the entity that the entity and usecase layers must know only to publish.
+- **An event type returned by the behavior** (`RevertWin(...) (LotteryEntryDrawn, error)`): a second definition of the entity that the entity and usecase layers must know only to publish.
 - **The usecase builds the event and passes it in**: it would build the event before knowing whether anything changed, and could pass one that disagrees with the change.
 - **The DDD aggregate** (load the entity, call a method that changes it and records the event on the struct, save both): the guard of each change would move from the SQL condition (`WHERE state = 'won'`) to memory and need a version column for concurrent writers; set-based operations such as recording a draw for 1,000,000 entries cannot load their entities; and the usecase would make three calls for one atomic piece of work. Entities keep their pure methods with receivers for rules that need no I/O (`Checkout.StatusAt`, `ResaleListing.Fee`).
 
@@ -156,7 +156,7 @@ The rule in `entity/event_data.go` that payloads carry "ids only, never personal
 
 ## Inside a workflow
 
-A step that calls an entity operation can run again after the operation committed (a crash before the step's checkpoint). Rule 3 makes this safe: the operation finds its change made and announces nothing. So no `dbos.RunAsTransaction` and no step-derived id are needed. An operation that cannot tell whether its change was made (an append without a key) is a defect to fix in the operation, not in the workflow.
+A step that calls an entity behavior can run again after the behavior committed (a crash before the step's checkpoint). Rule 3 makes this safe: the behavior finds its change made and announces nothing. So no `dbos.RunAsTransaction` and no step-derived id are needed. A behavior that cannot tell whether its change was made (an append without a key) is a defect to fix in the behavior, not in the workflow.
 
 ## Scale: one sale with 1,000,000 entries
 

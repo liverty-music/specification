@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change admin-console-concert-management. Update Purpose after archive.
+The admin console screen that lists every published concert, grouped by performing artist and then by series, so an admin can scan the catalog and delete a single event after confirming it.
 
 ## Requirements
 

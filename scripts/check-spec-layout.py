@@ -6,7 +6,7 @@ Clean-Architecture paths the liverty-clean-arch schema defines:
 
   stories/<story>/spec.md
   components/entity/<entity>/spec.md
-  components/entity/<entity>/<operation>/spec.md
+  components/entity/<entity>/<behavior>/spec.md
   components/usecase/<entity>/<method>/spec.md
   components/adapter/<audience>/api/{rpc,webhook}/<component>/spec.md
   components/infrastructure/fan/api/server/<component>/spec.md

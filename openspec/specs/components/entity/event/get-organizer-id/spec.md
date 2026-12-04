@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Event.GetOrganizerID resolves the Organizer that owns an Event via its Series, so entity operations that stamp a payout record's Organizer never need their own join.
+Event.GetOrganizerID resolves the Organizer that owns an Event via its Series, so entity behaviors that stamp a payout record's Organizer never need their own join.
 
 ## Requirements
 
