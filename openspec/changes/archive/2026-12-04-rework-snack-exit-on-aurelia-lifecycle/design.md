@@ -35,7 +35,7 @@ Alternative kept as is: the current event round trip. Rejected: two state machin
 
 ### D2. The bar waits for the previous exit through one DOM event
 
-Because rc.2 applies a collection change made during a pending row deletion at once, the bar must not show the next snack until the previous exit has ended (spec "A second snack waits"). `detaching()` dispatches `snack-leaving` on its host, synchronously and before it returns, with `detail: { done }` where `done` is the promise it returns. The bar binds it with `snack-leaving.trigger` and keeps the latest `done`; `showNext` shows the next snack only after it settles.
+Because rc.2 applies a collection change made during a pending row deletion at once, the bar must not show the next snack until the previous exit has ended (spec "A second snack waits"). `detaching()` dispatches `snack-leaving` on its host, synchronously and before it returns, with `detail: { done }` where `done` is the promise it returns. The bar binds it with `snack-leaving.trigger` and keeps the latest `done`; `showNext` shows the next snack only after it settles. More exactly, in the task after it settles: once `done` settles, Aurelia still removes the row's DOM and unbinds it in promise continuations, and a change to `snacks` made among them fails in rc.2 with AUR0814 ("number of views != number of items"), as the `Queue` story showed during implementation. Those continuations are all microtasks, so a `setTimeout(0)` after `done` starts after they have run.
 
 This follows the repository rule that a child tells its parent with a DOM event bound by `.trigger` (`AGENTS.md` "Aurelia 2 Conventions"). The event only reports that an exit has started and when it ends; it no longer decides when the snack is removed.
 
