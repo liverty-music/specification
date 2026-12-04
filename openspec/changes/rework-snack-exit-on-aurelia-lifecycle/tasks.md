@@ -1,6 +1,6 @@
 ## 1. frontend: display timer (design D4)
 
-- [ ] 1.1 Add `shared/ui/snack-bar/display-timer.ts` (`DisplayTimer`: remaining time, pause reasons held, hovered, focused and scrolling, `start`, `pause`, `resume`, `stop`, a callback when the time runs out) and its unit spec, and make `SnackItem` use it. Covers the scenarios "Holding pauses the timer" (fan snack-bar), "Pointer over a snack with an action" and "Focus inside a snack", which the spec annotates. Verify the new spec and the existing `snack-item.spec.ts` pass with fake timers.
+- [ ] 1.1 Add `shared/ui/snack-bar/display-timer.ts` (`DisplayTimer`: remaining time, pause reasons held, hovered, focused and scrolling, `start`, `pause`, `resume`, `stop`, a callback when the time runs out) and its unit spec, and make `SnackItem` use it. Covers the scenarios "Holding pauses the timer", "A moving swipe pauses the timer" (fan snack-bar), "Pointer over a snack with an action" and "Focus inside a snack", which the spec annotates. Verify the new spec and the existing `snack-item.spec.ts` pass with fake timers.
 
 ## 2. frontend: exit in `detaching` (design D1, D2)
 
@@ -14,7 +14,7 @@
 
 ## 4. frontend: convention (design D5)
 
-- [ ] 4.1 Add the rule to the frontend `AGENTS.md` "Aurelia 2 Conventions": entry and exit motion run in `attaching` and `detaching` and return the animation's completion (link the Aurelia animation guide), and a component's removal is not reported by a custom event. Verify by reading the section.
+- [ ] 4.1 Add the rule to the frontend `AGENTS.md` "Aurelia 2 Conventions": entry and exit motion run in `attaching` and `detaching` and return the animation's completion (link the Aurelia animation guide), and a component is removed because its parent's state changed, never in response to a custom event it dispatches (an event may report that an exit started, as `snack-leaving` does). Verify by reading the section.
 
 ## 5. Close-out
 

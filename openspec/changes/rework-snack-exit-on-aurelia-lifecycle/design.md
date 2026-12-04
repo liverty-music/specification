@@ -49,11 +49,11 @@ Alternative: keep the observer and defer the dismiss to the next `scrollend`. Re
 
 ### D4. The display timer is a class without DOM
 
-A `DisplayTimer` (in `shared/ui/snack-bar/`) holds the remaining time and the reasons that pause it (held, hovered, focused, scrolling), with `pause(reason)`, `resume(reason)`, `start(ms)` and `stop()`, and calls back when the time runs out. It takes the clock and the timer functions in its constructor so unit specs drive it with fake timers. `SnackItem` maps its DOM events to these calls. The rules are those of "A snack waits while the fan is reading or using it" and "Holding pauses the timer".
+A `DisplayTimer` (in `shared/ui/snack-bar/`) holds the remaining time and the reasons that pause it (held, hovered, focused, scrolling), with `pause(reason)`, `resume(reason)`, `start(ms)` and `stop()`, and calls back when the time runs out. It takes the clock and the timer functions in its constructor so unit specs drive it with fake timers. `SnackItem` maps its DOM events to these calls: `scroll` after the fan touched or scrolled the snack pauses for "scrolling", `scrollend` resumes it (after D3's check, so a snack that came to rest at the side is dismissed, not resumed). The rules are those of "A snack waits while the fan is reading or using it" and "A horizontal swipe dismisses a snack", whose delta states the scrolling pause that the current code already has.
 
 ### D5. The rule goes into AGENTS.md
 
-The frontend's "Aurelia 2 Conventions" gain one line: a component's entry and exit motion runs in `attaching` and `detaching` and returns the animation's completion (with the documentation link), and the end of a component's life is not reported by a custom event.
+The frontend's "Aurelia 2 Conventions" gain one line: a component's entry and exit motion runs in `attaching` and `detaching` and returns the animation's completion (with the documentation link), and a component is removed because its parent's state changed, never in response to a custom event it dispatches. A custom event may report that an exit has started and when it ends, as `snack-leaving` does for rc.2 (D2); it does not trigger the removal.
 
 ## Risks / Trade-offs
 
