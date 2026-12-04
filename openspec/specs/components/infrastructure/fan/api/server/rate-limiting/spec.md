@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Limits how fast one fan, or one anonymous client by its IP address, can call the fan API server, so that a single caller cannot exhaust the server for everyone else. A caller over its limit is refused with ResourceExhausted and told when to retry.
+Limits how fast one fan, or one anonymous client by its IP address, can call the fan API server, so that a single caller cannot exhaust the server for everyone else. A caller over its limit is refused with ResourceExhausted; a signed-in fan is also told when to retry.
 
 ## Requirements
 
