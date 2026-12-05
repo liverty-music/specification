@@ -20,7 +20,7 @@ Every notification NotificationUseCase.Deliver records for a fan SHALL appear in
 
 #### Scenario: Fan without push
 - **WHEN** a fan who never allowed push notifications applied for a lottery and lost
-- **THEN** the fan's notification center lists a [<artist>] 抽選結果のお知らせ notification (in Japanese)
+- **THEN** the fan's notification center lists a notification titled with the artist whose text starts with 抽選は落選となりました。 (in Japanese)
 
 #### Scenario: Fan with push
 - **WHEN** a fan receives a concert_cancelled push on their phone and dismisses it

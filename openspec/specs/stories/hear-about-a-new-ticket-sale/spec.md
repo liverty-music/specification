@@ -29,7 +29,7 @@ Tapping the push SHALL open the detail sheet of the fan's earliest upcoming trac
 
 #### Scenario: Tracking fan hears about the new phase
 - **WHEN** a fan tracks the 20 December event of 星降る晩餐会 by Vaundy, and the daily discovery finds a first-come presale opening on 6 October 19:00
-- **THEN** the fan's browser receives one push titled [Vaundy] 先着販売のお知らせ whose text is 10/6(火) 19:00から先着販売スタート!! followed by a line break and 星降る晩餐会
+- **THEN** the fan's browser receives one push titled Vaundy whose text is チケット先着販売が10/6(火) 19:00スタート!! followed by a line break and 星降る晩餐会
 - **AND** the fan has one ticket sale announcement Notification
 
 #### Scenario: Tapping the push
