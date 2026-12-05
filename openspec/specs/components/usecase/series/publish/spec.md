@@ -28,7 +28,7 @@ Publish SHALL fail with FailedPrecondition naming what is missing, publishing no
 
 ### Requirement: Unlisted series gets a share token
 
-When the Series is UNLISTED and has no share token yet, Publish SHALL give it a new random share token together with the publish (Series.PublishEvents with that token). A Series that already has a share token SHALL keep it, and Publish SHALL give it no new token. When the publish fails, the Series SHALL have no share token, so a repeated Publish gives it one together with its Events.
+When the Series can take a first share token (Series, "Share token only on an unlisted series": it is UNLISTED and has no share token yet), Publish SHALL give it a new random share token together with the publish (Series.PublishEvents with that token). A Series that already has a share token SHALL keep it, and Publish SHALL give it no new token. When the publish fails, the Series SHALL have no share token, so a repeated Publish gives it one together with its Events.
 
 #### Scenario: Unlisted publish
 - **WHEN** an UNLISTED draft is published

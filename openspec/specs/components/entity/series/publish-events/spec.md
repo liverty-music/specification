@@ -73,7 +73,7 @@ When PublishEvents makes at least one Event PUBLISHED in place and the Series' v
 
 ### Requirement: Share token stored with the publish
 
-PublishEvents SHALL take an optional share token. When one is given, PublishEvents SHALL make it the Series' share token together with the publish: both are stored or neither is. A share token SHALL be given only for an UNLISTED Series that has no share token yet: PublishEvents SHALL fail with FailedPrecondition, changing nothing, when the Series is not UNLISTED or already has one, and with AlreadyExists, changing nothing, when another Series holds the given token. When PublishEvents fails for any reason, the Series SHALL keep the share token it had before.
+PublishEvents SHALL take an optional share token. When one is given, PublishEvents SHALL make it the Series' share token together with the publish: both are stored or neither is. A share token SHALL be given only for a Series that can take a first share token (Series, "Share token only on an unlisted series"), judged on the Series as it is when the token is stored: PublishEvents SHALL fail with FailedPrecondition, changing nothing, when the Series is not UNLISTED or already has one, and with AlreadyExists, changing nothing, when another Series holds the given token. When PublishEvents fails for any reason, the Series SHALL keep the share token it had before.
 
 #### Scenario: Token stored with the first publish
 

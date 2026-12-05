@@ -18,7 +18,7 @@ A new LotteryEntry SHALL be allowed, given its sale (or no sale, when none exist
 - **WHEN** the sale does not exist
 - **THEN** the entry is refused with FailedPrecondition
 
-#### Scenario: First-come sale
+#### Scenario: Entry in a first-come sale
 
 - **WHEN** the sale is a FirstCome sale
 - **THEN** the entry is refused with FailedPrecondition

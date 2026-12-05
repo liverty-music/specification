@@ -19,7 +19,7 @@ ListWithPendingMilestones SHALL fail with InvalidArgument when the lookahead is 
 
 ### Requirement: Sales are selected by start time and end time
 
-ListWithPendingMilestones SHALL return every TicketSale whose start time is no later than now plus the lookahead and whose end time is no earlier than now minus the lookback, ordered by start time, earliest first, each with the events it names. An Organizer's sale SHALL be returned only while its Series is Published.
+ListWithPendingMilestones SHALL return every TicketSale that has a pending milestone at the current time within the lookahead and the lookback (TicketSale, "Pending milestone within a lookahead and a lookback": its start time is no later than now plus the lookahead and its end time is no earlier than now minus the lookback), ordered by start time, earliest first, each with the events it names. An Organizer's sale SHALL be returned only while its Series is Published.
 
 #### Scenario: Opened days ago, closes tomorrow
 - **WHEN** a lottery opened 10 days ago and its end time is tomorrow
