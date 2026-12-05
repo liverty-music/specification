@@ -7,7 +7,7 @@
 ## 2. frontend: manifest (components/infrastructure/fan/web/global/app-shell)
 
 - [ ] 2.1 In `public/manifest.webmanifest`, replace `description` with the spec's text and add the three `screenshots` entries (`src`, `sizes` `824x1830`, `type` `image/png`, `form_factor` `narrow`, `label` from the spec table, in the spec's order). Verify with the test of 2.2.
-- [ ] 2.2 Add the unit test of design D4, annotated `// @spec components/infrastructure/fan/web/global/app-shell "Every screenshot meets the browser's limits"`: it reads the manifest and each PNG's real dimensions and fails on any rule of D4. Verify it fails when one `sizes` value is changed to a wrong size, then passes with the real manifest.
+- [ ] 2.2 Add the unit test of design D4, annotated `// @spec components/infrastructure/fan/web/global/app-shell "Every screenshot meets the browser's limits"`: it reads the manifest and each PNG's real dimensions and fails on any rule of D4. Verify it fails when one `sizes` value is changed to a wrong size, when a fourth entry is added and when one label differs from the spec, then passes with the real manifest.
 
 ## 3. Production check
 

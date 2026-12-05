@@ -53,7 +53,7 @@ The screens show the welcome preview's artists (`previewArtistIds` / `previewArt
 - **Render** (no network): a Playwright spec signs in a fake fan with the existing e2e helpers (`seedSignedInFan`, `mockFanRpc`) and answers every RPC from the fixture:
   - Discovery: `ArtistService.ListTop` returns the preview artists; the fan follows none, so the bubbles show as a first visit does.
   - Timetable: the fan follows every preview artist (`FollowService.List` from the fixture), and `ConcertService` answers with the captured shows.
-  - Notifications: `NotificationService.List` returns one new-show notification per captured show, newest first, up to the screen's height, built in the type and message shape the backend sends for a new show (`entity/v1/notification.proto`), unread.
+  - Notifications: `NotificationService.List` returns, unread and newest first, one `new_concerts` notification per preview artist that has captured shows, as the backend sends it (usecase `notification/notify-new-concerts`): titled with the artist's name alone, its body counting that artist's captured shows, linking to the earliest one, in the type and message shape of `entity/v1/notification.proto`.
   The install banner, prompts and dialogs are out of the way (the seed marks the app installed and onboarding complete), so the screen is shown as a returning fan sees it.
 - **Command**: one npm script runs capture then render and writes the three PNGs. It is not part of CI or `make test`: CI must not depend on prod data, and the images change only when someone decides to refresh them.
 
@@ -61,7 +61,7 @@ Alternative: invented artists and shows. Rejected: the images would not match th
 
 ### D4. Guarding the manifest
 
-A unit test in the frontend reads the manifest and each screenshot file and fails when: a `screenshots` entry is not `narrow`, not `image/png`, or its `sizes` differs from the PNG's real width and height; the entries do not share one aspect ratio; a side is outside 320 to 3,840 or the ratio exceeds 2.3; there are more than 8 entries or a label is empty; or `description` is longer than 324 characters. It runs in the existing unit project, so CI enforces it on every change to the manifest or the images.
+A unit test in the frontend reads the manifest and each screenshot file and fails when: the manifest does not list exactly three `screenshots` entries, each with `sizes` `824x1830`, the labels of the spec table in its order, and the spec's `description` text; a `screenshots` entry is not `narrow`, not `image/png`, or its `sizes` differs from the PNG's real width and height; the entries do not share one aspect ratio; a side is outside 320 to 3,840 or the ratio exceeds 2.3; there are more than 8 entries or a label is empty; or `description` is longer than 324 characters. It runs in the existing unit project, so CI enforces it on every change to the manifest or the images.
 
 ## Risks / Trade-offs
 
