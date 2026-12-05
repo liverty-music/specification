@@ -25,8 +25,9 @@ None.
 - `components/entity/venue/search-place`: adds the failure for a spent request limit.
 - `components/entity/venue/search-places`: adds the failure for a spent request limit.
 - `components/entity/ticket-sale/search-published-sales`: the failure requirement distinguishes a limit refusal from a denial of access.
+- `components/usecase/ticket-sale/discover-for-artist`: the scenario of the outcome signal says that the refusal reported as permission denied is a denial of access, so it does not contradict a limit refusal.
 
-`components/usecase/ticket-sale/discover-for-artist` is unchanged: it records nothing after any failed search, and its two refusal scenarios stay true.
+Its scenario "Search fails with a spend cap" is unchanged: nothing is recorded after any failed search.
 
 ## Impact
 
