@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Replaces the display name of a registered artist.
+Replaces the display name of a registered artist with a name read for its current MBID.
 
 ## Requirements
 

@@ -1,7 +1,7 @@
 # components/entity/ticket/list-by-user Specification
 
 ## Purpose
-Lists the Tickets bound to one User.
+Lists every Ticket bound to one User, Issued and Voided alike, most recently issued first.
 
 ## Requirements
 

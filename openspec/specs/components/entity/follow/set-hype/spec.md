@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Changes the hype level of an existing Follow.
+Changes the hype level of an existing Follow at the fan's request and announces the change.
 
 ## Requirements
 
