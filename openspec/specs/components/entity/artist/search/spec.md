@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Looks up artists by name in the music catalog.
+Looks up artists by name or alias in Liverty Music's copy of the music catalog, ranked so the artists fans of the configured markets look for come first.
 
 ## Requirements
 
@@ -18,7 +18,7 @@ Search SHALL fail with Unavailable when the copy of the music catalog cannot be 
 - **THEN** Search fails with Unavailable
 
 ### Requirement: Search returns ranked name matches from the copy
-Search SHALL return at most 25 catalog artists, each once, with its name and MBID, whose name or alias matches the query in Liverty Music's copy of the music catalog; the results are not registered artists. Names are compared in their normalized form (as for an Artist's known_names), also ignoring the difference between hiragana and katakana. A match is exact when a name equals the query, prefix when a name starts with it, and partial when a name contains it elsewhere. Exact and prefix matches SHALL be found among every catalog artist; partial matches only among the catalog artists relevant to a configured market and the catalog artists a registered Artist holds as its mbid. The results SHALL be ordered by exact, then prefix, then partial match, each artist at its best match; within each, artists matched by their own name before artists matched only by an alias, then artists whose country is a configured market's country, then the other artists relevant to a configured market, then artists with a knowledge-base entry, then by name and MBID. When nothing matches, Search SHALL return an empty list.
+Search SHALL return at most 25 catalog artists, each once, with its name and MBID, whose name or alias matches the query in Liverty Music's copy of the music catalog; the results are not registered artists. Names are compared in their normalized form (as for an Artist's known_names), also ignoring the difference between hiragana and katakana. A match is exact when a name equals the query, prefix when a name starts with it, and partial when a name contains it elsewhere. Exact and prefix matches SHALL be found among every catalog artist; partial matches only among the catalog artists relevant to a configured market and the catalog artists a registered Artist holds as its mbid. The results SHALL be ordered by exact, then prefix, then partial match, each artist at its best match; within each, artists matched by their own name before artists matched only by an alias, then artists relevant to a configured market whose country is that market's country, then the other artists relevant to a configured market, then artists with a knowledge-base entry, then by name and MBID. When nothing matches, Search SHALL return an empty list.
 
 #### Scenario: Alias written in the other kana
 - **WHEN** Search is called with 「よるしか」 and the copy holds ヨルシカ

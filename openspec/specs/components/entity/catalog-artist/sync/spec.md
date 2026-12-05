@@ -37,8 +37,12 @@ Sync SHALL take a dump identifier, the configured markets, the dump's catalog ar
 - **THEN** Search fails with Unavailable
 
 ### Requirement: Sync reports failures
-Sync SHALL fail with Unavailable when the store cannot be reached.
+Sync SHALL fail with Unavailable when the store cannot be reached. It SHALL fail with FailedPrecondition, changing nothing, when the copy holds a newer dump than the one given, so a run that read an older dump never rolls the copy back after another run applied a newer one.
 
 #### Scenario: Store unreachable
 - **WHEN** the store cannot be reached
 - **THEN** Sync fails with Unavailable and the copy is unchanged
+
+#### Scenario: Older dump than the copy's
+- **WHEN** the copy holds 20261202-002233 and Sync is called with 20261128-002205
+- **THEN** Sync fails with FailedPrecondition and the copy and the applied dump are unchanged
