@@ -7,7 +7,7 @@ Stores a new Listed ResaleListing for a fan's Ticket, so that the Ticket can be 
 
 ### Requirement: One open listing per ticket
 
-Create SHALL store a Listed ResaleListing with the given Ticket, its Order, user, TicketStock, price and create time, and return it. Checking and storing SHALL be one indivisible step: it SHALL fail with AlreadyExists when the Ticket already has a Listed listing, and with FailedPrecondition when the Ticket is not Issued or has an admit time at that moment, storing nothing in both cases. A Ticket whose earlier listing was Withdrawn or Cancelled, or expired, SHALL be listable again. It SHALL fail with NotFound when no Ticket has the id.
+Create SHALL store a Listed ResaleListing with the given Ticket, its Order, user, TicketStock, price and create time, and return it. Checking and storing SHALL be one indivisible step: it SHALL fail with AlreadyExists when the Ticket already has a Listed listing, and with FailedPrecondition when the Ticket is not listable at that moment (Ticket, "Listable for resale") because it is not Issued or has an admit time, storing nothing in both cases. A Ticket whose earlier listing was Withdrawn or Cancelled, or expired, SHALL be listable again. It SHALL fail with NotFound when no Ticket has the id.
 
 #### Scenario: First listing
 - **WHEN** Create is called for an Issued, not admitted Ticket without a listing
@@ -27,7 +27,7 @@ Create SHALL store a Listed ResaleListing with the given Ticket, its Order, user
 
 ### Requirement: Refused while the payment is disputed
 
-Create SHALL fail with FailedPrecondition, listing nothing, while the Ticket's Order is disputed (an open or unsettled Dispute) when the listing would be stored: the check and the insert are one atomic step, so a Dispute recorded at the same moment is either seen or recorded after the listing, in which case the Dispute's response cancels it.
+Create SHALL fail with FailedPrecondition, listing nothing, while the Ticket's Order is disputed (an open or unsettled Dispute) when the listing would be stored, because the Ticket of a disputed Order is not listable (Ticket, "Listable for resale"): the check and the insert are one atomic step, so a Dispute recorded at the same moment is either seen or recorded after the listing, in which case the Dispute's response cancels it.
 
 #### Scenario: Ticket of a disputed order
 - **WHEN** Create is called for an Issued Ticket whose Order has an Open Dispute

@@ -38,7 +38,7 @@ UC->>ResaleListing: Create "at the SeatType's price"
 
 Create SHALL take the calling fan, a Ticket and the current time:
 - It SHALL read the fan's Tickets with Ticket.ListByUser and fail with PermissionDenied, without revealing whether the Ticket exists, when the Ticket is not among them.
-- It SHALL fail with FailedPrecondition when the Ticket is Voided or has an admit time.
+- It SHALL fail with FailedPrecondition when the Ticket is Voided or has an admit time, so it is not listable (Ticket, "Listable for resale").
 - It SHALL read the Ticket's Order with Order.Get and the Order's TicketStock with TicketStock.Get. A Ticket bought first come and a Ticket won in a lottery are listed alike.
 - It SHALL fail with FailedPrecondition when Event.IsEventPublished reports false for the Ticket's event, as for a 中止 (cancelled) concert.
 - It SHALL read the event with Event.Get and fail with FailedPrecondition when the TicketStock's resale is not open at the current time with the event's resale deadline.

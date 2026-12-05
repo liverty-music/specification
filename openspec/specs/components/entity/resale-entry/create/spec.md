@@ -11,12 +11,17 @@ Create SHALL take a user, a TicketStock, a ticket count, an optional referral co
 - FailedPrecondition when the TicketStock's resale is not open at the time;
 - FailedPrecondition when the application does not fit the TicketStock's event at the time of storing (the per-account limit or the seat type rule), counting the user's Pending Orders;
 - AlreadyExists when the user already has an Entered ResaleEntry for the TicketStock's event;
-- NotFound when the TicketStock does not exist.
+- NotFound when the TicketStock does not exist;
+- InvalidArgument when the Order would not hold its card authorization (Order, "An entry's Order holds its card authorization").
 When an entry already exists for the same card authorization, Create SHALL return it and store nothing.
 
 #### Scenario: Entry stored
 - **WHEN** a fan holding no ticket for the event applies for 2 tickets of a sold-out stock with an authorized card authorization
 - **THEN** an Entered entry and its Pending Order for 2 tickets are stored
+
+#### Scenario: No card authorization
+- **WHEN** Create is called without a card authorization
+- **THEN** Create fails with InvalidArgument and stores nothing
 
 #### Scenario: Resale not open
 - **WHEN** the stock is not sold out

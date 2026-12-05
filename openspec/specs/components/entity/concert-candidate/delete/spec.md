@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Removes a ConcertCandidate from the review queue.
+Removes a ConcertCandidate from the review queue. Removing one that is already gone succeeds.
 
 ## Requirements
 

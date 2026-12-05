@@ -9,7 +9,7 @@ A Ticket SHALL be listable for resale, given whether its Order has an open or un
 - **WHEN** a Ticket is Issued, has no admit time and its Order's only Dispute is Won
 - **THEN** it is listable
 
-#### Scenario: Voided
+#### Scenario: Voided ticket not listable
 
 - **WHEN** a Ticket is Voided
 - **THEN** a listing is refused with FailedPrecondition

@@ -109,12 +109,12 @@ NotifyNewConcerts SHALL read the artist's followers (Follow.ListFollowers) and, 
 
 ### Requirement: The message names the artist, counts the concerts in the fan's language and links to the earliest
 
-For each matched follower, the requested notification's subject SHALL be the artist and the follower's matched concerts, so the message the Notification entity renders from it is titled with that artist, counts the matched concerts and links to the earliest of them. The earliest concert is the earliest of the set as Concert defines it.
+For each matched follower, the requested notification's subject SHALL be the artist and the follower's matched concerts, so the message the Notification entity renders from it is titled with that artist's name alone, counts the matched concerts and links to the earliest of them. The earliest concert is the earliest of the set as Concert defines it.
 
 #### Scenario: Japanese
 
 - **WHEN** a follower whose language is `ja` is matched with 3 concerts of Vaundy
-- **THEN** the title reads [Vaundy] 新着ライブ発表!! and the body starts with 新しいライブが3件見つかりました
+- **THEN** the title is Vaundy and the body starts with 新着ライブが3件発表されたよ!!
 
 #### Scenario: One concert in English
 

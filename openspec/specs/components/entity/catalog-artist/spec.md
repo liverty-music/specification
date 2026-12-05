@@ -57,7 +57,7 @@ A market SHALL be a country (an ISO 3166-1 alpha-2 code) with one language. A Ca
 - **WHEN** a catalog artist from Korea has a knowledge-base entry and an alias written in katakana
 - **THEN** it is relevant to the market Japan
 
-#### Scenario: Worldwide release only
+#### Scenario: Worldwide releases give no market
 - **WHEN** a catalog artist with a knowledge-base entry has only releases published for the whole world
 - **THEN** it is not relevant to the market Japan by its releases
 
@@ -91,3 +91,22 @@ A catalog artist SHALL be a namesake of a name by its name when its name equals 
 #### Scenario: Namesakes by name first
 - **WHEN** a catalog artist named "シド" with the alias "Sid" is given before a catalog artist named "Sid", and the name is "Sid"
 - **THEN** the artist named "Sid" comes first
+
+### Requirement: A worldwide release counts for no country
+
+A CatalogArtist's release_countries SHALL hold, once each and in alphabetical order, the country of every release crediting the artist whose country the catalog records as a country. A release published for the whole world, which the catalog records with the worldwide code XW, and a release with no country recorded SHALL add no country.
+
+#### Scenario: Release in Japan
+
+- **WHEN** releases crediting the artist came out in JP twice and in KR once
+- **THEN** its release_countries are JP and KR, once each
+
+#### Scenario: Worldwide release only
+
+- **WHEN** the only release crediting the artist was published for the whole world
+- **THEN** its release_countries are empty
+
+#### Scenario: Worldwide release beside a country
+
+- **WHEN** releases crediting the artist came out worldwide and in JP
+- **THEN** its release_countries are JP

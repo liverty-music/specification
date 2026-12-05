@@ -51,7 +51,7 @@ Recording a refund on an Order SHALL be decided, given whether the Order has an 
 - Refunded: the refund is a repeat; the Order keeps its first refund's reason, amount, provider refund ID and refund time, and nothing is refused.
 - Pending or Void: the refund SHALL be refused with FailedPrecondition, because the Order was never paid, so a refund recorded against it is an error, not a repeat.
 
-#### Scenario: Paid order
+#### Scenario: Refund on a Paid order
 
 - **WHEN** a Cancellation with a provider refund ID is recorded on a Paid Order without Disputes
 - **THEN** the refund is applied

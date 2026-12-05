@@ -36,12 +36,12 @@ A milestone that falls between 22:00 and 08:00 in the fan's time zone SHALL be r
 #### Scenario: Lottery opening at 02:00
 
 - **WHEN** a tracked lottery opens at 02:00 in the fan's time zone
-- **THEN** the fan's 抽選受付スタート push arrives at about 08:00
+- **THEN** the fan's チケット抽選受付スタート!! push arrives at about 08:00
 
 #### Scenario: First-come sale at midnight
 
 - **WHEN** a tracked first-come sale opens at 00:00 in the fan's time zone
-- **THEN** the fan's まもなく先着販売開始 push arrives at about 21:00 the evening before
+- **THEN** the fan's まもなくチケット先着!! push arrives at about 21:00 the evening before
 
 ### Requirement: The Organizer's own sales are reminded too
 
@@ -49,11 +49,11 @@ A fan tracking an event of an Organizer's Published Series SHALL receive the sam
 
 #### Scenario: Organizer's lottery reminders
 - **WHEN** a fan tracks an event of an Organizer's Published Series whose lottery opens on 5 October 18:00 and closes on 12 October 23:59
-- **THEN** the fan receives one 抽選受付スタート push around 5 October 18:00 and one 抽選締切が近づいています push around 08:00 on 12 October
+- **THEN** the fan receives one チケット抽選受付スタート!! push around 5 October 18:00 and one まもなく抽選締切!! push around 08:00 on 12 October
 
 #### Scenario: Organizer's first-come sale
 - **WHEN** a fan tracks an event of an Organizer's Published Series whose first-come sale opens on 6 October 19:00
-- **THEN** by 18:45 on 6 October the fan's browser receives one まもなく先着販売開始 push
+- **THEN** by 18:45 on 6 October the fan's browser receives one まもなくチケット先着!! push
 
 #### Scenario: Sale for another event of the tour
 - **WHEN** a fan tracks only the Osaka event of an Organizer's tour and the Organizer's lottery offers only the Tokyo event
@@ -74,7 +74,7 @@ Tapping a reminder SHALL open the detail sheet of the fan's earliest upcoming ev
 
 #### Scenario: First-come sale about to open
 - **WHEN** a tracked tour's first-come sale opens at 19:00 in the fan's time zone
-- **THEN** by 18:45 the fan's browser receives one push titled with the artist and まもなく先着販売開始, naming the opening time and the tour
+- **THEN** by 18:45 the fan's browser receives one push titled with the artist alone whose text starts with まもなくチケット先着!! and names the opening date and time and the tour
 
 #### Scenario: Lottery reminders
 - **WHEN** a tracked tour's discovered lottery opens on 5 October 18:00 and closes on 22 October 23:59

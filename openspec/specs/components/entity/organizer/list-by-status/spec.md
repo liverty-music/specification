@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Returns every Organizer in one given status.
+Returns every Organizer in one given status, ordered by name.
 
 ## Requirements
 

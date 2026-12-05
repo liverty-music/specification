@@ -1,0 +1,35 @@
+## ADDED Requirements
+
+### Requirement: Install dialog shows what the app offers
+
+The web app manifest SHALL give browsers that show a richer install dialog (Chrome on Android) a Japanese description and phone-sized screenshots, so that a fan deciding to install sees what the app does.
+
+The manifest `description` SHALL read 「ホーム画面からワンタップで、推しの新着ライブをすぐチェック。公式サイトや SNS のパトロールはもう終わり。Liverty Music が追う。あなたは行くだけ。」, at most 324 characters, and SHALL NOT state that installing is needed to receive notifications.
+
+The manifest SHALL list exactly three screenshots, all for phones (`form_factor` `narrow`), as PNG images of one size, 824 × 1830 px, in this order and with these labels:
+
+| # | screen | label |
+|---|---|---|
+| 1 | Discovery | 気になるアーティストをタップしてフォロー。推しがどんどん見つかる |
+| 2 | Timetable | 推しのライブがタイムテーブルに集合。HOME・NEAR・AWAY で遠征もひと目でわかる |
+| 3 | Notifications | 新着ライブはすぐお知らせ。もうライブは見逃さない |
+
+The screenshots SHALL show the welcome preview's artists and shows that existed for them when the screenshots were taken, and SHALL NOT show any fan's own data. No screenshot for wide (desktop) screens SHALL be listed.
+
+#### Scenario: Installing from the install banner on an Android phone
+
+- **WHEN** a signed-in fan on Chrome for Android taps the install banner's Install button and the browser opens its install dialog
+- **THEN** the dialog shows the three screenshots in the order Discovery, Timetable, Notifications
+- **AND** the dialog shows the description 「ホーム画面からワンタップで、推しの新着ライブをすぐチェック。…」
+
+#### Scenario: Every screenshot meets the browser's limits
+
+- **WHEN** the web app manifest is served
+- **THEN** each of its three screenshots is a 824 × 1830 px PNG whose declared size and type match the image served, with `form_factor` `narrow` and a non-empty label
+- **AND** the manifest lists no other screenshot
+
+#### Scenario: Screenshots carry no fan's data
+
+- **WHEN** a person looks at any of the three screenshots
+- **THEN** the artists shown are the welcome preview's artists and the shows are their real shows at the time the screenshots were taken
+- **AND** no name, email address, ticket or other data of a real fan appears

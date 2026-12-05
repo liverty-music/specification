@@ -19,7 +19,7 @@ An Organizer's Lottery sale's draw SHALL be due at an instant when its end time 
 - **WHEN** a Lottery sale ended 30 seconds before the instant
 - **THEN** its draw is not due
 
-#### Scenario: Still open
+#### Scenario: Lottery still open
 
 - **WHEN** a Lottery sale's end time is after the instant
 - **THEN** its draw is not due

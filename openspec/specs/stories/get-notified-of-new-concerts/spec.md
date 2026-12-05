@@ -29,7 +29,7 @@ When concerts are added for an artist, NotificationUseCase.NotifyNewConcerts SHA
 #### Scenario: Away follower with one browser
 
 - **WHEN** a concert of Vaundy is added, a fan follows Vaundy at Away, and the fan has one registered browser whose push service accepts the message
-- **THEN** that browser receives one message titled [Vaundy] 新着ライブ発表!! (in Japanese) that counts 1 new concert and links to the concert
+- **THEN** that browser receives one message titled Vaundy whose text starts with 新着ライブが1件発表されたよ!! (in Japanese) and that links to the concert
 - **AND** the fan has one new_concerts Notification
 
 #### Scenario: Matched follower without a browser
@@ -54,7 +54,7 @@ Concerts added by the daily discovery, by an admin approving a held concert, and
 #### Scenario: Organizer publishes a co-headlined concert
 
 - **WHEN** an Organizer publishes a PUBLIC concert performed by two artists, and a fan follows both at Away
-- **THEN** the fan receives two messages, each titled with one of the two artists' names in brackets
+- **THEN** the fan receives two messages, each titled with one of the two artists' names alone
 
 #### Scenario: Unlisted concert
 

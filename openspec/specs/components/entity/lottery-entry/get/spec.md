@@ -1,7 +1,7 @@
 # components/entity/lottery-entry/get Specification
 
 ## Purpose
-Returns one LotteryEntry by its id, in any state.
+Returns one LotteryEntry by its id, in any state it has reached.
 
 ## Requirements
 

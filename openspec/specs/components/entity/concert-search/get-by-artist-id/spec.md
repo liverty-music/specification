@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Returns the ConcertSearch of one Artist.
+Returns the ConcertSearch of one Artist, which exists once the Artist has been searched.
 
 ## Requirements
 

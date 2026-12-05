@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Records how an Artist's latest search ended.
+Records how an Artist's latest search ended, without changing anything else about it.
 
 ## Requirements
 
