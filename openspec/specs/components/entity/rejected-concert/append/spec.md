@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Adds one entry to the RejectedConcert.
+Adds one entry to the RejectedConcert log without changing the entries already there.
 
 ## Requirements
 

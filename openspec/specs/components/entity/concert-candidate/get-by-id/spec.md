@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Returns one ConcertCandidate by id.
+Returns one ConcertCandidate by id while it is still waiting for review.
 
 ## Requirements
 

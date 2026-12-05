@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Returns one Order by its id.
+Returns one Order by its id, or reports that no Order has that id.
 
 ## Requirements
 

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Returns every registered artist.
+Returns every registered artist with its fanart, in no defined order.
 
 ## Requirements
 

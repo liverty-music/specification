@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Stores the official site of an artist.
+Stores the official site of an artist, at most one site for each artist.
 
 ## Requirements
 

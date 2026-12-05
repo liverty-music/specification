@@ -1,7 +1,7 @@
 # components/entity/ticket/list-by-user-and-event Specification
 
 ## Purpose
-Lists the Tickets one User has for one event.
+Lists the Tickets one User has for one event, in the order they were issued.
 
 ## Requirements
 

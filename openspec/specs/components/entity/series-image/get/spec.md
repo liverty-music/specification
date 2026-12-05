@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Returns one SeriesImage by id.
+Returns one SeriesImage by id, with its Organizer and the addresses of its variants.
 
 ## Requirements
 

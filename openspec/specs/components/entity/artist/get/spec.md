@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Returns one registered artist by its id.
+Returns one registered artist by its id, together with its fanart and fanart sync time.
 
 ## Requirements
 

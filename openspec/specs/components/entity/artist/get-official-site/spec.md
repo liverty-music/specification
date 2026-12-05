@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Returns the official site of an artist.
+Returns the official site stored for one artist, identified by the artist's id.
 
 ## Requirements
 

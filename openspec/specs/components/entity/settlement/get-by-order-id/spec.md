@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Returns the Settlement of one Order.
+Returns the Settlement of one Order together with its splits.
 
 ## Requirements
 
