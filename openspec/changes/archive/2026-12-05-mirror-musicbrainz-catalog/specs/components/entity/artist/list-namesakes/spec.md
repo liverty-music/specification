@@ -3,7 +3,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: ListNamesakes returns the catalog's artists of exactly that name or alias
-ListNamesakes SHALL return, as CatalogArtists without official_site_url, the artists in Liverty Music's copy of the music catalog whose name, or one of whose aliases, equals the given name ignoring letter case: first those found by name, then those found only by an alias, each once. Within each group, artists relevant to a configured market SHALL come first, then artists with a knowledge-base entry, then the rest, each part ordered by name and MBID. An artist whose name and aliases only resemble the given name SHALL not be returned. When the copy has no such artist, ListNamesakes SHALL return an empty list.
+ListNamesakes SHALL return, as CatalogArtists without official_site_url, the artists in Liverty Music's copy of the music catalog that are namesakes of the given name, each once, in the order CatalogArtist defines for namesakes: first those that are by their name, then those that are only by an alias (a namesake's name or alias equals the given name ignoring letter case). Within each group, artists relevant to a configured market SHALL come first, then artists with a knowledge-base entry, then the rest, each part ordered by name and MBID. An artist whose name and aliases only resemble the given name SHALL not be returned. When the copy has no such artist, ListNamesakes SHALL return an empty list.
 
 #### Scenario: Two artists share the name
 - **WHEN** ListNamesakes is called with "Penthouse" and the catalog has a Japanese band and a UK band named "Penthouse"
