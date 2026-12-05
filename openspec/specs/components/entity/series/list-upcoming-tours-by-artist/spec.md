@@ -7,7 +7,7 @@ Lists the discovered TOUR Series an Artist still performs in, with their titles,
 
 ### Requirement: Upcoming discovered tours of an artist
 
-ListUpcomingToursByArtist SHALL return, for an Artist and a time, each discovered Series (one without an Organizer) of type TOUR that has at least one Event performed by the Artist whose local date is on or after the current date at its Venue at that time, once, with its id and title. It SHALL return an empty list without error when there is none.
+ListUpcomingToursByArtist SHALL return, for an Artist and a time, each discovered Series (one without an Organizer) of type TOUR that has at least one Event performed by the Artist that is upcoming at that time (Event, "Upcoming at an instant": its local date is on or after the current date at its Venue), once, with its id and title. It SHALL return an empty list without error when there is none.
 
 #### Scenario: Tour with an upcoming date
 

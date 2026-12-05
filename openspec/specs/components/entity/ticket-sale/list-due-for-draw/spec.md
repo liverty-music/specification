@@ -7,7 +7,7 @@ Lists the Lottery sales whose draw is due at an instant: the window has closed a
 
 ### Requirement: Closed lotteries with entries still Entered are due
 
-ListDueForDraw SHALL return every Organizer's sale whose method is Lottery, whose end time is at least 1 minute before the given instant and that still has an Entered LotteryEntry, and no other sale. A discovered sale SHALL never be returned, because the platform takes no entries for it. It SHALL return an empty list when none is due.
+ListDueForDraw SHALL return every Organizer's sale whose method is Lottery, whose draw is due at the given instant (TicketSale, "Due for its draw": its end time is at least 1 minute before the instant) and that still has an Entered LotteryEntry, and no other sale. A discovered sale SHALL never be returned, because the platform takes no entries for it. It SHALL return an empty list when none is due.
 
 #### Scenario: Closed and undrawn
 - **WHEN** an Organizer's Lottery sale ended 2 minutes before the instant and has an Entered entry

@@ -12,10 +12,10 @@ Merge SHALL take a source Event and a target Event and, all together or not at a
 - add every performer of the source to the target;
 - move every fan's TicketJourney from the source to the target, except that a fan who already has a TicketJourney for the target keeps that one;
 - move the source's links to TicketSales to the target;
-- add the source's listed venue name and other listed venue names to the target's other listed venue names, where the target is not already listed under them;
+- add to the target's other listed venue names the source's names that the Event rule "Venue names a merge adds" gives;
 - remove the source, leaving its Series in place.
 
-It SHALL announce nothing (no Concert.Created). It SHALL fail with InvalidArgument when the two Events are the same Event or are at different Venues or dates, with NotFound when either is not an Event that is not DRAFT, and with FailedPrecondition when either has a publish state, or when the source is the last Event of its Series and that Series has a TicketSale, whose sales would otherwise be left on a Series without Events. It SHALL fail with Unavailable, changing nothing, rather than wait for another change that is writing the source's Series.
+It SHALL announce nothing (no Concert.Created). It SHALL fail with NotFound when either is not an Event that is not DRAFT, and SHALL refuse a source that is not mergeable into the target (Event, "Mergeable into another event") with that rule's error: InvalidArgument when the two Events are the same Event or are at different Venues or dates, and FailedPrecondition when either has a publish state, or when the source is the last Event of its Series and that Series has a TicketSale, whose sales would otherwise be left on a Series without Events. Whether the source is the last Event of a Series with a TicketSale SHALL be judged on what is stored when the merge is made. It SHALL fail with Unavailable, changing nothing, rather than wait for another change that is writing the source's Series.
 
 #### Scenario: Unknown-start event joins a shared bill
 

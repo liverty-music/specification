@@ -24,7 +24,7 @@ See proposal.md (Why). The rules to move are listed there and specified in this 
 
 Each rule takes the facts it cannot know from the entity as arguments: whether the source Event is the last of a Series with a TicketSale, whether an Order is disputed, the user's existing entry and held tickets, the resolved Area and its country's zones, the current instant. The repository keeps reading each fact where it does today (inside the same transaction, after the same lock) and calls the rule right after, so the time of check and the time of use do not move apart. For the merge, the repository keeps the order of today's checks: the different-Event, Venue and date checks come before the Series lock, so a refused merge never waits for or fails on that lock.
 
-Alternative: a snapshot struct per rule (as `ResaleCreateSnapshot`). Used where a rule takes three or more facts (lottery entry, merge); a rule with one fact takes it as a plain argument.
+Alternative: a snapshot struct per rule (as `ResaleCreateSnapshot`). Used where a rule takes three or more facts (lottery entry); a rule with one fact takes it as a plain argument. Where today's code reads the fact only after cheaper checks pass (the last-event fact of a merge, the Disputes of a refund, the country's zones of a discovered event), the rule takes a function that reads it, so a refused or already decided case still takes no lock and runs no query.
 
 ### D2. One rule, one place
 
