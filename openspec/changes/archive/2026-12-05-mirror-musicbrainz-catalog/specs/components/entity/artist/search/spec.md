@@ -9,7 +9,7 @@
 ## ADDED Requirements
 
 ### Requirement: Search returns ranked name matches from the copy
-Search SHALL return at most 25 catalog artists, each once, with its name and MBID, whose name or alias matches the query in Liverty Music's copy of the music catalog; the results are not registered artists. Names are compared in their normalized form (as for an Artist's known_names), also ignoring the difference between hiragana and katakana. A match is exact when a name equals the query, prefix when a name starts with it, and partial when a name contains it elsewhere. Exact and prefix matches SHALL be found among every catalog artist; partial matches only among the catalog artists relevant to a configured market and the catalog artists a registered Artist holds as its mbid. The results SHALL be ordered by exact, then prefix, then partial match, each artist at its best match; within each, artists held by a registered Artist first, then artists relevant to a configured market, then artists with a knowledge-base entry, then by name and MBID. When nothing matches, Search SHALL return an empty list.
+Search SHALL return at most 25 catalog artists, each once, with its name and MBID, whose name or alias matches the query in Liverty Music's copy of the music catalog; the results are not registered artists. Names are compared in their normalized form (as for an Artist's known_names), also ignoring the difference between hiragana and katakana. A match is exact when a name equals the query, prefix when a name starts with it, and partial when a name contains it elsewhere. Exact and prefix matches SHALL be found among every catalog artist; partial matches only among the catalog artists relevant to a configured market and the catalog artists a registered Artist holds as its mbid. The results SHALL be ordered by exact, then prefix, then partial match, each artist at its best match; within each, artists matched by their own name before artists matched only by an alias, then artists whose country is a configured market's country, then the other artists relevant to a configured market, then artists with a knowledge-base entry, then by name and MBID. When nothing matches, Search SHALL return an empty list.
 
 #### Scenario: Alias written in the other kana
 - **WHEN** Search is called with 「よるしか」 and the copy holds ヨルシカ
@@ -23,12 +23,16 @@ Search SHALL return at most 25 catalog artists, each once, with its name and MBI
 - **WHEN** Search is called with "lisa" and the copy holds artists named "LiSA", "Lisa Loeb" and "Mona Lisa Twins", each relevant to Japan
 - **THEN** they are returned in that order
 
-#### Scenario: Registered artist first
-- **WHEN** two catalog artists are named "Penthouse", both relevant to Japan, and only the second is the mbid of a registered Artist
-- **THEN** the second is returned first
+#### Scenario: Name before alias
+- **WHEN** Search is called with "Lisa", the copy holds "LiSA" and "コミネリサ" with the alias "lisa", both relevant to Japan and both with a knowledge-base entry
+- **THEN** "LiSA" is returned first
+
+#### Scenario: From the market's country first
+- **WHEN** Search is called with "Lisa", the copy holds "Lisa", an artist from the United States relevant to Japan, and "LiSA", an artist from Japan, both with a knowledge-base entry
+- **THEN** "LiSA" is returned first
 
 #### Scenario: Relevant to a market before the rest
-- **WHEN** two catalog artists are named "Sid", one relevant to Japan and one not, neither registered
+- **WHEN** two catalog artists are named "Sid", one relevant to Japan and one not
 - **THEN** the one relevant to Japan is returned first
 
 #### Scenario: Part of the name of an artist relevant to no market

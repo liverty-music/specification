@@ -6,7 +6,7 @@ Looks up, in the music catalog, every artist whose name equals a given name, so 
 ## Requirements
 
 ### Requirement: ListNamesakes returns the catalog's artists of exactly that name or alias
-ListNamesakes SHALL return, as CatalogArtists without official_site_url, the music catalog's artists whose name, or one of whose aliases, equals the given name ignoring letter case: first those found by name, in the catalog's order, then those found only by an alias, in the catalog's order, each once. An artist whose name and aliases only resemble the given name SHALL not be returned. When the catalog has no such artist, ListNamesakes SHALL return an empty list.
+ListNamesakes SHALL return, as CatalogArtists without official_site_url, the artists in Liverty Music's copy of the music catalog that are namesakes of the given name, each once, in the order CatalogArtist defines for namesakes: first those that are by their name, then those that are only by an alias (a namesake's name or alias equals the given name ignoring letter case). Within each group, artists relevant to a configured market SHALL come first, then artists with a knowledge-base entry, then the rest, each part ordered by name and MBID. An artist whose name and aliases only resemble the given name SHALL not be returned. When the copy has no such artist, ListNamesakes SHALL return an empty list.
 
 #### Scenario: Two artists share the name
 - **WHEN** ListNamesakes is called with "Penthouse" and the catalog has a Japanese band and a UK band named "Penthouse"
@@ -28,9 +28,13 @@ ListNamesakes SHALL return, as CatalogArtists without official_site_url, the mus
 - **WHEN** ListNamesakes is called with "Sid" and the catalog records a Japanese band named "シド" with the alias "Sid", and a French DJ named "Sid"
 - **THEN** both are returned, the French DJ first
 
+#### Scenario: Relevant namesake first
+- **WHEN** ListNamesakes is called with "Penthouse", the UK band is relevant to no market and the Japanese band is relevant to Japan
+- **THEN** the Japanese band is returned first
+
 ### Requirement: ListNamesakes reports catalog failures
-ListNamesakes SHALL fail with Unavailable when the catalog cannot be reached or is rate-limiting after retries, and with Internal for an unexpected catalog response.
+ListNamesakes SHALL fail with Unavailable when the copy of the music catalog cannot be read, because the store cannot be reached or because no dump has been applied yet.
 
 #### Scenario: Catalog unreachable
-- **WHEN** the catalog cannot be reached
+- **WHEN** the store holding the copy cannot be reached
 - **THEN** ListNamesakes fails with Unavailable

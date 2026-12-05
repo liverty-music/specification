@@ -32,3 +32,26 @@ A market SHALL be a country (an ISO 3166-1 alpha-2 code) with one language. A Ca
 #### Scenario: Another market
 - **WHEN** a catalog artist has country KR and no knowledge-base entry
 - **THEN** it is relevant to the market Korea (KR, Korean) and not to the market Japan
+
+### Requirement: A catalog artist is a namesake of a name by its name or by an alias
+A catalog artist SHALL be a namesake of a name by its name when its name equals the name ignoring letter case, and otherwise by an alias when one of its aliases does. Only letter case SHALL be ignored: a name written in another width or in the other kana, or a name that only resembles it, is not the same name. Among several catalog artists, the namesakes by name SHALL come before the namesakes by an alias only, each group keeping the order it was given in.
+
+#### Scenario: Name in another letter case
+- **WHEN** the catalog artist is named "Sumika" and the name is "sumika"
+- **THEN** it is a namesake by its name
+
+#### Scenario: Name recorded only as an alias
+- **WHEN** the catalog artist is named "シド" with the alias "Sid" and the name is "Sid"
+- **THEN** it is a namesake by an alias
+
+#### Scenario: Name that only resembles
+- **WHEN** the catalog artist is named "Adore" and the name is "Ado"
+- **THEN** it is no namesake
+
+#### Scenario: The other kana
+- **WHEN** the catalog artist is named "ヨルシカ" and the name is "よるしか"
+- **THEN** it is no namesake
+
+#### Scenario: Namesakes by name first
+- **WHEN** a catalog artist named "シド" with the alias "Sid" is given before a catalog artist named "Sid", and the name is "Sid"
+- **THEN** the artist named "Sid" comes first
