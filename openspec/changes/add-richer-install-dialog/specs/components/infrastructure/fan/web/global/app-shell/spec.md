@@ -14,7 +14,7 @@ The manifest SHALL list exactly three screenshots, all for phones (`form_factor`
 | 2 | Timetable | 推しのライブがタイムテーブルに集合。HOME・NEAR・AWAY で遠征もひと目でわかる |
 | 3 | Notifications | 新着ライブはすぐお知らせ。もうライブは見逃さない |
 
-The screenshots SHALL show the welcome preview's artists and shows that existed for them when the screenshots were taken, and SHALL NOT show any fan's own data. No screenshot for wide (desktop) screens SHALL be listed.
+The Discovery screenshot SHALL show the field a first visit shows a fan in Japan at the screenshot's width: the Artists ArtistUseCase.ListTop listed for Japan when the screenshots were taken, in its order, as many as the field holds (50 at 412 CSS px), leaving out Liverty Music Band, the test Artist of the production checks. The Timetable and Notifications screenshots SHALL show the welcome preview's artists and shows that existed for them when the screenshots were taken. No screenshot SHALL show any fan's own data. No screenshot for wide (desktop) screens SHALL be listed.
 
 #### Scenario: Installing from the install banner on an Android phone
 
@@ -31,5 +31,6 @@ The screenshots SHALL show the welcome preview's artists and shows that existed 
 #### Scenario: Screenshots carry no fan's data
 
 - **WHEN** a person looks at any of the three screenshots
-- **THEN** the artists shown are the welcome preview's artists and the shows are their real shows at the time the screenshots were taken
+- **THEN** Discovery shows a full field of the artists Liverty Music listed for a fan in Japan at the time the screenshots were taken, without Liverty Music Band
+- **AND** Timetable and Notifications show only the welcome preview's artists, and their shows are real shows of theirs at that time
 - **AND** no name, email address, ticket or other data of a real fan appears

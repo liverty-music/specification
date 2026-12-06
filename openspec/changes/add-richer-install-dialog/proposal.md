@@ -6,7 +6,7 @@ When a fan installs the app from Chrome on Android, Chrome shows its small defau
 
 - The fan web app manifest gets a Japanese `description` that says what installing gives the fan: open it from the home screen in one tap and have new shows found for them.
 - The manifest gets three phone-sized (`narrow`) screenshots, in this order: Discovery, Timetable and Notifications, each with a Japanese label. No `wide` (desktop) screenshots: the fan app is phone-first.
-- The screenshots show the welcome preview's artists and their real upcoming shows as prod lists them when the screenshots are taken, never a real fan's data. They are produced by a repeatable command, run by hand when they need refreshing.
+- Discovery shows the field of artists prod lists to a first visit (up to 50, without the production checks' test artist); Timetable and Notifications show the welcome preview's artists and their real upcoming shows. All as prod lists them when the screenshots are taken, never a real fan's data. They are produced by a repeatable command, run by hand when they need refreshing.
 - The HTML `meta description` is unchanged: it introduces the site in search results, while the manifest description speaks to someone deciding to install.
 
 ## Capabilities
