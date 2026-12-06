@@ -8,7 +8,7 @@
 ### Requirement: Monthly spend cap on generative AI
 
 **Reason**: The cap amount is an operating setting, and the stated amount no longer matches production.
-**Migration**: The cap is declared in cloud-provisioning's Pulumi program. What a refused search returns is stated by `components/entity/ticket-sale/search-published-sales`; that a failed search stores nothing is already stated by the search operations and usecases.
+**Migration**: The owner sets the cap in Cloud Billing; cloud-provisioning's paid-API limits runbook says how. What a refused search returns is stated by `components/entity/ticket-sale/search-published-sales`; that a failed search stores nothing is already stated by the search operations and usecases.
 
 ### Requirement: Project spend alerts
 

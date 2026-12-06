@@ -70,7 +70,7 @@ When SearchPublishedSales succeeds, DiscoverForArtist SHALL call TicketSaleSearc
 - **THEN** the series' search is recorded and it is not searched again for 10 days
 
 #### Scenario: Search fails with a spend cap
-- **WHEN** SearchPublishedSales fails with ResourceExhausted
+- **WHEN** SearchPublishedSales fails because the spend cap is reached
 - **THEN** no search is recorded and the series is searched again on the next daily run
 
 ### Requirement: Each search reports its outcome
@@ -82,7 +82,7 @@ Every run of DiscoverForArtist that calls SearchPublishedSales SHALL send one "t
 - **THEN** one signal is sent with 3 series, 2 returned and 1 new
 
 #### Scenario: Search failed for a spent quota
-- **WHEN** the search fails because the external service refused it for a spent quota
+- **WHEN** the search fails because the external service denies it access once its spending quota is spent
 - **THEN** one signal is sent with the outcome failed and the error kind permission denied
 
 ### Requirement: A series is searched only when it needs a search
