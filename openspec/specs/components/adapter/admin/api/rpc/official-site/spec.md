@@ -1,7 +1,7 @@
 # components/adapter/admin/api/rpc/official-site Specification
 
 ## Purpose
-TBD - created by archiving change restrict-official-site-to-admins. Update Purpose after archive.
+The official site service as the admin server serves it: only an admin sets the official site of an artist, with Create for the first one and Update to correct it. The calls moved here from the fan boundary, where any signed-in fan could set a site that concert discovery then read as the artist's own page.
 
 ## Requirements
 

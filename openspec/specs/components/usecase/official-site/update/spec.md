@@ -1,7 +1,7 @@
 # components/usecase/official-site/update Specification
 
 ## Purpose
-TBD - created by archiving change restrict-official-site-to-admins. Update Purpose after archive.
+OfficialSiteUseCase.Update corrects the URL of an artist's official site, so concert discovery reads the right page after staff replace a wrong one. It changes only the URL: the site keeps its id, and an artist without a site is not given one (Create does that).
 
 ## Requirements
 
