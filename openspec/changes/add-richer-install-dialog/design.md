@@ -41,23 +41,27 @@ The page shows the dialog opening from `prompt()`. It does not say whether Chrom
 
 ### D2. Size and format
 
-PNG, 824 × 1830 px: a 412 × 915 CSS px viewport at device pixel ratio 2 (aspect 2.22, within 2.3; both sides within 320 to 3,840). All three share it. PNG over JPEG because the screens are flat colour and text, where JPEG shows artefacts; if a file exceeds 500 KB, quantise it (for example with `pngquant`) rather than switch format.
+PNG, 824 × 1830 px: a 412 × 915 CSS px viewport at device pixel ratio 2 (aspect 2.22, within 2.3; both sides within 320 to 3,840). All three share it. PNG over JPEG because the screens are flat colour and text, where JPEG shows artefacts; if a file exceeds 500 KB, the render step quantises it to a palette (`sharp`, a development dependency) rather than switch format.
 
 Files: `frontend/public/install-screenshots/1-discovery.png`, `2-timetable.png`, `3-notifications.png`. The service worker build precaches only what its glob patterns match; the implementation checks that these PNGs are not added to the precache (vite-plugin-pwa's `injectManifest` default covers `js`, `css` and `html`), so installing the service worker does not download them.
 
 ### D3. Where the shown data comes from
 
-The screens show the welcome preview's artists (`previewArtistIds` / `previewArtistNames` in prod `config.json`) and their real upcoming shows, never invented shows for real artists and never a real fan's data.
+Timetable and Notifications show the welcome preview's artists (`previewArtistIds` / `previewArtistNames` in prod `config.json`) and their real upcoming shows. Discovery shows the field a first visit gets: the first 50 artists of ListTop for Japan, which is what the field holds at 412 CSS px (`displayCapacityFor` in the frontend's `bubble-invariants.ts`). Never invented shows for real artists and never a real fan's data.
 
-- **Capture** (network, read-only, no sign-in): a script reads prod `config.json` for the preview artists, then calls the public `ConcertService.ListByArtists` on `https://api.liverty-music.app` with those ids and home `JP` / `JP-13` (the same call and home the welcome preview makes), and the public `ArtistService.ListTop` for Japan with limit 100, keeping the records whose id is a preview id, for the artist fields the Discovery bubbles draw. A preview artist that ListTop does not return is recorded with its id and name only, as the welcome preview builds it. `ArtistService.Search` is not used: it registers every unregistered catalog match and starts their MBID verification (usecase `artist/search`), so it would write to prod, while ListTop "registers nothing and calls no external service" (usecase `artist/list-top`). The fixture keeps every show ListByArtists returns; it is not cut to the welcome preview's 30-show limit, because the Timetable screenshot shows only its first screenful anyway. It writes one JSON fixture into the frontend's e2e support data, committed so a run is reproducible and reviewable.
-- **Render** (no network): a Playwright spec signs in a fake fan with the existing e2e helpers (`seedSignedInFan`, `mockFanRpc`) and answers every RPC from the fixture:
-  - Discovery: `ArtistService.ListTop` returns the preview artists; the fan follows none, so the bubbles show as a first visit does.
+The first screenshots drew Discovery from the 11 preview artists only. On 2026-12-06 the owner saw them in the install dialog: the bubbles filled about 30% of the screen, while a first visit on prod at the same size is full of 50. The owner approved showing the real field, with its artists' names.
+
+Liverty Music Band, the Artist of the production E2E checks, is among the artists ListTop returns on prod. The capture leaves it out by its id; not by "has an Organizer", which would also drop real first-party artists. Hiding it from prod's own Discovery is not part of this change.
+
+- **Capture** (network, read-only, no sign-in): a script reads prod `config.json` for the preview artists, then calls the public `ConcertService.ListByArtists` on `https://api.liverty-music.app` with those ids and home `JP` / `JP-13` (the same call and home the welcome preview makes), and the public `ArtistService.ListTop` for Japan with limit 100, keeping the records whose id is a preview id, for the artist fields of the preview artists. It also records, as Discovery's field, the first 50 ListTop artists after leaving out Liverty Music Band. A preview artist that ListTop does not return is recorded with its id and name only, as the welcome preview builds it. `ArtistService.Search` is not used: it registers every unregistered catalog match and starts their MBID verification (usecase `artist/search`), so it would write to prod, while ListTop "registers nothing and calls no external service" (usecase `artist/list-top`). The fixture keeps every show ListByArtists returns, past ones included; it is not cut to the welcome preview's 30-show limit, because the Timetable screenshot shows only its first screenful anyway. It writes one JSON fixture into the frontend's e2e support data, committed so a run is reproducible and reviewable.
+- **Render** (no network): a Playwright spec signs in a fake fan with the existing e2e helpers (`seedSignedInFan`, `mockFanRpc`), sets the browser's date to the capture time and answers every RPC from the fixture. A signed-in fan's screens show only upcoming concerts (usecase `concert/list-followed`; `ListByArtists` also returns past ones), so "captured shows" below means those on or after the capture date:
+  - Discovery: `ArtistService.ListTop` returns the captured field; the fan follows none, so the bubbles show as a first visit does.
   - Timetable: the fan follows every preview artist (`FollowService.List` from the fixture), and `ConcertService` answers with the captured shows.
   - Notifications: `NotificationService.List` returns, unread and newest first, one `new_concerts` notification per preview artist that has captured shows, as the backend sends it (usecase `notification/notify-new-concerts`): titled with the artist's name alone, its body counting that artist's captured shows, linking to the earliest one, in the type and message shape of `entity/v1/notification.proto`.
   The install banner, prompts and dialogs are out of the way (the seed marks the app installed and onboarding complete), so the screen is shown as a returning fan sees it.
 - **Command**: one npm script runs capture then render and writes the three PNGs. It is not part of CI or `make test`: CI must not depend on prod data, and the images change only when someone decides to refresh them.
 
-Alternative: invented artists and shows. Rejected: the images would not match the welcome preview a new fan sees, and invented shows for real artists would state false facts.
+Alternative: invented artists and shows. Rejected: the images would not match what a new fan sees, and invented shows for real artists would state false facts. Alternative: larger bubbles for 11 artists. Rejected: the app never draws that.
 
 ### D4. Guarding the manifest
 
@@ -67,6 +71,7 @@ A unit test in the frontend reads the manifest and each screenshot file and fail
 
 - [The captured shows go out of date; past shows stay in the images] → The command refreshes them; refresh when the shown dates are past (the dialog shows no dates prominently, and the timetable shows month headers).
 - [A screen's design changes and the images no longer match the app] → Same command. The Playwright spec runs only on demand, so nothing reminds anyone; accepted, because the images are illustrations.
+- [About 50 real artists' names appear in the install dialog] → They are the names the app shows every visitor on Discovery; the owner approved it (2026-12-06).
 - [Artist images in the Discovery bubbles are third-party artwork] → They are the same images the app already shows every visitor on Discovery; no new use.
 - [Chrome's menu install might keep the default dialog] → Not documented either way; the banner's native path (`prompt()`) is the path the page documents, and it is what the fan taps.
 
