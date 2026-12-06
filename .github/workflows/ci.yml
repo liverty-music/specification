@@ -88,8 +88,9 @@ jobs:
       - name: Install OpenSpec CLI
         run: npm install -g --no-audit --no-fund "@fission-ai/openspec@${OPENSPEC_VERSION}"
 
-      # Structural validity of every main spec. Not strict: some existing main
-      # specs still carry a short or placeholder Purpose (warnings, not errors).
+      # Structural validity of every main spec. Not strict: strict mode also
+      # fails on the CLI's built-in advice, such as a minimum Purpose length,
+      # which this store does not require.
       - name: Validate main specs
         run: openspec validate --specs --no-interactive
 
