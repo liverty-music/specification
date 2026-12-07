@@ -213,22 +213,32 @@ Results go into the Results section below. The decision on a standard-tier fallb
 
 ## Results
 
-Interim, as of 2026-11-28. Task 4.2 completes it after the scheduled run of 2026-12-02 09:00 UTC, the first one that searches again (`GCP_GEMINI_SEARCH_CACHE_TTL=96h` after the manual run).
+Complete as of 2026-12-04 (task 4.2). It covers every run from the rollout to the run of 2026-12-03 09:00 UTC; the run of 2026-12-04 had only just started. Interim figures written on 2026-11-28 are kept where they still hold.
 
-**Rollout runs**
+Sources, all read-only: PostHog `$ai_generation` (`process = liverty-music-workflow-worker`, every call `service_tier = flex`) and `concert.search.completed`; the worker's logs in Cloud Logging (`gemini model call failed`, `concert search attempt failed`, `concert search failed`) for the HTTP status of each failed call; the billing export for cost; and, since 2026-12-05 (backend#1015 lets a person read schema `dbos` through db-proxy), the `search-concerts` records in `dbos.workflow_status` for attempts per search and the time from the search time to the end of its last attempt. The records agree with the call counts of every row below (one workflow run per call), and every run ended `SUCCESS`.
 
-| Run (UTC) | Job duration | Searches started |
-|---|---|---|
-| 2026-11-27 15:57, manual | 12 s | searched below |
-| 2026-11-28 09:00, scheduled | 8 s | none, every artist inside the 96 h cache TTL |
+**Runs**
 
-**Searches of the manual run** (PostHog `$ai_generation` with `service_tier = flex`, and `concert.search.completed`)
+| Run (UTC) | Searches | Calls (succeeded) | Success per call | Failed calls by status | Ended: found / nothing new / failed | Gave up at 20 h |
+|---|---|---|---|---|---|---|
+| 2026-11-27 15:57, manual | 98 | 260 (98) | 38% | 113 × 503, 49 × 429 | 13 / 85 / 0 | 0 |
+| 2026-11-28 13:59 to 22:17: 6 by a daily run at 16:34, 4 by first follows (the scheduled 09:00 run started none) | 10 (6 daily, 4 first follow) | 27 (10) | 37% | 17 × 503 | daily 2 / 4 / 0, first follow 3 / 1 / 0 | 0 |
+| 2026-11-29 09:00 | 0 (every artist inside the 96 h cache TTL) | - | - | - | - | - |
+| 2026-11-30 09:00 | 11 | 11 (0) | 0% | 11 × 403 | 0 / 0 / 11 | 0 |
+| 2026-12-01 09:00 | 11 | 31 (11) | 35% | 20 × 503 | 5 / 6 / 0 | 0 |
+| 2026-12-02 09:00 | 92 | 303 (92) | 30% | 211 × 503 | 8 / 84 / 0 | 0 |
+| 2026-12-03 09:00 | 4 | 14 (4) | 29% | 10 × 503 | 0 / 4 / 0 | 0 |
 
-- 98 searches of 98 artists ended: 85 `nothing_new`, 13 `found`, none failed and none gave up at 20 hours.
-- 260 calls: 98 succeeded and 162 failed (2.65 calls per search). A failed call reported no tokens.
-- Success rate per call by hour: 37% (15:00, 84 calls), 36% (16:00, 159 calls), then 3 of 9, 4 of 6 and 2 of 2. The later hours are too small to show a time-of-day effect.
-- Time from the start of the run to the end of a search: median 4 minutes; 95th percentile 68 minutes (`nothing_new`) and 152 minutes (`found`); the last search ended after 3 h 9 min.
-- Latency of a successful call by hour: median 13 to 26 s in the two large hours, longest 639 s.
+Every job run ended within seconds (12 s for the manual run, 8 s on 11-28).
+
+- **Every search on Flex ended, and none gave up.** 226 searches; the 215 that reached the service all ended with an answer, after 635 calls (34% of calls succeeded). A failed call reported no tokens.
+- **Busy answers are 503.** After the manual run every busy refusal was a 503 "This model is currently experiencing high demand". The 49 × 429 of the manual run were "Your project is temporarily rate-limited to prevent exceeding its monthly spending cap. Please raise your project spend cap or wait before retrying." (November's Gemini cost had passed both caps by then, see below); each of those searches still ended with an answer on a later attempt.
+- **The run of 2026-11-30 was refused by the spend cap.** All 11 calls answered 403 `PERMISSION_DENIED` "Permission denied on the service." with reason `ACCESS_DENIED`, were not retried, ended their searches as failed and were logged at ERROR, which alerts (design D5). Evidence that this is the Cloud Billing spend cap: the cap budget (`liverty-music-prod Gemini API spend cap`, Budget API) excludes credits and is set to ¥5,500; November's gross Gemini cost reached 8,858; the billing export holds no Gemini usage after 2026-11-28 23:00 UTC; and the calls succeeded again in the next period (run of 12-01). The run of 2026-12-01 searched those Artists again.
+- **Attempts per search:** median 2 in every row except 12-01 (3), 12-03 (3.5) and the refused run of 11-30 (1); the most for one search was 18, on 12-02.
+- **Time from the search time to the end of a search:** median 4 min (manual), 3 min (11-28), 7 min (12-01), 18 min (12-02) and 6 min (12-03); 95th percentile 127, 30, 13, 426 and 19 min; longest 189, 32, 18, 744 (12 h 24 min, the search with 18 attempts) and 20 min.
+- **Time of day.** On 12-02 the first hour (18:00 JST) carried 232 of 303 calls and 80 of 92 successes. The 12 searches left retried at the 1-hour cap; from 23:00 to 04:00 JST all 5 calls an hour failed, and the last 5 ended between 04:00 and 06:23 JST. Six runs are too few to tell a daily pattern from a run that is simply busy.
+- **Latency of a successful call:** median 18 s (manual), 30 s (11-28), 218 s (12-01), 33 s (12-02), 62 s (12-03); 95th percentile 72 to 357 s; longest 709 s, inside the 15-minute budget.
+- **Log levels.** Since v1.156.1 (2026-11-27 16:24 UTC) every busy attempt is logged at INFO (`concert search attempt failed`, 275 lines); the 145 WARNING lines before it are from the first 27 minutes of the manual run, on v1.156.0. The only ERROR lines are the 11 spend-cap refusals of 11-30.
 
 **Tokens and cost** (successful calls, same model; billing export, JPY)
 
@@ -238,9 +248,13 @@ Interim, as of 2026-11-28. Task 4.2 completes it after the scheduled run of 2026
 | 2026-11-27 | standard | 13 | 10,802 | 2,052 |
 | 2026-11-28 | flex | 98 | 7,119 | 1,379 |
 
-- Token cost per search: 5.6 on the standard tier (11-23), 1.6 on flex. The unit prices on the bill are the flex half prices; why a flex call used fewer tokens is not established, and the standard samples are small.
-- Google Search queries cost about 2.2 each on the November bill (171 queries, 378.7, on the flex run), because November's free queries were used up around 11-21. If the 5,000 free queries a month return on 12-01, about 1,900 queries a month fit in them and the cost is tokens alone, about 1,800 a month. The December bill has not confirmed this.
+- Token cost per search: 5.6 on the standard tier (11-23), 1.6 on flex (manual run) and 1.7 on flex (12-02 run, 157.6 for 92 searches).
+- **The free Google Search queries are back.** December's bill lists every search query under "Generate content search query gemini 4 free" (37, 167 and 4 queries on 12-01 to 12-03, cost 0); the run of 12-02 used 1.8 queries per search. At that rate a month of searches uses well under the 5,000 free queries, so the cost is tokens alone.
+- Gemini API cost of December to 12-03: 200 gross, of which 6.2 is the standard-tier sales phase search of 12-01.
 
-**Not yet observed:** a scheduled run that searches, the time-of-day pattern over several days, and the INFO log level of a busy attempt in prod (covered by a unit test).
+**Recommendation**
 
-**Recommendation:** none yet; the standard-tier fallback and the freshness window are decided from the completed observation.
+- **No standard-tier fallback.** In 215 searches over six runs none gave up at 20 hours; the slowest ended after 12 h 24 min, and nobody waits for a search (proposal.md, Why). A fallback would add a second path and pay twice the token price to win hours that no fan sees yet. The signal that would call for it already exists: a `concert.search.completed` with outcome failed after a busy day (design D5). Reconsider when it appears, or when fans start following Artists and the delay of a first-follow search matters.
+- **Keep the 1-hour cap of the wait.** Under hours of refusals the long tail retried at the cap and still ended long before 20 h; a shorter cap would only send more refused calls.
+- **Keep the 96 h freshness window for now; a shorter one fits the cost.** At about 1.7 a search in tokens and free search queries, the November rate of about 100 searches per 96 h costs roughly 1,300 a month, and a 48 h window roughly 2,600, both under the ¥5,500 cap that is configured. With no fans yet, nothing gains from fresher results; shorten it in its own change once fans follow Artists, and check the cap amount then (the spec still says ¥4,000, see below).
+- **Found during this observation, for other changes (all since handled):** the Cloud Billing spend cap was configured at ¥5,500 while the living spec `paid-api-spend-cap` and change `tidy-db-connection-and-crash-loop-alerts` said ¥4,000, and the spec was retired by change `remove-spend-caps-from-specs` (archived 2026-12-06); its refusal was observed for the first time (403 `ACCESS_DENIED`, above; backend#980); and the 429 "temporarily rate-limited to prevent exceeding its monthly spending cap" answer, which passed on a later attempt, contains "spending cap", which `isSpendLimit` treated as a reached cap from backend v1.170.2; retried again since v1.176.2 (backend#1001, change `tidy-db-connection-and-crash-loop-alerts` task 3.5).
