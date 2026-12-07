@@ -76,7 +76,7 @@ A fan SHALL be allowed one more follow only when the number of artists the fan f
 
 ### Requirement: Follows kept under a lower limit
 
-Given a fan's Follows, the fan's kept artist ids and a follow limit, the Follows kept SHALL be chosen in this order until the limit is reached: first the Follows of kept artists, then the other Follows; within each group, by hype level from the most enthusiastic (Away, Nearby, Home, Watch), then by follow time from the earliest, then by artist id. When the fan follows no more artists than the limit, every Follow is kept. The Follows not kept are the ones to remove.
+Given a fan's Follows, the fan's kept artist ids and a follow limit, the Follows kept SHALL be chosen in this order until the limit is reached: first the Follows of kept artists, then the other Follows; within each group, by hype level from the most enthusiastic (Away, Nearby, Home, Watch), then by create time from the earliest, then by artist id. When the fan follows no more artists than the limit, every Follow is kept. The Follows not kept are the ones to remove.
 
 #### Scenario: Picks kept first
 

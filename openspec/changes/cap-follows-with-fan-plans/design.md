@@ -57,7 +57,7 @@ The tiers, their follow limits (30 / 50 / 100) and monthly prices (0 / 300 / 700
 
 The check reads `followed_artists`, `follow_creations` and the fan's `follow_plans.tier`. Every path that writes them for the fan locks the same `users` row first: Follow; Sync, which removes follows and stores the tier in one transaction; Subscribe's first `follow_plans` insert. So two concurrent follows at 29 cannot both pass, and a follow waiting behind a Sync that lowers the tier reads the new tier and the trimmed count. Reading the tier inside the lock, not in the usecase before it, is what closes the gap: a limit read before the lock could be stale by the time the insert runs. `follow_creations(user_id, create_time)` is a new table with an index on both columns; it survives unfollows, so following and unfollowing the same artists repeatedly still counts. FailedPrecondition and ResourceExhausted reach the client unchanged through the existing apperr interceptor; the fan app tells them apart by code.
 
-`followed_artists` gains `create_time timestamptz NOT NULL DEFAULT now()`. Existing rows get the migration time; ties are broken by `artist_id`, so the order is still deterministic.
+`followed_artists` gains `create_time timestamptz NOT NULL DEFAULT now()`, returned by `Follow.ListByUser` for the keep order. Existing rows get the migration time; ties are broken by `artist_id`, so the order is still deterministic. The repository maps a foreign-key violation on insert to NotFound (today FailedPrecondition), so the usecase can tell the limit's FailedPrecondition apart without parsing messages.
 
 Alternatives: the per-second rate limiter (rejected: in memory per pod, counts every RPC); counting Follow.Created outbox events (rejected: the relay deletes them); a counter column on users (rejected: needs its own reset logic, a log table with pruning is simpler to reason about).
 
@@ -94,7 +94,7 @@ Stripe emits only `subscription_schedule.*` events when a Schedule's future phas
 
 `FollowPlanService.SetTier(tier)` → `FollowPlanUseCase.SetTier` → `FollowPlan.ChangeSubscription`:
 
-ChangeSubscription first withdraws any scheduled change (release an existing Schedule, set `cancel_at_period_end = false`), so a schedule and a pending cancel never coexist, then:
+ChangeSubscription replaces any scheduled change, so a schedule and a pending cancel never coexist. For a bigger tier the charge comes first: when a Schedule is attached, the upgrade updates the Schedule's current phase Price (with the same proration and payment behavior) and drops its later phases; otherwise it updates the Subscription and then clears `cancel_at_period_end`. A declined charge leaves the Schedule or the pending cancel as it was. For the other cases:
 
 - **Bigger tier**: update the Subscription item's Price with `proration_behavior=always_invoice` and `payment_behavior=error_if_incomplete`, so the prorated difference is charged at once to the saved card. A card that needs the fan's authentication or is declined makes the change fail (FailedPrecondition), and the Plan screen points the fan to the billing page to fix the card.
 - **Smaller paid tier**: a Subscription Schedule from the current Subscription whose next phase uses the smaller Price.
@@ -133,7 +133,7 @@ Named per the `rpc-design` skill: `Get()`, `Subscribe(tier)`, `SetTier(tier)`, `
 
 ### Account deletion ends the plan
 
-UserUseCase.Delete's removal, when the FollowPlan has a `provider_customer_id`, ends every Subscription of that Customer that has not ended (`FollowPlan.EndSubscriptions`: list the Customer's Subscriptions with `status=all`, cancel each non-ended one now with `prorate=false`, no refund), before `User.Delete`. Keying on the Customer rather than the stored subscription id also ends a payment not yet reported by Sync and a second Subscription from two tabs. A failure stops the removal with that code, and a retried Delete finds them already ended. The `follow_plans` row goes with the User (ON DELETE CASCADE). Stripe then sends `customer.subscription.deleted`; Sync finds no User, ends nothing more, and acknowledges it.
+UserUseCase.Delete's removal, after its blocker re-check and before `User.Delete`, when the FollowPlan has a `provider_customer_id`, ends every Subscription of that Customer that has not ended (`FollowPlan.EndSubscriptions`: list the Customer's Subscriptions with `status=all`, cancel each non-ended one now with `prorate=false`, no refund), before `User.Delete`. Keying on the Customer rather than the stored subscription id also ends a payment not yet reported by Sync and a second Subscription from two tabs. It is one more step of the existing durable removal, so Unavailable and DeadlineExceeded are retried for up to 24 hours like the other steps, and a retry finds them already ended. The `follow_plans` row goes with the User (ON DELETE CASCADE). Stripe then sends `customer.subscription.deleted`; Sync finds no User, ends nothing more, and acknowledges it.
 
 ### Persistent settings in cloud-provisioning
 

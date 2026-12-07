@@ -6,11 +6,11 @@ Moves a paid subscription to another tier at the payment provider: a bigger tier
 
 ### Requirement: ChangeSubscription moves the subscription between tiers
 
-Given a provider subscription id, its current tier and a requested tier, ChangeSubscription SHALL first withdraw any scheduled move or end, so at most one change is ever scheduled, and then:
-- for a bigger tier, move the subscription to it at once and charge the fan's saved card the difference for the rest of the current period;
+Given a provider subscription id, its current tier and a requested tier, ChangeSubscription SHALL replace any scheduled move or end with the requested change, so at most one change is ever scheduled:
+- for a bigger tier, move the subscription to it at once, charge the fan's saved card the difference for the rest of the current period, and withdraw a scheduled change only once that charge succeeded;
 - for a smaller paid tier, schedule the subscription to move to it when the current period ends;
 - for LiveHouse, schedule the subscription to end when the current period ends;
-- for the current tier, change nothing more.
+- for the current tier, withdraw any scheduled move or end.
 
 It SHALL fail with FailedPrecondition, changing nothing, when the charge for a bigger tier is declined or needs the fan to confirm it, with NotFound when the subscription does not exist or has ended, and with Unavailable when the payment provider cannot be reached.
 

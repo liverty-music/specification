@@ -16,7 +16,7 @@
 ## 3. backend: data (worktree `cap-follows-with-fan-plans`)
 
 - [ ] 3.1 Add migrations: `followed_artists.create_time timestamptz NOT NULL DEFAULT now()`, table `follow_creations(user_id, create_time)` with its index, and table `follow_plans` per design.md; verify `atlas migrate lint` passes and the migration applies to a local database
-- [ ] 3.2 Add the follow time to the Follow entity (components/entity/follow) and verify the existing Follow tests still describe a Follow with it
+- [ ] 3.2 Add the create time to the Follow entity (components/entity/follow) and return it from Follow.ListByUser; verify one contract test per scenario of components/entity/follow/list-by-user
 
 ## 4. backend: FollowPlan entity and behaviors
 
@@ -27,7 +27,7 @@
 
 ## 5. backend: follow limit
 
-- [ ] 5.1 Change Follow.Follow to read the fan's tier and enforce its limit and the 50-a-day cap under the lock on the fan's users row (design.md "The follow limit is enforced"); verify one contract test per scenario of components/entity/follow/follow (First follow, Repeat follow, Repeat follow at the limit, Unknown artist, At the limit, Paying fan at Hall, Follow while the plan drops, Two follows at once at 29, 51st new follow of the day, Next day)
+- [ ] 5.1 Change Follow.Follow to fail with NotFound for an unknown fan or artist, and to read the fan's tier and enforce its limit and the 50-a-day cap under the lock on the fan's users row (design.md "The follow limit is enforced"); verify one contract test per scenario of components/entity/follow/follow (First follow, Repeat follow, Repeat follow at the limit, Unknown artist, At the limit, Paying fan at Hall, Follow while the plan drops, Two follows at once at 29, 51st new follow of the day, Next day)
 - [ ] 5.2 Change FollowUseCase.Follow to pass on the limit's FailedPrecondition (told apart from an unknown artist's) and ResourceExhausted; verify one unit test per scenario of components/usecase/follow/follow
 
 ## 6. backend: FollowPlanUseCase, RPC and webhook
@@ -63,4 +63,4 @@
 ## 10. Story and integration
 
 - [ ] 10.1 Add the stories/choose-a-follow-plan E2E test to the Stripe sandbox E2E workflow, covering each story scenario (the period end and the failed renewal driven with a Stripe test clock); verify `gh workflow run stripe-sandbox-e2e.yml` passes
-- [ ] 10.2 At archive, check that the Purpose of components/entity/follow lists the follow time and that the Sync sequence diagram still matches its requirements
+- [ ] 10.2 At archive, add FailedPrecondition and ResourceExhausted to the failure note of the sequence diagram in the Purpose of components/usecase/follow/follow, check that the Purpose of components/entity/follow lists the create time, and that the Sync sequence diagram still matches its requirements

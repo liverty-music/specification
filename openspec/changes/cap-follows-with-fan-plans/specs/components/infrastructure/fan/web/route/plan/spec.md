@@ -43,7 +43,7 @@ While a smaller tier is scheduled, the screen SHALL say 「{date}から {next ti
 
 ### Requirement: The keep picker
 
-The keep picker SHALL say 「{date}から{limit}組までになります。フォローを続けるアーティストを選んでください。」, list every artist the fan follows with its hype level, and show 「選択中 {n} / {limit}組」. It SHALL open with the fan's earlier picks selected, or, when there are none, with the artists the FollowPlan rule would keep (highest hype level first) selected. Selecting more than the limit SHALL disable the confirm button and say 「あと{n}組、選択を外してください。」. The confirm button 「この{n}組を残して {tier} に戻す」 SHALL store the picks and then, when the picker was opened to choose a smaller tier, schedule that tier; it SHALL then return to the Plan screen. Below the button it SHALL say that when the date comes without a choice, the artists are kept by hype level and the others are unfollowed.
+The keep picker SHALL say 「{date}から{limit}組までになります。フォローを続けるアーティストを選んでください。」, list every artist the fan follows with its hype level, and show 「選択中 {n} / {limit}組」. It SHALL open with the fan's earlier picks selected, or, when there are none, with the artists the FollowPlan rule would keep (highest hype level first) selected. Selecting more than the limit SHALL disable the confirm button and say 「あと{n}組、選択を外してください。」. When the picker was opened to choose a smaller tier, the confirm button SHALL read 「この{n}組を残して {tier} に戻す」 and SHALL store the picks and then schedule that tier; when it was opened from a scheduled change or a failed payment, it SHALL read 「この{n}組を残す」 and only store the picks. Either way it SHALL then return to the Plan screen. Below the button it SHALL say that when the date comes without a choice, the artists are kept by hype level and the others are unfollowed.
 
 #### Scenario: Picker opens preselected
 
@@ -54,6 +54,11 @@ The keep picker SHALL say 「{date}から{limit}組までになります。フ�
 
 - **WHEN** the fan selects 32 artists with a limit of 30
 - **THEN** the confirm button is disabled and the screen says あと2組、選択を外してください。
+
+#### Scenario: Picking after a failed payment
+
+- **WHEN** a HALL fan whose renewal failed opens the picker from the notice and confirms 30 artists
+- **THEN** the button reads この30組を残す, the picks are stored, and no plan change is scheduled
 
 #### Scenario: Fan confirms 30
 

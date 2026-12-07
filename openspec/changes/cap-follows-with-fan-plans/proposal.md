@@ -33,7 +33,7 @@ Every artist a fan follows is checked for new concerts on a schedule, and that c
 - `components/entity/follow-plan/end-subscriptions`: ends every subscription of a paying customer at once at the payment provider.
 - `components/entity/follow-plan/get-subscription`: reads a paid plan's current state from the payment provider.
 - `components/entity/follow-plan/create-billing-page-link`: makes a link to the payment provider's billing page for the fan.
-- `components/usecase/follow-plan/get`: returns the fan's plan and follow count.
+- `components/usecase/follow-plan/get`: returns the fan's FollowPlan, a new LiveHouse one when none is stored.
 - `components/usecase/follow-plan/subscribe`: starts paying for HALL or ARENA.
 - `components/usecase/follow-plan/set-tier`: moves a paid fan to another tier.
 - `components/usecase/follow-plan/set-kept-artists`: records the artists to keep when the plan drops.
@@ -47,9 +47,10 @@ Every artist a fan follows is checked for new concerts on a schedule, and that c
 
 ### Modified Capabilities
 
-- `components/entity/follow` (Purpose): adds the follow time (`create_time`), which decides the order of follows with the same hype level when a plan drops.
-- `components/entity/follow/follow`: refuses a follow at the limit of the fan's plan (FailedPrecondition) and after 50 new follows in the day (ResourceExhausted).
-- `components/usecase/follow/follow`: passes on both refusals.
+- `components/entity/follow` (Purpose): adds the create time (`create_time`), which decides the order of follows with the same hype level when a plan drops.
+- `components/entity/follow/list-by-user`: returns each Follow's create time, which Sync needs for the keep order.
+- `components/entity/follow/follow`: fails with NotFound for an unknown fan or artist, so FailedPrecondition means only the limit; refuses a follow at the limit of the fan's plan (FailedPrecondition) and after 50 new follows in the day (ResourceExhausted).
+- `components/usecase/follow/follow` (Purpose): passes on both refusals; its sequence diagram's failure note gains FailedPrecondition and ResourceExhausted at archive.
 - `components/usecase/concert/search-new-concerts`: an artist with no find in 30 days is fresh for 7 days.
 - `components/adapter/fan/api/webhook/payment-events`: subscription notices start FollowPlanUseCase.Sync.
 - `components/usecase/user/delete`: ends every subscription of the fan before removing the User.
@@ -63,7 +64,7 @@ Every artist a fan follows is checked for new concerts on a schedule, and that c
 - `components/infrastructure/fan/web/global/legal-document`: the 特商法 表記 content and the plan terms in the Terms of Service.
 - `stories/merge-guest-data-on-signup`: guest follows that do not fit the account's limit are not carried over and are not retried.
 
-Unchanged: `components/entity/follow/unfollow` and `components/entity/follow/list-by-user` (Sync uses them as they are); `components/adapter/fan/api/rpc/follow` (it already passes the usecase's error codes through); `stories/follow-an-artist` (the limit is told in `stories/choose-a-follow-plan`).
+Unchanged: `components/entity/follow/unfollow` (Sync uses it as it is); `components/adapter/fan/api/rpc/follow` (it already passes the usecase's error codes through); `stories/follow-an-artist` (the limit is told in `stories/choose-a-follow-plan`).
 
 ## Impact
 
