@@ -15,7 +15,7 @@ import "liverty_music/entity/v1/follow_plan.proto";
 //
 // The tier stored on the FollowPlan changes only when the payment provider
 // reports a change: Subscribe starts a payment the browser completes, and
-// SetTier brings the FollowPlan up to date before it answers.
+// SetTier tries to bring the FollowPlan up to date before it answers.
 //
 // Every call acts only for the signed-in caller, resolved to their stored User;
 // no request names a fan. Every call fails with UNAUTHENTICATED when the caller
@@ -43,12 +43,17 @@ service FollowPlanService {
   // SetTier moves a paying fan to another tier: a bigger one at once, charging
   // the prorated difference to the saved card; a smaller one or LIVE_HOUSE when
   // the current period ends; the current tier to withdraw a scheduled change.
-  // It returns the FollowPlan as it stands after the change.
+  // It returns the stored FollowPlan after bringing it up to date with the
+  // payment provider. When that update fails, SetTier still succeeds (the
+  // payment provider's notice updates the plan shortly) and the returned plan
+  // may not show the change yet; a client that needs the new tier polls Get.
   //
   // Possible errors:
   // - INVALID_ARGUMENT: No tier or an undefined tier was given.
   // - FAILED_PRECONDITION: The fan is on LIVE_HOUSE (use Subscribe), or the
   //   charge for a bigger tier was declined or needs the fan to confirm it.
+  // - NOT_FOUND: The paid subscription has already ended at the payment
+  //   provider and the plan has not caught up yet.
   // - UNAVAILABLE: The payment provider could not be reached.
   rpc SetTier(SetTierRequest) returns (SetTierResponse);
 
@@ -109,8 +114,9 @@ message SetTierRequest {
 
 // SetTierResponse carries the FollowPlan after the change.
 message SetTierResponse {
-  // The caller's FollowPlan after the change: the new tier for an upgrade, or
-  // the current tier with next_tier set for a scheduled downgrade.
+  // The caller's stored FollowPlan: normally the new tier for an upgrade, or
+  // the current tier with next_tier set for a scheduled downgrade; the plan
+  // before the change when it could not be brought up to date (see SetTier).
   entity.v1.FollowPlan follow_plan = 1 [(buf.validate.field).required = true];
 }
 
