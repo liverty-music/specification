@@ -50,22 +50,35 @@ See proposal.md for why. The facts below come from the backend's `main` at 0e392
 
 **Effect on other callers.** An RPC that loses a deadlock now returns Unavailable, and the frontend interceptor retries it up to 3 times (200, 400 and 800 ms). This already happens today for a 55P03 lock timeout and for connection errors, so the RPCs' retry safety is unchanged.
 
-### D2. Judge holds by the database clock read after the stock lock
+### D2. Judge holds by the database clock, in a statement that starts after the stock lock
 
-`lockTicketStock` takes the lock, then reads the time with a separate statement, `SELECT statement_timestamp()`. That statement starts only after the lock is granted. The function returns the time together with the stock, whose counts are computed at that time.
+PostgreSQL's `statement_timestamp()` "returns the start time of the current statement" ([docs, 9.9.5](https://www.postgresql.org/docs/current/functions-datetime.html)). Both methods take the stock lock in one statement and judge in a later one, so a `statement_timestamp()` in the later statement is a time read after the lock was granted.
 
-**`GetOrCreateHeld`** uses the returned time everywhere it now uses `now`:
+**`Commit`** needs no Go value for the time. `checkoutCommitQuery` becomes:
+
+```sql
+UPDATE checkouts SET status = 2, commit_time = statement_timestamp()
+WHERE id = $1 AND status = 1 AND hold_expire_time > statement_timestamp()
+```
+
+The check and the recorded commit time are then one value, inside the same conditional UPDATE that already does the compare-and-set.
+
+**`GetOrCreateHeld`** does need the time as a Go value, because it judges in entity code:
 - `PlanCheckoutStart`;
 - `checkApplicationFits`;
 - `NewCheckout`, so the create time and the hold expiry come from the same clock.
 
-**`Commit`** gets the time the same way after the stock lock and passes it to `checkoutCommitQuery`. The `now` parameter is removed from both methods on `entity.CheckoutRepository` and from their callers.
+So `lockTicketStock` takes the lock and then runs `SELECT statement_timestamp()`. It returns that time with the stock, and the stock's counts are computed at that time. GetOrCreateHeld uses the returned time everywhere it now uses `now`.
+
+The `now` parameter is removed from both methods on `entity.CheckoutRepository` and from their callers.
 
 Why this closes the race: the stock lock orders every start and commit of one stock. Each one reads its time after the previous holder committed, so the times grow in lock order. A start that counted a hold as lapsed therefore always comes before any commit that could still see it as holding, and that commit reads a later time and reports NotHeld. The spec scenarios "Hold lapses while another fan starts a checkout" and "Start judged after a commit it waited for" state this.
 
 **Alternatives considered:**
-- **The statement's own `statement_timestamp()`.** Rejected: it is the time the statement started, before the lock wait.
+- **`statement_timestamp()` in the locking statement itself.** Rejected: it is the time that statement started, before the lock wait.
 - **`clock_timestamp()` in the locking SELECT's target list.** It might be evaluated before the rows are locked, depending on the plan.
+- **Write the decision instead: a start makes every lapsed Held Checkout of the stock Expired before it counts.** Commit would then lose the `status = 1` compare-and-set, whatever the clocks say. This is the textbook remedy for write skew (materializing the conflict), but every start would rewrite other fans' Checkouts and announce their expiry, which also starts more card authorization releases. One clock read after the lock closes the race with less change.
+- **Optimistic locking on a row version (`xmin` or a version column).** It cannot detect this race. The start only reads the other fan's Checkout and writes neither that row nor the stock row, so no version changes.
 - **Read the app clock after the lock, by passing a `func() time.Time` into the repository.** Its advantage is that integration tests keep injecting fixed times. But a start on one pod and a commit on another would be judged by two clocks. NTP keeps them within milliseconds, but not at zero, so the oversell window would shrink without closing.
 
 **Clock skew elsewhere.** The Expire workflow waits until the hold expiry by the app clock, and `CheckoutUseCase.Get` and Release judge by the app clock too. A skew of milliseconds against the database's clock only shifts when they act. It cannot oversell, because only Start and Commit change the counts under the lock, and both use the database's clock.

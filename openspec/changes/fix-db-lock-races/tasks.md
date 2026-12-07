@@ -6,10 +6,10 @@
 
 ## 2. backend: holds judged after the stock lock (components/entity/checkout/commit, components/entity/checkout/get-or-create-held)
 
-- [ ] 2.1 Make `lockTicketStock` read `SELECT statement_timestamp()` after taking the lock and return that time with the stock, whose counts are computed at it (design D2).
+- [ ] 2.1 Make `lockTicketStock` run `SELECT statement_timestamp()` after taking the lock and return that time with the stock, whose counts are computed at it. Change `checkoutCommitQuery` to judge and record with `statement_timestamp()` instead of a parameter (design D2).
 - [ ] 2.2 Remove `now` from `CheckoutRepository.Commit` and `GetOrCreateHeld` (the entity interface, the rdb implementation, regenerated mocks, and the callers in `checkout_uc.go` and `order_issue_uc.go`).
   - `GetOrCreateHeld` uses the time from 2.1 for `PlanCheckoutStart`, `checkApplicationFits` and `NewCheckout`.
-  - `Commit` reads the time the same way after its stock lock and passes it to `checkoutCommitQuery`.
+  - `Commit` passes no time to `checkoutCommitQuery`.
   - Update the comment at `order_issue_uc.go:198`.
   - Verify that the usecase unit tests pass with the new mock signatures.
 - [ ] 2.3 Rewrite the existing Commit and GetOrCreateHeld contract tests to arrange hold expiries relative to the database's `now()` instead of passing fixed times. Verify that every existing scenario of both specs still has a test.
