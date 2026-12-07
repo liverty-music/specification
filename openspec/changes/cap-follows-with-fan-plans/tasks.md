@@ -40,7 +40,7 @@
 ## 7. backend: search frequency and account deletion
 
 - [ ] 7.1 Add the quiet-artist freshness (`GCP_GEMINI_SEARCH_QUIET_AFTER` 720h, `GCP_GEMINI_SEARCH_QUIET_TTL` 168h) to `skipSearch` and fix the stale "prod sets 72h" comment; verify one unit test per new scenario (Quiet artist searched 5 days ago, 8 days ago, Artist found 20 days ago) and that the existing scenarios still pass
-- [ ] 7.2 End every subscription of the fan's Customer in UserUseCase.Delete's removal before User.Delete; verify one unit test per scenario of components/usecase/user/delete "Removal ends a paid plan"
+- [ ] 7.2 End every subscription of the fan's Customer in UserUseCase.Delete's removal before its blocker re-check and User.Delete, which stay one atomic step; verify one unit test per scenario of components/usecase/user/delete "Removal ends a paid plan"
 - [ ] 7.3 Merge (the migrations apply to prod on merge and the follow limit goes live), then verify read-only in prod: the AtlasMigration status is synced, the rollout finished, the backend started with the Price ids, and the owner's account still follows its 67 artists
 
 ## 8. frontend: shared pieces (worktree `cap-follows-with-fan-plans`)
