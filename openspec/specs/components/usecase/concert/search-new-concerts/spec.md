@@ -35,11 +35,14 @@ break cannot be started
   Note over UC: fail
 end
 Note over UC: each attempt first checks the search and the Artist again
-loop attempts, at most 8 at once, until 20 hours after the search time
+loop each attempt, at most 8 calling at once, until Search answers or fails for good
+  UC->>Concert: ListUpcomingByArtist
   UC->>Concert: Search "from the current date"
-  Note over UC: Unavailable or DeadlineExceeded: wait 1 minute, doubling up to 1 hour, then try again
+  Note over UC: Unavailable or DeadlineExceeded: the next attempt starts after 1 minute, doubling up to 1 hour
 end
-UC->>Concert: ListUpcomingByArtist
+break a permanent error, or no attempt may start within 20 hours of the search time
+  Note over UC: the search ends as failed and hands nothing on
+end
 UC->>DiscoveredSeries: FilterNewSeries
 Note over UC: drop events pending review as a ConcertCandidate
 UC->>RejectedConcert: ListByArtist
