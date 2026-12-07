@@ -159,7 +159,7 @@ After approval:
    Store (progress is recorded here, uncommitted): <store>
    Pass --store openspec-store to every openspec command.
 
-   Worktrees, in task order. Edit only in these:
+   Worktrees, in task order. Change code only in these (the store takes only this change's artifacts):
    - <repository>: <worktree path> (branch <branch>)
 
    This session may not have started in any of them. Before the first edit in a repository, read its
