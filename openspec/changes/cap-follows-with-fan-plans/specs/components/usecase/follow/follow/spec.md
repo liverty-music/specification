@@ -2,7 +2,7 @@
 
 ### Requirement: Follow creates the fan's Follow of the artist
 
-Follow SHALL read the fan's follow limit from the fan's FollowPlan (FollowPlan.GetByUserID; a fan with none is on LiveHouse, limit 30) and create the fan's Follow of the artist through Follow.Follow with that limit, and succeed once it is stored. When the Follow cannot be stored, Follow SHALL do nothing else and fail: with FailedPrecondition when the fan is at the limit, with ResourceExhausted when the fan has newly followed 50 artists today, with Unavailable when Follow.Follow fails with Unavailable (its announcement cannot be recorded, so the call can be retried), and with Internal otherwise, including when the artist does not exist. When the FollowPlan cannot be read, Follow SHALL fail with that error's code and store nothing.
+Follow SHALL create the fan's Follow of the artist through Follow.Follow, which applies the follow limit of the fan's FollowPlan and the daily cap, and succeed once it is stored. When the Follow cannot be stored, Follow SHALL do nothing else and fail: with FailedPrecondition when the fan is at the limit, with ResourceExhausted when the fan has newly followed 50 artists today, with Unavailable when Follow.Follow fails with Unavailable (its announcement cannot be recorded, so the call can be retried), and with Internal otherwise, including when the artist does not exist.
 
 #### Scenario: Fan follows a new artist
 

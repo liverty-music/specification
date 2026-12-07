@@ -6,11 +6,11 @@ Moves a paid subscription to another tier at the payment provider: a bigger tier
 
 ### Requirement: ChangeSubscription moves the subscription between tiers
 
-Given a provider subscription id, its current tier and a requested tier, ChangeSubscription SHALL:
+Given a provider subscription id, its current tier and a requested tier, ChangeSubscription SHALL first withdraw any scheduled move or end, so at most one change is ever scheduled, and then:
 - for a bigger tier, move the subscription to it at once and charge the fan's saved card the difference for the rest of the current period;
 - for a smaller paid tier, schedule the subscription to move to it when the current period ends;
 - for LiveHouse, schedule the subscription to end when the current period ends;
-- for the current tier, cancel any scheduled move or end, and otherwise change nothing.
+- for the current tier, change nothing more.
 
 It SHALL fail with FailedPrecondition, changing nothing, when the charge for a bigger tier is declined or needs the fan to confirm it, with NotFound when the subscription does not exist or has ended, and with Unavailable when the payment provider cannot be reached.
 
@@ -34,7 +34,17 @@ It SHALL fail with FailedPrecondition, changing nothing, when the charge for a b
 - **WHEN** a Hall subscription scheduled to end is changed to Hall
 - **THEN** it no longer ends and renews at Hall
 
+#### Scenario: Upgrade while an end is scheduled
+
+- **WHEN** a Hall subscription scheduled to end is changed to Arena
+- **THEN** it is at Arena at once, the fan is charged the difference, and it renews at Arena
+
+#### Scenario: Another smaller tier while one is scheduled
+
+- **WHEN** an Arena subscription scheduled to move to Hall is changed to LiveHouse
+- **THEN** the move to Hall is withdrawn and the subscription ends with the period
+
 #### Scenario: Card declined
 
 - **WHEN** a Hall subscription is changed to Arena and the card is declined
-- **THEN** ChangeSubscription fails with FailedPrecondition and the subscription stays at Hall
+- **THEN** ChangeSubscription fails with FailedPrecondition and the subscription stays at Hall with any earlier scheduled change still in place

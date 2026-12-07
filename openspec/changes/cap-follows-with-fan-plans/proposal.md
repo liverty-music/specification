@@ -30,7 +30,7 @@ Every artist a fan follows is checked for new concerts on a schedule, and that c
 - `components/entity/follow-plan/set-kept-artists`: stores the artists the fan chose to keep.
 - `components/entity/follow-plan/start-subscription`: starts a paid plan with the payment provider, pending the fan's payment.
 - `components/entity/follow-plan/change-subscription`: moves a paid plan to another tier at the payment provider.
-- `components/entity/follow-plan/end-subscription`: ends a paid plan at once at the payment provider.
+- `components/entity/follow-plan/end-subscriptions`: ends every subscription of a paying customer at once at the payment provider.
 - `components/entity/follow-plan/get-subscription`: reads a paid plan's current state from the payment provider.
 - `components/entity/follow-plan/create-billing-page-link`: makes a link to the payment provider's billing page for the fan.
 - `components/usecase/follow-plan/get`: returns the fan's plan and follow count.
@@ -48,12 +48,14 @@ Every artist a fan follows is checked for new concerts on a schedule, and that c
 ### Modified Capabilities
 
 - `components/entity/follow` (Purpose): adds the follow time (`create_time`), which decides the order of follows with the same hype level when a plan drops.
-- `components/entity/follow/follow`: refuses a follow at the given limit (FailedPrecondition) and after 50 new follows in the day (ResourceExhausted).
-- `components/usecase/follow/follow`: reads the fan's follow limit from the FollowPlan and passes on both refusals.
+- `components/entity/follow/follow`: refuses a follow at the limit of the fan's plan (FailedPrecondition) and after 50 new follows in the day (ResourceExhausted).
+- `components/usecase/follow/follow`: passes on both refusals.
 - `components/usecase/concert/search-new-concerts`: an artist with no find in 30 days is fresh for 7 days.
 - `components/adapter/fan/api/webhook/payment-events`: subscription notices start FollowPlanUseCase.Sync.
-- `components/usecase/user/delete`: ends a paid plan before removing the User.
+- `components/usecase/user/delete`: ends every subscription of the fan before removing the User.
 - `components/infrastructure/fan/web/route/discovery`: a follow at the limit opens the follow-limit sheet; the daily cap shows a message.
+- `components/infrastructure/fan/web/route/concert`: a performer's follow control at the limit opens the follow-limit sheet.
+- `components/infrastructure/fan/web/global/bottom-sheet`: the concert sheet's Follow button at the limit opens the follow-limit sheet.
 - `components/infrastructure/fan/web/route/my-artists`: the remaining-follows card.
 - `components/infrastructure/fan/web/route/settings`: the Plan row in the Account section.
 - `components/infrastructure/fan/web/route/delete-account`: the notice that a paid plan ends without a refund.

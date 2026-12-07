@@ -16,7 +16,7 @@ Follow SHALL store a Follow for the fan and the artist at hype level Nearby, set
 
 #### Scenario: Repeat follow at the limit
 
-- **WHEN** the fan follows 30 artists, the given limit is 30, and Follow is called for one of them
+- **WHEN** the fan at LiveHouse follows 30 artists and Follow is called for one of them
 - **THEN** Follow fails with AlreadyExists, not FailedPrecondition
 
 #### Scenario: Unknown artist
@@ -28,16 +28,26 @@ Follow SHALL store a Follow for the fan and the artist at hype level Nearby, set
 
 ### Requirement: Follow refuses a follow beyond the limit
 
-Follow SHALL take a follow limit and SHALL fail with FailedPrecondition, storing and announcing nothing, when the fan already follows as many artists as the limit or more. Two follows of different artists by the same fan made at the same moment SHALL be counted one after the other, so the fan never ends above the limit through them.
+Follow SHALL fail with FailedPrecondition, storing and announcing nothing, when the fan already follows as many artists as the follow limit of the fan's tier or more (the FollowPlan entity's tier table; a fan with no FollowPlan is on LiveHouse). The tier SHALL be read at the moment the Follow would be stored. Follows by the same fan, and changes of the fan's FollowPlan or removals of the fan's Follows made with it, SHALL take effect one after the other, so neither two follows at once nor a follow during a change of tier leaves the fan above the limit in force after both.
 
 #### Scenario: At the limit
 
-- **WHEN** the fan follows 30 artists and Follow is called for a 31st with limit 30
+- **WHEN** the fan at LiveHouse follows 30 artists and Follow is called for a 31st
 - **THEN** Follow fails with FailedPrecondition and the fan still follows 30 artists
+
+#### Scenario: Paying fan at Hall
+
+- **WHEN** the fan's FollowPlan is at Hall, the fan follows 30 artists and Follow is called for a 31st
+- **THEN** the Follow is stored
+
+#### Scenario: Follow while the plan drops
+
+- **WHEN** the fan at Hall follows 45 artists, the plan is returning to LiveHouse with 15 of them removed, and Follow is called for another artist at that moment
+- **THEN** the fan ends with at most 30 Follows
 
 #### Scenario: Two follows at once at 29
 
-- **WHEN** the fan follows 29 artists and two different artists are followed at the same moment with limit 30
+- **WHEN** the fan at LiveHouse follows 29 artists and two different artists are followed at the same moment
 - **THEN** one Follow is stored and the other fails with FailedPrecondition
 
 ### Requirement: A fan newly follows at most 50 artists a day

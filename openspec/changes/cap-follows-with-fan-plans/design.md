@@ -47,15 +47,15 @@ The tiers, their follow limits (30 / 50 / 100) and monthly prices (0 / 300 / 700
 
 ### The follow limit is enforced in Follow.Follow under a lock on the fan's users row
 
-`FollowUseCase.Follow` reads the fan's limit (`FollowPlan.GetByUserID`; NotFound → LIVE HOUSE) and passes it to `Follow.Follow(user, artist, limit)`. In one transaction the store:
+`FollowUseCase.Follow` calls `Follow.Follow(user, artist)` as today. In one transaction the store:
 
 1. locks the fan's `users` row (`SELECT … FOR UPDATE`);
 2. returns AlreadyExists when the pair exists (before any count, so a repeat follow is never refused);
-3. counts the fan's `followed_artists`; when the count is at or above the limit, fails with FailedPrecondition;
+3. reads the fan's `follow_plans.tier` (no row → LIVE HOUSE) and counts the fan's `followed_artists`; when the count is at or above the tier's limit, fails with FailedPrecondition;
 4. counts the fan's `follow_creations` since 00:00 JST today; at 50 or more, fails with ResourceExhausted;
 5. inserts the follow (with `create_time = now()`), inserts a `follow_creations` row, deletes the fan's `follow_creations` rows older than 2 days, and records `FOLLOW.created` in the outbox.
 
-The rows that a check reads are created only by this path (`followed_artists`, `follow_creations`), and every path that changes them for the fan (Follow, and Sync's unfollow step below) locks the same `users` row first, so two concurrent follows at 29 cannot both pass. `follow_creations(user_id, create_time)` is a new table with an index on both columns; it survives unfollows, so following and unfollowing the same artists repeatedly still counts. FailedPrecondition and ResourceExhausted reach the client unchanged through the existing apperr interceptor; the fan app tells them apart by code.
+The check reads `followed_artists`, `follow_creations` and the fan's `follow_plans.tier`. Every path that writes them for the fan locks the same `users` row first: Follow; Sync, which removes follows and stores the tier in one transaction; Subscribe's first `follow_plans` insert. So two concurrent follows at 29 cannot both pass, and a follow waiting behind a Sync that lowers the tier reads the new tier and the trimmed count. Reading the tier inside the lock, not in the usecase before it, is what closes the gap: a limit read before the lock could be stale by the time the insert runs. `follow_creations(user_id, create_time)` is a new table with an index on both columns; it survives unfollows, so following and unfollowing the same artists repeatedly still counts. FailedPrecondition and ResourceExhausted reach the client unchanged through the existing apperr interceptor; the fan app tells them apart by code.
 
 `followed_artists` gains `create_time timestamptz NOT NULL DEFAULT now()`. Existing rows get the migration time; ties are broken by `artist_id`, so the order is still deterministic.
 
@@ -71,7 +71,7 @@ The app already confirms ticket payments with the Payment Element, and the 特�
 
 ### One Sync path from provider notices
 
-The webhook starts `FollowPlanUseCase.Sync(provider_subscription_id)` for `customer.subscription.created`, `.updated` and `.deleted`, which are added to `stripeWebhookEvents`. Sync never trusts the notice payload: it reads the Subscription (`FollowPlan.GetSubscription`), maps it, and stores it (`FollowPlan.Upsert`, keyed by the `user_id` in the Subscription's metadata):
+The webhook starts `FollowPlanUseCase.Sync(provider_subscription_id)` for `customer.subscription.created`, `.updated` and `.deleted`, which are added to `stripeWebhookEvents`. Sync never trusts the notice payload. It reads the Subscription (`FollowPlan.GetSubscription`) to learn the `user_id` in its metadata, opens a transaction that locks that fan's `users` row, reads the Subscription again inside the lock, maps it, and stores it (`FollowPlan.Upsert`). Holding the lock across the second provider read serializes Syncs of one fan, so the Sync that commits last stored the latest provider state; the lock is held for one Stripe call, well under a second. The mapping:
 
 | Stripe state | FollowPlan |
 |---|---|
@@ -84,18 +84,24 @@ The webhook starts `FollowPlanUseCase.Sync(provider_subscription_id)` for `custo
 
 A notice for a Subscription that is not the one stored for the user, while the stored one is still active, is logged at error level and left for manual review (see Risks). Stripe Billing is configured to cancel a Subscription after its retries fail, so a failed payment ends as `canceled`.
 
-When the stored tier's limit drops (or the plan ends), Sync locks the fan's `users` row, lists the follows (`Follow.ListByUser`), chooses the follows to keep by the FollowPlan entity rule, unfollows the rest with `Follow.Unfollow` (each announces Follow.Removed) and clears `kept_artist_ids`, in that one transaction. Because Sync recomputes from the provider each time, a redelivered or out-of-order notice converges on the same state.
+When the stored tier's limit drops (or the plan ends), Sync, in the same locked transaction, lists the follows (`Follow.ListByUser`), chooses the follows to keep by the FollowPlan entity rule, unfollows the rest with `Follow.Unfollow` (each announces Follow.Removed through the outbox), clears `kept_artist_ids` and upserts the new tier; the transaction commits all of it or none. The store-layer methods therefore take the caller's transaction (the repositories already run in `inTx`). Because Sync recomputes from the provider each time, a redelivered or out-of-order notice converges on the same state.
+
+When the Subscription names a user who no longer exists (the account was deleted while a payment was in flight), Sync ends every Subscription of its Customer (`FollowPlan.EndSubscriptions`) instead of storing anything.
+
+Stripe emits only `subscription_schedule.*` events when a Schedule's future phases are edited, not `customer.subscription.updated`. Rather than subscribing to schedule events, SetTier runs Sync itself after its last provider call (below), and the phase change at the period end emits `customer.subscription.updated`.
 
 ### Changing tier: upgrade now, downgrade at period end
 
 `FollowPlanService.SetTier(tier)` → `FollowPlanUseCase.SetTier` → `FollowPlan.ChangeSubscription`:
 
+ChangeSubscription first withdraws any scheduled change (release an existing Schedule, set `cancel_at_period_end = false`), so a schedule and a pending cancel never coexist, then:
+
 - **Bigger tier**: update the Subscription item's Price with `proration_behavior=always_invoice` and `payment_behavior=error_if_incomplete`, so the prorated difference is charged at once to the saved card. A card that needs the fan's authentication or is declined makes the change fail (FailedPrecondition), and the Plan screen points the fan to the billing page to fix the card.
 - **Smaller paid tier**: a Subscription Schedule from the current Subscription whose next phase uses the smaller Price.
 - **LIVE HOUSE**: `cancel_at_period_end = true`.
-- **The current tier while a smaller one is scheduled**: release the Schedule or set `cancel_at_period_end = false`.
+- **The current tier**: nothing more (the withdrawal above was the change).
 
-SetTier answers after the provider call; the FollowPlan changes when Sync applies the resulting notice, so there is one writer of provider state. A LIVE HOUSE fan cannot SetTier to a paid tier (FailedPrecondition); they Subscribe.
+After the provider call, SetTier runs `FollowPlanUseCase.Sync` for the Subscription and then answers, so the Plan screen and the limit sheet see the new tier or the scheduled change at once, and the limit sheet can follow the tapped artist right after an upgrade. Sync remains the only writer of provider state; a Sync failure there is not reported to the fan because the webhook runs Sync again. A LIVE HOUSE fan cannot SetTier to a paid tier (FailedPrecondition); they Subscribe.
 
 ### Kept artists are stored on the FollowPlan, applied once
 
@@ -115,7 +121,7 @@ SetTier answers after the provider call; the FollowPlan changes when Sync applie
 | limits and prices | the tier table constant |
 | billing page link | `FollowPlanService.OpenBillingPage` |
 
-The My Artists remaining-follows card and the Discovery pre-check use the follow count from the follow store (FollowService.List) and the limit from `FollowPlanService.Get`. The Discovery pre-check only saves a round trip; the server check is the rule, and a FailedPrecondition from Follow opens the same sheet.
+The My Artists remaining-follows card and the Discovery pre-check use the follow count from the follow store (FollowService.List) and the limit from `FollowPlanService.Get`. The pre-check in every follow control (Discovery, the Concert page, the concert sheet) only saves a round trip; the server check is the rule, and a FailedPrecondition from Follow opens the same sheet. The guest cap of 30 lives in the follow store's guest path, so every control shares it.
 
 ### RPC surface (proto, `rpc.follow_plan.v1`)
 
@@ -127,7 +133,7 @@ Named per the `rpc-design` skill: `Get()`, `Subscribe(tier)`, `SetTier(tier)`, `
 
 ### Account deletion ends the plan
 
-UserUseCase.Delete's removal ends a paid plan (`FollowPlan.EndSubscription`: cancel the Subscription now, `prorate=false`, no refund) before `User.Delete`; a failure stops the removal with that code, and a retried Delete finds the Subscription already ended. The `follow_plans` row goes with the User (ON DELETE CASCADE). Stripe sends `customer.subscription.deleted` afterwards; Sync finds no User and acknowledges it.
+UserUseCase.Delete's removal, when the FollowPlan has a `provider_customer_id`, ends every Subscription of that Customer that has not ended (`FollowPlan.EndSubscriptions`: list the Customer's Subscriptions with `status=all`, cancel each non-ended one now with `prorate=false`, no refund), before `User.Delete`. Keying on the Customer rather than the stored subscription id also ends a payment not yet reported by Sync and a second Subscription from two tabs. A failure stops the removal with that code, and a retried Delete finds them already ended. The `follow_plans` row goes with the User (ON DELETE CASCADE). Stripe then sends `customer.subscription.deleted`; Sync finds no User, ends nothing more, and acknowledges it.
 
 ### Persistent settings in cloud-provisioning
 
@@ -138,7 +144,8 @@ UserUseCase.Delete's removal ends a paid plan (`FollowPlan.EndSubscription`: can
 
 ## Risks / Trade-offs
 
-- [Two tabs both pay before either notice arrives, leaving two active Subscriptions] → Sync logs it at error level and keeps the first; the owner cancels and refunds the second from the Stripe Dashboard. Acceptable with no users and an upgrade path that is one sheet.
+- [Two tabs both pay before either notice arrives, leaving two active Subscriptions] → Sync logs it at error level and keeps the first; the owner cancels and refunds the second from the Stripe Dashboard. Account deletion ends both. Acceptable with no users and an upgrade path that is one sheet.
+- [Sync holds a users-row lock during one Stripe call] → a follow by the same fan waits for at most that call; Syncs are rare (a few per fan per month).
 - [Stripe notice delayed beyond 10 seconds after payment] → the sheet says the plan will be ready shortly; the follow is not made, and the fan taps again.
 - [A fan already above 30 (production has one at 67)] → their follows stay; they cannot add more until below the limit. No migration unfollows anyone.
 - [Static tier table drifts from Stripe] → the backend refuses to start on a mismatch; the frontend table is unit-tested against the spec numbers.

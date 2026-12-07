@@ -29,6 +29,20 @@ When a signed-in fan tries to follow an artist while following as many artists a
 - **WHEN** a LIVE HOUSE fan who follows 30 artists taps a never-searched artist on Discovery
 - **THEN** the follow-limit sheet opens with HALL and ARENA, the fan still follows 30 artists, and no concert search starts
 
+### Requirement: Every follow control applies the limit
+
+Every control a fan follows an artist with, on Discovery (bubbles and search results), on the Concert page and in the concert sheet, SHALL apply the same limit the same way: at the limit it SHALL NOT follow and SHALL open the follow-limit sheet, for a guest with the Sign Up invitation; after the daily cap it SHALL say so in a snack. A guest SHALL never keep more than 30 follows on the device, whichever control was used.
+
+#### Scenario: Guest at 30 on the Concert page
+
+- **WHEN** a guest who follows 30 artists taps a performer's follow control on the Concert page
+- **THEN** the guest still follows 30 artists and the follow-limit sheet opens with Sign Up
+
+#### Scenario: Fan at the limit in the concert sheet
+
+- **WHEN** a LIVE HOUSE fan at 30 taps 「Follow」 in the concert sheet of the Concerts view
+- **THEN** no follow is stored and the follow-limit sheet opens with HALL and ARENA
+
 ### Requirement: Paying for a bigger plan raises the limit and follows the tapped artist
 
 When the fan pays for HALL or ARENA from the follow-limit sheet, the payment provider's report of the payment SHALL make the fan's plan the chosen tier, and the artist the fan tapped SHALL then be followed, starting its first concert search when it has never been searched.

@@ -21,26 +21,26 @@
 ## 4. backend: FollowPlan entity and behaviors
 
 - [ ] 4.1 Implement the FollowPlan entity (components/entity/follow-plan): tier table, new FollowPlan, "may follow one more", "Follows kept under a lower limit"; verify one unit test per scenario (LiveHouse, Hall, Arena, Fan who never paid, Below/At/Above the limit, Picks kept first, Fewer picks than the limit, No picks, Within the limit)
-- [ ] 4.2 Implement FollowPlan.GetByUserID, Upsert and SetKeptArtists in the store; verify one contract test per scenario of components/entity/follow-plan/{get-by-user-id,upsert,set-kept-artists}
-- [ ] 4.3 Implement StartSubscription, ChangeSubscription, EndSubscription, GetSubscription and CreateBillingPageLink in a Stripe adapter (design.md "Paying uses the in-app Payment Element", "Changing tier", "One Sync path"); verify one contract test per scenario of each behavior spec, following the existing Stripe adapter test pattern
+- [ ] 4.2 Implement FollowPlan.GetByUserID, Upsert and SetKeptArtists in the store, Upsert and SetKeptArtists able to join a caller's transaction and Upsert locking the fan's users row; verify one contract test per scenario of components/entity/follow-plan/{get-by-user-id,upsert,set-kept-artists}
+- [ ] 4.3 Implement StartSubscription, ChangeSubscription (withdrawing any scheduled change first), EndSubscriptions, GetSubscription and CreateBillingPageLink in a Stripe adapter (design.md "Paying uses the in-app Payment Element", "Changing tier", "One Sync path"); verify one contract test per scenario of each behavior spec, following the existing Stripe adapter test pattern
 - [ ] 4.4 Read the two Price ids at startup and refuse to start when either is missing or its amount, currency, interval or tax behavior differs from the tier table; verify a unit test per mismatch and that the backend starts with the dev configuration
 
 ## 5. backend: follow limit
 
-- [ ] 5.1 Change Follow.Follow to take a limit and enforce it and the 50-a-day cap under the lock on the fan's users row (design.md "The follow limit is enforced"); verify one contract test per scenario of components/entity/follow/follow (First follow, Repeat follow, Repeat follow at the limit, Unknown artist, At the limit, Two follows at once at 29, 51st new follow of the day, Next day)
-- [ ] 5.2 Change FollowUseCase.Follow to read the FollowPlan limit and pass on FailedPrecondition and ResourceExhausted; verify one unit test per scenario of components/usecase/follow/follow
+- [ ] 5.1 Change Follow.Follow to read the fan's tier and enforce its limit and the 50-a-day cap under the lock on the fan's users row (design.md "The follow limit is enforced"); verify one contract test per scenario of components/entity/follow/follow (First follow, Repeat follow, Repeat follow at the limit, Unknown artist, At the limit, Paying fan at Hall, Follow while the plan drops, Two follows at once at 29, 51st new follow of the day, Next day)
+- [ ] 5.2 Change FollowUseCase.Follow to pass on the limit's FailedPrecondition (told apart from an unknown artist's) and ResourceExhausted; verify one unit test per scenario of components/usecase/follow/follow
 
 ## 6. backend: FollowPlanUseCase, RPC and webhook
 
-- [ ] 6.1 Implement FollowPlanUseCase.Get, Subscribe, SetTier, SetKeptArtists and OpenBillingPage; verify one unit test per scenario of each usecase spec with the behaviors mocked
-- [ ] 6.2 Implement FollowPlanUseCase.Sync, with the unfollows and the clearing of picks under the same users-row lock as Follow.Follow, before the Upsert; verify one unit test per scenario of components/usecase/follow-plan/sync, and a database test that a follow made during Sync does not leave the fan above the new limit
+- [ ] 6.1 Implement FollowPlanUseCase.Get, Subscribe, SetTier (running Sync before answering), SetKeptArtists and OpenBillingPage; verify one unit test per scenario of each usecase spec with the behaviors mocked
+- [ ] 6.2 Implement FollowPlanUseCase.Sync: re-read the subscription under the fan's users-row lock, and remove follows, clear picks and upsert in that one transaction; end the Customer's subscriptions when the fan is gone; verify one unit test per scenario of components/usecase/follow-plan/sync, and database tests that a follow made during Sync does not leave the fan above the new limit and that two concurrent Syncs store the later provider state
 - [ ] 6.3 Add the FollowPlanService handler (components/adapter/fan/api/rpc/follow-plan); verify one handler test per scenario
 - [ ] 6.4 Start Sync from the webhook for `customer.subscription.created/updated/deleted`; verify one test per scenario of components/adapter/fan/api/webhook/payment-events "A plan subscription notice is synced" and that the existing "Other notices are acknowledged" tests still pass
 
 ## 7. backend: search frequency and account deletion
 
 - [ ] 7.1 Add the quiet-artist freshness (`GCP_GEMINI_SEARCH_QUIET_AFTER` 720h, `GCP_GEMINI_SEARCH_QUIET_TTL` 168h) to `skipSearch` and fix the stale "prod sets 72h" comment; verify one unit test per new scenario (Quiet artist searched 5 days ago, 8 days ago, Artist found 20 days ago) and that the existing scenarios still pass
-- [ ] 7.2 End a paid plan in UserUseCase.Delete's removal before User.Delete; verify one unit test per scenario of components/usecase/user/delete "Removal ends a paid plan"
+- [ ] 7.2 End every subscription of the fan's Customer in UserUseCase.Delete's removal before User.Delete; verify one unit test per scenario of components/usecase/user/delete "Removal ends a paid plan"
 - [ ] 7.3 Merge (the migrations apply to prod on merge and the follow limit goes live), then verify read-only in prod: the AtlasMigration status is synced, the rollout finished, the backend started with the Price ids, and the owner's account still follows its 67 artists
 
 ## 8. frontend: shared pieces (worktree `cap-follows-with-fan-plans`)
@@ -51,7 +51,7 @@
 
 ## 9. frontend: screens
 
-- [ ] 9.1 Open the follow-limit sheet from Discovery at the limit (client pre-check and server FailedPrecondition), show the daily-cap snack on ResourceExhausted, and cap guest follows at 30; verify one test per new scenario of components/infrastructure/fan/web/route/discovery "Following artists on Discovery"
+- [ ] 9.1 Cap guest follows at 30 in the follow store, and open the follow-limit sheet at the limit (client pre-check and server FailedPrecondition) and show the daily-cap snack on ResourceExhausted from every follow control: Discovery bubbles and search, the Concert page and the concert sheet; verify one test per new scenario of the discovery, concert and bottom-sheet deltas and of stories/choose-a-follow-plan "Every follow control applies the limit"
 - [ ] 9.2 Add the Plan screen at `/settings/plan` with the follow count bar, explanation, notices and keep picker (components/infrastructure/fan/web/route/plan); verify one component test per scenario
 - [ ] 9.3 Add the remaining-follows card to My Artists, the Plan row and the 特商法 row to Settings, and the plan statement to the delete-account screen; verify one test per scenario of the my-artists, settings and delete-account deltas
 - [ ] 9.4 Drop guest follows refused at the limit during the sign-in merge and show the message; keep daily-cap refusals for boot reconciliation; verify one test per scenario of stories/merge-guest-data-on-signup "Guest follows beyond the account's limit are not carried over"
@@ -63,4 +63,4 @@
 ## 10. Story and integration
 
 - [ ] 10.1 Add the stories/choose-a-follow-plan E2E test to the Stripe sandbox E2E workflow, covering each story scenario (the period end and the failed renewal driven with a Stripe test clock); verify `gh workflow run stripe-sandbox-e2e.yml` passes
-- [ ] 10.2 At archive, redraw the sequence diagram in the Purpose of components/usecase/follow/follow with FollowPlan.GetByUserID, and check that the Purpose of components/entity/follow lists the follow time
+- [ ] 10.2 At archive, check that the Purpose of components/entity/follow lists the follow time and that the Sync sequence diagram still matches its requirements
