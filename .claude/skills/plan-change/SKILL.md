@@ -75,7 +75,7 @@ adds a round trip.
   - the capabilities it adds, modifies and removes;
   - `tasks.md` section by section, with the repositories each section touches;
   - for MODIFIED / REMOVED / RENAMED requirements, the relevant part of `openspec show <change> --diff`;
-  - the worktrees step 6 will create, and which one opens first.
+  - the worktrees step 6 will create.
 
   Ask a direct yes/no question and wait. If the user asks for edits, make them in the worktree, commit,
   and show the change again. Silence or an answer to some other question is not approval.
