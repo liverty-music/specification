@@ -97,9 +97,9 @@ Stripe emits only `subscription_schedule.*` events when a Schedule's future phas
 ChangeSubscription replaces any scheduled change, so a schedule and a pending cancel never coexist. For a bigger tier the charge comes first: when a Schedule is attached, the upgrade updates the Schedule's current phase Price (with the same proration and payment behavior) and drops its later phases; otherwise it updates the Subscription and then clears `cancel_at_period_end`. A declined charge leaves the Schedule or the pending cancel as it was. For the other cases:
 
 - **Bigger tier**: update the Subscription item's Price with `proration_behavior=always_invoice` and `payment_behavior=error_if_incomplete`, so the prorated difference is charged at once to the saved card. A card that needs the fan's authentication or is declined makes the change fail (FailedPrecondition), and the Plan screen points the fan to the billing page to fix the card.
-- **Smaller paid tier**: a Subscription Schedule from the current Subscription whose next phase uses the smaller Price.
-- **LIVE HOUSE**: `cancel_at_period_end = true`.
-- **The current tier**: nothing more (the withdrawal above was the change).
+- **Smaller paid tier**: when a pending cancel exists, clear `cancel_at_period_end` first; then, when a Schedule is attached, replace its next phase with the smaller Price, otherwise create a Schedule from the Subscription whose next phase uses it.
+- **LIVE HOUSE**: when a Schedule is attached, release it first; then set `cancel_at_period_end = true`.
+- **The current tier**: release an attached Schedule and clear `cancel_at_period_end`; with neither, do nothing.
 
 After the provider call, SetTier runs `FollowPlanUseCase.Sync` for the Subscription and then answers, so the Plan screen and the limit sheet see the new tier or the scheduled change at once, and the limit sheet can follow the tapped artist right after an upgrade. Sync remains the only writer of provider state; a Sync failure there is not reported to the fan because the webhook runs Sync again. A LIVE HOUSE fan cannot SetTier to a paid tier (FailedPrecondition); they Subscribe.
 
@@ -133,7 +133,7 @@ Named per the `rpc-design` skill: `Get()`, `Subscribe(tier)`, `SetTier(tier)`, `
 
 ### Account deletion ends the plan
 
-UserUseCase.Delete's removal, after its blocker re-check and before `User.Delete`, when the FollowPlan has a `provider_customer_id`, ends every Subscription of that Customer that has not ended (`FollowPlan.EndSubscriptions`: list the Customer's Subscriptions with `status=all`, cancel each non-ended one now with `prorate=false`, no refund), before `User.Delete`. Keying on the Customer rather than the stored subscription id also ends a payment not yet reported by Sync and a second Subscription from two tabs. It is one more step of the existing durable removal, so Unavailable and DeadlineExceeded are retried for up to 24 hours like the other steps, and a retry finds them already ended. The `follow_plans` row goes with the User (ON DELETE CASCADE). Stripe then sends `customer.subscription.deleted`; Sync finds no User, ends nothing more, and acknowledges it.
+UserUseCase.Delete's removal, before its blocker re-check and `User.Delete` (which stay one atomic step, as the living spec requires), when the FollowPlan has a `provider_customer_id`, ends every Subscription of that Customer that has not ended (`FollowPlan.EndSubscriptions`: list the Customer's Subscriptions with `status=all`, cancel each non-ended one now with `prorate=false`, no refund), before `User.Delete`. Keying on the Customer rather than the stored subscription id also ends a payment not yet reported by Sync and a second Subscription from two tabs. It is one more step of the existing durable removal, so Unavailable and DeadlineExceeded are retried for up to 24 hours like the other steps, and a retry finds them already ended. The `follow_plans` row goes with the User (ON DELETE CASCADE). Stripe then sends `customer.subscription.deleted`; Sync finds no User, ends nothing more, and acknowledges it.
 
 ### Persistent settings in cloud-provisioning
 

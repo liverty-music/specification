@@ -22,7 +22,7 @@
 
 - [ ] 4.1 Implement the FollowPlan entity (components/entity/follow-plan): tier table, new FollowPlan, "may follow one more", "Follows kept under a lower limit"; verify one unit test per scenario (LiveHouse, Hall, Arena, Fan who never paid, Below/At/Above the limit, Picks kept first, Fewer picks than the limit, No picks, Within the limit)
 - [ ] 4.2 Implement FollowPlan.GetByUserID, Upsert and SetKeptArtists in the store, Upsert and SetKeptArtists able to join a caller's transaction and Upsert locking the fan's users row; verify one contract test per scenario of components/entity/follow-plan/{get-by-user-id,upsert,set-kept-artists}
-- [ ] 4.3 Implement StartSubscription, ChangeSubscription (withdrawing any scheduled change first), EndSubscriptions, GetSubscription and CreateBillingPageLink in a Stripe adapter (design.md "Paying uses the in-app Payment Element", "Changing tier", "One Sync path"); verify one contract test per scenario of each behavior spec, following the existing Stripe adapter test pattern
+- [ ] 4.3 Implement StartSubscription, ChangeSubscription (replacing any scheduled change; for a bigger tier, charging first and withdrawing only after the charge succeeds), EndSubscriptions, GetSubscription and CreateBillingPageLink in a Stripe adapter (design.md "Paying uses the in-app Payment Element", "Changing tier", "One Sync path"); verify one contract test per scenario of each behavior spec, following the existing Stripe adapter test pattern
 - [ ] 4.4 Read the two Price ids at startup and refuse to start when either is missing or its amount, currency, interval or tax behavior differs from the tier table; verify a unit test per mismatch and that the backend starts with the dev configuration
 
 ## 5. backend: follow limit
