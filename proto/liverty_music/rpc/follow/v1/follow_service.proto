@@ -22,6 +22,10 @@ service FollowService {
   //
   // Possible errors:
   // - NOT_FOUND: The specified artist ID does not exist.
+  // - FAILED_PRECONDITION: The caller already follows as many artists as the
+  //   follow limit of their FollowPlan's tier allows.
+  // - RESOURCE_EXHAUSTED: The caller has newly followed 50 artists today (JST),
+  //   counting artists unfollowed again.
   // - INTERNAL: An error occurred while persisting the relationship.
   rpc Follow(FollowRequest) returns (FollowResponse);
 

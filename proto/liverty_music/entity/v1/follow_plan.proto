@@ -1,0 +1,91 @@
+syntax = "proto3";
+
+package liverty_music.entity.v1;
+
+import "buf/validate/validate.proto";
+import "google/api/field_behavior.proto";
+import "google/protobuf/timestamp.proto";
+import "liverty_music/entity/v1/artist.proto";
+
+option go_package = "github.com/liverty-music/specification/gen/go/liverty_music/entity/v1;entityv1";
+
+// FollowPlanTier is the plan a fan holds, which sets how many artists the fan
+// may follow. Tiers are named after the size of a live venue and ordered from
+// smallest to biggest. Every tier has a follow limit; there is no unlimited
+// tier. The limits and monthly prices (tax included) are:
+// LIVE_HOUSE 30 artists, free; HALL 50 artists, 300 JPY; ARENA 100 artists,
+// 700 JPY. New values may be appended; existing values must not be renumbered.
+enum FollowPlanTier {
+  // Default value; must not be used in API requests.
+  FOLLOW_PLAN_TIER_UNSPECIFIED = 0;
+  // Free, up to 30 artists. Every fan and every guest starts here.
+  FOLLOW_PLAN_TIER_LIVE_HOUSE = 1;
+  // 300 JPY a month including consumption tax, up to 50 artists.
+  FOLLOW_PLAN_TIER_HALL = 2;
+  // 700 JPY a month including consumption tax, up to 100 artists.
+  FOLLOW_PLAN_TIER_ARENA = 3;
+}
+
+// FollowPlanStatus says whether the payment provider collected the latest
+// charge of a paid FollowPlan. New values may be appended; existing values must
+// not be renumbered.
+enum FollowPlanStatus {
+  // Default value; must not be used.
+  FOLLOW_PLAN_STATUS_UNSPECIFIED = 0;
+  // The plan is paid up, or free.
+  FOLLOW_PLAN_STATUS_ACTIVE = 1;
+  // A renewal charge failed and the payment provider is retrying it. The tier
+  // stays until the retries end; when they all fail, the plan returns to
+  // LIVE_HOUSE.
+  FOLLOW_PLAN_STATUS_PAYMENT_FAILED = 2;
+}
+
+// FollowPlan is the plan a fan holds, which sets how many artists the fan may
+// follow. Each fan has at most one; a fan who never paid has none and is
+// treated as holding a new one at LIVE_HOUSE. The paid tiers are a monthly
+// subscription with the payment provider, which the FollowPlan mirrors. The
+// payment provider's ids are never exposed to the fan.
+message FollowPlan {
+  // The plan in effect now.
+  FollowPlanTier tier = 1 [
+    (google.api.field_behavior) = OUTPUT_ONLY,
+    (buf.validate.field).enum = {
+      defined_only: true
+      not_in: [0]
+    }
+  ];
+
+  // Whether the payment provider collected the latest charge.
+  FollowPlanStatus status = 2 [
+    (google.api.field_behavior) = OUTPUT_ONLY,
+    (buf.validate.field).enum = {
+      defined_only: true
+      not_in: [0]
+    }
+  ];
+
+  // The smaller tier the plan moves to when the current period ends. Unset
+  // (FOLLOW_PLAN_TIER_UNSPECIFIED) when no change is scheduled.
+  FollowPlanTier next_tier = 3 [
+    (google.api.field_behavior) = OUTPUT_ONLY,
+    (buf.validate.field).enum.defined_only = true
+  ];
+
+  // When the current paid period ends and the plan renews or changes. Present
+  // while the tier is HALL or ARENA, absent at LIVE_HOUSE.
+  google.protobuf.Timestamp period_end_time = 4 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // The artists the fan chose to keep when the follow limit drops. At most 100.
+  repeated ArtistId kept_artist_ids = 5 [
+    (google.api.field_behavior) = OUTPUT_ONLY,
+    (buf.validate.field).repeated.max_items = 100
+  ];
+}
+
+// PaymentConfirmationSecret is the short-lived secret of a pending FollowPlan
+// payment that the fan's browser passes to the payment provider's payment form
+// to complete it. Never stored by the client or the server. Opaque.
+message PaymentConfirmationSecret {
+  // The opaque secret, at least 1 character.
+  string value = 1 [(buf.validate.field).string.min_len = 1];
+}
