@@ -267,7 +267,7 @@ By default Search SHALL ask the external search model for its lower-priced servi
 
 ### Requirement: A failed request is classified, not retried
 
-Search SHALL NOT send a request again because it failed; a caller that can wait searches again later. A transient failure — a timeout, a lost connection, a rate limit, a busy service, a server error or a temporary authorization failure — SHALL fail Search with Unavailable, so the caller records a failed search rather than a search that found nothing. When the external service rejects the request as invalid, Search SHALL send it once more without the optional report of the external service's own tool calls, and SHALL fail with an error only if that request is rejected too. A permanent failure (such as a refused account), a structurally broken response (including a response that ends normally with no text, since a result with no concerts is still a result), a response that carries no candidate result, a response not completed normally (stopped for too many tool calls, at the output limit or for any other reason) and the caller's own deadline or cancellation SHALL fail Search with an error; a response with no candidate result or not completed normally SHALL fail it with an error other than Unavailable and DeadlineExceeded.
+Search SHALL NOT send a request again because it failed; a caller that can wait searches again later. A transient failure — a timeout, a lost connection, a rate limit, a busy service, a server error or a temporary authorization failure — SHALL fail Search with Unavailable, so the caller records a failed search rather than a search that found nothing. When the external service rejects the request as invalid, Search SHALL send it once more without the optional report of the external service's own tool calls, and SHALL fail with an error only if that request is rejected too. A permanent failure (such as a refused account), a structurally broken response (including a response that ends normally with no text, since a result with no concerts is still a result), a response that carries no candidate result, a response not completed normally (stopped for too many tool calls, at the output limit or for any other reason) and the caller's own deadline or cancellation SHALL fail Search with an error; a structurally broken response, a response with no candidate result and a response not completed normally SHALL fail it with an error other than Unavailable and DeadlineExceeded.
 
 #### Scenario: Rate limited
 - **WHEN** the external service refuses the request because of a rate limit
@@ -307,7 +307,7 @@ Search SHALL NOT send a request again because it failed; a caller that can wait 
 
 #### Scenario: Response without text
 - **WHEN** the external service ends its response normally but with no text
-- **THEN** Search fails with an error after that one request
+- **THEN** Search fails with an error other than Unavailable and DeadlineExceeded after that one request
 
 #### Scenario: Caller deadline expires
 - **WHEN** the caller's deadline expires during Search

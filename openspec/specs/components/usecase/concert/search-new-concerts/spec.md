@@ -34,19 +34,24 @@ Note over UC: start the background search and return without waiting
 break cannot be started
   Note over UC: fail
 end
-Note over UC: each attempt first checks the search and the Artist again
 loop each attempt, at most 8 calling at once, until Search answers or fails for good
+  break the search was replaced
+    Note over UC: end without a status change and without a signal
+  end
+  break activity ended or represented by an active Organizer
+    Note over UC: the ConcertSearch becomes completed without a find, and Search is not called
+  end
   UC->>Concert: ListUpcomingByArtist
+  UC->>RejectedConcert: ListByArtist
+  Note over UC: a read failing with Unavailable or DeadlineExceeded is tried again before Search is called
   UC->>Concert: Search "from the current date"
   Note over UC: Unavailable or DeadlineExceeded: the next attempt starts after 1 minute, doubling up to 1 hour
 end
-break a permanent error, or no attempt may start within 20 hours of the search time
-  Note over UC: the search ends as failed and hands nothing on
+break a permanent error in a read or in Search, or no attempt may start within 20 hours of the search time
+  Note over UC: the search ends as failed and hands nothing on: the status is set, and one completed signal is sent when Search was called
 end
 UC->>DiscoveredSeries: FilterNewSeries
-Note over UC: drop events pending review as a ConcertCandidate
-UC->>RejectedConcert: ListByArtist
-Note over UC: drop events that are the same listing as one of them
+Note over UC: drop events that are pending review as a ConcertCandidate or the same listing as a RejectedConcert
 alt at least one event remains
   Note over UC: start ConcertCreationUseCase.CreateFromDiscovered once
   UC->>ConcertSearch: MarkFound
@@ -111,6 +116,8 @@ Before searching, SearchNewConcerts SHALL read the Artist's ConcertSearch and re
 Before starting the background search, SearchNewConcerts SHALL restart the Artist's ConcertSearch as pending (ConcertSearch.Upsert), and SHALL fail without searching when that cannot be recorded. The background search SHALL set the status when it ends:
 - **failed** when Concert.Search, or a read an attempt makes between the check and that call, fails with an error other than Unavailable or DeadlineExceeded; when CreateFromDiscovered cannot be started; or when no further attempt may call Concert.Search within 20 hours of the search time because it is still failing with Unavailable or DeadlineExceeded or has not been called yet;
 - **completed** otherwise.
+
+A read between the check and that call that fails with Unavailable or DeadlineExceeded SHALL be tried again before Concert.Search is called, and is not a busy attempt.
 
 When a later search has replaced the Artist's ConcertSearch by the time the background search ends, it SHALL leave the status unchanged. When new concerts are handed on, the background search SHALL record the discovery (ConcertSearch.MarkFound). A transient failure (Unavailable or DeadlineExceeded) to update the status SHALL be tried again until the status is written, because a ConcertSearch left pending keeps the Artist from being searched. A failure to update the status or record the discovery SHALL NOT change the result.
 
