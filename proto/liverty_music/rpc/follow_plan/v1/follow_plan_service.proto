@@ -46,8 +46,9 @@ service FollowPlanService {
   // It returns the stored FollowPlan after bringing it up to date with the
   // payment provider. When that update fails, SetTier still succeeds, because
   // the change itself was made, and the returned plan may not show it yet. An
-  // upgrade reaches the plan with the payment provider's next notice, within
-  // seconds; a scheduled downgrade may show only when the period ends.
+  // upgrade reaches the plan when the payment provider's notice is processed,
+  // usually within seconds, later when that fails and is retried; a scheduled
+  // downgrade may show only when the period ends.
   //
   // Possible errors:
   // - INVALID_ARGUMENT: No tier or an undefined tier was given.
