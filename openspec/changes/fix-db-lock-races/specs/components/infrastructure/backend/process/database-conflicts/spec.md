@@ -1,6 +1,6 @@
 ## Purpose
 
-How every backend process (an API server, an event consumer, the workflow worker or a job) reports a database change that the database undid because it conflicted with a concurrent change, so that the change is tried again instead of ending the call or the workflow.
+How every backend process (an API server, an event consumer, the workflow worker or a job) reports a database change that the database undid because it conflicted with a concurrent change: as a failure the caller may try again, never as one that ends a workflow for good.
 
 ## ADDED Requirements
 
@@ -10,11 +10,9 @@ When the database undoes all of a change because it conflicted with a concurrent
 - a deadlock: two changes each waited for the other;
 - a serialization failure: two changes could not be put in an order.
 
-The change leaves nothing behind, so the same call made again starts from the current data. Every caller that already tries Unavailable again therefore tries this failure again:
-- a workflow step, as durable-workflows states;
-- the fan web app, which tries again up to 3 times.
+The change leaves nothing behind, so the same call made again starts from the current data. A workflow step that fails this way is therefore tried again, as durable-workflows states for Unavailable. Any other caller handles it as it handles any other Unavailable failure.
 
-Such a conflict SHALL NOT be reported as an error that is not tried again.
+Such a conflict SHALL NOT be reported with a code that a workflow step does not try again.
 
 #### Scenario: Workflow step loses a deadlock
 
