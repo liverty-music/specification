@@ -1,0 +1,142 @@
+syntax = "proto3";
+
+// Package liverty_music.rpc.follow_plan.v1 provides the fan's FollowPlanService:
+// reading the follow plan, paying for a bigger one, changing tier, choosing
+// which artists to keep when the limit drops, and opening the payment
+// provider's billing page.
+package liverty_music.rpc.follow_plan.v1;
+
+import "buf/validate/validate.proto";
+import "liverty_music/entity/v1/artist.proto";
+import "liverty_music/entity/v1/entity.proto";
+import "liverty_music/entity/v1/follow_plan.proto";
+
+// FollowPlanService manages the signed-in fan's FollowPlan.
+//
+// The tier stored on the FollowPlan changes only when the payment provider
+// reports a change: Subscribe starts a payment the browser completes, and
+// SetTier tries to bring the FollowPlan up to date before it answers.
+//
+// Every call acts only for the signed-in caller, resolved to their stored User;
+// no request names a fan. Every call fails with UNAUTHENTICATED when the caller
+// is not signed in, and with NOT_FOUND when the caller has no account, before
+// any usecase runs.
+service FollowPlanService {
+  // Get returns the caller's FollowPlan. A fan who never paid gets a new
+  // FollowPlan at LIVE_HOUSE; nothing is stored.
+  //
+  // Possible errors:
+  // - UNAVAILABLE: The plan could not be read.
+  rpc Get(GetRequest) returns (GetResponse);
+
+  // Subscribe starts paying for HALL or ARENA for a fan on LIVE_HOUSE and
+  // returns the payment confirmation secret, which the browser confirms with
+  // the payment provider's payment form. The tier changes when the payment
+  // provider reports the payment; the client polls Get until it does.
+  //
+  // Possible errors:
+  // - INVALID_ARGUMENT: No tier, an undefined tier, or LIVE_HOUSE was given.
+  // - FAILED_PRECONDITION: The fan already pays for HALL or ARENA; use SetTier.
+  // - UNAVAILABLE: The payment provider could not be reached.
+  rpc Subscribe(SubscribeRequest) returns (SubscribeResponse);
+
+  // SetTier moves a paying fan to another tier: a bigger one at once, charging
+  // the prorated difference to the saved card; a smaller one or LIVE_HOUSE when
+  // the current period ends; the current tier to withdraw a scheduled change.
+  // It returns the stored FollowPlan after bringing it up to date with the
+  // payment provider. When that update fails, SetTier still succeeds, because
+  // the change itself was made, and the returned plan may not show it yet. An
+  // upgrade reaches the plan when the payment provider's notice is processed,
+  // usually within seconds, later when that fails and is retried; a scheduled
+  // downgrade may show only when the period ends.
+  //
+  // Possible errors:
+  // - INVALID_ARGUMENT: No tier or an undefined tier was given.
+  // - FAILED_PRECONDITION: The fan is on LIVE_HOUSE (use Subscribe), or the
+  //   charge for a bigger tier was declined or needs the fan to confirm it.
+  // - NOT_FOUND: The paid subscription has already ended at the payment
+  //   provider and the plan has not caught up yet.
+  // - UNAVAILABLE: The payment provider could not be reached.
+  rpc SetTier(SetTierRequest) returns (SetTierResponse);
+
+  // SetKeptArtists replaces the artists the fan chose to keep when the follow
+  // limit drops. Artists the fan does not follow are dropped. The picks take
+  // effect only when the limit drops, and are cleared then.
+  //
+  // Possible errors:
+  // - INVALID_ARGUMENT: More than 100 artists, or an invalid artist id.
+  // - FAILED_PRECONDITION: The fan is on LIVE_HOUSE.
+  rpc SetKeptArtists(SetKeptArtistsRequest) returns (SetKeptArtistsResponse);
+
+  // OpenBillingPage returns a link to the payment provider's billing page,
+  // where the fan updates the card and reads receipts. The page leads back to
+  // the Plan screen.
+  //
+  // Possible errors:
+  // - FAILED_PRECONDITION: The fan has never started paying.
+  // - UNAVAILABLE: The payment provider could not be reached.
+  rpc OpenBillingPage(OpenBillingPageRequest) returns (OpenBillingPageResponse);
+}
+
+// GetRequest reads the caller's FollowPlan.
+message GetRequest {}
+
+// GetResponse carries the caller's FollowPlan.
+message GetResponse {
+  // The caller's FollowPlan.
+  entity.v1.FollowPlan follow_plan = 1 [(buf.validate.field).required = true];
+}
+
+// SubscribeRequest names the paid tier to start.
+message SubscribeRequest {
+  // Required. HALL or ARENA.
+  entity.v1.FollowPlanTier tier = 1 [(buf.validate.field).enum = {
+    in: [
+      2,
+      3
+    ]
+  }];
+}
+
+// SubscribeResponse carries the payment confirmation secret of the first
+// payment.
+message SubscribeResponse {
+  // The secret the browser confirms with the payment provider's payment form.
+  entity.v1.PaymentConfirmationSecret payment_confirmation_secret = 1 [(buf.validate.field).required = true];
+}
+
+// SetTierRequest names the tier to move to.
+message SetTierRequest {
+  // Required. The tier to move to.
+  entity.v1.FollowPlanTier tier = 1 [(buf.validate.field).enum = {
+    defined_only: true
+    not_in: [0]
+  }];
+}
+
+// SetTierResponse carries the FollowPlan after the change.
+message SetTierResponse {
+  // The caller's stored FollowPlan: normally the new tier for an upgrade, or
+  // the current tier with next_tier set for a scheduled downgrade; the plan
+  // before the change when it could not be brought up to date (see SetTier).
+  entity.v1.FollowPlan follow_plan = 1 [(buf.validate.field).required = true];
+}
+
+// SetKeptArtistsRequest carries the artists to keep.
+message SetKeptArtistsRequest {
+  // The artists to keep when the limit drops; at most 100. An empty list
+  // clears the picks.
+  repeated entity.v1.ArtistId artist_ids = 1 [(buf.validate.field).repeated.max_items = 100];
+}
+
+// SetKeptArtistsResponse is returned when the picks are stored.
+message SetKeptArtistsResponse {}
+
+// OpenBillingPageRequest asks for the caller's billing page link.
+message OpenBillingPageRequest {}
+
+// OpenBillingPageResponse carries the billing page link.
+message OpenBillingPageResponse {
+  // The billing page link. Short-lived; open it at once.
+  entity.v1.Url url = 1 [(buf.validate.field).required = true];
+}
