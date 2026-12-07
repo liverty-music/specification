@@ -1,0 +1,86 @@
+## Purpose
+
+The plan list is the one surface that shows the follow plans and lets a fan choose one. The Plan screen and the follow-limit sheet both show it; only the buttons differ by where it is shown. It includes the payment confirmation, which is the 特商法 (Specified Commercial Transactions Act) final confirmation of the plan.
+
+## ADDED Requirements
+
+### Requirement: The list shows every tier with its limit and price
+
+The plan list SHALL show LIVE HOUSE, HALL and ARENA in that order, each with its name, 「{limit}組までフォロー」 and its price (「無料」, 「月300円 (税込)」, 「月700円 (税込)」), and SHALL mark the fan's current tier 「今のプラン」. Below the tiers it SHALL say 「有料プランは毎月自動で更新されます。いつでも変更・解約でき、解約しても、お支払い済みの期間の終わりまでは今のプランのまま使えます。」 with links to the 特定商取引法に基づく表記 and the 利用規約 (Terms of Service). The wording SHALL NOT mention AI.
+
+#### Scenario: LIVE HOUSE fan
+
+- **WHEN** a fan at LIVE HOUSE sees the plan list
+- **THEN** the three tiers are listed with 30, 50 and 100 artists and 無料, 月300円 (税込), 月700円 (税込), and LIVE HOUSE is marked 今のプラン
+
+#### Scenario: Legal links
+
+- **WHEN** the plan list is shown, wherever it is shown
+- **THEN** the auto-renewal sentence and the links to 特定商取引法に基づく表記 and 利用規約 are shown
+
+### Requirement: Buttons depend on where the list is shown
+
+Shown in the follow-limit sheet, the list SHALL give a 「このプランにする」 button only to tiers bigger than the current one: filled for the next bigger tier, outlined for the rest. Shown on the Plan screen, it SHALL also give smaller tiers a 「このプランに戻す」 button, and, while a smaller tier is scheduled, give the current tier a 「このプランを続ける」 button that withdraws the scheduled change. The current tier otherwise has no button. Each tier's card on the Plan screen SHALL say from when a scheduled tier applies.
+
+#### Scenario: Limit sheet at LIVE HOUSE
+
+- **WHEN** the list is shown in the follow-limit sheet to a LIVE HOUSE fan
+- **THEN** HALL has a filled このプランにする button, ARENA an outlined one, and LIVE HOUSE none
+
+#### Scenario: Limit sheet at ARENA
+
+- **WHEN** the list is shown in the follow-limit sheet to an ARENA fan
+- **THEN** no tier has a button
+
+#### Scenario: Plan screen at HALL
+
+- **WHEN** the list is shown on the Plan screen to a HALL fan
+- **THEN** LIVE HOUSE has このプランに戻す, ARENA has このプランにする, and HALL has no button
+
+#### Scenario: Scheduled downgrade withdrawn
+
+- **WHEN** a HALL fan whose plan returns to LIVE HOUSE at the end of the period taps このプランを続ける on HALL
+- **THEN** the scheduled change is withdrawn and HALL no longer shows an end date
+
+### Requirement: Paying for a first paid tier
+
+When a LIVE HOUSE fan chooses HALL or ARENA, the list SHALL open a payment confirmation sheet that states the tier, 「{limit}組までフォローできます」, 「月{price}円 (税込)」, that the fan pays today and the plan renews automatically every month on the same day until cancelled, and that the plan can be changed or cancelled at any time on the Plan screen, with the 特定商取引法に基づく表記 and 利用規約 links, and takes the card in the same sheet. The fan pays with one button. While the payment is being confirmed the button SHALL show progress and accept no second tap. When the payment succeeds, the sheet SHALL wait up to 10 seconds for the new tier to show on the fan's plan, then close and say 「{tier} になりました」. When 10 seconds pass first, it SHALL say that the payment went through and the plan will be ready shortly. A declined card SHALL be reported in the sheet so the fan can try another card, without closing it.
+
+#### Scenario: Fan pays for HALL
+
+- **WHEN** a LIVE HOUSE fan chooses HALL, enters a card and pays
+- **THEN** the sheet closes, a message says HALL になりました, and the plan list marks HALL 今のプラン
+
+#### Scenario: Card declined
+
+- **WHEN** the card is declined
+- **THEN** the sheet stays open with a message that the card could not be used, and the fan is still at LIVE HOUSE
+
+#### Scenario: Plan not ready in time
+
+- **WHEN** the payment succeeds and the new tier does not show within 10 seconds
+- **THEN** a message says the payment went through and the plan will be ready shortly
+
+### Requirement: Moving between paid tiers
+
+When a HALL fan chooses ARENA, the list SHALL ask for confirmation in a sheet that states ARENA's limit and price and that the difference of 月400円 (税込) is charged today for the rest of the current period to the card on file, then change the tier without asking for the card again, and say 「ARENA になりました」. When the change is refused because the card was declined or needs the fan's confirmation, the sheet SHALL say so and offer 「カードを更新する」, which opens the billing page. When a fan chooses a smaller tier, the list SHALL ask for confirmation stating that the change applies from the end of the current period with its date; when the fan follows more artists than the smaller tier allows, it SHALL first open the keep picker on the Plan screen instead.
+
+#### Scenario: HALL to ARENA
+
+- **WHEN** a HALL fan confirms ARENA
+- **THEN** the fan is at ARENA at once and a message says ARENA になりました
+
+#### Scenario: Upgrade refused by the card
+
+- **WHEN** a HALL fan confirms ARENA and the card is declined
+- **THEN** the sheet says the card could not be charged and offers カードを更新する
+
+#### Scenario: Downgrade within the new limit
+
+- **WHEN** an ARENA fan who follows 40 artists chooses HALL and confirms
+- **THEN** the Plan screen says the plan becomes HALL from the end date of the period
+
+#### Scenario: Downgrade beyond the new limit
+
+- **WHEN** a HALL fan who follows 45 artists chooses LIVE HOUSE
+- **THEN** the keep picker opens before anything is changed
