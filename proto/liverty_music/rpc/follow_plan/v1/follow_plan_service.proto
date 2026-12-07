@@ -44,9 +44,10 @@ service FollowPlanService {
   // the prorated difference to the saved card; a smaller one or LIVE_HOUSE when
   // the current period ends; the current tier to withdraw a scheduled change.
   // It returns the stored FollowPlan after bringing it up to date with the
-  // payment provider. When that update fails, SetTier still succeeds (the
-  // payment provider's notice updates the plan shortly) and the returned plan
-  // may not show the change yet; a client that needs the new tier polls Get.
+  // payment provider. When that update fails, SetTier still succeeds, because
+  // the change itself was made, and the returned plan may not show it yet. An
+  // upgrade reaches the plan with the payment provider's next notice, within
+  // seconds; a scheduled downgrade may show only when the period ends.
   //
   // Possible errors:
   // - INVALID_ARGUMENT: No tier or an undefined tier was given.
