@@ -9,7 +9,7 @@ This repository is also the **OpenSpec store** `openspec-store`: every spec and 
 ### Lifecycle of a change
 
 1. **Plan** in this repository: `/opsx:propose <change>` writes `openspec/changes/<change>/` (proposal, design, delta specs, tasks). Split `tasks.md` by repository. Open the PR from a worktree (see [Branch work in this repository](#branch-work-in-this-repository)), review it as a normal PR and merge it; the `openspec-checks` job of the *CI* workflow validates it (merging waits for it), and a change that modifies existing requirements carries `openspec show <change> --diff` in the PR body.
-2. **Implement** with `/opsx:apply <change>` in one session that holds the change's worktree in every affected repository (locally an OpenSpec workset, in the cloud a thread with all four repositories). It carries every task, in task order, through merge, Release and the production check, reading a repository's `AGENTS.md` before working there. `/opsx:apply` reads the change from the store. Task check-offs and spike results land directly in the `specification` checkout's working tree (on `main`, uncommitted) through the store pointer; nothing in that checkout is committed until close-out.
+2. **Implement** with `/opsx:apply <change>` in one session that holds the change's worktree in every affected repository (locally a Claude Desktop session, in the cloud a thread with all four repositories). It carries every task, in task order, through merge, Release and the production check, reading a repository's `AGENTS.md` before working there. `/opsx:apply` reads the change from the store. Task check-offs and spike results land directly in the `specification` checkout's working tree (on `main`, uncommitted) through the store pointer; nothing in that checkout is committed until close-out.
 3. **Proto first** when the contract changes: the `specification` PR merges, a GitHub Release (`vX.Y.Z`) triggers BSR generation, then `backend` / `frontend` consume the generated types. Downstream work starts early against placeholder types; see [AGENTS.md](AGENTS.md) for the rules.
 4. **Open the implementation PRs.** Every PR fills the *OpenSpec Traceability* section of its template (`OpenSpec-Change`, store commit). Merge order: `specification` → Release/BSR → `backend` / `frontend`; `cloud-provisioning` is independent.
 5. **Close out** here once the implementation PRs have merged and the release is confirmed in production: `/opsx:verify <change>`, then archive in a worktree that carries the change's latest progress, committing only that change's paths:
@@ -75,16 +75,7 @@ Keep this checkout of `specification` on `main` and update it with `git fetch or
 
 The `specification` main checkout is the store and stays on `main`: every change writes to its own `openspec/changes/<change>/` folder, so parallel changes share the working tree without touching each other's files. Branch work there (plan PR, proto PR, archive) happens in a worktree (see [Branch work in this repository](#branch-work-in-this-repository)), and never run `git stash`, `git reset --hard`, `git restore .` or `git clean` there: they discard other changes' progress.
 
-The `plan-change` skill (step 6) creates one worktree per affected repository, each cut from `origin/main`: `<repo>/.claude/worktrees/<change>/` on branch `worktree-<change>`, and `specification/.claude/worktrees/<change>-proto/` for proto work. Gitignored files a worktree needs (e.g. the Playwright auth session in `frontend`) are copied in from each repository's `.worktreeinclude`. It then opens them with the store as one OpenSpec workset, a single VS Code window whose Claude session works through every repository. The first member is where the terminal and the Claude panel start (the proto worktree when the change has proto tasks); the store is the last:
-
-```bash
-openspec workset create <change> --tool code \
-  --member specification-proto="$L/specification/.claude/worktrees/<change>-proto" \
-  --member backend="$L/backend/.claude/worktrees/<change>" \
-  --member frontend="$L/frontend/.claude/worktrees/<change>" \
-  --member store="$L/specification"
-openspec workset open <change>
-```
+The `plan-change` skill (step 6) creates one worktree per affected repository, each cut from `origin/main`: `<repo>/.claude/worktrees/<change>/` on branch `worktree-<change>`, and `specification/.claude/worktrees/<change>-proto/` for proto work. Gitignored files a worktree needs (e.g. the Playwright auth session in `frontend`) are copied in from each repository's `.worktreeinclude`. It then offers a Claude Desktop session as a card: one click starts a session whose prompt names the change, the store and these worktrees. Each change has its own session and worktrees, so changes run in parallel.
 
 Clean up after the archive PR merges and this checkout is synced:
 
@@ -94,7 +85,7 @@ python3 scripts/sweep-worktrees.py          # report what it would remove and wh
 python3 scripts/sweep-worktrees.py --apply  # remove
 ```
 
-It sweeps every repository, so it also catches what earlier changes left behind. It removes a worktree only when its pull request is merged, its change is archived, nothing in it would be lost and nobody is using it, then removes the worksets whose worktrees are all gone. It keeps branches. A window or session still open on the change keeps its worktrees until a later run.
+It sweeps every repository, so it also catches what earlier changes left behind. It removes a worktree only when its pull request is merged, its change is archived, nothing in it would be lost and nobody is using it, then removes any saved OpenSpec workset whose worktrees are all gone. It keeps branches. A process still running in a worktree keeps the change's worktrees until a later run.
 
 ### Cloud: Claude Code on the web
 
