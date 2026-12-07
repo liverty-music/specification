@@ -1,0 +1,66 @@
+## 1. specification: proto (worktree `<change>-proto`)
+
+- [ ] 1.1 Add `entity/v1/follow_plan.proto` (`FollowPlan` with `tier`, `status`, `next_tier`, `period_end_time`, `kept_artist_ids`; enums `FollowPlanTier` LIVE_HOUSE / HALL / ARENA and `FollowPlanStatus` ACTIVE / PAYMENT_FAILED; no provider ids) and `rpc/follow_plan/v1/follow_plan_service.proto` (`Get`, `Subscribe(tier)` → `payment_confirmation_secret`, `SetTier(tier)`, `SetKeptArtists(artist_ids)` max 100, `OpenBillingPage` → `url`) with protovalidate rules matching components/adapter/fan/api/rpc/follow-plan; verify `buf lint` and `buf breaking` pass in the PR's CI and the names pass the `rpc-design` checklist
+- [ ] 1.2 Merge the proto PR, publish a GitHub Release, and verify `buf-release.yml` succeeded and the generated Go and TS packages for the new version exist on BSR
+
+## 2. cloud-provisioning: payment provider settings (worktree `cap-follows-with-fan-plans`)
+
+- [ ] 2.1 Check that the Stripe key Pulumi uses (`stripeWebhookAdminKey`) may write Products, Prices and Billing Portal configurations in both sandboxes, and widen its permissions if not; verify with a `pulumi preview` that reads them without a permission error
+- [ ] 2.2 Add Pulumi dynamic resources for the follow plan Product, the HALL (300 JPY, monthly, tax inclusive) and ARENA (700 JPY) Prices, replacing a Price when its amount changes, with unit tests next to `src/stripe/dynamic/__tests__`; verify `pulumi preview` for dev shows the three resources to create
+- [ ] 2.3 Add a Billing Portal configuration resource that allows only updating the payment method and viewing invoices, with `return_url` = the Plan screen; verify in its unit test that subscription update and cancel are disabled
+- [ ] 2.4 Add `customer.subscription.created`, `.updated` and `.deleted` to `src/stripe/webhook-events.ts`; verify the dev preview shows the endpoint's event list updated
+- [ ] 2.5 Pass the Price ids to the backend as `STRIPE_FOLLOW_PLAN_HALL_PRICE_ID` and `STRIPE_FOLLOW_PLAN_ARENA_PRICE_ID` in the dev and prod overlays; verify the rendered ConfigMaps contain both
+- [ ] 2.6 By hand (Dashboard only, see design.md "Persistent settings"): in the dev sandbox and the prod sandbox, set Smart Retries, then "cancel the subscription" after the last retry, and turn on failed-payment emails; record the settings in a runbook under `docs/runbooks/`; verify by screenshot or by reading the settings page
+- [ ] 2.7 Merge, verify the dev `pulumi up` run succeeded, and ask the owner to run the prod `pulumi up` (reserved for the owner); verify afterwards with a read-only `pulumi stack output` that the prod Price ids exist
+
+## 3. backend: data (worktree `cap-follows-with-fan-plans`)
+
+- [ ] 3.1 Add migrations: `followed_artists.create_time timestamptz NOT NULL DEFAULT now()`, table `follow_creations(user_id, create_time)` with its index, and table `follow_plans` per design.md; verify `atlas migrate lint` passes and the migration applies to a local database
+- [ ] 3.2 Add the follow time to the Follow entity (components/entity/follow) and verify the existing Follow tests still describe a Follow with it
+
+## 4. backend: FollowPlan entity and behaviors
+
+- [ ] 4.1 Implement the FollowPlan entity (components/entity/follow-plan): tier table, new FollowPlan, "may follow one more", "Follows kept under a lower limit"; verify one unit test per scenario (LiveHouse, Hall, Arena, Fan who never paid, Below/At/Above the limit, Picks kept first, Fewer picks than the limit, No picks, Within the limit)
+- [ ] 4.2 Implement FollowPlan.GetByUserID, Upsert and SetKeptArtists in the store; verify one contract test per scenario of components/entity/follow-plan/{get-by-user-id,upsert,set-kept-artists}
+- [ ] 4.3 Implement StartSubscription, ChangeSubscription, EndSubscription, GetSubscription and CreateBillingPageLink in a Stripe adapter (design.md "Paying uses the in-app Payment Element", "Changing tier", "One Sync path"); verify one contract test per scenario of each behavior spec, following the existing Stripe adapter test pattern
+- [ ] 4.4 Read the two Price ids at startup and refuse to start when either is missing or its amount, currency, interval or tax behavior differs from the tier table; verify a unit test per mismatch and that the backend starts with the dev configuration
+
+## 5. backend: follow limit
+
+- [ ] 5.1 Change Follow.Follow to take a limit and enforce it and the 50-a-day cap under the lock on the fan's users row (design.md "The follow limit is enforced"); verify one contract test per scenario of components/entity/follow/follow (First follow, Repeat follow, Repeat follow at the limit, Unknown artist, At the limit, Two follows at once at 29, 51st new follow of the day, Next day)
+- [ ] 5.2 Change FollowUseCase.Follow to read the FollowPlan limit and pass on FailedPrecondition and ResourceExhausted; verify one unit test per scenario of components/usecase/follow/follow
+
+## 6. backend: FollowPlanUseCase, RPC and webhook
+
+- [ ] 6.1 Implement FollowPlanUseCase.Get, Subscribe, SetTier, SetKeptArtists and OpenBillingPage; verify one unit test per scenario of each usecase spec with the behaviors mocked
+- [ ] 6.2 Implement FollowPlanUseCase.Sync, with the unfollows and the clearing of picks under the same users-row lock as Follow.Follow, before the Upsert; verify one unit test per scenario of components/usecase/follow-plan/sync, and a database test that a follow made during Sync does not leave the fan above the new limit
+- [ ] 6.3 Add the FollowPlanService handler (components/adapter/fan/api/rpc/follow-plan); verify one handler test per scenario
+- [ ] 6.4 Start Sync from the webhook for `customer.subscription.created/updated/deleted`; verify one test per scenario of components/adapter/fan/api/webhook/payment-events "A plan subscription notice is synced" and that the existing "Other notices are acknowledged" tests still pass
+
+## 7. backend: search frequency and account deletion
+
+- [ ] 7.1 Add the quiet-artist freshness (`GCP_GEMINI_SEARCH_QUIET_AFTER` 720h, `GCP_GEMINI_SEARCH_QUIET_TTL` 168h) to `skipSearch` and fix the stale "prod sets 72h" comment; verify one unit test per new scenario (Quiet artist searched 5 days ago, 8 days ago, Artist found 20 days ago) and that the existing scenarios still pass
+- [ ] 7.2 End a paid plan in UserUseCase.Delete's removal before User.Delete; verify one unit test per scenario of components/usecase/user/delete "Removal ends a paid plan"
+- [ ] 7.3 Merge (the migrations apply to prod on merge and the follow limit goes live), then verify read-only in prod: the AtlasMigration status is synced, the rollout finished, the backend started with the Price ids, and the owner's account still follows its 67 artists
+
+## 8. frontend: shared pieces (worktree `cap-follows-with-fan-plans`)
+
+- [ ] 8.1 Upgrade the generated package to the proto release and add the follow plan RPC client and the tier table constant; verify a unit test that the table equals 30/50/100 and 0/300/700
+- [ ] 8.2 Build the plan list (components/infrastructure/fan/web/global/plan-list) with the payment confirmation sheet on the Payment Element and the upgrade and downgrade confirmations; verify one component test per scenario
+- [ ] 8.3 Build the follow-limit sheet (components/infrastructure/fan/web/global/follow-limit-sheet), including following the tapped artist after payment and the guest variant; verify one component test per scenario
+
+## 9. frontend: screens
+
+- [ ] 9.1 Open the follow-limit sheet from Discovery at the limit (client pre-check and server FailedPrecondition), show the daily-cap snack on ResourceExhausted, and cap guest follows at 30; verify one test per new scenario of components/infrastructure/fan/web/route/discovery "Following artists on Discovery"
+- [ ] 9.2 Add the Plan screen at `/settings/plan` with the follow count bar, explanation, notices and keep picker (components/infrastructure/fan/web/route/plan); verify one component test per scenario
+- [ ] 9.3 Add the remaining-follows card to My Artists, the Plan row and the 特商法 row to Settings, and the plan statement to the delete-account screen; verify one test per scenario of the my-artists, settings and delete-account deltas
+- [ ] 9.4 Drop guest follows refused at the limit during the sign-in merge and show the message; keep daily-cap refusals for boot reconciliation; verify one test per scenario of stories/merge-guest-data-on-signup "Guest follows beyond the account's limit are not carried over"
+- [ ] 9.5 Ask the owner for Liverty Music's 特商法 表記 details (seller name, person responsible, address and phone or "disclosed on request", contact email); this task waits for the owner
+- [ ] 9.6 Add the `/legal/commercial-transactions` page and the Terms of Service follow plan article in ja and en (components/infrastructure/fan/web/route/legal, global/legal-document); verify a route test that a guest reaches the page and a content test per scenario
+- [ ] 9.7 Run the Plan flows in a browser with Playwright against a local build with the dev sandbox keys: Discovery at 30 → sheet → pay for HALL with a test card → tapped artist followed; HALL → ARENA; ARENA → LIVE HOUSE through the keep picker; guest at 30 → Sign Up sheet; at 375 px and desktop widths; verify each flow ends on the expected screen with no console error
+- [ ] 9.8 Merge and verify read-only in prod that the Plan screen loads for the owner's account and shows LIVE HOUSE with フォロー中 67 / 30組
+
+## 10. Story and integration
+
+- [ ] 10.1 Add the stories/choose-a-follow-plan E2E test to the Stripe sandbox E2E workflow, covering each story scenario (the period end and the failed renewal driven with a Stripe test clock); verify `gh workflow run stripe-sandbox-e2e.yml` passes
+- [ ] 10.2 At archive, redraw the sequence diagram in the Purpose of components/usecase/follow/follow with FollowPlan.GetByUserID, and check that the Purpose of components/entity/follow lists the follow time
