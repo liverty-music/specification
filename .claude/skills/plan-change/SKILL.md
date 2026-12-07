@@ -1,9 +1,9 @@
 ---
 name: plan-change
-description: Takes a liverty-music change from idea to a ready-to-implement workspace in one run - writes the OpenSpec change with openspec-propose, opens and merges its plan PR from a worktree, syncs the store checkout, then creates one worktree per affected repository and opens them together as an OpenSpec workset in VS Code. Use this whenever the user wants to plan a new change and start working on it ("propose して PR して workset まで", "change を作って実装を始められる状態にして", "plan PR を出して workset を開いて", "/plan-change <idea>"), or asks for any two of propose / plan PR / workset in sequence. It stops before the push to show the change for approval only when the user has not already agreed to its content in the conversation. For only writing artifacts use openspec-propose; for only opening a workset of a merged change, start at step 6 of this skill.
+description: Takes a liverty-music change from idea to a ready-to-implement workspace in one run - writes the OpenSpec change with openspec-propose, opens and merges its plan PR from a worktree, syncs the store checkout, then creates one worktree per affected repository and offers a Claude Desktop session that implements the change in them. Use this whenever the user wants to plan a new change and start working on it ("propose して PR して実装開始まで", "change を作って実装を始められる状態にして", "plan PR を出して実装 session を開いて", "/plan-change <idea>"), or asks for any two of propose / plan PR / implementation worktrees in sequence. It stops before the push to show the change for approval only when the user has not already agreed to its content in the conversation. For only writing artifacts use openspec-propose; for only preparing the worktrees and session of a merged change, start at step 6 of this skill.
 ---
 
-# Plan a change and launch its workset
+# Plan a change and start its implementation
 
 The routine after an idea is agreed is always the same: write the change, get it reviewed and merged on
 `main`, then open the implementation worktrees. This skill runs it end to end. The user steps in at most once,
@@ -11,7 +11,7 @@ to approve the change before it leaves the machine, and not at all when they alr
 
 ```
 propose (store checkout) -> plan worktree -> commit -> [approval unless agreed] -> push -> PR
-  -> gemini-review + CI / review loop -> merge -> sync store -> worktrees -> workset -> VS Code
+  -> gemini-review + CI / review loop -> merge -> sync store -> worktrees -> implementation session
 ```
 
 The procedures behind each step are in `README.md` ("Lifecycle of a change", "Branch work in this repository",
@@ -122,17 +122,7 @@ After approval:
    Anything else (for example a `tasks.md` check-off someone made in the store meanwhile) is real progress;
    copy it back and say so. Then delete the `~/.cache` copy.
 
-## 6. Worktrees and workset
-
-This step needs VS Code's `code` command on the local machine. Check with the bundled script, which looks on
-PATH and then, under WSL, for the Windows install:
-
-```bash
-bash "<store>/.claude/skills/plan-change/scripts/open-workset.sh" --check
-```
-
-When it exits 1 (a cloud thread, or no VS Code), stop here and report the merged PR and the worktrees the
-user would create.
+## 6. Worktrees and implementation session
 
 1. **Repositories.** Read the section headings and task lines of the merged `tasks.md`. A repository is in when
    a task changes it: `specification` for proto files (`proto/`), `backend`, `frontend`, `cloud-provisioning`.
@@ -140,10 +130,10 @@ user would create.
    repository is unclear, ask rather than guess.
 2. **Worktrees**, each cut from the repository's latest `origin/main`:
 
-   | repository | `R` (checkout) | `W` (worktree path) | `B` (branch) | workset member |
-   |---|---|---|---|---|
-   | specification (proto) | `<store>` | `<store>/.claude/worktrees/<change>-proto` | `worktree-<change>-proto` | `specification-proto` |
-   | backend / frontend / cloud-provisioning | `<repos>/<repo>` | `<repos>/<repo>/.claude/worktrees/<change>` | `worktree-<change>` | `<repo>` |
+   | repository | `R` (checkout) | `W` (worktree path) | `B` (branch) |
+   |---|---|---|---|
+   | specification (proto) | `<store>` | `<store>/.claude/worktrees/<change>-proto` | `worktree-<change>-proto` |
+   | backend / frontend / cloud-provisioning | `<repos>/<repo>` | `<repos>/<repo>/.claude/worktrees/<change>` | `worktree-<change>` |
 
    For each row, run the bundled script with the row's literal values:
 
@@ -156,25 +146,29 @@ user would create.
    gitignored files the repository's `.worktreeinclude` lists (what `claude --worktree` would have copied).
    Report each line it prints, including how far a reused worktree is behind `origin/main`.
 
-3. **Workset.** The first member is where VS Code's terminal and the Claude panel start, so it is where work
-   starts: the proto worktree when the change has proto tasks (proto first, README step 3), otherwise the
-   repository of the first implementation section of `tasks.md`. The store checkout is always the last
-   member, named `store`, so `/opsx:apply` progress is visible.
+3. **Session.** One session implements the whole change. Offer it with the `spawn_task` tool (Claude Desktop):
+   a card the user starts with one click. Pass no `cwd` (WSL sessions reject it); the new session starts in this
+   session's project, which is why the prompt names every path. `title` is
+   `Implement <change>`, `tldr` says that the plan PR merged and the worktrees are ready, and `prompt` is the
+   text below with literal values, listing only this change's worktrees:
 
-   ```bash
-   openspec workset create <change> --tool code \
-     --member <first>=<path> [--member <repo>=<path> ...] --member store="<store>"
+   ```text
+   Implement the OpenSpec change <change>: invoke the openspec-apply-change skill for it and run every
+   task through merge, release and the read-only production check.
+
+   Store (progress is recorded here, uncommitted): <store>
+   Pass --store openspec-store to every openspec command.
+
+   Worktrees, in task order. Edit only in these:
+   - <repository>: <worktree path> (branch <branch>)
+
+   This session may not have started in any of them. Before the first edit in a repository, read its
+   AGENTS.md in the worktree. When it names a repository skill that is not in your skill list, read
+   <worktree>/.claude/skills/<skill>/SKILL.md and follow it.
    ```
 
-   If a workset of that name exists, show its members and ask before replacing it.
-4. **Open it** with the bundled script, which puts `code` on PATH and strips the extension host's Electron
-   variables that Bash inherits (they crash the new window's extension host):
-
-   ```bash
-   bash "<store>/.claude/skills/plan-change/scripts/open-workset.sh" <change>
-   ```
-
-   The window is open only when `Opening '<change>' in VS Code` is printed.
+   Without `spawn_task` (terminal CLI, cloud thread), or when the call fails, give the user the same text to
+   paste into a new session.
 
 ## 7. Report
 
@@ -183,7 +177,7 @@ Tell the user, in their language:
 - the merged plan PR as a Markdown link, with the quoted merged state;
 - the gemini-review table (findings, decisions, fixes) and the sync `diff` result;
 - when step 4 did not stop: the points raised earlier that the user left unanswered;
-- the workset table (member, path, branch, which tasks it serves) and the line that confirmed the window;
-- the first command to run in the new window: `/opsx:apply <change>` in the first member, and, when the
-  change has proto tasks, that backend and frontend build against the new types only after the proto release
-  and BSR generation.
+- the worktree table (repository, path, branch, which tasks it serves);
+- how to start implementing: **Start session** on the card (or the text to paste), and, when the change has
+  proto tasks, that backend and frontend build against the new types only after the proto release and BSR
+  generation.

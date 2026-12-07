@@ -28,15 +28,16 @@
     1. Plan here: /opsx:propose <change>, tasks split by repository, PR, merge.
        However the plan PR was opened (plan-change, pull-request skill, by
        hand), after it merges continue with the plan-change skill from step
-       5.3 (sync the store) through step 6 (worktrees and workset).
+       5.3 (sync the store) through step 6 (worktrees and implementation
+       session).
     2. Implement with /opsx:apply <change> in ONE session that holds the
        change's worktree in every affected repository and carries every task,
        in task order, through merge, Release and the production check. Read a
        repository's AGENTS.md before working there (a session loads only the
        one it started in). Locally, plan-change step 6 creates the worktrees
        (<repo>/.claude/worktrees/<change>, branch worktree-<change>; the proto
-       worktree is <change>-proto) and opens them with the store as an
-       OpenSpec workset; in the cloud a thread already holds all four
+       worktree is <change>-proto) and offers a Claude Desktop session
+       for them; in the cloud a thread already holds all four
        repositories. In specification the main checkout is the store: it
        stays on main, and branch work here (plan PR, proto PR, archive)
        happens in a worktree cut from origin/main (README "Branch work in
