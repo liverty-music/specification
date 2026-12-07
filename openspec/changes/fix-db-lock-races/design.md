@@ -29,10 +29,11 @@ See proposal.md for why. The facts below come from the backend's `main` at 0e392
 - A deadlock or serialization failure is retried by whatever already retries a transient failure.
 - Every judgment of "is this Checkout holding" that runs under the stock lock uses one clock, read after the lock is granted.
 - No path can form a lock cycle through the TicketStock row.
+- Lock strength stays as it is, because entry creation relies on `FOR UPDATE` blocking foreign-key inserts (D3).
 
 **Non-Goals.** The audit's medium and low findings are a separate change. They include:
 - the missing `lock_timeout`, `statement_timeout` and `idle_in_transaction_session_timeout` settings;
-- `FOR UPDATE` that is stronger than needed on `users`, `orders`, events and series;
+- `FOR UPDATE` that is stronger than needed on `users`, `orders`, events and series. That change must first check, as D3 did, which paths rely on the stronger lock blocking foreign-key inserts;
 - the non-atomic identity verification renewal;
 - the missing foreign-key indexes;
 - the observability gaps (deadlock alert, `log_lock_failures`, pool wait metric).
@@ -69,42 +70,38 @@ Why this closes the race: the stock lock orders every start and commit of one st
 
 **Clock skew elsewhere.** The Expire workflow waits until the hold expiry by the app clock, and `CheckoutUseCase.Get` and Release judge by the app clock too. A skew of milliseconds against the database's clock only shifts when they act. It cannot oversell, because only Start and Commit change the counts under the lock, and both use the database's clock.
 
-### D3. Take the stock row lock as FOR NO KEY UPDATE
+### D3. ResaleListing.Create locks the stock first
 
-`ticketStockLockQuery` and `lotteryEntryLockStocksOfEventQuery` become `... FOR NO KEY UPDATE`. Callers take the lock only to serialize changes to a stock's counts and never change the stock's key. `FOR NO KEY UPDATE` still conflicts with itself, so every path that takes it stays serialized exactly as now. It no longer conflicts with the `FOR KEY SHARE` lock that a foreign-key check takes, so an `orders` or `resale_listings` INSERT never waits for it.
+ResaleListing.Create locks in this order:
+1. the user (`lockUserForCreate`), as today;
+2. **new:** the Ticket's TicketStock, with `ticketStockLockQuery`;
+3. the seller's Order `FOR SHARE`, the dispute check and the Ticket `FOR UPDATE`, as today;
+4. the INSERT, whose foreign-key check on the stock row now finds the lock already held by this transaction.
 
-This removes the cycle the audit found. ResaleListing.Create:
-1. locks the seller's Order `FOR SHARE`;
-2. locks the Ticket `FOR UPDATE`;
-3. INSERTs the listing, whose foreign-key check reaches the stock last.
+This is the documented order, user then stock then Order, that checkout start and every other purchase path follow. Issuance, listing cancellation and the draws take the stock first and the Orders after it, so Create now waits for them, or they wait for Create, instead of each holding what the other wants. The stock id comes from the Ticket's Order, which Create already reads before it locks anything.
 
-Issuance, listing cancellation and the draws lock the stock first and the Orders after it. With `FOR NO KEY UPDATE` on the stock, step 3 never waits, so Create holds no lock that waits on a stock holder.
+The stock lock stays `FOR UPDATE` everywhere.
 
-Event removal keeps `FOR UPDATE`: it deletes the stock rows, and its comment relies on blocking foreign-key inserts.
+**Alternative considered: take the stock lock as `FOR NO KEY UPDATE`.** This was the first plan. It would let a foreign-key check pass a stock holder, so Create would never wait at all. The commit review of the plan found that other paths rely on the stronger lock:
+- Lottery entry creation (`lottery_entry_repo.go:167-201`) and resale entry creation insert their Pending Order without the stock lock.
+- Today the `FOR UPDATE` of `EndEnteredByEvent`, the lottery draw and the resale draws waits for such an in-flight insert through its foreign-key `FOR KEY SHARE` lock. Their next statement then sees the new entry.
+- With `FOR NO KEY UPDATE`, an entry created while a concert is being cancelled would stay Entered with a Pending Order. This breaks `entity/lottery-entry/end-entered-by-event`.
 
-**Checking that no count depends on the old blocking.** Every INSERT into `orders` or `resale_listings` must either take the stock lock itself or not change a sold or held count:
-- The only `orders` INSERT, `checkout_repo.go` `INSERT INTO orders`, is shared by the checkout, lottery-entry and resale-entry creation paths.
-  - Checkout start inserts under the stock lock.
-  - A lottery or resale entry inserts a Pending Order that counts in neither the sold count nor the held count until a draw, which takes the stock lock, marks it Won.
-- A `resale_listings` INSERT does not change the stock's sold or held count.
+Making those creations lock the stock explicitly would turn every entry into a write on the hottest row during a sale, so the lock strength stays as it is.
 
-Task 3.1 confirms this against the code and records the result in the comment on `ticketStockLockQuery`.
-
-**Alternative considered:** reorder ResaleListing.Create to lock the stock first. That keeps `FOR UPDATE`, but every foreign-key insert still queues behind a stock holder, so a checkout rush would also hold up listings and entries. It also leaves the trap open for the next path that inserts under an Order lock.
+**Cost.** A listing waits while a checkout, draw or issuance of the same stock holds the lock. Those transactions are short, and during a rush a listing is rare (resale opens only once the stock sells out).
 
 ### D4. AGENTS.md states the rules
 
 The backend's AGENTS.md "Review criteria" gets two rules:
-- Lock a row `FOR UPDATE` only to delete it or change its key. Otherwise use `FOR NO KEY UPDATE`, because `FOR UPDATE` also blocks inserts that reference the row.
+- A transaction that inserts a row referencing a parent that other paths lock (a TicketStock, a User) takes that parent's lock explicitly, in the documented order, before it locks anything after the parent in that order. A foreign-key check also locks the parent, but at INSERT time, which may be out of order. The rule cites ResaleListing.Create.
 - A database conflict (40P01, 40001) is Unavailable, and it is retried by the caller, never by a loop inside a repository.
-
-The example the existing check-then-act rule cites (`checkoutUserLockQuery`) still uses `FOR UPDATE` until the follow-up change. The new rule names the stock lock as its example instead, so the document does not contradict the code.
 
 ## Risks / Trade-offs
 
 - **[Risk] Integration tests can no longer pass a fixed time to Commit and GetOrCreateHeld.** → Tests set the hold expiry relative to the database's `now()` when they arrange a Checkout, for example `now() - interval '1 second'` for "Hold lapsed". The 18:15 scenarios become relative offsets with the same branches.
 - **[Risk] Frontend retries of a deadlocked RPC add load during a rush.** → At most 3 retries with backoff, the same as for 55P03 today. A deadlock is rare once D3 removes the known cycle.
-- **[Risk] A path not found by the audit relies on `FOR UPDATE` blocking foreign-key inserts.** → Task 3.1 lists every INSERT that references `ticket_stocks` and checks each one. A new test runs ResaleListing.Create concurrently with an issuance that holds the stock lock, and fails if Create waits.
+- **[Risk] Another path inserts under an Order lock and reaches the stock out of order.** → Task 3.1 lists every INSERT into `orders` and `resale_listings` and checks which locks each one holds when it runs. The D4 rule makes reviewers flag a new one.
 
 ## Migration Plan
 

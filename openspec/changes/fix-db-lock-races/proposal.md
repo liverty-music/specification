@@ -10,8 +10,8 @@ An audit of the backend's PostgreSQL locking against current best practice found
 
 - A transaction that PostgreSQL rolls back because of a deadlock (SQLSTATE 40P01) or a serialization failure (40001) fails with Unavailable instead of Aborted. Every caller already retries Unavailable: workflow steps, the frontend retry interceptor and the Expire and Release workflows. Aborted stays reserved for the workflow runtime's own conflicts, such as a duplicate workflow id.
 - Checkout.Commit and Checkout.GetOrCreateHeld no longer take a time from the caller. Each one judges "holding" at the database's clock, read once it holds the TicketStock lock. GetOrCreateHeld also sets the new Checkout's create time and hold expiry from that clock, so every judgment of a hold uses a single clock and follows the order in which the stock lock was granted. **BREAKING** (internal only): the `now` parameter is removed from both repository methods.
-- The TicketStock row lock that purchase paths take (`ticketStockLockQuery` and the lottery's lock on every stock of an event) becomes `FOR NO KEY UPDATE`. Inserting a row that references the stock (an Order or a ResaleListing) then no longer waits for it, so ResaleListing.Create cannot form a lock cycle with issuance, the lottery or listing cancellation. Event removal keeps `FOR UPDATE`, because it deletes the stocks.
-- The backend's AGENTS.md locking rules state the lock-strength rule (lock a row `FOR UPDATE` only to delete it or change its key) and the retry rule for database conflicts.
+- ResaleListing.Create locks the Ticket's TicketStock explicitly, right after the user and before the Order, which is the order every purchase path follows. It then waits for a concurrent issuance, draw or listing cancellation of the same stock instead of forming a lock cycle with it. The stock lock itself stays `FOR UPDATE`, because lottery and resale entry creation rely on it blocking their Order inserts.
+- The backend's AGENTS.md locking rules add two rules. A path that inserts a row referencing a locked parent takes the parent's lock explicitly, in the documented order. A database conflict is retried by the caller.
 
 ## Capabilities
 
@@ -21,7 +21,7 @@ An audit of the backend's PostgreSQL locking against current best practice found
 ### Modified Capabilities
 - `components/entity/checkout/commit`: Commit takes no time. It judges the hold at the database time read after it holds the TicketStock, and records that time as the commit time.
 - `components/entity/checkout/get-or-create-held`: GetOrCreateHeld takes no time. It counts remaining tickets and sets the hold expiry from the database time read after it holds the TicketStock.
-- `components/entity/resale-listing/create`: Create never waits for a purchase, draw or issuance that holds the same TicketStock, so it never deadlocks with one.
+- `components/entity/resale-listing/create`: Create never fails, deadlocked, against a purchase, draw, issuance or listing cancellation of the same TicketStock running at the same time.
 
 The usecases that call these behaviors keep their requirements:
 - `usecase/order/issue` already requires Commit "at the time it commits, never an earlier time", and this change makes the implementation meet that.
@@ -32,8 +32,8 @@ The usecases that call these behaviors keep their requirements:
 
 - **backend:**
   - `internal/infrastructure/database/rdb/errors.go`: the SQLSTATE map.
-  - `checkout_repo.go` and `ticket_stock_repo.go`: the stock lock query, `lockTicketStock` and the commit query.
-  - `lottery_entry_repo.go`: the stock lock of an event.
+  - `checkout_repo.go` and `ticket_stock_repo.go`: `lockTicketStock` and the commit query.
+  - `resale_listing_repo.go`: Create's lock order.
   - `internal/entity/checkout.go`: the repository interface, plus its mocks and callers in `checkout_uc.go` and `order_issue_uc.go`.
   - Integration tests that pass fixed times to Commit or GetOrCreateHeld.
   - AGENTS.md.

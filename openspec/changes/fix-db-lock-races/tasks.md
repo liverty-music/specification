@@ -23,18 +23,22 @@
   - a start for the last tickets waits for it.
   Verify that the start fails with ResourceExhausted.
 
-## 3. backend: stock lock that never blocks foreign-key inserts (components/entity/resale-listing/create)
+## 3. backend: resale listing locks the stock first (components/entity/resale-listing/create)
 
-- [ ] 3.1 Change `ticketStockLockQuery` and `lotteryEntryLockStocksOfEventQuery` to `FOR NO KEY UPDATE`, and keep `FOR UPDATE` in `event_removal.go` (design D3).
-  - List every INSERT into a table that references `ticket_stocks`: `insertPendingOrder` from checkout, lottery entry and resale entry, plus the `resale_listings` insert.
-  - Confirm that each one either runs under the stock lock or changes no sold or held count.
-  - Write the result in the comment on `ticketStockLockQuery`.
-- [ ] 3.2 Add the contract test for "Listing while resold tickets are issued": while a transaction holds the stock lock as issuance does, ResaleListing.Create for a Ticket of another Order of the same stock must finish within 1 second without the lock holder committing first. Verify it, and that the same test fails against the old `FOR UPDATE`.
-- [ ] 3.3 Add the contract test for "Listing while another fan commits a checkout": run Create and Checkout.Commit for the same stock concurrently. Verify that both succeed and neither returns Unavailable.
+- [ ] 3.1 In `ResaleListing.Create`, take `ticketStockLockQuery` for the Ticket's stock right after `lockUserForCreate` and before the Order's `FOR SHARE` (design D3), and update the lock-order comment.
+  - List every INSERT into `orders` and `resale_listings` and the locks each one holds when it runs.
+  - Confirm that none holds an Order, Ticket or listing lock without already holding the stock lock.
+  - Record the result in the comment on `ticketStockLockQuery`.
+- [ ] 3.2 Add the contract test for "Listing while resold tickets are issued". An issuance of the same stock sells one Ticket of an Order and locks that Order after the stock. It runs concurrently with ResaleListing.Create for another Ticket of the same Order. Run it 50 times and verify that every run stores the listing and completes the issuance with no 40P01. Also verify that the same test hits 40P01 against the old lock order.
+- [ ] 3.3 Add the contract test for "Listing while another fan commits a checkout": run Create and Checkout.Commit for the same stock concurrently, and verify that both succeed.
 
 ## 4. backend: rules in AGENTS.md
 
-- [ ] 4.1 Add the two rules of design D4 to backend AGENTS.md "Review criteria": lock strength (`FOR UPDATE` only to delete or change the key, otherwise `FOR NO KEY UPDATE`, citing `ticketStockLockQuery`) and conflict errors (40P01/40001 are Unavailable, retried by the caller, not inside a repository). Verify that no rule text contradicts the code it cites.
+- [ ] 4.1 Add the two rules of design D4 to backend AGENTS.md "Review criteria", citing ResaleListing.Create:
+  - lock the parent explicitly, in the documented order, before inserting a row that references it;
+  - 40P01 and 40001 are Unavailable and are retried by the caller.
+
+  Verify that no rule text contradicts the code it cites.
 
 ## 5. Production check (read-only, no worktree)
 
