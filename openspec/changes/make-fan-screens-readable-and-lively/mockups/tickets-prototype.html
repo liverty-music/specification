@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ticket page の動く試作</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Righteous&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pink:oklch(65% .28 350);--blue:oklch(62% .25 255);--lime:oklch(82% .22 140);
+  --primary:oklch(57% .28 350);--surface:oklch(18% .04 275);--card:oklch(22% .04 275);--high:oklch(26% .04 275);
+  --on:oklch(98.5% 0 0);--muted:oklch(82% .02 275);
+  --spring:cubic-bezier(.42,1.67,.21,.9);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:oklch(12% .02 275);color:var(--on);font-family:"Noto Sans JP",system-ui,sans-serif;padding:16px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.note{max-width:360px;font-size:13px;line-height:1.8;color:var(--muted)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.tabs button{font:inherit;font-size:13px;padding:8px 14px;border-radius:99px;border:1px solid oklch(100% 0 0/.2);background:none;color:var(--on);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--lime);color:oklch(20% .06 140);border-color:transparent;font-weight:700}
+.phone{width:360px;height:720px;border-radius:36px;border:6px solid oklch(30% .02 275);background:var(--surface);overflow:hidden;display:flex;flex-direction:column;position:relative}
+header{height:64px;flex:none;display:flex;align-items:center;gap:10px;padding:0 16px;font-family:Righteous,sans-serif;font-size:24px;border-bottom:1px solid oklch(100% 0 0/.1)}
+nav{flex:none;height:64px;display:grid;grid-template-columns:1fr 1fr 72px 1fr 1fr;align-items:center;text-align:center;font-size:11px;color:var(--muted);background:var(--card);-webkit-mask:radial-gradient(circle 36px at 50% 0,#0000 98%,#000) top/100% 100%;mask:radial-gradient(circle 36px at 50% 0,#0000 98%,#000)}
+.fab{position:absolute;z-index:8;left:50%;bottom:36px;translate:-50% 0;width:56px;height:56px;border-radius:50%;border:0;display:grid;place-items:center;background:linear-gradient(135deg,var(--primary),var(--blue));box-shadow:0 0 20px oklch(65% .28 350/.6);cursor:pointer}
+.fab svg{width:32px;height:32px;fill:#fff}
+.fab rect{transform-box:fill-box;transform-origin:bottom;animation:4.2s ease-in-out infinite eq1}
+.fab rect:nth-child(2){animation-name:eq2;animation-duration:3.4s}
+.fab rect:nth-child(3){animation-name:eq3;animation-duration:5s}
+@keyframes eq1{0%,100%{transform:scaleY(1)}30%{transform:scaleY(1.25)}55%{transform:scaleY(.75)}80%{transform:scaleY(1.1)}}
+@keyframes eq2{0%,100%{transform:scaleY(.95)}28%{transform:scaleY(.65)}60%{transform:scaleY(1)}82%{transform:scaleY(.75)}}
+@keyframes eq3{0%,100%{transform:scaleY(1)}25%{transform:scaleY(1.45)}50%{transform:scaleY(.85)}76%{transform:scaleY(1.3)}}
+main{flex:1;overflow-y:auto;padding:14px;scrollbar-width:none}
+.screen{display:none}.screen.on{display:block}
+.card{border-radius:24px;background:var(--card);overflow:hidden;animation:rise .65s var(--spring) both}
+@keyframes rise{from{opacity:0;transform:translateY(40px) scale(.94)}}
+.hero{position:relative;height:210px;overflow:hidden;background:linear-gradient(160deg,oklch(30% .15 300),oklch(18% .08 265))}
+.beam{position:absolute;top:-30px;width:70px;height:300px;transform-origin:50% 0;clip-path:polygon(45% 0,55% 0,100% 100%,0 100%);mix-blend-mode:screen;animation:sweep 3.6s ease-in-out infinite alternate}
+.beam.a{left:40px;background:linear-gradient(var(--pink),transparent)}
+.beam.b{left:150px;background:linear-gradient(var(--lime),transparent);animation-duration:4.4s;animation-delay:-2s}
+.beam.c{left:250px;background:linear-gradient(var(--blue),transparent);animation-duration:3s;animation-delay:-1s}
+@keyframes sweep{from{rotate:-24deg}to{rotate:24deg}}
+.crowd{position:absolute;inset:auto -10px -6px;height:56px;display:flex;align-items:flex-end;gap:2px}
+.crowd i{flex:1;height:30px;border-radius:99px 99px 0 0;background:oklch(11% .04 275);animation:jump .55s ease-in-out infinite alternate}
+@keyframes jump{to{transform:translateY(-9px)}}
+.count{position:absolute;top:12px;left:12px;z-index:2;border:0;font:inherit;font-weight:900;font-size:14px;color:#fff;background:var(--primary);padding:7px 14px;border-radius:99px;cursor:pointer;animation:beat 1.4s infinite;box-shadow:0 0 18px oklch(65% .28 350/.7)}
+@keyframes beat{0%,100%{scale:1}12%{scale:1.1}24%{scale:1}36%{scale:1.06}}
+.name{position:absolute;left:16px;right:16px;bottom:26px;z-index:2}
+.artist{font-family:Righteous,"Noto Sans JP",sans-serif;font-size:42px;line-height:1.1;background:linear-gradient(100deg,#fff 40%,var(--lime) 50%,#fff 60%) 0/260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 3.2s linear infinite;filter:drop-shadow(0 3px 8px #000)}
+@keyframes shine{from{background-position:100% 0}to{background-position:-60% 0}}
+.tour{font-size:14px;font-weight:700;text-shadow:0 2px 6px #000}
+.when{margin:10px 16px 0;display:flex;gap:14px;align-items:center}
+.date{font-family:Righteous,sans-serif;font-size:46px;line-height:1;color:var(--lime);display:flex}
+.date span{display:inline-block;animation:drop .6s var(--spring) both;animation-delay:calc(var(--i)*70ms + .2s)}
+@keyframes drop{from{opacity:0;transform:translateY(-26px) rotate(-12deg)}}
+.date small{font-size:15px;align-self:flex-end;color:var(--muted)}
+.meta{font-size:13px;line-height:1.8;color:var(--muted)}.meta b{color:var(--on);font-size:15px}
+.chips{display:flex;gap:8px;margin:12px 16px 0}
+.chips button{font:inherit;font-size:13px;font-weight:700;color:var(--on);background:var(--high);border:0;border-radius:99px;padding:10px 14px;cursor:pointer;transition:scale .35s var(--spring)}
+button:active{scale:.93}
+.qr{position:relative;overflow:hidden;display:block;width:calc(100% - 32px);margin:14px 16px 0;height:58px;border:0;border-radius:99px;font:inherit;font-weight:900;font-size:17px;color:#fff;background:linear-gradient(100deg,var(--primary),oklch(52% .25 300),oklch(50% .22 262));cursor:pointer;animation:glow 2s ease-in-out infinite;transition:scale .35s var(--spring)}
+.qr::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,#fff7 50%,transparent 65%);translate:-100% 0;animation:sheen 2.6s infinite}
+@keyframes sheen{60%,100%{translate:100% 0}}
+@keyframes glow{50%{box-shadow:0 0 26px oklch(65% .28 350/.75)}}
+.stubs{padding:14px 12px 12px;display:grid;gap:10px}
+.stub{position:relative;display:grid;grid-template-columns:64px 1fr auto;align-items:center;height:74px;border:0;padding:0;text-align:left;font:inherit;color:var(--on);border-radius:16px;overflow:hidden;cursor:pointer;background:var(--high);animation:slide .6s var(--spring) both;animation-delay:calc(var(--i)*120ms + .35s);transition:scale .35s var(--spring),rotate .35s var(--spring)}
+.stub:hover{rotate:-1deg;scale:1.02}
+@keyframes slide{from{opacity:0;transform:translateX(70px) rotate(5deg)}}
+.stub .side{height:100%;display:grid;place-items:center;font-family:Righteous,sans-serif;font-size:22px;background:conic-gradient(from var(--a),var(--pink),var(--blue),var(--lime),var(--pink));color:oklch(18% .04 275);border-right:3px dashed var(--surface);animation:holo 5s linear infinite}
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes holo{to{--a:360deg}}
+.stub .info{padding:0 14px;font-size:17px;font-weight:700}.stub .info small{display:block;font-size:12px;font-weight:400;color:var(--muted)}
+.badge{margin-right:14px;font-size:12px;font-weight:700;padding:5px 10px;border-radius:8px;background:var(--primary)}
+.today .count{background:var(--lime);color:oklch(20% .06 140);box-shadow:0 0 24px oklch(82% .22 140/.8)}
+.today .beam{animation-duration:1.3s}.today .crowd i{animation-duration:.32s}
+.done .beam,.done .crowd i,.done .count,.done .qr{animation:none}
+.done .stub .side{animation:none;filter:grayscale(.7)}
+.stamp{position:absolute;right:14px;top:70px;z-index:3;width:104px;height:104px;border-radius:50%;border:5px double var(--lime);color:var(--lime);display:grid;place-items:center;font-weight:900;font-size:22px;rotate:-14deg;background:oklch(18% .04 275/.7);animation:slam .55s var(--spring) .5s both}
+@keyframes slam{from{opacity:0;scale:3;rotate:20deg}}
+.empty{text-align:center;padding:60px 20px}
+.big{width:170px;height:96px;margin:0 auto 30px;border-radius:18px;background:conic-gradient(from var(--a),var(--pink),var(--blue),var(--lime),var(--pink));animation:holo 5s linear infinite,float 2.4s ease-in-out infinite;display:grid;place-items:center;font-family:Righteous,sans-serif;font-size:26px;color:oklch(18% .04 275)}
+@keyframes float{50%{translate:0 -14px;rotate:5deg}}
+.empty h2{font-size:20px;font-weight:900;line-height:1.7;margin-bottom:24px}
+.bit{position:absolute;width:8px;height:14px;border-radius:2px;pointer-events:none;z-index:9}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<p class="note"><b>動く試作です。</b>上のボタンで公演前後の状態を切り替えます。カバー画像の代わりに照明と客席を CSS で描いています。「あと10日」の表示や券を押すと紙吹雪が出ます。端末で動きを減らす設定にすると、すべて止まります。</p>
+<div class="tabs" role="group" aria-label="状態">
+  <button data-s="before" aria-pressed="true">10日前</button>
+  <button data-s="today" aria-pressed="false">当日</button>
+  <button data-s="done" aria-pressed="false">入場後</button>
+  <button data-s="none" aria-pressed="false">チケットなし</button>
+</div>
+<div class="phone">
+  <header>Tickets</header>
+  <main id="main"></main>
+  <nav aria-hidden="true"><span>Home</span><span>Discovery</span><span></span><span>Artists</span><span>Tickets</span></nav>
+  <button class="fab" type="button" aria-label="メニュー"><svg viewBox="0 0 24 24"><rect x="3.5" y="9" width="4" height="12" rx="2"/><rect x="10" y="3" width="4" height="18" rx="2"/><rect x="16.5" y="12" width="4" height="9" rx="2"/></svg></button>
+</div>
+<script>
+const COPY = {
+  before:{count:"あと10日!",qr:"入場用QRコードを出す",sub:"タップして券を見る",badge:"未入場"},
+  today:{count:"ついに当日!!",qr:"QRコードを出して入場!",sub:"入口でQRを見せてね",badge:"未入場"},
+  done:{count:"参戦済み",qr:"",sub:"思い出を見る",badge:"入場済み"}
+};
+const main = document.getElementById("main");
+function render(s){
+  if(s==="none"){
+    main.innerHTML = '<div class="empty"><div class="big">TICKET</div><h2>Liverty Music で<br>チケットをゲットして<br>ここに思い出を集めよう!!</h2><button class="qr">タイムテーブルを見る</button></div>';
+    return;
+  }
+  const c = COPY[s];
+  const crowd = Array.from({length:22},(_,i)=>`<i style="height:${22+(i*13)%26}px;animation-delay:-${(i*7)%10/18}s"></i>`).join("");
+  const date = [..."12/18"].map((ch,i)=>`<span style="--i:${i}">${ch}</span>`).join("");
+  const stubs = [1,2].map(n=>`<button class="stub" style="--i:${n-1}"><span class="side">${n}</span><span class="info">S席<small>${c.sub}</small></span><span class="badge">${c.badge}</span></button>`).join("");
+  main.innerHTML = `<section class="card ${s==="today"?"today":""} ${s==="done"?"done":""}">
+    <div class="hero"><i class="beam a"></i><i class="beam b"></i><i class="beam c"></i><div class="crowd">${crowd}</div>
+      <button class="count">${c.count}</button>${s==="done"?'<div class="stamp">入場済</div>':""}
+      <div class="name"><div class="artist">The Band</div><div class="tour">Autumn Tour 2026</div></div></div>
+    <div class="when"><div class="date">${date}<small>(金)</small></div><div class="meta"><b>Shibuya WWW</b><br>開場 17:30 / 開演 18:30</div></div>
+    <div class="chips"><button>📍 地図</button><button>🗓 カレンダーに追加</button></div>
+    ${c.qr?`<button class="qr">${c.qr}</button>`:""}
+    <div class="stubs">${stubs}</div></section>`;
+  if(s==="today") setTimeout(()=>burst(180,90),500);
+}
+function burst(x,y){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const phone = document.querySelector(".phone");
+  const colors = ["var(--pink)","var(--blue)","var(--lime)","#fff"];
+  for(let i=0;i<44;i++){
+    const b = document.createElement("i");
+    b.className = "bit"; b.style.left = x+"px"; b.style.top = y+"px"; b.style.background = colors[i%4];
+    phone.append(b);
+    const dx = (Math.random()-.5)*300, up = -60-Math.random()*160;
+    b.animate([{transform:"translate(0,0)"},{transform:`translate(${dx*.6}px,${up}px) rotate(${dx}deg)`,offset:.4},{transform:`translate(${dx}px,${up+300}px) rotate(${dx*4}deg)`,opacity:0}],{duration:1100+Math.random()*600,easing:"cubic-bezier(.2,.6,.4,1)"}).finished.then(()=>b.remove());
+  }
+}
+main.addEventListener("click",e=>{
+  const t = e.target.closest(".count,.stub,.big");
+  if(!t) return;
+  const p = document.querySelector(".phone").getBoundingClientRect(), r = t.getBoundingClientRect();
+  burst(r.left-p.left+r.width/2, r.top-p.top);
+});
+document.querySelector(".tabs").addEventListener("click",e=>{
+  const b = e.target.closest("button"); if(!b) return;
+  for(const o of e.currentTarget.children) o.setAttribute("aria-pressed", o===b);
+  render(b.dataset.s);
+});
+render("before");
+</script>
+</body>
+</html>
