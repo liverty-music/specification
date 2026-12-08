@@ -20,7 +20,11 @@ load, and the screen transition then stops holding its picture of the old
 screen, which stays in view until the new one is ready; a title changed earlier
 would name a screen that is not shown.
 When the new screen loads within 1 s, the fan sees the whole change at once,
-when the screen transition shows the new screen.
+when the screen transition shows the new screen. When it takes longer, the
+page header and the navigation bar of the new screen show, or go, over the
+screen still shown until the new one is displayed; a page header that appears
+this way shows no title until then, so it never names a screen that is not
+shown.
 
 #### Scenario: Header title and active tab match the route shown
 
@@ -47,6 +51,9 @@ when the screen transition shows the new screen.
 - **THEN** until the new screen is displayed, the page header SHALL show the
   title of the screen still shown, and the active tab SHALL be that screen's
 - **AND** once the new screen is displayed, both SHALL be the new screen's
+- **AND** when the move is from a screen without a page header to one with it,
+  the page header that appears before the new screen is displayed SHALL show
+  no title
 
 #### Scenario: A failed navigation leaves identity unchanged
 

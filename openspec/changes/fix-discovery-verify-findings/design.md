@@ -24,7 +24,7 @@ The findings come from `/opsx:verify` on the archived change `widen-discovery-bu
 
 `IShellRoute` keeps deciding the chrome: `showNav` and a new `showHeader` (`chrome !== false && header !== false && titleKey`) read the loading route's data, so the header and the navigation bar are present before the page attaches. The header's title text reads the displayed route instead (`ICurrentRoute`'s config data, updated at navigation-end), the same moment the bottom-nav highlight moves. The navigation-error and navigation-cancel handler that restores `IShellRoute` stays.
 
-- When the header appears from a screen without one (welcome → Discovery), it is empty until navigation-end. Within 1 s this happens inside the View Transition, which shows the old picture until navigation-end, so the fan never sees the empty header.
+- When the header appears from a screen without one (welcome → Discovery), it is empty until navigation-end. Within 1 s this happens inside the View Transition, which shows the old picture until navigation-end, so the fan never sees the empty header; past 1 s it does (see Risks).
 - Alternative: keep the title in `IShellRoute` and delay only the screens slower than 1 s. Rejected: it needs a timer that mirrors ScreenTransition's patience, two sources of the title, and still names the wrong screen if the two timers disagree.
 - Alternative: revert to setting everything at navigation-end. Rejected: Discovery's bubble field would again be laid out before the header and nav bar appear (the cold-load jam task 4.4 of the archived change fixed).
 
@@ -59,6 +59,7 @@ Each scenario in tasks.md section 3 gets assertions for every THEN and AND claus
 
 ## Risks / Trade-offs
 
+- [On a load slower than 1 s, the chrome of the new screen shows over the old one: welcome → Discovery shows an empty page header and the navigation bar over welcome, and the Timetable → a concert page removes the header over the Timetable until the concert page is displayed] → Accepted: deciding the chrome early is what lays Discovery out once, and undoing it when the transition's patience ends would bring back the squeeze for exactly the slow loads. The header never shows a wrong title, and the state lasts only until navigation-end. The spec states it (page-header, "Page identity follows the displayed route").
 - [The header is empty for a moment when it appears outside a View Transition (a browser without `startViewTransition`)] → Every supported browser has View Transitions (frontend AGENTS.md, "Supported browsers"); the moment ends at navigation-end.
 - [Chaining similar loads lets a burst of taps queue several RPCs] → Each load is one `ListSimilar` call; the field's capacity rule still bounds what is added.
 - [Optimistic unfollow shows the artist gone before the server agrees] → Rolled back on failure, like follow; the callers (My Artists, the concert page) keep their own error handling of the rethrown error.
