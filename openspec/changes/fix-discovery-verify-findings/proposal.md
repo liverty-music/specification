@@ -29,7 +29,7 @@ None.
 
 ### Modified Capabilities
 
-- `components/infrastructure/fan/web/route/discovery`: "Similar Artist Chain Reaction" (spawn timing during the fade; similar request at absorption start after a search follow) and "Onboarding progress in the page header" (the ready control is a link).
+- `components/infrastructure/fan/web/route/discovery`: "Similar Artist Chain Reaction" (spawn timing during the fade; similar request at absorption start after a search follow), and "Onboarding progress in the page header" and "Following artists on Discovery" (the ready control is a link).
 - `components/infrastructure/fan/web/global/artist-bubbles`: "Growing orb behind a fixed bubble floor" (the orb eases to its new radius).
 - `components/infrastructure/fan/web/global/page-header`: "Page identity follows the displayed route" (only header and navigation bar presence is decided early; the title follows the displayed route).
 

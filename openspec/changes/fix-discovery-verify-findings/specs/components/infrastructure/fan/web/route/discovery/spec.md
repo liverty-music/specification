@@ -30,6 +30,52 @@ The system SHALL generate new artist recommendations dynamically using the backe
 - **AND** the 10 shown bubbles that entered the field earliest fade out and stay in the field behind the shown ones
 - **AND** the field holds 50 members, the last 5 having left it
 
+### Requirement: Following artists on Discovery
+
+The system SHALL provide an engaging, gamified interface for users to discover and follow artists from the catalog's artist listings. A guest's follows are kept on the device and not sent to the server; a signed-in fan's follows are sent to the server. After each follow the system SHALL look up the artist's concerts already in the catalog and count the followed artists that have upcoming concerts; it SHALL NOT start a concert search itself (a first follow starts one on the server, as the story stories/follow-an-artist describes). A follow SHALL show at once; following an artist that is already followed SHALL change nothing; when a signed-in fan's follow fails, it SHALL be undone, the artist's bubble returns and an error snack is shown. While the fan is onboarding, the onboarding progress in the page header SHALL show how close the timetable is to ready and SHALL turn into a link to the Timetable when ready. Navigation to the Timetable is never forced — the Timetable is always reachable from the Timetable tab of the bottom navigation at the fan's own pace.
+
+#### Scenario: Guest user follows artist via bubble tap
+
+- **WHEN** a guest user (in onboarding) taps an artist bubble
+- **THEN** the system SHALL trigger the absorption animation
+- **AND** the system SHALL keep the follow on the device
+- **AND** the system SHALL look up the artist's concerts already in the catalog
+- **AND** the system SHALL NOT call any backend RPC for the follow operation itself
+
+#### Scenario: Guest follow default hype level
+
+- **WHEN** a guest follows an artist
+- **THEN** the follow is kept on the device at hype level Nearby
+
+#### Scenario: Ready timetable is offered without a spotlight
+
+- **WHEN** an onboarding fan's follows reach the ready value of the onboarding progress
+- **THEN** the header progress becomes the 「完成しました！」 link
+- **AND** no spotlight or coach mark is shown on the bottom navigation
+- **AND** the fan MAY open the Timetable from the Timetable tab at any time, ready or not
+
+#### Scenario: Pre-seeded follows on page reload
+
+- **WHEN** the discovery page loads during onboarding
+- **THEN** the system SHALL restore the follows kept on the device into the active follow list
+- **AND** the system SHALL look up the catalog's concerts for every restored artist
+
+#### Scenario: Snack notification on concert found
+
+- **WHEN** the lookup for a followed artist finds at least one concert in the catalog
+- **THEN** the system SHALL display a snack notification indicating the artist has upcoming events
+
+#### Scenario: Following an already-followed artist
+
+- **WHEN** a fan taps an artist they already follow
+- **THEN** nothing changes and no request is sent
+
+#### Scenario: Signed-in follow fails
+
+- **WHEN** a signed-in fan follows an artist and the follow fails
+- **THEN** the artist is no longer shown as followed and its bubble returns to the field
+- **AND** an error snack tells the fan that the follow failed
+
 ### Requirement: Onboarding progress in the page header
 While the fan is onboarding, the Discovery screen SHALL show, at the trailing end of the page header, how close the fan's timetable is to ready, so that it takes no height from the bubble field. Its value SHALL be (followed artists without a found concert) / 5 + (followed artists with a found concert) / 3, capped at 1, where a concert is found for an artist when the catalog lookup after its follow returns at least one concert. Below 1 it SHALL show a ring filled to the value in the same gradient the onboarding progress bar used, the text 「完成まで」 and the value in percent; the ring SHALL move to a new value with a short animation (none with a reduced-motion preference). At 1 it SHALL become a link labelled 「完成しました！」 that opens the Timetable, with an icon of the finished timetable that invites the tap in place of an arrow; its accessible name also says where it leads (「タイムテーブルを見る」). It SHALL expose its value to assistive technology as a progress value from 0 to 100 percent, labelled 「タイムテーブル完成まで」. It SHALL be shown only on Discovery's artist bubbles: hidden in search mode and on the Concerts view, and not shown once onboarding is complete. When the notification bell also shows in the header, the progress SHALL sit before the bell.
 
