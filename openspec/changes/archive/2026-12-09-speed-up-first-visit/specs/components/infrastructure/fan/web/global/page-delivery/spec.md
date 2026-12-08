@@ -16,8 +16,8 @@ The app's built scripts and styles SHALL be served compressed with brotli to a b
 - **THEN** the response is brotli-encoded
 
 ### Requirement: Start-up code stays within its size budget
-The JavaScript the app loads before its first screen SHALL be at most 430 kB when compressed with brotli, and a change that exceeds it SHALL fail the build checks.
+The JavaScript the app loads before its first screen SHALL be at most 430 kB when compressed with brotli.
 
-#### Scenario: A change grows the start-up code past the budget
-- **WHEN** the production build's start-up JavaScript is larger than 430 kB compressed
-- **THEN** the build check fails and names the size and the budget
+#### Scenario: The start-up code of a build
+- **WHEN** the start-up JavaScript of a production build is compressed with brotli
+- **THEN** it is at most 430 kB

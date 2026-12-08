@@ -1,12 +1,25 @@
 ## ADDED Requirements
 
 ### Requirement: Analytics does not delay Discovery's first artist name
-When the app is opened on Discovery, the analytics SDK and the session recorder SHALL start loading only once the first artist name is drawn, the fan moves to another screen, or 10 s pass. Events the app itself captures before the SDK is ready SHALL be kept and sent once it is. The screen the fan is on when the SDK becomes ready gets its page view then, once; a screen the fan left before that gets none. A visit that ends before then sends nothing.
+When the app is opened on Discovery, the analytics SDK and the session recorder SHALL start loading only once the first artist name is drawn, the fan moves to another screen, the app sends an error report (`components/infrastructure/fan/web/global/error-banner`), or 10 s pass. Up to 100 events the app itself captures before the SDK is ready SHALL be kept and sent once it is, unless the fan signs out first. The screen the fan is on when the SDK becomes ready gets its page view then, once; a screen the fan left before that gets none. A visit that ends before then sends nothing, except that a start of sign-up or sign-in is kept on the device and sent when the SDK next loads (`stories/sign-up-or-sign-in`).
 
 #### Scenario: A fan opens Discovery
 - **WHEN** a fan opens the app on Discovery and no artist name is drawn yet
 - **THEN** the analytics SDK is not requested
 - **AND** it is requested once the first artist name is drawn
+
+#### Scenario: An error before the first artist name
+- **WHEN** the app sends an error report on Discovery before an artist name is drawn
+- **THEN** the analytics SDK is requested
+
+#### Scenario: An event before the SDK is ready
+- **WHEN** the app captures an event before the SDK is ready
+- **THEN** the event is sent once the SDK is ready
+
+#### Scenario: A visit ends before the SDK is ready
+- **WHEN** the fan closes the app before the SDK is ready
+- **THEN** the SDK is not requested
+- **AND** the captured event is not sent
 
 #### Scenario: A fan stays on Discovery
 - **WHEN** the SDK becomes ready while the fan is still on Discovery
