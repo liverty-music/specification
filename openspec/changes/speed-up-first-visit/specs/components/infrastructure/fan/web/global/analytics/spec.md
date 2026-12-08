@@ -1,12 +1,20 @@
 ## ADDED Requirements
 
 ### Requirement: Analytics does not delay Discovery's first artist name
-When the app is opened on Discovery, the analytics SDK and the session recorder SHALL start loading only once the first artist name is drawn, the fan moves to another screen, or 10 s pass. Events the app itself captures before the SDK is ready SHALL be kept and sent once it is. Page views and page leaves are recorded by the SDK, so there are none for the time before it is ready (see "Every screen change and every leave is recorded"). A visit that ends before then sends nothing.
+When the app is opened on Discovery, the analytics SDK and the session recorder SHALL start loading only once the first artist name is drawn, the fan moves to another screen, or 10 s pass. Events the app itself captures before the SDK is ready SHALL be kept and sent once it is. The screen the fan is on when the SDK becomes ready gets its page view then, once; a screen the fan left before that gets none. A visit that ends before then sends nothing.
 
 #### Scenario: A fan opens Discovery
 - **WHEN** a fan opens the app on Discovery and no artist name is drawn yet
 - **THEN** the analytics SDK is not requested
 - **AND** it is requested once the first artist name is drawn
+
+#### Scenario: A fan stays on Discovery
+- **WHEN** the SDK becomes ready while the fan is still on Discovery
+- **THEN** one page view is sent for Discovery
+
+#### Scenario: A screen left before the SDK is ready
+- **WHEN** the fan moves from Discovery to the Timetable before the SDK is ready
+- **THEN** one page view is sent, for the Timetable
 
 #### Scenario: Discovery draws no artist name
 - **WHEN** 10 s pass on Discovery without an artist name
