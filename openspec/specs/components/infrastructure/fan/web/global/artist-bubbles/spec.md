@@ -33,7 +33,7 @@ The system SHALL provide satisfying visual feedback when users select artists by
 
 #### Scenario: First follow has maximum visual impact
 - **WHEN** the user follows their first artist (followCount goes from 0 to 1)
-- **THEN** the orb radius SHALL increase from 60 to 68
+- **THEN** the orb radius SHALL grow from its zero-follow to its one-follow radius (Stage-level escalation system: 24 px to 32.4 px on a 600 px tall field)
 - **AND** the breathing pulse SHALL begin
 - **AND** the visible particle count SHALL increase noticeably
 
