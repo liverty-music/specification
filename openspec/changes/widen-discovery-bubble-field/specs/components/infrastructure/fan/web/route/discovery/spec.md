@@ -295,6 +295,103 @@ While the fan is a guest, each follow that takes effect SHALL send one usage ana
 - **WHEN** an onboarding fan's follow from search results makes the header progress ready
 - **THEN** no timetable-ready event is sent until the search is closed and the header progress is shown
 
+### Requirement: Following artists on Discovery
+
+The system SHALL provide an engaging, gamified interface for users to discover and follow artists from the catalog's artist listings. A guest's follows are kept on the device and not sent to the server; a signed-in fan's follows are sent to the server. After each follow the system SHALL look up the artist's concerts already in the catalog and count the followed artists that have upcoming concerts; it SHALL NOT start a concert search itself (a first follow starts one on the server, as the story stories/follow-an-artist describes). A follow SHALL show at once; following an artist that is already followed SHALL change nothing; when a signed-in fan's follow fails, it SHALL be undone, the artist's bubble returns and an error snack is shown. While the fan is onboarding, the onboarding progress in the page header SHALL show how close the timetable is to ready and SHALL turn into a button to the Timetable when ready. Navigation to the Timetable is never forced — the Timetable is always reachable from the Timetable tab of the bottom navigation at the fan's own pace.
+
+#### Scenario: Guest user follows artist via bubble tap
+
+- **WHEN** a guest user (in onboarding) taps an artist bubble
+- **THEN** the system SHALL trigger the absorption animation
+- **AND** the system SHALL keep the follow on the device
+- **AND** the system SHALL look up the artist's concerts already in the catalog
+- **AND** the system SHALL NOT call any backend RPC for the follow operation itself
+
+#### Scenario: Guest follow default hype level
+
+- **WHEN** a guest follows an artist
+- **THEN** the follow is kept on the device at hype level Nearby
+
+#### Scenario: Ready timetable is offered without a spotlight
+
+- **WHEN** an onboarding fan's follows reach the ready value of the onboarding progress
+- **THEN** the header progress becomes the 「完成しました！」 button
+- **AND** no spotlight or coach mark is shown on the bottom navigation
+- **AND** the fan MAY open the Timetable from the Timetable tab at any time, ready or not
+
+#### Scenario: Pre-seeded follows on page reload
+
+- **WHEN** the discovery page loads during onboarding
+- **THEN** the system SHALL restore the follows kept on the device into the active follow list
+- **AND** the system SHALL look up the catalog's concerts for every restored artist
+
+#### Scenario: Snack notification on concert found
+
+- **WHEN** the lookup for a followed artist finds at least one concert in the catalog
+- **THEN** the system SHALL display a snack notification indicating the artist has upcoming events
+
+#### Scenario: Following an already-followed artist
+
+- **WHEN** a fan taps an artist they already follow
+- **THEN** nothing changes and no request is sent
+
+#### Scenario: Signed-in follow fails
+
+- **WHEN** a signed-in fan follows an artist and the follow fails
+- **THEN** the artist is no longer shown as followed and its bubble returns to the field
+- **AND** an error snack tells the fan that the follow failed
+
+### Requirement: Artists view on the Discovery tab
+The system SHALL provide the onboarding Artists view as a reusable discovery experience on the Discovery tab, with a simplified grid layout. After following an artist, the Discovery page SHALL call `ConcertService.ListByArtist` to check for existing concerts and update the onboarding progress. The page SHALL NOT call `SearchNewConcerts` directly.
+
+#### Scenario: Default Artists view display
+- **WHEN** the Discovery tab is opened
+- **THEN** the system SHALL display the physics-based artist Artists view (same as onboarding)
+- **AND** the Discovery Orb SHALL be displayed at the bottom
+- **AND** tapping a bubble SHALL trigger the absorption animation and follow the artist (kept on the device for a guest, sent to the server for a signed-in fan)
+- **AND** the page SHALL be laid out as the search bar and the bubble area filling the rest, with the onboarding progress in the page header while onboarding, with no genre filter
+
+#### Scenario: Already-followed artists
+- **WHEN** the bubble field is shown
+- **THEN** no bubble SHALL represent an artist the fan already follows, as "Bubble field deduplication" states
+- **AND** a bubble SHALL leave the field as soon as its artist is followed
+
+#### Scenario: Concert check after follow uses List RPC
+- **WHEN** a user follows an artist from the Discovery page (bubble tap or search follow)
+- **THEN** the page SHALL call `ConcertService.ListByArtist(artistId)` to check for existing upcoming concerts
+- **AND** SHALL NOT call `SearchNewConcerts`
+- **AND** if concerts exist, the page SHALL show a snack notification and count the artist as having a found concert for the onboarding progress
+
+#### Scenario: Concert check at page load uses List RPC
+- **WHEN** the Discovery page loads and there are pre-seeded guest follows
+- **THEN** the page SHALL call `ConcertService.ListByArtist(artistId)` for each followed artist
+- **AND** SHALL NOT call `SearchNewConcerts`
+- **AND** each artist that has stored concerts SHALL count as having a found concert for the onboarding progress
+
+### Requirement: The search bar's trailing slot
+
+The Discovery search bar SHALL hold one control in its trailing slot at a time: the Clear control while the query is not empty, and the Reset control otherwise. Focusing the search bar SHALL open nothing under it. Pressing Enter in the search bar, and the 2000 ms wait before a search is sent, are unchanged.
+
+#### Scenario: At rest
+
+- **WHEN** Discovery is opened
+- **THEN** the search bar's trailing slot shows the Reset control, and the bubble area starts directly under the search bar
+
+#### Scenario: Focus opens nothing
+
+- **WHEN** the fan focuses the search bar while its query is empty
+- **THEN** nothing opens under the search bar and the bubble field is not rebuilt
+
+#### Scenario: Typing swaps Reset for Clear
+
+- **WHEN** the fan types the first character of a query
+- **THEN** the Clear control takes the trailing slot in place of Reset, and search mode begins
+
+#### Scenario: Clearing restores Reset
+
+- **WHEN** the fan clears the query
+- **THEN** the Reset control takes the trailing slot again
+
 ## REMOVED Requirements
 
 ### Requirement: Small-screen bubble and orb density adaptation
