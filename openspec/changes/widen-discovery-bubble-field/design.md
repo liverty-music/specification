@@ -37,7 +37,7 @@ Alternative: estimate the field's height before layout from `window.innerHeight`
 
 ### D2. A fixed fetch pool, interleaved by seed
 
-`fetchSeedSimilar` asks each seed for `floor(MAX_BUBBLES / seeds)` and orders the answers round-robin (the first artist of each seed, then the second of each, ...) both for the progressive reveal and the final field, so the first `displayCount` members draw from every seed. Members beyond `displayCount` stay in the field; when a shown bubble leaves (a follow, an eviction), the next member enters through the existing reconcile. Ghosts stay `makeGhostArtists(MAX_BUBBLES)`; the canvas already shows only the first `displayCount` of them.
+`fetchSeedSimilar` asks each seed for `floor(MAX_BUBBLES / seeds)` and orders the answers round-robin (the first artist of each seed, then the second of each, ...) both for the progressive reveal and the final field, so the first `displayCount` members draw from every seed. Members beyond `displayCount` stay in the field; when a shown bubble leaves (a follow), the next member enters through the existing reconcile. The field order is display priority: `insertAt` (similar artists of a tap, a restored bubble) puts the new artists first instead of appending them, so they show at once at the tap position; the shown bubbles they push past `displayCount` fade out and stay in the field, and the merge drops members past 50 from the end. After a few taps the end of the shown part holds the earliest-entered bubbles, so the bubbles that leave the screen are still the oldest. Today, below 390 px, appended similar artists land past the 30 shown and only some of them appear; putting them first removes that. Ghosts stay `makeGhostArtists(MAX_BUBBLES)`; the canvas already shows only the first `displayCount` of them.
 
 Alternative: keep sizing `ListSimilar` to the display count. Rejected: it needs the count before layout (see D1) and gives no reserve.
 
@@ -55,7 +55,7 @@ The 0.11 ratio and the 3-follow floor are starting values to check on a Pixel-cl
 
 The route keeps owning the progress (its `showProgressRow`, `readiness` and ready analytics stay), and renders `<onboarding-progress>` with Aurelia's `portal` attribute into a target element the app shell places in the page header's slot before the notification bell. The progress row and its grid row are removed from `discovery-route.html` / `.css`.
 
-`onboarding-progress` changes from label + bar + number to a ring + 「完成まで」 + number, with `aria-label` 「タイムテーブル完成まで」 on the progressbar. The ring draws the meter's `--_band` gradient (moved to a shared custom property, so the bar's gradient is defined once) through a conic mask; the spark flare and the reduced-motion handling of `onboarding-progress-meter` carry over to the ring. The ready state (`onboarding-ready-link`, 「完成しました！」) is unchanged and shown in the same place.
+`onboarding-progress` changes from label + bar + number to a ring + 「完成まで」 + number, with `aria-label` 「タイムテーブル完成まで」 on the progressbar. The ring draws the meter's `--_band` gradient (moved to a shared custom property, so the bar's gradient is defined once) through a conic mask; the spark flare and the reduced-motion handling of `onboarding-progress-meter` carry over to the ring. The ready state (`onboarding-ready-link`, 「完成しました！」) keeps its words and icon but takes the header's size: its visible box is no taller than the title line (32 px), and its 48 px touch target extends into the header's padding through a pseudo-element, so the header keeps its height (`page-header.css`: 12 px padding, 8 px below 700 px of height). Today the link sets `min-block-size: var(--md-sys-target-size)` (48 px), which would grow the header to about 72 px.
 
 Alternative: a singleton service that the shell reads to render the progress itself. Rejected: it would move route state (search mode, view) into a service only to cross the shell boundary, which the portal does without new state. If the portal cannot target the shell-owned slot (to be confirmed against the Aurelia 2 `portal` docs at implementation), fall back to this service.
 
@@ -65,12 +65,12 @@ The tile's margin keeps `calc(50% + var(--orb-max-r) + var(--space-s))`; `--orb-
 
 ### D7. Frame budget setup
 
-The frame budget is measured by hand (frame timings in `frame-timings.ts`, no automated test); the reference viewport becomes 412 × 1,200 px so that 50 bubbles still show, keeping the budget as strict as before.
+The frame budget is measured by hand (frame timings in `frame-timings.ts`, no automated test); the reference viewport becomes 412 × 1,200 px. Without browser chrome the page header (57 px), the search bar with its gap (68 px) and the navigation bar (64 px) leave a 1,011 px field, which holds 56 by D1 and is capped at 50, so the budget stays as strict as before (a field of 910 px or more shows 50).
 
 ## Risks / Trade-offs
 
 - [The FAB covers the orb's bottom 12 px, and the absorption aims at the orb's centre] → the centre stays above the FAB at every radius ≥ 24 px; check the comet trail on device.
 - [A grown orb hides behind bubbles, so its growth reads less on a full field] → agreed with the owner: the overlap is small with the lower baseline, as the light rays already overlap the field.
-- [The display count drops on short screens (375 × 667 shows about 20)] → intended; the field is filled at 75 %, and members wait in the field.
+- [The display count drops on short screens: a 375 × 667 screen in a browser leaves a field of about 381 px, which shows 17; without browser chrome (495 px) it shows 23] → intended; the field is filled at 75 %, and members wait in the field. The 15 floor applies only below about 340 px of field height.
 - [`ListSimilar` asks for up to 10 per seed with 5 seeds instead of 6 below 390 px] → `ListTop` already asks for 50 on every screen; check the backend latency of `ListSimilar` at limit 10 in prod logs before merging.
 - [Visual baselines of Discovery and the onboarding flow change] → regenerate with the `visual-baselines` skill in the same PR.

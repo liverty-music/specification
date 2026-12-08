@@ -55,16 +55,20 @@ The bubble field SHALL take every height between the search bar and the bottom n
 The orb SHALL sit at the bottom centre of the field on one baseline at every screen width: the FAB in the navigation bar's notch covers the orb's bottom edge by 12 px, and the orb grows upward from that baseline.
 
 #### Scenario: A tall phone shows about 30 bubbles
-- **WHEN** a guest opens Discovery on a 412 × 915 px screen
-- **THEN** the field shows as many bubbles as 75 % of its area above the floor holds at 4,480 px² each, which is between 25 and 35 bubbles
+- **WHEN** a guest opens Discovery and the bubble field is 412 px wide and 578 px tall (a Pixel-class phone in a browser)
+- **THEN** the field shows 30 bubbles
 - **AND** no bubble is drawn on top of another at rest
 
 #### Scenario: A short narrow phone shows fewer bubbles
-- **WHEN** a guest opens Discovery on a 375 × 667 px screen
-- **THEN** the field shows fewer bubbles than on the 412 × 915 px screen, and at least 15
+- **WHEN** a guest opens Discovery and the bubble field is 375 px wide and 381 px tall
+- **THEN** the field shows 17 bubbles
+
+#### Scenario: A very small field shows 15 bubbles
+- **WHEN** the bubble field is 375 px wide and 330 px tall, where the area alone would hold 14
+- **THEN** the field shows 15 bubbles
 
 #### Scenario: A large screen is capped at 50
-- **WHEN** the field's area above its floor would hold more than 50 bubbles
+- **WHEN** the bubble field is 412 px wide and 1,011 px tall, where the area would hold 56
 - **THEN** the field shows 50 bubbles
 
 #### Scenario: Follows do not change the count
@@ -111,7 +115,7 @@ The system SHALL provide a gamified artist discovery interface using a "DNA Extr
 - **AND** these elements SHALL NOT compete with the foreground bubbles and orb for attention
 
 ### Requirement: Physics-Based Bubble Animation
-The system SHALL implement smooth, natural bubble movement using physics simulation. With a field showing 50 bubbles on the frame reference setup, the bubble field SHALL keep a median frame interval of at most 17 ms and a 95th-percentile frame interval of at most 34 ms while the fan does not touch it, and in the 2.5 s after a tap on a bubble no frame SHALL take longer than 200 ms and at most 5 frames SHALL take longer than 50 ms, each as the median of about 5 runs. The frame reference setup is desktop Chrome with GPU rendering, device emulation at a 412 × 1,200 px viewport (tall enough for the field to show 50 bubbles), and 4x CPU throttling, on a guest's field of 50 artists. The bounds hold with motion enabled; decorative animations elsewhere on the screen count toward them.
+The system SHALL implement smooth, natural bubble movement using physics simulation. With a field showing 50 bubbles on the frame reference setup, the bubble field SHALL keep a median frame interval of at most 17 ms and a 95th-percentile frame interval of at most 34 ms while the fan does not touch it, and in the 2.5 s after a tap on a bubble no frame SHALL take longer than 200 ms and at most 5 frames SHALL take longer than 50 ms, each as the median of about 5 runs. The frame reference setup is desktop Chrome with GPU rendering, device emulation at a 412 × 1,200 px viewport (where the bubble field is about 1,011 px tall and shows 50 bubbles), and 4x CPU throttling, on a guest's field of 50 artists. The bounds hold with motion enabled; decorative animations elsewhere on the screen count toward them.
 
 #### Scenario: Realistic bubble physics
 - **WHEN** artist bubbles are displayed
@@ -156,8 +160,8 @@ The system SHALL initialize the bubble pool differently based on whether the use
 - **AND** the pool SHALL order the seeds' artists in turn, one from each seed before the second from any seed, so that the bubbles the field shows come from every seed
 
 #### Scenario: A small screen shows artists of every seed
-- **WHEN** the initial load takes the similar-seed path with 5 seeds and the field shows 20 bubbles
-- **THEN** the 20 bubbles shown include artists similar to each of the 5 seeds
+- **WHEN** the initial load takes the similar-seed path with 5 seeds and the field shows 17 bubbles
+- **THEN** the 17 bubbles shown include artists similar to each of the 5 seeds
 - **AND** the remaining artists stay in the pool, outside the field
 
 #### Scenario: Seed results are revealed as each seed answers
@@ -189,6 +193,36 @@ The system SHALL initialize the bubble pool differently based on whether the use
 - **AND** the restored followed-artist IDs SHALL be used for deduplication when loading the initial bubble pool
 - **AND** the restored followed artists SHALL be passed as input when initializing the bubble pool
 
+### Requirement: Similar Artist Chain Reaction
+The system SHALL generate new artist recommendations dynamically using the backend ArtistService.ListSimilar RPC with a limit parameter. Tapping an artist bubble SHALL follow the artist; the follow shows at once and does not wait for the server. New bubbles SHALL be added to the bubble field under the field's capacity and deduplication rules.
+
+#### Scenario: Similar artist bubble spawning
+- **WHEN** a user taps an artist bubble
+- **THEN** the system SHALL call the backend `ArtistService.ListSimilar` RPC with the selected artist's ID and `limit=30`
+- **AND** the system SHALL deduplicate the results (excluding seen and followed artists)
+- **AND** the system SHALL put the results first in the bubble field, so they are shown at once; the shown bubbles they push past the number the field shows SHALL fade out and wait in the field behind them, and members past 50 SHALL leave the field from its end
+- **AND** bubbles pushed out SHALL be faded out before new bubbles spawn
+- **AND** new bubbles representing similar artists SHALL spawn from the original bubble's position
+- **AND** the new bubbles SHALL appear with a "pop" emergence animation
+- **AND** the new bubbles SHALL integrate into the physics-based layout
+
+#### Scenario: Follow RPC called on bubble tap
+- **WHEN** a user taps an artist bubble
+- **THEN** the artist SHALL show as followed at once, before any server answer
+- **AND** for a guest the follow SHALL be kept on the device and no request SHALL be sent for the follow itself
+- **AND** for a signed-in fan the follow SHALL be sent to the server, and if it fails the follow SHALL be undone and the artist's bubble SHALL return to the field
+
+#### Scenario: Similar artist spawning after search follow
+- **WHEN** a user follows an artist from the search results and the absorption animation completes
+- **THEN** the system SHALL trigger the same similar artist loading as a direct bubble tap
+- **AND** new similar artist bubbles SHALL spawn from the horizontal centre of the canvas, 17% of the canvas height from its top
+
+#### Scenario: Similar artists push the oldest shown bubbles out of sight
+- **WHEN** the field shows 30 bubbles and holds 45 members, and a tap brings 10 new similar artists
+- **THEN** the 10 new artists are shown, spawning from the tapped bubble's position
+- **AND** the 10 shown bubbles that entered the field earliest fade out and stay in the field behind the shown ones
+- **AND** the field holds 50 members, the last 5 having left it
+
 ### Requirement: Bubble Field Consistency and Capacity Enforcement
 
 The discovery page SHALL manage the current display field (`Artist[]`) as the
@@ -215,9 +249,9 @@ coordinating pool eviction with physics fade-out in a single atomic operation.
 - **AND** no orphaned physics bodies SHALL remain
 
 #### Scenario: Eviction synchronizes pool and physics
-- **WHEN** the field owner evicts oldest bubbles to make room for new ones
-- **THEN** the evicted physics bodies SHALL fade out
-- **AND** the evicted artists SHALL be removed from the field
+- **WHEN** new members put first in the field push shown bubbles past the number the field shows, or members past 50 leave the field
+- **THEN** the physics bodies of the bubbles no longer shown SHALL fade out
+- **AND** the members past 50 SHALL be removed from the field
 - **AND** the physics body count SHALL equal the number of field members shown after eviction completes
 
 #### Scenario: Background refresh preserves render parity
@@ -232,9 +266,9 @@ coordinating pool eviction with physics fade-out in a single atomic operation.
 
 #### Scenario: Adding bubbles exceeding capacity
 - **WHEN** new bubbles are added and current count plus new count exceeds 50
-- **THEN** the discovery page SHALL first fade out the oldest physics bodies (FIFO)
-- **AND** SHALL remove the corresponding pool entries
-- **AND** SHALL then add the new bubbles to both pool and physics
+- **THEN** the discovery page SHALL first fade out the physics bodies of the shown bubbles the new ones push out of sight
+- **AND** SHALL remove the members past 50 from the end of the field
+- **AND** SHALL then add the new bubbles to the front of the field and to physics
 - **AND** the total count SHALL NOT exceed 50
 
 ### Requirement: Physics layer is a pure projection of the field
