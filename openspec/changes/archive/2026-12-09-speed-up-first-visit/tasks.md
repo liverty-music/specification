@@ -10,3 +10,4 @@
 - [x] 1.6 Release, and confirm in production: the policy header, brotli on the assets of the four apps, no admin or organizer chunk in `sw.js`, and Lighthouse before and after on Discovery
 - [x] 1.7 Correct the pre-init analytics queue comment, which still bounds the wait at 2 s (found by verify), and release it
 - [x] 1.8 Cover the clauses the archive review found without a scenario: tests for an early error report, an event before the SDK is ready and a visit that ends before it; release
+- [x] 1.9 Add the scenarios for the 100-event cap and the sign-out discard, make their tests able to fail, and release

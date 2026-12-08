@@ -17,9 +17,16 @@ When the app is opened on Discovery, the analytics SDK and the session recorder 
 - **THEN** the event is sent once the SDK is ready
 
 #### Scenario: A visit ends before the SDK is ready
-- **WHEN** the fan closes the app before the SDK is ready
-- **THEN** the SDK is not requested
-- **AND** the captured event is not sent
+- **WHEN** the app captures an event and the fan closes the app before the SDK is ready
+- **THEN** the event is not sent
+
+#### Scenario: More than 100 events before the SDK is ready
+- **WHEN** the app captures 150 events before the SDK is ready
+- **THEN** the first 100 are sent once it is
+
+#### Scenario: Signing out before the SDK is ready
+- **WHEN** the fan signs out after the app captured an event and before the SDK is ready
+- **THEN** the event is not sent
 
 #### Scenario: A fan stays on Discovery
 - **WHEN** the SDK becomes ready while the fan is still on Discovery
