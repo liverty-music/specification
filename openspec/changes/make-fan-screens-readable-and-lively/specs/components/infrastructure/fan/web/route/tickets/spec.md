@@ -2,14 +2,15 @@
 
 ### Requirement: Each event is shown as its stage
 
-Each event's card SHALL be headed by the series' cover image with the performing artists' names and the event's title over it, under stage lights and a crowd drawn by the app; without a cover image, or when it cannot be loaded, the lights and the crowd SHALL stand without it. The date SHALL be the largest text of the card after the artist's name. The card SHALL state how near the event is, by the venue's calendar date:
+Each event's card SHALL be headed by the series' cover image with the performing artists' names and the event's title over it, under stage lights and a crowd drawn by the app; without a cover image, or when it cannot be loaded, the lights and the crowd SHALL stand without it. The date SHALL be the largest text of the card after the artist's name. The card SHALL state how near the event is, by the venue's calendar date. The first row of this table that applies decides the label:
 
 | the event | label (ja / en) |
 |---|---|
-| on a later date, N days from today | あとN日! / N days to go! |
-| today | ついに当日!! / It's today!! |
-| every ticket of it that is not 無効 or リセール済み is 入場済み | 参戦済み / You were there |
-| on an earlier date, otherwise | no label |
+| holds no ticket that is 未入場, 出品中 or 入場済み (every one is 無効 or リセール済み) | no label |
+| holds a ticket that is 入場済み and none that is 未入場 or 出品中 | 参戦済み / You were there |
+| is on an earlier date | no label |
+| is today | ついに当日!! / It's today!! |
+| is N days from today | あとN日! / N days to go! |
 
 A card whose label is 参戦済み SHALL also show a stamp reading 入場済.
 
@@ -22,8 +23,12 @@ A card whose label is 参戦済み SHALL also show a stamp reading 入場済.
 - **THEN** its card shows ついに当日!!
 
 #### Scenario: After entry
-- **WHEN** every one of the fan's tickets for an event is 入場済み
-- **THEN** its card shows 参戦済み and the 入場済 stamp
+- **WHEN** every one of the fan's tickets for an event is 入場済み, on the event's date
+- **THEN** its card shows 参戦済み and the 入場済 stamp, not ついに当日!!
+
+#### Scenario: Every ticket refunded or resold
+- **WHEN** every one of the fan's tickets for an event is 無効 or リセール済み
+- **THEN** its card shows no label and no stamp
 
 #### Scenario: No cover image
 - **WHEN** an event's series has no cover image
@@ -31,7 +36,7 @@ A card whose label is 参戦済み SHALL also show a stamp reading 入場済.
 
 ### Requirement: The stage moves for the nearest event
 
-While Animation is on (route/settings "The fan can stop the decorative motion"), the card of the nearest event that is today or later and not 参戦済み SHALL move: the lights sweep, the crowd jumps, a shine runs across the artist's name, the label beats, the date drops in, the entry button glows and the ticket rows slide in. On the day of the event, confetti SHALL burst once when the screen is shown; tapping the label SHALL burst it again. Every other card SHALL stand still, and the motion SHALL stop while its card is off the screen. While Animation is off, every card SHALL stand still and no confetti SHALL burst.
+While Animation is on (route/settings "The fan can stop the decorative motion"), the card of the nearest event whose label is あとN日! or ついに当日!! SHALL move: the lights sweep, the crowd jumps, a shine runs across the artist's name, the label beats, the date drops in, the entry button glows and the ticket rows slide in. On the day of the event, confetti SHALL burst once when the screen is shown; tapping the label SHALL burst it again. Every other card SHALL stand still, and the motion SHALL stop while its card is off the screen. While Animation is off, every card SHALL stand still and no confetti SHALL burst.
 
 #### Scenario: Two upcoming events
 - **WHEN** a fan with tickets for two upcoming events opens the screen with Animation on
