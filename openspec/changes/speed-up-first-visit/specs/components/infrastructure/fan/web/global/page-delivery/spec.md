@@ -8,6 +8,13 @@ Every page of the app SHALL send its Content Security Policy as a response heade
 - **THEN** the response carries the `Content-Security-Policy` header
 - **AND** the document declares no policy of its own
 
+### Requirement: Scripts and styles are served compressed
+The app's built scripts and styles SHALL be served compressed with brotli to a browser that accepts it.
+
+#### Scenario: A browser that accepts brotli asks for a script
+- **WHEN** a browser that accepts brotli requests one of the app's built scripts
+- **THEN** the response is brotli-encoded
+
 ### Requirement: Start-up code stays within its size budget
 The JavaScript the app loads before its first screen SHALL be at most 430 kB when compressed with brotli, and a change that exceeds it SHALL fail the build checks.
 

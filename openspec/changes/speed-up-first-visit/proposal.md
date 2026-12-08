@@ -7,9 +7,9 @@ A first visit to Discovery on a slow phone shows nothing for many seconds (liver
 ## What Changes
 
 - Pages send their Content Security Policy as a response header, so the browser can look ahead for scripts while it parses.
-- The fan app's start-up JavaScript is served precompressed and has a size budget.
+- The fan app's scripts and styles are served precompressed, and its start-up JavaScript has a size budget.
 - On Discovery, the usage analytics SDK and the session recorder load after the first artist name.
-- The fan service worker no longer caches admin console code.
+- The fan service worker no longer caches console code (admin or organizer).
 
 ## Capabilities
 
