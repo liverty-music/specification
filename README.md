@@ -12,7 +12,12 @@ This repository is also the **OpenSpec store** `openspec-store`: every spec and 
 2. **Implement** with `/opsx:apply <change>` in one session that holds the change's worktree in every affected repository (locally a Claude Desktop session, in the cloud a thread with all four repositories). It carries every task, in task order, through merge, Release and the production check, reading a repository's `AGENTS.md` before working there. `/opsx:apply` reads the change from the store. Task check-offs and spike results land directly in the `specification` checkout's working tree (on `main`, uncommitted) through the store pointer; nothing in that checkout is committed until close-out.
 3. **Proto first** when the contract changes: the `specification` PR merges, a GitHub Release (`vX.Y.Z`) triggers BSR generation, then `backend` / `frontend` consume the generated types. Downstream work starts early against placeholder types; see [AGENTS.md](AGENTS.md) for the rules.
 4. **Open the implementation PRs.** Every PR fills the *OpenSpec Traceability* section of its template (`OpenSpec-Change`, store commit). Merge order: `specification` → Release/BSR → `backend` / `frontend`; `cloud-provisioning` is independent.
-5. **Close out** here once the implementation PRs have merged and the release is confirmed in production: `/opsx:verify <change>`, then archive in a worktree that carries the change's latest progress, committing only that change's paths:
+5. **Close out** here once the implementation PRs have merged and the release is confirmed in production. Before archiving:
+
+   - **Every PR of the change has shipped.** List every PR that cites the change (its `OpenSpec-Change` field) or was merged while the change was worked on, including follow-ups such as test, copy or dependency fixes. For each one in a repository that ships releases, `git tag --contains <merge-sha>` names a release, and that release was checked in production. A PR with no release is released and checked first. `/opsx:verify` reads only the code, so it does not check this.
+   - **Run `/opsx:verify <change>`** and fix every valid finding before the archive, whatever its severity (CRITICAL, WARNING or SUGGESTION). Fix it in the repository that owns it; work the change did not plan is added to its tasks first. A finding that is not valid is answered with the evidence.
+
+   Then archive in a worktree that carries the change's latest progress, committing only that change's paths. A hook checks `openspec validate --strict`, unchecked tasks and scenario coverage when `openspec archive` runs; it does not replace the two steps above.
 
    ```bash
    S=<path-to-this-checkout>

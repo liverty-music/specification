@@ -45,7 +45,9 @@
     3. Proto first when the contract changes (see dependency-order below).
     4. Each PR cites the change in its OpenSpec Traceability section.
     5. After the implementation PRs merge and production is confirmed:
-       /opsx:verify, then archive in a `<change>-archive` worktree here, adding
+       check that every PR of the change is in a release checked in
+       production, run /opsx:verify and fix every valid finding of any
+       severity, then archive in a `<change>-archive` worktree here, adding
        only that change's paths (README "Lifecycle of a change" step 5).
     Cloud (Claude Project with all four repos): the environment setup script
     installs the OpenSpec CLI; at thread start run `openspec doctor` and, if the
