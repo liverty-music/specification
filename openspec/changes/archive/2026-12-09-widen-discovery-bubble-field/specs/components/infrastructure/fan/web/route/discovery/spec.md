@@ -50,7 +50,7 @@ While the fan is onboarding, the Discovery screen SHALL show, at the trailing en
 
 ### Requirement: The bubble field's size sets how many bubbles it shows
 
-The bubble field SHALL take every height between the search bar and the bottom navigation bar. Its floor (the line no bubble crosses) SHALL stay in one place for a visit, set as the artist-bubbles surface states, and SHALL move only when the field itself changes size. The number of bubbles the field shows at once SHALL be 75 % of the field's area above its floor divided by 4,480 px² (the mean area of a bubble), rounded down, and at least 15 and at most 50. It SHALL be worked out from the field's measured size, at every screen width alike, and again whenever the field changes size; a follow, the orb's growth and the arrival of artists SHALL NOT change it. Every bubble SHALL keep its size whatever the count. The field SHALL fade out at its top edge, so that bubbles dissolve toward the search bar rather than being cut off.
+The bubble field SHALL take every height between the search bar and the bottom navigation bar. Its floor (the line no bubble crosses) SHALL stay in one place for a visit, set as the artist-bubbles surface states; while the swap tile is shown, the floor SHALL stay at least 12 px above the tile's top, and SHALL move only when the field itself changes size. The number of bubbles the field shows at once SHALL be 75 % of the field's area above its floor divided by 4,480 px² (the mean area of a bubble), rounded down, and at least 15 and at most 50. It SHALL be worked out from the field's measured size, at every screen width alike, and again whenever the field changes size; a follow, the orb's growth and the arrival of artists SHALL NOT change it. Every bubble SHALL keep its size whatever the count. The field SHALL fade out at its top edge, so that bubbles dissolve toward the search bar rather than being cut off.
 
 The orb SHALL sit at the bottom centre of the field on one baseline at every screen width: the FAB in the navigation bar's notch covers the orb's bottom edge by 12 px, and the orb grows upward from that baseline.
 
@@ -58,6 +58,10 @@ The orb SHALL sit at the bottom centre of the field on one baseline at every scr
 - **WHEN** a guest opens Discovery and the bubble field is 412 px wide and 578 px tall (a Pixel-class phone in a browser)
 - **THEN** the field shows 30 bubbles
 - **AND** no bubble is drawn on top of another at rest
+
+#### Scenario: A short field keeps its bubbles clear of the swap tile
+- **WHEN** a signed-in fan opens Discovery and the bubble field is 375 px wide and 330 px tall, where the floor over the 3-follow orb would lie 99 px above the field's bottom edge
+- **THEN** the floor lies 12 px above the swap tile's top, 118 px above the bottom edge, and no bubble at rest is drawn under the tile
 
 #### Scenario: A short narrow phone shows fewer bubbles
 - **WHEN** a guest opens Discovery and the bubble field is 375 px wide and 381 px tall
@@ -140,6 +144,10 @@ The system SHALL implement smooth, natural bubble movement using physics simulat
 #### Scenario: Field change wakes the bubbles at rest
 - **WHEN** a bubble is removed from or added to a field whose bubbles are at rest
 - **THEN** the remaining bubbles move again under gravity, and none stays floating where the removed bubble held it up
+
+#### Scenario: Bubbles that come back to a full field come to rest apart
+- **WHEN** the answers for a follow's similar artists push bubbles out of the field and a later answer brings some of them back, so they enter a field where other bubbles already rest
+- **THEN** once the field is at rest no bubble rests on top of another: no two bubbles overlap by a third of the smaller radius or more
 
 ### Requirement: Bubble pool initialization based on followed-artist count
 The system SHALL initialize the bubble pool differently based on whether the user follows any artists. On page load, the system SHALL hydrate the follow state from the persisted store before initializing the pool. The pool SHALL be loaded the same way at every screen size: it holds up to 50 artists, the field shows the leading ones up to the number its size allows, and the rest wait in the pool to enter the field later.
