@@ -8,7 +8,7 @@ The fan-facing notification service boundary: who may list their notifications a
 
 ### Requirement: List and MarkRead act for the signed-in caller
 
-List and MarkRead SHALL act for the signed-in caller, resolved to their stored User (User.GetByProviderUserID); the request names no fan. List SHALL hand that User to NotificationUseCase.List and return the Notifications it returns, each with its rendered title, body and link, its type, its create time and its read time when read. MarkRead SHALL hand that User and the notification to NotificationUseCase.MarkRead, which refuses a Notification of another fan. They SHALL fail with Unauthenticated when the caller is not signed in and with NotFound when the caller has no account; MarkRead SHALL fail with InvalidArgument when no notification is given, before any Notification changes.
+List and MarkRead SHALL act for the signed-in caller, resolved to their stored User (User.GetByProviderUserID); the request names no fan. List SHALL hand that User to NotificationUseCase.List and return the Notifications it returns, each with its rendered title, its body as a headline, a detail when there is one and a tour title, its link, its type, its create time and its read time when read. MarkRead SHALL hand that User and the notification to NotificationUseCase.MarkRead, which refuses a Notification of another fan. They SHALL fail with Unauthenticated when the caller is not signed in and with NotFound when the caller has no account; MarkRead SHALL fail with InvalidArgument when no notification is given, before any Notification changes.
 
 #### Scenario: Fan lists their notifications
 

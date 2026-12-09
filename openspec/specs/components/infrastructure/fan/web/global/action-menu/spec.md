@@ -289,8 +289,8 @@ a fixed linear ease: on open, each action item SHALL travel from the action menu
 arc to its place with a springy, slightly overshooting motion while it fades in, in a
 brief staggered sequence starting with the item closest to the action menu; on close, the
 items SHALL travel back into the action menu. The glyph SHALL morph between the equalizer and
-the close affordance, and the equalizer bars SHALL bounce once only at the moment the
-launcher opens (never while idle). A scrim SHALL dim the page behind the open arc and SHALL take every tap outside the arc's items: such a tap SHALL only close the arc, never reach the page beneath. The action menu SHALL stay above the scrim as the close affordance.
+the close affordance, and the equalizer bars SHALL bounce once at the moment the
+launcher opens. While the action menu is collapsed, the bars SHALL rise and fall gently without end, each over its own period of 3 to 5 seconds so they do not move in step, unless the Animation setting is off (route/settings "The fan can stop the decorative motion"). A scrim SHALL dim the page behind the open arc and SHALL take every tap outside the arc's items: such a tap SHALL only close the arc, never reach the page beneath. The action menu SHALL stay above the scrim as the close affordance.
 All motion SHALL respect the `prefers-reduced-motion: reduce` user preference by
 landing the same end state without overshoot, travel, stagger or bounce. The open
 arc SHALL maintain strong contrast between its items and the dimmed page behind it.
@@ -302,9 +302,14 @@ arc SHALL maintain strong contrast between its items and the dimmed page behind 
 - **AND** the items SHALL enter in a short staggered sequence, closest to the action menu first
 - **AND** the glyph SHALL morph from the equalizer to the close affordance, the bars bouncing once
 
+#### Scenario: Idle glyph sways
+
+- **WHEN** the action menu is collapsed and Animation is on
+- **THEN** the equalizer bars SHALL rise and fall slowly, out of step with one another
+
 #### Scenario: Idle glyph is still
 
-- **WHEN** the action menu is collapsed and the user does not interact with it
+- **WHEN** the action menu is collapsed and Animation is off
 - **THEN** the equalizer bars SHALL NOT move
 
 #### Scenario: Reduced motion lands the end state without bounce

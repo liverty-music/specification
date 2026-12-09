@@ -1,8 +1,9 @@
+# components/infrastructure/admin/web/global/app-shell Specification
+
 ## Purpose
+What the admin console does around its screens: how it starts and what an admin sees when it cannot.
 
-What the admin console does around its screens: how it starts and what an operator sees when it cannot.
-
-## ADDED Requirements
+## Requirements
 
 ### Requirement: A failure to start is readable and can be retried
 
