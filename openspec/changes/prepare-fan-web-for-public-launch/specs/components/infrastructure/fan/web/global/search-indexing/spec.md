@@ -6,13 +6,13 @@ Search indexing is what the fan web tells search engines: which pages they may i
 
 ## ADDED Requirements
 
-### Requirement: robots.txt names what may be indexed
+### Requirement: robots.txt names the sitemap
 
-`/robots.txt` SHALL be served as plain text, not the app's HTML, allowing the public pages (Welcome, the Concert pages, the legal pages, `/sign-in-help`) and disallowing the pages that need an account or a guest's own data (Timetable, Discovery, My Artists, Tickets, Settings and every screen under them, checkout, entries, orders, and the sign-in callbacks), and SHALL name `/sitemap.xml`.
+`/robots.txt` SHALL be served as plain text, not the app's HTML, SHALL let search engines fetch every page, and SHALL name `/sitemap.xml`. It SHALL NOT disallow the pages that are kept out of the index: a search engine must be able to fetch them to read that they are not to be indexed.
 
 #### Scenario: robots.txt
 - **WHEN** a search engine requests `/robots.txt`
-- **THEN** the response is `text/plain`, disallows `/timetable` and `/settings`, allows `/concerts/`, and names the sitemap's address
+- **THEN** the response is `text/plain`, disallows no page, and names the sitemap's address
 
 ### Requirement: sitemap.xml lists the public pages
 
@@ -28,7 +28,11 @@ Search indexing is what the fan web tells search engines: which pages they may i
 
 ### Requirement: Pages that need an account are not indexed
 
-The HTML served for every page that `/robots.txt` disallows SHALL tell search engines not to index it, and every served page SHALL name its canonical address, without a query string.
+Every page that needs an account or shows a guest's own data (Timetable, Discovery, My Artists, Tickets, Settings and every screen under them, checkout, entries, orders, and the sign-in callbacks) SHALL be served with an instruction not to index it, while Welcome, the Concert pages, the legal pages and `/sign-in-help` SHALL be indexable, and every served page SHALL name its canonical address, without a query string.
+
+#### Scenario: Account page linked from elsewhere
+- **WHEN** a search engine fetches `/timetable` from a link on another site
+- **THEN** the response tells it not to index the page
 
 #### Scenario: Campaign address of a Concert page
 - **WHEN** a search engine fetches `/concerts/<id>?utm_source=share&utm_campaign=concert`
