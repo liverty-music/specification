@@ -53,6 +53,10 @@ The findings come from `/opsx:verify` on the archived change `widen-discovery-bu
 - The timetable-ready `@watch` in `discovery-route.ts` also reads `headerSlot.element`, so the ready link is placed once the slot exists.
 - `--bubble-floor-clearance` is read again when the swap tile appears or goes (the guest-to-fan switch), not only on resize, so the floor follows the band the tile keeps clear.
 
+### 6a. The orb reaches its new radius in 200 ms (found during apply)
+
+The proposal assumed the orb already reached its new radius in about 200 ms. It did not: `OrbRenderer.update` eased the radius exponentially by `delta / 200` per frame, which at 16 ms frames is about 65 % of the way after 200 ms. The radius now runs one ease-out tween of `ORB_GROWTH_MS = 200` from the radius it had when the target changed, so a follow during the growth restarts from there and nothing stacks. `baseIntensity` keeps its exponential smoothing, which no scenario times.
+
 ### 7. Tests check their THEN clauses
 
 Each scenario in tasks.md section 3 gets assertions for every THEN and AND clause, and its `@spec` annotation stays on that test. The page header's failure scenario adds a navigation that fails after `loading` (a `loading` that throws), the case the shell hook now has to undo.
