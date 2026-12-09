@@ -6,7 +6,7 @@ The orb SHALL grow in radius as the user follows more artists, upward from its b
 #### Scenario: Orb radius increases on follow
 - **WHEN** the follow count increases from N to N+1
 - **THEN** the orb radius SHALL increase according to the stage params formula
-- **AND** the orb SHALL start growing toward the new radius on the next frame and reach it in about 200 ms
+- **AND** the orb SHALL start growing toward the new radius on the next frame and reach it within 200 ms
 
 #### Scenario: The floor stays where it is as the orb grows
 - **WHEN** the orb grows from its zero-follow radius to its largest radius
