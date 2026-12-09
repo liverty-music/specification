@@ -1,0 +1,104 @@
+## Context
+
+See proposal.md - Why. The facts below were read on 2026-12-09 at frontend `18b0057b`, backend `ea7e0cd5`, cloud-provisioning `154bea72`.
+
+- **Analytics.** posthog-js is loaded lazily (`src/lib/analytics/analytics-service.ts`) through the reverse proxy `beat.liverty-music.app`, with `persistence: 'localStorage+cookie'` while Analytics is on and `memory` while off. Campaign values come from the SDK's built-in campaign capture; `before_send` strips the query of same-origin addresses. No code handles `gclid`, `gbraid`, `wbraid` or `twclid`. `identify()` is called from the sign-in callback and from user hydration; an identify requested before the SDK loads is buffered. Production had 31 sign-ups and 18 identified persons in the 60 days to 2026-12-09, and no person with an initial campaign property.
+- **Sign-up completion.** The one branch that runs exactly once per new account is `created && isSignUpFlow` in `sign-in-callback-route.ts` (around line 167), before the redirect to the return path or `/timetable`.
+- **Content Security Policy.** Declared in `frontend/Caddyfile` for HTML responses (page-delivery spec); it allows PostHog, Stripe and Zitadel only.
+- **Sharing.** The Concert page shares `canonicalEventUrl(origin, id)` with no query (`concert-page.ts`); the virtual ticket shares a PNG made by `ShareImage` and sends no event. Nothing shares the app or a timetable.
+- **Search.** No `robots.txt` or `sitemap.xml`: Caddy rewrites unknown paths to `index.html`, so both answer 200 with the app's HTML. `/concerts/*` HTML gets Open Graph tags from the backend's `GET /link-preview/concerts/{id}` through a Caddy `templates` include. The comment at `index.html:17` still says `/events/*`.
+- **Contact.** The owner's personal address is hard-coded in `error-boundary-service.ts` (`REPORT_EMAIL_ADDRESS`, also used by Settings), `seller-disclosure.ts`, three locale strings per language, and the error-banner spec. The backend sends from `noreply@mail.liverty-music.app` with no Reply-To; the Web Push VAPID subject defaults to a personal address (`pkg/config/config.go`), and the MusicBrainz and ListenBrainz User-Agents carry another (`listenbrainz/client.go`, `musicbrainzdump/source.go`). `liverty-music.app` has no MX record and no inbound mail.
+- **Event catalogue.** `specification/docs/analytics/event-catalog.md:8` says CI fails a code-side event constant missing from the catalogue; no workflow in any repository does this. `openspec/config.yaml` has `rules` for `specs` and `tasks` only.
+
+## Goals / Non-Goals
+
+**Goals:**
+- Every requirement in this change's specs is live in production before the ads start.
+- The ad platforms receive the sign-up conversion through their own tags, without personal data.
+- New screens cannot ship unmeasured without someone deciding so in writing.
+
+**Non-Goals:**
+- Server-to-server conversion upload (Google Data Manager API, X Conversion API). The browser tags come first; a server upload is added only if the tags' match rate proves too low after launch.
+- Server-side rendering of page bodies. Search engines that run scripts see the app; others get the head tags and the sitemap.
+- An FAQ page, an in-app review prompt or NPS, first-load speed (frontend#1224), how paid plans are offered at launch, and production capacity and monitoring (`prepare-production-for-public-launch`).
+
+## Decisions
+
+### 1. In-app browsers are detected with `inapp-spy`
+
+No browser API says "this is an in-app browser"; the user agent is the only signal. `inapp-spy` (MIT, maintained, detects X/Twitter, Instagram, Facebook, LINE, TikTok, YouTube and others from the user agent) is used instead of a hand-written pattern list, because the list of apps and their user agent tokens changes and the library tracks it. A miss leaves the guest where they are today; a false positive shows a dialog the guest can dismiss, so either error is cheap.
+
+The dialog is one component placed in the app shell and opened through an `IBrowserHandoffService` (`DI.createInterface`, singleton) that Welcome's `handleGetStarted()` and the follow path of `FollowStore` call before they act: `await handoff.confirm(trigger)` resolves `continue`, or never resolves after a handoff. "Once per visit" is a field of the service, not storage, so a new page load asks again only while the guest still follows no one.
+
+**Android handoff.** The dialog navigates to `intent://<host><path+query>#Intent;scheme=https;action=android.intent.action.VIEW;S.browser_fallback_url=<encoded https address>;end`, with no `package`, so Android hands the address to the default browser rather than forcing Chrome. Whether X's and YouTube's in-app browsers pass an `intent:` navigation to the system or swallow it is documented by neither (checked 2026-12-09: X help, Google help, inapp-spy source); a task checks it on a real Android phone with `adb shell dumpsys activity activities | grep -i resumed`, and for an app where it fails the dialog shows the iOS-style instructions.
+
+**iOS.** A page cannot open Safari from WKWebView. The dialog shows the in-app browser's own "Open in Safari" menu path (per app, from `inapp-spy`'s app name) and a copy-address button.
+
+Alternatives: carrying follows in the URL to the new browser (dropped on 2026-12-09: the dialog comes before any follow, so there is nothing to carry); blocking the app in in-app browsers (loses visitors who would have continued).
+
+### 2. Ad tags load with Analytics consent, from configuration
+
+The Google tag (`gtag.js`, Google Ads conversion id `AW-…` and the sign-up conversion label) and the X Pixel (`uwt.js`, pixel id and the sign-up event id) load in the same gate as PostHog (`AnalyticsService` init: idle slot, and on Discovery after the first artist name), only while Analytics is on, so one Settings switch governs all measurement. A separate "ads" switch was rejected: it adds a concept the fan must understand, and the legal requirement (電気通信事業法 外部送信規律) is disclosure, which the Privacy Policy carries (legal-document delta).
+
+The ids are fan-web ConfigMap values (`googleAdsTagId`, `googleAdsSignUpConversionLabel`, `xPixelId`, `xSignUpEventId`), required in the prod overlay: the config check that rejects a missing required key fails the start-up for them too, so a deploy without ids is loud rather than silently unmeasured.
+
+**Conversion.** The sign-in callback's `created && isSignUpFlow` branch stores a pending conversion keyed by the account id (`src/adapter/storage/`); the ad measurement service reports it once both tags are loaded (`gtag('event', 'conversion', { send_to: 'AW-…/label' })`, `twq('event', '<event id>', {})`) and records `adConversion.reported:<userId>`, so a reload or a later sign-in never reports twice. No email, phone or id is passed (no enhanced conversions).
+
+**CSP.** The `script-src`, `connect-src`, `img-src` and `frame-src` additions come from Google's "Use a Content Security Policy" guide for the Google tag and X's pixel documentation, read at implementation time, and are checked in production's browser console (no CSP violation after a test conversion).
+
+### 3. Click ids ride on the existing campaign path
+
+posthog-js captures a set of campaign and click parameters itself. The implementation first checks, against the installed posthog-js version's source, which of `gclid`, `gbraid`, `wbraid` and `twclid` it already captures and persists as `$initial_*`; the missing ones are registered as properties and `$set_once` initial values by `AnalyticsService` on the first event of a visit that carries them. The missing initial campaign in production is diagnosed first: candidates are the hosted-login round trip (`auth.liverty-music.app` as referrer on return), the buffered identify, and the memory persistence of a visitor who had Analytics off; the fix follows the cause, with a test that fails without it.
+
+### 4. Identify before any event as the fan
+
+The 31/18 gap is diagnosed from production data: which sign-ups have no `$identify`, by source and device. The fix makes the callback complete the SDK's identify before the queued events of the fan are sent, instead of buffering it behind them. The weekly drift job (decision 8) keeps comparing `user.created` with identified persons.
+
+### 5. Event names
+
+New frontend events follow the catalogue's `<object>.<action>` style: `auth.completed` (flow, success, failure kind, source), `artist.followed` (source, guest; replaces `artist.follow.guest`, which only covered guests), `timetable.first_shown` (concert count, guest), `follow_limit.shown` (tier, source), `follow_plan.chosen` (tier, previous tier), `account.deleted`, `browser_handoff.shown` (app, trigger), `browser_handoff.chosen` (choice), `app.shared` (outcome), `timetable.shared` (outcome, concert count), `ticket.image.shared` (event, outcome). `concert.shared` stays. The Plan screen and the follow limit sheet belong to `cap-follows-with-fan-plans`; this change only adds the two events to them. Any PostHog insight or action that names `artist.follow.guest` is updated in the same task.
+
+### 6. Share addresses
+
+One helper builds every shared address from a path and a campaign (`app`, `timetable`, `concert`), adding `utm_source=share&utm_medium=fan&utm_campaign=<campaign>`. The Concert page keeps `canonicalEventUrl` for the calendar entry and the canonical tag. The Timetable image reuses the virtual ticket's `ShareImage` approach (canvas to PNG, `navigator.share({ files })`, download fallback); its values are the concerts Timetable already shows, read from the responses Timetable renders (`ConcertService.ListFollowed` for a signed-in fan, the guest timetable's `ConcertService.ListByArtists`): the Concert's local date, the performing Artists' names and the Venue's name. No new read is needed.
+
+### 7. Search engines
+
+- `robots.txt` is a static file in `frontend/public/` (Caddy serves existing files before its SPA rewrite).
+- `X-Robots-Tag: noindex` is set by Caddy on HTML responses for the disallowed path prefixes, rather than a meta tag the app would set after scripts run.
+- The canonical link of every HTML page is written by Caddy's `templates` from the request path, so it is right without scripts. `templates` therefore runs for every HTML response, not only `/concerts/*`; the site-wide `<title>` and description in `index.html` become the fallback branch of the same template, so a Concert page carries exactly one title and description.
+- The backend's link preview template (`linkpreview/tags.html.tmpl`) adds `<title>`, the meta description and a JSON-LD `MusicEvent` (`eventStatus` `EventCancelled` for 中止), from the values it already reads through `ConcertUseCase.Get`.
+- `GET /sitemap.xml` is a backend HTTP endpoint beside the link preview handler, built from `ConcertUseCase.ListPublished` (filtering `Concert.List`, which already returns the whole catalog with publish state and Series) and cached for 15 minutes; Caddy reverse-proxies it like `/__link-preview/*`. When the read fails the handler still returns the static pages. With the pilot's handful of Series, reading the whole catalog is cheap; a filtered query is a later optimisation behind the same behavior.
+- The stale `/events/*` comment in `index.html` is fixed.
+
+### 8. Measurement stays complete
+
+- **At planning time.** `openspec/config.yaml` gains `rules.proposal` and `rules.design`: a proposal that adds or changes a screen or a fan action lists the analytics event that measures it, or says why none; design.md names the event and its properties. Most gaps start here (a screen built with no thought of measuring it), and the rule reaches every planning session through `openspec instructions`.
+- **In CI.** frontend and backend each get a check, run in their CI, that reads `docs/analytics/event-catalog.md` from specification's `main` (public raw URL) and fails when a code-side event constant is missing from the catalogue, or the catalogue lists an event for that repository that no constant defines. Specification merges the catalogue entry first, so the code PR's check passes; the catalogue's claim at line 8 becomes true.
+- **Against production.** A weekly GitHub Actions workflow in specification queries PostHog (HogQL over the last 7 days, through a read-only personal API key with the query scope, stored as a repository secret by cloud-provisioning's Pulumi from ESC) and updates one open issue labelled `analytics-drift` listing events received but not catalogued, catalogued events never received in 30 days, and sign-ups without an identified person. A rare event (such as `pwa.installed`) can appear as never received; the issue is for a person to judge, not a failure.
+- CLAUDE.md text and hooks were rejected as the main mechanism: people and agents skip them.
+
+### 9. Support address
+
+`support@liverty-music.app` receives mail through Cloudflare Email Routing, declared in cloud-provisioning's Pulumi (Email Routing settings, the routing rule, the destination address, and the MX, SPF and DMARC records Email Routing requires), forwarding to the owner's address, which the Pulumi program reads from ESC rather than from code. Confirming the destination address is a click in an email Cloudflare sends: a one-time action, done by the owner (config.yaml `tasks` rule). Sending stays on Postmark from `mail.liverty-music.app`; the backend adds `Reply-To: support@liverty-music.app` (a required setting, `POSTMARK_REPLY_TO_ADDRESS`), sets the VAPID subject to `mailto:support@liverty-music.app` (dropping the personal default), and uses the support address in the MusicBrainz and ListenBrainz User-Agents, which those services require to carry a contact. The frontend's single constant replaces `REPORT_EMAIL_ADDRESS` and the seller disclosure's address, and the locale strings name it. The Zitadel admin user and the Google OAuth consent screen's support email are accounts, not fan-facing contacts, and stay as they are (the consent screen requires a Google account or group).
+
+### 10. Help copy
+
+The three help sheets are rewritten in the friend voice (frontend AGENTS.md "Brand expression and copy voice") against what the screens do today, and get a 困ったときは section with a `mailto:` row. Help is not added to more screens in this change: the action menu, which hosts the help item, exists only on those three.
+
+## Risks / Trade-offs
+
+- [An in-app browser ignores the `intent:` navigation] → the Android check covers X and YouTube; for an app where it fails, the dialog shows the instructions and copy button, as on iOS.
+- [Ad blockers or browser tracking protection block the tags] → conversions are undercounted, never wrong; PostHog's `auth.completed` with first campaign stays the internal source of truth for comparing channels.
+- [The tags slow the first screen] → they load in PostHog's gate, after the first screen; the page-delivery start-up budget (430 kB brotli) is unaffected because the tags are not bundled.
+- [The CI check depends on GitHub's raw endpoint] → a fetch failure fails the check with a message naming the URL; rerunning the job is the remedy, and the catalogue is not duplicated into each repository.
+- [`artist.follow.guest` history] → existing insights switch to `artist.followed` with `guest = true`; history before the switch stays under the old name, noted in the catalogue.
+
+## Migration Plan
+
+1. specification: catalogue entries and `config.yaml` rules merge first.
+2. cloud-provisioning: Email Routing and DNS (owner confirms the destination), the PostHog key secret, then the ad ids in the prod ConfigMap once the owner has created the ad accounts.
+3. backend: `ListPublished`, the sitemap and head tags, Reply-To and contacts; no migrations.
+4. frontend: the rest; the ConfigMap ids must be live before the frontend release, or its start-up check fails.
+
+Rollback: each piece is independent; turning off a tag means removing its id from the ConfigMap together with a frontend change that makes the id optional again.
