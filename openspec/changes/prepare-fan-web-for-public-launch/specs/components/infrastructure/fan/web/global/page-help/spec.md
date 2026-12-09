@@ -10,7 +10,7 @@ The help bottom-sheet SHALL display page-specific guide content when opened. Onl
 
 - **WHEN** the help bottom-sheet opens on the Discovery page for a signed-in fan
 - **THEN** the sheet renders four sub-sections:
-  - "アーティストの探し方" / "Finding Artists" — containing the description that tapping artist bubbles follows them, the one tip that the search bar finds an artist by name (no genre tip and no picture of genre chips), the sentence that the free plan follows up to 30 artists and that Settings shows the bigger plans, and, while the artist bubbles are shown, the 「チュートリアル」 button that replays the bubble field's guide moment
+  - "アーティストの探し方" / "Finding Artists" — containing the description that tapping artist bubbles follows them, the one tip that the search bar finds an artist by name (no genre tip and no picture of genre chips), the follow limit as it applies to the reader (for a signed-in fan, that the free plan follows up to 30 artists and that Settings shows the bigger plans; for a guest, that a guest follows up to 30 artists and that signing up opens the bigger plans), and, while the artist bubbles are shown, the 「チュートリアル」 button that replays the bubble field's guide moment
   - "ライブ" / "Concerts" — for a signed-in fan only — containing the description that the swap tile beside the orb opens the concerts near the chosen area within a chosen period, including artists the fan does not follow yet, and that an artist can be followed from a concert's detail, and the 「チュートリアル」 button that replays the swap tile's guide moment on the artist bubbles or the Concerts view's guide moment on the Concerts view
   - "フォロー解除" / "Unfollowing" — containing the single sentence pointing users to the My Artists page for unfollow operations
   - "困ったときは" / "If you're stuck"
@@ -36,7 +36,7 @@ The help bottom-sheet SHALL display page-specific guide content when opened. Onl
     - The tier table (see "Hype tier table is a 3-column grid") explaining the four hype tier values: `Watch / 通知なし` · `Home / HOMEエリアのライブを通知` · `Nearby / 近くのライブも通知` · `Away / 全てのライブを通知`
     - A practical tip: JA `遠征してでも見たいアーティストは Away に設定してみましょう！` / EN `Set artists you'd travel for to Away to never miss them!`
     - While the fan follows at least one artist (the 🔥 dots are shown), the 「チュートリアル」 button that replays the hype dots' guide moment
-  - "フォロー解除" / "Unfollowing" — containing the sentence that the plan's limit counts the followed artists and that Settings shows the bigger plans, and: JA `画面下中央のアクションメニューで「編集」を選ぶと、各行に削除ボタンが表示され、フォローを解除できます。` / EN `Choose Edit in the action menu at the bottom centre to show a remove button on each row and unfollow artists.`
+  - "フォロー解除" / "Unfollowing" — containing the sentence that the followed artists count against the follow limit (for a signed-in fan, the plan's limit, with Settings showing the bigger plans; for a guest, 30 artists, with signing up opening the bigger plans), and: JA `画面下中央のアクションメニューで「編集」を選ぶと、各行に削除ボタンが表示され、フォローを解除できます。` / EN `Choose Edit in the action menu at the bottom centre to show a remove button on each row and unfollow artists.`
   - "困ったときは" / "If you're stuck"
 - **AND** the help text does not mention a slider, a header Edit control, a long-press gesture, or a menu at the bottom right (the action menu is centred in the bottom navigation bar)
 
