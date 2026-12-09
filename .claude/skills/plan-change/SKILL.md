@@ -153,8 +153,10 @@ After approval:
    text below with literal values, listing only this change's worktrees:
 
    ```text
-   Implement the OpenSpec change <change>: invoke the openspec-apply-change skill for it and run every
-   task through merge, release and the read-only production check.
+   Implement the OpenSpec change <change>: invoke the openspec-apply-change skill for it, run every
+   task through merge, release and the read-only production check, then close the change out
+   (/opsx:verify, every valid finding fixed, the archive PR merged, the store synced). Stop only for a
+   question the owner must answer.
 
    Store (progress is recorded here, uncommitted): <store>
    Pass --store openspec-store to every openspec command.

@@ -37,8 +37,10 @@ operations:
     guidance:
       - Record task progress in this store's working tree on main (check off tasks.md, update design.md) and never commit it; implementation repositories only cite the change and store commit in their PRs.
       - Several changes share the store's working tree. Never run git stash, git reset --hard, git checkout -- . / git restore . or git clean there, never git add -A / git add ., never git pull, and never switch its branch; branch work happens in a worktree (README "Branch work in this repository").
+      - Checking the last task does not end the run. Close the change out in the same session (README "Lifecycle of a change", step 5) - every PR of the change in a release checked in production, `/opsx:verify` with every valid finding fixed, then the archive as the archive guidance says, through to the archive PR's merge and the store sync. Stop only for a question the owner must answer.
   archive:
     guidance:
       - Confirm every implementing PR is merged and cite them before archiving.
+      - Run `openspec archive <change> -y`; without `-y` it waits for a confirmation no agent can give.
       - Archive in a worktree on a <change>-archive branch cut from origin/main (git worktree add .claude/worktrees/<change>-archive -b <change>-archive origin/main), after copying the change's latest progress from the store's working tree into it; stage only openspec/changes/<change>, openspec/changes/archive and openspec/specs, then push and open one PR. After it merges, sync the store's working tree for that change only (README "Branch work in this repository").
       - After the archive PR merges and the store is synced, on a local machine run `python3 scripts/sweep-worktrees.py --apply` from the store's main checkout. It removes the finished worktrees and worksets of this and earlier changes; report each worktree it keeps or fails to remove, with the printed reason.
