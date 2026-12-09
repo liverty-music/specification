@@ -27,6 +27,27 @@ The system SHALL enforce per-user rate limiting on all authenticated Connect-RPC
 - **WHEN** the fan API runs 2 instances and one user's requests are spread over both
 - **THEN** each instance limits the requests it serves to the configured rate, so the user is refused only after exceeding the rate on one instance
 
+### Requirement: Per-IP rate limiting for unauthenticated endpoints
+
+The system SHALL enforce per-IP rate limiting on public (unauthenticated) Connect-RPC endpoints using a token bucket algorithm keyed on client IP address. Each fan API instance SHALL keep its own buckets, so with several instances an address's requests are limited per instance that serves them; the edge limit per client address bounds the total across instances.
+
+#### Scenario: Anonymous client within rate limit
+
+- **WHEN** an unauthenticated client sends requests to public endpoints within the configured rate limit (default: 30 req/sec, burst 60)
+- **THEN** all requests SHALL be processed normally
+
+#### Scenario: Anonymous client exceeds rate limit
+
+- **WHEN** an unauthenticated client exceeds the configured rate limit for public endpoints
+- **THEN** the system SHALL return `connect.CodeResourceExhausted`
+
+#### Scenario: IP extraction from X-Forwarded-For
+
+- **WHEN** the request contains an `X-Forwarded-For` header (from GKE Ingress/load balancer)
+- **THEN** the system SHALL use the **rightmost** IP entry appended by the trusted GCP load balancer
+- **AND** SHALL NOT use the leftmost entry, which is client-supplied and trivially spoofable
+- **AND** SHALL fall back to `X-Real-Ip`, then an empty string if the header is absent
+
 ## ADDED Requirements
 
 ### Requirement: An edge limit per client address protects the fan API

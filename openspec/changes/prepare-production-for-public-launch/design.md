@@ -6,7 +6,7 @@ See proposal.md for why. The state this design starts from (cloud-provisioning a
 - **Replicas.** fan-api runs `replicas: 1` with no topology spread and no PDB (`k8s/namespaces/backend/overlays/prod/kustomization.yaml`, "pre-launch (optimize-prod-gke-cost D3)"), and Zitadel runs the chart's single replica with `pdb.enabled: false` (`k8s/namespaces/zitadel/overlays/prod/values.yaml`). Both comments already say what to restore at launch. fan-web already runs 2 replicas with a PDB (`fan-web-pdb.yaml`). Nothing uses a HorizontalPodAutoscaler. The cluster is GKE Autopilot 1.35.8 on the REGULAR channel; Deployments land on Spot by the cluster's default ComputeClass.
 - **Edge.** The global external Gateway (`gke-l7-global-external-managed`) fronts every service; each Service has a `GCPBackendPolicy` for timeouts, draining and access logs. No Cloud Armor policy exists. Rate limiting is the fan API's in-process token bucket (`components/infrastructure/fan/api/server/rate-limiting`), one per Pod.
 - **Alerts.** `src/gcp/components/monitoring.ts` defines 34 policies, all to one Google Chat space (`notification-channel-google-chat-alert-backend`): per-workload ERROR logs, Container Crash Loop, Cloud SQL Connection Slots Exhausted and Connections Near Limit, JetStream backlog, Workflow Needs Admin, Stripe Webhook Failures and others. There is no uptime check, no load balancer error-rate or latency policy, no Cloud SQL CPU, memory or disk policy, no OOM policy. `zitadel-monitoring.ts` has the OIDC latency policy commented out. The billing budget (10,000 JPY, `src/gcp/index.ts` §9) mails `billingAlertEmail` only. PostHog error-tracking alerts post new issues to Slack `#alert-frontend-prod`.
-- **Payments.** The prod stack points at the `pannpers.dev sandbox` Stripe account (`src/index.ts`, comment on `stripeWebhookAdminKey`). The Stripe objects Pulumi manages are dynamic resources (`src/stripe/dynamic/`): Product, Price, Billing Portal configuration, webhook endpoint (`protect: true`), payment method domain. Their `diff` reports a changed `apiKey` as an update, never a replacement (`product.ts` `replaces: []`), so a live key would try to update sandbox ids in the live account and fail. The backend already refuses to start outside local without `STRIPE_SECRET_KEY` (`pkg/config` `Validate`) and checks the follow plan Price ids against Stripe at startup (cap-follows-with-fan-plans design, "Tier table lives in both apps"). Nothing checks that a key's mode matches the environment.
+- **Payments.** The prod stack points at the `pannpers.dev sandbox` Stripe account (`src/index.ts`, comment on `stripeWebhookAdminKey`). The Stripe objects Pulumi manages are dynamic resources (`src/stripe/dynamic/`): Product, Price, Billing Portal configuration, webhook endpoint (`protect: true`), payment method domain and payment method preferences (whose update addresses the sandbox's configuration id). Their `diff` reports a changed `apiKey` as an update, never a replacement (`product.ts` `replaces: []`), so a live key would try to update sandbox ids in the live account and fail. The backend already refuses to start outside local without `STRIPE_SECRET_KEY` (`pkg/config` `Validate`) and checks the follow plan Price ids against Stripe at startup (cap-follows-with-fan-plans design, "Tier table lives in both apps"). Nothing checks that a key's mode matches the environment.
 
 ## Goals / Non-Goals
 
@@ -17,7 +17,7 @@ See proposal.md for why. The state this design starts from (cloud-provisioning a
 
 **Non-Goals:**
 - Switching payments to live. `payments-legal-compliance` task 4.1 does that after its legal gates.
-- A distributed rate limiter. The edge limit per address bounds abuse across all instances; the per-user bucket stays per instance (spec delta of rate-limiting).
+- A distributed rate limiter. The edge limit per address bounds abuse across all instances; the per-user and per-IP buckets stay per instance (spec delta of rate-limiting).
 - Spreading concert searches over days (backend#864). It stays its own issue; this change adds the alert that warns before the daily search cap is reached.
 - Sign-up bot protection (see Open questions).
 
@@ -94,7 +94,7 @@ Zitadel's own request quota is not alerted: Zitadel self-hosted has no quota unl
 
 ### 7. Payment mode: the declared mode and the startup guard
 
-Each environment declares `STRIPE_MODE` (`test` or `live`) in the backend's prod ConfigMap; `pkg/config` makes it required outside local and compares it with every Stripe key the process reads (`STRIPE_SECRET_KEY`; the webhook signing secret carries no mode), by prefix: `sk_test_`/`rk_test_` versus `sk_live_`/`rk_live_` (Stripe "API keys"). A mismatch stops the process with an error naming the variable and both modes, never the key. Placing it in `Validate` makes it run in every process before anything serves, which is what the spec asks.
+Each deployed environment declares `STRIPE_MODE` (`test` or `live`) in its backend overlay, prod and dev alike (both point at Stripe sandboxes today, so both declare `test`; dev is stopped, so its value is kept coherent but cannot be verified); `pkg/config` makes it required outside local and compares it with every Stripe key the process reads (`STRIPE_SECRET_KEY`; the webhook signing secret carries no mode), by prefix: `sk_test_`/`rk_test_` versus `sk_live_`/`rk_live_` (Stripe "API keys"). A mismatch stops the process with an error naming the variable and both modes, never the key. Placing it in `Validate` makes it run in every process before anything serves, which is what the spec asks.
 
 The fan web app's publishable key has the same prefixes (`pk_test_`/`pk_live_`). It is checked in cloud-provisioning, not at runtime: a unit test renders the prod overlays and asserts that the fan-web ConfigMap's `stripePublishableKey` prefix matches the backend's `STRIPE_MODE`. A runtime check in the browser could only show an error to a fan; the test stops the merge instead.
 
@@ -111,14 +111,14 @@ Each dynamic resource's `diff` reports `replaces: ['apiKey']` when the mode of t
 - [The tier change restarts the database for a few minutes] → Run it at the quietest hour days before launch; the startup-dependencies spec already keeps every process retrying for 5 minutes.
 - [A release with 2 to 4 fan-api instances can briefly hold two pools per instance] → The budget's peak (40 of 47) leaves 7 slots; the Connections Near Limit alert is recomputed; the next lever (a higher `max_connections` by flag) is written in `postgres.ts`.
 - [Preview rules show what would be blocked, but an enforced rule can still refuse a real fan (a WAF false positive)] → Sensitivity 1 only, 1 to 2 weeks of preview reading the access log before enforcement, and the blocked-count alert after.
-- [The per-user limit becomes per instance] → Stated in the spec; the edge limit per address bounds the total.
+- [The per-user and per-IP limits become per instance] → Stated in the spec; the edge limit per address bounds the total.
 - [A cached page document would serve an old release] → The cache follows Caddy's headers; the task verifies `no-cache` on documents and a release check after the first deploy.
 - [A Spot preemption of both fan-api Pods at once] → `ScheduleAnyway` spreads them when two nodes exist; with one node both can go together, as today. Accepted with the uptime alert.
 
 ## Migration Plan
 
 1. cloud-provisioning PRs, in order: alerts and uptime checks (nothing changes for fans); the database tier with the budget (applied by the owner's prod `pulumi up` at a quiet hour); replicas, PDB and HPA (ArgoCD syncs on merge); Cloud Armor in preview; Cloud CDN; Stripe diff and the overlay test.
-2. backend PR: `STRIPE_MODE` and the guard, merged after the cloud-provisioning PR that adds `STRIPE_MODE=test` to the prod ConfigMap (the backend would otherwise refuse to start).
+2. backend PR: `STRIPE_MODE` and the guard, merged after the cloud-provisioning PR that adds `STRIPE_MODE=test` to the prod and dev overlays (a backend without it would otherwise refuse to start).
 3. After 1 to 2 weeks of preview: the thresholds PR (spec and code) and enforcement.
 
 Rollback: each step is its own PR and reverts on its own; the database tier can be lowered again by the same `pulumi up`.

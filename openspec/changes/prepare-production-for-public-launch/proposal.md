@@ -10,7 +10,7 @@ The fan web app opens to the public this month, with ads on X and YouTube. Produ
 - **Cached static files.** The fan web app's built files are served from the load balancer's edge cache instead of from the two fan-web Pods on every request.
 - **Monitoring that sees what a fan sees.** External uptime checks of the fan web app, the fan API and the sign-in page (with certificate expiry), the load balancer's error rate and latency, a probe that completes a sign-in token exchange (the sign-in service can hang while its health checks pass), database CPU, memory and disk, processes killed for memory and Deployments below their replica count, budget alerts to the alert chat (also on forecast), and a daily search-count alert below the search API's daily cap.
 - **Payment livemode readiness.** Everything that lets the owner switch payments from the sandbox to live in one sitting: the provider objects Pulumi manages are recreated in the live account when the key changes mode, a startup guard stops a backend process whose payment key does not match the environment's declared mode, a cutover runbook (order of keys, Price ids and publishable key; the protected webhook endpoint), the live account's dashboard-only settings, and a post-cutover check. This change does not switch to live: `payments-legal-compliance` task 4.1 lifts that gate after its legal conditions are met.
-- **Per-user rate limit across replicas.** With more than one fan API replica, the existing per-user limit applies per replica; the spec says so.
+- **In-process rate limits across replicas.** With more than one fan API replica, the existing per-user and per-IP limits apply per replica; the spec says so.
 
 ## Capabilities
 
@@ -22,7 +22,7 @@ The fan web app opens to the public this month, with ads on X and YouTube. Produ
 
 ### Modified Capabilities
 
-- `components/infrastructure/fan/api/server/rate-limiting`: adds the edge per-address limit and the attack-pattern rules with their observation and enforcement modes and alerts; states that the per-user limit applies per API replica.
+- `components/infrastructure/fan/api/server/rate-limiting`: adds the edge per-address limit and the attack-pattern rules with their observation and enforcement modes and alerts; states that the per-user and per-IP limits apply per API replica.
 - `components/infrastructure/fan/web/global/page-delivery`: adds that built files are served from the edge cache while a new release reaches the browser on the next load, and that an admin is alerted when the app cannot be reached from outside or its certificate nears expiry.
 - `components/infrastructure/fan/web/global/hosted-login`: adds that the sign-in service keeps serving through the loss of one replica, and that an admin is alerted when a sign-in cannot complete even though the service reports itself healthy.
 
