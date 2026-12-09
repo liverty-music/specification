@@ -1,0 +1,129 @@
+## Context
+
+See proposal.md for why. The state this design starts from (cloud-provisioning and backend `origin/main` of 2026-12-09):
+
+- **Database.** Cloud SQL `postgres-osaka` is `db-f1-micro`, `ZONAL`, with `max_connections` raised to 40 by flag (`src/gcp/components/postgres.ts`). Its comment holds the connection budget: 21 of 37 usable slots always open at one replica per workload, up to 27 with the CronJobs, and a release that rolls every workload can briefly hold two pools per workload. cloud-provisioning#823 asks for the tier decision before fan-api runs two replicas; the owner decided `db-g1-small` (default 50 connections, about 3,700 JPY more a month).
+- **Replicas.** fan-api runs `replicas: 1` with no topology spread and no PDB (`k8s/namespaces/backend/overlays/prod/kustomization.yaml`, "pre-launch (optimize-prod-gke-cost D3)"), and Zitadel runs the chart's single replica with `pdb.enabled: false` (`k8s/namespaces/zitadel/overlays/prod/values.yaml`). Both comments already say what to restore at launch. fan-web already runs 2 replicas with a PDB (`fan-web-pdb.yaml`). Nothing uses a HorizontalPodAutoscaler. The cluster is GKE Autopilot 1.35.8 on the REGULAR channel; Deployments land on Spot by the cluster's default ComputeClass.
+- **Edge.** The global external Gateway (`gke-l7-global-external-managed`) fronts every service; each Service has a `GCPBackendPolicy` for timeouts, draining and access logs. No Cloud Armor policy exists. Rate limiting is the fan API's in-process token bucket (`components/infrastructure/fan/api/server/rate-limiting`), one per Pod.
+- **Alerts.** `src/gcp/components/monitoring.ts` defines 34 policies, all to one Google Chat space (`notification-channel-google-chat-alert-backend`): per-workload ERROR logs, Container Crash Loop, Cloud SQL Connection Slots Exhausted and Connections Near Limit, JetStream backlog, Workflow Needs Admin, Stripe Webhook Failures and others. There is no uptime check, no load balancer error-rate or latency policy, no Cloud SQL CPU, memory or disk policy, no OOM policy. `zitadel-monitoring.ts` has the OIDC latency policy commented out. The billing budget (10,000 JPY, `src/gcp/index.ts` §9) mails `billingAlertEmail` only. PostHog error-tracking alerts post new issues to Slack `#alert-frontend-prod`.
+- **Payments.** The prod stack points at the `pannpers.dev sandbox` Stripe account (`src/index.ts`, comment on `stripeWebhookAdminKey`). The Stripe objects Pulumi manages are dynamic resources (`src/stripe/dynamic/`): Product, Price, Billing Portal configuration, webhook endpoint (`protect: true`), payment method domain and payment method preferences (whose update addresses the sandbox's configuration id). Their `diff` reports a changed `apiKey` as an update, never a replacement (`product.ts` `replaces: []`), so a live key would try to update sandbox ids in the live account and fail. The backend already refuses to start outside local without `STRIPE_SECRET_KEY` (`pkg/config` `Validate`) and checks the follow plan Price ids against Stripe at startup (cap-follows-with-fan-plans design, "Tier table lives in both apps"). Nothing checks that a key's mode matches the environment.
+
+## Goals / Non-Goals
+
+**Goals:**
+- Every launch-day scaling action is a merged pull request prepared in advance, not a hand edit.
+- An admin hears about an outage that fans see from an alert, not from a fan.
+- The switch to live payments is a runbook the owner can follow in one sitting, with every check automated that can be.
+
+**Non-Goals:**
+- Switching payments to live. `payments-legal-compliance` task 4.1 does that after its legal gates.
+- A distributed rate limiter. The edge limit per address bounds abuse across all instances; the per-user and per-IP buckets stay per instance (spec delta of rate-limiting).
+- Spreading concert searches over days (backend#864). It stays its own issue; this change adds the alert that warns before the daily search cap is reached.
+- Sign-up bot protection (see Open questions).
+
+## Decisions
+
+### 1. `db-g1-small` with its default 50 connections, and a budget that fits 2 to 4 fan-api instances
+
+Change `tier` to `db-g1-small` and drop the `max_connections: 40` flag, so the tier's default of 50 applies (47 usable after the 3 superuser slots). The budget table in `postgres.ts` is rewritten for the new replica counts:
+
+| workload | ceiling | instances | slots |
+|---|---|---|---|
+| Zitadel | 4 | 2 | 8 |
+| fan-api | 3 | 2 to 4 (HPA) | 6 to 12 |
+| everything else (unchanged) | | 1 | 14 |
+| always on | | | 28 to 34 |
+| CronJobs, worst overlap | | | 6 |
+| peak | | | 34 to 40 of 47 |
+
+The login UI (`zitadel-api-login`) holds no database connection, so its second replica costs none. The HPA's ceiling is 4 because 5 would put the peak at 43 and leave too little for a release's overlap. Raising `max_connections` by flag on the 1.7 GB tier is the next lever if the alerts fire; it is not taken now because nothing has measured this tier's memory per connection. Cloud Monitoring's "Connections Near Limit" and "Slots Exhausted" thresholds are recomputed from 47.
+
+Changing the machine type restarts the instance (Cloud SQL "Edit instances", settings that cause a restart; to confirm in the task). The change is applied by a prod `pulumi up` the owner runs at the hour PostHog shows the fewest sessions (the task reads it), days before the ads start. Alternative: `REGIONAL` availability. Rejected for now: it doubles the instance cost, and the restart risk it removes is a planned one.
+
+### 2. Two replicas, topology spread, PDB; HPA only on fan-api
+
+fan-api: `replicas: 2`, a `topologySpreadConstraint` on `kubernetes.io/hostname` with `whenUnsatisfiable: ScheduleAnyway` and `nodeTaintsPolicy: Honor`, a PDB `minAvailable: 1`, and an `autoscaling/v2` HPA (min 2, max 4, CPU utilization target 70%, scale-down stabilization 600 s). These are exactly the values the D3 comment asks to restore; `ScheduleAnyway` keeps the second replica on Spot when only one Spot node exists, which the hard spread of D3 did not. The HPA owns `replicas`, so the Deployment patch drops its `replicas` field (ArgoCD would otherwise fight the HPA; `ignoreDifferences` on `/spec/replicas` is the alternative and is rejected because removing the field is enough).
+
+Zitadel: `replicaCount: 2` and `pdb.enabled: true` in the prod values for both the API and the login Deployments, with the chart's topology spread. No HPA: the sign-in service's load is a small fraction of the fan API's, and its pool of 4 per replica is the larger database cost.
+
+Other workloads stay at one replica. They serve the admin, the organizer console or background work, and none is on the path a fan from an ad takes.
+
+### 3. Cloud Armor through `GCPBackendPolicy`, preview first
+
+A `gcp.compute.SecurityPolicy` (Pulumi) with:
+- a `rate_based_ban`/`throttle` rule keyed on `IP`, over the fan API's host, `exceedAction: deny(429)`;
+- the preconfigured WAF rules `sqli-v33-stable`, `xss-v33-stable`, `lfi-v33-stable`, `rfi-v33-stable`, `rce-v33-stable` at sensitivity 1, `deny(403)`;
+- every rule with `preview: true`.
+
+It is attached to fan-api's `GCPBackendPolicy` (`spec.default.securityPolicy`), the method GKE documents for Gateway ("Secure a Gateway"). Preview rules only log; Cloud Monitoring's `networksecurity.googleapis.com/https/previewed_request_count` (Cloud Armor "Monitoring": Previewed Requests) gives a count per rule, and one alert policy per rule fires when the count over 5 minutes passes that rule's threshold. After 1 to 2 weeks the task reads the baseline, writes the per-address limit and the per-rule thresholds into the spec (replacing its `TODO(threshold)`) and the code, sets `preview: false`, and adds the same alerts on `blocked_request_count`. The load balancer access log is already on for fan-api, so a preview match can be read request by request (Cloud Armor "Request logging").
+
+Alternative: Cloudflare in front (DNS is on Cloudflare, every record `proxied: false`). Rejected: proxying would change TLS termination and the managed certificates for every host, a larger change than one policy on the existing load balancer.
+
+### 4. Cloud CDN through `GCPHTTPFilter` on the fan web route
+
+GKE enables Cloud CDN for a Gateway with a `GCPHTTPFilter` referenced from an HTTPRoute rule, on 1.35.2-gke.1751000 or later and the `gke-l7-global-external-managed` class (GKE "Configure Cloud CDN for Gateway"); the cluster is on 1.35.8 with that class. The filter uses the cache mode that follows the origin's `Cache-Control`, so fan-web's Caddy decides: content-hashed built files are `public, max-age=31536000, immutable`, and the page documents and the service worker are `no-cache`. The task checks the current headers of `Caddyfile` and fixes any that do not say this, because a cached page document would keep serving an old release. GKE notes that IAP and Cloud CDN cannot share a Gateway; no route uses IAP (to confirm in the task).
+
+### 5. Alerts
+
+Uptime checks (`gcp.monitoring.UptimeCheckConfig`, 1-minute period, all regions, SSL expiry check on): `https://liverty-music.app/`, the fan API's health path on `https://api.liverty-music.app`, and the hosted login's page on the auth host. Each has an alert policy that fires when 2 or more regions fail for 5 minutes, and one policy on `monitoring.googleapis.com/uptime_check/time_until_ssl_cert_expires` below 14 days.
+
+Load balancer: `loadbalancing.googleapis.com/https/request_count` by `response_code_class` for the fan API's backend, as a ratio of 5xx over all above 5% for 5 minutes (with a minimum of 20 requests, through an MQL/PromQL condition), and `total_latencies` p95 above 3 s for 10 minutes.
+
+Workloads: OOM kills from `kubernetes.io/container/restart_count` together with the termination reason, or the log-based metric on `OOMKilled` events, whichever Autopilot exposes (checked in the task); "fewer ready replicas than desired" from `kube_deployment_status_replicas_available` versus `kube_deployment_spec_replicas` (GKE managed kube-state-metrics, enabled in the task if it is not). Container Crash Loop already exists and keeps its definition; it now has a spec (failure-alerts).
+
+Sign-in probe: a Cloud Monitoring synthetic monitor (a Cloud Run function the uptime check runs every 5 minutes) that performs a client-credentials token request for a dedicated machine user in Zitadel and fails when it takes over 10 s or gets no token; an alert fires after 3 consecutive failures. This exercises the token endpoint and the projections that zitadel/zitadel#10103 wedges while `/debug/healthz` stays 200. The machine user is created by the Zitadel Pulumi program (`machine-user.ts` pattern) with no roles.
+
+Budget: the existing `gcp.billing.Budget` gets `allUpdatesRule.monitoringNotificationChannels` set to the Chat channel, and a `FORECASTED_SPEND` threshold rule at 100% beside the actual-spend rules.
+
+### 6. Alerts with no spec slot
+
+These concern the platform, not one audience or every backend process, so the spec tree has no place for them (`openspec/config.yaml` lists the slots); they are kept here and in the code's comments:
+
+| alert | condition |
+|---|---|
+| Cloud SQL CPU | `database/cpu/utilization` above 80% for 15 minutes |
+| Cloud SQL memory | `database/memory/components` usage above 85% for 15 minutes |
+| Cloud SQL disk | `database/disk/utilization` above 80% |
+| Budget forecast | forecast spend above 100% of the monthly budget |
+| Concert search count | the day's Gemini search-grounded requests above 750 (50% of the 1,500 daily cap backend#864 cites), from the billing export or the log-based count the discovery job already emits (the task picks the one that exists) |
+| Stripe API rate | `stripe_error_type=rate_limit_error` in backend logs, any in 10 minutes |
+| Email sending | Postmark bounce or send failures from the backend's logs above 5 in 10 minutes |
+| PostHog error spike | a PostHog error-tracking alert on a spike of an existing issue (`error-tracking.ts`), beside the new-issue alerts |
+
+Zitadel's own request quota is not alerted: Zitadel self-hosted has no quota unless one is configured, and none is (to confirm in the task).
+
+### 7. Payment mode: the declared mode and the startup guard
+
+Each deployed environment declares `STRIPE_MODE` (`test` or `live`) in its backend overlay, prod and dev alike (both point at Stripe sandboxes today, so both declare `test`; dev is stopped, so its value is kept coherent but cannot be verified); `pkg/config` makes it required outside local and compares it with every Stripe key the process reads (`STRIPE_SECRET_KEY`; the webhook signing secret carries no mode), by prefix: `sk_test_`/`rk_test_` versus `sk_live_`/`rk_live_` (Stripe "API keys"). A mismatch stops the process with an error naming the variable and both modes, never the key. Placing it in `Validate` makes it run in every process before anything serves, which is what the spec asks.
+
+The fan web app's publishable key has the same prefixes (`pk_test_`/`pk_live_`). It is checked in cloud-provisioning, not at runtime: a unit test renders each deployed overlay (prod and dev) and asserts that its fan-web ConfigMap's `stripePublishableKey` prefix matches that overlay's `STRIPE_MODE`. A runtime check in the browser could only show an error to a fan; the test stops the merge instead.
+
+### 8. Stripe resources recreated when the key changes mode
+
+Each dynamic resource's `diff` reports `replaces: ['apiKey']` when the mode of the old and new key differ (the same prefix rule), and an update otherwise (a key rotated within one mode). With `deleteBeforeReplace: false`, Pulumi creates the object in the live account with the new key, then deletes the sandbox object with the key kept in its state. Dependent resources follow: a new Product makes its Prices replace, and the Billing Portal configuration and the follow plan Price ids flow to the backend's ConfigMap from the new outputs. The webhook endpoint is `protect: true`, so its replacement fails until unprotected; the runbook unprotects it for the cutover and the code keeps `protect: true`. Unit tests next to `src/stripe/dynamic/__tests__` assert the diff for test→live, live→live rotation and test→test.
+
+### 9. Cutover runbook and live settings
+
+`docs/runbooks/stripe-livemode-cutover.md` in cloud-provisioning lists, in order: the live account's activation (owner, Stripe Dashboard; payments-legal-compliance 1.3), dashboard-only settings in the live account (Smart Retries, cancel after the last retry, failed-payment and receipt emails, statement descriptor, business name, support email and phone, matching cap-follows-with-fan-plans 2.6 for the sandbox), the live restricted key for Pulumi and the live secret key into ESC, `pulumi state unprotect` of the webhook endpoint, a `pulumi preview` that must show replacements only for the Stripe resources, `pulumi up`, the new Price ids and the publishable key `pk_live_` and `STRIPE_MODE=live` in one cloud-provisioning PR, the rollout, re-protecting the endpoint, and the post-cutover check: the owner buys the smallest item with their own card, refunds it at once, and confirms the webhook delivered both events (Stripe Dashboard and the Stripe Webhook Failures alert quiet). Live mode has no test cards and no test clocks (Stripe "Go-live checklist"), which is why the check uses a real card. The statement descriptor and business information are dashboard settings, not code: Stripe applies the account's values when a charge sets none, and no code sets them today (checked: no `statement_descriptor` in backend).
+
+## Risks / Trade-offs
+
+- [The tier change restarts the database for a few minutes] → Run it at the quietest hour days before launch; the startup-dependencies spec already keeps every process retrying for 5 minutes.
+- [A release with 2 to 4 fan-api instances can briefly hold two pools per instance] → The budget's peak (40 of 47) leaves 7 slots; the Connections Near Limit alert is recomputed; the next lever (a higher `max_connections` by flag) is written in `postgres.ts`.
+- [Preview rules show what would be blocked, but an enforced rule can still refuse a real fan (a WAF false positive)] → Sensitivity 1 only, 1 to 2 weeks of preview reading the access log before enforcement, and the blocked-count alert after.
+- [The per-user and per-IP limits become per instance] → Stated in the spec; the edge limit per address bounds the total.
+- [A cached page document would serve an old release] → The cache follows Caddy's headers; the task verifies `no-cache` on documents and a release check after the first deploy.
+- [A Spot preemption of both fan-api Pods at once] → `ScheduleAnyway` spreads them when two nodes exist; with one node both can go together, as today. Accepted with the uptime alert.
+
+## Migration Plan
+
+1. cloud-provisioning PRs, in order: alerts and uptime checks (nothing changes for fans); the database tier with the budget (applied by the owner's prod `pulumi up` at a quiet hour); replicas, PDB and HPA (ArgoCD syncs on merge); Cloud Armor in preview; Cloud CDN; Stripe diff and the overlay test.
+2. backend PR: `STRIPE_MODE` and the guard, merged after the cloud-provisioning PR that adds `STRIPE_MODE=test` to the prod and dev overlays (a backend without it would otherwise refuse to start).
+3. After 1 to 2 weeks of preview: the thresholds PR (spec and code) and enforcement.
+
+Rollback: each step is its own PR and reverts on its own; the database tier can be lowered again by the same `pulumi up`.
+
+## Open Questions
+
+- **Sign-up bot protection.** Nothing protects sign-up today. Options are a challenge on the hosted login (whether Zitadel's login UI can host one was not checked), Cloud Armor reCAPTCHA Enterprise bot management on the auth host, or none until abuse is seen. It is a product decision (friction for every fan versus fake-account cleanup), so it is left to the owner and, if wanted, to a change of its own. It does not change this change's specs or tasks.
+- **Gemini API spend cap.** The owner sets the monthly cap by hand (`docs/runbooks/paid-api-limits.md`, today 5,500 JPY). The amount for launch is the owner's decision; the search-count alert above warns before the daily cap either way.
