@@ -31,7 +31,7 @@ A composition rule in the shared stylesheet makes every routed component's host 
 }
 ```
 
-It sits in the `composition` layer, below `block`, so a route that lays itself out as a grid or flex box overrides `display` in its own stylesheet as it does now. A route with a fixed part and an inner scroller fills exactly the host's height, so the host has nothing to scroll and no opt-out concept is needed.
+It sits in the `composition` layer, below `block` (frontend `src/styles/main.css:1` declares `reset, tokens, global, composition, utility, block, exception`, and route stylesheets are in `block`), so a route that lays itself out as a grid or flex box overrides `display` in its own stylesheet as it does now. A route with a fixed part and an inner scroller fills exactly the host's height, so the host has nothing to scroll and no opt-out concept is needed.
 
 Each page is its own element, so a newly opened page starts at its top without any script.
 

@@ -17,7 +17,7 @@ None.
 
 ### Modified Capabilities
 
-- `components/infrastructure/fan/web/global/app-shell`: adds the rule that every page's content can be reached by scrolling, whatever the screen's height, without the page declaring it.
+- `components/infrastructure/fan/web/global/app-shell`: adds the rule that every page's content can be reached by scrolling, whatever the screen's height, without the page declaring it. The Timetable's "only one scrollable element" scenario is reworded: the page host is now able to scroll too, but never has anything to.
 
 ## Impact
 
