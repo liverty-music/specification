@@ -155,6 +155,8 @@ After approval:
      in the store, so the implementation does not need this session's model, and a new session has no prompt
      cache to lose. The tool ignores a model above this session's, so a session already on Sonnet or Haiku
      keeps its own. Leave `effort` unset to inherit.
+   - `wake_when_done: true`: when the implementation session ends a turn, the app continues this session with
+     that session's report (its closing recap), so the owner is brought back here and nothing waits unseen.
    - `title`: `Implement <change>`.
    - `background`: that the plan PR merged and the worktrees are ready (at least 80 characters).
    - `prompt`: the text below with literal values, listing only this change's worktrees:

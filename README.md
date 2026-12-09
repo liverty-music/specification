@@ -30,7 +30,7 @@ This repository is also the **OpenSpec store** `openspec-store`: every spec and 
    git commit && git push -u origin <change>-archive && gh pr create
    ```
 
-   Get the archive PR merged like any other (CI, review comments), then sync this checkout (see below), remove the worktree and sweep the finished worktrees (see "Local: parallel work with worktrees").
+   Get the archive PR merged like any other (CI, review comments), then sync this checkout (see below), remove the worktree and sweep the finished worktrees (see "Local: parallel work with worktrees"). The session ends there: it reports the archive PR and what the sweep kept, and offers a card that archives the session. It never archives itself.
 
    One `specification` PR per change, at archive time. CI rejects an archive whose `tasks.md` still has unchecked tasks, or whose added or modified scenarios have no `@spec`-annotated test on the implementing repositories' `main`.
 
@@ -82,7 +82,7 @@ Every change writes to its own `openspec/changes/<change>/` folder of the store,
 
 The `plan-change` skill (step 6) creates one worktree per affected repository, each cut from `origin/main`: `<repo>/.claude/worktrees/<change>/` on branch `worktree-<change>`, and `specification/.claude/worktrees/<change>-proto/` for proto work. Gitignored files a worktree needs (e.g. the Playwright auth session in `frontend`) are copied in from each repository's `.worktreeinclude`. It then offers a Claude Desktop session as a card: one click starts a session whose prompt names the change, the store and these worktrees. Each change has its own session and worktrees, so changes run in parallel.
 
-Clean up after the archive PR merges and this checkout is synced:
+Clean up after the archive PR merges and this checkout is synced. The implementing session does this itself, from this checkout and not from inside a worktree, without asking; run it by hand only for what a session left behind:
 
 ```bash
 cd "$L/specification"
