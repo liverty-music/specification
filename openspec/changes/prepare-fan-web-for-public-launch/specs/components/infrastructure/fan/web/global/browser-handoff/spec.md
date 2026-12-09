@@ -28,11 +28,15 @@ When the fan app runs in the in-app browser of a social or messaging app, as the
 
 ### Requirement: The same address opens in the usual browser
 
-いつものブラウザで開く SHALL open the address the guest is on, with its whole query string (campaign values, ad click values and a referral code included), in the usual browser. On Android it SHALL open the address directly in the device's default browser. On iOS, where a web page cannot open the usual browser, the dialog SHALL instead show how to open the page in Safari from the in-app browser's menu and offer to copy the address, with a snack bar confirming the copy.
+いつものブラウザで開く SHALL open the address the guest is on, with its whole query string (campaign values, ad click values and a referral code included), in the usual browser. On Android it SHALL open the address directly in the device's default browser, except in an in-app browser known not to pass such a request to the system, where the dialog SHALL behave as on iOS. On iOS, where a web page cannot open the usual browser, the dialog SHALL instead show how to open the page in Safari from the in-app browser's menu and offer to copy the address, with a snack bar confirming the copy.
 
 #### Scenario: Android hands over the address
 - **WHEN** a guest on Android opened `/welcome?utm_source=x&twclid=abc` in an in-app browser and taps いつものブラウザで開く
 - **THEN** the default browser opens `/welcome?utm_source=x&twclid=abc`
+
+#### Scenario: Android in-app browser that keeps the address
+- **WHEN** a guest on Android taps いつものブラウザで開く in an in-app browser known not to pass the address to the system
+- **THEN** the dialog shows the steps to open the page in the usual browser and a button that copies the address
 
 #### Scenario: iOS shows the way to Safari
 - **WHEN** a guest on an iPhone taps いつものブラウザで開く

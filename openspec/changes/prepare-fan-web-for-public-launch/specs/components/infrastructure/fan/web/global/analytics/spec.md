@@ -26,31 +26,31 @@ When the address a fan arrived on carries any of the campaign keys `utm_source`,
 
 ### Requirement: Every sign-up and sign-in is tied to the visitor
 
-When a sign-up or sign-in completes, the app SHALL tie the visitor's earlier events on the device to the fan's account before it sends any event as that fan, so that every completed sign-up is followed by events of the same person. A sign-up recorded by the backend SHALL always have a matching identified person in usage analytics.
+When a sign-up or sign-in completes while Analytics is on, the app SHALL tie the visitor's earlier events on the device to the fan's account before it sends any event as that fan, so that every such sign-up has a matching identified person in usage analytics. While Analytics is off, nothing is tied, as the Settings Analytics setting states.
 
 #### Scenario: Sign-up from a guest visit
-- **WHEN** a guest who sent events as a guest signs up
+- **WHEN** a guest with Analytics on who sent events as a guest signs up
 - **THEN** the guest's earlier events and the fan's later events belong to one person, identified by the fan's account
 
-### Requirement: Sign-in and sign-up results are recorded
+### Requirement: Failed sign-ins and sign-ups are recorded
 
-When the sign-in callback finishes, the app SHALL send one usage analytics event stating whether it was a sign-up or a sign-in, whether it succeeded, and, when it failed, which kind of failure the screen showed. The event SHALL carry the source the sign-in was started from.
-
-#### Scenario: Successful sign-up
-- **WHEN** a guest started sign-up from Welcome and the callback completes it
-- **THEN** one auth result event with flow sign-up, success and source welcome is sent
+When the sign-in callback shows its failure screen, the app SHALL send one usage analytics event stating whether it was a sign-up or a sign-in, which kind of failure the screen showed, and the source the sign-in was started from. A completed sign-up or sign-in sends no event from the app: the backend records them (`user.created`, `user.signed_in`).
 
 #### Scenario: Failed sign-in
-- **WHEN** the callback shows its failure screen for a sign-in
-- **THEN** one auth result event with flow sign-in, failure and the failure kind is sent
+- **WHEN** the callback shows its failure screen for a sign-in started from Welcome
+- **THEN** one auth failure event with flow sign-in, the failure kind and source welcome is sent
 
-### Requirement: Follows record where they came from
+#### Scenario: Successful sign-up
+- **WHEN** the callback completes a sign-up
+- **THEN** the app sends no auth failure event
 
-Every follow the fan makes, as a guest or signed in, SHALL send one usage analytics event naming the screen it was made on (Discovery, Concert page, My Artists or another screen) and whether the fan is a guest.
+### Requirement: Guest follows record where they came from
+
+The usage analytics event a guest's follow sends SHALL name the screen the follow was made on (Discovery, Concert page or another screen), so the visitors an ad or a share brings can be followed from landing to their first follow.
 
 #### Scenario: Follow from a Concert page
 - **WHEN** a guest follows a performer on a Concert page
-- **THEN** one follow event with the source Concert page and guest true is sent
+- **THEN** the guest follow event names the Concert page as its source
 
 ### Requirement: Reaching the follow limit and choosing a plan are recorded
 
