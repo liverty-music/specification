@@ -22,7 +22,7 @@ A Storybook story renders the signed-in Settings page with every row kind and as
 
 ### Grid placement by named areas
 
-`AGENTS.md` states it and a new `cube/*` rule in `stylelint-plugin-cube-css` rejects numeric `grid-column`, `grid-row` and `grid-area`. All 22 stylesheets are converted in this change, so no suppression list is needed. Layouts are checked unchanged with the existing layout record comparison.
+`AGENTS.md` will state it and a new `cube/*` rule in `stylelint-plugin-cube-css` rejects numeric `grid-column`, `grid-row` and `grid-area`. All 22 stylesheets are converted in this change, so no suppression list is needed. Layouts are checked unchanged with the existing layout record comparison.
 
 The general rule "a block does not place another block's parts" goes to the `cube-css` skill. cube.fyi gives layout to the composition layer but does not state this sentence; it is our rule.
 
@@ -64,6 +64,6 @@ A shared module under `shared/ui/` builds the screen with DOM APIs and class nam
 
 ## Risks / Trade-offs
 
-- [An installed old web app reads `message`, which the new API no longer sends] → backend and frontend are released together; the product has no users beyond the owner and one tester.
+- [An installed old web app reads `message`, which the new API no longer sends] → the backend is merged but not released until the frontend is ready, then both are released one after the other; the product has no users beyond the owner and one tester. If another change releases the backend first, the notification center shows empty cards until the frontend release.
 - [Continuous motion costs battery] → `transform` and `opacity` only, one moving card, paused off screen, and a switch.
 - [Converting 22 stylesheets may move something] → layout record comparison before and after.

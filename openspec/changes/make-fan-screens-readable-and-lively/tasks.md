@@ -7,7 +7,7 @@
 
 - [ ] 2.1 Split the copy table into headline and detail and render title, body parts and link; verify one unit test per scenario of the entity delta, and that every pushed body equals today's for each copy case
 - [ ] 2.2 Map the new fields in the notification RPC handler and verify the adapter scenario "Fan lists their notifications"
-- [ ] 2.3 Merge, release, and verify read-only that the production rollout is healthy and its logs show no rendering error
+- [ ] 2.3 Merge the backend PR without releasing it (the release goes out with the frontend in 8.1); verify the PR is merged with CI green
 
 ## 3. Frontend: rows and CSS rules (settings, ui-primitives, bottom-nav-bar, design-tokens)
 
@@ -41,6 +41,6 @@
 
 ## 8. Release and tooling
 
-- [ ] 8.1 Release the frontend together with the backend, and verify read-only in production with Playwright that the fan app starts, Settings renders for a guest and the action menu moves
+- [ ] 8.1 Release the backend and the frontend one after the other, and verify read-only in production that both rollouts are healthy, the backend logs show no notification rendering error, and with Playwright that the fan app starts, Settings renders for a guest and the action menu moves
 - [ ] 8.2 Add the rule "a block does not place another block's parts" to the `cube-css` skill in `pannpers/claude-plugins` and merge it
 - [ ] 8.3 Enable `web-frontend`, `go`, `protobuf`, `postgres` and `github-workflow` from `pannpers-plugins` at user scope, record them in `pannpers/dotfiles` `.claude/settings.json`, and verify `claude plugin list` shows them enabled

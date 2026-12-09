@@ -2,7 +2,7 @@
 
 ### Requirement: Each event is shown as its stage
 
-Each event's card SHALL be headed by the series' cover image with the performing artists' names and the event's title over it, under stage lights and a crowd drawn by the app; without a cover image, or when it cannot be loaded, the lights and the crowd SHALL stand without it. The date SHALL be the largest text of the card after the artist's name. The card SHALL state how near the event is, by the venue's calendar date. The first row of this table that applies decides the label:
+Each event's card SHALL be headed by the series' cover image with the performing artists' names and the event's title over it, under stage lights and a crowd drawn by the app; without a cover image, or when it cannot be loaded, the lights and the crowd SHALL stand without it. Under the image the card SHALL show, in this order, the date, which SHALL be the largest text of the card after the artist's name, the venue with the open and start times, a link to the venue on a map and a link that adds the event to a calendar, then the entry button and the ticket rows. The card SHALL state how near the event is, by the venue's calendar date. The first row of this table that applies decides the label:
 
 | the event | label (ja / en) |
 |---|---|
@@ -13,6 +13,10 @@ Each event's card SHALL be headed by the series' cover image with the performing
 | is N days from today | あとN日! / N days to go! |
 
 A card whose label is 参戦済み SHALL also show a stamp reading 入場済.
+
+#### Scenario: Where and when
+- **WHEN** a fan opens the screen holding a ticket for an upcoming event
+- **THEN** under the image the card shows the date, the venue, the open and start times, the map link and the calendar link, above the entry button
 
 #### Scenario: Ten days before
 - **WHEN** a fan opens the screen 10 days before an event
@@ -52,11 +56,15 @@ While Animation is on (route/settings "The fan can stop the decorative motion"),
 
 ### Requirement: The entry button and ticket rows speak to the moment
 
-The entry button SHALL read 入場用QRコードを出す (Show your entry QR code), and QRコードを出して入場! (Show your QR code and get in!) on the day of the event. Each ticket row SHALL carry, beside its seat type and state, a line reading タップして券を見る (Tap to see your ticket), 入口でQRを見せてね (Show the QR at the door) on the day, or 思い出を見る (Relive it) when the ticket is 入場済み. The card SHALL add no other message of its own. Notices about resale, refunds and the entry device keep their polite wording.
+The entry button SHALL read 入場用QRコードを出す (Show your entry QR code), and QRコードを出して入場! (Show your QR code and get in!) on the day of the event. The row of a ticket that is 未入場 SHALL carry, beside its seat type and state, the line タップして券を見る (Tap to see your ticket), or 入口でQRを見せてね (Show the QR at the door) on the day of the event; the row of a ticket that is 入場済み SHALL carry 思い出を見る (Relive it). The row of a ticket that is 出品中, リセール済み or 無効 SHALL carry no such line. The card SHALL add no other message of its own. Notices about resale, refunds and the entry device keep their polite wording.
 
 #### Scenario: Wording on the day
 - **WHEN** a fan opens the screen on the day of the event with 未入場 tickets
 - **THEN** the button reads QRコードを出して入場! and each row reads 入口でQRを見せてね
+
+#### Scenario: Refunded ticket on the day
+- **WHEN** a ticket is 無効 on the day of the event
+- **THEN** its row carries no line about the QR code
 
 #### Scenario: Entered ticket
 - **WHEN** a ticket is 入場済み
