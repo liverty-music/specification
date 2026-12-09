@@ -48,6 +48,11 @@ The system SHALL enforce per-IP rate limiting on public (unauthenticated) Connec
 - **AND** SHALL NOT use the leftmost entry, which is client-supplied and trivially spoofable
 - **AND** SHALL fall back to `X-Real-Ip`, then an empty string if the header is absent
 
+#### Scenario: Anonymous requests spread over two instances
+
+- **WHEN** the fan API runs 2 instances and one address's unauthenticated requests are spread over both
+- **THEN** each instance limits the requests it serves to the configured rate, so the address is refused only after exceeding the rate on one instance
+
 ## ADDED Requirements
 
 ### Requirement: An edge limit per client address protects the fan API

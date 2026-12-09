@@ -96,7 +96,7 @@ Zitadel's own request quota is not alerted: Zitadel self-hosted has no quota unl
 
 Each deployed environment declares `STRIPE_MODE` (`test` or `live`) in its backend overlay, prod and dev alike (both point at Stripe sandboxes today, so both declare `test`; dev is stopped, so its value is kept coherent but cannot be verified); `pkg/config` makes it required outside local and compares it with every Stripe key the process reads (`STRIPE_SECRET_KEY`; the webhook signing secret carries no mode), by prefix: `sk_test_`/`rk_test_` versus `sk_live_`/`rk_live_` (Stripe "API keys"). A mismatch stops the process with an error naming the variable and both modes, never the key. Placing it in `Validate` makes it run in every process before anything serves, which is what the spec asks.
 
-The fan web app's publishable key has the same prefixes (`pk_test_`/`pk_live_`). It is checked in cloud-provisioning, not at runtime: a unit test renders the prod overlays and asserts that the fan-web ConfigMap's `stripePublishableKey` prefix matches the backend's `STRIPE_MODE`. A runtime check in the browser could only show an error to a fan; the test stops the merge instead.
+The fan web app's publishable key has the same prefixes (`pk_test_`/`pk_live_`). It is checked in cloud-provisioning, not at runtime: a unit test renders each deployed overlay (prod and dev) and asserts that its fan-web ConfigMap's `stripePublishableKey` prefix matches that overlay's `STRIPE_MODE`. A runtime check in the browser could only show an error to a fan; the test stops the merge instead.
 
 ### 8. Stripe resources recreated when the key changes mode
 
