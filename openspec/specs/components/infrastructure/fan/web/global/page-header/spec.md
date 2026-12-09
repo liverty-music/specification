@@ -74,13 +74,22 @@ no second copy of it to keep in step. A navigation that fails or is cancelled
 leaves the previous route displayed, and its identity SHALL remain on screen
 unchanged.
 
-The header title, and whether the page header and the navigation bar show at
-all, SHALL change once the navigation's guards have let it through and before
-the new screen is laid out, so a screen is laid out once, under the header and
-navigation bar it shows. A screen that sizes its content from its own height
-(Discovery's bubble field) is then never laid out at one height and squeezed
-when the header and navigation bar appear. The fan sees the whole change at
-once, when the screen transition shows the new screen.
+Whether the page header and the navigation bar show at all SHALL change once
+the navigation's guards have let it through and before the new screen is laid
+out, so a screen is laid out once, under the header and navigation bar it
+shows. A screen that sizes its content from its own height (Discovery's bubble
+field) is then never laid out at one height and squeezed when the header and
+navigation bar appear. The header title SHALL change together with the active
+tab, when the new screen is displayed: a screen may take longer than 1 s to
+load, and the screen transition then stops holding its picture of the old
+screen, which stays in view until the new one is ready; a title changed earlier
+would name a screen that is not shown.
+When the new screen loads within 1 s, the fan sees the whole change at once,
+when the screen transition shows the new screen. When it takes longer, the
+page header and the navigation bar of the new screen show, or go, over the
+screen still shown until the new one is displayed; a page header that appears
+this way shows no title until then, so it never names a screen that is not
+shown.
 
 #### Scenario: Header title and active tab match the route shown
 
@@ -93,10 +102,23 @@ once, when the screen transition shows the new screen.
 - **WHEN** the fan moves from a screen without the header and navigation bar
   (welcome) to one with them (Discovery), or back, or to a screen with the
   navigation bar but no header (About)
-- **THEN** when the new screen is laid out, the page header SHALL already show
-  its title, or be absent when it shows none
+- **THEN** when the new screen is laid out, the page header SHALL already be
+  present, or absent when the screen shows none
 - **AND** the navigation bar SHALL already be present, or absent on a screen
   without it
+- **AND** when the new screen is displayed, the page header SHALL show its
+  title
+
+#### Scenario: A slow screen keeps the shown screen's title
+
+- **WHEN** the fan moves from one screen with a page header to another, and the
+  new screen takes longer than 1 s to load
+- **THEN** until the new screen is displayed, the page header SHALL show the
+  title of the screen still shown, and the active tab SHALL be that screen's
+- **AND** once the new screen is displayed, both SHALL be the new screen's
+- **AND** when the move is from a screen without a page header to one with it,
+  the page header that appears before the new screen is displayed SHALL show
+  no title
 
 #### Scenario: A failed navigation leaves identity unchanged
 
