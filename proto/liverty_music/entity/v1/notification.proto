@@ -55,26 +55,26 @@ enum NotificationType {
   NOTIFICATION_TYPE_RESALE_WIN = 11;
 }
 
-// NotificationMessage is the content of a Notification, rendered by the server
-// in the fan's language each time it is pushed or listed.
-message NotificationMessage {
-  // The title shown on the device.
-  string title = 1 [(buf.validate.field).string.min_len = 1];
-  // The body shown on the device.
-  string body = 2 [(buf.validate.field).string.min_len = 1];
-  // A later message with the same tag replaces an earlier one on the device.
-  string tag = 3;
-  // The in-app link and the notification id, read by the app when the fan
-  // opens the message.
-  map<string, string> data = 4;
+// NotificationBody is the body of a Notification's message in three parts a
+// screen can show on their own, rendered by the server in the fan's language
+// each time it is listed.
+message NotificationBody {
+  // What happened.
+  string headline = 1 [(buf.validate.field).string.min_len = 1];
+  // The concert it is about, the reason, the charge or the refund. Empty when
+  // the headline says everything.
+  string detail = 2;
+  // The title of the Series of the concert. Empty when the concert has no
+  // Series.
+  string tour_title = 3;
 }
 
 // Notification is the durable record of one message sent to one fan: what it
 // is about and whether the fan has read it. It exists whether or not the push
 // reached the fan.
 message Notification {
-  reserved 5, 6, 8, 10;
-  reserved "delivery_status", "failure_reason", "deliver_time", "dismiss_time";
+  reserved 4, 5, 6, 8, 10;
+  reserved "message", "delivery_status", "failure_reason", "deliver_time", "dismiss_time";
 
   // The notification's identity, also carried inside the pushed message.
   NotificationId id = 1 [
@@ -95,12 +95,6 @@ message Notification {
     (buf.validate.field).enum.defined_only = true
   ];
 
-  // The content, rendered when the Notification is read from the server.
-  NotificationMessage message = 4 [
-    (google.api.field_behavior) = OUTPUT_ONLY,
-    (buf.validate.field).required = true
-  ];
-
   // When the Notification was recorded.
   google.protobuf.Timestamp create_time = 7 [
     (google.api.field_behavior) = OUTPUT_ONLY,
@@ -109,4 +103,23 @@ message Notification {
 
   // When the fan read it. Absent until read.
   google.protobuf.Timestamp read_time = 9 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // The title of the message: the artist's name alone. Rendered, like the body
+  // and the link, when the Notification is read from the server.
+  string title = 11 [
+    (google.api.field_behavior) = OUTPUT_ONLY,
+    (buf.validate.field).required = true
+  ];
+
+  // The body of the message.
+  NotificationBody body = 12 [
+    (google.api.field_behavior) = OUTPUT_ONLY,
+    (buf.validate.field).required = true
+  ];
+
+  // The in-app link the app opens when the fan opens the Notification.
+  string link = 13 [
+    (google.api.field_behavior) = OUTPUT_ONLY,
+    (buf.validate.field).required = true
+  ];
 }
