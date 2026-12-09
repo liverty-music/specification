@@ -146,11 +146,18 @@ After approval:
    gitignored files the repository's `.worktreeinclude` lists (what `claude --worktree` would have copied).
    Report each line it prints, including how far a reused worktree is behind `origin/main`.
 
-3. **Session.** One session implements the whole change. Offer it with the `spawn_task` tool (Claude Desktop):
-   a card the user starts with one click. Pass no `cwd` (WSL sessions reject it); the new session starts in this
-   session's project, which is why the prompt names every path. `title` is
-   `Implement <change>`, `tldr` says that the plan PR merged and the worktrees are ready, and `prompt` is the
-   text below with literal values, listing only this change's worktrees:
+3. **Session.** One session implements the whole change. Offer it with the `mcp__ccd_session__start_session`
+   tool (Claude Desktop): a card the user starts with one click. Pass these arguments:
+   - `initiation: "own_initiative"`, `context: "fresh"`, and no `cwd` (WSL sessions reject it).
+   - `use_worktree: false`: the session creates no worktree of its own; it works in the worktrees step 2 made, and
+     the prompt names every path.
+   - `model`: the current Sonnet (`claude-sonnet-5-5` when this was written). The design is finished and written
+     in the store, so the implementation does not need this session's model, and a new session has no prompt
+     cache to lose. The tool ignores a model above this session's, so a session already on Sonnet or Haiku
+     keeps its own. Leave `effort` unset to inherit.
+   - `title`: `Implement <change>`.
+   - `background`: that the plan PR merged and the worktrees are ready (at least 80 characters).
+   - `prompt`: the text below with literal values, listing only this change's worktrees:
 
    ```text
    Implement the OpenSpec change <change>: invoke the openspec-apply-change skill for it, run every
@@ -169,8 +176,9 @@ After approval:
    <worktree>/.claude/skills/<skill>/SKILL.md and follow it.
    ```
 
-   Without `spawn_task` (terminal CLI, cloud thread), or when the call fails, give the user the same text to
-   paste into a new session.
+   Without `start_session` (terminal CLI, cloud thread), or when the call fails, give the user the same text to
+   paste into a new session, and tell them to pick the model in the new session before the first message
+   (switching later makes the session re-read its whole history).
 
 ## 7. Report
 
