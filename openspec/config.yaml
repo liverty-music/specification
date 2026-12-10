@@ -26,6 +26,10 @@ context: |
   Unauthenticated, Unavailable, ResourceExhausted, DeadlineExceeded, Internal.
 
 rules:
+  proposal:
+    - A proposal that adds or changes a screen or a fan action names the analytics event that measures it (docs/analytics/event-catalog.md), or says why none is needed.
+  design:
+    - When the change adds or changes a screen or a fan action, design.md names the analytics event that measures it, its properties and the repository that emits it, and tasks add it to docs/analytics/event-catalog.md before the code that sends it.
   specs:
     - Legal and commercial terms are written in Japanese with an English gloss on first use (特定興行入場券 covered ticket, 本人確認 identity check, 収納代行 collection agency, 特商法 表記, 中止, 延期, 繰上げ); enum values and channel names are English.
   tasks:
