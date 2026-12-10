@@ -5,7 +5,10 @@ This document is the single source of truth for every product-analytics event em
 - **Frontend constants**: [`frontend/src/services/analytics-events.ts`](https://github.com/liverty-music/frontend/blob/main/src/services/analytics-events.ts)
 - **Backend constants**: [`backend/internal/usecase/analytics_events.go`](https://github.com/liverty-music/backend/blob/main/internal/usecase/analytics_events.go)
 
-Every pull request that adds, removes, or renames an event MUST update this catalogue in the same change. CI fails any code-side event constant that does not appear here.
+Every change that adds, removes, or renames an event MUST update this catalogue. The catalogue entry merges here first, then the code that emits it:
+
+- **In CI**, frontend and backend each fail on an event constant that the [Event catalogue](#event-catalogue) table on this repository's `main` does not list. Only this direction is checked, because an entry exists before its code does.
+- **Against production**, the weekly [`analytics-drift`](../../.github/workflows/analytics-drift.yml) workflow compares the events PostHog received with this table and keeps one issue labelled `analytics-drift`: events received but not listed, and `active` events never received in 30 days.
 
 ## Naming conventions
 
@@ -31,38 +34,74 @@ Conversion-critical events MAY include a `trace_id` property carrying the active
 
 ## Event catalogue
 
-The `Collection status` column records whether an event is currently collected:
+The `Repository` column names the repository whose code emits the event, and `Spec requirement` the requirement an event measures where a spec states one. The `Collection status` column records whether an event is currently collected:
 
 - **active** — has a verified emission call site and fires in production today.
 - **dormant** — has a wired (or catalogue-ready) emitter that is inactive only because its feature is deferred or externally blocked; it will begin firing when that feature ships. Dormant rows are NOT collected today but are kept as an honest forward inventory.
 
 Events that were removed (never fired, duplicated another event, or double-counted a signal) are not listed here; they are recorded in the [Removed events](#removed-events) section with the reason for removal.
 
-| Event name | Source | Domain | Collection status | Properties | Consumers |
-| --- | --- | --- | --- | --- | --- |
-| `user.signed_in` | BE | user | active | `trace_id?` | Active user trends, returning/active-user retention cohorts |
-| `user.created` | BE | user | active | `signup_month`, `locale`, `home_region?`, `trace_id?` | Acquisition by month, signup funnel, D7/D30 retention cohort |
-| `artist.search` | FE | artist | active | `query_length`, `result_count`, `trace_id?` | Search quality |
-| `follow.created` | BE | follow | active | `artist_id`, `source?`, `trace_id?` | Follow funnel, retention cohort |
-| `follow.removed` | BE | follow | active | `artist_id`, `trace_id?` | Engagement loss |
-| `follow.hype_changed` | BE | follow | active | `artist_id`, `hype`, `set_by` | Hype adoption: how many fans choose a level, and how often the app's raise is kept. `set_by` is who set the level: `fan` (SetHype, including a fan who picks the level the follow already had) or `inference` (the app raised it after the fan's journey for a distant concert). `default`, the level a new follow starts at, is a value of the same field but is never announced as a change |
-| `concert.detail.viewed` | FE | concert | active | `event_id`, `artist_id`, `source`, `trace_id?` | Concert detail funnel |
-| `ticket_journey.status_changed` | BE | ticket_journey | active | `event_id`, `to_status`, `set_by`, `trace_id?` | Interest-tier progression (PENDING→TRACKING→ATTENDING), engagement depth. The status before the change is the `to_status` of the fan's previous `ticket_journey.status_changed` for the same `event_id`, derived in PostHog; the backend does not send `from_status`. `set_by` is who set the status: `fan`, `platform` (Applied for a lottery entry, Paid for a paid Order on Liverty Music) or `inference` (Tracking after the fan added the concert to their calendar); a change of `set_by` alone (the fan confirming an inferred status) is announced too |
-| `ticket.lottery.entry.submitted` | FE | ticket | dormant | `event_id`, `lottery_round`, `trace_id?` | Lottery funnel — activates when ticket sales ship |
-| `ticket.purchase.initiated` | FE | ticket | dormant | `ticket_id`, `event_id`, `price_bucket`, `trace_id?` | Purchase funnel — activates when ticket sales ship |
-| `entry.checkin.attempted` | FE | entry | dormant | `event_id`, `trace_id?` | Entry funnel — activates when venue entry ships |
-| `guide.shown` | FE | guide | active | `moment`, `is_guest`, `is_onboarding`, `trace_id?` | Guide moments: how many fans see each moment (`discovery.follow`, `discovery.swap`, `concerts.filter`, `sheet.notify`, `myArtists.hype`). A moment waiting behind a sheet, a dialog or a celebration sends nothing until it appears |
-| `guide.acted` | FE | guide | active | `moment`, `is_guest`, `is_onboarding`, `trace_id?` | Guide moments: the share of shown moments whose target the fan used |
-| `guide.dismissed` | FE | guide | active | `moment`, `is_guest`, `is_onboarding`, `reason`, `trace_id?` | Guide moments: why a shown moment ended unused. `reason` is `other_tap` (a tap outside the target), `route_leave` (the fan left the screen) or `blocked` (a sheet, dialog or celebration opened over it) |
-| `notification.requested` | FE | notification | active | `source`, `trace_id?` | Notification opt-in funnel (paired) |
-| `push_subscription.subscribed` | BE | push_subscription | active | `device_type`, `trace_id?` | Notification opt-in funnel (paired) |
-| `push_subscription.unsubscribed` | BE | push_subscription | active | `device_type`, `trace_id?` | Push churn vs. browser cache-clear |
-| `notification.opened` | FE | notification | active | `notification_id`, `event_id?`, `artist_id?`, `trace_id?` | Notification CTR |
-| `notification.dismissed` | FE | notification | active | `notification_id`, `trace_id?` | Notification fatigue |
-| `organizer.activated` | BE | organizer | active | `organizer_id`, `trace_id?` | Organizer onboarding — a vetted Organizer's Organization was provisioned and the Organizer became active. Group/admin-actor event keyed on `organizer_id` (no fan `distinct_id`) |
-| `artist.represented` | BE | artist | active | `organizer_id`, `artist_id`, `trace_id?` | Organizer↔artist roster growth. Keyed on `organizer_id` |
-| `order.paid` | BE | order | active | `order_id`, `event_id`, `ticket_count`, `amount`, `currency`, `source`, `lottery_entry_id?`, `checkout_id?`, `resale_entry_id?` | Paid orders by how they were bought. `source` is `lottery_entry`, `checkout` or `resale_entry` (an Order won through official resale), and exactly the matching id is sent. Recorded once per ORDER.paid announcement, at the Order's pay time |
-| `lottery_entry.won` / `lottery_entry.lost` | BE | lottery_entry | active | `lottery_entry_id`, `ticket_sale_id`, `ticket_stock_id`, `result`, `capture_failed` | Lottery outcomes per fan. Recorded once per LOTTERY_ENTRY.won or LOTTERY_ENTRY.lost announcement; `lost` also covers a reverted win and an entry ended by a cancelled concert (`capture_failed` marks a win lost to a failed charge). These two replace `ticket.lottery.result` |
+| Event name | Repository | Domain | Collection status | Properties | Consumers | Spec requirement |
+| --- | --- | --- | --- | --- | --- | --- |
+| `account.deleted` | frontend | account | active | `trace_id?` | Account churn | components/infrastructure/fan/web/global/analytics "Account deletion is recorded" |
+| `app.shared` | frontend | app | active | `outcome`, `trace_id?` | Word of mouth: the app shared from Settings. `outcome` is `completed`, `cancelled` or `copied` | components/infrastructure/fan/web/route/settings "Tell a friend about the app" |
+| `artist.follow.guest` | frontend | artist | active | `artist_id`, `followed_count`, `source`, `trace_id?` | Guest funnel from landing to the first follow, by screen. `source` is `discovery`, `concert_page` or `other` | components/infrastructure/fan/web/global/analytics "Guest follows record where they came from" |
+| `artist.search` | frontend | artist | active | `query_length`, `result_count`, `trace_id?` | Search quality | — |
+| `auth.failed` | frontend | auth | active | `flow`, `failure_kind`, `source`, `trace_id?` | Sign-up and sign-in failures by kind and starting screen. `flow` is `sign_up` or `sign_in` | components/infrastructure/fan/web/global/analytics "Failed sign-ins and sign-ups are recorded" |
+| `auth.started` | frontend | auth | active | `kind`, `source`, `trace_id?` | Sign-up and sign-in funnel by the screen it started on. Paired with `user.created` / `user.signed_in` | — |
+| `browser_handoff.chosen` | frontend | browser_handoff | active | `choice`, `trace_id?` | Share of visitors who move to their usual browser. `choice` is `open_in_browser` or `continue` | components/infrastructure/fan/web/global/browser-handoff "Handoff choices are recorded" |
+| `browser_handoff.shown` | frontend | browser_handoff | active | `app`, `trigger`, `trace_id?` | How many visitors arrive in an in-app browser, by app. `trigger` is `get_started` or `follow` | components/infrastructure/fan/web/global/browser-handoff "Handoff choices are recorded" |
+| `checkout.step.viewed` | frontend | checkout | active | `event_id`, `ticket_stock_id`, `step`, `trace_id?` | Checkout drop-off by step | — |
+| `concert.calendar.added` | frontend | concert | active | `event_id`, `artist_id?`, `surface`, `trace_id?` | Calendar adoption | — |
+| `concert.detail.viewed` | frontend | concert | active | `event_id`, `artist_id`, `source`, `trace_id?` | Concert detail funnel | — |
+| `concert.shared` | frontend | concert | active | `event_id`, `method`, `outcome`, `trace_id?` | Concert page sharing | — |
+| `concert.source.clicked` | frontend | concert | active | `event_id`, `artist_id`, `trace_id?` | Outbound clicks to a concert's source | — |
+| `entry.checkin.attempted` | frontend | entry | dormant | `event_id`, `trace_id?` | Entry funnel — activates when venue entry ships | — |
+| `follow_limit.shown` | frontend | follow_limit | active | `tier`, `source`, `trace_id?` | How often fans reach the follow limit, and where | components/infrastructure/fan/web/global/analytics "Reaching the follow limit and choosing a plan are recorded" |
+| `follow_plan.chosen` | frontend | follow_plan | active | `tier`, `previous_tier`, `trace_id?` | Plan interest: the tier chosen from the Plan screen or the follow limit sheet | components/infrastructure/fan/web/global/analytics "Reaching the follow limit and choosing a plan are recorded" |
+| `guest.follows.merged` | frontend | guest | active | `merged_count`, `trace_id?` | Guest follows carried into the new account | — |
+| `guide.acted` | frontend | guide | active | `moment`, `is_guest`, `is_onboarding`, `trace_id?` | Guide moments: the share of shown moments whose target the fan used | — |
+| `guide.dismissed` | frontend | guide | active | `moment`, `is_guest`, `is_onboarding`, `reason`, `trace_id?` | Guide moments: why a shown moment ended unused. `reason` is `other_tap` (a tap outside the target), `route_leave` (the fan left the screen) or `blocked` (a sheet, dialog or celebration opened over it) | — |
+| `guide.shown` | frontend | guide | active | `moment`, `is_guest`, `is_onboarding`, `trace_id?` | Guide moments: how many fans see each moment (`discovery.follow`, `discovery.swap`, `concerts.filter`, `sheet.notify`, `myArtists.hype`). A moment waiting behind a sheet, a dialog or a celebration sends nothing until it appears | — |
+| `notification.dismissed` | frontend | notification | active | `notification_id`, `type?`, `milestone?`, `path`, `trace_id?` | Notification fatigue | — |
+| `notification.opened` | frontend | notification | active | `notification_id`, `type?`, `milestone?`, `path`, `trace_id?` | Notification CTR | — |
+| `notification.permission.result` | frontend | notification | active | `answer`, `source`, `trace_id?` | Push opt-in by the place that asked | — |
+| `onboarding.started` | frontend | onboarding | active | `trace_id?` | Acquisition funnel: `[Get Started]` tapped | — |
+| `onboarding.timetable.ready` | frontend | onboarding | active | `followed_count`, `artists_with_concerts_count`, `trace_id?` | Onboarding completion | — |
+| `perf.discovery_frames` | frontend | perf | active | `frames`, `interval_p50_ms`, `interval_p95_ms`, `longest_ms`, `over_50ms`, `bubbles`, `names_off_main_thread` | Smoothness of the artist bubbles | — |
+| `perf.discovery_reveal` | frontend | perf | active | `entry`, `path`, `seed_count`, `ghosts_ms`, `first_name_ms`, `all_names_ms` | Time until Discovery shows artist names | — |
+| `perf.long_animation_frame` | frontend | perf | active | `duration_ms`, `top_function`, `top_script`, `route` | Main-thread jank by route | — |
+| `perf.rpc_call_telemetry` | frontend | perf | active | `window_ms`, `total`, `ok`, `deadline_exceeded`, `canceled`, `error`, `buckets`, `methods` | Client-observed RPC latency and deadline rate | — |
+| `perf.slow_interaction` | frontend | perf | active | `interaction_type`, `duration_ms`, `route` | Slow interactions by route | — |
+| `pwa.install.answered` | frontend | pwa | active | `answer`, `trace_id?` | Install funnel | — |
+| `pwa.install.banner_shown` | frontend | pwa | active | `install_mode`, `trace_id?` | Install funnel | — |
+| `pwa.installed` | frontend | pwa | active | `via`, `trace_id?` | Install funnel | — |
+| `ticket.image.shared` | frontend | ticket | active | `event_id`, `outcome`, `trace_id?` | Word of mouth: a virtual ticket image shared. `outcome` is `completed`, `cancelled` or `downloaded` | components/infrastructure/fan/web/route/tickets "Sharing a ticket image is reported" |
+| `ticket.lottery.entry.started` | frontend | ticket | active | `event_id`, `ticket_stock_id`, `ticket_count`, `trace_id?` | Lottery funnel: entry started (card authorised) | — |
+| `ticket.lottery.entry.submitted` | frontend | ticket | active | `event_id`, `ticket_stock_id`, `ticket_count`, `trace_id?` | Lottery funnel: entry confirmed. Paired with `lottery_entry.won` / `lottery_entry.lost` | — |
+| `ticket.purchase.initiated` | frontend | ticket | active | `event_id`, `ticket_stock_id`, `ticket_count`, `price_bucket`, `trace_id?` | Purchase funnel: tickets held. Paired with `order.paid` / `checkout.expired` | — |
+| `timetable.first_shown` | frontend | timetable | active | `concert_count`, `is_guest`, `trace_id?` | Activation: the first Timetable with concerts on a device | components/infrastructure/fan/web/route/timetable "The first Timetable with concerts is recorded" |
+| `timetable.shared` | frontend | timetable | active | `outcome`, `concert_count`, `trace_id?` | Word of mouth: the timetable image shared. `outcome` is `completed`, `cancelled` or `downloaded` | components/infrastructure/fan/web/route/timetable "Share an image of upcoming concerts" |
+| `web.vitals` | frontend | web | active | `name`, `value`, `rating`, `navigation_type`, `route` | Core Web Vitals by route | — |
+| `$ai_generation` | backend | ai | active | PostHog LLM analytics properties (`$ai_*`) | LLM cost and latency per request. The name is PostHog's, so it does not follow the naming convention | — |
+| `artist.represented` | backend | artist | active | `organizer_id`, `artist_id`, `trace_id?` | Organizer↔artist roster growth. Keyed on `organizer_id` | — |
+| `checkout.expired` | backend | checkout | active | `checkout_id`, `ticket_stock_id`, `ticket_count` | Purchase funnel: a hold that lapsed | — |
+| `concert.ingest.completed` | backend | concert | active | `artist_id`, `outcome`, `published_count`, `staged_count`, `filled_count`, `conflict_count` | Concert ingest pipeline health (no fan) | — |
+| `concert.search.completed` | backend | concert | active | `artist_id`, `trigger`, `outcome`, `series_count`, `event_count`, `error_code?` | Concert search pipeline health (no fan) | — |
+| `follow.created` | backend | follow | active | `artist_id`, `trace_id?` | Follow funnel, retention cohort | — |
+| `follow.hype_changed` | backend | follow | active | `artist_id`, `hype`, `set_by` | Hype adoption: how many fans choose a level, and how often the app's raise is kept. `set_by` is who set the level: `fan` (SetHype, including a fan who picks the level the follow already had) or `inference` (the app raised it after the fan's journey for a distant concert). `default`, the level a new follow starts at, is a value of the same field but is never announced as a change | — |
+| `follow.removed` | backend | follow | active | `artist_id`, `trace_id?` | Engagement loss | — |
+| `lottery_entry.lost` | backend | lottery_entry | active | `lottery_entry_id`, `ticket_sale_id`, `ticket_stock_id`, `result`, `capture_failed` | As `lottery_entry.won`; `lost` also covers a reverted win and an entry ended by a cancelled concert (`capture_failed` marks a win lost to a failed charge) | — |
+| `lottery_entry.won` | backend | lottery_entry | active | `lottery_entry_id`, `ticket_sale_id`, `ticket_stock_id`, `result`, `capture_failed` | Lottery outcomes per fan. Recorded once per LOTTERY_ENTRY.won or LOTTERY_ENTRY.lost announcement. These two replace `ticket.lottery.result` | — |
+| `order.paid` | backend | order | active | `order_id`, `event_id`, `ticket_count`, `amount`, `currency`, `source`, `lottery_entry_id?`, `checkout_id?`, `resale_entry_id?` | Paid orders by how they were bought. `source` is `lottery_entry`, `checkout` or `resale_entry` (an Order won through official resale), and exactly the matching id is sent. Recorded once per ORDER.paid announcement, at the Order's pay time | — |
+| `organizer.activated` | backend | organizer | active | `organizer_id`, `trace_id?` | Organizer onboarding — a vetted Organizer's Organization was provisioned and the Organizer became active. Group/admin-actor event keyed on `organizer_id` (no fan `distinct_id`) | — |
+| `push_subscription.subscribed` | backend | push_subscription | active | `device_type`, `trace_id?` | Notification opt-in funnel, paired with the frontend `notification.permission.result` | — |
+| `push_subscription.unsubscribed` | backend | push_subscription | active | `device_type`, `trace_id?` | Push churn vs. browser cache-clear | — |
+| `ticket.admitted` | backend | ticket | active | `ticket_id`, `event_id` | Entry: tickets admitted at the door | — |
+| `ticket_journey.status_changed` | backend | ticket_journey | active | `event_id`, `to_status`, `set_by`, `trace_id?` | Interest-tier progression (PENDING→TRACKING→ATTENDING), engagement depth. The status before the change is the `to_status` of the fan's previous `ticket_journey.status_changed` for the same `event_id`, derived in PostHog; the backend does not send `from_status`. `set_by` is who set the status: `fan`, `platform` (Applied for a lottery entry, Paid for a paid Order on Liverty Music) or `inference` (Tracking after the fan added the concert to their calendar); a change of `set_by` alone (the fan confirming an inferred status) is announced too | — |
+| `ticket_sale.search.completed` | backend | ticket_sale | active | `artist_id`, `outcome`, `series_count`, `returned_count`, `new_count`, `error_code?` | Published-sale search pipeline health (no fan) | — |
+| `user.created` | backend | user | active | `signup_month`, `trace_id?` | Acquisition by month, signup funnel, D7/D30 retention cohort | — |
+| `user.signed_in` | backend | user | active | `trace_id?` | Active user trends, returning/active-user retention cohorts | — |
 
 ### Removed events
 
@@ -70,6 +109,8 @@ The following events were removed from the collected set. Each is recorded here 
 
 | Event name | Source | Removal reason |
 | --- | --- | --- |
+| `organizer.concert.published` | BE | **Phantom** — the constant never had an emission call site. |
+| `notification.requested` | FE | **Replaced** — the onboarding rework (frontend `3fd07c0e`) reports the browser's answer as `notification.permission.result`, which carries the same `source`. |
 | `page.viewed` | FE | **Firehose** — fired on every navigation; highest volume, lowest insight. The signup form it might have measured lives on the Zitadel hosted-login domain, out of the frontend's reach. |
 | `account.signup.started` | FE | **Phantom** — no emission call site ever existed. |
 | `account.preferred_language.updated` | BE | **Wrong altitude** — models durable user *state* as an *action* event. Replaced by a `preferred_language` person property (added in the follow-up person-property change, not here). |
@@ -103,8 +144,9 @@ Initial PostHog dashboards built on top of this catalogue:
 
 ## Adding a new event
 
-1. Decide the source (FE for UI/intent, BE for trust-critical state changes, both only for the paired-events set).
-2. Add an entry to this catalogue with the domain, action, outcome, source, properties, and consuming dashboards.
+1. Decide the repository (frontend for UI and intent, backend for trust-critical state changes, both only for the paired-events set).
+2. Add a row to the [Event catalogue](#event-catalogue) table with the name, repository, domain, properties, consumers and spec requirement, and merge it.
 3. Add the corresponding constant to [`frontend/src/services/analytics-events.ts`](https://github.com/liverty-music/frontend/blob/main/src/services/analytics-events.ts) or [`backend/internal/usecase/analytics_events.go`](https://github.com/liverty-music/backend/blob/main/internal/usecase/analytics_events.go).
 4. If the event is emitted from the backend, configure the relevant subject in the `analytics-consumer` worker so that the corresponding NATS payload is decoded and forwarded.
-5. In the same pull request, link the catalogue update so the CI check passes.
+
+To remove an event, remove its constant first, then move its row to [Removed events](#removed-events) with the reason.

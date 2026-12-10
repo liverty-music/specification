@@ -1,0 +1,49 @@
+name: Analytics Drift
+
+# Compares the events production PostHog received with
+# docs/analytics/event-catalog.md and keeps one open issue labelled
+# `analytics-drift` with the differences. The secret is managed by
+# cloud-provisioning's Pulumi program.
+
+on:
+  schedule:
+    # Mondays at 00:00 UTC (09:00 JST).
+    - cron: "0 0 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: analytics-drift
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Compare PostHog with the catalogue
+        env:
+          POSTHOG_PERSONAL_API_KEY: ${{ secrets.POSTHOG_PERSONAL_API_KEY }}
+        run: python3 scripts/analytics-drift.py > "$RUNNER_TEMP/report.md"
+
+      - name: Create or update the drift issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh label create analytics-drift --color 1D76DB \
+            --description "Weekly comparison of PostHog events with the catalogue" \
+            2>/dev/null || true
+
+          number="$(gh issue list --label analytics-drift --state open \
+            --json number --jq '.[0].number // empty')"
+          if [ -n "${number}" ]; then
+            gh issue edit "${number}" --body-file "$RUNNER_TEMP/report.md"
+          else
+            gh issue create --title "Analytics drift: PostHog events vs the catalogue" \
+              --label analytics-drift --body-file "$RUNNER_TEMP/report.md"
+          fi
