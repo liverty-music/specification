@@ -10,10 +10,9 @@ removed only when removing it loses nothing and nobody is using it:
 - it is not locked and has no uncommitted or untracked file;
 - every ignored file in it can be regenerated, or is identical to the file at
   the same path in the repository's main checkout;
-- its change is not active, neither on the store's origin/main nor in the main
-  checkout's working tree (a plan may be uncommitted), and when
-  it belongs to no archived change either (ad-hoc work), its pull request
-  merged more than 24 hours ago;
+- its change is not active on the store's origin/main, and when it belongs to
+  no archived change either (ad-hoc work), its pull request merged more than
+  24 hours ago;
 - no worktree of the same change is in use: a process has its working
   directory or an open file there, VS Code watches it, or a Claude session
   there wrote its transcript in the last 24 hours.
@@ -215,9 +214,7 @@ def main():
     listed = git(store, "ls-tree", "-d", "--name-only", "origin/main", "openspec/changes/").stdout.split()
     dated = git(store, "ls-tree", "-d", "--name-only", "origin/main", "openspec/changes/archive/").stdout.split()
     archived = {re.sub(r"^\d{4}-\d{2}-\d{2}-", "", os.path.basename(p)) for p in dated}
-    # The archive sync can leave an untracked file, and so the folder, behind.
-    local = {d.name for d in (store / "openspec" / "changes").iterdir() if d.is_dir()}
-    active = ({os.path.basename(p) for p in listed} | (local - archived)) - {"archive"}
+    active = {os.path.basename(p) for p in listed} - {"archive"}
     trees = [(repo, tree) for repo in repos for tree in worktrees(repo)]
     if not trees:
         used = {}

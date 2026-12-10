@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Create or reuse one implementation worktree for plan-change step 6.
+# Create or reuse one worktree of a change (change-workflow skill).
 # Usage: add-worktree.sh <repo-checkout> <worktree-path> <branch>
 # Prints "created", "attached" (existing branch, new directory) or "reused" (existing directory), then how
 # far the worktree is behind origin/main. Never deletes or resets anything.

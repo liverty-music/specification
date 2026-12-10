@@ -1,9 +1,14 @@
 ---
 name: plan-change
+disable-model-invocation: true
 description: Takes a liverty-music change from idea to a ready-to-implement workspace in one run - writes the OpenSpec change with openspec-propose, opens and merges its plan PR from a worktree, syncs the store checkout, then creates one worktree per affected repository and offers a Claude Desktop session that implements the change in them. Use this whenever the user wants to plan a new change and start working on it ("propose して PR して実装開始まで", "change を作って実装を始められる状態にして", "plan PR を出して実装 session を開いて", "/plan-change <idea>"), or asks for any two of propose / plan PR / implementation worktrees in sequence. It stops before the push to show the change for approval only when the user has not already agreed to its content in the conversation. For only writing artifacts use openspec-propose; for only preparing the worktrees and session of a merged change, start at step 6 of this skill.
 ---
 
 # Plan a change and start its implementation
+
+> **Replaced by the `change-workflow` skill.** This file is kept only until `change-workflow` has carried one
+> change from propose to archive; its "First run" section says when to delete it. Do not follow it: it records
+> progress uncommitted in the store checkout, which the project no longer does.
 
 The routine after an idea is agreed is always the same: write the change, get it reviewed and merged on
 `main`, then open the implementation worktrees. This skill runs it end to end. The user steps in at most once,
@@ -138,7 +143,7 @@ After approval:
    For each row, run the bundled script with the row's literal values:
 
    ```bash
-   bash "<store>/.claude/skills/plan-change/scripts/add-worktree.sh" <R> <W> <B>
+   bash "<store>/.claude/skills/change-workflow/scripts/add-worktree.sh" <R> <W> <B>
    ```
 
    It creates the worktree from `origin/main`, attaches an existing branch, or reuses an existing directory,
