@@ -24,6 +24,11 @@ CATALOGUE = pathlib.Path(__file__).resolve().parent.parent / "docs/analytics/eve
 
 UNCATALOGUED_DAYS = 7
 NEVER_RECEIVED_DAYS = 30
+# Anyone holding the public project token can send an event with any name, so
+# names are cleaned before they go into an issue, and the lists are capped to
+# keep the body within GitHub's 65,536-character limit.
+MAX_NAME_LENGTH = 100
+MAX_LIST_LENGTH = 50
 
 
 def read_catalogue(text: str) -> dict[str, str]:
@@ -65,19 +70,34 @@ def received(days: int) -> dict[str, int]:
     return {event: count for event, count in rows}
 
 
+def code_name(name: str) -> str:
+    """Render an event name as inline code that it cannot break out of."""
+    cleaned = "".join(c for c in name if c.isprintable() and c not in "`@")
+    if len(cleaned) > MAX_NAME_LENGTH:
+        cleaned = cleaned[:MAX_NAME_LENGTH] + "…"
+    return f"`{cleaned}`"
+
+
 def bullet_list(lines: list[str]) -> str:
-    return "\n".join(f"- {line}" for line in lines) if lines else "None."
+    if not lines:
+        return "None."
+    shown = [f"- {line}" for line in lines[:MAX_LIST_LENGTH]]
+    if len(lines) > MAX_LIST_LENGTH:
+        shown.append(f"- and {len(lines) - MAX_LIST_LENGTH} more")
+    return "\n".join(shown)
 
 
 def report(catalogue: dict[str, str], recent: dict[str, int], month: dict[str, int],
            signups: int, unidentified: int) -> str:
     # `$` events are the SDK's own, unless the catalogue lists one.
     uncatalogued = [
-        f"`{name}` ({count})" for name, count in sorted(recent.items())
+        f"{code_name(name)} ({count})"
+        # Most frequent first, so the cap drops the rarest.
+        for name, count in sorted(recent.items(), key=lambda item: (-item[1], item[0]))
         if name not in catalogue and not name.startswith("$")
     ]
     never = [
-        f"`{name}`" for name, status in sorted(catalogue.items())
+        code_name(name) for name, status in sorted(catalogue.items())
         if status == "active" and name not in month
     ]
     return f"""The weekly comparison of the events production PostHog received with
