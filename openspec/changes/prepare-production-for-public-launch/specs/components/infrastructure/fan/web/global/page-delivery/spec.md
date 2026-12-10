@@ -16,6 +16,34 @@ The app's built scripts, styles, fonts and images, whose file names change with 
 - **WHEN** a release of the fan web app has finished and a browser without the app in its service worker loads a page
 - **THEN** the page document and the scripts it loads are those of the new release
 
+### Requirement: Files whose names do not change are checked before reuse
+
+A file that keeps its name across releases, such as a page document, the service worker, the app manifest or an icon, SHALL be served so that a browser or a cache asks the server before it reuses a copy.
+
+#### Scenario: A file with an unchanging name
+
+- **WHEN** a browser asks for the app manifest or an icon
+- **THEN** the answer says to check with the server before reusing the copy
+
+### Requirement: The app reloads itself when a screen's files are gone
+
+When the script or style of a screen cannot be loaded, for example because a release replaced it, the app SHALL reload itself so that it runs the current release. It SHALL NOT reload again within 1 minute of such a reload, and SHALL NOT reload while the device is offline.
+
+#### Scenario: A screen's file was replaced by a release
+
+- **WHEN** an app opened before a release asks for a screen's file that the release removed
+- **THEN** the app reloads and runs the current release
+
+#### Scenario: The file still cannot be loaded after the reload
+
+- **WHEN** the file fails to load again within 1 minute of that reload
+- **THEN** the app does not reload again, and the screen already shown stays
+
+#### Scenario: A file fails to load while offline
+
+- **WHEN** a screen's file cannot be loaded because the device is offline
+- **THEN** the app does not reload
+
 ### Requirement: An admin is alerted when the app cannot be reached or its certificate nears expiry
 
 An admin SHALL be alerted in the alert chat when the app's top page fails external checks, and when the certificate of the app's address expires in fewer than 14 days.
