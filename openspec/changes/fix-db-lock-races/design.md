@@ -74,6 +74,8 @@ The `now` parameter is removed from both methods on `entity.CheckoutRepository` 
 
 Why this closes the race: the stock lock orders every start and commit of one stock. Each one reads its time after the previous holder committed, so the times grow in lock order. A start that counted a hold as lapsed therefore always comes before any commit that could still see it as holding, and that commit reads a later time and reports NotHeld. The spec scenarios "Hold lapses while another fan starts a checkout" and "Start judged after a commit it waited for" state this.
 
+**The lottery draw.** `LotteryEntry.PersistDrawOutcome` also takes the stock lock through `lockTicketStock` and counts the stock's held tickets there, with a `now` its workflow read before the lock. Since `lockTicketStock` now returns the database's time with the counts, the draw counts held tickets at that time too, and its `now` parameter is removed. This follows the goal (every judgment of a hold under the stock lock uses one clock read after the lock) and the draw's spec, which admits entries against "the stock's remaining count at the time it records". It was found during implementation; tasks.md 2.2 records it.
+
 **Alternatives considered:**
 - **`statement_timestamp()` in the locking statement itself.** Rejected: it is the time that statement started, before the lock wait.
 - **`clock_timestamp()` in the locking SELECT's target list.** It might be evaluated before the rows are locked, depending on the plan.
