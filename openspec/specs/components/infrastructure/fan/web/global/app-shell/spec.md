@@ -451,7 +451,7 @@ The Discovery screenshot SHALL show the field a first visit shows a fan in Japan
 
 ### Requirement: Every page's content can be reached by scrolling
 
-The app shell SHALL let the fan scroll to the end of every page's content, whatever the screen's height, without the page declaring its own scrolling. The page header and the bottom navigation bar SHALL stay where they are, and the document root SHALL NOT scroll. A page that keeps a part fixed and scrolls another part SHALL behave as its own requirements say.
+The app shell SHALL let the fan scroll to the end of every page's content, whatever the screen's height. The page header and the bottom navigation bar SHALL stay where they are, and the document root SHALL NOT scroll. A page that keeps a part fixed and scrolls another part SHALL behave as its own requirements say.
 
 #### Scenario: A page taller than the screen
 
