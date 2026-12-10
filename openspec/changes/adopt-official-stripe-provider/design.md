@@ -16,7 +16,7 @@ Read in the provider's source at v0.4.0 (2026-12-10), where it differs from our 
 
 ## Goals / Non-Goals
 
-**Goals:** one maintained implementation of the Stripe resources; the same safety as today; the same object ids.
+**Goals:** one maintained implementation of the Stripe resources; the same object ids; the same safety as today, which is that an apply never takes away an object the running backend uses, and that switching between test and live mode creates the objects in the new mode while a key rotated within one mode replaces nothing.
 
 **Non-Goals:** the switch to live mode itself; the Dashboard-only settings (retries, recovery and receipt emails, language), for which the official provider has no resource either; managing any Stripe object we do not manage today.
 
@@ -30,7 +30,7 @@ Alternative: keep the dynamic providers. Rejected: every new Stripe field or res
 
 ### 2. Every Stripe resource sets `retainOnDelete: true`
 
-This meets "Provisioning leaves replaced and removed payment objects in place" in one rule instead of one per resource, and it covers the two destructive differences in the table. The webhook endpoint also keeps `protect: true`. The cost: an object that should go is removed by hand in the Dashboard.
+A replaced or removed object then stays at Stripe, in one rule instead of one per resource, which covers the two destructive differences in the table. A replaced Price, for example, stays on sale until the backend's setting names the new one. The webhook endpoint also keeps `protect: true`. The cost: an object that should go is removed by hand in the Dashboard.
 
 ### 3. A change of mode replaces through `replacementTrigger`
 
@@ -47,6 +47,8 @@ The default payment method configuration cannot be created, only adopted, so it 
 Applying step 2 on a state where step 1 has not been applied would archive the Product and deactivate the portal configuration. So step 2 merges only after `pulumi stack export -s prod` shows `retainOnDelete` on all seven.
 
 Afterwards a third PR removes the `import` options, except the payment method configuration's.
+
+**The dev stack** has only the webhook endpoint, and a merge to `main` applies it without the owner. The same code takes it through the same two steps: its old entry is retained after step 1 and dropped in step 2, which creates a new endpoint in the dev sandbox. So step 2 also waits until dev's apply of step 1 has succeeded, and the old endpoint in the dev sandbox is deleted by hand with the prod one.
 
 Alternatives: `pulumi state delete` by hand (seven owner commands, and an apply from `main` in between would recreate the objects); creating all objects anew (new ids to copy into the backend, and the existing test subscriptions stay on the old Prices).
 

@@ -14,11 +14,11 @@ cloud-provisioning manages its seven Stripe resources with about 2,300 lines of 
 
 ### New Capabilities
 
-- `components/infrastructure/backend/process/payment-provisioning`: what provisioning must never do to the payment provider's objects the running backend uses. The behaviour exists today inside the dynamic providers' code and comments only; the official provider does not have it by default, so it is written down before the code that kept it is removed.
+None.
 
 ### Modified Capabilities
 
-None. No analytics event: no screen or fan action changes.
+None (`skip_specs`): no product behaviour changes. How an apply treats Stripe objects is deployment behaviour, kept in design.md and in cloud-provisioning's tests. No analytics event: no screen or fan action changes.
 
 ## Impact
 
