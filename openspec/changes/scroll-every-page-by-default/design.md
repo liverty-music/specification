@@ -10,7 +10,7 @@ See proposal.md - Why. The shell is a `100dvh` grid (header, viewport, nav) whos
 
 **Non-Goals:**
 - The organizer, admin and reception apps.
-- Changing the inner scrollers of Timetable, Settings, My Artists or Discovery.
+- Changing how the lists of Timetable, Settings, My Artists or Discovery scroll.
 - Restoring a page's scroll position on back navigation (not provided today either).
 
 ## Decisions
@@ -46,9 +46,13 @@ Frameworks that own the app frame do the same: Ionic's `ion-content` scrolls by 
 
 `overflow-y: auto`, `block-size: 100%` and `min-block-size: 0` that only served the page scroll are removed from route hosts. A route keeps what is its own (padding, grid or flex layout, scroll snapping on Welcome). This leaves one place that says how a page scrolls.
 
-### D3: One test over the route table
+### D3: Pages with their own layout do not clip their states
 
-An end-to-end test opens every route of the app's route table at 390 × 300, scrolls with the mouse wheel, and checks that the page's last text or control is fully visible. A wheel scroll is used because `scrollIntoView` also moves an `overflow: hidden` box and would pass on a broken page. The list of pages comes from the route table, and a route with no entry in the test fails it, so a new page is covered without anyone remembering.
+The default covers only what overflows the page's host. My Artists wraps its content in a `main` with `overflow: hidden` (`my-artists-route.css`), so its empty and loading states are cut off inside the host, and the Timetable centres its placeholder in a grid cell (`place-self: center`), which pushes the top of a taller placeholder out of reach. In both, the state is laid out so that it grows from the top of its area when it does not fit, and the area that holds it scrolls (`my-artists-route` `main` scrolls instead of clipping while it shows a state; the Timetable's placeholder uses safe alignment). Their lists keep their own scrollers.
+
+### D4: One test over the route table
+
+An end-to-end test opens every route of the app's route table at 390 × 300, scrolls with the mouse wheel, and checks that the page's last text or control is fully visible. A wheel scroll is used because `scrollIntoView` also moves an `overflow: hidden` box and would pass on a broken page. My Artists and the Timetable are also opened with no follows, so their empty states are covered, and for those the first line is checked too. The list of pages comes from the route table, and a route with no entry in the test fails it, so a new page is covered without anyone remembering.
 
 ## Risks / Trade-offs
 

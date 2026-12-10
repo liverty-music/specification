@@ -14,6 +14,11 @@ The app shell SHALL let the fan scroll to the end of every page's content, whate
 - **WHEN** any page of the app is shown on a 390 × 300 px screen
 - **THEN** the fan can scroll until the last text or control of the page is fully visible
 
+#### Scenario: An empty page on a short screen
+
+- **WHEN** a fan who follows no artist opens My Artists or the Timetable on a 390 × 300 px screen
+- **THEN** the fan can scroll to the whole of the message, from its first line to its last control
+
 #### Scenario: The shell stays in place
 
 - **WHEN** the fan scrolls a page to its end
@@ -27,7 +32,7 @@ The app shell SHALL let the fan scroll to the end of every page's content, whate
 ## MODIFIED Requirements
 
 ### Requirement: Overlay elements excluded from grid flow
-All overlay custom elements (`pwa-install-prompt`, `toast-notification`, `error-banner`) SHALL be removed from normal document flow so they do not create implicit CSS Grid rows in the `app-shell` shell layout. The bottom navigation bar and page header SHALL stay pinned even under a standalone PWA pull-to-refresh / overscroll gesture, because the document root is a non-scrolling frame and scrolling is confined to the single inner container.
+All overlay custom elements (`pwa-install-prompt`, `toast-notification`, `error-banner`) SHALL be removed from normal document flow so they do not create implicit CSS Grid rows in the `app-shell` shell layout. The bottom navigation bar and page header SHALL stay pinned even under a standalone PWA pull-to-refresh / overscroll gesture, because the document root is a non-scrolling frame and scrolling is confined to inner scroll containers.
 
 #### Scenario: Bottom nav stays at viewport bottom
 - **WHEN** the timetable page has enough events to require scrolling (20+ concerts across multiple dates)
