@@ -24,16 +24,14 @@
 
   <workflow>
     The procedure is README.md "Development workflow"; this is its outline.
-    1. Plan here: /opsx:propose <change>, tasks split by repository, plan PR,
-       merge. After it merges, the plan-change skill (from step 5.3) syncs the
-       store and offers the implementation session, however the PR was opened.
-    2. ONE session implements and closes out the change. It holds the change's
-       worktree in every affected repository (plan-change step 6 creates them),
-       runs /opsx:apply through every task in task order, merge, Release and the
-       production check, then closes the change out (README step 5:
-       /opsx:verify, every valid finding fixed, the archive PR merged, the store
-       synced). It reads a repository's AGENTS.md before working there and stops
-       only for a question the owner must answer.
+    1. Plan: /opsx:propose <change> in the change's specification worktree,
+       tasks split by repository. The change-workflow skill then makes the plan
+       PR and an HTML explanation, and asks the owner for OK.
+    2. On OK the plan merges and one session per repository starts in that
+       repository's directory. They work one at a time in task order and hand
+       over by message. The specification session closes the change out
+       (README step 5: /opsx:verify, every valid finding fixed, the owner's
+       approval when design.md asks for it, the archive PR merged).
     3. Proto first when the contract changes: this repository's PR merges, a
        GitHub Release triggers BSR generation, then backend and frontend
        consume the types (their AGENTS.md "Cross-repo workflow").
@@ -87,9 +85,9 @@ Generated code is hosted on BSR at `buf.build/liverty-music/schema`. Do not comm
 
 This repo is the OpenSpec **store** `openspec-store` (identity file: `.openspec-store/store.yaml`). Every change and spec for backend, frontend, cloud-provisioning and this repo lives under `openspec/` here; the other repos only carry a pointer (`openspec/config.yaml` with `store: openspec-store`). Changes follow the artifact workflow (proposal → design → specs → tasks) via the `/opsx:*` commands.
 
-- **Inside this repo** commands resolve to the local `openspec/` root as usual. **Anywhere else** they resolve through the store registry; pass `--store openspec-store` when in doubt. The `Using OpenSpec root: openspec-store` banner confirms which root is in use.
+- **Inside this repo or one of its worktrees** commands resolve to that checkout's own `openspec/`. **Anywhere else**, or with `--store openspec-store`, they resolve to the registered checkout, and the `Using OpenSpec root: openspec-store` banner says so.
 - **Registration and setup** are in README "Local setup" and "Cloud"; `openspec doctor` reports a missing registration. Keep the registered checkout on `main`: OpenSpec never pulls.
-- **This checkout is the shared store.** `/opsx:apply` from any repository writes a change's progress (`tasks.md`, `design.md`) here on `main`, uncommitted, through the store pointer; several changes are in flight in this working tree at once, one folder each. Branch work (plan PR, proto PR, archive) happens in a worktree, and the archive is made by the session that implemented the change (README "Lifecycle of a change", "Branch work in this repository"). Never run what would discard or sweep up other changes' progress here: `git stash`, `git reset --hard`, `git checkout -- .` / `git restore .`, `git clean`, `git add -A` / `git add .`, a branch switch or `git pull` (update with `git fetch origin && git merge --ff-only origin/main`). Locally the `store-branch-guard` hook blocks them.
+- **A change lives in its own worktree** (`.claude/worktrees/<change>`, branch `worktree-<change>`) from propose to archive. Run its `openspec` commands there without `--store`, and commit its progress (`tasks.md`, `design.md`) there. The registered checkout stays on `main` and only follows `origin/main` (`git fetch origin && git merge --ff-only origin/main`); write nothing in it (README "Lifecycle of a change"). This overrides the `openspec-*` skills and `/opsx` commands, which tell you to keep `--store` on every command.
 - **Sharing is plain git.** OpenSpec never pulls or pushes; commit and push planning like code, and review it via PRs on this repo.
 - **Plan PR bodies show real spec diffs**: see `openspec/AGENTS.md`.
 - **CI gate (the `openspec-checks` job of `.github/workflows/ci.yml`, part of the required `CI Success`)** runs on every PR, whatever it touches: `openspec validate --specs`, `scripts/check-spec-layout.py`, `openspec validate <change> --strict` for each change the PR touches (deferred with a notice while its delta specs are not written yet, so a proposal-only PR passes and an in-progress change on `main` never blocks unrelated PRs), and, for every change archived in the PR, that all tasks are checked and that `scripts/check-scenario-coverage.py` finds an `@spec`-annotated test for each ADDED/MODIFIED scenario on the implementing repositories' `main` (or an `@spec-manual` exemption). It is the only gate in cloud threads, where repository hooks do not run.
