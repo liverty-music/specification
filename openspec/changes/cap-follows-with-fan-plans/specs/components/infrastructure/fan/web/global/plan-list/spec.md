@@ -44,7 +44,7 @@ Shown in the follow-limit sheet, the list SHALL give a 「このプランにす�
 
 ### Requirement: Paying for a first paid tier
 
-When a LIVE HOUSE fan chooses HALL or ARENA, the list SHALL open a payment confirmation sheet that states the tier, 「{limit}組までフォローできます」, 「月{price}円 (税込)」, that the fan pays today and the plan renews automatically every month on the same day until cancelled, and that the plan can be changed or cancelled at any time on the Plan screen, with the 特定商取引法に基づく表記 and 利用規約 links, and takes the card in the same sheet. The fan pays with one button. While the payment is being confirmed the button SHALL show progress and accept no second tap. When the payment succeeds, the sheet SHALL wait up to 10 seconds for the new tier to show on the fan's plan, then close and say 「{tier} になりました」. When 10 seconds pass first, it SHALL say that the payment went through and the plan will be ready shortly. A declined card SHALL be reported in the sheet so the fan can try another card, without closing it.
+When a LIVE HOUSE fan chooses HALL or ARENA, the list SHALL open a payment confirmation sheet that states the tier, 「{limit}組までフォローできます」, 「月{price}円 (税込)」, that the fan pays today and the plan renews automatically every month on the same day until cancelled, and that the plan can be changed or cancelled at any time on the Plan screen, with the 特定商取引法に基づく表記 and 利用規約 links, and takes the card in the same sheet. The fan pays with one button. While the payment is being confirmed the button SHALL show progress and accept no second tap. When the payment succeeds, the sheet SHALL wait up to 10 seconds for the new tier to show on the fan's plan, then close and say 「{tier} になりました」. When 10 seconds pass first, it SHALL say that the payment went through and the plan will be ready shortly, and SHALL keep reading the fan's plan for up to 5 minutes; until the paid tier shows or the 5 minutes pass, choosing HALL or ARENA again SHALL NOT open another payment and a snack SHALL say the payment is being reflected. A declined card SHALL be reported in the sheet so the fan can try another card, without closing it. When the server answers the request to pay that the fan already pays (the payment went through and the payment provider's notice has not reached the server yet, so the plan still reads LIVE HOUSE), the list SHALL NOT report a payment error or ask for a card; it SHALL wait, as after a successful payment, for the paid tier the fan already pays for, which may be the other one, and name that tier.
 
 #### Scenario: Fan pays for HALL
 
@@ -60,6 +60,16 @@ When a LIVE HOUSE fan chooses HALL or ARENA, the list SHALL open a payment confi
 
 - **WHEN** the payment succeeds and the new tier does not show within 10 seconds
 - **THEN** a message says the payment went through and the plan will be ready shortly
+
+#### Scenario: Choosing a plan again while the payment is reflected
+
+- **WHEN** the payment succeeded, 10 seconds passed without the new tier, and the fan chooses HALL or ARENA again within 5 minutes
+- **THEN** no payment sheet opens and a snack says the payment is being reflected
+
+#### Scenario: Already paid before the notice arrived
+
+- **WHEN** a fan whose payment for HALL went through, but whose plan still reads LIVE HOUSE, chooses HALL again
+- **THEN** no card is asked for and no error is shown, and once HALL shows on the plan a message says HALL になりました
 
 ### Requirement: Moving between paid tiers
 

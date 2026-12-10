@@ -22,6 +22,11 @@ The screen SHALL show 「フォロー中 {n} / {limit}組」 with a bar for the 
 - **WHEN** a LIVE HOUSE fan who follows 28 artists opens the screen
 - **THEN** it shows フォロー中 28 / 30組, the explanation and the plan list, and no billing row
 
+#### Scenario: A short screen
+
+- **WHEN** a fan opens the screen on a phone whose screen is shorter than its content
+- **THEN** the screen scrolls, so that every plan and its button can be reached
+
 #### Scenario: Paying fan opens the billing page
 
 - **WHEN** a HALL fan taps お支払い方法と領収書

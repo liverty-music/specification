@@ -13,3 +13,12 @@ When the fan already follows as many artists as their plan allows, tapping 「Fo
 
 - **WHEN** the server refuses the follow because the fan has newly followed 50 artists today
 - **THEN** the button reads 「Follow」 again and the daily-cap snack is shown
+
+### Requirement: A sheet opens at its full height
+
+When a sheet opens, it SHALL show its whole body as soon as it is shown: the position it opens at SHALL NOT be reached by an animated scroll, which can stop short and leave the sheet cut off. A swipe down on an open dismissable sheet SHALL close it, so that no unseen sheet stays over the page and takes the next tap.
+
+#### Scenario: Whole sheet shown on open
+
+- **WHEN** a sheet opens
+- **THEN** its whole body is on screen from the first frame it is shown

@@ -60,6 +60,7 @@ The system SHALL provide an engaging, gamified interface for users to discover a
 
 - **WHEN** a guest who follows 30 artists taps an artist bubble
 - **THEN** no follow is kept on the device and the follow-limit sheet opens with the Sign Up invitation
+- **AND** the sheet stays open until the fan closes it, also when the bubble was tapped on a touch screen
 
 #### Scenario: Daily cap reached
 
