@@ -1,0 +1,21 @@
+## 1. cloud-provisioning: prepare the state for the swap
+
+- [ ] 1.1 Add `retainOnDelete: true` to the six dynamic Stripe resources other than the webhook endpoint, and set the endpoint's `protect` to `false` with a comment that the next PR replaces it; merge and verify the PR's prod preview changes no Stripe object
+- [ ] 1.2 Owner: run the prod `pulumi up` from the Pulumi Cloud console
+- [ ] 1.3 Verify read-only that `pulumi stack export -s prod` shows `retainOnDelete` on the six and `protect` off on the endpoint
+
+## 2. cloud-provisioning: switch to the official provider (payment-provisioning)
+
+- [ ] 2.1 `pulumi package add terraform-provider stripe/stripe 0.4.0`; commit `sdks/stripe/` and the `Pulumi.yaml` entry
+- [ ] 2.2 Write tests first, with Pulumi mocks, that fail on today's code: every Stripe resource sets `retainOnDelete`, the webhook endpoint is `protect: true`, and `replacementTrigger` follows the key's mode (`test`, `live`, unchanged by a rotation)
+- [ ] 2.3 Declare the seven resources with the official provider (design.md decisions 1 to 3), with `import` for the six existing objects (ids read from `pulumi stack export -s prod`) and `stripeDefaultPaymentMethodConfigurationId` in `Pulumi.prod.yaml`; keep the stack output names the ConfigMap ids come from
+- [ ] 2.4 Delete `src/stripe/dynamic/` and its tests
+- [ ] 2.5 Rewrite `docs/runbooks/stripe-livemode-cutover.md` steps 3 to 6 and "Going back" for the new resources: the config value of the live default payment method configuration, unprotecting the endpoint, what the preview must show, deleting the sandbox webhook endpoint in the Dashboard; update `docs/runbooks/stripe-follow-plans.md` "What this program manages" and "Changing a price"
+- [ ] 2.6 Verify in the PR's prod preview: six imports with no property change, one new webhook endpoint, the old entries deleted with the objects retained, and a new version of the signing secret; then merge
+- [ ] 2.7 Owner: run the prod `pulumi up` from the Pulumi Cloud console
+
+## 3. cloud-provisioning: check and clean up
+
+- [ ] 3.1 Verify read-only: the backend Pods restarted with the new signing secret, `pulumi preview -s prod` shows no Stripe change, and the stack outputs hold the same Price and portal configuration ids as the ConfigMap
+- [ ] 3.2 Owner: in the fan app, change the plan once with a test card; verify in the logs that the webhook delivery returned 2xx
+- [ ] 3.3 Remove the `import` options of the five resources that no longer need them (the payment method configuration keeps its own) and verify the prod preview shows no change
