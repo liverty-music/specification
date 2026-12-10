@@ -30,7 +30,8 @@ Write these as literal values in every command; shell variables and `cd` do not 
 
 **Run every `openspec` command of a change inside `<W>`, without `--store`** (`cd "<W>" && openspec ...`).
 From a code repository, or with `--store`, OpenSpec reads and writes `<store>` instead, and what is written
-there is not part of the change.
+there is not part of the change. This overrides the `openspec-*` skills and `/opsx` commands, which tell you
+to keep `--store` on every command.
 
 ## 1. Before propose writes anything (parent)
 
