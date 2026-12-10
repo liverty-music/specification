@@ -48,7 +48,9 @@ Frameworks that own the app frame do the same: Ionic's `ion-content` scrolls by 
 
 ### D3: Pages with their own layout do not clip their states
 
-The default covers only what overflows the page's host. My Artists wraps its content in a `main` with `overflow: hidden` (`my-artists-route.css`), so its empty state is cut off inside the host, and the Timetable centres its placeholder in a grid cell (`place-self: center`), which pushes the top of a taller placeholder out of reach. In both, the state is laid out so that it grows from the top of its area when it does not fit, and the area that holds it scrolls (`my-artists-route` `main` scrolls instead of clipping while it shows the empty state; the Timetable's placeholder uses safe alignment). Their lists keep their own scrollers.
+The default covers only what overflows the page's host. My Artists wraps its content in a `main` with `overflow: hidden` (`my-artists-route.css`), so its empty state is cut off inside the host, and the Timetable centres its placeholder in a grid cell (`place-self: center`), which pushes the top of a taller placeholder out of reach. In both, the state is laid out so that it grows from the top of its area when it does not fit, and the page scrolls to it (`my-artists-route` `main` no longer clips; the Timetable's placeholder uses safe alignment). Their lists keep their own scrollers.
+
+Found while writing the test: Welcome has the same defect by another route. Its hero section was fixed at `100svh` under `scroll-snap-type: y mandatory`, so on a short screen the buttons ran past the only snap area and the page snapped back from them. The hero is `min-block-size: 100svh` instead: a snap area taller than the screen can be scrolled through. Welcome's demo section keeps a definite height, which its timetable fills, but that height has a floor (`max(100svh, 32rem)`): at 300px the texts and buttons squeezed the timetable preview to 0. The test also caught the passkeys page, which declared no scroll and is covered by D1.
 
 ### D4: One test over the route table
 
@@ -62,3 +64,9 @@ An end-to-end test opens every route of the app's route table at 390 × 300, scr
 ## Migration Plan
 
 A frontend release. Rollback is the previous release.
+
+## Verification results (task 1.5)
+
+224 end states compared. Differences: running animations (confetti, the FAB's equalizer, sparkles, tab indicators, snack and pressed-button motion), and the `sign-in-help` host now filling the viewport with its content unmoved. No page overflows sideways at 390 × 844 or 1280 × 800. 22 functional tests fail on the implementer's machine both before and after the change.
+
+Route stories mount a page inside `<au-viewport>`, as the app does, because the page's height and scroll come from there.

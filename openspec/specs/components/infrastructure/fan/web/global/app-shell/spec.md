@@ -194,7 +194,7 @@ The synchronous setup a menu-tab route performs before fetching — toggling `is
 - **AND** a stale late response SHALL NOT overwrite state from the newer request
 
 ### Requirement: Overlay elements excluded from grid flow
-All overlay custom elements (`pwa-install-prompt`, `toast-notification`, `error-banner`) SHALL be removed from normal document flow so they do not create implicit CSS Grid rows in the `app-shell` shell layout. The bottom navigation bar and page header SHALL stay pinned even under a standalone PWA pull-to-refresh / overscroll gesture, because the document root is a non-scrolling frame and scrolling is confined to the single inner container.
+All overlay custom elements (`pwa-install-prompt`, `toast-notification`, `error-banner`) SHALL be removed from normal document flow so they do not create implicit CSS Grid rows in the `app-shell` shell layout. The bottom navigation bar and page header SHALL stay pinned even under a standalone PWA pull-to-refresh / overscroll gesture, because the document root is a non-scrolling frame and scrolling is confined to inner scroll containers.
 
 #### Scenario: Bottom nav stays at viewport bottom
 - **WHEN** the timetable page has enough events to require scrolling (20+ concerts across multiple dates)
@@ -220,7 +220,7 @@ All overlay custom elements (`pwa-install-prompt`, `toast-notification`, `error-
 #### Scenario: Scroll container is properly constrained
 - **WHEN** concert data overflows the viewport
 - **THEN** the `<main .concert-scroll>` element's `scrollHeight` SHALL be greater than its `clientHeight`
-- **AND** the scroll container SHALL be the only scrollable element in the height chain
+- **AND** the scroll container SHALL be the only element in the height chain whose content is taller than itself; the page around it fills the viewport exactly, so it has nothing to scroll
 - **AND** the scroll container SHALL declare `overscroll-behavior: contain` so a scroll-boundary bounce does not chain into the document root
 
 #### Scenario: Overlay elements remain functional
@@ -448,3 +448,32 @@ The Discovery screenshot SHALL show the field a first visit shows a fan in Japan
 - **THEN** Discovery shows a full field of the artists Liverty Music listed for a fan in Japan at the time the screenshots were taken, without Liverty Music Band
 - **AND** Timetable and Notifications show only the welcome preview's artists, and their shows are real shows of theirs at that time
 - **AND** no name, email address, ticket or other data of a real fan appears
+
+### Requirement: Every page's content can be reached by scrolling
+
+The app shell SHALL let the fan scroll to the end of every page's content, whatever the screen's height. The page header and the bottom navigation bar SHALL stay where they are, and the document root SHALL NOT scroll. A page that keeps a part fixed and scrolls another part SHALL behave as its own requirements say.
+
+#### Scenario: A page taller than the screen
+
+- **WHEN** a signed-in fan opens the delete-account page on a screen too short to show all of it
+- **THEN** the fan can scroll until its last control is fully visible
+
+#### Scenario: Every page on a short screen
+
+- **WHEN** any page of the app is shown on a 390 × 300 px screen
+- **THEN** the fan can scroll until the last text or control of the page is fully visible
+
+#### Scenario: An empty page on a short screen
+
+- **WHEN** a fan who follows no artist opens My Artists or the Timetable on a 390 × 300 px screen
+- **THEN** the fan can scroll to the whole of the message, from its first line to its last control
+
+#### Scenario: The shell stays in place
+
+- **WHEN** the fan scrolls a page to its end
+- **THEN** the page header and the bottom navigation bar, where the page shows them, have not moved
+
+#### Scenario: A newly opened page starts at its top
+
+- **WHEN** the fan scrolls a page down and then opens another page
+- **THEN** the other page is shown from its top
