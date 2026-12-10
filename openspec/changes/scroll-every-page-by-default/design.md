@@ -48,7 +48,7 @@ Frameworks that own the app frame do the same: Ionic's `ion-content` scrolls by 
 
 ### D3: Pages with their own layout do not clip their states
 
-The default covers only what overflows the page's host. My Artists wraps its content in a `main` with `overflow: hidden` (`my-artists-route.css`), so its empty and loading states are cut off inside the host, and the Timetable centres its placeholder in a grid cell (`place-self: center`), which pushes the top of a taller placeholder out of reach. In both, the state is laid out so that it grows from the top of its area when it does not fit, and the area that holds it scrolls (`my-artists-route` `main` scrolls instead of clipping while it shows a state; the Timetable's placeholder uses safe alignment). Their lists keep their own scrollers.
+The default covers only what overflows the page's host. My Artists wraps its content in a `main` with `overflow: hidden` (`my-artists-route.css`), so its empty state is cut off inside the host, and the Timetable centres its placeholder in a grid cell (`place-self: center`), which pushes the top of a taller placeholder out of reach. In both, the state is laid out so that it grows from the top of its area when it does not fit, and the area that holds it scrolls (`my-artists-route` `main` scrolls instead of clipping while it shows the empty state; the Timetable's placeholder uses safe alignment). Their lists keep their own scrollers.
 
 ### D4: One test over the route table
 
