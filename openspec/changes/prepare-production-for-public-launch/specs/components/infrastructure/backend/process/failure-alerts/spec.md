@@ -12,7 +12,7 @@ An admin SHALL be alerted in the alert chat when a backend process restarts repe
 
 #### Scenario: Restart loop
 
-- **WHEN** a backend process restarts 3 or more times within 10 minutes
+- **WHEN** a backend process restarts more than 3 times within 30 minutes
 - **THEN** an admin is alerted with the workload's name
 
 #### Scenario: Killed for memory

@@ -38,7 +38,9 @@ Change `tier` to `db-g1-small` and drop the `max_connections: 40` flag, so the t
 
 The login UI (`zitadel-api-login`) holds no database connection, so its second replica costs none. The HPA's ceiling is 4 because 5 would put the peak at 43 and leave too little for a release's overlap. Raising `max_connections` by flag on the 1.7 GB tier is the next lever if the alerts fire; it is not taken now because nothing has measured this tier's memory per connection. Cloud Monitoring's "Connections Near Limit" and "Slots Exhausted" thresholds are recomputed from 47.
 
-Changing the machine type restarts the instance (Cloud SQL "Edit instances", settings that cause a restart; to confirm in the task). The change is applied by a prod `pulumi up` the owner runs at the hour PostHog shows the fewest sessions (the task reads it), days before the ads start. Alternative: `REGIONAL` availability. Rejected for now: it doubles the instance cost, and the restart risk it removes is a planned one.
+Changing the machine type restarts the instance: Cloud SQL's "Edit instances" page says an Enterprise edition instance goes offline for less than 60 seconds, and dropping the `max_connections` flag needs a PostgreSQL restart too. The same docs say `db-g1-small`, like `db-f1-micro`, is not covered by the Cloud SQL SLA. The change is applied by a prod `pulumi up` the owner runs at the hour PostHog shows the fewest sessions (the task reads it), days before the ads start. Alternative: `REGIONAL` availability. Rejected for now: it doubles the instance cost, and the restart risk it removes is a planned one.
+
+Timing (owner, 2026-12-10): nothing that adds a fixed cost goes to production before the days just ahead of the public launch. The tier change was merged (cloud-provisioning#894) and reverted before any `pulumi up`, so it is re-applied then by reverting the revert. Section 3 waits with it, because two instances each of fan-api and Zitadel need this tier's connection budget.
 
 ### 2. Two replicas, topology spread, PDB; HPA only on fan-api
 
@@ -50,12 +52,14 @@ Other workloads stay at one replica. They serve the admin, the organizer console
 
 ### 3. Cloud Armor through `GCPBackendPolicy`, preview first
 
+Timing (owner, 2026-12-10): deferred to the days just ahead of the public launch, like decision 1. The policy and its alerts were merged (cloud-provisioning#896) and reverted before any `pulumi up`. It costs about 800 JPY a month for the policy and 160 JPY for each rule whether or not it sees traffic (Cloud Billing catalog, 2026-12-10).
+
 A `gcp.compute.SecurityPolicy` (Pulumi) with:
 - a `rate_based_ban`/`throttle` rule keyed on `IP`, over the fan API's host, `exceedAction: deny(429)`;
 - the preconfigured WAF rules `sqli-v33-stable`, `xss-v33-stable`, `lfi-v33-stable`, `rfi-v33-stable`, `rce-v33-stable` at sensitivity 1, `deny(403)`;
 - every rule with `preview: true`.
 
-It is attached to fan-api's `GCPBackendPolicy` (`spec.default.securityPolicy`), the method GKE documents for Gateway ("Secure a Gateway"). Preview rules only log; Cloud Monitoring's `networksecurity.googleapis.com/https/previewed_request_count` (Cloud Armor "Monitoring": Previewed Requests) gives a count per rule, and one alert policy per rule fires when the count over 5 minutes passes that rule's threshold. After 1 to 2 weeks the task reads the baseline, writes the per-address limit and the per-rule thresholds into the spec (replacing its `TODO(threshold)`) and the code, sets `preview: false`, and adds the same alerts on `blocked_request_count`. The load balancer access log is already on for fan-api, so a preview match can be read request by request (Cloud Armor "Request logging").
+It is attached to fan-api's `GCPBackendPolicy` (`spec.default.securityPolicy`), the method GKE documents for Gateway ("Secure a Gateway"). Preview rules only log. Cloud Armor's metrics (`previewed_request_count`, `request_count`) carry only the labels `blocked` and `backend_target_name` (read from the Monitoring API on 2026-12-10), so they cannot count per rule. Each rule's matches are counted by a log-based metric on the load balancer access log (`jsonPayload.previewSecurityPolicy.priority`, Cloud Armor "Request logging"), and one alert policy per rule fires when the count over 5 minutes passes that rule's threshold. The log names only the first preview rule a request matches, and the throttle rule matches every request, so the WAF rules take priorities 1000 to 1004 and the throttle rule 2000. The provisional values are 600 requests per minute per address, 20 matches per 5 minutes for a WAF rule and 50 requests over the limit per 5 minutes. After 1 to 2 weeks the task reads the baseline, writes the per-address limit and the per-rule thresholds into the spec (replacing its `TODO(threshold)`) and the code, and sets `preview: false`, which also points each metric and alert at the enforced matches. The load balancer access log is already on for fan-api, so a preview match can be read request by request (Cloud Armor "Request logging").
 
 Alternative: Cloudflare in front (DNS is on Cloudflare, every record `proxied: false`). Rejected: proxying would change TLS termination and the managed certificates for every host, a larger change than one policy on the existing load balancer.
 
@@ -69,11 +73,11 @@ Uptime checks (`gcp.monitoring.UptimeCheckConfig`, 1-minute period, all regions,
 
 Load balancer: `loadbalancing.googleapis.com/https/request_count` by `response_code_class` for the fan API's backend, as a ratio of 5xx over all above 5% for 5 minutes (with a minimum of 20 requests, through an MQL/PromQL condition), and `total_latencies` p95 above 3 s for 10 minutes.
 
-Workloads: OOM kills from `kubernetes.io/container/restart_count` together with the termination reason, or the log-based metric on `OOMKilled` events, whichever Autopilot exposes (checked in the task); "fewer ready replicas than desired" from `kube_deployment_status_replicas_available` versus `kube_deployment_spec_replicas` (GKE managed kube-state-metrics, enabled in the task if it is not). Container Crash Loop already exists and keeps its definition; it now has a spec (failure-alerts).
+Workloads: GKE exposes no OOM signal that names the workload. Its system metrics have a restart count with no termination reason, its managed kube state metrics report no termination reason either (GKE "Kube state metrics", checked 2026-12-10), and the node's `OOMKilling` event names only the process. So a kube-state-metrics Deployment of our own watches the `backend` namespace only (`k8s/namespaces/kube-state-metrics`), keeping five series: `kube_pod_container_status_last_terminated_reason` and `..._terminated_reason` with `reason="OOMKilled"` for the kill, and `kube_deployment_status_replicas_available` versus `kube_deployment_spec_replicas` for a workload short of replicas. A third policy fires when those metrics stop, so the other two cannot go silent. Container Crash Loop already exists and keeps its definition (more than 3 restarts in 30 minutes); it now has a spec (failure-alerts).
 
-Sign-in probe: a Cloud Monitoring synthetic monitor (a Cloud Run function the uptime check runs every 5 minutes) that performs a client-credentials token request for a dedicated machine user in Zitadel and fails when it takes over 10 s or gets no token; an alert fires after 3 consecutive failures. This exercises the token endpoint and the projections that zitadel/zitadel#10103 wedges while `/debug/healthz` stays 200. The machine user is created by the Zitadel Pulumi program (`machine-user.ts` pattern) with no roles.
+Sign-in probe: an uptime check, every 5 minutes, that POSTs a client-credentials token request for a dedicated Zitadel machine user, fails when the answer has no `access_token` or takes over 10 s, and an alert after 3 consecutive failures. This exercises the token endpoint and the projections that zitadel/zitadel#10103 wedges while `/debug/healthz` stays 200. The machine user is created by the Zitadel Pulumi program with no roles. Alternative: a synthetic monitor backed by a Cloud Run function. Rejected: the uptime check can send the request, authenticate, match the body and time out by itself, so a function would only add code, a build and a service account.
 
-Budget: the existing `gcp.billing.Budget` gets `allUpdatesRule.monitoringNotificationChannels` set to the Chat channel, and a `FORECASTED_SPEND` threshold rule at 100% beside the actual-spend rules.
+Budget: a budget can notify email channels only (Cloud Billing "Customize budget alert email recipients": "Other types of notification channels aren't supported"), so the alert chat is reached through the budget's Pub/Sub topic: an Eventarc trigger runs a small Workflow that logs each notice reporting a crossed threshold, and a log alert posts it to the chat once a day. A `FORECASTED_SPEND` threshold rule at 100% is added beside the actual-spend rules, and the email recipients stay.
 
 ### 6. Alerts with no spec slot
 
@@ -85,9 +89,9 @@ These concern the platform, not one audience or every backend process, so the sp
 | Cloud SQL memory | `database/memory/components` usage above 85% for 15 minutes |
 | Cloud SQL disk | `database/disk/utilization` above 80% |
 | Budget forecast | forecast spend above 100% of the monthly budget |
-| Concert search count | the day's Gemini search-grounded requests above 750 (50% of the 1,500 daily cap backend#864 cites), from the billing export or the log-based count the discovery job already emits (the task picks the one that exists) |
+| Concert search count | Google Search queries Gemini ran in 24 hours above 750 (50% of the 1,500 daily cap backend#864 cites), from a log-based metric on the `web_search_queries` field of each Gemini response the backend logs |
 | Stripe API rate | `stripe_error_type=rate_limit_error` in backend logs, any in 10 minutes |
-| Email sending | Postmark bounce or send failures from the backend's logs above 5 in 10 minutes |
+| Email sending | any one send failure the backend logs (Postmark refused the email, or could not be reached), at most one notice per 10 minutes (owner, 2026-12-10). A bounce after Postmark accepted the email is not seen: the backend receives no bounce webhook |
 | PostHog error spike | a PostHog error-tracking alert on a spike of an existing issue (`error-tracking.ts`), beside the new-issue alerts |
 
 Zitadel's own request quota is not alerted: Zitadel self-hosted has no quota unless one is configured, and none is (to confirm in the task).
@@ -127,3 +131,9 @@ Rollback: each step is its own PR and reverts on its own; the database tier can 
 
 - **Sign-up bot protection.** Nothing protects sign-up today. Options are a challenge on the hosted login (whether Zitadel's login UI can host one was not checked), Cloud Armor reCAPTCHA Enterprise bot management on the auth host, or none until abuse is seen. It is a product decision (friction for every fan versus fake-account cleanup), so it is left to the owner and, if wanted, to a change of its own. It does not change this change's specs or tasks.
 - **Gemini API spend cap.** The owner sets the monthly cap by hand (`docs/runbooks/paid-api-limits.md`, today 5,500 JPY). The amount for launch is the owner's decision; the search-count alert above warns before the daily cap either way.
+
+## Production checks
+
+- 2026-12-10, task 5.3 (first half): after cloud-provisioning#897, `https://liverty-music.app/assets/main-belEfx8Y.js` was answered with `via: 1.1 google`, an `age` header and `cache-control: public, max-age=31536000, immutable`, so it came from the edge cache; `/` was answered with `cache-control: no-cache` and no `age`. Still to see: a load after the next fan-web release.
+- 2026-12-10, task 6.4: a prod `pulumi preview` after cloud-provisioning#895 showed no change to any Stripe resource.
+- 2026-12-10, task 7.2: after backend v1.180.1, every backend Deployment ran v1.180.1 with `STRIPE_MODE=test`, ready, with no restarts (`series-image-consumer` is scaled to 0).
