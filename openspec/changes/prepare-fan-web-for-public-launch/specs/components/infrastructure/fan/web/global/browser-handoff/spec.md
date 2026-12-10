@@ -8,7 +8,7 @@ Browser handoff is the dialog that moves a guest from the in-app browser of a so
 
 ### Requirement: The guest is offered the usual browser before the first follow
 
-When the fan app runs in the in-app browser of a social or messaging app, as the browser identifies itself, the app SHALL show the handoff dialog to a guest who follows no artist when the guest taps `[Get Started]` on Welcome, and when the guest is about to make their first follow on any screen. The dialog SHALL say, in the friend voice, that follows made here stay in this app's browser, and SHALL offer いつものブラウザで開く (Open in my browser) and このまま続ける (Continue here). The dialog SHALL be shown at most once per visit: after このまま続ける, the tap that opened it SHALL proceed and the dialog SHALL NOT be shown again until the page is loaded anew. A signed-in fan, a guest who already follows an artist, and the usual browser SHALL never see it.
+When the fan app runs in the in-app browser of a social or messaging app, as the browser identifies itself, the app SHALL show the handoff dialog to a guest who follows no artist when the guest taps `[Get Started]` on Welcome, and when the guest is about to make their first follow on any screen. The dialog SHALL say, in the friend voice, that follows made here stay in this app's browser, and SHALL offer いつものブラウザで開く (Open in my browser) and このまま続ける (Continue here). The dialog SHALL be shown at most once per visit: after このまま続ける, or after the guest closes the dialog, the tap that opened it SHALL proceed and the dialog SHALL NOT be shown again until the page is loaded anew. A signed-in fan, a guest who already follows an artist, the usual browser and the installed app SHALL never see it.
 
 #### Scenario: Get Started inside an in-app browser
 - **WHEN** a guest who follows no artist opens Welcome from an X ad inside X's in-app browser and taps `[Get Started]`
@@ -24,6 +24,10 @@ When the fan app runs in the in-app browser of a social or messaging app, as the
 
 #### Scenario: Usual browser
 - **WHEN** a guest taps `[Get Started]` in Chrome or Safari
+- **THEN** no handoff dialog is shown
+
+#### Scenario: Installed app on iOS
+- **WHEN** a guest taps `[Get Started]` in the app added to an iPhone's home screen
 - **THEN** no handoff dialog is shown
 
 ### Requirement: The same address opens in the usual browser
