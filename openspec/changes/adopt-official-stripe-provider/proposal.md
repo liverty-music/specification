@@ -24,4 +24,4 @@ None. No analytics event: no screen or fan action changes.
 
 - cloud-provisioning: `src/index.ts`, `src/stripe/`, new `sdks/stripe/`, `Pulumi.yaml`, `Pulumi.prod.yaml`, `docs/runbooks/stripe-livemode-cutover.md`, `docs/runbooks/stripe-follow-plans.md`.
 - The owner applies prod twice.
-- Between the second apply and the backend picking up the new signing secret (up to an hour), webhook deliveries fail and Stripe retries them. Prod runs on a sandbox and has no fans.
+- The owner deletes the old webhook endpoint in the Stripe Dashboard once the backend uses the new one. Until then the "Stripe Webhook Failures" alert may fire. No event is lost, and prod runs on a sandbox with no fans.

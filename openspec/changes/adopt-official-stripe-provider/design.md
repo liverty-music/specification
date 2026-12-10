@@ -40,10 +40,11 @@ The default payment method configuration cannot be created, only adopted. The re
 
 ### 4. Migrate in two applies, without state commands
 
-1. **Prepare.** Add `retainOnDelete: true` to the dynamic resources, except the webhook endpoint, whose `protect` becomes `false`. The apply changes the state only.
-2. **Switch.** Declare the new resources, importing the six existing objects by id, and delete the dynamic ones. Pulumi forgets the six old entries without calling Stripe, creates a new webhook endpoint, writes its signing secret to Secret Manager and deletes the old endpoint.
+1. **Prepare.** Add `retainOnDelete: true` to all seven dynamic resources, and set the webhook endpoint's `protect` to `false`, because `protect` would stop step 2 from dropping the old entry. The apply changes the state only.
+2. **Switch.** Declare the new resources, importing the six existing objects by id, and remove the dynamic ones. Pulumi forgets the seven old entries without calling Stripe, creates a new webhook endpoint and writes its signing secret to Secret Manager.
+3. **Retire the old endpoint** by hand in the Dashboard, once the backend has restarted with the new secret. Until the restart the old endpoint keeps delivering events the backend can verify, so none are lost.
 
-Applying step 2 on a state where step 1 has not been applied would archive the Product and deactivate the portal configuration. So step 2 merges only after `pulumi stack export -s prod` shows `retainOnDelete` on all six.
+Applying step 2 on a state where step 1 has not been applied would archive the Product and deactivate the portal configuration. So step 2 merges only after `pulumi stack export -s prod` shows `retainOnDelete` on all seven.
 
 Afterwards a third PR removes the `import` options, except the payment method configuration's.
 
@@ -59,8 +60,8 @@ Alternatives: `pulumi state delete` by hand (seven owner commands, and an apply 
 - [The provider is at 0.x] → Pin the version; Renovate proposes upgrades and the prod preview shows their effect.
 - [An imported resource's declared inputs differ from the live object, so the import changes it] → The pull request's prod preview must show the six as imports with no property changes.
 - [The bridged provider handles a mode change differently than expected] → Not testable without a live key. The cutover runbook already requires reading the preview before the apply; it lists what must appear.
-- [Webhook deliveries fail between the apply and the backend restart] → Up to an hour. Stripe retries them. Prod is a sandbox with no fans. The "Stripe Webhook Failures" alert may fire once.
-- [The restricted webhook key lacks a permission the official provider needs at creation] → The apply fails before the old endpoint is deleted; widen the key in the Dashboard.
+- [Two webhook endpoints deliver until the old one is deleted, and the backend can verify only one of them: the new one fails before the restart (up to an hour), the old one after it] → Every event reaches the backend through one of the two. Delete the old endpoint right after the restart. The "Stripe Webhook Failures" alert may fire once.
+- [The restricted webhook key lacks a permission the official provider needs at creation] → The apply fails and the old endpoint keeps working; widen the key in the Dashboard.
 
 ## Migration Plan
 
