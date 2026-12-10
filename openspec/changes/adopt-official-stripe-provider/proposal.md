@@ -1,6 +1,6 @@
 ## Why
 
-cloud-provisioning manages its seven Stripe resources with about 1,200 lines of hand-written Pulumi dynamic providers and their tests. Stripe now publishes an official Terraform provider (`stripe/stripe` 0.4.0, 2026-12-07) that covers every one of them, so we can stop maintaining our own client. Doing it before the switch to live mode means the live objects are created by the official provider from the start.
+cloud-provisioning manages its seven Stripe resources with about 2,300 lines of hand-written Pulumi dynamic providers and their tests. Stripe now publishes an official Terraform provider (`stripe/stripe` 0.4.0, 2026-12-07) that covers every one of them, so we can stop maintaining our own client. Doing it before the switch to live mode means the live objects are created by the official provider from the start.
 
 ## What Changes
 

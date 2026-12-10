@@ -34,9 +34,9 @@ This meets "Provisioning leaves replaced and removed payment objects in place" i
 
 ### 3. A change of mode replaces through `replacementTrigger`
 
-Each resource sets `replacementTrigger` to the mode read from its key's prefix (`test` or `live`), so switching modes creates new objects and rotating a key does not. With decision 2 the old objects are left alone.
+Each resource except the default payment method configuration sets `replacementTrigger` to the mode read from its key's prefix (`test` or `live`), so switching modes creates new objects and rotating a key does not. With decision 2 the old objects are left alone.
 
-The default payment method configuration cannot be created, only adopted. The resource sets `import` to the stack config value `stripeDefaultPaymentMethodConfigurationId`. Pulumi ignores `import` while the state holds that id; the cutover changes the value to the live account's default configuration, and Pulumi adopts it.
+The default payment method configuration cannot be created, only adopted, so it must not have a `replacementTrigger`: a replacement made that way would create a new, non-default configuration. Instead it keeps `import` set to the stack config value `stripeDefaultPaymentMethodConfigurationId`. The engine imports only when that value differs from the id the state holds, and then replaces the old entry by importing (`isImport` and `NewImportReplacementStep` in [pulumi/pulumi `step_generator.go`](https://github.com/pulumi/pulumi/blob/master/pkg/resource/deploy/step_generator.go)). So the cutover changes the value to the live account's default configuration, and with decision 2 the sandbox one is left alone. Pulumi's SDK documentation says to remove `import` after importing; that advice protects against a later replacement of the same resource, which here only happens through a new import id.
 
 ### 4. Migrate in two applies, without state commands
 

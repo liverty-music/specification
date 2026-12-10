@@ -7,7 +7,7 @@
 ## 2. cloud-provisioning: switch to the official provider (payment-provisioning)
 
 - [ ] 2.1 `pulumi package add terraform-provider stripe/stripe 0.4.0`; commit `sdks/stripe/` and the `Pulumi.yaml` entry
-- [ ] 2.2 Write tests first, with Pulumi mocks, that fail on today's code: every Stripe resource sets `retainOnDelete`, the webhook endpoint is `protect: true`, and `replacementTrigger` follows the key's mode (`test`, `live`, unchanged by a rotation)
+- [ ] 2.2 Write tests first, with Pulumi mocks, that fail on today's code: every Stripe resource sets `retainOnDelete`, the webhook endpoint is `protect: true`, `replacementTrigger` follows the key's mode (`test`, `live`, unchanged by a rotation), and the default payment method configuration has no `replacementTrigger` and imports the id from the stack config
 - [ ] 2.3 Declare the seven resources with the official provider (design.md decisions 1 to 3), with `import` for the six existing objects (ids read from `pulumi stack export -s prod`) and `stripeDefaultPaymentMethodConfigurationId` in `Pulumi.prod.yaml`; keep the stack output names the ConfigMap ids come from
 - [ ] 2.4 Delete `src/stripe/dynamic/` and its tests
 - [ ] 2.5 Rewrite `docs/runbooks/stripe-livemode-cutover.md` steps 3 to 6 and "Going back" for the new resources: the config value of the live default payment method configuration, unprotecting the endpoint, what the preview must show, deleting the sandbox webhook endpoint in the Dashboard; update `docs/runbooks/stripe-follow-plans.md` "What this program manages" and "Changing a price"
