@@ -4,11 +4,11 @@
 
 ### Requirement: The Privacy Policy discloses ad measurement as 外部送信
 
-The Privacy Policy SHALL carry a 外部送信 (external transmission, under the 電気通信事業法 Telecommunications Business Act) section that names each recipient of information the fan's browser sends to a third party, including the Google tag (Google) and the X Pixel (X), and for each one what is sent (for example the page address, the ad click identifier and the fact of a sign-up), why, and that turning Analytics off in Settings stops it.
+The Privacy Policy SHALL carry a 外部送信 (external transmission, under the 電気通信事業法 Telecommunications Business Act) section that names each recipient of information the fan's browser sends to a third party, including the Google tag (Google), and for each one what is sent (for example the page address, the ad click identifier and the fact of a sign-up), why, and that turning Analytics off in Settings stops it.
 
 #### Scenario: Ad tags disclosed
 - **WHEN** a visitor opens the Privacy Policy
-- **THEN** its 外部送信 section names Google and X, what each receives, the purpose, and that the Analytics setting turns it off
+- **THEN** its 外部送信 section names Google, what it receives, the purpose, and that the Analytics setting turns it off
 
 ### Requirement: Legal pages give the support address
 

@@ -14,11 +14,12 @@ See proposal.md - Why. The facts below were read on 2026-12-09 at frontend `18b0
 
 **Goals:**
 - Every requirement in this change's specs is live in production before the ads start.
-- The ad platforms receive the sign-up conversion through their own tags, without personal data.
+- Google Ads receives the sign-up conversion through its own tag, without personal data.
 - New screens cannot ship unmeasured without someone deciding so in writing.
 
 **Non-Goals:**
-- Server-to-server conversion upload (Google Data Manager API, X Conversion API). The browser tags come first; a server upload is added only if the tags' match rate proves too low after launch.
+- Server-to-server conversion upload (Google Data Manager API). The browser tag comes first; a server upload is added only if its match rate proves too low after launch.
+- Measuring ads on X. The first ads run on YouTube only (owner, 2026-12-11); the X Pixel is added by a change of its own when ads on X start. X ad clicks (`twclid`) are still captured in usage analytics.
 - Server-side rendering of page bodies. Search engines that run scripts see the app; others get the head tags and the sitemap.
 - An FAQ page, an in-app review prompt or NPS, first-load speed (frontend#1224), how paid plans are offered at launch, and production capacity and monitoring (`prepare-production-for-public-launch`).
 
@@ -42,15 +43,15 @@ See proposal.md - Why. The facts below were read on 2026-12-09 at frontend `18b0
 
 Alternatives: a dismissible dialog (replaced, see above); carrying follows in the URL to the new browser (no help to passkeys or installing); a server-side redirect (no way to open another browser from a response).
 
-### 2. Ad tags load with Analytics consent, from configuration
+### 2. The Google tag loads with Analytics consent, from configuration
 
-The Google tag (`gtag.js`, Google Ads conversion id `AW-…` and the sign-up conversion label) and the X Pixel (`uwt.js`, pixel id and the sign-up event id) load in the same gate as PostHog (`AnalyticsService` init: idle slot, and on Discovery after the first artist name), only while Analytics is on, so one Settings switch governs all measurement. A separate "ads" switch was rejected: it adds a concept the fan must understand, and the legal requirement (電気通信事業法 外部送信規律) is disclosure, which the Privacy Policy carries (legal-document delta).
+The Google tag (`gtag.js`, Google Ads conversion id `AW-…` and the sign-up conversion label) loads in the same gate as PostHog (`AnalyticsService` init: idle slot, and on Discovery after the first artist name), only while Analytics is on, so one Settings switch governs all measurement. A separate "ads" switch was rejected: it adds a concept the fan must understand, and the legal requirement (電気通信事業法 外部送信規律) is disclosure, which the Privacy Policy carries (legal-document delta).
 
-The ids are fan-web ConfigMap values (`googleAdsTagId`, `googleAdsSignUpConversionLabel`, `xPixelId`, `xSignUpEventId`), required in the prod overlay: the config check that rejects a missing required key fails the start-up for them too, so a deploy without ids is loud rather than silently unmeasured.
+The ids are fan-web ConfigMap values (`googleAdsTagId`, `googleAdsSignUpConversionLabel`), required in the prod overlay: the config check that rejects a missing required key fails the start-up for them too, so a deploy without ids is loud rather than silently unmeasured.
 
-**Conversion.** The sign-in callback's `created && isSignUpFlow` branch stores a pending conversion keyed by the account id (`src/adapter/storage/`); the ad measurement service reports it through each tag as that tag finishes loading (`gtag('event', 'conversion', { send_to: 'AW-…/label' })`, `twq('event', '<event id>', {})`), records per tag `adConversion.reported:<tag>:<userId>`, so a reload or a later sign-in never reports twice, and drops the pending entry after the visit ends: a tag blocked by an ad blocker never holds back the other. No email, phone or id is passed (no enhanced conversions). The X Pixel by default reads email, phone and name from forms, sends events of its own and reads `dataLayer`, so the app turns all three off; Google Ads' enhanced conversions, including automatic collection, stay off in the account settings. Neither tag is loaded on the callback and verification routes, whose addresses carry one-time codes. A loaded script cannot be unloaded: when Analytics is turned off mid-visit, Google gets denied consent and `ga-disable`, and the app stops calling the X Pixel, which has no consent call.
+**Conversion.** The sign-in callback's `created && isSignUpFlow` branch stores a pending conversion keyed by the account id (`src/adapter/storage/`); the ad measurement service reports it once the tag has loaded (`gtag('event', 'conversion', { send_to: 'AW-…/label' })`), records that it did, so a reload or a later sign-in never reports twice, and drops the pending entry after the visit ends. No email, phone or id is passed, and Google Ads' enhanced conversions, including automatic collection, stay off in the account settings. The tag is not loaded on the callback and verification routes, whose addresses carry one-time codes. A loaded script cannot be unloaded: when Analytics is turned off mid-visit, Google gets denied consent and `ga-disable`.
 
-**CSP.** The `script-src`, `connect-src`, `img-src` and `frame-src` additions come from Google's "Use a Content Security Policy" guide for the Google tag and X's pixel documentation, read at implementation time, and are checked in production's browser console (no CSP violation after a test conversion).
+**CSP.** The `script-src`, `connect-src`, `img-src` and `frame-src` additions come from Google's "Use a Content Security Policy" guide for the Google tag, read at implementation time, and are checked in production's browser console (no CSP violation after a test conversion).
 
 ### 3. Click ids ride on the existing campaign path
 
