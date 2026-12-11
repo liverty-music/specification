@@ -66,7 +66,7 @@
 
 The owner asked on 2026-12-11: the sheet said the monthly difference (月400円) is charged today, while the charge is prorated.
 
-- [ ] 11.1 specification (proto): add `FollowPlanService.PreviewTier`, `FollowPlanQuote` and `SetTierRequest.quote_time`; merge and release, and verify the BSR generation succeeded
+- [x] 11.1 specification (proto): add `FollowPlanService.PreviewTier`, `FollowPlanQuote` and `SetTierRequest.quote_time`; merge and release, and verify the BSR generation succeeded
 - [ ] 11.2 backend: PreviewSubscriptionChange, PreviewTier and the quote time on SetTier; verify a unit test per new scenario and, on the Stripe sandbox, that the upgrade charges exactly the quoted amount, mid-period and a day before the renewal; merge, release and verify the rollout in prod
 - [ ] 11.3 frontend: show today's amount and the next charge on the upgrade confirmation; verify a component test per new scenario of plan-list, release and verify in prod
 
