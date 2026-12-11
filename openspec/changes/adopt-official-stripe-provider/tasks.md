@@ -11,7 +11,7 @@
 - [x] 2.3 Declare the seven resources with the official provider (design.md decisions 1 to 3), with `import` for the six existing objects (ids read from `pulumi stack export -s prod`) and `stripeDefaultPaymentMethodConfigurationId` in `Pulumi.prod.yaml`; keep the stack output names the ConfigMap ids come from
 - [x] 2.4 Delete `src/stripe/dynamic/` and its tests
 - [x] 2.5 Rewrite `docs/runbooks/stripe-livemode-cutover.md` steps 3 to 6 and "Going back" for the new resources: the config value of the live default payment method configuration, unprotecting the endpoint, what the preview must show, deleting the sandbox webhook endpoint in the Dashboard; update `docs/runbooks/stripe-follow-plans.md` "What this program manages" and "Changing a price"
-- [ ] 2.6 Verify in the PR's prod preview: six imports with no property change, one new webhook endpoint, the seven old entries deleted with their objects retained, and a new version of the signing secret; in the dev preview, one new endpoint and the old entry deleted with its object retained; then merge and verify that dev's apply succeeded
+- [x] 2.6 Verify in the PR's prod preview: six imports with no property change, one new webhook endpoint, the seven old entries deleted with their objects retained, and a new version of the signing secret; in the dev preview, one new endpoint and the old entry deleted with its object retained; then merge and verify that dev's apply succeeded
 - [ ] 2.7 Owner: run the prod `pulumi up` from the Pulumi Cloud console
 
 ## 3. cloud-provisioning: check and clean up
