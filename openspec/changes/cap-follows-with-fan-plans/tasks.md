@@ -68,13 +68,13 @@ The owner asked on 2026-12-11: the sheet said the monthly difference (月400円)
 
 - [x] 11.1 specification (proto): add `FollowPlanService.PreviewTier`, `FollowPlanQuote` and `SetTierRequest.quote_time`; merge and release, and verify the BSR generation succeeded
 - [x] 11.2 backend: PreviewSubscriptionChange, PreviewTier and the quote time on SetTier; verify a unit test per new scenario and, on the Stripe sandbox, that the upgrade charges exactly the quoted amount, mid-period and a day before the renewal; merge, release and verify the rollout in prod
-- [ ] 11.3 frontend: show today's amount and the next charge on the upgrade confirmation; verify a component test per new scenario of plan-list, release and verify in prod
+- [x] 11.3 frontend: show today's amount and the next charge on the upgrade confirmation; verify a component test per new scenario of plan-list, release and verify in prod
 
 A commit review on 2026-12-11 found that an upgrade quote read again after a renewal showed the new amounts next to the old billing date: the date came from the plan the app read earlier.
 
 - [x] 11.4 specification (proto): add `FollowPlanQuote.next_charge_time`; merge and release, and verify the BSR generation succeeded
 - [x] 11.5 backend: fill the next charge time from the payment provider in PreviewSubscriptionChange; verify a unit test of preview-subscription-change "Renewal not yet synced"; merge, release and verify the rollout in prod
-- [ ] 11.6 frontend: take the date on the upgrade confirmation from the quote; verify a component test of plan-list "Renewed while the sheet was open", release (with 11.3, once no frontend preview is held) and verify in prod. Merged as liverty-music/frontend#1270 on 2026-12-11; not released, because the pre-releases v1.192.0 and v1.192.1 are held. Backend v1.182.0, which it needs, is in prod
+- [x] 11.6 frontend: take the date on the upgrade confirmation from the quote; verify a component test of plan-list "Renewed while the sheet was open", release (with 11.3, once no frontend preview is held) and verify in prod. Released on 2026-12-11 as frontend v1.192.2 (liverty-music/frontend#1270), with backend v1.182.0
 
 ## 10. Story and integration
 
