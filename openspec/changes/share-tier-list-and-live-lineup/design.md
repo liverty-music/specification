@@ -115,4 +115,6 @@ The change alters the UI, so approval is needed; the owner gives it on the previ
 3. Target: promoted to production by 2026-12-28.
 4. **This change is archived after `prepare-fan-web-for-public-launch`.** Its deltas for route/timetable, global/page-help and the story modify requirements which that change adds. If the two meet in another order, `openspec archive` refuses.
 
+Pre-release `v1.193.0` (frontend 4d509431) went to the preview hostname on 2026-12-12, when no other change held it. There a guest went from Welcome through Discovery and Timetable to the tier list preview, with no console error.
+
 Rollback: release the previous frontend version. Nothing is stored.

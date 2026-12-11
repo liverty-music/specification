@@ -32,6 +32,6 @@
 
 ## 6. frontend: preview and release
 
-- [ ] 6.1 Once no other change holds a frontend preview, publish the pre-release; verify on `https://preview.liverty-music.app` that a guest reaches the tier list preview from Welcome
+- [x] 6.1 Once no other change holds a frontend preview, publish the pre-release; verify on `https://preview.liverty-music.app` that a guest reaches the tier list preview from Welcome
 - [ ] 6.2 Owner, on an Android phone: on the preview hostname post the tier list, then one and both live lineup images, as far as the composer of X, LINE and Instagram (no need to publish), and approve the change; the session records in design.md which apps took two images and the text
 - [ ] 6.3 Promote the release; verify in production, read-only, that My Artists shows the Share button and that PostHog receives `share.preview.opened`
