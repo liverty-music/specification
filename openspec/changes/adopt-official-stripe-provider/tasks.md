@@ -1,8 +1,8 @@
 ## 1. cloud-provisioning: prepare the state for the swap
 
 - [x] 1.1 Add `retainOnDelete: true` to all seven dynamic Stripe resources, and set the webhook endpoint's `protect` to `false` with a comment that the next PR replaces it; merge and verify the PR's prod preview changes no Stripe object
-- [ ] 1.2 Owner: run the prod `pulumi up` from the Pulumi Cloud console
-- [ ] 1.3 Verify read-only that `pulumi stack export -s prod` shows `retainOnDelete` on all seven and `protect` off on the endpoint, and that `pulumi stack export -s dev` shows the same on dev's endpoint (dev applies on merge)
+- [x] 1.2 Owner: run the prod `pulumi up` from the Pulumi Cloud console
+- [x] 1.3 Verify read-only that `pulumi stack export -s prod` shows `retainOnDelete` on all seven and `protect` off on the endpoint, and that `pulumi stack export -s dev` shows the same on dev's endpoint (dev applies on merge)
 
 ## 2. cloud-provisioning: switch to the official provider
 
