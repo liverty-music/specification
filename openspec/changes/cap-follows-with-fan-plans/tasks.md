@@ -80,9 +80,9 @@ A commit review on 2026-12-11 found that an upgrade quote read again after a ren
 
 `/opsx:verify` on 2026-12-11. One backend finding (a connection deadlock under the fan lock) was wrong: `TracedPool` runs `Query`, `QueryRow` and `Exec` on the bound transaction.
 
-- [ ] 12.1 frontend: a sheet opened over another sheet is usable (the follow-limit sheet over the concert sheet was inert), the merge message shows when the merge runs at app start, a refused downgrade says it failed, and the delete account screen keeps the no-refund statement when the plan cannot be read; a test per fix that fails without it; merge, release and verify in prod
+- [x] 12.1 frontend: a sheet opened over another sheet is usable (the follow-limit sheet over the concert sheet was inert), the merge message shows when the merge runs at app start, a refused downgrade says it failed, and the delete account screen keeps the no-refund statement when the plan cannot be read; a test per fix that fails without it; merge, release and verify in prod. Released as liverty-music/frontend v1.192.3 on 2026-12-11
 - [x] 12.2 specification: match the delta specs to what shipped
-- [ ] 12.3 backend: tag the tests of the scenarios added by 12.2
+- [x] 12.3 backend: tag the tests of the scenarios added by 12.2
 
 ## 10. Story and integration
 
