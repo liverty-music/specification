@@ -76,6 +76,14 @@ A commit review on 2026-12-11 found that an upgrade quote read again after a ren
 - [x] 11.5 backend: fill the next charge time from the payment provider in PreviewSubscriptionChange; verify a unit test of preview-subscription-change "Renewal not yet synced"; merge, release and verify the rollout in prod
 - [x] 11.6 frontend: take the date on the upgrade confirmation from the quote; verify a component test of plan-list "Renewed while the sheet was open", release (with 11.3, once no frontend preview is held) and verify in prod. Released on 2026-12-11 as frontend v1.192.2 (liverty-music/frontend#1270), with backend v1.182.0
 
+## 12. Findings of the verification before the archive
+
+`/opsx:verify` on 2026-12-11. One backend finding (a connection deadlock under the fan lock) was wrong: `TracedPool` runs `Query`, `QueryRow` and `Exec` on the bound transaction.
+
+- [ ] 12.1 frontend: a sheet opened over another sheet is usable (the follow-limit sheet over the concert sheet was inert), the merge message shows when the merge runs at app start, a refused downgrade says it failed, and the delete account screen keeps the no-refund statement when the plan cannot be read; a test per fix that fails without it; merge, release and verify in prod
+- [x] 12.2 specification: match the delta specs to what shipped
+- [ ] 12.3 backend: tag the tests of the scenarios added by 12.2
+
 ## 10. Story and integration
 
 - [x] 10.1 Add the stories/choose-a-follow-plan E2E test to the Stripe sandbox E2E workflow, covering each story scenario (the period end and the failed renewal driven with a Stripe test clock); verify `gh workflow run stripe-sandbox-e2e.yml` passes
