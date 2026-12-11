@@ -44,9 +44,7 @@ The samples hold 8 artists and 9 concerts. For any other amount the lineup image
 | Festival timetable | y 446 to 1250 | One line per concert: a month takes as many lines as its fullest column. All 12 months are named (the sample names 8). |
 | Festival poster | y 372 to 1188 | From the bottom up: the 「チケット狙い中」 band, 3 concerts a line, then the Paid artists, with one size for each of AWAY, NEARBY and HOME (the sample draws the last two alike). Because the whole stack is scaled together, the band never meets the names. An artist with several concerts has the name once and one line of date and venue for each. |
 
-In the tier list every row is 254 px, as in the sample, and its tiles divide that height. Only when a row's tiles would be lower than 44 px does it grow to hold them at 44 px, taking the height from the other rows, which keep at least 109 px: 10 lines of tiles, the 30-artist limit in one row, then fit. A row's level name and caption are centred in its height and scale with it.
-
-The numbers are the sample's and may move by a few pixels as the drawings are ported.
+In the tier list the three rows are equal, as in the sample, until the tiles of one row would be too low to read; that row then takes height from the others, and its neighbours' level names scale with their height. Sizes are settled while porting (task 3.1), where each case is drawn and looked at; the requirement to meet is that no text overlaps and the sample's own data comes out unchanged.
 
 HTML-in-Canvas would let the images reuse the app's CSS, as the virtual ticket already does where it is available. [Chrome ships it from 157](https://developer.chrome.com/blog/html-in-canvas). [WebKit](https://github.com/WebKit/standards-positions/issues/630) and [Mozilla](https://github.com/mozilla/standards-positions/issues/1076) are still discussing it (both read on 2026-12-11), and the fan app supports the latest Safari and Firefox, so the images would need the Canvas 2D drawing as well. Each drawing is one function from plain values to a canvas, so it can be replaced later.
 

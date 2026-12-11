@@ -10,7 +10,7 @@
 
 ## 3. frontend: tier list (components/infrastructure/fan/web/route/my-artists)
 
-- [ ] 3.1 Port the `tier` drawing of `references/samples.html` (design.md decision 3); verify, side by side with the sample given the same artists, that it looks the same, and verify unit tests for my-artists "Rows follow the hype levels" and "More artists than fit", share-preview "Private details", and look at the PNG with 3 artists and with 30 at one level in both languages
+- [ ] 3.1 Port the `tier` drawing of `references/samples.html` (design.md decision 3); verify, side by side with the sample given the same artists, that it looks the same, and verify unit tests for my-artists "Rows follow the hype levels" and "More artists than fit", share-preview "Private details", and look at the PNG with 3 artists, with 30 at one level, with 10 at each level, and with 28, 1 and 1 in both languages
 - [ ] 3.2 Add the Share button (share icon and "Share") to the page header and open the preview from it, reporting `share.preview.opened` and `tier.shared`; verify component tests for "A guest's first tier list", "Only Watch artists", "Edit mode" and share-preview "Opened and shared"
 - [ ] 3.3 Change the line of the hype dots' guide moment in both languages; verify the tests of "The hype dots' guide moment"
 - [ ] 3.4 Make the celebration overlay report to `PromptCoordinator` that it is open, until its exit has finished, and close on `click` alone (design.md decision 6); verify a test that a guide moment requested during a guest's celebration waits, and survives a long tap that dismisses it, with and without reduced motion, failing without the fix
