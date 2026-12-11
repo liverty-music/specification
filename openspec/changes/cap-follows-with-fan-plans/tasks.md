@@ -72,9 +72,9 @@ The owner asked on 2026-12-11: the sheet said the monthly difference (月400円)
 
 A commit review on 2026-12-11 found that an upgrade quote read again after a renewal showed the new amounts next to the old billing date: the date came from the plan the app read earlier.
 
-- [ ] 11.4 specification (proto): add `FollowPlanQuote.next_charge_time`; merge and release, and verify the BSR generation succeeded
-- [ ] 11.5 backend: fill the next charge time from the payment provider in PreviewSubscriptionChange; verify a unit test of preview-subscription-change "Renewal not yet synced"; merge, release and verify the rollout in prod
-- [ ] 11.6 frontend: take the date on the upgrade confirmation from the quote; verify a component test of plan-list "Renewed while the sheet was open", release (with 11.3, once no frontend preview is held) and verify in prod
+- [x] 11.4 specification (proto): add `FollowPlanQuote.next_charge_time`; merge and release, and verify the BSR generation succeeded
+- [x] 11.5 backend: fill the next charge time from the payment provider in PreviewSubscriptionChange; verify a unit test of preview-subscription-change "Renewal not yet synced"; merge, release and verify the rollout in prod
+- [ ] 11.6 frontend: take the date on the upgrade confirmation from the quote; verify a component test of plan-list "Renewed while the sheet was open", release (with 11.3, once no frontend preview is held) and verify in prod. Merged as liverty-music/frontend#1270 on 2026-12-11; not released, because the pre-releases v1.192.0 and v1.192.1 are held. Backend v1.182.0, which it needs, is in prod
 
 ## 10. Story and integration
 
