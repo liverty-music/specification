@@ -44,6 +44,11 @@ The samples hold 8 artists and 9 concerts. For any other amount the lineup image
 | Festival timetable | y 446 to 1250 | One line per concert: a month takes as many lines as its fullest column. All 12 months are named (the sample names 8). |
 | Festival poster | y 372 to 1188 | From the bottom up: the 「チケット狙い中」 band, 3 concerts a line, then the Paid artists, with one size for each of AWAY, NEARBY and HOME (the sample draws the last two alike). Because the whole stack is scaled together, the band never meets the names. An artist with several concerts has the name once and one line of date and venue for each. |
 
+Porting showed two places where the rules above and the sample's own data disagree (compared pixel by pixel on 2026-12-11; both images match the sample exactly but for the first):
+
+- On the poster a HOME name is 58 px, smaller than a NEARBY one (70 px), because the spec draws a name larger the higher the hype level. In the sample this changes 「sumika」 alone.
+- In the lineup images a name too wide for its place shrinks to 18 px, not 24 px, before it is cut, and a date line to 16 px: at 24 px the sample's 「ずっと真夜中でいいのに。」 would be cut, and its longest date line needs 16 px.
+
 In the tier list the three rows are equal, as in the sample, until the tiles of one row would be too low for a 24 px name; that row then takes height from the others, and its neighbours' level names scale with their height. Sizes are settled while porting (task 3.1), where each case is drawn and looked at; the requirement to meet is that no text overlaps and the sample's own data comes out unchanged.
 
 HTML-in-Canvas would let the images reuse the app's CSS, as the virtual ticket already does where it is available. [Chrome ships it from 157](https://developer.chrome.com/blog/html-in-canvas). [WebKit](https://github.com/WebKit/standards-positions/issues/630) and [Mozilla](https://github.com/mozilla/standards-positions/issues/1076) are still discussing it (both read on 2026-12-11), and the fan app supports the latest Safari and Firefox, so the images would need the Canvas 2D drawing as well. Each drawing is one function from plain values to a canvas, so it can be replaced later.
