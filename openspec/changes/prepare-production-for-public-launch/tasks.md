@@ -53,3 +53,23 @@ Repositories: cloud-provisioning (sections 1 to 6), frontend (task 5.1, only if 
 ## 8. backend: rate limiting per instance (fan/api/server/rate-limiting)
 
 - [x] 8.1 Add tests annotated with "Requests spread over two instances" and "Anonymous requests spread over two instances" that run two rate limiter instances and show each limits its own requests, keyed by user and by address, annotate the existing tests of "Authenticated user within rate limit", "Authenticated user exceeds rate limit", "Different users have independent rate limits", "Anonymous client within rate limit", "Anonymous client exceeds rate limit" and "IP extraction from X-Forwarded-For" (adding any that are missing), and update the rate limiter's doc comment to say the per-user and per-IP buckets are per instance; verify the tests pass
+
+## 9. Found during implementation
+
+- [ ] 9.1 cloud-provisioning: the comments in `src/gcp/components/analytics-warehouse.ts` (near line 121) and `src/gcp/index.ts` (near line 854) say prod overrides `iam.allowedPolicyMemberDomains` with `allowAll`, but the project has no such policy (`gcloud org-policies describe` answers `POLICY_NOT_FOUND`, 2026-12-11), so only the organization's own domain is allowed. Check how the bindings those comments explain work today, then correct the comments or the setup
+- [ ] 9.2 Check in PostHog that spike detection is turned on, so that the error-spike alert of 1.5 can fire (only the alert resource was verified)
+- [ ] 9.3 Owner step: send one email to `support@liverty-music.app` from another address and confirm it arrives (the routing rule exists in prod; delivery was not tried)
+
+## Handover (2026-12-11)
+
+The implementing session was archived here. Sections 1 and 5 to 8 are merged, released (backend v1.180.2, frontend v1.191.3) and verified in prod; no prod `pulumi up` is pending.
+
+Sections 2 to 4 wait, by the owner's decision of 2026-12-10, until a few days before the public launch, because they add fixed cost (about 3,700 JPY a month for the database, 500 for the second instances, 1,800 for Cloud Armor). Do them in that order:
+
+- 2.1 was merged as cloud-provisioning#894 and reverted by cloud-provisioning#898: revert the revert.
+- Section 3 has not been written.
+- The policy of 4.1 was merged as cloud-provisioning#896 and reverted by cloud-provisioning#899: revert the revert, then attach it through fan-api's `GCPBackendPolicy`.
+- 4.3 needs 1 to 2 weeks of real traffic after 4.2.
+- Raise the monthly billing budget (10,000 JPY) with them: the bill goes from about 8,800 to about 14,800 JPY.
+
+After the last task: `/opsx:verify`, fix its findings, then the archive PR from this worktree (branch `worktree-prepare-production-for-public-launch`, which holds all progress and is not yet merged into `main`), and remove the change's worktrees.
