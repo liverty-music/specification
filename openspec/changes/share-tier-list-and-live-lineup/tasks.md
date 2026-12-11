@@ -26,8 +26,8 @@
 
 ## 5. frontend: the friend's side (stories/recommend-liverty-music-to-a-friend)
 
-- [ ] 5.1 Show the Welcome line for the campaigns `tier` and `timetable`; verify tests for welcome "From a tier list on X" and "Any other visitor"
-- [ ] 5.2 Write the story's Playwright test for "From Welcome to a shared tier list" and "The friend starts", at a phone's width against a local build with `navigator.share` replaced; verify it passes
+- [x] 5.1 Show the Welcome line for the campaigns `tier` and `timetable`; verify tests for welcome "From a tier list on X" and "Any other visitor"
+- [x] 5.2 Write the story's Playwright test for "From Welcome to a shared tier list" and "The friend starts", at a phone's width against a local build with `navigator.share` replaced; verify it passes
 
 ## 6. frontend: preview and release
 
