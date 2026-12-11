@@ -1,0 +1,35 @@
+## 1. specification: event catalogue (components/infrastructure/fan/web/global/share-preview)
+
+- [ ] 1.1 Add `share.preview.opened` and `tier.shared`, the property `images` of `timetable.shared`, and the moment `timetable.myArtists` to `docs/analytics/event-catalog.md` (design.md decision 8), and merge; verify the rows are on `main`
+
+## 2. frontend: share preview (components/infrastructure/fan/web/global/share-preview)
+
+- [ ] 2.1 Make `shareFile` accept one or more files and download all of them where files cannot be shared, and add the campaign `tier` to `shareAddress`; verify unit tests for share-preview "Browser that cannot share files" and recommend-liverty-music-to-a-friend "Each share names what was shared"
+- [ ] 2.2 Add the events of design.md decision 8 to `src/services/analytics-events.ts`; verify the frontend's catalogue check passes against `main` of specification
+- [ ] 2.3 Build the `share-preview` component on `bottom-sheet` (design.md decision 5; M3 measures from the `m3-design` skill), drawing every image before the share button is enabled; verify component tests for each scenario of share-preview, and stories for one image, two images, none selected, drawing, failed and empty, one of them at 320 px
+
+## 3. frontend: tier list (components/infrastructure/fan/web/route/my-artists)
+
+- [ ] 3.1 Draw the tier list image with Canvas 2D; verify unit tests for my-artists "Rows follow the hype levels" and "More artists than fit", share-preview "Private details", and look at the PNG with 3 and 30 artists in both languages
+- [ ] 3.2 Add the 「シェア」 control to the page header and open the preview from it, reporting `share.preview.opened` and `tier.shared`; verify component tests for "A guest's first tier list", "Only Watch artists", "Edit mode" and share-preview "Opened and shared"
+- [ ] 3.3 Change the line of the hype dots' guide moment in both languages; verify the tests of "The hype dots' guide moment"
+- [ ] 3.4 Add the guide moment `timetable.myArtists` on the My Artists tab; verify tests for timetable "After the celebration" and "A fan who set a level before"
+- [ ] 3.5 Add the My Artists help section; verify the page-help test "My Artists help content"
+
+## 4. frontend: live lineup (components/infrastructure/fan/web/route/timetable)
+
+- [ ] 4.1 Select the concerts of the live lineup; verify unit tests for "Ticket Journey decides what is drawn", "This year's concerts in December" and "More concerts than fit"
+- [ ] 4.2 Draw the festival poster and the festival timetable with Canvas 2D; verify a unit test for "The column does not tell where the fan lives", and look at both PNGs with 1, 5 and 16 concerts in both languages
+- [ ] 4.3 Open the preview from the share action and remove the list image (`timetable-image.ts`, `upcoming-concerts.ts` where unused); verify component tests for "Share the live lineup", "A guest has marked no concert" and "Nothing to share", and update `e2e/functional/timetable-share.spec.ts`
+- [ ] 4.4 Update the Timetable help section; verify the page-help test "Timetable help content"
+
+## 5. frontend: the friend's side (stories/recommend-liverty-music-to-a-friend)
+
+- [ ] 5.1 Show the Welcome line for the campaigns `tier` and `timetable`; verify tests for welcome "From a tier list on X" and "Any other visitor"
+- [ ] 5.2 Write the story's Playwright test for "From Welcome to a shared tier list" and "The friend starts", at a phone's width against a local build with `navigator.share` replaced; verify it passes
+
+## 6. frontend: preview and release
+
+- [ ] 6.1 Once no other change holds a frontend preview, publish the pre-release; verify on `https://preview.liverty-music.app` that a guest reaches the tier list preview from Welcome
+- [ ] 6.2 Owner, on an Android phone: on the preview hostname post the tier list, then one and both live lineup images, as far as the composer of X, LINE and Instagram (no need to publish), and approve the change; the session records in design.md which apps took two images and the text
+- [ ] 6.3 Promote the release; verify in production, read-only, that My Artists shows 「シェア」 and that PostHog receives `share.preview.opened`
