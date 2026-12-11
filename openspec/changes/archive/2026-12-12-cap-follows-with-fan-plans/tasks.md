@@ -87,4 +87,4 @@ A commit review on 2026-12-11 found that an upgrade quote read again after a ren
 ## 10. Story and integration
 
 - [x] 10.1 Add the stories/choose-a-follow-plan E2E test to the Stripe sandbox E2E workflow, covering each story scenario (the period end and the failed renewal driven with a Stripe test clock); verify `gh workflow run stripe-sandbox-e2e.yml` passes
-- [ ] 10.2 At archive, add FailedPrecondition and ResourceExhausted to the failure note of the sequence diagram in the Purpose of components/usecase/follow/follow, check that the Purpose of components/entity/follow lists the create time, and that the Sync sequence diagram still matches its requirements
+- [x] 10.2 At archive, add FailedPrecondition and ResourceExhausted to the failure note of the sequence diagram in the Purpose of components/usecase/follow/follow, check that the Purpose of components/entity/follow lists the create time, and that the Sync sequence diagram still matches its requirements
