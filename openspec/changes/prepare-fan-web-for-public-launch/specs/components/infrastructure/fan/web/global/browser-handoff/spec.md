@@ -26,9 +26,14 @@ When the fan app runs on a phone or tablet in the in-app browser of an app the b
 - **WHEN** a fan opens a verification email's link inside an in-app browser
 - **THEN** the email verification screen is shown
 
-#### Scenario: Leaving a legal document
-- **WHEN** a visitor reading a legal document inside an in-app browser moves to a screen that is not exempt
-- **THEN** the entrance screen is shown instead of that screen
+#### Scenario: Leaving an exempt screen
+- **WHEN** a visitor on an exempt screen inside an in-app browser moves to a screen that is not exempt
+- **THEN** the app loads its top address and shows the entrance screen
+- **AND** the exempt screen's address is not the one handed to the other browser
+
+#### Scenario: iPad inside an in-app browser
+- **WHEN** a guest opens the app in an app's in-app browser on an iPad, whose browser identifies itself as a Mac with a touch screen
+- **THEN** the entrance screen is shown
 
 #### Scenario: Usual browser
 - **WHEN** a guest opens Welcome in Chrome or Safari
