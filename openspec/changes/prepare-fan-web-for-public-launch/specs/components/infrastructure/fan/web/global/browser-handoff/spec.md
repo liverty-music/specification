@@ -61,7 +61,7 @@ The address the visitor arrived with, with its whole query string (campaign valu
 
 In an in-app browser verified on a real device to pass such a request to the system (YouTube on Android), the app SHALL ask the device's default browser to open the address as soon as the entrance screen is shown, and the ticket SHALL hold one button, ブラウザで開く (Open in browser), that asks again.
 
-In every other in-app browser, where a web page cannot open the usual browser, the ticket SHALL show the two steps by hand (the in-app browser's menu button, then ブラウザで開く) and an animated pointer SHALL point to the menu at the top right of the screen.
+In every other in-app browser, where a web page cannot open the usual browser, the ticket SHALL show the two steps by hand (the in-app browser's menu button, then ブラウザで開く) and an animated pointer SHALL point to that menu button where the in-app browser has it: at the bottom of the screen in X on Android, at the top right elsewhere. Where the menu is at the bottom, the in-app browser covers the foot of the page, so the copy control SHALL sit above the ticket.
 
 URL をコピー (Copy link) SHALL copy the address and confirm it on the control itself. When copying fails, the screen SHALL show the address so that the visitor can select it.
 
@@ -70,8 +70,12 @@ URL をコピー (Copy link) SHALL copy the address and confirm it on the contro
 - **THEN** the app asks the default browser to open `/welcome?utm_source=youtube&gclid=abc`, and the entrance screen holds ブラウザで開く
 
 #### Scenario: Other in-app browsers show the steps
-- **WHEN** a visitor opens the app in X's in-app browser
+- **WHEN** a visitor opens the app in Instagram's in-app browser
 - **THEN** the ticket shows the menu button and ブラウザで開く as two steps, with the pointer to the top right, and the app asks for nothing by itself
+
+#### Scenario: X on Android points to the menu at the bottom
+- **WHEN** a visitor on Android opens the app in X's in-app browser
+- **THEN** the ticket shows the two steps, with the pointer below it toward the bottom of the screen and URL をコピー above it
 
 #### Scenario: Copy the address
 - **WHEN** a visitor who arrived at `/welcome?utm_source=x&twclid=abc` taps URL をコピー

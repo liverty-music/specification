@@ -34,6 +34,8 @@ See proposal.md - Why. The facts below were read on 2026-12-09 at frontend `18b0
 
 **Real-device results (owner's Pixel, 2026-12-11).** YouTube Android (user agent `... Android 10; K; wv) ... Chrome/158.0.0.0 Mobile Safari/537.36 YouTube`): an `intent:` navigation opens Chrome, both on a tap and automatically on load. X Android 12.50.0 (user agent contains `TwitterAndroid/12.50.0`): every method failed (an error banner "No apps can perform this action.", or the page reloaded inside X). So the app keeps a list of apps verified to hand over (`youtube`, Android only) and shows the manual steps to everyone else. Adding an app to the list needs a real-device check.
 
+**Where the menu is.** On the same phone, X 12.50.0 draws its menu button in a bar at the bottom, over the page, and the post it came from covers the page below that bar (the owner's screenshots, 2026-12-11); the menu items are "Open in browser" and "Copy link". So for X on Android the pointer goes down and the copy control sits above the ticket. Every other app keeps the pointer to the top right, where YouTube has its menu; other apps and iOS are not verified.
+
 **Android handoff.** `intent://<host><path+query>#Intent;scheme=https;action=android.intent.action.VIEW;end`, with no `package`, so the default browser opens. No `S.browser_fallback_url`: it would reload the page inside the app and ask again, in a loop.
 
 **By hand.** The pointer assumes the menu is at the top right, as in X on Android. The menu's own label and position in other apps and on iOS are not verified.
