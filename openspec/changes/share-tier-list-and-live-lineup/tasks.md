@@ -23,6 +23,7 @@
 - [x] 4.2 Port the `poster` and `grid` drawings of `references/samples.html` (design.md decision 3); verify, side by side with the samples given the same concerts, that they look the same, and verify a unit test for "The column does not tell where the fan lives", and verify tests for "A full year" and "One month in one column", and look at both PNGs with 1, 5 and 12 concerts (Paid only, outline only, and mixed) in both languages
 - [x] 4.3 Open the preview from the share action and remove the list image (`timetable-image.ts`, `upcoming-concerts.ts` where unused); verify component tests for "Share the live lineup", "A guest has marked no concert", "Only another year is marked", "Ticket Journeys cannot be read" and "Nothing to share", and update `e2e/functional/timetable-share.spec.ts`
 - [x] 4.4 Update the Timetable help section; verify the page-help test "Timetable help content"
+- [x] 4.5 Make the sensitive-property filter match property names by their words, so that `images` is not taken for an age and dropped; verify unit tests for analytics "Sensitive categories never leave the app" and that the E2E test of "Share the live lineup" receives `images`
 
 ## 5. frontend: the friend's side (stories/recommend-liverty-music-to-a-friend)
 

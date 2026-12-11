@@ -27,6 +27,7 @@ Out of scope: profiles, friends and comments; a public page per tier list; a rec
 - `components/infrastructure/fan/web/route/timetable`: the share action makes the live lineup images; a guide moment points to the My Artists tab.
 - `components/infrastructure/fan/web/route/welcome`: the line for a visitor from a shared image.
 - `components/infrastructure/fan/web/global/page-help`: Timetable and My Artists help describe the images.
+- `components/infrastructure/fan/web/global/analytics`: the filter of sensitive properties, found to drop `timetable.shared`'s `images` while implementing, becomes a requirement that matches property names by their words.
 - `stories/recommend-liverty-music-to-a-friend`: the tier list is one more thing a fan shares.
 
 `route/timetable`, `route/welcome`, `global/page-help` and the story are also changed by `prepare-fan-web-for-public-launch`, which is still open; design.md "Migration Plan" states the archive order.
