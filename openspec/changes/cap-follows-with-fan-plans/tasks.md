@@ -60,6 +60,7 @@
 - [ ] 9.7 The owner runs the Plan flows in prod (the prod Stripe account is a sandbox, so test cards work; the dev environment is stopped and its sandbox has no plan Prices): Discovery at or over the plan limit → sheet → pay for HALL with a test card → tapped artist followed; HALL → ARENA; ARENA → LIVE HOUSE through the keep picker; guest at 30 → Sign Up sheet; on an Android phone and a desktop browser; verify each flow ends on the expected screen with no error shown
 - [x] 9.8 Merge and verify read-only in prod that the Plan screen loads for the owner's account and shows LIVE HOUSE with フォロー中 67 / 30組
 - [ ] 9.9 Fix what the owner found during 9.7 on 2026-12-11: name the tier on the upgrade and downgrade confirm buttons (they read `{{tier}}`), say in a message from when a scheduled smaller tier applies, and give the scheduled tier's card no button (the owner, still shown ARENA as 今のプラン, scheduled HALL three times); verify the tests of plan-list "Smaller tier already scheduled" and "Downgrade within the new limit", and a test that every template gives a text's placeholders their values
+- [ ] 9.10 Cover every plan change (the owner asked on 2026-12-11, since it moves money): in the backend, every state (HALL, HALL ending, ARENA, ARENA moving to HALL, ARENA ending, HALL after a scheduled move) times every tier, on a stub and on the Stripe sandbox with the amounts collected; in the frontend, every state's buttons and what each does; verify CI and `gh workflow run stripe-sandbox-e2e.yml` pass
 
 ## 10. Story and integration
 
