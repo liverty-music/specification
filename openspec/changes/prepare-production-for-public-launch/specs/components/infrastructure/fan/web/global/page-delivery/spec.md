@@ -27,12 +27,17 @@ A file that keeps its name across releases, such as a page document, the service
 
 ### Requirement: The app reloads itself when a screen's files are gone
 
-When the script or style of a screen cannot be loaded, for example because a release replaced it, the app SHALL reload itself so that it runs the current release. It SHALL NOT reload again within 1 minute of such a reload, and SHALL NOT reload while the device is offline.
+When a file the app needs now, to start or to open a screen, cannot be loaded, for example because a release replaced it, the app SHALL reload itself so that it runs the current release. A file the app only fetches ahead of need SHALL NOT cause a reload, so nothing a fan has typed is lost for a screen they did not open. The app SHALL NOT reload again within 1 minute of such a reload, and SHALL NOT reload while the device is offline.
 
 #### Scenario: A screen's file was replaced by a release
 
-- **WHEN** an app opened before a release asks for a screen's file that the release removed
+- **WHEN** a fan opens a screen in an app loaded before a release, and the release removed that screen's file
 - **THEN** the app reloads and runs the current release
+
+#### Scenario: A file fetched ahead is missing
+
+- **WHEN** the app fetches the file of a screen the fan has not opened, and the file is gone
+- **THEN** the app does not reload
 
 #### Scenario: The file still cannot be loaded after the reload
 
