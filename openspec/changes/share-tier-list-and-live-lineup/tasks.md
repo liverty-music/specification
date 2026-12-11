@@ -10,7 +10,7 @@
 
 ## 3. frontend: tier list (components/infrastructure/fan/web/route/my-artists)
 
-- [ ] 3.1 Draw the tier list image with Canvas 2D; verify unit tests for my-artists "Rows follow the hype levels" and "More artists than fit", share-preview "Private details", and look at the PNG with 3 and 30 artists in both languages
+- [ ] 3.1 Port the `tier` drawing of `references/samples.html` (design.md decision 3); verify, side by side with the sample given the same artists, that it looks the same, and verify unit tests for my-artists "Rows follow the hype levels" and "More artists than fit", share-preview "Private details", and look at the PNG with 3 and 30 artists in both languages
 - [ ] 3.2 Add the 「シェア」 control to the page header and open the preview from it, reporting `share.preview.opened` and `tier.shared`; verify component tests for "A guest's first tier list", "Only Watch artists", "Edit mode" and share-preview "Opened and shared"
 - [ ] 3.3 Change the line of the hype dots' guide moment in both languages; verify the tests of "The hype dots' guide moment"
 - [ ] 3.4 Make the celebration overlay report to `PromptCoordinator` that it is open, until its exit has finished (design.md decision 6); verify a test that a guide moment requested during a guest's celebration waits, and survives the tap that dismisses it, failing without the fix
@@ -19,8 +19,8 @@
 
 ## 4. frontend: live lineup (components/infrastructure/fan/web/route/timetable)
 
-- [ ] 4.1 Select the concerts of the live lineup; verify unit tests for "Ticket Journey decides what is drawn", "This year's concerts in December" and "More concerts than fit"
-- [ ] 4.2 Draw the festival poster and the festival timetable with Canvas 2D; verify a unit test for "The column does not tell where the fan lives", and look at both PNGs with 1, 5 and 16 concerts in both languages
+- [ ] 4.1 Select the concerts of the live lineup; verify unit tests for "Ticket Journey decides what is drawn", "Several artists the fan follows play one concert", "This year's concerts in December" and "More concerts than fit"
+- [ ] 4.2 Port the `poster` and `grid` drawings of `references/samples.html` (design.md decision 3); verify, side by side with the samples given the same concerts, that they look the same, and verify a unit test for "The column does not tell where the fan lives", and look at both PNGs with 1, 5 and 16 concerts in both languages
 - [ ] 4.3 Open the preview from the share action and remove the list image (`timetable-image.ts`, `upcoming-concerts.ts` where unused); verify component tests for "Share the live lineup", "A guest has marked no concert" and "Nothing to share", and update `e2e/functional/timetable-share.spec.ts`
 - [ ] 4.4 Update the Timetable help section; verify the page-help test "Timetable help content"
 

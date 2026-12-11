@@ -21,7 +21,7 @@ The help bottom-sheet SHALL display page-specific guide content when opened. Onl
 - **THEN** the sheet renders four sub-sections:
   - "ステージレーンの読み方" / "Reading the Stage Lanes" — containing the description that followed artists' concerts are shown by distance, and the explanation list of the three stage lanes: HOME, NEAR, and AWAY
   - "ライブ詳細を見る" / "Viewing Concert Details" — containing the tip that tapping a concert card opens the concert detail
-  - "タイムテーブルを共有" / "Sharing Your Timetable" — containing the description that the share action makes festival-style images of the concerts the fan has marked, and that a concert is marked by getting its ticket alerts or setting its status in the concert detail
+  - "タイムテーブルを共有" / "Sharing Your Timetable" — containing the description that the share action makes festival-style images of the concerts the fan has marked, and how to mark one: for a signed-in fan, by setting its ticket status in the concert detail; for a guest, by getting its ticket alerts in the concert detail, which asks the guest to sign up
   - "困ったときは" / "If you're stuck"
 - **AND** the HOME, NEAR and AWAY labels use the home, near and away stage colors
 

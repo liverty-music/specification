@@ -2,7 +2,7 @@
 
 ### Requirement: The live lineup images
 
-The live lineup images SHALL show the upcoming concerts of one calendar year that the fan's Ticket Journey marks as Paid, Tracking, Applied or Unpaid, and no other concert: not one marked Lost, and not one without a journey. The year SHALL be the current year in Japan, or the next one in December. The filters set on Timetable SHALL NOT change the images. Each concert SHALL show its date, its artist's name and its venue's name.
+The live lineup images SHALL show the upcoming concerts of one calendar year that the fan's Ticket Journey marks as Paid, Tracking, Applied or Unpaid, and no other concert: not one marked Lost, and not one without a journey. The year SHALL be the current year in Japan, or the next one in December. The filters set on Timetable SHALL NOT change the images. Each concert SHALL show its date, its artist's name and its venue's name. The artist of a concert with several performing Artists SHALL be the one the fan follows; when the fan follows more than one, the one with the highest hype level, and the first in billing order among equals.
 
 There SHALL be two images of the same concerts, each carrying the title 「2027 参戦予定」 and the hashtag 「#2027年参戦予定」 (with the year in question), the line 「君の2027年は?」 and the app's address:
 - **Festival poster**: the artists as a festival's line-up, the name larger the higher the artist's hype level.
@@ -17,6 +17,10 @@ In both, a Paid concert SHALL be drawn solid, and a Tracking, Applied or Unpaid 
 #### Scenario: The column does not tell where the fan lives
 - **WHEN** a fan living in Tokyo has an artist at Away and a Paid concert of that artist in Tokyo
 - **THEN** the festival timetable shows the concert under AWAY STAGE
+
+#### Scenario: Several artists the fan follows play one concert
+- **WHEN** a fan with Ado at Nearby and Vaundy at Away has a Paid concert where both perform
+- **THEN** each image shows the concert once, under Vaundy and at the Away level
 
 #### Scenario: This year's concerts in December
 - **WHEN** a fan on 2026-12-20 has a Paid concert on 2026-12-28 and one on 2027-02-20
