@@ -1,6 +1,6 @@
 ## 1. specification: event catalogue (components/infrastructure/fan/web/global/share-preview)
 
-- [ ] 1.1 Add `share.preview.opened` and `tier.shared`, the property `images` of `timetable.shared`, and the moment `timetable.myArtists` to `docs/analytics/event-catalog.md` (design.md decision 8), and merge; verify the rows are on `main`
+- [x] 1.1 Add `share.preview.opened` and `tier.shared`, the property `images` of `timetable.shared`, and the moment `timetable.myArtists` to `docs/analytics/event-catalog.md` (design.md decision 8), and merge; verify the rows are on `main`
 
 ## 2. frontend: share preview (components/infrastructure/fan/web/global/share-preview)
 
