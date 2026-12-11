@@ -11,7 +11,7 @@ PreviewTier SHALL read the fan's FollowPlan (FollowPlan.GetByUserID) and fail wi
 #### Scenario: Hall fan prices Arena
 
 - **WHEN** a fan at Hall calls PreviewTier with Arena
-- **THEN** the quote has the charge amount, the next charge amount and the time it was computed for
+- **THEN** the quote has the charge amount, the next charge amount, the next charge time and the time it was computed for
 
 #### Scenario: Smaller tier
 

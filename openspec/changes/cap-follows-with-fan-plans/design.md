@@ -107,6 +107,10 @@ After the provider call, SetTier runs `FollowPlanUseCase.Sync` for the Subscript
 
 The fan is shown what is charged today and at the next renewal before confirming an upgrade. Both come from the payment provider's invoice preview: proration is to the second, and a difference under the provider's minimum charge is carried to the renewal, so the app cannot compute them. The upgrade is then made with the preview's time as the proration time, which makes the charge equal the amount shown ([Stripe, Prorations](https://docs.stripe.com/billing/subscriptions/prorations)). The time travels through the browser, so the server accepts it only between one hour ago and now: a time near the end of the period would make the upgrade almost free.
 
+The quote also carries the time of the next charge, read from the same Subscription as the amounts. The stored `follow_plan.period_end_time` follows a renewal only once the webhook has run Sync, so a sheet that took the date from the plan could show the new period's amounts next to the old period's date.
+
+Rejected: reading the plan again together with the quote, which still shows the old date until the webhook arrives.
+
 Rejected: describing the charge in words ("prorated for the days left"), which leaves the fan confirming a payment without knowing its amount.
 
 ### Kept artists are stored on the FollowPlan, applied once
