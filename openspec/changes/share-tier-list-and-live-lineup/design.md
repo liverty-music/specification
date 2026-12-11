@@ -66,7 +66,7 @@ Timetable's route holds these already, but its filtered list is what the screen 
 
 ### 6. Guidance reuses guide moments and adds one
 
-The new moment `timetable.myArtists` has its target in the bottom navigation bar, which sits outside the route; Timetable requests it and withdraws it on leaving, as other screens do. Today it would appear under a guest's celebration, and the tap that dismisses the celebration would end it. So the celebration overlay itself tells `PromptCoordinator` that it is open, from opening until its exit has finished, whichever celebration it shows; the Timetable route no longer does this for the one after sign-up alone. The overlay also stops closing on `pointerdown` and closes on `click` alone: today its fade can end while the finger is still down, and the `click` that follows counts as a tap outside the moment's target. The moment's condition (follows, and no hype level off the default) is the same as that of `myArtists.hype`, so a fan who has started is not told again.
+The new moment `timetable.myArtists` has its target in the bottom navigation bar, which sits outside the route; Timetable requests it and withdraws it on leaving, as other screens do. Today it would appear under a guest's celebration, and the tap that dismisses the celebration would end it. So the celebration overlay itself tells `PromptCoordinator` that it is open, from opening until its exit has finished, whichever celebration it shows; the Timetable route no longer does this for the one after sign-up alone. The overlay also stops closing on `pointerdown` and closes on `click` alone: today its fade can end while the finger is still down, and the `click` that follows counts as a tap outside the moment's target. The moment's condition (follows, and no hype level off the default) is the same as that of `myArtists.hype`, so a fan who has started is not told again. Timetable asks for the moment once the celebration is dismissed, or at once when there is none: asking in the same turn as it opens the celebration could show the moment for an instant when the data arrives before the overlay is attached.
 
 The Share button in the header gets no guide moment. Its emphasis follows from the hype levels alone, so nothing has to be remembered on the device, and it does not flicker while the fan taps through the dots.
 
@@ -76,7 +76,7 @@ The proposal page suggested a link preview image for a shared tier list. It is l
 
 ### 8. Analytics events
 
-All are sent by the frontend. They carry no artist id, concert id or other fan detail.
+All are sent by the frontend. They carry no artist id, concert id or other fan detail. `share.preview.opened` is sent once the preview has read its content, since `item_count` is not known before; an opening whose read fails is reported only when a retry succeeds.
 
 | Event | Properties | Answers |
 |---|---|---|
