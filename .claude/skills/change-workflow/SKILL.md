@@ -80,7 +80,8 @@ Do not merge or start anything before the owner answers.
    - `initiation: "user_asked"` (the owner's OK asked for them), `context: "fresh"`, `use_worktree: false`;
    - `cwd`: the repository's main directory (`<repos>/backend`, ..., `<store>`), so that its `CLAUDE.md`,
      skills and settings load;
-   - `title`: `<repo>: <change>`;
+   - `title`: `[<short>] <change>`, where `<short>` is `be` (backend), `fe` (frontend),
+     `cp` (cloud-provisioning) or `sp` (specification), for example `[be] <change>`;
    - `model`: the current Sonnet; a cheaper model when every task of that repository is mechanical;
    - `wake_when_done: true`;
    - `background`: the plan is merged, which repositories take part and in what order;
@@ -97,7 +98,7 @@ You are the <repo> session of the OpenSpec change <change>. Read
 
 Change worktree (tasks.md, design.md; run openspec here without --store): <W>
 Your code worktree: <repos>/<repo>/.claude/worktrees/<change>
-Sessions of this change: <repo>: <change>, <repo>: <change>, specification: <change>
+Sessions of this change: [<short>] <change>, [<short>] <change>, [sp] <change>
 ```
 
 For the `specification` session the code worktree is `<W>` itself.
