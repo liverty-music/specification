@@ -6,7 +6,7 @@ FollowPlanUseCase.SetTier moves a paying fan to another tier: a bigger one at on
 
 ### Requirement: SetTier changes a paid subscription
 
-SetTier SHALL read the fan's FollowPlan (FollowPlan.GetByUserID) and fail with FailedPrecondition when the fan has none or its tier is LiveHouse, because a LiveHouse fan pays through Subscribe. Otherwise it SHALL change the subscription (FollowPlan.ChangeSubscription) from the FollowPlan's tier to the requested one, then run Sync for the subscription, and succeed. A failure of the change SHALL be returned with its own code: FailedPrecondition when the charge for a bigger tier is declined or needs the fan to confirm it. When the change succeeded and Sync fails, SetTier SHALL still succeed, because the payment provider's notice runs Sync again.
+SetTier SHALL read the fan's FollowPlan (FollowPlan.GetByUserID) and fail with FailedPrecondition when the fan has none or its tier is LiveHouse, because a LiveHouse fan pays through Subscribe. Otherwise it SHALL change the subscription (FollowPlan.ChangeSubscription) from the FollowPlan's tier to the requested one, then run Sync for the subscription, and succeed. A quote time MAY be given, the one of the quote the fan confirmed, and is passed to ChangeSubscription; SetTier SHALL fail with Aborted, changing nothing, when it is in the future or more than an hour old, because the time decides the amount charged and a later one would charge less. A failure of the change SHALL be returned with its own code: FailedPrecondition when the charge for a bigger tier is declined or needs the fan to confirm it. When the change succeeded and Sync fails, SetTier SHALL still succeed, because the payment provider's notice runs Sync again.
 
 #### Scenario: Upgrade
 
@@ -22,6 +22,16 @@ SetTier SHALL read the fan's FollowPlan (FollowPlan.GetByUserID) and fail with F
 
 - **WHEN** a fan at LiveHouse calls SetTier with Hall
 - **THEN** SetTier fails with FailedPrecondition and nothing is changed
+
+#### Scenario: Quote time in the future
+
+- **WHEN** a fan at Hall calls SetTier with Arena and a quote time later than now
+- **THEN** SetTier fails with Aborted and the fan stays at Hall
+
+#### Scenario: Old quote
+
+- **WHEN** a fan at Hall calls SetTier with Arena and a quote time from two hours ago
+- **THEN** SetTier fails with Aborted and the fan stays at Hall
 
 #### Scenario: Card declined on upgrade
 

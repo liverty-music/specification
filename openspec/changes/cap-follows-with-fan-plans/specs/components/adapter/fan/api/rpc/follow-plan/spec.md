@@ -6,7 +6,7 @@ The fan-facing follow plan service boundary: who may read and change a follow pl
 
 ### Requirement: Every follow plan call acts for the signed-in caller
 
-Get, Subscribe, SetTier, SetKeptArtists and OpenBillingPage SHALL act only for the signed-in caller, resolved to their stored User (User.GetByProviderUserID) before the usecase runs; no call accepts another fan. They SHALL fail with Unauthenticated when the caller is not signed in, and with NotFound when the caller has no account.
+Get, Subscribe, PreviewTier, SetTier, SetKeptArtists and OpenBillingPage SHALL act only for the signed-in caller, resolved to their stored User (User.GetByProviderUserID) before the usecase runs; no call accepts another fan. They SHALL fail with Unauthenticated when the caller is not signed in, and with NotFound when the caller has no account.
 
 #### Scenario: Signed-in fan reads the plan
 
@@ -20,7 +20,7 @@ Get, Subscribe, SetTier, SetKeptArtists and OpenBillingPage SHALL act only for t
 
 ### Requirement: Follow plan requests are validated at the boundary
 
-Subscribe and SetTier SHALL fail with InvalidArgument when no tier, or an undefined one, is given; Subscribe also for LiveHouse. SetKeptArtists SHALL fail with InvalidArgument when more than 100 artists, or an artist id that is not a valid id, is given. No usecase runs for an invalid request.
+Subscribe, PreviewTier and SetTier SHALL fail with InvalidArgument when no tier, or an undefined one, is given; Subscribe and PreviewTier also for LiveHouse. SetKeptArtists SHALL fail with InvalidArgument when more than 100 artists, or an artist id that is not a valid id, is given. No usecase runs for an invalid request.
 
 #### Scenario: Subscribe to the free tier
 

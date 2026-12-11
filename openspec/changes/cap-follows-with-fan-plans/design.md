@@ -103,6 +103,12 @@ ChangeSubscription replaces any scheduled change, so a schedule and a pending ca
 
 After the provider call, SetTier runs `FollowPlanUseCase.Sync` for the Subscription and then answers, so the Plan screen and the limit sheet see the new tier or the scheduled change at once, and the limit sheet can follow the tapped artist right after an upgrade. Sync remains the only writer of provider state; a Sync failure there is not reported to the fan because the webhook runs Sync again. A LIVE HOUSE fan cannot SetTier to a paid tier (FailedPrecondition); they Subscribe.
 
+### The upgrade is quoted by the payment provider, and the quote time is sent back
+
+The fan is shown what is charged today and at the next renewal before confirming an upgrade. Both come from the payment provider's invoice preview: proration is to the second, and a difference under the provider's minimum charge is carried to the renewal, so the app cannot compute them. The upgrade is then made with the preview's time as the proration time, which makes the charge equal the amount shown ([Stripe, Prorations](https://docs.stripe.com/billing/subscriptions/prorations)). The time travels through the browser, so the server accepts it only between one hour ago and now: a time near the end of the period would make the upgrade almost free.
+
+Rejected: describing the charge in words ("prorated for the days left"), which leaves the fan confirming a payment without knowing its amount.
+
 ### Kept artists are stored on the FollowPlan, applied once
 
 `FollowPlanService.SetKeptArtists(artist_ids)` stores the picks (at most 100 ids; ids the fan does not follow are dropped). The keep rule in the entity spec (picks first, then hype level, then earlier follow) runs only when the limit drops, so picks never take effect early and a stale pick list is cleared after use. The picker on the Plan screen calls SetKeptArtists and then SetTier; when SetTier fails, the stored picks are harmless.

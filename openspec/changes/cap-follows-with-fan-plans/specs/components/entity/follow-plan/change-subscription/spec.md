@@ -6,8 +6,8 @@ Moves a paid subscription to another tier at the payment provider: a bigger tier
 
 ### Requirement: ChangeSubscription moves the subscription between tiers
 
-Given a provider subscription id, its current tier and a requested tier, ChangeSubscription SHALL replace any scheduled move or end with the requested change, so at most one change is ever scheduled:
-- for a bigger tier, move the subscription to it at once, charge the fan's saved card the difference for the rest of the current period, and withdraw a scheduled change only once that charge succeeded;
+Given a provider subscription id, its current tier, a requested tier and optionally a quote time, ChangeSubscription SHALL replace any scheduled move or end with the requested change, so at most one change is ever scheduled:
+- for a bigger tier, move the subscription to it at once, charge the fan's saved card the difference for the rest of the current period, and withdraw a scheduled change only once that charge succeeded. With a quote time, the difference is computed as of that time, so the charge equals what PreviewSubscriptionChange quoted for it; a quote time before the current period began fails with Aborted, changing nothing;
 - for a smaller paid tier, schedule the subscription to move to it when the current period ends;
 - for LiveHouse, schedule the subscription to end when the current period ends;
 - for the current tier, withdraw any scheduled move or end.
@@ -43,6 +43,16 @@ It SHALL fail with FailedPrecondition, changing nothing, when the charge for a b
 
 - **WHEN** an Arena subscription scheduled to move to Hall is changed to LiveHouse
 - **THEN** the move to Hall is withdrawn and the subscription ends with the period
+
+#### Scenario: Charged what was quoted
+
+- **WHEN** a Hall subscription is priced for Arena and, minutes later, changed to Arena with the quote's time
+- **THEN** the fan is charged exactly the quoted charge amount
+
+#### Scenario: Quote of an earlier period
+
+- **WHEN** a Hall subscription renews and is then changed to Arena with a quote time from before the renewal
+- **THEN** ChangeSubscription fails with Aborted and the subscription stays at Hall
 
 #### Scenario: Card declined
 

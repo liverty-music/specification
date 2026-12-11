@@ -83,12 +83,32 @@ When a LIVE HOUSE fan chooses HALL or ARENA, the list SHALL open a payment confi
 
 ### Requirement: Moving between paid tiers
 
-When a HALL fan chooses ARENA, the list SHALL ask for confirmation in a sheet that states ARENA's limit and price and that the difference of 月400円 (税込) is charged today for the rest of the current period to the card on file, that ARENA renews every month until cancelled with a year's total of 8,400円 (税込), and that it can be changed or cancelled at any time on the Plan screen with nothing refunded for the rest of a period, with the 特定商取引法に基づく表記 and 利用規約 links, then change the tier without asking for the card again, and say 「ARENA になりました」. When the change is refused because the card was declined or needs the fan's confirmation, the sheet SHALL say so and offer 「カードを更新する」, which opens the billing page. When a fan chooses a smaller tier, the list SHALL ask for confirmation stating that the change applies from the end of the current period with its date; when the fan follows more artists than the smaller tier allows, it SHALL first open the keep picker on the Plan screen instead. The confirm buttons SHALL name the tier chosen (「ARENA にする」, 「HALL に戻す」). Once a smaller tier is scheduled, from the confirmation or from the keep picker, a message SHALL say 「{date}から {tier} になります。それまでは今のプランのまま使えます。」.
+When a HALL fan chooses ARENA, the list SHALL ask for confirmation in a sheet that states ARENA's limit and price, the amount charged to the card on file today (「今日のお支払い {amount}円 (税込)」, said to be the price difference up to the end date of the period) and the next charge with its date (「{date}に {amount}円 (税込)」), both as quoted by the server and never computed by the app, that ARENA renews every month until cancelled with a year's total of 8,400円 (税込), and that it can be changed or cancelled at any time on the Plan screen with nothing refunded for the rest of a period, with the 特定商取引法に基づく表記 and 利用規約 links, then change the tier without asking for the card again, charging what was shown, and say 「ARENA になりました」. When today's amount is 0, the sheet SHALL say that the difference is added to the next charge. The confirm button SHALL accept no tap until the amounts are shown; when they cannot be read, the sheet SHALL say so and offer to try again. When the server answers that the quote can no longer be used, the sheet SHALL read the amounts again, say that they were updated and wait for the fan to confirm again. When the change is refused because the card was declined or needs the fan's confirmation, the sheet SHALL say so and offer 「カードを更新する」, which opens the billing page. When a fan chooses a smaller tier, the list SHALL ask for confirmation stating that the change applies from the end of the current period with its date; when the fan follows more artists than the smaller tier allows, it SHALL first open the keep picker on the Plan screen instead. The confirm buttons SHALL name the tier chosen (「ARENA にする」, 「HALL に戻す」). Once a smaller tier is scheduled, from the confirmation or from the keep picker, a message SHALL say 「{date}から {tier} になります。それまでは今のプランのまま使えます。」.
 
 #### Scenario: Terms on the upgrade confirmation
 
 - **WHEN** a HALL fan chooses ARENA
-- **THEN** the sheet shows the difference charged today, that ARENA renews until cancelled with a year's total of 8,400円, that the rest of a period is not refunded, and the legal links
+- **THEN** the sheet shows today's amount, the date and amount of the next charge, that ARENA renews until cancelled with a year's total of 8,400円, that the rest of a period is not refunded, and the legal links
+
+#### Scenario: Halfway through the period
+
+- **WHEN** a HALL fan whose period ends in 15 days chooses ARENA and the quote is 200円 today and 700円 next
+- **THEN** the sheet shows 今日のお支払い 200円 (税込) and 700円 (税込) on the end date
+
+#### Scenario: Difference too small to charge today
+
+- **WHEN** a HALL fan chooses ARENA a day before the renewal and the quote is 0円 today and 713円 next
+- **THEN** the sheet shows 0円 today, 713円 on the end date, and that the difference is added to it
+
+#### Scenario: Amounts cannot be read
+
+- **WHEN** a HALL fan chooses ARENA and the quote fails
+- **THEN** the sheet says the amount could not be read, offers to try again, and ARENA にする cannot be tapped
+
+#### Scenario: Quote expired
+
+- **WHEN** a HALL fan confirms ARENA on a sheet left open for over an hour
+- **THEN** nothing is charged, the sheet shows the amounts read again and says they were updated
 
 #### Scenario: HALL to ARENA
 
