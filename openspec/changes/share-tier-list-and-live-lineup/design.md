@@ -37,15 +37,15 @@ The year changes to the next one in December, because that is when people post p
 
 Each image is 1080 × 1350 px (4:5). The preview draws every image when it opens, shows the resulting PNG itself, and hands over the same `File` on the tap. Drawing after the tap, as today, risks losing the transient user activation that `navigator.share()` requires, and the fan would see something other than what is posted. Each drawing waits for its fonts (`document.fonts.load`): Anton, which the virtual ticket already bundles, and Noto Sans JP.
 
-The samples hold 8 artists and 9 concerts. Larger amounts use the same areas of the canvas, divided differently, and no artist's name is drawn smaller than 24 px:
+The samples hold 8 artists and 9 concerts. For any other amount one rule applies to all three images: **lay the content out at the sample's sizes, and when it is taller than its area, scale every height and font in the area by the same factor until it fits.** The factor is 1 for the samples' own data, so they come out unchanged. The floor is 24 px for an artist's name (the sample's `fit` stops at 18) and 18 px for a caption; a name still too wide is cut with 「…」, and a caption that would fall below the floor is left out, except a concert's date and venue, for which the 12-concert limit leaves room.
 
-| Image | Rule for larger amounts |
-|---|---|
-| Tier list | The 794 px the three rows share are divided by their lines of tiles (3 tiles a line above 4 artists, as in the sample), so 30 artists in one row give 10 lines of about 50 px beside two empty rows of 96 px. |
-| Festival timetable | The height between the stage names and the footer is divided by the number of concert lines, where a month takes as many lines as its fullest column. 12 concerts take at most 12 lines of about 65 px. All 12 months have a name; the sample names 8. |
-| Festival poster | The Paid names shrink together, keeping three sizes: AWAY, NEARBY and HOME (the sample draws NEARBY and HOME in one size). The 「チケット狙い中」 band grows upwards by one line for every 3 concerts, and an artist's concerts share one name. |
+| Image | Area | Content that is laid out |
+|---|---|---|
+| Tier list | the three rows, y 360 to 1154 | A row is as tall as its lines of tiles, and at least tall enough for its level's name. The name and its caption are centred in the row's height instead of drawn at the sample's fixed offsets. |
+| Festival timetable | y 446 to 1250 | One line per concert: a month takes as many lines as its fullest column. All 12 months are named (the sample names 8). |
+| Festival poster | y 372 to 1188 | From the bottom up: the 「チケット狙い中」 band, 3 concerts a line, then the Paid artists, with one size for each of AWAY, NEARBY and HOME (the sample draws the last two alike). Because the whole stack is scaled together, the band never meets the names. An artist with several concerts has the name once and one line of date and venue for each. |
 
-A name that is still too wide at 24 px is cut with 「…」.
+The numbers are the sample's and may move by a few pixels as the drawings are ported.
 
 HTML-in-Canvas would let the images reuse the app's CSS, as the virtual ticket already does where it is available. [Chrome ships it from 157](https://developer.chrome.com/blog/html-in-canvas). [WebKit](https://github.com/WebKit/standards-positions/issues/630) and [Mozilla](https://github.com/mozilla/standards-positions/issues/1076) are still discussing it (both read on 2026-12-11), and the fan app supports the latest Safari and Firefox, so the images would need the Canvas 2D drawing as well. Each drawing is one function from plain values to a canvas, so it can be replaced later.
 

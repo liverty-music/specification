@@ -2,7 +2,7 @@
 
 ### Requirement: The live lineup images
 
-The live lineup images SHALL show the upcoming concerts of one calendar year that the fan's Ticket Journey marks as Paid, Tracking, Applied or Unpaid, and no other concert: not one marked Lost, and not one without a journey. The year SHALL be the current year in Japan, or the next one in December. The filters set on Timetable SHALL NOT change the images. Each concert SHALL show its date, its artist's name and its venue's name. When several Artists perform, the concert's artist SHALL be the one Timetable shows the concert under.
+The live lineup images SHALL show the upcoming concerts of one calendar year that the fan's Ticket Journey marks as Paid, Tracking, Applied or Unpaid, and no other concert: not one marked Lost, and not one without a journey. The year SHALL be the current year in Japan, or the next one in December. The filters set on Timetable SHALL NOT change the images. Each concert SHALL show its date, its artist's name and its venue's name. When several Artists perform, the concert's artist SHALL be the one the fan follows at the highest hype level, the earliest in display order among equals, as in a Notification (components/entity/notification).
 
 There SHALL be two images of the same concerts, each carrying the title 「2027 参戦予定」 and the hashtag 「#2027年参戦予定」 (with the year in question), the line 「君の2027年は?」 and the app's address:
 - **Festival poster**: the artists as a festival's line-up, the name larger the higher the artist's hype level.
@@ -19,8 +19,8 @@ In both, a Paid concert SHALL be drawn solid, and a Tracking, Applied or Unpaid 
 - **THEN** the festival timetable shows the concert under AWAY STAGE
 
 #### Scenario: Several artists play one concert
-- **WHEN** Timetable shows a Paid concert of Ado and Vaundy under Vaundy
-- **THEN** each image shows the concert once, under Vaundy and at Vaundy's hype level
+- **WHEN** a fan with Ado at Nearby and Vaundy at Away has a Paid concert where both perform
+- **THEN** each image shows the concert once, under Vaundy and at the Away level
 
 #### Scenario: A full year
 - **WHEN** a fan has 12 marked concerts in 2027, one in each month
