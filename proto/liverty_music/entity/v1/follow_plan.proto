@@ -82,6 +82,46 @@ message FollowPlan {
   ];
 }
 
+// FollowPlanQuote is what moving to a bigger tier costs at one moment: what is
+// charged at once, and what the next renewal charges and when. It is computed
+// on request and never stored. Amounts are in yen, tax included.
+//
+// The upgrade costs the price difference for the rest of the current period.
+// The payment provider does not charge an amount below its minimum (50 yen) on
+// its own: such a difference is added to the next renewal instead.
+message FollowPlanQuote {
+  // The amount charged to the saved card at once. 0 when the difference is
+  // below the payment provider's minimum.
+  int64 charge_amount = 1 [
+    (google.api.field_behavior) = OUTPUT_ONLY,
+    (buf.validate.field).int64.gte = 0
+  ];
+
+  // The amount the next renewal charges, when the current period ends: the
+  // bigger tier's monthly price, plus the difference when it was too small to
+  // charge at once.
+  int64 next_charge_amount = 2 [
+    (google.api.field_behavior) = OUTPUT_ONLY,
+    (buf.validate.field).int64.gt = 0
+  ];
+
+  // The moment the amounts are computed for. The same upgrade made with this
+  // time is charged exactly these amounts.
+  google.protobuf.Timestamp quote_time = 3 [
+    (google.api.field_behavior) = OUTPUT_ONLY,
+    (buf.validate.field).required = true
+  ];
+
+  // When the next renewal charges next_charge_amount: the end of the period
+  // that is current at quote_time, as the payment provider holds it. Show this
+  // time next to the amount. FollowPlan.period_end_time follows a renewal only
+  // once the provider's notice has arrived, so it can still be the earlier one.
+  google.protobuf.Timestamp next_charge_time = 4 [
+    (google.api.field_behavior) = OUTPUT_ONLY,
+    (buf.validate.field).required = true
+  ];
+}
+
 // PaymentConfirmationSecret is the short-lived secret of a pending FollowPlan
 // payment that the fan's browser passes to the payment provider's payment form
 // to complete it. Never stored by the client or the server. Opaque.
