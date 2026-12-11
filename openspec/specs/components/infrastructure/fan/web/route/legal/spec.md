@@ -50,7 +50,7 @@ In-app references to a legal document (Terms of Service, Privacy Policy, License
 
 ### Requirement: The 特商法 表記 has its own route
 
-The 特商法 表記 (Specified Commercial Transactions Act disclosure) of Liverty Music as the seller of the follow plans SHALL be served at `/legal/commercial-transactions`, reachable without signing in, localized like the other legal documents, and linked in-app from the About section of Settings and from the plan list.
+The 特商法 表記 (Specified Commercial Transactions Act disclosure) for the follow plans Liverty Music sells SHALL be served at `/legal/commercial-transactions`, reachable without signing in, localized like the other legal documents, and linked in-app from the About section of Settings and from the plan list.
 
 #### Scenario: Guest opens the disclosure
 

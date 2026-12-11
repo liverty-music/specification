@@ -4,6 +4,29 @@
 
 Removes a fan User from the platform, together with the User's sign-in identity, at the fan's own request (`components/adapter/fan/api/rpc/user`) or at an admin's (`components/adapter/admin/api/rpc/user`). No organizer interface exposes it.
 
+```mermaid
+sequenceDiagram
+autonumber
+participant UC as UserUseCase.Delete
+participant User
+participant FollowPlan
+UC->>User: Get
+break unknown User, or UserUseCase.ListDeletionBlockers returns a blocker
+  Note over UC: NotFound or FailedPrecondition, nothing removed
+end
+Note over UC: start the removal and wait up to 5 seconds, it runs to its end on its own
+UC->>FollowPlan: GetByUserID
+opt the FollowPlan has a provider customer id
+  UC->>FollowPlan: EndSubscriptions "at once, no refund"
+end
+break the blockers, checked again, include one
+  Note over UC: remove nothing, tell an admin
+end
+UC->>User: Delete
+UC->>User: DeleteIdentity
+UC->>User: ForgetRemovedIdentity "90 seconds later"
+```
+
 ## Requirements
 
 ### Requirement: Delete removes the user
