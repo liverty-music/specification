@@ -69,9 +69,9 @@ service FollowPlanService {
   // - INVALID_ARGUMENT: No tier or an undefined tier was given.
   // - FAILED_PRECONDITION: The fan is on LIVE_HOUSE (use Subscribe), or the
   //   charge for a bigger tier was declined or needs the fan to confirm it.
-  // - ABORTED: quote_time was given and can no longer be used: it is in the
-  //   future, more than an hour old, or before the current period began.
-  //   Nothing is changed; call PreviewTier again.
+  // - ABORTED: The change is an upgrade and its quote_time can no longer be
+  //   used: it is in the future, more than an hour old, or before the current
+  //   period began. Nothing is changed; call PreviewTier again.
   // - NOT_FOUND: The paid subscription has already ended at the payment
   //   provider and the plan has not caught up yet.
   // - UNAVAILABLE: The payment provider could not be reached.
