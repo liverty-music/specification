@@ -37,13 +37,14 @@ The year changes to the next one in December, because that is when people post p
 
 Each image is 1080 × 1350 px (4:5). The preview draws every image when it opens, shows the resulting PNG itself, and hands over the same `File` on the tap. Drawing after the tap, as today, risks losing the transient user activation that `navigator.share()` requires, and the fan would see something other than what is posted. Each drawing waits for its fonts (`document.fonts.load`): Anton, which the virtual ticket already bundles, and Noto Sans JP.
 
-The samples hold 8 artists and 9 concerts. For any other amount one rule applies to all three images: **lay the content out at the sample's sizes, and when it is taller than its area, scale every height and font in the area by the same factor until it fits.** The factor is 1 for the samples' own data, so they come out unchanged. The floor is 24 px for an artist's name (the sample's `fit` stops at 18) and 18 px for a caption; a name still too wide is cut with 「…」, and a caption that would fall below the floor is left out, except a concert's date and venue, for which the 12-concert limit leaves room.
+The samples hold 8 artists and 9 concerts. For any other amount the lineup images follow one rule: **lay the content out at the sample's sizes, and when it is taller than its area, scale every height and font in the area by the same factor until it fits.** The factor is 1 for the samples' own data, so they come out unchanged. The floor is 24 px for an artist's name (the sample's `fit` stops at 18) and 18 px for a caption; a name still too wide is cut with 「…」, and a caption that would fall below the floor is left out, except a concert's date and venue, for which the 12-concert limit leaves room.
 
 | Image | Area | Content that is laid out |
 |---|---|---|
-| Tier list | the three rows, y 360 to 1154 | A row is as tall as its lines of tiles, and at least tall enough for its level's name. The name and its caption are centred in the row's height instead of drawn at the sample's fixed offsets. |
 | Festival timetable | y 446 to 1250 | One line per concert: a month takes as many lines as its fullest column. All 12 months are named (the sample names 8). |
 | Festival poster | y 372 to 1188 | From the bottom up: the 「チケット狙い中」 band, 3 concerts a line, then the Paid artists, with one size for each of AWAY, NEARBY and HOME (the sample draws the last two alike). Because the whole stack is scaled together, the band never meets the names. An artist with several concerts has the name once and one line of date and venue for each. |
+
+In the tier list every row is 254 px, as in the sample, and its tiles divide that height. Only when a row's tiles would be lower than 44 px does it grow to hold them at 44 px, taking the height from the other rows, which keep at least 109 px: 10 lines of tiles, the 30-artist limit in one row, then fit. A row's level name and caption are centred in its height and scale with it.
 
 The numbers are the sample's and may move by a few pixels as the drawings are ported.
 
