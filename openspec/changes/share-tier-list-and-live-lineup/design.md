@@ -4,7 +4,7 @@ See proposal.md for the motivation. What the approach builds on (frontend `origi
 
 - Timetable's share action draws a list of at most 6 concerts with Canvas 2D (`src/routes/timetable/share/timetable-image.ts`) after the tap, then calls `shareFile` (`src/lib/share/share-file.ts`), which accepts one file and downloads only the first.
 - My Artists has no header control. Discovery puts its onboarding progress into the shell's page header through `IPageHeaderSlot` (`portal="target.bind: headerSlot.element"`).
-- Guide moments are requested by a screen and shown by `GuideService`, which already holds a moment back while a sheet, a dialog or the celebration is open, and shows each one once per device.
+- Guide moments are requested by a screen and shown by `GuideService`, which holds a moment back while a sheet, a dialog or the celebration after sign-up is open, and shows each one once per device. It does not hold one back during a guest's celebration, although global/guide-moment requires it: that celebration is an `<output>` and sets no flag (`guide-service.ts` `isBlocked`, `timetable-route.ts` `maybeCelebrate`).
 - A guest's hype levels are kept on the device; a guest has no Ticket Journey. Pressing 「🔔 チケット販売の通知を受け取る」 in the concert sheet leads a guest to sign-up, and then marks the concert as Tracking (route/timetable "Concert sheet").
 
 ## Goals / Non-Goals
@@ -37,7 +37,7 @@ The year changes to the next one in December, because that is when people post p
 
 Each image is 1080 × 1350 px (4:5). The preview draws every image when it opens, shows the resulting PNG itself, and hands over the same `File` on the tap. Drawing after the tap, as today, risks losing the transient user activation that `navigator.share()` requires, and the fan would see something other than what is posted. Each drawing waits for its fonts (`document.fonts.load`): Righteous, Noto Sans JP, and Anton, which the virtual ticket already bundles.
 
-HTML-in-Canvas would let the images reuse the app's CSS. It is stable in Chrome only; WebKit and Firefox have not shipped it, and the fan app supports the latest Chrome, Safari and Firefox. Each drawing is one function from plain values to a canvas, so it can be replaced later.
+HTML-in-Canvas would let the images reuse the app's CSS, as the virtual ticket already does where it is available. [Chrome ships it from 157](https://developer.chrome.com/blog/html-in-canvas). [WebKit](https://github.com/WebKit/standards-positions/issues/630) and [Mozilla](https://github.com/mozilla/standards-positions/issues/1076) are still discussing it (both read on 2026-12-11), and the fan app supports the latest Safari and Firefox, so the images would need the Canvas 2D drawing as well. Each drawing is one function from plain values to a canvas, so it can be replaced later.
 
 The sketches the owner reviewed (poster, festival timetable, tier list) are the reference for the look.
 
@@ -57,7 +57,7 @@ Timetable's route holds these already, but its filtered list is what the screen 
 
 ### 6. Guidance reuses guide moments and adds one
 
-The new moment `timetable.myArtists` has its target in the bottom navigation bar, which sits outside the route; Timetable requests it and withdraws it on leaving, as other screens do. It needs no celebration logic: `GuideService` holds it until the celebration closes. Its condition (follows, and no hype level off the default) is the same as that of `myArtists.hype`, so a fan who has started is not told again.
+The new moment `timetable.myArtists` has its target in the bottom navigation bar, which sits outside the route; Timetable requests it and withdraws it on leaving, as other screens do. Today it would appear under a guest's celebration, and the tap that dismisses the celebration would end it. So the celebration overlay itself tells `PromptCoordinator` that it is open, from opening until its exit has finished, whichever celebration it shows; the Timetable route no longer does this for the one after sign-up alone. The exit has to finish first because the overlay closes on `pointerdown`, and the `click` of the same tap counts as a tap outside the moment's target. The moment's condition (follows, and no hype level off the default) is the same as that of `myArtists.hype`, so a fan who has started is not told again.
 
 「シェア」 in the header gets no guide moment. Its emphasis follows from the hype levels alone, so nothing has to be remembered on the device, and it does not flicker while the fan taps through the dots.
 

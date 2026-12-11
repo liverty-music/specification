@@ -13,8 +13,9 @@
 - [ ] 3.1 Draw the tier list image with Canvas 2D; verify unit tests for my-artists "Rows follow the hype levels" and "More artists than fit", share-preview "Private details", and look at the PNG with 3 and 30 artists in both languages
 - [ ] 3.2 Add the 「シェア」 control to the page header and open the preview from it, reporting `share.preview.opened` and `tier.shared`; verify component tests for "A guest's first tier list", "Only Watch artists", "Edit mode" and share-preview "Opened and shared"
 - [ ] 3.3 Change the line of the hype dots' guide moment in both languages; verify the tests of "The hype dots' guide moment"
-- [ ] 3.4 Add the guide moment `timetable.myArtists` on the My Artists tab; verify tests for timetable "After the celebration" and "A fan who set a level before"
-- [ ] 3.5 Add the My Artists help section; verify the page-help test "My Artists help content"
+- [ ] 3.4 Make the celebration overlay report to `PromptCoordinator` that it is open, until its exit has finished (design.md decision 6); verify a test that a guide moment requested during a guest's celebration waits, and survives the tap that dismisses it, failing without the fix
+- [ ] 3.5 Add the guide moment `timetable.myArtists` on the My Artists tab; verify tests for timetable "After the celebration" and "A fan who set a level before"
+- [ ] 3.6 Add the My Artists help section; verify the page-help test "My Artists help content"
 
 ## 4. frontend: live lineup (components/infrastructure/fan/web/route/timetable)
 
