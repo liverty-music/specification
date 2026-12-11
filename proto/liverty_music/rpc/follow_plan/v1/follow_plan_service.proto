@@ -149,7 +149,7 @@ message SetTierRequest {
   }];
 
   // The quote_time of the PreviewTier quote the fan confirmed, so that an
-  // upgrade is charged exactly the amount shown. Optional; without it the
+  // upgrade is charged exactly the amounts shown. Optional; without it the
   // upgrade is charged as of now. Ignored for any change but an upgrade.
   google.protobuf.Timestamp quote_time = 2;
 }
