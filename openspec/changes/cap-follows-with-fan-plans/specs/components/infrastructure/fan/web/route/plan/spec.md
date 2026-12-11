@@ -68,5 +68,5 @@ The keep picker SHALL say 「{date}から{limit}組までになります。フ�
 #### Scenario: Fan confirms 30
 
 - **WHEN** the fan confirms 30 artists for LIVE HOUSE
-- **THEN** the picks are stored, LIVE HOUSE is scheduled from the end of the period, and the Plan screen says so
+- **THEN** the picks are stored, LIVE HOUSE is scheduled from the end of the period, and a message and the Plan screen say so
 

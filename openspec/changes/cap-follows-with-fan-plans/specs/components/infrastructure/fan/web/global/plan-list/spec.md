@@ -20,7 +20,7 @@ The plan list SHALL show LIVE HOUSE, HALL and ARENA in that order, each with its
 
 ### Requirement: Buttons depend on where the list is shown
 
-Shown in the follow-limit sheet, the list SHALL give a 「このプランにする」 button only to tiers bigger than the current one: filled for the next bigger tier, outlined for the rest. Shown on the Plan screen, it SHALL also give smaller tiers a 「このプランに戻す」 button, and, while a smaller tier is scheduled, give the current tier a 「このプランを続ける」 button that withdraws the scheduled change. The current tier otherwise has no button. Each tier's card on the Plan screen SHALL say from when a scheduled tier applies.
+Shown in the follow-limit sheet, the list SHALL give a 「このプランにする」 button only to tiers bigger than the current one: filled for the next bigger tier, outlined for the rest. Shown on the Plan screen, it SHALL also give smaller tiers a 「このプランに戻す」 button, except a tier already scheduled, whose card has no button, and, while a smaller tier is scheduled, give the current tier a 「このプランを続ける」 button that withdraws the scheduled change. The current tier otherwise has no button. Each tier's card on the Plan screen SHALL say from when a scheduled tier applies.
 
 #### Scenario: Limit sheet at LIVE HOUSE
 
@@ -36,6 +36,11 @@ Shown in the follow-limit sheet, the list SHALL give a 「このプランにす�
 
 - **WHEN** the list is shown on the Plan screen to a HALL fan
 - **THEN** LIVE HOUSE has このプランに戻す, ARENA has このプランにする, and HALL has no button
+
+#### Scenario: Smaller tier already scheduled
+
+- **WHEN** an ARENA fan whose plan becomes HALL at the end of the period opens the Plan screen
+- **THEN** HALL says from when it applies and has no button, LIVE HOUSE has このプランに戻す, and ARENA has このプランを続ける
 
 #### Scenario: Scheduled downgrade withdrawn
 
@@ -78,7 +83,7 @@ When a LIVE HOUSE fan chooses HALL or ARENA, the list SHALL open a payment confi
 
 ### Requirement: Moving between paid tiers
 
-When a HALL fan chooses ARENA, the list SHALL ask for confirmation in a sheet that states ARENA's limit and price and that the difference of 月400円 (税込) is charged today for the rest of the current period to the card on file, that ARENA renews every month until cancelled with a year's total of 8,400円 (税込), and that it can be changed or cancelled at any time on the Plan screen with nothing refunded for the rest of a period, with the 特定商取引法に基づく表記 and 利用規約 links, then change the tier without asking for the card again, and say 「ARENA になりました」. When the change is refused because the card was declined or needs the fan's confirmation, the sheet SHALL say so and offer 「カードを更新する」, which opens the billing page. When a fan chooses a smaller tier, the list SHALL ask for confirmation stating that the change applies from the end of the current period with its date; when the fan follows more artists than the smaller tier allows, it SHALL first open the keep picker on the Plan screen instead.
+When a HALL fan chooses ARENA, the list SHALL ask for confirmation in a sheet that states ARENA's limit and price and that the difference of 月400円 (税込) is charged today for the rest of the current period to the card on file, that ARENA renews every month until cancelled with a year's total of 8,400円 (税込), and that it can be changed or cancelled at any time on the Plan screen with nothing refunded for the rest of a period, with the 特定商取引法に基づく表記 and 利用規約 links, then change the tier without asking for the card again, and say 「ARENA になりました」. When the change is refused because the card was declined or needs the fan's confirmation, the sheet SHALL say so and offer 「カードを更新する」, which opens the billing page. When a fan chooses a smaller tier, the list SHALL ask for confirmation stating that the change applies from the end of the current period with its date; when the fan follows more artists than the smaller tier allows, it SHALL first open the keep picker on the Plan screen instead. The confirm buttons SHALL name the tier chosen (「ARENA にする」, 「HALL に戻す」). Once a smaller tier is scheduled, from the confirmation or from the keep picker, a message SHALL say 「{date}から {tier} になります。それまでは今のプランのまま使えます。」.
 
 #### Scenario: Terms on the upgrade confirmation
 
@@ -98,7 +103,7 @@ When a HALL fan chooses ARENA, the list SHALL ask for confirmation in a sheet th
 #### Scenario: Downgrade within the new limit
 
 - **WHEN** an ARENA fan who follows 40 artists chooses HALL and confirms
-- **THEN** the Plan screen says the plan becomes HALL from the end date of the period
+- **THEN** a message and the Plan screen say the plan becomes HALL from the end date of the period
 
 #### Scenario: Downgrade beyond the new limit
 
