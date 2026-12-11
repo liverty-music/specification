@@ -2,23 +2,23 @@
 
 ### Requirement: My Artists offers the tier list image
 
-My Artists SHALL show a 「シェア」 control in the page header, to guests and signed-in fans alike, while at least one followed artist has a hype level other than Watch. The control SHALL open the share preview (global/share-preview) with the tier list image. It SHALL be drawn with emphasis once any followed artist has a hype level other than the default Nearby. It SHALL NOT be shown while the list is loading or in edit mode.
+My Artists SHALL show a Share button in the page header, the share icon followed by the label "Share" in every language, to guests and signed-in fans alike, while at least one followed artist has a hype level other than Watch. The button SHALL open the share preview (global/share-preview) with the tier list image. It SHALL be drawn with emphasis once any followed artist has a hype level other than the default Nearby. It SHALL NOT be shown while the list is loading or in edit mode.
 
 #### Scenario: A guest's first tier list
 - **WHEN** a guest who follows three artists sets one of them to Away
-- **THEN** the 「シェア」 control in the header becomes emphasised, and tapping it opens the share preview with the tier list
+- **THEN** the Share button in the header becomes emphasised, and tapping it opens the share preview with the tier list
 
 #### Scenario: Only Watch artists
 - **WHEN** every followed artist is at Watch
-- **THEN** the 「シェア」 control is not shown
+- **THEN** the Share button is not shown
 
 #### Scenario: Edit mode
 - **WHEN** the fan enters edit mode
-- **THEN** the 「シェア」 control is hidden until edit mode ends
+- **THEN** the Share button is hidden until edit mode ends
 
 ### Requirement: The tier list image
 
-The tier list image SHALL show three rows, AWAY, NEARBY and HOME in this order, each with the names of the followed artists at that hype level in their own colours, and SHALL NOT show an artist at Watch. It SHALL show at most 30 artists, taken from AWAY first, then NEARBY, then HOME, and say how many more there are when it leaves any out. It SHALL carry the title 「推しのためなら どこまで行く?」, the hashtag `#遠征Tier表`, the line 「君はどこまで行く?」 and the app's address. The image SHALL contain no photograph of an artist.
+The tier list image SHALL show three rows, AWAY, NEARBY and HOME in this order, each with the names of the followed artists at that hype level in their own colours, and SHALL NOT show an artist at Watch. It SHALL show at most 30 artists, taken from AWAY first, then NEARBY, then HOME, and say how many more there are when it leaves any out. A row SHALL be taller the more artists it holds, and no name SHALL overlap another. It SHALL carry the title 「推しのためなら どこまで行く?」, the hashtag `#遠征Tier表`, the line 「君はどこまで行く?」 and the app's address. The image SHALL contain no photograph of an artist.
 
 #### Scenario: Rows follow the hype levels
 - **WHEN** a fan has Vaundy at Away, King Gnu at Nearby, sumika at Home and Ado at Watch

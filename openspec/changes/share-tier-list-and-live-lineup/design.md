@@ -37,9 +37,19 @@ The year changes to the next one in December, because that is when people post p
 
 Each image is 1080 × 1350 px (4:5). The preview draws every image when it opens, shows the resulting PNG itself, and hands over the same `File` on the tap. Drawing after the tap, as today, risks losing the transient user activation that `navigator.share()` requires, and the fan would see something other than what is posted. Each drawing waits for its fonts (`document.fonts.load`): Anton, which the virtual ticket already bundles, and Noto Sans JP.
 
+The samples hold 8 artists and 9 concerts. Larger amounts use the same areas of the canvas, divided differently, and no artist's name is drawn smaller than 24 px:
+
+| Image | Rule for larger amounts |
+|---|---|
+| Tier list | The 794 px the three rows share are divided by their lines of tiles (3 tiles a line above 4 artists, as in the sample), so 30 artists in one row give 10 lines of about 50 px beside two empty rows of 96 px. |
+| Festival timetable | The height between the stage names and the footer is divided by the number of concert lines, where a month takes as many lines as its fullest column. 12 concerts take at most 12 lines of about 65 px. All 12 months have a name; the sample names 8. |
+| Festival poster | The Paid names shrink together, keeping three sizes: AWAY, NEARBY and HOME (the sample draws NEARBY and HOME in one size). The 「チケット狙い中」 band grows upwards by one line for every 3 concerts, and an artist's concerts share one name. |
+
+A name that is still too wide at 24 px is cut with 「…」.
+
 HTML-in-Canvas would let the images reuse the app's CSS, as the virtual ticket already does where it is available. [Chrome ships it from 157](https://developer.chrome.com/blog/html-in-canvas). [WebKit](https://github.com/WebKit/standards-positions/issues/630) and [Mozilla](https://github.com/mozilla/standards-positions/issues/1076) are still discussing it (both read on 2026-12-11), and the fan app supports the latest Safari and Firefox, so the images would need the Canvas 2D drawing as well. Each drawing is one function from plain values to a canvas, so it can be replaced later.
 
-**The images look exactly like the samples in [`references/samples.html`](references/samples.html)**, which the owner asked for on 2026-12-11. Its `poster`, `grid` and `tier` functions draw them on the same 1080 × 1350 px canvas; the implementation ports those functions, keeping the layout, colours, fonts, background, crowd and wording, and replaces only the sample artists and concerts with the fan's own. A difference is allowed only for what the samples do not show: the count of what was left out, English text, other years, and shrinking a name or a row that does not fit. The preview sheet and the header control follow the mock-ups in the same file for content and arrangement, and Material 3 and the app's tokens for measures. The artists' dates and venues in the file are invented.
+**The images look exactly like the samples in [`references/samples.html`](references/samples.html)**, which the owner asked for on 2026-12-11. Its `poster`, `grid` and `tier` functions draw them on the same 1080 × 1350 px canvas; the implementation ports those functions, keeping the layout, colours, fonts, background, crowd and wording, and replaces only the sample artists and concerts with the fan's own. A difference is allowed only for what the samples do not show: the count of what was left out, English text, other years, and the amounts below. The preview sheet and the header control follow the mock-ups in the same file for content and arrangement, and Material 3 and the app's tokens for measures. The artists' dates and venues in the file are invented.
 
 ### 4. Where each value comes from
 
@@ -57,9 +67,9 @@ Timetable's route holds these already, but its filtered list is what the screen 
 
 ### 6. Guidance reuses guide moments and adds one
 
-The new moment `timetable.myArtists` has its target in the bottom navigation bar, which sits outside the route; Timetable requests it and withdraws it on leaving, as other screens do. Today it would appear under a guest's celebration, and the tap that dismisses the celebration would end it. So the celebration overlay itself tells `PromptCoordinator` that it is open, from opening until its exit has finished, whichever celebration it shows; the Timetable route no longer does this for the one after sign-up alone. The exit has to finish first because the overlay closes on `pointerdown`, and the `click` of the same tap counts as a tap outside the moment's target. The moment's condition (follows, and no hype level off the default) is the same as that of `myArtists.hype`, so a fan who has started is not told again.
+The new moment `timetable.myArtists` has its target in the bottom navigation bar, which sits outside the route; Timetable requests it and withdraws it on leaving, as other screens do. Today it would appear under a guest's celebration, and the tap that dismisses the celebration would end it. So the celebration overlay itself tells `PromptCoordinator` that it is open, from opening until its exit has finished, whichever celebration it shows; the Timetable route no longer does this for the one after sign-up alone. The overlay also stops closing on `pointerdown` and closes on `click` alone: today its fade can end while the finger is still down, and the `click` that follows counts as a tap outside the moment's target. The moment's condition (follows, and no hype level off the default) is the same as that of `myArtists.hype`, so a fan who has started is not told again.
 
-「シェア」 in the header gets no guide moment. Its emphasis follows from the hype levels alone, so nothing has to be remembered on the device, and it does not flicker while the fan taps through the dots.
+The Share button in the header gets no guide moment. Its emphasis follows from the hype levels alone, so nothing has to be remembered on the device, and it does not flicker while the fan taps through the dots.
 
 ### 7. No separate link preview for a shared tier list
 

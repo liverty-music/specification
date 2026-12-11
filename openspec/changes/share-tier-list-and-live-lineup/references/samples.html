@@ -57,7 +57,7 @@ a{color:inherit}
 .picks :checked~canvas{opacity:1;outline-color:#ff4fd0}
 .pv button{width:100%;margin-top:1rem;min-height:48px;border:0;border-radius:99px;font:700 1rem/1 inherit;font-family:inherit;background:linear-gradient(90deg,#ff4fd0,#ffb04d);color:#12052a}.pv button:disabled{background:oklch(40% .03 290);color:#fff}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.hype{border-collapse:collapse}.phone-top{margin-top:0}.mock{display:grid;grid-template-columns:repeat(2,minmax(0,26rem));gap:2rem;align-items:start}
+.hype{border-collapse:collapse}.phone-top{margin-top:0}.sh{display:inline-flex;align-items:center;justify-content:center;gap:.4rem}.mock{display:grid;grid-template-columns:repeat(2,minmax(0,26rem));gap:2rem;align-items:start}
 @media (max-width:52rem){.mock{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:52rem){.hero,.who{grid-template-columns:minmax(0,1fr)}.flow{grid-template-columns:1fr}.flow li,.flow li:first-child{border-top:0;border-left:6px solid var(--line);padding:.2rem 0 1.4rem 1.4rem}.flow li::before{left:-14px;top:.4rem}.flow .new{border-color:var(--accent)}.map{grid-template-columns:1fr}.lane{grid-template-columns:1fr}.lane dd{border:0;padding-top:0}.lane dt{padding-bottom:.2rem}section{margin-top:3.5rem}}
 </style></head><body><main>
@@ -69,7 +69,7 @@ a{color:inherit}
 <li class="new"><span class="tag">変わる</span><h3>Welcome</h3><p>シェアされたリンクから来た人に「推しを選ぶと、タイムテーブルと Tier 表が作れます」と伝えます。</p></li>
 <li><span class="tag same">そのまま</span><h3>Discovery</h3><p>推しをフォローします。</p></li>
 <li class="new"><span class="tag">変わる</span><h3>Timetable</h3><p>お祝いの画面を閉じると My Artists タブが光り、「次は、推しのためにどこまで行くか決めよう！」と案内します。</p></li>
-<li class="new"><span class="tag">変わる</span><h3>My Artists</h3><p>「あなたのライブ参戦 Tier 表を作ってシェアしてみよう！」と案内します。hype を変えると、上の「シェア」が目立ちます。</p></li>
+<li class="new"><span class="tag">変わる</span><h3>My Artists</h3><p>「あなたのライブ参戦 Tier 表を作ってシェアしてみよう！」と案内します。hype を変えると、上の Share ボタンが目立ちます。</p></li>
 <li class="new"><span class="tag">新しい画面</span><h3>共有プレビュー</h3><p>画像を見てから投稿します。参戦予定は、2枚のうち片方でも、両方同時でも投稿できます。</p></li>
 </ol></section>
 
@@ -78,14 +78,14 @@ a{color:inherit}
 <div><h3>登録済みのファン</h3><p>遠征 Tier 表に加えて、Timetable の「タイムテーブルを共有」から <strong>参戦予定</strong> を作れます。</p><div class="two"><canvas data-art="poster" role="img" aria-label="フェスのポスター"></canvas><canvas data-art="grid" role="img" aria-label="フェスのタイムテーブル"></canvas></div></div></div></section>
 
 <section aria-labelledby="m"><h2 id="m">画面と画像は、この見本のとおりに作る</h2><p>左で点を押すと、上の Tier 表の画像が変わります。右で投稿する画像を選べます。アーティストと公演は見本用の作り物です。</p>
-<div class="mock"><div class="phone"><p class="phone-top"><b>My Artists</b><span>シェア</span></p><table class="hype"><thead><tr><td></td><th scope="col">👀<small>Watch</small></th><th scope="col">🔥<small>Home</small></th><th scope="col">🔥🔥<small>Nearby</small></th><th scope="col">🔥🔥🔥<small>Away</small></th></tr></thead><tbody id="hy"></tbody></table><p class="vh" id="live" role="status"></p></div>
-<div class="phone pv"><p class="phone-top"><b>参戦予定をシェア</b></p><div class="picks"><label><input type="checkbox" name="pick" checked><canvas data-art="poster" role="img" aria-label="フェスのポスター"></canvas><b>ポスター</b></label><label><input type="checkbox" name="pick"><canvas data-art="grid" role="img" aria-label="フェスのタイムテーブル"></canvas><b>タイムテーブル</b></label></div><button type="button" id="go">1枚をシェアする</button></div></div></section>
+<div class="mock"><div class="phone"><p class="phone-top"><b>My Artists</b><span class="sh"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle> <circle cx="6" cy="12" r="3"></circle> <circle cx="18" cy="19" r="3"></circle> <path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"></path></svg>Share</span></p><table class="hype"><thead><tr><td></td><th scope="col">👀<small>Watch</small></th><th scope="col">🔥<small>Home</small></th><th scope="col">🔥🔥<small>Nearby</small></th><th scope="col">🔥🔥🔥<small>Away</small></th></tr></thead><tbody id="hy"></tbody></table><p class="vh" id="live" role="status"></p></div>
+<div class="phone pv"><p class="phone-top"><b>参戦予定をシェア</b></p><div class="picks"><label><input type="checkbox" name="pick" checked><canvas data-art="poster" role="img" aria-label="フェスのポスター"></canvas><b>ポスター</b></label><label><input type="checkbox" name="pick"><canvas data-art="grid" role="img" aria-label="フェスのタイムテーブル"></canvas><b>タイムテーブル</b></label></div><button type="button" id="go" class="sh"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle> <circle cx="6" cy="12" r="3"></circle> <circle cx="18" cy="19" r="3"></circle> <path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"></path></svg><span id="gol">Share</span></button></div></div></section>
 
-<section aria-labelledby="t"><h2 id="t">参戦予定に載るライブは、Ticket Journey で決まる</h2><p>12月は翌年、ほかの月はその年のライブを描きます。名前、居住地、座席、価格は載せません。</p>
+<section aria-labelledby="t"><h2 id="t">参戦予定に載るライブは、Ticket Journey で決まる</h2><p>12月は翌年、ほかの月はその年のライブを描きます。名前、居住地、座席、価格は載せません。載せるのは12公演までで、残りは件数で示します。</p>
 <div class="map"><div class="s"><b>塗りで大きく描く</b>Paid</div><div class="o"><b>縁取りで「チケット狙い中」</b>Tracking、Applied、Unpaid</div><div class="n"><b>描かない</b>Lost、Ticket Journey のないライブ</div></div></section>
 
 <section aria-labelledby="c"><h2 id="c">前回の提案から変えた点が2つある</h2>
-<h3>登録前の人は、Timetable のライブを画像にできなくなる</h3><p>いまの Timetable の画像 (直近6公演の一覧) は、参戦予定に置き換えます。登録前の人には Ticket Journey がないので、押すと「行きたいライブを開いて、チケット販売の通知を受け取ろう。ここに並びます」と案内します。その通知ボタンが sign-up につながります。</p>
+<h3>登録前の人は、Timetable のライブを画像にできなくなる</h3><p>いまの Timetable の画像 (直近6公演の一覧) は、参戦予定に置き換えます。登録前の人には Ticket Journey がないので、押すと「2027年に行きたいライブを開いて、チケット販売の通知を受け取ろう。ここに並びます」と案内します。その通知ボタンが sign-up につながります。</p>
 <h3>Tier 表専用のリンクプレビュー画像は作らない</h3><p>シェアには Tier 表の画像そのものが付くためです。リンクだけをコピーした場合は、いまの共通の画像が出ます。</p></section>
 
 <section aria-labelledby="o"><h2 id="o">作業は5段階。あなたの実機確認のあとに本番へ出す</h2>
@@ -207,5 +207,5 @@ a{color:inherit}
   Promise.all(['400 40px Anton', `900 40px ${JP}`].map(f => document.fonts.load(f, 'A推'))).then(() => drawAll());
 
   const picks = [...document.querySelectorAll('[name=pick]')];
-  for (const p of picks) p.addEventListener('change', () => { const n = picks.filter(x => x.checked).length; $('go').disabled = !n; $('go').textContent = n ? `${n}枚をシェアする` : '画像を選んでください'; });
+  for (const p of picks) p.addEventListener('change', () => { const n = picks.filter(x => x.checked).length; $('go').disabled = !n; $('gol').textContent = n === 2 ? 'Share 2 images' : 'Share'; });
 })();</script></body></html>

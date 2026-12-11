@@ -18,10 +18,10 @@ The share preview SHALL show each image exactly as it will be posted, with a tex
 
 ### Requirement: The fan chooses which images to post
 
-When a preview has two images, each SHALL be selectable on its own, the first SHALL be selected when the preview opens, and the share button SHALL say how many images it shares (「2枚をシェアする」, EN "Share 2 images"). With none selected the button SHALL be disabled. A preview of one image SHALL offer no selection and its button SHALL read 「シェアする」 (EN "Share").
+When a preview has two images, each SHALL be selectable on its own, the first SHALL be selected when the preview opens, and the share button SHALL read "Share" for one image and "Share 2 images" for both. With none selected the button SHALL be disabled. A preview of one image SHALL offer no selection and its button SHALL read "Share". The button SHALL show the share icon before its label, and the label SHALL be English in every language.
 
 #### Scenario: Post both
-- **WHEN** a fan opens the live lineup preview, selects the festival timetable as well and presses 「2枚をシェアする」
+- **WHEN** a fan opens the live lineup preview, selects the festival timetable as well and presses "Share 2 images"
 - **THEN** the device's share sheet receives both images in one share
 
 #### Scenario: Nothing selected
@@ -30,7 +30,7 @@ When a preview has two images, each SHALL be selectable on its own, the first SH
 
 #### Scenario: One image
 - **WHEN** a fan opens the tier list preview
-- **THEN** the image has no selection control and the button reads 「シェアする」
+- **THEN** the image has no selection control and the button reads "Share"
 
 ### Requirement: The chosen images are handed to the device
 

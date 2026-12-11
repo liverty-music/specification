@@ -4,7 +4,7 @@ A visitor who follows artists, sees their Timetable and even signs up has no rea
 
 ## What Changes
 
-- **Tier list image (遠征 Tier 表).** My Artists gains a 「シェア」 control in its header. It makes an image that lists the fan's artists under AWAY, NEARBY and HOME, the hype levels the fan chose. A guest can make it without an account.
+- **Tier list image (遠征 Tier 表).** My Artists gains a Share button in its header. It makes an image that lists the fan's artists under AWAY, NEARBY and HOME, the hype levels the fan chose. A guest can make it without an account.
 - **Live lineup images (参戦予定).** Timetable's existing share action now makes a festival poster and a festival timetable of the concerts the fan marked in their Ticket Journey. They replace the list of the next 6 concerts, which looks like a copy of a calendar. A fan who has marked no concert sees how to mark one; for a guest, that path leads to sign-up.
 - **Share preview.** A new bottom sheet, used by both, shows the images before they are posted. With two images the fan posts either one or both at once.
 - **Onboarding leads to the tier list.** The steps up to the Timetable stay as they are. After the celebration, a guide moment on the My Artists tab says what comes next, and the guide moment on the hype dots invites the fan to make a tier list.
