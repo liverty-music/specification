@@ -2,7 +2,7 @@
 
 ### Requirement: Follow creates at most one Follow per fan and artist
 
-Follow SHALL store a Follow for the fan and the artist at hype level Nearby, set by default, with the current time as its create time. When the fan already follows the artist, Follow SHALL fail with AlreadyExists and leave the existing Follow, its hype level and who set it unchanged; this check comes before the limits below, so a repeat follow is never refused for them. When the fan or the artist does not exist, Follow SHALL fail with NotFound and store nothing, so a FailedPrecondition from Follow always means the follow limit.
+Follow SHALL store a Follow for the fan and the artist at hype level Nearby, set by default, with the current time as its create time. When the fan already follows the artist, Follow SHALL fail with AlreadyExists and leave the existing Follow, its hype level and who set it unchanged; this check comes before the limits below, so a repeat follow is never refused for them. When the fan does not exist, or the artist does not exist and the limits below allow another follow, Follow SHALL fail with NotFound and store nothing; a FailedPrecondition from Follow always means the follow limit.
 
 #### Scenario: First follow
 

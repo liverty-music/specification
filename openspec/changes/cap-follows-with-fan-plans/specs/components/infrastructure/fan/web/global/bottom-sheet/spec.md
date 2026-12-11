@@ -16,9 +16,19 @@ When the fan already follows as many artists as their plan allows, tapping 「Fo
 
 ### Requirement: A sheet opens at its full height
 
-When a sheet opens, it SHALL show its whole body as soon as it is shown: the position it opens at SHALL NOT be reached by an animated scroll, which can stop short and leave the sheet cut off. A swipe down on an open dismissable sheet SHALL close it, so that no unseen sheet stays over the page and takes the next tap.
+When a sheet opens, it SHALL rise to a position that shows its whole body: that position SHALL NOT be reached by an animated scroll, which can stop short and leave the sheet cut off. A swipe down on an open dismissable sheet SHALL close it, so that no unseen sheet stays over the page and takes the next tap.
 
 #### Scenario: Whole sheet shown on open
 
 - **WHEN** a sheet opens
-- **THEN** its whole body is on screen from the first frame it is shown
+- **THEN** it is scrolled to show its whole body from the first frame, without an animated scroll
+
+### Requirement: The sheet on top is the one in use
+
+A sheet MAY open while another is open, as the follow-limit sheet does over the concert sheet. The sheet opened last SHALL be on top, and only it SHALL take taps, focus and the Escape key; the sheets below and the page SHALL be inert until it closes, and then the next sheet SHALL be usable again.
+
+#### Scenario: Sheet opened over another sheet
+
+- **WHEN** a second sheet opens while a sheet is open
+- **THEN** the controls of the second sheet work, those of the first take no focus, and Escape closes only the second
+

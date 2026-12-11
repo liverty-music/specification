@@ -6,7 +6,7 @@ FollowPlanUseCase.PreviewTier prices moving a paying fan to a bigger tier, so th
 
 ### Requirement: PreviewTier quotes an upgrade for a paying fan
 
-PreviewTier SHALL read the fan's FollowPlan (FollowPlan.GetByUserID) and fail with FailedPrecondition when the fan has none, its tier is LiveHouse, or the requested tier is not bigger than it. Otherwise it SHALL return the quote of FollowPlan.PreviewSubscriptionChange for the current time, with that time as its quote time. A failure of the preview SHALL be returned with its own code. PreviewTier changes nothing.
+PreviewTier SHALL read the fan's FollowPlan (FollowPlan.GetByUserID) and fail with FailedPrecondition when the fan has none or its tier is LiveHouse. It SHALL then read the subscription (FollowPlan.GetSubscription), failing with NotFound when it has ended, and with FailedPrecondition when it is not paid yet or the requested tier is not bigger than the tier the payment provider holds. Otherwise it SHALL return the quote of FollowPlan.PreviewSubscriptionChange for the current time, with that time as its quote time. A failure of the preview SHALL be returned with its own code. PreviewTier changes nothing.
 
 #### Scenario: Hall fan prices Arena
 

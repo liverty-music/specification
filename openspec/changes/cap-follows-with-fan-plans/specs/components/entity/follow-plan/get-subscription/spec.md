@@ -6,7 +6,7 @@ Reads a subscription's current state from the payment provider, in FollowPlan te
 
 ### Requirement: GetSubscription reports the subscription as a FollowPlan
 
-GetSubscription SHALL return, for the given provider subscription id, the fan's user id it carries, the provider customer id and the subscription's state: Pending while the first payment has not been made or after it lapsed; Active with its tier, period end time and next tier while it is paid; PaymentFailed with the same while the payment provider retries a failed renewal; Ended once it has ended. The next tier SHALL be LiveHouse when the subscription is scheduled to end, the smaller tier when it is scheduled to move to one, and absent otherwise. It SHALL fail with NotFound for an unknown subscription and with Unavailable when the payment provider cannot be reached.
+GetSubscription SHALL return, for the given provider subscription id, the fan's user id it carries, the provider customer id and the subscription's state: Pending while the first payment has not been made or after it lapsed; Active with its tier, period end time and next tier while it is paid; PaymentFailed with the same while the payment provider retries a failed renewal; Ended once it has ended. The next tier SHALL be LiveHouse when the subscription is scheduled to end, the smaller tier when it is scheduled to move to one, and absent otherwise. A subscription on a price that a later price change replaced SHALL keep that price's tier. It SHALL fail with NotFound for an unknown subscription and for one that is not a follow plan subscription (it names no fan, or its price is no tier's), and with Unavailable when the payment provider cannot be reached.
 
 #### Scenario: Paid subscription
 
@@ -32,3 +32,14 @@ GetSubscription SHALL return, for the given provider subscription id, the fan's 
 
 - **WHEN** the subscription has ended
 - **THEN** GetSubscription reports Ended
+
+#### Scenario: Subscription on a replaced price
+
+- **WHEN** the subscription is paid on a former price of Hall
+- **THEN** GetSubscription reports tier Hall
+
+#### Scenario: Not a follow plan subscription
+
+- **WHEN** the subscription names no fan, or its price belongs to no tier
+- **THEN** GetSubscription fails with NotFound
+

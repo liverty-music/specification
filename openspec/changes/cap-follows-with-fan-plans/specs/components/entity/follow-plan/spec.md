@@ -46,6 +46,20 @@ The tiers SHALL be, from smallest to biggest: LiveHouse, free, with a follow lim
 - **WHEN** the tier is Arena
 - **THEN** its follow limit is 100 and its monthly price is 700 JPY including tax
 
+### Requirement: A paid tier is charged only at its price in the tier table
+
+The prices set up at the payment provider for Hall and Arena SHALL each charge the tier's monthly price in JPY, every month, tax included. The service SHALL NOT start when one of them is missing, unknown to the provider or different. When the provider cannot be reached at startup, the service SHALL start and check them before the first charge: until the check passes, nothing is charged or scheduled, failing with Unavailable while the provider cannot be reached and with Internal when a price differs.
+
+#### Scenario: A price differs from the table
+
+- **WHEN** the provider's price for Hall charges 330 JPY and the service starts
+- **THEN** the service does not start
+
+#### Scenario: Provider unreachable at startup
+
+- **WHEN** the provider cannot be reached at startup and a fan then starts paying while it is still unreachable
+- **THEN** the payment fails with Unavailable and nothing is charged
+
 ### Requirement: A fan without a FollowPlan is on LiveHouse
 
 A new FollowPlan SHALL start at tier LiveHouse, status Active, with no next tier, no period end time and no kept artists. A fan who has no FollowPlan SHALL be treated exactly as a fan whose FollowPlan is new.

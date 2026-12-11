@@ -130,6 +130,11 @@ When a HALL fan chooses ARENA, the list SHALL ask for confirmation in a sheet th
 - **WHEN** an ARENA fan who follows 40 artists chooses HALL and confirms
 - **THEN** a message and the Plan screen say the plan becomes HALL from the end date of the period
 
+#### Scenario: Downgrade refused
+
+- **WHEN** an ARENA fan confirms HALL and the change is refused
+- **THEN** the sheet closes and a message says the plan could not be changed
+
 #### Scenario: Downgrade beyond the new limit
 
 - **WHEN** a HALL fan who follows 45 artists chooses LIVE HOUSE
