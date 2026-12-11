@@ -4,7 +4,7 @@ The fan web app opens to the public this month, with ads on X and YouTube aimed 
 
 ## What Changes
 
-- **In-app browser handoff.** When a guest in an in-app browser starts onboarding from Welcome, or is about to follow on a Concert page, a dialog offers to open the same address in the device's usual browser before any follow exists, so nothing is lost. The fan may also continue where they are.
+- **In-app browser handoff.** In the in-app browser of a social or messaging app, every page except sign-in, verification and legal ones shows an entrance screen in the shape of a live ticket that leads to the device's usual browser (YouTube on Android opens it by itself). The visitor cannot continue inside the app, where follows would be lost and passkeys do not work.
 - **Ad measurement.** The Google tag and the X Pixel load with the fan's Analytics consent and report a completed sign-up as a conversion, so each ad platform can optimise delivery and the two can be compared. Ad click identifiers (`gclid`, `twclid`) travel with analytics events like campaign values do, and the fan's first ones are kept.
 - **Sharing that spreads and can be traced.** Every link the app shares carries campaign values that name the share. Settings gets a 友達に教える (Tell a friend) row that shares the app, and Timetable gets a share action that makes an image of the fan's upcoming concerts with the app's address. The ticket image share is measured.
 - **Search engines.** `robots.txt` and `sitemap.xml` are served for real (today both return the app's HTML). Concert pages carry a title, description, canonical address and Event structured data in the served HTML; pages that need an account are not indexed.
@@ -18,7 +18,7 @@ The fan web app opens to the public this month, with ads on X and YouTube aimed 
 
 ### New Capabilities
 
-- `components/infrastructure/fan/web/global/browser-handoff`: the dialog that moves a guest from an in-app browser to the usual browser before a follow can be lost.
+- `components/infrastructure/fan/web/global/browser-handoff`: the entrance screen that moves a visitor from an in-app browser to the usual browser.
 - `components/infrastructure/fan/web/global/ad-measurement`: the ad platforms' tags, when they load and what they report.
 - `components/infrastructure/fan/web/global/search-indexing`: `robots.txt`, `sitemap.xml`, and what the served HTML tells search engines.
 - `components/usecase/concert/list-published`: lists the Concerts that have a public Concert page, for the sitemap. It relies on Concert.List unchanged (whole catalog) and filters by the Concert's existing publish state and the Series' visibility; neither entity changes.
@@ -31,7 +31,7 @@ The fan web app opens to the public this month, with ads on X and YouTube aimed 
 - `components/infrastructure/fan/web/global/legal-document`: the 外部送信 disclosure and the support address.
 - `components/infrastructure/fan/web/global/error-banner`: the report email goes to the support address.
 - `components/infrastructure/fan/web/global/page-help`: up-to-date content and a contact section.
-- `components/infrastructure/fan/web/route/welcome`: `[Get Started]` reaches Discovery through the handoff dialog in an in-app browser; when the onboarding-started event is sent.
+- `components/infrastructure/fan/web/route/welcome`: when the onboarding-started event is sent.
 - `components/infrastructure/fan/web/route/concert`: shared links carry the share's campaign values.
 - `components/infrastructure/fan/web/route/timetable`: share an image of upcoming concerts.
 - `components/infrastructure/fan/web/route/settings`: the Contact row uses the support address; the 友達に教える row.
@@ -39,7 +39,7 @@ The fan web app opens to the public this month, with ads on X and YouTube aimed 
 
 ## Impact
 
-- **frontend**: in-app browser detection and dialog (Welcome, Concert page), ad tags behind Analytics consent and the Content Security Policy in `Caddyfile`, share URLs, Timetable image share, Settings rows, help copy, analytics events, `robots.txt`, support address, the CI catalogue check.
+- **frontend**: in-app browser detection and entrance screen, ad tags behind Analytics consent and the Content Security Policy in `Caddyfile`, share URLs, Timetable image share, Settings rows, help copy, analytics events, `robots.txt`, support address, the CI catalogue check.
 - **backend**: `sitemap.xml` and the search fields of the Concert page HTML (the link preview endpoint), `ConcertUseCase.ListPublished`, Reply-To on emails, contact addresses in the Web Push subject and music-catalog User-Agents, the CI catalogue check.
 - **cloud-provisioning**: inbound mail for `support@liverty-music.app` (Cloudflare Email Routing, MX and SPF records), the backend's Reply-To setting and the ad tag ids in the prod ConfigMaps, the PostHog key for the weekly job.
 - **specification**: `docs/analytics/event-catalog.md`, `openspec/config.yaml` rules, the weekly PostHog comparison workflow.

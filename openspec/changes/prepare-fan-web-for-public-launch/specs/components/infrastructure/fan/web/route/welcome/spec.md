@@ -25,7 +25,7 @@ The system SHALL provide both a primary `[Get Started]` CTA and a secondary `[Lo
 
 #### Scenario: Get Started initiates onboarding without clearing guest data
 
-- **WHEN** an unauthenticated user taps `[Get Started]` (on Screen 2 or the Screen 1 fallback) in the usual browser, or taps このまま続ける in the handoff dialog that `[Get Started]` opened in an in-app browser (global/browser-handoff)
+- **WHEN** an unauthenticated user taps `[Get Started]` (on Screen 2 or the Screen 1 fallback)
 - **THEN** the system SHALL reset the onboarding step to DISCOVERY
 - **AND** the system SHALL navigate to `/discovery`
 - **AND** the system SHALL NOT clear previously stored guest artist data (`guest.follows`)
@@ -43,12 +43,8 @@ The system SHALL provide both a primary `[Get Started]` CTA and a secondary `[Lo
 
 ### Requirement: Starting onboarding is reported
 
-The landing page SHALL send one usage analytics event when a visitor taps `[Get Started]`, at the tap, whether or not the handoff dialog opens after it (global/browser-handoff); このまま続ける sends no second one.
+The landing page SHALL send one usage analytics event when a visitor taps `[Get Started]`.
 
 #### Scenario: Get Started
 - **WHEN** a guest taps `[Get Started]`
 - **THEN** one onboarding-started event is sent
-
-#### Scenario: Get Started in an in-app browser
-- **WHEN** a guest taps `[Get Started]` in an in-app browser and then このまま続ける
-- **THEN** exactly one onboarding-started event is sent, at the tap on `[Get Started]`

@@ -24,19 +24,21 @@ See proposal.md - Why. The facts below were read on 2026-12-09 at frontend `18b0
 
 ## Decisions
 
-### 1. In-app browsers are detected with `inapp-spy`
+### 1. In an in-app browser the app shows only an entrance screen
 
-No browser API says "this is an in-app browser"; the user agent is the only signal. `inapp-spy` (MIT, maintained, detects X/Twitter, Instagram, Facebook, LINE, TikTok and others from the user agent) is used instead of a hand-written pattern list, because the list of apps and their user agent tokens changes and the library tracks it. A miss leaves the guest where they are today; a false positive shows a dialog the guest can dismiss, so either error is cheap.
+**Why forced (owner, 2026-12-11).** The first version offered a dismissible dialog at `[Get Started]` and the first follow. A visitor who landed on any other page, or chose to continue, stayed in a browser where follows are lost, passkeys do not work and the app cannot be installed. The owner decided that every page leads to the usual browser, and that the screen doing so must feel like part of the service (a live ticket, almost no text), because it is the first thing a visitor from an ad sees. The accepted risk: some visitors leave who would have continued, and an ad review may judge the screen as blocking content (not verified). `browser_handoff.shown` against sign-ups in PostHog shows the cost.
 
-Two gaps found at implementation (inapp-spy 5.0.10): it has no YouTube key, and no documented user agent of YouTube's in-app browser was found, so the app matches `youtube` in the user agent itself, and task 6.2 records YouTube's real one (a Chrome Custom Tab is the usual browser and is not detected). It also reports an installed iOS web app as an in-app browser (its user agent has no `Safari/` token), so standalone display mode is excluded.
+**Detection.** No browser API says "this is an in-app browser"; the user agent is the only signal. `inapp-spy` (MIT, maintained) is used instead of a hand-written pattern list. A false positive now locks a visitor out, so only a phone or tablet whose user agent names an app counts: an unnamed web view (`appKey` absent) is let through. `inapp-spy` 5.0.10 has no YouTube key, so the app matches `youtube` itself, and it reports an installed iOS web app as in-app, so standalone display mode is excluded.
 
-The dialog is one component placed in the app shell and opened through an `IBrowserHandoffService` (`DI.createInterface`, singleton) that Welcome's `handleGetStarted()` and the follow path of `FollowStore` call before they act: `await handoff.confirm(trigger)` resolves `continue`, or never resolves after a handoff. "Once per visit" is a field of the service, not storage, so a new page load asks again only while the guest still follows no one.
+**Where it is decided.** A router `canLoad` hook asks `IBrowserHandoffService` for the target route. When the entrance screen is due, the hook returns `false`, so the page is never loaded (nothing flashes, no page event is sent, no sheet or guide opens over the screen) and the address bar keeps the arrival address, which the in-app browser's own "Open in browser" then opens, query string included. The app shell shows the screen and none of its chrome. The screen is a `popover="manual"` element, which neither Escape nor back dismisses, so back still leaves to the app the visitor came from. Exempt routes: the two sign-in callbacks, `verify-email`, `verify/callback` and `legal/*`; blocking them would break a sign-in or verification that is under way.
 
-**Android handoff.** The dialog navigates to `intent://<host><path+query>#Intent;scheme=https;action=android.intent.action.VIEW;S.browser_fallback_url=<encoded https address>;end`, with no `package`, so Android hands the address to the default browser rather than forcing Chrome. Whether X's and YouTube's in-app browsers pass an `intent:` navigation to the system or swallow it is documented by neither (checked 2026-12-09: X help, Google help, inapp-spy source); a task checks it on a real Android phone with `adb shell dumpsys activity activities | grep -i resumed`, and an app where it fails goes on a named list in the frontend (empty until that check finds one), for which the dialog shows the iOS-style instructions.
+**Real-device results (owner's Pixel, 2026-12-11).** YouTube Android (user agent `... Android 10; K; wv) ... Chrome/158.0.0.0 Mobile Safari/537.36 YouTube`): an `intent:` navigation opens Chrome, both on a tap and automatically on load. X Android 12.50.0 (user agent contains `TwitterAndroid/12.50.0`): every method failed (an error banner "No apps can perform this action.", or the page reloaded inside X). So the app keeps a list of apps verified to hand over (`youtube`, Android only) and shows the manual steps to everyone else. Adding an app to the list needs a real-device check.
 
-**iOS.** A page cannot open Safari from WKWebView. The dialog shows how to reach "Open in Safari" from the in-app browser's menu and a copy-address button. The instruction is one per platform, not per app: no source documents each app's menu path. Closing the dialog (Escape, back) counts as このまま続ける.
+**Android handoff.** `intent://<host><path+query>#Intent;scheme=https;action=android.intent.action.VIEW;end`, with no `package`, so the default browser opens. No `S.browser_fallback_url`: it would reload the page inside the app and ask again, in a loop.
 
-Alternatives: carrying follows in the URL to the new browser (dropped on 2026-12-09: the dialog comes before any follow, so there is nothing to carry); blocking the app in in-app browsers (loses visitors who would have continued).
+**By hand.** The pointer assumes the menu is at the top right, as in X on Android. The menu's own label and position in other apps and on iOS are not verified.
+
+Alternatives: a dismissible dialog (replaced, see above); carrying follows in the URL to the new browser (no help to passkeys or installing); a server-side redirect (no way to open another browser from a response).
 
 ### 2. Ad tags load with Analytics consent, from configuration
 
@@ -100,12 +102,15 @@ The three help sheets are rewritten in the friend voice (frontend AGENTS.md "Bra
 
 ## Risks / Trade-offs
 
-- [An in-app browser ignores the `intent:` navigation] → the Android check covers X and YouTube; for an app where it fails, the dialog shows the instructions and copy button, as on iOS.
+- [An in-app browser has no "Open in browser" where the pointer says] → the copy control works everywhere; the real-device check on the preview covers X and YouTube on Android.
+- [The entrance screen raises the bounce rate of ad visitors] → compare `browser_handoff.shown` with sign-ups in PostHog after launch.
 - [Ad blockers or browser tracking protection block the tags] → conversions are undercounted, never wrong; PostHog's `user.created` with the person's first campaign stays the internal source of truth for comparing channels.
 - [The tags slow the first screen] → they load in PostHog's gate, after the first screen; the page-delivery start-up budget (430 kB brotli) is unaffected because the tags are not bundled.
 - [The CI check depends on GitHub's raw endpoint] → a fetch failure fails the check with a message naming the URL; rerunning the job is the remedy, and the catalogue is not duplicated into each repository.
 
 ## Migration Plan
+
+**The entrance screen goes to the preview hostname first** (it replaces the way every in-app visitor enters, and only a real device shows it), and is promoted after the owner has checked it there from X and YouTube. The owner's check of the preview is the approval before archive for this part.
 
 1. specification: catalogue entries and `config.yaml` rules merge first.
 2. cloud-provisioning: Email Routing and DNS (owner confirms the destination), the PostHog key secret, then the ad ids in the prod ConfigMap once the owner has created the ad accounts.
