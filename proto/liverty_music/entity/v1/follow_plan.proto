@@ -82,6 +82,25 @@ message FollowPlan {
   ];
 }
 
+// FollowPlanQuote is what moving to a bigger tier costs at one moment: the
+// price difference for the rest of the current period. It is computed on
+// request and never stored.
+message FollowPlanQuote {
+  // The amount charged to the saved card at once, in yen, tax included. It is
+  // 0 when so little of the period is left that nothing is charged now.
+  int64 amount = 1 [
+    (google.api.field_behavior) = OUTPUT_ONLY,
+    (buf.validate.field).int64.gte = 0
+  ];
+
+  // The moment the amount is computed for. The same upgrade made with this
+  // time is charged exactly the amount.
+  google.protobuf.Timestamp quote_time = 2 [
+    (google.api.field_behavior) = OUTPUT_ONLY,
+    (buf.validate.field).required = true
+  ];
+}
+
 // PaymentConfirmationSecret is the short-lived secret of a pending FollowPlan
 // payment that the fan's browser passes to the payment provider's payment form
 // to complete it. Never stored by the client or the server. Opaque.
