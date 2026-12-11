@@ -13,3 +13,9 @@ When the merge follows a guest's artist and the account refuses it because it is
 
 - **WHEN** the account has newly followed 45 artists today and the guest follows 10 others
 - **THEN** 5 are followed and the other 5 stay in the guest data for a later start
+
+#### Scenario: Merge finished while the app starts
+
+- **WHEN** follows left over from an earlier merge are refused for the account's limit while the app is starting, before any screen is shown
+- **THEN** the message that they were not carried over is shown once the screen is
+
