@@ -12,11 +12,11 @@
 - [x] 2.4 Delete `src/stripe/dynamic/` and its tests
 - [x] 2.5 Rewrite `docs/runbooks/stripe-livemode-cutover.md` steps 3 to 6 and "Going back" for the new resources: the config value of the live default payment method configuration, unprotecting the endpoint, what the preview must show, deleting the sandbox webhook endpoint in the Dashboard; update `docs/runbooks/stripe-follow-plans.md` "What this program manages" and "Changing a price"
 - [x] 2.6 Verify in the PR's prod preview: six imports with no property change, one new webhook endpoint, the seven old entries deleted with their objects retained, and a new version of the signing secret; in the dev preview, one new endpoint and the old entry deleted with its object retained; then merge and verify that dev's apply succeeded
-- [ ] 2.7 Owner: run the prod `pulumi up` from the Pulumi Cloud console
+- [x] 2.7 Owner: run the prod `pulumi up` from the Pulumi Cloud console
 
 ## 3. cloud-provisioning: check and clean up
 
 - [ ] 3.1 Right after the backend Pods restart with the new signing secret, owner: delete the old webhook endpoint in the prod sandbox's Dashboard and in the dev sandbox's (in each, the one whose id the stack no longer holds)
 - [ ] 3.2 Verify read-only: the backend Pods run with the new signing secret, `pulumi preview -s prod` shows no Stripe change, and the stack outputs hold the same Price and portal configuration ids as the ConfigMap
 - [ ] 3.3 Owner: in the fan app, change the plan once with a test card; verify in the logs that the webhook delivery returned 2xx
-- [ ] 3.4 Remove the `import` options of the five resources that no longer need them (the payment method configuration keeps its own) and verify the prod preview shows no change
+- [x] 3.4 Remove the `import` options of the five resources that no longer need them (the payment method configuration keeps its own) and verify the prod preview shows no change
