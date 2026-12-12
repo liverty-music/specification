@@ -97,6 +97,7 @@ This repo is the OpenSpec **store** `openspec-store` (identity file: `.openspec-
 The spec tree layout and writing rules are in `openspec/AGENTS.md` (authoritative: the `liverty-clean-arch` schema's `specs` instruction).
 
 - Only product behavior belongs in a spec. CI, deployment, code conventions and implementation design go in the change's `design.md` or outside OpenSpec. Subjects are entities, interfaces, routes, surfaces and ubiquitous-language nouns, never implementation types or file paths; thresholds are numbers.
+- A behavior the system must keep that no fan or caller sees directly (what it checks at startup, its health probes, its log format) is still product behavior when losing it would harm them, such as charging a price other than the one shown: write it as a requirement with scenarios and a test. A startup wait kept only in an archived `design.md` was once removed by a refactor unnoticed.
 
 ## Pre-implementation Checklist
 
