@@ -1,39 +1,73 @@
 ## Context
 
-See proposal.md for the motivation. What the approach builds on (frontend `origin/main` at 3342b621, read on 2026-12-11):
+See proposal.md for the motivation. This design was revised on 2026-12-14, after the owner rejected the first preview (pre-release `v1.193.0`, frontend 4d509431, merged to frontend `main` as [liverty-music/frontend#1272](https://github.com/liverty-music/frontend/pull/1272) and kept there). What the revision builds on, read on 2026-12-13 and 2026-12-14 on the preview hostname and in frontend `origin/main`:
 
-- Timetable's share action draws a list of at most 6 concerts with Canvas 2D (`src/routes/timetable/share/timetable-image.ts`) after the tap, then calls `shareFile` (`src/lib/share/share-file.ts`), which accepts one file and downloads only the first.
-- My Artists has no header control. Discovery puts its onboarding progress into the shell's page header through `IPageHeaderSlot` (`portal="target.bind: headerSlot.element"`).
-- Guide moments are requested by a screen and shown by `GuideService`, which holds a moment back while a sheet, a dialog or the celebration after sign-up is open, and shows each one once per device. It does not hold one back during a guest's celebration, although global/guide-moment requires it: that celebration is an `<output>` and sets no flag (`guide-service.ts` `isBlocked`, `timetable-route.ts` `maybeCelebrate`).
-- A guest's hype levels are kept on the device; a guest has no Ticket Journey. Pressing 「🔔 チケット販売の通知を受け取る」 in the concert sheet leads a guest to sign-up, and then marks the concert as Tracking (route/timetable "Concert sheet").
+- Right after following, every artist is at the default Nearby. A guest who pressed Share then got a tier list with one full row and two empty ones. Two guide moments in a row (the My Artists tab, then the 🔥 dots) were meant to fix this, and stacked on top of the celebration and the home-area sheet.
+- The home-area sheet opens on arrival at the Timetable and My Artists with no explanation of what the home changes (`home-area-selector` "A person without a home is asked on the Timetable and My Artists").
+- On My Artists after a guest's hype change, the hype snack with its 「Sign Up」 action sat above the sign-up banner: two prompts to sign up at once.
+- The guest Tickets tab shows 「読み込みに失敗しました」: `TicketService/List` and `ResaleListingService/List` answer 401 to a guest (`tickets-route.ts` `load`), while roam-app-as-guest "Guest navigates to Tickets after timetable" requires the empty state.
+- Timetable cards show raw codes for venues outside Japan (`TW-TPE`, `SG-01`, `AU-VIC`, `AU-NSW`, `US-CA`, `US-NY`, `KR-41` seen on the preview): `displayName` in `src/entities/user.ts` returns the code when it is not a Japanese prefecture.
+- `ConcertService.ListByArtist(s)` returns past and upcoming concerts (usecase list-by-artist "Past concerts included"). Timetable drops the past ones, but Welcome's sample does not (it showed July 2026 on 2026-12-13), and Discovery's follow lookup counts them: back number, whose only concerts were in September 2026, got 「開催予定のライブが見つかりました！」 and counted toward the onboarding progress.
+- The campaign values of an arrival survive the move from an in-app browser to the device's browser (`BrowserHandoffGate.address`), and the first arrival of a tab is kept in sessionStorage until analytics reads it (`landing-visit-storage.ts`, which removes it on read).
+- `HypeSetBy` (DEFAULT or FAN) exists on every follow: proto `entity/v1/follow.proto`, backend `followed_artists.hype_set_by`, and `hypeSetBy` on a guest's follows kept on the device.
 
 ## Goals / Non-Goals
 
 **Goals:**
-- A guest can post a tier list within the first visit, and a fan can post their year from Timetable.
-- The tap on the share button reaches the device's share sheet without waiting for drawing.
+- A first visitor reaches value before being taught anything, and each thing they are taught is taught where it acts.
+- A friend who arrives from a tier list makes their own tier list within the first visit; any other visitor sees their Timetable first.
+- A fan with many follows can choose which artists the tier list shows without changing whom they are notified about.
+- Fixes for the defects the review found, and for every other instance of their class.
 
 **Non-Goals:**
+- A fifth hype level or any backend change: the four levels and `HypeSetBy` already carry what the Tier view needs.
 - Storing an image, or anything about a share, on a server.
-- Drawing with HTML-in-Canvas (decision 3).
+- Drawing with HTML-in-Canvas (decision 8).
 
 ## Decisions
 
-### 1. The tier list shows the hype levels, and the dots stay the control
+### 1. Teach in place, after value, once
 
-The tier list is another view of the hype levels the fan already sets on My Artists, so it needs no data and no editor of its own. Dragging artists between rows was considered instead of the dots. It takes more movement than one tap per level, and WCAG 2.5.7 (Dragging Movements, Level AA) would require a non-dragging alternative beside it, which is what the dots are.
+Every decision below follows one rule taken from published research on onboarding. NN/g found that people who read a tutorial before using a mobile app did not complete tasks more often than people who skipped it (70 participants: 91% and 94%), and recommends teaching at the moment of use instead ([Mobile-App Onboarding](https://www.nngroup.com/articles/mobile-app-onboarding/), [Mobile Tutorials](https://www.nngroup.com/articles/mobile-tutorials/)). Game tutorials teach one mechanic in the place it is used, with immediate feedback from the game itself ([Game Developer: immediate feedback](https://www.gamedeveloper.com/design/how-to-make-game-tutorials-better-immediate-feedback), [a hierarchy of learning](https://www.gamedeveloper.com/design/teaching-game-mechanics-a-hierarchy-of-learning)). So the revision removes the two guide moments that pointed elsewhere (the My Artists tab, the 🔥 dots), replaces the out-of-context home-area sheet with a prompt on the spot the home changes (decision 3), and keeps one moment, on the Tier view, whose feedback is the artist landing in AWAY (decision 6).
 
-Watch is left out because posting "I would not go" about an artist is awkward for a fan. Artists are drawn as names in their own colours (`artistHue`): the right to redistribute the photographs from fanart.tv has not been verified.
+### 2. Two onboarding stories, chosen by how the visitor arrived
 
-### 2. The live lineup replaces the list of 6 concerts
+| Arrival | Story |
+|---|---|
+| `utm_source=share` and `utm_campaign=tier` | Welcome → Discovery → 「次へ」 → My Artists, Tier view → Share → Timetable |
+| anything else (advertisements, search, a live lineup image, a direct visit) | Welcome → Discovery → 「完成しました！」 → Timetable; the tier list comes later from My Artists |
 
-Timetable keeps one share action with one meaning: the concerts the fan plans to attend. Two sets of images behind one action (the list for guests, the lineup for signed-in fans) would need a rule for which one appears. The consequence is that **a guest no longer shares concerts from Timetable**; they share the tier list. A guest who opens the share action learns that getting a concert's ticket alerts puts it into the images, and that action leads to sign-up, so the images become a reason to sign up.
+A friend who saw a tier list came to make one; showing them the Timetable first delays the thing they came for. A visitor from an advertisement came for concert alerts, which the Timetable shows. The story is chosen once, from the campaign values of the tab's first arrival, and kept on the device with the onboarding state until onboarding completes, because the landing visit itself is removed when analytics reads it. The onboarding state stays one latched yes/no (complete-onboarding): the story only changes where Discovery's link leads and where the tier list share leads next, and every screen stays reachable.
 
-The festival timetable's columns follow hype, not distance. A column per distance would show which region the fan lives in.
+### 3. The home area is asked by one router hook, on the spot it changes
 
-The year changes to the next one in December, because that is when people post plans for the new year.
+Two screens need the home area (the Timetable places concerts by it; the Tier view's HOME row means it), and both asked for it with their own code. Each route now declares `needsHomeArea` in its route configuration, and one router hook checks the home on every navigation to such a route and opens the home-area prompt. A new screen that needs the home declares it; no screen checks it itself.
 
-### 3. Images are drawn with Canvas 2D, before the tap
+The prompt replaces the sheet. It dims the screen except the spot whose meaning the home sets (the Timetable's HOME column, the Tier view's HOME row, the list view's Home dot), places its line and the existing `home-area-selector` beside the spot without covering it, and on the Timetable lets the concert cards fly into their columns once the home is chosen, so the fan sees what the choice did. It keeps the sheet's rules for who may close it, and it counts as an interruption for guide moments and the celebration, as the sheet did. The selector component is unchanged; only its container changes.
+
+### 4. My Artists has two views; the Tier view is where hype is set for the tier list
+
+The first design kept the 🔥 dots as the only control and drew the tier list from them. The preview showed the cost: the fan cannot see the tier list while setting it, so a guest pressed Share with everyone in NEARBY. The Tier view shows the rows of the image and lets the fan move artists between them; a move between AWAY, NEARBY and HOME is a hype change, saved exactly as a change with the dots, so there is one hype and two ways to set it. Each row states what its level notifies, so the fan learns the hype levels from the place they are set, and the move needs no snack.
+
+Moves work by dragging or by tapping the artist and then the row; the tap path satisfies WCAG 2.5.7 (Dragging Movements), which the first design cited against dragging alone. The two views switch with a swap tile modelled on Discovery's, and the last view is remembered as on Discovery. The list view's Share button switches to the Tier view instead of opening the preview, so the fan always sees and can adjust the rows before posting.
+
+There is no 「未分類」 row. An earlier draft of this revision put new follows there so that the fan would have to place each one; the owner rejected it because many artists rightly stay at Nearby, and forcing an action for each is the cost a tier list should not have. New follows stay at the default Nearby and need no action.
+
+### 5. 「載せない」 is kept on the device, apart from hype
+
+A fan with 30 follows may want a tier list of the 10 they care to show, without turning off the alerts for the other 20. 「載せない」 holds those artists and Watch artists (Watch means no alerts, and posting "I would not go" is awkward). Which artists are kept off is a choice about one image, not about notifications, so it is kept on the device, for guests and signed-in fans alike, and is not sent to the server. It survives sign-up on the same device. A new device starts with no artist kept off; the image still shows only the artists the fan follows at Home, Nearby or Away.
+
+### 6. One guide moment, on the Tier view
+
+The Tier view's moment `myArtists.tier` lights the first artist under NEARBY (under HOME when NEARBY is empty) with 「いちばんの推しを AWAY へ！」 when no follow has `HypeSetBy` FAN. Using `HypeSetBy` instead of "every level is Nearby" means a fan who once chose Nearby on purpose is not told again. The moment follows guide-moment as it is: it never blocks, so Share works while it shows, and any tap elsewhere ends it. The page shown to the owner had a 「あとで」 link in the bubble; it is left out because guide-moment forbids buttons in a moment and a tap anywhere already does what 「あとで」 would. The moments `timetable.myArtists` and `myArtists.hype` are removed (decision 1).
+
+### 7. The live lineup replaces the list of 6 concerts, for signed-in fans only
+
+Timetable keeps one share action with one meaning: the concerts the fan plans to attend. A guest has no Ticket Journey, so for a guest the lineup is always empty; the first design showed guests a preview that only said how to mark a concert. Account-only features are hidden from guests (roam-app-as-guest), so the action is now hidden for guests, who share the tier list instead.
+
+The festival timetable's columns follow hype, not distance. A column per distance would show which region the fan lives in. The year changes to the next one in December, because that is when people post plans for the new year.
+
+### 8. Images are drawn with Canvas 2D, before the tap
 
 Each image is 1080 × 1350 px (4:5). The preview draws every image when it opens, shows the resulting PNG itself, and hands over the same `File` on the tap. Drawing after the tap, as today, risks losing the transient user activation that `navigator.share()` requires, and the fan would see something other than what is posted. Each drawing waits for its fonts (`document.fonts.load`): Anton, which the virtual ticket already bundles, and Noto Sans JP.
 
@@ -44,70 +78,97 @@ The samples hold 8 artists and 9 concerts. For any other amount the lineup image
 | Festival timetable | y 446 to 1250 | One line per concert: a month takes as many lines as its fullest column. All 12 months are named (the sample names 8). |
 | Festival poster | y 372 to 1188 | From the bottom up: the 「チケット狙い中」 band, 3 concerts a line, then the Paid artists, with one size for each of AWAY, NEARBY and HOME (the sample draws the last two alike). Because the whole stack is scaled together, the band never meets the names. An artist with several concerts has the name once and one line of date and venue for each. |
 
+Porting showed two places where the rules above and the sample's own data disagree (compared pixel by pixel on 2026-12-11; both images match the sample exactly but for the first):
+
+- On the poster a HOME name is 58 px, smaller than a NEARBY one (70 px), because the spec draws a name larger the higher the hype level. In the sample this changes 「sumika」 alone.
+- In the lineup images a name too wide for its place shrinks to 18 px, not 24 px, before it is cut, and a date line to 16 px: at 24 px the sample's 「ずっと真夜中でいいのに。」 would be cut, and its longest date line needs 16 px.
+
 In the tier list the three rows are equal, as in the sample, until the tiles of one row would be too low for a 24 px name; that row then takes height from the others, and its neighbours' level names scale with their height. Sizes are settled while porting (task 3.1), where each case is drawn and looked at; the requirement to meet is that no text overlaps and the sample's own data comes out unchanged.
 
 HTML-in-Canvas would let the images reuse the app's CSS, as the virtual ticket already does where it is available. [Chrome ships it from 157](https://developer.chrome.com/blog/html-in-canvas). [WebKit](https://github.com/WebKit/standards-positions/issues/630) and [Mozilla](https://github.com/mozilla/standards-positions/issues/1076) are still discussing it (both read on 2026-12-11), and the fan app supports the latest Safari and Firefox, so the images would need the Canvas 2D drawing as well. Each drawing is one function from plain values to a canvas, so it can be replaced later.
 
 **The images look exactly like the samples in [`references/samples.html`](references/samples.html)**, which the owner asked for on 2026-12-11. Its `poster`, `grid` and `tier` functions draw them on the same 1080 × 1350 px canvas; the implementation ports those functions, keeping the layout, colours, fonts, background, crowd and wording, and replaces only the sample artists and concerts with the fan's own. A difference is allowed only for what the samples do not show: the count of what was left out, English text, other years, and the amounts below. The preview sheet and the header control follow the mock-ups in the same file for content and arrangement, and Material 3 and the app's tokens for measures. The artists' dates and venues in the file are invented.
 
-### 4. Where each value comes from
+**What the images no longer carry (revision of 2026-12-14).** The first preview drew the hashtag, a closing line (「君はどこまで行く?」, 「君の2027年は?」) and `liverty-music.app` at the bottom of every image. The owner rejected them: the hashtag belongs in the post's text, where X and Instagram make it a link, the closing line repeats the title, and the app's name is already at the top while the address is the post's link. All three images lose them, and the rows (tier list) or the concerts (lineup) take the freed height; the samples' layout is otherwise kept. This is the one deliberate difference from `references/samples.html`.
+
+### 9. Where each value comes from
 
 | Shown | Read from |
 |---|---|
-| Artist name, hype level | signed-in: `FollowService.List`; guest: the follows kept on the device |
+| Artist name, hype level, who set the level | signed-in: `FollowService.List`; guest: the follows kept on the device |
+| Artists kept off the tier list | the device (decision 5) |
 | Concert date, artist, venue | `ConcertService.ListFollowed` |
 | Paid, Tracking, Applied, Unpaid | `TicketJourneyService.List` |
 
 Timetable's route holds these already, but its filtered list is what the screen shows; the images read the unfiltered date groups.
 
-### 5. One preview component, opened with a list of images
+### 10. One preview component, opened with a list of images
 
 `share-preview` is a component on `bottom-sheet`. Its caller passes the images (a name, a text alternative and a draw function each), the hashtag text, the address, and the kind for analytics. It knows nothing about tiers or concerts. `shareFile` changes to accept one or more files and to download all of them when the browser cannot share files.
 
-### 6. Guidance reuses guide moments and adds one
 
-The new moment `timetable.myArtists` has its target in the bottom navigation bar, which sits outside the route; Timetable requests it and withdraws it on leaving, as other screens do. Today it would appear under a guest's celebration, and the tap that dismisses the celebration would end it. So the celebration overlay itself tells `PromptCoordinator` that it is open, from opening until its exit has finished, whichever celebration it shows; the Timetable route no longer does this for the one after sign-up alone. The overlay also stops closing on `pointerdown` and closes on `click` alone: today its fade can end while the finger is still down, and the `click` that follows counts as a tap outside the moment's target. The moment's condition (follows, and no hype level off the default) is the same as that of `myArtists.hype`, so a fan who has started is not told again.
+### 11. The celebration counts as an interruption
 
-The Share button in the header gets no guide moment. Its emphasis follows from the hype levels alone, so nothing has to be remembered on the device, and it does not flicker while the fan taps through the dots.
+Unchanged from the first design and already shipped: the celebration overlay itself tells `PromptCoordinator` that it is open, from opening until its exit has finished, and closes on `click` alone. With the moment to My Artists removed, this now protects the Tier view's moment and the home-area prompt's order instead.
 
-### 7. No separate link preview for a shared tier list
+### 12. No separate link preview for a shared tier list
 
 The proposal page suggested a link preview image for a shared tier list. It is left out: every share carries the image itself, and the address stays the Welcome address, which already has the site-wide preview. A preview per campaign would need Caddy or the backend to serve different HTML by query parameter, for the one case where a person copies the address without the image.
 
-### 8. Analytics events
+
+### 13. One sign-up prompt on a screen
+
+The sign-up banner is shown to every guest on the Timetable and My Artists. The hype snack's 「Sign Up」 action for guests duplicated it, so guests get no hype snack; in the Tier view nobody does, because the rows say what each level does. The rule is written once, in signup-prompt-banner, so that a later surface does not add a second prompt.
+
+### 14. Defects found in the review, by class
+
+| Class | Instances found | Fix |
+|---|---|---|
+| A guest screen reads an RPC that needs an account | Tickets (`TicketService/List`, `ResaleListingService/List`) | A guest's Tickets reads nothing from the server and shows the invitation. Task 10.4 searches every route a guest can open for the same class. |
+| A code shown where a name is expected | `displayName` and `translationKey` for codes outside Japan (concert cards, the concert page, Discovery's Concerts view) | A code outside Japan shows its country's name through `Intl.DisplayNames` with `type: 'region'`; every caller of both functions is checked. |
+| Past concerts read as upcoming | Welcome's sample, Discovery's follow snack and onboarding progress | Concerts before today's date in Japan are dropped where these read `ListByArtist(s)`; the Timetable already does. |
+| Two prompts to sign up at once | the guest hype snack | Decision 13. |
+
+### 15. Analytics events
 
 All are sent by the frontend. They carry no artist id, concert id or other fan detail.
 
 | Event | Properties | Answers |
 |---|---|---|
-| `share.preview.opened` (new) | `kind` (`tier`, `timetable`), `item_count`, `trace_id?` | How many fans get as far as seeing their image. `item_count` 0 is a fan sent to mark a concert |
-| `tier.shared` (new) | `outcome` (`completed`, `cancelled`, `downloaded`), `artist_count`, `trace_id?` | How many tier lists are posted |
-| `timetable.shared` (changed) | adds `images` (`poster`, `timetable`, `both`) | Which live lineup image fans post |
-| `guide.shown`, `guide.acted`, `guide.dismissed` (changed) | `moment` gains `timetable.myArtists` | Whether the lit tab brings fans to My Artists |
+| `share.preview.opened` | `kind` (`tier`, `timetable`), `item_count`, `trace_id?` | How many fans get as far as seeing their image |
+| `tier.shared` (changed) | `outcome`, `artist_count`, adds `excluded_count`, `trace_id?` | How many tier lists are posted, and whether fans use 「載せない」 |
+| `timetable.shared` | `outcome`, `concert_count`, `images`, `trace_id?` | Which live lineup image fans post |
+| `my_artists.view.changed` (new) | `view` (`list`, `tier`), `source` (`swap_tile`, `share_button`, `onboarding`), `trace_id?` | How fans reach the Tier view |
+| `home_area.prompt.shown` (new) | `surface` (`timetable`, `my_artists`), `is_onboarding`, `trace_id?` | How many people are asked for a home, and where |
+| `home_area.chosen` (new) | `surface` (`timetable`, `my_artists`, `settings`), `is_onboarding`, `trace_id?` | How many of them answer (with the event above, where they stop) |
+| `guide.shown`, `guide.acted`, `guide.dismissed` (changed) | `moment` gains `myArtists.tier` and loses `timetable.myArtists` and `myArtists.hype` | Whether the Tier view's moment leads to a move |
 
 Friends are the visits and sign-ups whose first campaign is `tier` or `timetable`.
 
-### 9. Preview: yes
+### 16. Preview: yes
 
-The release goes to the preview hostname first. The change reworks the steps after onboarding and adds a surface, and the part that matters, posting one or two images into X, LINE and Instagram, exists only on a real device.
+The release goes to the preview hostname first, as before. The revision reworks the first visit for every new visitor and adds a screen; the owner rejected the first preview, and the part that matters (the first visit on a phone, and posting into X, LINE and Instagram) exists only on a real device.
 
-### 10. Approval before archive: not asked again once the preview is approved
+### 17. Approval before archive: not asked again once the preview is approved
 
-The change alters the UI, so approval is needed; the owner gives it on the preview (decision 9).
+The change alters the UI, so approval is needed; the owner gives it on the preview (decision 16).
 
 ## Risks / Trade-offs
 
-- [An app such as X may accept only one image, or drop the text, from the share sheet on Android. Not verified.] → The owner tries it on the preview. One image is the default and the hashtag and address are drawn in the image, so the release does not depend on it.
+- [An app such as X may accept only one image, or drop the text, from the share sheet on Android. Not verified.] → The owner tries it on the preview. With the hashtag only in the text, an app that drops the text posts the image without the hashtag; the image still names the app at the top.
 - [The catalogue may hold few concerts for 2027. Not measured.] → A lineup of one concert is still drawn. The tier list, which needs no concert, is the main image for new visitors.
-- [A visitor from an advertisement opens the app inside X or YouTube, where sharing files may not work.] → `prepare-fan-web-for-public-launch` sends them to their own browser.
+- [A friend who opens the shared address in a new tab later, without campaign values, gets the standard story.] → They can still make a tier list from My Artists; the standard story is not worse than before.
+- [「載せない」 does not follow a signed-in fan to a new device.] → Decision 5: the image is the only thing it changes, and the new device shows every followed artist at its level.
 - [Hashtags are provisional.] → They are translation strings; changing them is a text change.
-- [A guest loses the list image on Timetable.] → Decision 2. `timetable.shared` from guests before and after the release shows whether anyone used it.
 
 ## Migration Plan
 
-1. The event catalogue merges first (frontend CI fails on an event that is not listed).
-2. Frontend merges in the order of tasks.md. **A frontend release to the preview waits while `prepare-fan-web-for-public-launch` holds one** (v1.192.1 was a pre-release on 2026-12-11): the two would ship together.
-3. Target: promoted to production by 2026-12-28.
-4. **This change is archived after `prepare-fan-web-for-public-launch`.** Its deltas for route/timetable, global/page-help and the story modify requirements which that change adds. If the two meet in another order, `openspec archive` refuses.
+1. The event catalogue merges first (frontend CI fails on an event that is not listed), with the removed moments taken out.
+2. Frontend works from `main`, which already holds the first implementation (#1272); the revision's tasks change that code. **Any frontend release from `main` before the revision lands ships the rejected first version**: no frontend release is cut for other work until section 11 of tasks.md, unless the owner asks for one.
+3. A frontend preview waits while `prepare-fan-web-for-public-launch` holds one.
+4. Target: promoted to production by 2026-12-28.
+5. **This change is archived after `prepare-fan-web-for-public-launch`.** Its deltas for route/timetable, global/page-help and the story modify requirements which that change adds. If the two meet in another order, `openspec archive` refuses.
 
-Rollback: release the previous frontend version. Nothing is stored.
+Pre-release `v1.193.0` (frontend 4d509431) went to the preview hostname on 2026-12-12, when no other change held it. There a guest went from Welcome through Discovery and Timetable to the tier list preview, with no console error. The owner rejected it on 2026-12-13 for the reasons in Context.
+
+Rollback: release the previous frontend version. Nothing is stored on a server; 「載せない」 is kept on the device and ignored by an older version.

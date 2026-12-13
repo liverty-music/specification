@@ -15,9 +15,27 @@ Every address the fan app hands to a share sheet or copies for sharing SHALL car
 A guest SHALL be able to go from Welcome to a shared tier list without an account, and a friend who opens the shared address SHALL be able to do the same.
 
 #### Scenario: From Welcome to a shared tier list
-- **WHEN** a new visitor starts from Welcome, follows artists on Discovery, sees their Timetable, opens My Artists from the lit tab, sets one artist to Away and shares the tier list
+- **WHEN** a new visitor with no campaign values starts from Welcome, follows artists on Discovery, chooses a home area on the Timetable, opens My Artists, taps Share, moves one artist to AWAY on the Tier view and shares the tier list
 - **THEN** the share sheet receives the tier list image and the Welcome address with `utm_campaign=tier`, and the visitor is still a guest
 
 #### Scenario: The friend starts
 - **WHEN** a friend opens that address and taps [Get Started]
 - **THEN** the friend reaches Discovery, and their events carry `utm_campaign=tier`
+
+### Requirement: A friend from a tier list makes one first
+
+A visitor whose first arrival in the tab carries `utm_source=share` and `utm_campaign=tier` SHALL follow the tier list story while onboarding: Welcome, then Discovery, whose onboarding progress leads with 「次へ」 to My Artists' Tier view, then the tier list's share, then the Timetable. Every other visitor SHALL follow the standard story: Welcome, then Discovery, then the Timetable, and makes a tier list later from My Artists. The story SHALL be chosen from the campaign values of the first arrival, as they survive the move to the device's browser (global/browser-handoff), and SHALL NOT change while the fan is onboarding. Each screen of either story SHALL stay reachable from the bottom navigation, as onboarding forces no navigation (stories/complete-onboarding).
+
+#### Scenario: The friend makes a tier list first
+- **WHEN** a friend opens the shared address, taps [Get Started], follows 5 artists and taps 「次へ」
+- **THEN** My Artists opens on the Tier view, the home-area prompt lights the HOME row, and after the friend chooses an area the Tier view's guide moment appears
+- **WHEN** the friend moves one artist to AWAY and completes the share of the tier list
+- **THEN** the Timetable opens
+
+#### Scenario: A visitor from an advertisement
+- **WHEN** a visitor arrives with `utm_source=x` and `utm_campaign=launch`, taps [Get Started] and follows 5 artists
+- **THEN** Discovery's progress becomes 「完成しました！」, which opens the Timetable
+
+#### Scenario: The friend leaves the share
+- **WHEN** a friend on the tier list story closes the share preview without sharing
+- **THEN** My Artists stays on the Tier view, and the Timetable tab opens the Timetable
