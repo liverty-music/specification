@@ -59,7 +59,7 @@ A fan with 30 follows may want a tier list of the 10 they care to show, without 
 
 ### 6. One guide moment, on the Tier view
 
-The Tier view's moment `myArtists.tier` lights the first artist under NEARBY with 「いちばんの推しを AWAY へ！」 when no follow has `HypeSetBy` FAN. Using `HypeSetBy` instead of "every level is Nearby" means a fan who once chose Nearby on purpose is not told again. The moment follows guide-moment as it is: it never blocks, so Share works while it shows, and any tap elsewhere ends it. The page shown to the owner had a 「あとで」 link in the bubble; it is left out because guide-moment forbids buttons in a moment and a tap anywhere already does what 「あとで」 would. The moments `timetable.myArtists` and `myArtists.hype` are removed (decision 1).
+The Tier view's moment `myArtists.tier` lights the first artist under NEARBY (under HOME when NEARBY is empty) with 「いちばんの推しを AWAY へ！」 when no follow has `HypeSetBy` FAN. Using `HypeSetBy` instead of "every level is Nearby" means a fan who once chose Nearby on purpose is not told again. The moment follows guide-moment as it is: it never blocks, so Share works while it shows, and any tap elsewhere ends it. The page shown to the owner had a 「あとで」 link in the bubble; it is left out because guide-moment forbids buttons in a moment and a tap anywhere already does what 「あとで」 would. The moments `timetable.myArtists` and `myArtists.hype` are removed (decision 1).
 
 ### 7. The live lineup replaces the list of 6 concerts, for signed-in fans only
 

@@ -34,7 +34,7 @@ A guide moment SHALL end when the fan uses its target, taps anywhere outside it,
 
 ### Requirement: Help replays a guide moment
 
-A help section that has a guide moment SHALL offer a 「チュートリアル」 (EN "Show me") button while that moment's target is on the screen, and no button while it is not (the bubble field on the Concerts view, the Tier view with no artist in a row). Pressing it SHALL close help and show that moment on the current screen whether or not it was seen, under the rules of this surface except that the screen's own condition is not checked.
+A help section that has a guide moment SHALL offer a 「チュートリアル」 (EN "Show me") button while that moment's target is on the screen, and no button while it is not (the bubble field on the Concerts view, the Tier view with no artist under NEARBY or HOME). Pressing it SHALL close help and show that moment on the current screen whether or not it was seen, under the rules of this surface except that the screen's own condition is not checked.
 
 #### Scenario: Replay the hype moment
 - **WHEN** a fan who has set hype levels before opens My Artists help on the Tier view and presses 「チュートリアル」 in the "Tier 表をシェア" section

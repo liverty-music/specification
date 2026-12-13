@@ -65,7 +65,7 @@ A move SHALL show no hype snack, because the row already says what the level doe
 
 ### Requirement: The Tier view's guide moment
 
-When the Tier view opens and no followed artist has a hype level set by the fan, My Artists SHALL show the guide moment `myArtists.tier` (global/guide-moment) on the first artist under NEARBY, with the line 「いちばんの推しを AWAY へ！」 (EN "Move your top fave to AWAY!"), for a guest and a signed-in fan alike. The fan's first move in the Tier view SHALL end it and count as using it. The Share button SHALL work while it is shown.
+When the Tier view opens and no followed artist has a hype level set by the fan, My Artists SHALL show the guide moment `myArtists.tier` (global/guide-moment) on the first artist under NEARBY, or under HOME when NEARBY is empty, with the line 「いちばんの推しを AWAY へ！」 (EN "Move your top fave to AWAY!"), for a guest and a signed-in fan alike. The fan's first move in the Tier view SHALL end it and count as using it. The Share button SHALL work while it is shown.
 
 #### Scenario: First visit to the Tier view
 - **WHEN** a guest whose 5 follows are all at the default Nearby opens the Tier view for the first time
