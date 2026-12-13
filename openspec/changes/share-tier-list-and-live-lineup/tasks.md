@@ -36,8 +36,8 @@
 
 ## 7. specification: event catalogue for the revision (components/infrastructure/fan/web/global/share-preview)
 
-- [ ] 7.1 In `docs/analytics/event-catalog.md`, add `my_artists.view.changed`, `home_area.prompt.shown` and `home_area.chosen`, add `excluded_count` to `tier.shared`, and in the guide events' moments add `myArtists.tier` and remove `timetable.myArtists` and `myArtists.hype` (design.md decision 15); merge, and verify the rows are on `main`
-- [ ] 7.2 Update `docs/fan-story-map.md` for the two onboarding stories, the home-area prompt in place of the sheet, the Tier view and the guide moments that remain; merge with 7.1
+- [x] 7.1 In `docs/analytics/event-catalog.md`, add `my_artists.view.changed`, `home_area.prompt.shown` and `home_area.chosen`, add `excluded_count` to `tier.shared`, and in the guide events' moments add `myArtists.tier` and remove `timetable.myArtists` and `myArtists.hype` (design.md decision 15); merge, and verify the rows are on `main`
+- [x] 7.2 Update `docs/fan-story-map.md` for the two onboarding stories, the home-area prompt in place of the sheet, the Tier view and the guide moments that remain; merge with 7.1
 
 ## 8. frontend: home area and onboarding stories (components/infrastructure/fan/web/global/home-area-selector, stories/recommend-liverty-music-to-a-friend)
 
