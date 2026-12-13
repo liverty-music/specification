@@ -8,8 +8,9 @@ change `add-fan-guide-moments` and outlives it, as
 
 It describes the app as the specs under
 `openspec/specs/components/infrastructure/fan/web/` and `openspec/specs/stories/`
-define it. App words are quoted in Japanese, exactly as the Japanese app shows
-them.
+define it, together with the delta specs of an open change under
+`openspec/changes/` where this map already shows that change. App words are
+quoted in Japanese, exactly as the Japanese app shows them.
 
 When an onboarding step, an interruption or a guide moment changes, update this
 document in the same change.
@@ -18,24 +19,64 @@ document in the same change.
 
 | Actor | Role in the stories |
 |---|---|
-| Guest | A visitor with no account. Follows artists, keeps a home area and hype levels on the device, and sees the Timetable. Has no ticket journey and no push. |
-| Signed-in fan | A fan with an account. Everything a guest does, plus the Concerts view, ticket journeys and push. |
+| Guest | A visitor with no account. Follows artists, keeps a home area, hype levels and the artists kept off the tier list on the device, sees the Timetable and makes a tier list. Has no ticket journey, no push and no live lineup images. |
+| Signed-in fan | A fan with an account. Everything a guest does, plus the Concerts view, ticket journeys, push and the live lineup images. |
 | Liverty Music | Finds the followed artists' concerts and pushes new concerts and ticket sale reminders. |
 | Hosted login | Zitadel's sign-up and sign-in pages, reached from a 「Sign Up」 or a log-in control. |
+
+## Words used here
+
+| Word | Meaning |
+|---|---|
+| Onboarding | The first-run state of a fan. It ends, once, at the first Timetable with a home area, loaded concerts and at least one follow, or at sign-in or sign-up. |
+| Hype | How far a fan would go for an artist: Watch, Home, Nearby or Away. A new follow starts at Nearby. It decides which new concerts are pushed. |
+| Tier view | The view of My Artists with the rows AWAY, NEARBY, HOME and 「載せない」. Moving an artist between the first three changes its hype; 「載せない」 keeps it off the image without changing its hype. |
+| Tier list image | The image of the Tier view's AWAY, NEARBY and HOME rows that a fan posts. |
+| Live lineup images | A festival poster and a festival timetable of the concerts the fan marked in their ticket journey. |
+| Share preview | The bottom sheet that shows an image before the fan posts it. |
+| Home-area prompt | The dimmed overlay that asks for the home area and leaves lit the spot the home changes. |
+| Guide moment | A glow on one control and one line next to it, shown once. |
+
+## Two onboarding stories
+
+How the visitor first arrived decides where onboarding leads. A friend who saw a
+shared tier list came to make one; everyone else came for concerts. The story is
+chosen once, from the first arrival's campaign values, and forces no
+navigation: every screen stays reachable from the bottom navigation.
+
+```mermaid
+flowchart TD
+    W[Welcome] --> D[Discovery: follow artists]
+    D --> Q{Arrived from a shared<br/>tier list?}
+    Q -- "no: 「完成しました！」" --> T[Timetable]
+    T -.-> L[My Artists: tier list, later]
+    Q -- "yes: 「次へ」" --> V[My Artists: Tier view]
+    V --> S[Share the tier list]
+    S -- "shared or downloaded" --> T2[Timetable]
+```
+
+| Story | Arrival | Order |
+|---|---|---|
+| Standard | Advertisements, search, a shared live lineup image, a direct visit | Welcome → Discovery → Timetable; the tier list comes later from My Artists |
+| Tier list | `utm_source=share` and `utm_campaign=tier` | Welcome → Discovery → Tier view → Share → Timetable |
+
+A friend who closes the share preview without sharing stays on the Tier view and
+reaches the Timetable from its tab.
 
 ## Story map
 
 The scores are an **estimate**, read from the specs and from walking first
 sessions through the code, of how easily a fan gets through a step without
 help: 5 means the screen says everything needed, 1 means fans do not find it.
-They are not measurements; PostHog's `guide.*` events and session recordings
-are what confirm them. Steps scored 1 or 2 are under
-[Where fans stop](#where-fans-stop).
+They are not measurements; PostHog's events and session recordings are what
+confirm them. The scores of the home-area prompt, the Tier view and sharing are
+estimates from the specs alone: nobody has walked them in the app yet. Steps
+scored 1 or 2 are under [Where fans stop](#where-fans-stop).
 
 ### Backbone
 
-The seven activities of the first sessions, in the order a new fan meets them.
-Scores are after this change.
+The activities of the first sessions, in the order a fan on the standard story
+meets them. A friend from a tier list does 推しを見せる before タイムテーブルを見る.
 
 ```mermaid
 journey
@@ -46,35 +87,43 @@ journey
     section アーティストを集める
       Follow by tapping a bubble: 4: Guest
       Follow from search: 4: Guest
-      See the progress row fill: 4: Guest
+      See the progress ring fill: 4: Guest
     section タイムテーブルを見る
-      Choose the home area: 4: Guest
+      Choose the home area in place: 4: Guest
       Read the light celebration: 5: Guest
       Open a concert: 4: Guest
+    section 推しを見せる
+      Open the Tier view: 3: Guest, Signed-in fan
+      Move an artist to AWAY: 4: Guest, Signed-in fan
+      Share the tier list: 4: Guest, Signed-in fan
     section チケットを逃さない
       Press 🔔 on a concert: 4: Guest, Signed-in fan
       Choose Sign Up in the dialog: 4: Guest, Hosted login
-    section 熱量を伝える
-      Change the 🔥 dots: 4: Guest, Signed-in fan
-      Read the hype snack: 4: Guest, Signed-in fan
     section 登録して通知を受け取る
-      Sign up from a banner, 🔔 or a snack: 4: Guest, Hosted login
+      Sign up from a banner or 🔔: 4: Guest, Hosted login
       Turn push on: 3: Signed-in fan
     section 近くのライブを探す
       Open the Concerts view: 4: Signed-in fan
       Change the area and the period: 3: Signed-in fan
       Follow from a nearby concert: 4: Signed-in fan
+    section 参戦予定を見せる
+      Share the live lineup images: 3: Signed-in fan
 ```
 
 ### 知る (Welcome)
 
-Source: `route/welcome`, `global/coach-mark`.
+Source: `route/welcome`, `global/coach-mark`, `global/browser-handoff`.
 
-- Welcome's demo plays a mock push notification, then an interactive timetable.
-  Its coach mark points at the first card; it is the only coach mark in the app.
+- Welcome's demo plays a mock push notification, then an interactive timetable
+  of upcoming concerts only. Its coach mark points at the first card; it is the
+  only coach mark in the app.
 - A card opens the real concert sheet, which on Welcome shows no 🔔 button, no
   push line and no guide moment (route/welcome "Card opens the real detail view").
-- [Get Started] starts onboarding on Discovery.
+- A friend from a shared image reads what they can make next to [Get Started]:
+  「あなたも推しの遠征 Tier 表を作ろう」 for a tier list, 「推しを選ぶと、あなたのタイムテーブルが作れます」
+  for a live lineup image.
+- [Get Started] starts onboarding on Discovery. In the in-app browser of a
+  social or messaging app, the handoff dialog first offers the usual browser.
 
 ### アーティストを集める (Discovery, artist bubbles)
 
@@ -90,14 +139,17 @@ journey
     section More
       Search by name: 4: Guest
       Genre chips: 3: Guest
-      Progress row reaches the Timetable link: 4: Guest
+      Progress ring becomes its link: 4: Guest
 ```
 
 - A fan who follows no artist gets the bubble field's guide moment once the
   first name shows: 「気になるアーティストをタップしてフォローしよう！」.
-- Each follow that finds concerts shows a snack: the artist has concerts.
-- The onboarding progress row under the genre chips becomes the link to the
-  Timetable when it is ready.
+- Each follow that finds upcoming concerts shows a snack: the artist has
+  concerts.
+- The onboarding progress ring at the trailing end of the page header
+  (「完成まで」 and a percentage) becomes a link at 100%: 「完成しました！」 to the
+  Timetable on the standard story, 「次へ」 to the Tier view on the tier list
+  story.
 - A guest sees no swap tile; `/discovery?view=concerts` opens the bubbles for
   a guest.
 
@@ -105,14 +157,51 @@ journey
 
 Source: `route/timetable`, `global/home-area-selector`, `global/celebration-overlay`.
 
-- With no home area, the home-area sheet asks first: 「HOMEエリアを選択」 /
-  「住んでるエリアを教えてね！近くのライブを HOME に並べるよ」. A guest is
-  asked here and on My Artists only, never on the Concerts view.
+- With no home area, the home-area prompt dims the screen except the HOME
+  column: 「あなたの地元のライブは、ここに並ぶよ。地元はどこ？」. After the choice
+  the concert cards fly into their columns. A friend from a tier list has
+  already chosen on the Tier view and is not asked again.
 - The light celebration: 「タイムテーブル完成！」 with the counts, once.
   Onboarding latches as completed on a meaningful arrival (at least one follow).
 - An empty Timetable offers 「アーティストを探す」 (Discovery) and, to a
   signed-in fan only, 「ライブを探す」 (the Concerts view).
-- A guest sees the signup banner 「新着ライブ通知を受け取ろう！」 [Sign Up].
+- A guest sees the signup banner 「新着ライブ通知を受け取ろう！」 [Sign Up], and no
+  share action.
+
+### 推しを見せる (My Artists, the tier list)
+
+Source: `route/my-artists`, `global/share-preview`,
+`global/home-area-selector`, `global/page-help`.
+
+```mermaid
+journey
+    title 推しを見せる (scores are an estimate)
+    section Open
+      Find the Tier view: 3: Guest, Signed-in fan
+      Choose the home area if none: 4: Guest
+    section Arrange
+      Follow the moment on the top fave: 4: Guest, Signed-in fan
+      Move artists between rows: 4: Guest, Signed-in fan
+    section Post
+      Press Share: 5: Guest, Signed-in fan
+      Choose an app and post: 4: Guest, Signed-in fan
+```
+
+- A swap tile switches between the list (🔥 dots) and the Tier view, and My
+  Artists remembers the last view. Share on the list view opens the Tier view;
+  Share on the Tier view opens the share preview.
+- A move by dragging, or by tapping the artist and then the row, saves the hype
+  like the dots do. Each row says which concerts are pushed at its level.
+- With no home area, the home-area prompt lights the HOME row (on the list
+  view, the first row's Home dot). After onboarding a guest may answer 「あとで」.
+- When no follow has a hype level the fan set, the Tier view's guide moment says
+  「いちばんの推しを AWAY へ！」.
+- The post carries the image, the hashtag `#遠征Tier表` as text and the Welcome
+  address with the tier list's campaign values, so a friend starts on the tier
+  list story.
+- A signed-in fan's hype change with the dots shows a snack saying where new
+  concerts are pushed. A guest gets none: the sign-up banner is the one prompt
+  to sign up.
 
 ### チケットを逃さない (concert sheet)
 
@@ -155,17 +244,19 @@ Source: `route/my-artists`, `global/page-help`.
 
 ### 登録して通知を受け取る
 
-Source: `stories/sign-up-or-sign-in`, `global/post-signup-dialog`,
-`global/notification-prompt`.
+Source: `stories/sign-up-or-sign-in`, `global/signup-prompt-banner`,
+`global/post-signup-dialog`, `global/notification-prompt`.
 
 - Sign-up starts only from a control the fan chooses: the Timetable and My
-  Artists banners, a Concert page, the 🔔 dialog's 「Sign Up」, the hype snack's
-  「Sign Up」, the out-of-range notice's 「Sign Up」 and Settings.
+  Artists banners, a Concert page, the 🔔 dialog's 「Sign Up」, the out-of-range
+  notice's 「Sign Up」 and Settings. While the banner shows, no snack, other
+  banner or guide moment offers sign-up.
 - After a sign-up (not from 🔔, not from a Concert page) the post-signup
   celebration plays: 「ようこそ！もうライブは見逃さない」 /
   「新着ライブは」「Liverty Music にお任せ！」, then the post-signup dialog asks
   for push and the home-screen install, one thing per step.
-- Seen guide moments stay seen through sign-up and sign-in.
+- Seen guide moments stay seen, and artists kept off the tier list stay kept
+  off, through sign-up and sign-in on the same device.
 
 ### 近くのライブを探す (Discovery, the Concerts view)
 
@@ -179,6 +270,18 @@ Source: `route/discovery`, `stories/find-concerts-nearby`.
   「エリアと期間を変える」.
 - A concert sheet opened here offers 「Follow」 on the right of the artist name.
 
+### 参戦予定を見せる (Timetable, the live lineup)
+
+Source: `route/timetable`, `global/share-preview`.
+
+- A signed-in fan's share action on the Timetable makes the two live lineup
+  images of one year's concerts marked Paid, Tracking, Applied or Unpaid, the
+  next year's from December.
+- With no marked concert, the preview says to open one and get its ticket
+  alerts, and offers no share button.
+- The fan posts either image or both, with the hashtag (`#2027年参戦予定`) as
+  text and the Welcome address with the timetable's campaign values.
+
 ## Interruptions
 
 Every surface that appears over or beside a step without the fan asking for it.
@@ -187,28 +290,31 @@ A guide moment never shows while one marked **blocks moments** is open.
 | Surface | Where | When | Blocks moments |
 |---|---|---|---|
 | Coach mark | Welcome | The demo timetable becomes interactive | — (Welcome has no moment) |
-| Onboarding progress row | Discovery | A fan in onboarding, on the bubbles | No |
-| Follow snack | Discovery | A follow finds concerts | No |
-| Home-area sheet | Timetable, My Artists; the Concerts view as its area selector | No home area | Yes |
+| Handoff dialog | Welcome, and any screen with a follow | A guest with no follow, in an in-app browser, taps [Get Started] or follows | Yes |
+| Onboarding progress ring | Discovery | A fan in onboarding, on the bubbles | No |
+| Follow snack | Discovery | A follow finds upcoming concerts | No |
+| Home-area prompt | Timetable, My Artists | No home area | Yes |
 | Light celebration | Timetable | First meaningful arrival in onboarding | Yes |
 | Post-signup celebration | Timetable | After a sign-up, not from 🔔 or a Concert page | Yes |
 | Post-signup dialog | Timetable | After the celebration, or after closing the sheet of a 🔔 sign-up | Yes |
 | Signup prompt banner | Timetable, My Artists | A guest | No |
 | PWA install banner | Every tab | A signed-in fan after onboarding | No |
-| Hype snack | My Artists | A hype change | No |
+| Hype snack | My Artists, list view | A signed-in fan's hype change with the dots | No |
 | Push offer | Concert sheet, hype snack | Push is off for this browser | No |
 | Out-of-range notice | Concert sheet | The hype level does not cover the concert | No |
 | 🔔 sign-up dialog | Concert sheet | A guest presses 🔔 | Yes |
 | Help sheet | Discovery, Timetable, My Artists | Only from the action menu's help item | Yes |
 
-Help no longer opens on its own; each help section with a moment ends with
+The share preview is a bottom sheet too, so it blocks moments, but the fan
+opens it. Help never opens on its own; each help section with a moment ends with
 「チュートリアル」, which replays it.
 
 ## Guide moments
 
-One glow on the control and one line next to it; no dimmed screen, no steps.
-Each shows once per device; it counts as seen after 3 seconds on screen or when
-the fan uses its target. Rules: `global/guide-moment`.
+A new fan is taught each thing where it acts, after they have seen something of
+value. Each moment is one glow on the control and one line next to it; no dimmed
+screen, no steps. Each shows once per device; it counts as seen after 3 seconds
+on screen or when the fan uses its target. Rules: `global/guide-moment`.
 
 | Moment id | Screen | Target | Line | Shown when | Used when |
 |---|---|---|---|---|---|
@@ -216,16 +322,15 @@ the fan uses its target. Rules: `global/guide-moment`.
 | `discovery.swap` | Discovery, bubbles | The swap tile | すぐに行けるライブも見てみよう！ | Signed in, onboarding complete, at least one follow, never switched views on this device | The swap tile tap |
 | `concerts.filter` | Discovery, Concerts view | The action menu button | 遠征するときはココを変更！ | The list or the empty state shows | The action menu opens |
 | `sheet.notify` | Concert sheet (not Welcome) | The 🔔 button | 気になるライブは見逃しNG！ | A concert with no status, and no journey at all | The 🔔 press |
-| `myArtists.hype` | My Artists | The first row's 🔥 dots | Hype（熱量）に合わせて 🔥 を変えてみよう！ | At least one follow, all at Nearby, after the home-area sheet | The first hype change |
+| `myArtists.tier` | My Artists, Tier view | The first artist under NEARBY, or under HOME when NEARBY is empty | いちばんの推しを AWAY へ！ | No follow has a hype level set by the fan | The first move in the Tier view |
 
 They are reported as `guide.shown`, `guide.acted` and `guide.dismissed`
 (`docs/analytics/event-catalog.md`).
 
 ## Where fans stop
 
-Found by walking first sessions through the code (frontend `main` at
-0703699e and 1024b07c) and a Playwright run with the backend mocked, before
-this change. The fix of each is in `add-fan-guide-moments`.
+Found by walking first sessions through the code and on the preview hostname,
+with the fix the specs now hold.
 
 | Where | What happened | Fix |
 |---|---|---|
@@ -235,12 +340,24 @@ this change. The fix of each is in `add-fan-guide-moments`.
 | Concert sheet | A guest's 🔔 jumped to hosted sign-up with no word of why | The 🔔 sign-up dialog |
 | After a 🔔 sign-up | The fan came back to a confetti celebration and a notification step about new concerts, not the concert asked about | No celebration; the push step after the sheet, 「あとはプッシュ通知をオンにするだけ！」 |
 | Concerts view, Timetable | A guest was asked for an area twice | No Concerts view for a guest |
-| My Artists | The 🔥 dots were not recognised as a control | The hype dots' moment |
+| Timetable, My Artists | A home-area sheet asked on arrival with no word of what the home changes | The home-area prompt, on the spot the home changes |
+| First session | Three things were taught before the fan saw any value: the home-area sheet, a moment on the My Artists tab and one on the 🔥 dots | One moment, on the Tier view |
+| My Artists | Right after following every artist is at Nearby, and the dots did not show the tier list, so the first image had one full row | The Tier view, where the fan arranges the rows they post |
+| My Artists | A guest's hype snack offered 「Sign Up」 above the sign-up banner | No hype snack for a guest |
+| Tickets | A guest saw 「読み込みに失敗しました」 | The invitation, with nothing read from the server |
+| Concert cards | Venues outside Japan showed region codes | The country's name |
+| Welcome, Discovery | Past concerts showed as upcoming | Only concerts from today on |
 | Everywhere | The home area was called ホームエリア, 居住エリア and HOMEエリア | HOMEエリア everywhere |
 
-Still open, to confirm with `guide.*` events and session recordings:
+Still open, to confirm with the events and session recordings:
 
 - Turning push on after sign-up (scored 3): how many fans decline the browser
   prompt.
 - Changing the Concerts view's area and period (scored 3): whether the
   filter's moment leads to a change.
+- Finding the Tier view (scored 3): which way fans reach it
+  (`my_artists.view.changed`).
+- Sharing the live lineup images (scored 3): how many fans have a marked
+  concert when they open the preview (`share.preview.opened`).
+- The home-area prompt: how many people who are asked answer
+  (`home_area.prompt.shown`, `home_area.chosen`).
