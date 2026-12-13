@@ -87,7 +87,7 @@ journey
     section アーティストを集める
       Follow by tapping a bubble: 4: Guest
       Follow from search: 4: Guest
-      See the progress row fill: 4: Guest
+      See the progress ring fill: 4: Guest
     section タイムテーブルを見る
       Choose the home area in place: 4: Guest
       Read the light celebration: 5: Guest
@@ -139,16 +139,17 @@ journey
     section More
       Search by name: 4: Guest
       Genre chips: 3: Guest
-      Progress row reaches its link: 4: Guest
+      Progress ring becomes its link: 4: Guest
 ```
 
 - A fan who follows no artist gets the bubble field's guide moment once the
   first name shows: 「気になるアーティストをタップしてフォローしよう！」.
 - Each follow that finds upcoming concerts shows a snack: the artist has
   concerts.
-- The onboarding progress row under the genre chips becomes a link when it is
-  ready: 「完成しました！」 to the Timetable on the standard story, 「次へ」 to the
-  Tier view on the tier list story.
+- The onboarding progress ring at the trailing end of the page header
+  (「完成まで」 and a percentage) becomes a link at 100%: 「完成しました！」 to the
+  Timetable on the standard story, 「次へ」 to the Tier view on the tier list
+  story.
 - A guest sees no swap tile; `/discovery?view=concerts` opens the bubbles for
   a guest.
 
@@ -290,7 +291,7 @@ A guide moment never shows while one marked **blocks moments** is open.
 |---|---|---|---|
 | Coach mark | Welcome | The demo timetable becomes interactive | — (Welcome has no moment) |
 | Handoff dialog | Welcome, and any screen with a follow | A guest with no follow, in an in-app browser, taps [Get Started] or follows | Yes |
-| Onboarding progress row | Discovery | A fan in onboarding, on the bubbles | No |
+| Onboarding progress ring | Discovery | A fan in onboarding, on the bubbles | No |
 | Follow snack | Discovery | A follow finds upcoming concerts | No |
 | Home-area prompt | Timetable, My Artists | No home area | Yes |
 | Light celebration | Timetable | First meaningful arrival in onboarding | Yes |
