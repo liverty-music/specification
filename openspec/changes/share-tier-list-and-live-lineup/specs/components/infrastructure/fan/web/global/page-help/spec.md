@@ -21,9 +21,11 @@ The help bottom-sheet SHALL display page-specific guide content when opened. Onl
 - **THEN** the sheet renders four sub-sections:
   - "ステージレーンの読み方" / "Reading the Stage Lanes" — containing the description that followed artists' concerts are shown by distance, and the explanation list of the three stage lanes: HOME, NEAR, and AWAY
   - "ライブ詳細を見る" / "Viewing Concert Details" — containing the tip that tapping a concert card opens the concert detail
-  - "タイムテーブルを共有" / "Sharing Your Timetable" — containing the description that the share action makes festival-style images of the concerts the fan has marked, and how to mark one: for a signed-in fan, by setting its ticket status in the concert detail; for a guest, by getting its ticket alerts in the concert detail, which asks the guest to sign up
+  - "タイムテーブルを共有" / "Sharing Your Timetable" — for a signed-in fan only — containing the description that the share action makes festival-style images of the concerts the fan has marked, and that a concert is marked by setting its ticket status in the concert detail
   - "困ったときは" / "If you're stuck"
 - **AND** the HOME, NEAR and AWAY labels use the home, near and away stage colors
+- **WHEN** the help bottom-sheet opens on the Timetable page for a guest
+- **THEN** the sheet renders "ステージレーンの読み方", "ライブ詳細を見る" and "困ったときは", and no "タイムテーブルを共有" section
 
 #### Scenario: My Artists help content
 
@@ -33,8 +35,7 @@ The help bottom-sheet SHALL display page-specific guide content when opened. Onl
     - The description sentence: JA `Hype（熱量）で通知の範囲が変わります。` / EN `Hype controls how far away you get notified.` (the dots on each row explain themselves; the help does not describe them)
     - The tier table (see "Hype tier table is a 3-column grid") explaining the four hype tier values: `Watch / 通知なし` · `Home / HOMEエリアのライブを通知` · `Nearby / 近くのライブも通知` · `Away / 全てのライブを通知`
     - A practical tip: JA `遠征してでも見たいアーティストは Away に設定してみましょう！` / EN `Set artists you'd travel for to Away to never miss them!`
-    - While the fan follows at least one artist (the 🔥 dots are shown), the 「チュートリアル」 button that replays the hype dots' guide moment
-  - "Tier 表をシェア" / "Sharing Your Tier List" — containing the description that the Share button at the top of the page makes a tier list image from the hype levels
+  - "Tier 表をシェア" / "Sharing Your Tier List" — containing the description that the swap tile at the bottom switches between the list and the Tier view, that moving an artist between AWAY, NEARBY and HOME in the Tier view changes its Hype, that 「載せない」 keeps an artist off the image without changing its Hype, and that the Share button at the top of the page makes the tier list image; while the Tier view shows at least one artist, the 「チュートリアル」 button that replays the Tier view's guide moment
   - "フォロー解除" / "Unfollowing" — containing the sentence that the followed artists count against the follow limit (for a signed-in fan, the plan's limit, with Settings showing the bigger plans; for a guest, 30 artists, with signing up opening the bigger plans), and: JA `画面下中央のアクションメニューで「編集」を選ぶと、各行に削除ボタンが表示され、フォローを解除できます。` / EN `Choose Edit in the action menu at the bottom centre to show a remove button on each row and unfollow artists.`
   - "困ったときは" / "If you're stuck"
 - **AND** the help text does not mention a slider, a header Edit control, a long-press gesture, or a menu at the bottom right (the action menu is centred in the bottom navigation bar)

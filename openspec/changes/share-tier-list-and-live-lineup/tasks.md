@@ -30,8 +30,41 @@
 - [x] 5.1 Show the Welcome line for the campaigns `tier` and `timetable`; verify tests for welcome "From a tier list on X" and "Any other visitor"
 - [x] 5.2 Write the story's Playwright test for "From Welcome to a shared tier list" and "The friend starts", at a phone's width against a local build with `navigator.share` replaced; verify it passes
 
-## 6. frontend: preview and release
+## 6. frontend: first preview
 
-- [x] 6.1 Once no other change holds a frontend preview, publish the pre-release; verify on `https://preview.liverty-music.app` that a guest reaches the tier list preview from Welcome
-- [ ] 6.2 Owner, on an Android phone: on the preview hostname post the tier list, then one and both live lineup images, as far as the composer of X, LINE and Instagram (no need to publish), and approve the change; the session records in design.md which apps took two images and the text
-- [ ] 6.3 Promote the release; verify in production, read-only, that My Artists shows the Share button and that PostHog receives `share.preview.opened`
+- [x] 6.1 Once no other change holds a frontend preview, publish the pre-release; verify on `https://preview.liverty-music.app` that a guest reaches the tier list preview from Welcome (owner rejected it on 2026-12-13; the revision follows in sections 7 to 11)
+
+## 7. specification: event catalogue for the revision (components/infrastructure/fan/web/global/share-preview)
+
+- [ ] 7.1 In `docs/analytics/event-catalog.md`, add `my_artists.view.changed`, `home_area.prompt.shown` and `home_area.chosen`, add `excluded_count` to `tier.shared`, and in the guide events' moments add `myArtists.tier` and remove `timetable.myArtists` and `myArtists.hype` (design.md decision 15); merge, and verify the rows are on `main`
+
+## 8. frontend: home area and onboarding stories (components/infrastructure/fan/web/global/home-area-selector, stories/recommend-liverty-music-to-a-friend)
+
+- [ ] 8.1 Add `needsHomeArea` to the route configuration of the Timetable and My Artists, and one router hook that opens the home-area prompt when the person has no home (design.md decision 3); remove each route's own check and the home-area sheet; verify tests for home-area-selector "A guest reaches the Timetable without a home", "New account without a home opens the Timetable", "Signed-in fan without a home opens My Artists", "Sheet left without a choice", "Guest after onboarding closes the sheet" and "Concert page does not ask", and sign-up-or-sign-in "Sign-up from the concert page without a home"
+- [ ] 8.2 Build the home-area prompt: the dim layer with the spot left clear, the line and `home-area-selector` beside the spot, dialog semantics and focus kept inside, 「あとで」 for a guest after onboarding, and register it with `PromptCoordinator`; on the Timetable, animate the cards into their columns after the choice (none under reduced motion); verify "The prompt does not hide what it explains" at 320 px and 375 px, celebration-overlay "Celebration plays after the home-area sheet closes" and "Celebration gated on timetable readiness", guide-moment "Home-area sheet open", complete-onboarding "Completion latches after choosing the home area on arrival" and timetable "Home area chosen on arrival, timetable served from session data", and report `home_area.prompt.shown` and `home_area.chosen`
+- [ ] 8.3 Choose and keep the onboarding story from the tab's first arrival (design.md decision 2); make Discovery's progress link 「次へ」 to the Tier view for the tier list story, and open the Timetable after a completed share or download on that story; verify discovery "A friend from a tier list", my-artists "Share from the Tier view", and the story's "The friend makes a tier list first", "A visitor from an advertisement" and "The friend leaves the share"
+- [ ] 8.4 Show Welcome's line by campaign (`tier`, `timetable`); verify welcome "From a tier list on X" and "Any other visitor"
+
+## 9. frontend: My Artists views (components/infrastructure/fan/web/route/my-artists)
+
+- [ ] 9.1 Add the list and Tier views with the swap tile, the address `view=tier`, the remembered view and Edit switching to the list view, reporting `my_artists.view.changed` (M3 measures from the `m3-design` skill); verify tests for "Switching views", "The last view is remembered", "The device keeps nothing", "Edit from the Tier view" and "Link to the Tier view"
+- [ ] 9.2 Build the Tier view's rows with their notification lines, moves by drag and by tap-then-row, hype saves as with the dots, 「載せない」 kept on the device and forgotten on unfollow (design.md decisions 4 and 5); verify tests for "Rows follow the hype levels", "Right after following", "Move to AWAY by tapping", "Keep an artist off the image", "Bring a Watch artist onto the image" and "Save fails", and keyboard and screen-reader use of a move
+- [ ] 9.3 Make the header Share switch to the Tier view on the list view and open the preview on the Tier view, disabled when no artist is in a row; draw the tier list from the Tier view's rows and add `excluded_count` to `tier.shared`; verify "Share from the list view", "Everyone kept off the image", "Edit mode" and the image's "Rows follow the Tier view"
+- [ ] 9.4 Replace the guide moments `myArtists.hype` and `timetable.myArtists` with `myArtists.tier` (design.md decision 6), and remove the code of the two; verify "First visit to the Tier view", "Sharing without moving" and "A fan who set a level before"
+- [ ] 9.5 Show the hype snack to signed-in fans only and not for moves in the Tier view; verify my-artists "Guest picks Home" and the other scenarios of "A hype change says where new concerts are pushed", and signup-prompt-banner "A guest changes a hype level on My Artists" and "The concert sheet's notification button"
+
+## 10. frontend: images, Timetable and fixes
+
+- [ ] 10.1 Remove the hashtag, closing line and address from the three drawings and give their height to the rows or concerts; put the hashtag into the share text (design.md decision 8); verify my-artists "Nothing below the rows" and "More artists than fit", the lineup scenarios "A full year" and "More concerts than fit", and look at the PNGs of task 3.1 and 4.2 again in both languages
+- [ ] 10.2 Hide Timetable's share action from guests; verify timetable "A guest sees no share action" and "A fan has marked no concert", and update `e2e/functional/timetable-share.spec.ts`
+- [ ] 10.3 Update the Timetable and My Artists help sections; verify page-help "Timetable help content" for a fan and a guest, and "My Artists help content"
+- [ ] 10.4 Make a guest's Tickets read nothing from the server and show the invitation, then search every route a guest can open for another call that needs an account (design.md decision 14) and fix each; verify roam-app-as-guest "Guest navigates to Tickets after timetable" with a test that fails before the fix
+- [ ] 10.5 Show a country's name for an area code outside Japan in `displayName` and `translationKey`, checking every caller; verify i18n "A venue outside Japan" with a test that fails before the fix
+- [ ] 10.6 Drop concerts before today's date in Japan from Welcome's sample and from Discovery's follow lookup; verify welcome "No past concert in the preview", discovery "Only past concerts" and "No notification for an artist with only past events", each with a test that fails before the fix
+- [ ] 10.7 Update the story's Playwright test "From Welcome to a shared tier list" and "The friend starts" for the new path, at a phone's width against a local build with `navigator.share` replaced; verify it passes
+
+## 11. frontend: preview and release
+
+- [ ] 11.1 Once no other change holds a frontend preview, publish the pre-release; verify on `https://preview.liverty-music.app` both onboarding stories as a guest, the home-area prompt on the Timetable and the Tier view, and that no console error appears
+- [ ] 11.2 Owner, on an Android phone: walk through both onboarding stories on the preview hostname, post the tier list, then one and both live lineup images, as far as the composer of X, LINE and Instagram (no need to publish), and approve the change; the session records in design.md which apps took two images and the text
+- [ ] 11.3 Promote the release; verify in production, read-only, that My Artists shows the swap tile and the Share button and that PostHog receives `share.preview.opened` and `my_artists.view.changed`

@@ -34,7 +34,7 @@ When a preview has two images, each SHALL be selectable on its own, the first SH
 
 ### Requirement: The chosen images are handed to the device
 
-The share button SHALL hand the chosen images, the image's hashtag as text, and the Welcome address carrying the share's campaign values (stories/recommend-liverty-music-to-a-friend) to the device's share sheet in one share. Where the browser cannot share files, every chosen image SHALL be downloaded instead. The preview SHALL close after a share completes or the images are downloaded, and SHALL stay open with its selection when the fan cancels. When the share fails, the app SHALL show an error snack and the preview SHALL stay open.
+The share button SHALL hand the chosen images, the share's hashtag as text (`#遠征Tier表` for the tier list, `#2027年参戦予定` with the year in question for the live lineup; the images themselves carry no hashtag), and the Welcome address carrying the share's campaign values (stories/recommend-liverty-music-to-a-friend) to the device's share sheet in one share. Where the browser cannot share files, every chosen image SHALL be downloaded instead. The preview SHALL close after a share completes or the images are downloaded, and SHALL stay open with its selection when the fan cancels. When the share fails, the app SHALL show an error snack and the preview SHALL stay open.
 
 #### Scenario: Cancelled
 - **WHEN** the fan closes the device's share sheet without posting

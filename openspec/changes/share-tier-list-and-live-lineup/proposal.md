@@ -1,19 +1,50 @@
 ## Why
 
-A visitor who follows artists, sees their Timetable and even signs up has no reason to open the app again until a push notification arrives, and nothing they do in the app reaches anyone else. Two images that a fan wants to post, a tier list of how far they would travel for each artist and a festival-style picture of the concerts they plan to attend, give the fan something to come back and update, and bring the people who see the post to Welcome. Both must be live by the public launch at the end of December 2026, when people post their plans for 2027.
+A visitor who follows artists, sees their Timetable and even signs up has no reason to open the app again until a push notification arrives, and nothing they do in the app reaches anyone else. Two images that a fan wants to post give the fan something to come back and update, and bring the people who see the post to Welcome. One is a tier list of how far they would travel for each artist; the other is a festival-style picture of the concerts they plan to attend. Both must be live by the public launch at the end of December 2026, when people post their plans for 2027.
+
+The first version reached the preview on 2026-12-12 and the owner rejected it on 2026-12-13. A new visitor was taught three things before seeing any value: the home-area sheet, a moment on the My Artists tab and a moment on the 🔥 dots. Right after following, every artist is at Nearby, so the first tier list had one full row. The image repeated its own title and carried a hashtag and an address that belong in the post. The review of the first visit also found four defects:
+
+- the guest Tickets tab fails;
+- two prompts to sign up appear at once;
+- region codes appear for venues outside Japan;
+- past concerts are counted as upcoming.
+
+This revision fixes the information architecture of the first visit and those defects. The first version stays on frontend `main` and is changed from there.
 
 ## What Changes
 
-- **Tier list image (遠征 Tier 表).** My Artists gains a Share button in its header. It makes an image that lists the fan's artists under AWAY, NEARBY and HOME, the hype levels the fan chose. A guest can make it without an account.
-- **Live lineup images (参戦予定).** Timetable's existing share action now makes a festival poster and a festival timetable of the concerts the fan marked in their Ticket Journey. They replace the list of the next 6 concerts, which looks like a copy of a calendar. A fan who has marked no concert sees how to mark one; for a guest, that path leads to sign-up.
+- **Two onboarding stories.** A visitor who arrives from a shared tier list goes from Welcome through Discovery straight to making their own tier list, then to the Timetable. Every other visitor keeps Welcome, Discovery, Timetable, and makes a tier list later from My Artists.
+- **The home area is asked where it matters.** One router hook opens a home-area prompt on the routes that declare they need a home (Timetable, My Artists). The prompt replaces the sheet. It lights the spot the home changes (the Timetable's HOME column, the Tier view's HOME row) and says what it does. On the Timetable the concerts move into their columns once the home is chosen.
+- **My Artists gains a Tier view.** A swap tile switches between the list (🔥 dots) and the Tier view, and My Artists remembers the choice. The Tier view has rows AWAY, NEARBY, HOME and 「載せない」.
+  - Moving an artist between the first three changes its hype, and each row says what it notifies.
+  - 「載せない」 keeps an artist off the image without changing its hype; it is kept on the device. Watch artists start there.
+  - The list view's Share button opens the Tier view, and the Tier view's Share button opens the preview.
+  - The first time a fan who never set a hype opens the Tier view, one guide moment suggests moving the top fave to AWAY.
+- **Fewer interruptions.** The guide moments on the My Artists tab and on the 🔥 dots are removed. A guest gets no hype snack, because the sign-up banner is the one prompt to sign up on a screen.
+- **Tier list image (遠征 Tier 表).** It shows the Tier view's rows and leaves out 「載せない」. It carries the app's name and the title, and no hashtag, closing line or address; the hashtag goes into the post's text.
+- **Live lineup images (参戦予定).** Timetable's share action makes a festival poster and a festival timetable of the concerts the fan marked in their Ticket Journey. They replace the list of the next 6 concerts. Guests no longer see the action, since they have no Ticket Journey. The images lose the hashtag, the closing line and the address, as the tier list does.
 - **Share preview.** A new bottom sheet, used by both, shows the images before they are posted. With two images the fan posts either one or both at once.
-- **Onboarding leads to the tier list.** The steps up to the Timetable stay as they are. After the celebration, a guide moment on the My Artists tab says what comes next, and the guide moment on the hype dots invites the fan to make a tier list.
-- **Welcome greets a friend.** A visitor who arrives from a shared tier list or live lineup reads that they can make their own.
-- **Clean-up.** Two My Artists requirements describe a grid view that no longer exists and contradict the list-only requirement; they are removed.
+- **Welcome greets a friend.** A visitor from a shared tier list reads 「あなたも推しの遠征 Tier 表を作ろう」; one from a shared Timetable reads that they can get their own timetable.
+- **Fixes.**
+  - A guest's Tickets shows the invitation instead of an error.
+  - A venue outside Japan shows its country's name instead of a code.
+  - Welcome's sample and Discovery's follow lookup ignore past concerts.
+  - Two My Artists requirements describe a grid view that no longer exists; they are removed.
 
-Out of scope: profiles, friends and comments; a public page per tier list; a record of past concerts; a weekly email; replacing the hype dots with dragging; a separate link preview for shared tier lists (design.md decision 7).
+Out of scope:
 
-**Measurement** (`docs/analytics/event-catalog.md`): new `share.preview.opened` and `tier.shared`; `timetable.shared` gains the property `images`; the guide events gain the moment `timetable.myArtists`. Friends are counted by the existing campaign values on their visit and sign-up.
+- profiles, friends and comments;
+- a public page per tier list;
+- a record of past concerts;
+- a weekly email;
+- a fifth hype level;
+- a separate link preview for shared tier lists (design.md decision 12).
+
+**Measurement** (`docs/analytics/event-catalog.md`):
+
+- new events: `share.preview.opened`, `tier.shared`, `my_artists.view.changed`, `home_area.prompt.shown` and `home_area.chosen`;
+- changed events: `timetable.shared` gains `images`, and `tier.shared` gains `excluded_count`;
+- guide moments: the guide events gain `myArtists.tier` and lose `timetable.myArtists` and `myArtists.hype`.
 
 ## Capabilities
 
@@ -23,17 +54,22 @@ Out of scope: profiles, friends and comments; a public page per tier list; a rec
 
 ### Modified Capabilities
 
-- `components/infrastructure/fan/web/route/my-artists`: the share control and the tier list image; the new line of the hype dots' guide moment; the two grid-view requirements are removed. (Purpose) also drops the grid view.
-- `components/infrastructure/fan/web/route/timetable`: the share action makes the live lineup images; a guide moment points to the My Artists tab.
-- `components/infrastructure/fan/web/route/welcome`: the line for a visitor from a shared image.
-- `components/infrastructure/fan/web/global/page-help`: Timetable and My Artists help describe the images.
-- `components/infrastructure/fan/web/global/analytics`: the filter of sensitive properties, found to drop `timetable.shared`'s `images` while implementing, becomes a requirement that matches property names by their words.
-- `stories/recommend-liverty-music-to-a-friend`: the tier list is one more thing a fan shares.
+- `components/infrastructure/fan/web/route/my-artists`: the list and Tier views, moving artists, 「載せない」, the Tier view's guide moment, the Share button and the tier list image. Guests get no hype snack. The hype dots' guide moment, the list-only rule and the two grid-view requirements are removed.
+- `components/infrastructure/fan/web/route/timetable`: the share action makes the live lineup images, for signed-in fans only; the home-area prompt replaces the sheet in the data-ready scenario.
+- `components/infrastructure/fan/web/route/discovery`: 「次へ」 leads a friend from a tier list to the Tier view, and past concerts do not count as found.
+- `components/infrastructure/fan/web/route/welcome`: the line for a friend; the sample shows no past concert.
+- `components/infrastructure/fan/web/global/home-area-selector`: one router hook and the in-place home-area prompt.
+- `components/infrastructure/fan/web/global/signup-prompt-banner`: one sign-up prompt on a screen.
+- `components/infrastructure/fan/web/global/i18n`: a code outside Japan shows its country's name.
+- `components/infrastructure/fan/web/global/celebration-overlay`, `global/guide-moment`, `stories/complete-onboarding`, `stories/sign-up-or-sign-in`: the home-area prompt replaces the home-area sheet.
+- `components/infrastructure/fan/web/global/page-help`: Timetable and My Artists help describe the images and the Tier view.
+- `components/infrastructure/fan/web/global/analytics`: the filter of sensitive properties matches property names by their words. It was found to drop `timetable.shared`'s `images` while implementing.
+- `stories/recommend-liverty-music-to-a-friend`: the tier list is one more thing a fan shares, and a friend from a tier list makes one first.
 
 `route/timetable`, `route/welcome`, `global/page-help` and the story are also changed by `prepare-fan-web-for-public-launch`, which is still open; design.md "Migration Plan" states the archive order.
 
 ## Impact
 
-- **frontend**: all of the code (My Artists, Timetable, Welcome, page help, the share library, analytics events).
+- **frontend**: My Artists, Timetable, Discovery, Welcome, Tickets, the router, the home-area prompt, page help, the share library, area names and analytics events, changed from the first version on `main`.
 - **specification**: the event catalogue and the specs.
-- **backend, cloud-provisioning**: no change. Every value the images show is already returned by an existing RPC.
+- **backend, cloud-provisioning**: no change. Every value shown is already returned by an existing RPC, and `HypeSetBy` already exists.
