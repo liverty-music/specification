@@ -7,7 +7,7 @@
 
 ### Requirement: A person without a home is asked where the home matters
 
-Each route SHALL declare in its route configuration whether it needs a home area; the Timetable and My Artists SHALL declare it, and no other route. One router hook SHALL check, on every navigation to a route that declares it, whether the person has a home area (on the device for a guest, on the account for a signed-in fan), and when there is none SHALL open the home-area prompt once the route is shown. No route SHALL check for the home itself, and no other surface SHALL open the prompt because the home is missing. Discovery's Concerts view, which only signed-in fans see, opens the selector as its area selector when the fan has no home area and the device keeps no override (Discovery's "Signed-in fan without a home area"); there the choice is kept as the view's area override, not as a home.
+Every time the Timetable or My Artists is opened by a person who has no home area (on the device for a guest, on the account for a signed-in fan), the home-area prompt SHALL open once the screen is shown. No other screen SHALL open the prompt because the home is missing. Discovery's Concerts view, which only signed-in fans see, opens the selector as its area selector when the fan has no home area and the device keeps no override (Discovery's "Signed-in fan without a home area"); there the choice is kept as the view's area override, not as a home.
 
 The home-area prompt SHALL teach in place what the home area does instead of asking out of context. It SHALL dim the screen except the spot whose meaning the home sets, and SHALL NOT cover that spot:
 
