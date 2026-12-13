@@ -17,7 +17,7 @@ The home-area prompt SHALL teach in place what the home area does instead of ask
 | My Artists, Tier view | the HOME row | 「HOME には、地元のライブを通知してほしい推しを置こう。地元はどこ？」 |
 | My Artists, list view | the first row's Home dot | 「Home にすると、地元のライブを通知するよ。地元はどこ？」 |
 
-Beside the spot it SHALL show the line and, under it, the `home-area-selector`. The English locale SHALL show equivalent lines. The prompt SHALL be announced to assistive technology as a dialog named by its line, and SHALL keep focus inside it while it is open. The prompt SHALL count as an open interruption for guide moments and the celebration (global/guide-moment "One guide moment at a time, never over another interruption", global/celebration-overlay).
+When the screen shows no such spot (My Artists with no followed artist, which shows its empty state), the prompt SHALL NOT open, and SHALL open once the spot is shown. Beside the spot it SHALL show the line and, under it, the `home-area-selector`. The English locale SHALL show equivalent lines. The prompt SHALL be announced to assistive technology as a dialog named by its line, and SHALL keep focus inside it while it is open. The prompt SHALL count as an open interruption for guide moments and the celebration (global/guide-moment "One guide moment at a time, never over another interruption", global/celebration-overlay).
 
 For a signed-in fan, and for a guest in onboarding, the prompt SHALL close only when an area is selected: tapping the dimmed area or pressing ESC SHALL NOT close it. A guest who has finished onboarding SHALL be offered 「あとで」, which closes it, and it SHALL open again on the next navigation to a route that declares the need. The selected area SHALL become the person's home: on the device for a guest, through `UserService.SetHome` for a signed-in fan. On the Timetable, once the concerts are read for the new home, the concert cards SHALL enter their columns with a short animation; with a reduced-motion preference they SHALL appear without movement.
 
@@ -45,6 +45,11 @@ For a signed-in fan, and for a guest in onboarding, the prompt SHALL close only 
 - **WHEN** a signed-in fan whose account has no home opens My Artists on the Tier view
 - **THEN** the screen is dimmed except the HOME row, and 「HOME には、地元のライブを通知してほしい推しを置こう。地元はどこ？」 is shown with the area selector
 - **AND** the prompt cannot be closed until an area is selected
+
+#### Scenario: My Artists with no follows
+
+- **WHEN** a guest without a home area and with no followed artist opens My Artists
+- **THEN** the empty state is shown and no home-area prompt opens
 
 #### Scenario: Sheet left without a choice
 

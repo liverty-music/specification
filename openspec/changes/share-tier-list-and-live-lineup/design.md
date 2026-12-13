@@ -124,7 +124,7 @@ The sign-up banner is shown to every guest on the Timetable and My Artists. The 
 
 | Class | Instances found | Fix |
 |---|---|---|
-| A guest screen reads an RPC that needs an account | Tickets (`TicketService/List`, `ResaleListingService/List`) | A guest's Tickets reads nothing from the server and shows the invitation. Task 9.1 searches every route a guest can open for the same class. |
+| A guest screen reads an RPC that needs an account | Tickets (`TicketService/List`, `ResaleListingService/List`) | A guest's Tickets reads nothing from the server and shows the invitation. Task 10.4 searches every route a guest can open for the same class. |
 | A code shown where a name is expected | `displayName` and `translationKey` for codes outside Japan (concert cards, the concert page, Discovery's Concerts view) | A code outside Japan shows its country's name through `Intl.DisplayNames` with `type: 'region'`; every caller of both functions is checked. |
 | Past concerts read as upcoming | Welcome's sample, Discovery's follow snack and onboarding progress | Concerts before today's date in Japan are dropped where these read `ListByArtist(s)`; the Timetable already does. |
 | Two prompts to sign up at once | the guest hype snack | Decision 13. |

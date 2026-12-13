@@ -1,5 +1,25 @@
 ## MODIFIED Requirements
 
+### Requirement: Help seen flags cleared on onboarding reset
+
+The system SHALL clear the per-level flags that record which hype snacks My Artists has shown when the guest's local data is reset, at sign-in and when sign-up completes, so that each hype snack appears again for the next session. Tapping [Get Started] on Welcome SHALL NOT clear them. The record of seen guide moments SHALL NOT be cleared then (guide-moment surface, "Each guide moment is shown once per device and survives sign-up").
+
+#### Scenario: Help-seen flags cleared on fresh onboarding
+
+- **WHEN** the guest's local data is reset at sign-in or when sign-up completes
+- **THEN** the system SHALL clear the flags that record which hype snacks were shown
+- **AND** tapping [Get Started] on Welcome SHALL NOT clear them
+
+#### Scenario: Hype snack flags cleared at sign-up
+
+- **WHEN** a signed-in fan who saw the hype snack for Away on this device signs out, signs in again and then sets an artist to Away
+- **THEN** the hype snack for Away appears again
+
+#### Scenario: Seen guide moments are kept at sign-up
+
+- **WHEN** a guest who saw the Tier view's guide moment completes sign-up and opens the Tier view
+- **THEN** the Tier view's guide moment does not appear again
+
 ### Requirement: Page-specific Help Content
 
 The help bottom-sheet SHALL display page-specific guide content when opened. Only the active page's content SHALL be rendered. Each page's content SHALL be composed of one or more discrete sub-sections (see "Multi-section help sheet structure"), so the sheet can address multiple topics without conflating them. Help text SHALL describe the controls the page shows today, in the friend voice. Every sheet SHALL end with the 困ったときは section (see "Help ends with how to reach support"). A section whose feature has a guide moment SHALL end with a 「チュートリアル」 button that replays that moment while the moment's target is on the screen, and SHALL show no such button while it is not, as the guide-moment surface's "Help replays a guide moment" states.
