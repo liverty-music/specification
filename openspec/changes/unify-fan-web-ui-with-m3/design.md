@@ -10,7 +10,7 @@ What the code does today, where it matters for the design:
 - `src/components/page-header/page-header.css`: 12 px block padding + 48 px bell + 1 px border = 73 px.
 - `src/components/artist-bubbles/bubble-physics.ts` `addBubbles` creates bodies with `isSpawning: false, spawnProgress: 1`; a comment says ghost and cached bubbles must paint at once.
 - `src/components/timetable-grid/date-group.css`: `timeline-trigger: --row view() entry 60% exit 40% / cover`; the fallback in `lane-grid.css` uses `entry calc(60% + var(--_lag))`.
-- `global.css` (lines 137-150) gives the old and new View Transition snapshots of `bottom-nav`, `page-header` and `action-menu-toggle` `animation: none; opacity: 0`, but leaves `::view-transition-group(bottom-nav)` animating. Any difference in the bar's box between the two snapshots therefore animates as a move, which matches the reported shift. Why the box differs only on the way into the Timetable is not known yet; task 2.6 reproduces it first.
+- `global.css` (lines 137-150) gives the old and new View Transition snapshots of `bottom-nav`, `page-header` and `action-menu-toggle` `animation: none; opacity: 0`, but leaves `::view-transition-group(bottom-nav)` animating. Any difference in the bar's box between the two snapshots therefore animates as a move, which matches the reported shift. Why the box differs only on the way into the Timetable is not known yet; task 4.5 reproduces it first.
 
 ## Goals / Non-Goals
 
@@ -44,7 +44,7 @@ The explore page placed the game-like guide in the second change. It moves here 
 
 ### D4. A bottom dock in the shell, filled through `portal`
 
-The shell grid gains a `dock` row between `au-viewport` and the navigation bar. A route renders a docked control (the Done bar) into it with Aurelia's `portal` template controller, the same way the page header slot already works (`src/services/page-header-slot.ts`). Because the dock is a grid row, the route area ends above it without any offset arithmetic, and the snack bar reads one custom property, `--bottom-chrome-height`, that the dock's `ResizeObserver` sets. This deletes `--bottom-banner-height`, the per-element `:has()` rules in `global.css`, and the offset arithmetic in `guide-line.css` (whose fallback misses the safe area today) and `discovery-search-results.css` (which may add the safe area twice; checked in task 2.10).
+The shell grid gains a `dock` row between `au-viewport` and the navigation bar. A route renders a docked control (the Done bar) into it with Aurelia's `portal` template controller, the same way the page header slot already works (`src/services/page-header-slot.ts`). Because the dock is a grid row, the route area ends above it without any offset arithmetic, and the snack bar reads one custom property, `--bottom-chrome-height`, that the dock's `ResizeObserver` sets. This deletes `--bottom-banner-height`, the per-element `:has()` rules in `global.css`, and the offset arithmetic in `guide-line.css` (whose fallback misses the safe area today) and `discovery-search-results.css` (which may add the safe area twice; checked in task 2.2).
 
 Alternative considered: a registry service that each fixed element reports its height to. More moving parts, and each element would still be `position: fixed`.
 
@@ -115,7 +115,7 @@ The catalogue entries merge in the specification repository before the frontend 
 - [The install funnel's numbers break at the switch] → `pwa.install.answered` gains `placement` and the old banner event is retired on the same release; the catalogue notes the date.
 - [Fewer sign-ups once the prompt can be closed] → the card comes back after the next follow or hype change; `prompt_card.dismissed` against `auth.started` shows the effect.
 - [The iOS guide cannot be verified on a real iPhone by the owner] → Playwright WebKit with an iPhone profile covers the guide's flow and the push-offer action; the standalone first launch is covered by a unit test of the detection and a story of the celebration.
-- [Bubble entrance costs frames on slow phones] → sprites are baked once per hue; the entrance is measured against the existing frame bounds on the reference setup (task 2.5).
+- [Bubble entrance costs frames on slow phones] → sprites are baked once per hue; the entrance is measured against the existing frame bounds on the reference setup (task 4.4).
 - [Breaking a layout while moving the shared mechanisms] → each refactor task records the layout before and after (`bun run compare-layout`, AGENTS.md "Layout record").
 
 ## Migration Plan
