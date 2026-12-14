@@ -251,7 +251,7 @@ The element SHALL take an `owns-history` attribute, `false` by default. A consum
 - **WHEN** the sheet opens
 - **THEN** a history entry SHALL NOT be pushed by the CE itself
 - **AND** consuming components MAY manage history state independently via `open` binding
-- **AND** a consuming component that does so SHALL set `owns-history`, as the requirement above says
+- **AND** a consuming component that keeps a history entry of its own for the sheet SHALL set `owns-history`, as the requirement above says
 
 #### Scenario: Reduced motion
 - **WHEN** `prefers-reduced-motion: reduce` is active
