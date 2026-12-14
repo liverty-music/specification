@@ -55,7 +55,7 @@ When a signed-in fan views a concert opened from the Concerts view on Discovery,
 ### Requirement: Bottom Sheet Custom Element
 The system SHALL provide a `<bottom-sheet>` custom element as the single dialog primitive for all overlay content, promoted to the Top Layer via a **non-modal `popover="manual"`** element (NOT `<dialog>.showModal()`), with CSS scroll-snap dismiss via an internal scroll container. The open/closed lifecycle SHALL be driven by an `IntersectionObserver` on the sheet body as the single source of truth: all dismiss paths (swipe, tap-outside, ESC, Android back, programmatic) converge in its callback. Dismissing SHALL be performed by scrolling the container to the closed snap stop; the popover SHALL be hidden (`hidePopover()`) only after the observer confirms the sheet has left the viewport, so the dismiss scroll itself is the (native, momentum-driven, interruptible) close animation. Because a `popover` is non-modal, the CE SHALL manage focus-trap, background `inert`, the Escape key and the platform's close request itself.
 
-The element SHALL take an `owns-history` attribute, `false` by default. A consumer that keeps a history entry of its own for the sheet (one that closes the sheet on `popstate`) SHALL set it to `true`, and the CE SHALL then hold no `CloseWatcher`, so that each sheet answers the back gesture in exactly one way.
+The element SHALL take an `owns-history` attribute, `false` by default. A consumer that keeps a history entry of its own for the sheet (one that closes the sheet on `popstate`) SHALL set it to `true`, and no `CloseWatcher` SHALL be held while that sheet is on top, so that each sheet answers the back gesture in exactly one way.
 
 #### Scenario: Basic open/close via bindable
 - **WHEN** `<bottom-sheet open.bind="isOpen">` has `open` set to `true`
@@ -196,7 +196,12 @@ The element SHALL take an `owns-history` attribute, `false` by default. A consum
 
 - **WHEN** a dismissable sheet is open and the fan makes Android's back gesture, in a browser with `CloseWatcher`
 - **THEN** the sheet closes, `sheet-closed` is dispatched and the fan stays on the same page
-- **AND** the CE takes the close request with a `CloseWatcher` it holds while open, so no consumer handles the gesture itself
+- **AND** one `CloseWatcher` serves all open sheets, for the sheet on top, so no consumer handles the gesture itself
+
+#### Scenario: Back over two sheets
+
+- **WHEN** a sheet is open over another, the upper one opened without a tap (an error sheet), and the fan makes the back gesture once
+- **THEN** only the sheet on top answers it, and the sheet below stays open
 
 #### Scenario: Back on a sheet that must be answered
 
@@ -206,7 +211,7 @@ The element SHALL take an `owns-history` attribute, `false` by default. A consum
 #### Scenario: Back on a sheet with its own history entry
 
 - **WHEN** the consumer sets `owns-history`, as the concert sheet does where it puts its URL in the history
-- **THEN** the CE holds no `CloseWatcher`, and going back closes the sheet through the consumer's `popstate` handling, which sets `open` to `false` so that the sheet dispatches `sheet-hidden` and not `sheet-closed`
+- **THEN** no `CloseWatcher` is held while it is on top, and going back closes the sheet through the consumer's `popstate` handling, which sets `open` to `false` so that the sheet dispatches `sheet-hidden` and not `sheet-closed`
 
 #### Scenario: Close animation completes within 160ms (legacy duration removed)
 - **WHEN** `prefers-reduced-motion: reduce` is NOT active
@@ -260,7 +265,7 @@ The element SHALL take an `owns-history` attribute, `false` by default. A consum
 
 #### Scenario: Detach cleanup
 - **WHEN** the CE is detached from the DOM while the sheet is open
-- **THEN** all event listeners and observers (`.dismiss-zone` click, the Escape `keydown` listener, the `CloseWatcher` and the `IntersectionObserver`) SHALL be removed / disconnected
+- **THEN** all event listeners and observers (`.dismiss-zone` click, the Escape `keydown` listener and the `IntersectionObserver`) SHALL be removed / disconnected
 - **AND** `hidePopover()` SHALL be called on the popover
 - **AND** any background `inert` applied by the CE SHALL be removed
 - **AND** no memory leaks SHALL occur
