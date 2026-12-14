@@ -153,6 +153,12 @@ The release goes to the preview hostname first, as before. The revision reworks 
 
 The change alters the UI, so approval is needed; the owner gives it on the preview (decision 16).
 
+### 18. Findings while building the prompt (frontend#1284)
+
+- The prompt's component is fetched when a screen first asks for the home, so most visits do not download it. The start-up JavaScript is within its 430 kB budget by about 1 kB; the Tier view of section 9 has to be fetched the same way.
+- A prompt that cannot be fetched (offline, or the chunk replaced by a deploy) is logged and the screen goes on without asking. A screen opened meanwhile gets its own attempt.
+- My Artists with no follows has no Home dot, so it asks nothing and releases the screen once an empty load succeeds.
+
 ## Risks / Trade-offs
 
 - [An app such as X may accept only one image, or drop the text, from the share sheet on Android. Not verified.] → The owner tries it on the preview. With the hashtag only in the text, an app that drops the text posts the image without the hashtag; the image still names the app at the top.
