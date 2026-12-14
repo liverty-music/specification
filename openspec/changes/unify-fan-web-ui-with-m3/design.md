@@ -94,6 +94,12 @@ The audit of 2026-12-14 found these copies; each moves to one home. File and lin
 
 The scrim value is taken from `md.sys.color.scrim` with the opacity Material 3 gives for modal surfaces at the time of the task (looked up with the `m3-design` skill), and the 4 current strengths are replaced by it.
 
+Found while implementing the last three rows of the table (task 2.4):
+
+- The reduced-motion grep covers application code. Stories under `src/` still ask the media query, because they assert the presentation that matches the project they run in (frontend `AGENTS.md`, "Component Stories & Testing"). `IAnimationPreference` also holds `reducedMotion` as observable state, so the bubble field and the orb now follow a change of the setting while they are on screen.
+- Only the celebration and the coach mark are removed by their screen, so only they return their exit from `detaching()`. The guide line, the home area prompt and the Welcome notification stay in the page, so they wait on the same `animationsFinished` helper where they are.
+- Removing the celebration on the tap means the screen's own `showCelebration` is false while it still fades. The Timetable also checks `isCelebrationOpen` before it celebrates, or a reload during the fade would celebrate twice.
+
 ### D11. Analytics
 
 The rule (config `proposal`/`design`) asks for the event that measures each changed fan action.
