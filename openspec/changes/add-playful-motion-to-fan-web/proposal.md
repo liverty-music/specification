@@ -18,7 +18,9 @@ None.
 
 ### Modified Capabilities
 
-- `components/infrastructure/fan/web/route/timetable`: the concert sheet opens full screen from its card through a container transform and closes back into it.
+- `components/infrastructure/fan/web/global/bottom-sheet`: a sheet may cover the whole screen and grow from the element it opens from.
+- `components/infrastructure/fan/web/global/concert-sheet`: the concert sheet opens full screen from its card, on the Timetable and on the Concerts view, through a container transform, and closes back into it.
+- `components/infrastructure/fan/web/route/timetable`: the Timetable's concert sheet requirement no longer describes a sheet anchored to the bottom edge.
 - `components/infrastructure/fan/web/global/page-header`: the bell swings when the unread count rises.
 - `components/infrastructure/fan/web/global/bottom-nav-bar`: the selected tab's icon hops and fills.
 - `components/infrastructure/fan/web/route/my-artists`: raising a hype level flashes the artist's colour.
@@ -28,6 +30,6 @@ No entity, entity behaviour or usecase changes.
 
 ## Impact
 
-- **frontend**: `concert-sheet` leaves `bottom-sheet` for a full-screen popover with a top bar; the timetable card gets a View Transition name while it opens; `page-header` (bell), `bottom-nav-tab` (icon hop and filled icon set), the My Artists hype control and `src/locales/{ja,en}/translation.json` change.
+- **frontend**: `bottom-sheet` gains a full-screen presentation, which `concert-sheet` uses with a top bar; the concert card gets a View Transition name while it opens; `notification-bell`, `bottom-nav-tab` (icon hop and filled icon set), the My Artists hype control and `src/locales/{ja,en}/translation.json` change.
 - **Analytics**: no new event. Opening the sheet keeps its current events, the hype change keeps its event, and the bell, the tab and the copy are not fan actions of their own. Whether the container transform changes how often fans open a concert is visible in the existing sheet-open and hype events.
 - Depends on `unify-fan-web-ui-with-m3`: it uses that change's View Transition service and reduced-motion source, and touches the same navigation tab, page header and concert sheet files, so its implementation starts after that change is released.

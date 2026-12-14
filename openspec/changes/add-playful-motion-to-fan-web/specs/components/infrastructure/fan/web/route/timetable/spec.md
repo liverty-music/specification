@@ -1,8 +1,8 @@
 ## ADDED Requirements
 
-### Requirement: The concert sheet opens full screen from its card
+### Requirement: The concert sheet shows a discovered concert
 
-The system SHALL provide a detail view for a selected discovered concert using a popover-based sheet (not a modal dialog), ensuring compatibility with coach mark overlays in the top layer. The sheet SHALL cover the whole screen, the navigation bar included, and SHALL open from the tapped card through a Material 3 container transform: the card's box grows into the screen within 500 ms while the card's content fades out and the sheet's content fades in, with no frame in which both are fully opaque. Closing the sheet SHALL shrink it back into its card within 400 ms when the card is on screen, and fade it out otherwise. The sheet SHALL have a top bar with a close button (accessible name 「閉じる」 / "Close"). Under reduced motion the sheet SHALL open and close through a fade of 100 ms or less, without growing or shrinking. A first-party concert (one whose Series belongs to an Organizer) SHALL NOT open the sheet; tapping its card opens its Concert page instead (see "Timetable routes event selection and shows its loading states").
+The system SHALL provide a detail view for a selected discovered concert using a popover-based sheet (not a modal dialog), ensuring compatibility with coach mark overlays in the top layer. The sheet SHALL cover the screen and open from the tapped card, as global/concert-sheet "The concert sheet opens full screen from its card" describes. A first-party concert (one whose Series belongs to an Organizer) SHALL NOT open the sheet; tapping its card opens its Concert page instead (see "Timetable routes event selection and shows its loading states").
 
 #### Scenario: Open detail from timetable
 
@@ -11,7 +11,7 @@ The system SHALL provide a detail view for a selected discovered concert using a
 - **AND** the sheet SHALL be shown with `showPopover()` as a non-modal `popover="manual"` sheet, so it never blocks the page behind it and coach marks can still appear above it
 - **AND** the sheet element SHALL be a `<dialog>` providing native dialog semantics (implicit `role="dialog"`)
 - **AND** the URL SHALL gain `concert=<id>` next to the timetable's other query parameters (for example `/timetable?artists=<artistId>&concert=<id>`) via `history.pushState` without triggering full page navigation
-- **AND** the sheet SHALL fill the viewport, and the card's place on the timetable SHALL be empty while the sheet is open
+- **AND** the sheet SHALL fill the viewport
 
 #### Scenario: Display venue information
 
@@ -69,7 +69,7 @@ The system SHALL provide a detail view for a selected discovered concert using a
 
 - **WHEN** the detail sheet is open
 - **AND** the user drags the sheet down by more than 100 px and lets go
-- **THEN** the sheet SHALL shrink back into its card, SHALL call `hidePopover()`, and the URL SHALL revert to the timetable URL
+- **THEN** the sheet SHALL close, SHALL call `hidePopover()`, and the URL SHALL revert to the timetable URL
 
 #### Scenario: Dismiss sheet via browser back button
 
@@ -78,24 +78,8 @@ The system SHALL provide a detail view for a selected discovered concert using a
 - **THEN** the sheet SHALL close via `hidePopover()`
 - **AND** the sheet SHALL NOT call `history.replaceState` (the browser has already navigated back)
 
-#### Scenario: Container transform from the card
-
-- **WHEN** a user taps a discovered concert's card
-- **THEN** the sheet's box starts at the card's box and fills the screen within 500 ms
-- **AND** the card's content fades out while the sheet's content fades in, and the two are never both fully opaque
-
-#### Scenario: Closing when the card has scrolled away
-
-- **WHEN** the sheet was opened from a deep link and its card is not on screen
-- **THEN** closing the sheet fades it out instead of shrinking it
-
-#### Scenario: Reduced motion
-
-- **WHEN** the fan has asked for reduced motion and taps a card
-- **THEN** the sheet appears through a fade of 100 ms or less, without growing from the card
-
 ## REMOVED Requirements
 
 ### Requirement: Concert sheet
-**Reason**: The sheet no longer rises from the bottom edge and is no longer closed by tapping a dimmed area above it; it opens full screen from its card.
-**Migration**: See "The concert sheet opens full screen from its card" in this spec.
+**Reason**: The sheet no longer rises from the bottom edge and is no longer closed by tapping a dimmed area above it; it covers the screen and opens from its card.
+**Migration**: See "The concert sheet shows a discovered concert" in this spec and "The concert sheet opens full screen from its card" in global/concert-sheet.
