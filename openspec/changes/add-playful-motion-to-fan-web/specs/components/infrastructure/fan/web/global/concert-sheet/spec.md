@@ -2,7 +2,7 @@
 
 ### Requirement: The concert sheet opens full screen from its card
 
-The concert sheet SHALL be a full-screen bottom sheet (bottom-sheet "A sheet may cover the whole screen"), wherever it opens: from a concert card on the Timetable or on Discovery's Concerts view, or from a link. It SHALL have a top bar with a close button (accessible name 「閉じる」 / "Close"). When it opens from a card on screen, it SHALL open through a Material 3 container transform: the card's box grows into the screen within 500 ms while the card's content fades out and the sheet's content fades in, with no frame in which both are fully opaque, and the card's place SHALL stay empty while the sheet is open. Closing SHALL shrink the sheet back into its card within 400 ms when the card is on screen, and otherwise close it as a full-screen sheet closes. Under reduced motion the sheet SHALL open and close through a fade of 100 ms or less, without growing or shrinking.
+The concert sheet SHALL be a full-screen bottom sheet (bottom-sheet "A sheet may cover the whole screen"), wherever it opens: from a concert card on the Timetable, on Discovery's Concerts view or on Welcome's demo timetable, or from a link. It SHALL have a top bar with a close button (accessible name 「閉じる」 / "Close"). When it opens from a card on screen, it SHALL open through a Material 3 container transform: the card's box grows into the screen within 500 ms while the card's content fades out and the sheet's content fades in, with no frame in which both are fully opaque, and the card's place SHALL stay empty while the sheet is open. Closing SHALL shrink the sheet back into its card within 400 ms when the card is on screen, and otherwise close it as a full-screen sheet closes. Under reduced motion the sheet SHALL open and close through a fade of 100 ms or less, without growing or shrinking.
 
 #### Scenario: Container transform from a Timetable card
 - **WHEN** a fan taps a concert card on the Timetable
@@ -11,6 +11,10 @@ The concert sheet SHALL be a full-screen bottom sheet (bottom-sheet "A sheet may
 
 #### Scenario: Container transform from the Concerts view
 - **WHEN** a fan taps a concert card on Discovery's Concerts view
+- **THEN** the sheet grows from that card in the same way
+
+#### Scenario: Container transform on Welcome
+- **WHEN** a visitor taps a concert card in Welcome's demo timetable
 - **THEN** the sheet grows from that card in the same way
 
 #### Scenario: Closing back into the card

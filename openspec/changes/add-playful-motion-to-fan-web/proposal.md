@@ -19,7 +19,7 @@ None.
 ### Modified Capabilities
 
 - `components/infrastructure/fan/web/global/bottom-sheet`: a sheet may cover the whole screen and grow from the element it opens from.
-- `components/infrastructure/fan/web/global/concert-sheet`: the concert sheet opens full screen from its card, on the Timetable and on the Concerts view, through a container transform, and closes back into it.
+- `components/infrastructure/fan/web/global/concert-sheet`: the concert sheet opens full screen from its card, on the Timetable, the Concerts view and Welcome's demo timetable, through a container transform, and closes back into it.
 - `components/infrastructure/fan/web/route/timetable`: the Timetable's concert sheet requirement no longer describes a sheet anchored to the bottom edge.
 - `components/infrastructure/fan/web/global/page-header`: the bell swings when the unread count rises.
 - `components/infrastructure/fan/web/global/bottom-nav-bar`: the selected tab's icon hops and fills.
