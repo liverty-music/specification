@@ -56,13 +56,13 @@
 
 ## 10. frontend: images, Timetable and fixes
 
-- [ ] 10.1 Remove the hashtag, closing line and address from the three drawings and give their height to the rows or concerts; put the hashtag into the share text (design.md decision 8); verify my-artists "Nothing below the rows" and "More artists than fit", the lineup scenarios "A full year" and "More concerts than fit", and look at the PNGs of task 3.1 and 4.2 again in both languages
-- [ ] 10.2 Hide Timetable's share action from guests; verify timetable "A guest sees no share action" and "A fan has marked no concert", and update `e2e/functional/timetable-share.spec.ts`
-- [ ] 10.3 Update the Timetable and My Artists help sections; verify page-help "Timetable help content" for a fan and a guest, and "My Artists help content"
-- [ ] 10.4 Make a guest's Tickets read nothing from the server and show the invitation, then search every route a guest can open for another call that needs an account (design.md decision 14) and fix each; verify roam-app-as-guest "Guest navigates to Tickets after timetable" with a test that fails before the fix
-- [ ] 10.5 Show a country's name for an area code outside Japan in `displayName` and `translationKey`, checking every caller; verify i18n "A venue outside Japan" with a test that fails before the fix
-- [ ] 10.6 Drop concerts before today's date in Japan from Welcome's sample and from Discovery's follow lookup; verify welcome "No past concert in the preview", discovery "Only past concerts" and "No notification for an artist with only past events", each with a test that fails before the fix
-- [ ] 10.7 Update the story's Playwright test "From Welcome to a shared tier list" and "The friend starts" for the new path, at a phone's width against a local build with `navigator.share` replaced; verify it passes
+- [x] 10.1 Remove the hashtag, closing line and address from the three drawings and give their height to the rows or concerts; put the hashtag into the share text (design.md decision 8); verify my-artists "Nothing below the rows" and "More artists than fit", the lineup scenarios "A full year" and "More concerts than fit", and look at the PNGs of task 3.1 and 4.2 again in both languages
+- [x] 10.2 Hide Timetable's share action from guests; verify timetable "A guest sees no share action" and "A fan has marked no concert", and update `e2e/functional/timetable-share.spec.ts`
+- [x] 10.3 Update the Timetable and My Artists help sections; verify page-help "Timetable help content" for a fan and a guest, and "My Artists help content"
+- [x] 10.4 Make a guest's Tickets read nothing from the server and show the invitation, then search every route a guest can open for another call that needs an account (design.md decision 14) and fix each; verify roam-app-as-guest "Guest navigates to Tickets after timetable" with a test that fails before the fix
+- [x] 10.5 Show a country's name for an area code outside Japan in `displayName` and `translationKey`, checking every caller; verify i18n "A venue outside Japan" with a test that fails before the fix
+- [x] 10.6 Drop concerts before today's date in Japan from Welcome's sample and from Discovery's follow lookup; verify welcome "No past concert in the preview", discovery "Only past concerts" and "No notification for an artist with only past events", each with a test that fails before the fix
+- [x] 10.7 Update the story's Playwright test "From Welcome to a shared tier list" and "The friend starts" for the new path, at a phone's width against a local build with `navigator.share` replaced; verify it passes
 
 ## 11. frontend: preview and release
 
