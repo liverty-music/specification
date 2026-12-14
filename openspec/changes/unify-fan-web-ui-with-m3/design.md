@@ -105,7 +105,7 @@ The rule (config `proposal`/`design`) asks for the event that measures each chan
 | `pwa.install.banner_shown` | retired (no banner), after the release | — | replaced by `prompt_card.shown` |
 | `auth.started` | unchanged; the card keeps the sources `timetable_prompt` and `my_artists_prompt` | frontend | sign-ups from the card |
 
-The catalogue entries merge in the specification repository before the frontend code that sends them (task 1.1). The retired event's row leaves the table only after the frontend release that stops naming it (task 6.1): frontend CI fails on every PR while an event constant is missing from the table (`scripts/check-event-catalog.ts`), and the catalogue says to remove the constant first.
+The catalogue entries merge in the specification repository before the frontend code that sends them (task 1.1). The new events are listed as `dormant` until the release, so the weekly drift check does not report them as never received; task 6.1 marks them `active`. The retired event's row leaves the table only after the frontend release that stops naming it (task 6.1): frontend CI fails on every PR while an event constant is missing from the table (`scripts/check-event-catalog.ts`), and the catalogue says to remove the constant first.
 
 ### D12. Preview and approval
 
@@ -126,7 +126,7 @@ The catalogue entries merge in the specification repository before the frontend 
 1. specification: catalogue entries (task 1.1), merged to `main`.
 2. frontend: one PR per task group of section 2, each merged after CI and review; then a pre-release to the preview hostname.
 3. The owner checks the preview on Android and approves; the release is promoted.
-4. specification: `pwa.install.banner_shown` moves to the removed events (task 6.1).
+4. specification: `prompt_card.shown` and `prompt_card.dismissed` become `active` and `pwa.install.banner_shown` moves to the removed events (task 6.1).
 5. Rollback: revert the frontend release (image tag pin); no data migration is involved. The dismissal flag and first-launch flag are new device keys that the old code ignores.
 
 ## Open Questions
