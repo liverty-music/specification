@@ -45,6 +45,7 @@ web.dev's "Patterns for promoting PWA installation" advises keeping install prom
 - `components/infrastructure/fan/web/global/ui-primitives`: the loaded-content fade uses the slow effects curve; a new requirement for images loaded from the network; the compact button scenario names the prompt card's action instead of a banner.
 - `components/infrastructure/fan/web/global/concert-sheet`: the hero image follows the shared image requirement.
 - `components/infrastructure/fan/web/global/notification-prompt`: on iPhone and iPad without the app on the home screen, the push offer's place offers 「ホーム画面に追加」 instead of 「設定」.
+- `components/infrastructure/fan/web/global/post-signup-dialog`: the install step and the iOS step open the 開演準備 guide instead of listing the steps in the dialog.
 - `components/infrastructure/fan/web/global/timetable-grid`: the deal-in starts at 40% of the row.
 - `components/infrastructure/fan/web/route/discovery`: the first field bleeds in; the swap tile's snack scenario cites the renamed snack bar requirement.
 - `components/infrastructure/fan/web/route/timetable`: the signup banner requirement is replaced by the prompt card.

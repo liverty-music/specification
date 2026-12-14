@@ -50,7 +50,7 @@ Alternative considered: a registry service that each fixed element reports its h
 
 ### D5. One image-arrival custom attribute
 
-`image-arrive` (custom attribute on `<img>`) owns the whole lifecycle from `concert-sheet-hero.ts`: wait for `decode()`, drop a stale load with a generation counter, set `data-state` to `loading`, `loaded` or `failed`, and dispatch `image-failed` so the host can remove its box. The fade is CSS keyed off `data-state`, with `--md-sys-motion-spring-effects-slow` (300 ms, `cubic-bezier(0.34, 0.88, 0.34, 1)`, m3.material.io styles/motion/overview "Web: Convert springs to curves"). Material 3's skeleton guidance ("Once content is loaded, it quickly fades in on top of the skeleton loader", styles/motion/transitions, Skeleton loaders) is unchanged; only the curve moves from a transition easing to the effects spring, which Material 3 Expressive uses for a component's opacity. A custom attribute fits because it adds work only to the `<img>` elements that carry it (AGENTS.md "Inline styles" rules out attributes that only copy a value; this one runs behaviour).
+`image-arrive` (custom attribute on `<img>`) owns the whole lifecycle from `concert-sheet-hero.ts`: wait for `decode()`, drop a stale load with a generation counter, set `data-state` to `loading`, `loaded` or `failed`, and dispatch `image-failed` so the host can remove its box. The fade is CSS keyed off `data-state`, with a new token pair `--md-sys-motion-spring-effects-slow` / `-duration` (300 ms, `cubic-bezier(0.34, 0.88, 0.34, 1)`, m3.material.io styles/motion/overview "Web: Convert springs to curves"), added to `shared/styles/m3-sys.css` beside the default and fast effects springs, whose duration drops to 100 ms under reduced motion as theirs does. Material 3's skeleton guidance ("Once content is loaded, it quickly fades in on top of the skeleton loader", styles/motion/transitions, Skeleton loaders) is unchanged; only the curve moves from a transition easing to the effects spring, which Material 3 Expressive uses for a component's opacity. A custom attribute fits because it adds work only to the `<img>` elements that carry it (AGENTS.md "Inline styles" rules out attributes that only copy a value; this one runs behaviour).
 
 ### D6. Navigation tab state layer inside the pill
 
@@ -66,7 +66,7 @@ The bleed-in is drawn on the existing canvas: each body gets `spawnProgress` dri
 
 ### D9. Timetable deal-in at 40%
 
-`entry 60%` becomes `entry 40%` in `date-group.css`, and the fallback's `animation-range` start moves to the same 40%. The owner chose 40% over 20% to keep the change small and judge it on a device (explore round 1).
+`entry 60%` becomes `entry 40%` in `date-group.css`, and the fallback's entry range ends at `calc(40% + var(--_lag))` instead of `calc(60% + var(--_lag))` (`lane-grid.css`). The owner chose 40% over 20% to keep the change small and judge it on a device (explore round 1).
 
 ### D10. Shared mechanisms for the other copies
 
