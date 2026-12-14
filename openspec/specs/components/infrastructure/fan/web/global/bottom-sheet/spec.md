@@ -55,6 +55,8 @@ When a signed-in fan views a concert opened from the Concerts view on Discovery,
 ### Requirement: Bottom Sheet Custom Element
 The system SHALL provide a `<bottom-sheet>` custom element as the single dialog primitive for all overlay content, promoted to the Top Layer via a **non-modal `popover="manual"`** element (NOT `<dialog>.showModal()`), with CSS scroll-snap dismiss via an internal scroll container. The open/closed lifecycle SHALL be driven by an `IntersectionObserver` on the sheet body as the single source of truth: all dismiss paths (swipe, tap-outside, ESC, Android back, programmatic) converge in its callback. Dismissing SHALL be performed by scrolling the container to the closed snap stop; the popover SHALL be hidden (`hidePopover()`) only after the observer confirms the sheet has left the viewport, so the dismiss scroll itself is the (native, momentum-driven, interruptible) close animation. Because a `popover` is non-modal, the CE SHALL manage focus-trap, background `inert`, the Escape key and the platform's close request itself.
 
+The element SHALL take an `owns-history` attribute, `false` by default. A consumer that keeps a history entry of its own for the sheet (one that closes the sheet on `popstate`) SHALL set it to `true`, and the CE SHALL then hold no `CloseWatcher`, so that each sheet answers the back gesture in exactly one way.
+
 #### Scenario: Basic open/close via bindable
 - **WHEN** `<bottom-sheet open.bind="isOpen">` has `open` set to `true`
 - **THEN** the CE SHALL call `showPopover()` on the popover element (via `ref`)
@@ -249,6 +251,7 @@ The system SHALL provide a `<bottom-sheet>` custom element as the single dialog 
 - **WHEN** the sheet opens
 - **THEN** a history entry SHALL NOT be pushed by the CE itself
 - **AND** consuming components MAY manage history state independently via `open` binding
+- **AND** a consuming component that does so SHALL set `owns-history`, as the requirement above says
 
 #### Scenario: Reduced motion
 - **WHEN** `prefers-reduced-motion: reduce` is active
