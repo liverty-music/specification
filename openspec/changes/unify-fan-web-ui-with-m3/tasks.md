@@ -1,6 +1,6 @@
 ## 1. specification: analytics catalogue
 
-- [ ] 1.1 Add `prompt_card.shown` and `prompt_card.dismissed` (`kind`, `screen`) to `docs/analytics/event-catalog.md`, add `placement` to `pwa.install.answered`, and move `pwa.install.banner_shown` to the removed events with the reason (design D11); verify the PR's `openspec-checks` passes and the PR merges before task 3.5 starts
+- [ ] 1.1 Add `prompt_card.shown` and `prompt_card.dismissed` (`kind`, `screen`) to `docs/analytics/event-catalog.md`, add `placement` to `pwa.install.answered`, and mark `pwa.install.banner_shown` as retiring (design D11; its row stays until task 6.1); verify the PR's `openspec-checks` passes and the PR merges before task 3.5 starts
 
 ## 2. frontend: shared mechanisms
 
@@ -35,3 +35,7 @@
 - [ ] 5.1 Cut a pre-release of frontend to the preview hostname once sections 2 to 4 are merged (cloud-provisioning `docs/runbooks/prod-image-tag-pinning.md`, "Preview and promotion"); verify the preview serves the release's commit
 - [ ] 5.2 (owner) On an Android phone, check on `https://preview.liverty-music.app`: the Timetable and My Artists cards, closing a card and its return after a follow, installing from the card, Settings and the action menu, the first launch from the home screen, the header height, the nav tab press, the bubbles' entrance, the date rows' timing and the nav bar on the way into the Timetable; approve or list what to fix
 - [ ] 5.3 Promote the approved pre-release to production and check in production (read-only) that the release's image is running and that `prompt_card.shown` arrives in PostHog
+
+## 6. specification: retire the banner event
+
+- [ ] 6.1 After task 5.3, when the released frontend no longer names `pwa.install.banner_shown`, move its row in `docs/analytics/event-catalog.md` to the removed events with the reason and the release date (design D11); verify with `git grep banner_shown origin/main -- src` in frontend (empty) and the PR's checks

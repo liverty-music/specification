@@ -102,10 +102,10 @@ The rule (config `proposal`/`design`) asks for the event that measures each chan
 | `prompt_card.dismissed` (new) | `kind`, `screen` | frontend | how often it is closed |
 | `pwa.install.answered` (changed) | adds `placement` (`prompt_card`, `settings`, `action_menu`, `push_offer`, `post_signup`) | frontend | which place leads to an install |
 | `pwa.installed` | unchanged | frontend | installs |
-| `pwa.install.banner_shown` | retired (no banner) | — | replaced by `prompt_card.shown` |
+| `pwa.install.banner_shown` | retired (no banner), after the release | — | replaced by `prompt_card.shown` |
 | `auth.started` | unchanged; the card keeps the sources `timetable_prompt` and `my_artists_prompt` | frontend | sign-ups from the card |
 
-The catalogue entries merge in the specification repository before the frontend code that sends them (task 1.1).
+The catalogue entries merge in the specification repository before the frontend code that sends them (task 1.1). The retired event's row leaves the table only after the frontend release that stops naming it (task 6.1): frontend CI fails on every PR while an event constant is missing from the table (`scripts/check-event-catalog.ts`), and the catalogue says to remove the constant first.
 
 ### D12. Preview and approval
 
@@ -114,7 +114,7 @@ The catalogue entries merge in the specification repository before the frontend 
 
 ## Risks / Trade-offs
 
-- [The install funnel's numbers break at the switch] → `pwa.install.answered` gains `placement` and the old banner event is retired on the same release; the catalogue notes the date.
+- [The install funnel's numbers break at the switch] → `pwa.install.answered` gains `placement` and the old banner event stops on the same release; the catalogue notes the date (task 6.1).
 - [Fewer sign-ups once the prompt can be closed] → the card comes back after the next follow or hype change; `prompt_card.dismissed` against `auth.started` shows the effect.
 - [The iOS guide cannot be verified on a real iPhone by the owner] → Playwright WebKit with an iPhone profile covers the guide's flow and the push-offer action; the standalone first launch is covered by a unit test of the detection and a story of the celebration.
 - [Bubble entrance costs frames on slow phones] → sprites are baked once per hue; the entrance is measured against the existing frame bounds on the reference setup (task 4.4).
@@ -126,7 +126,8 @@ The catalogue entries merge in the specification repository before the frontend 
 1. specification: catalogue entries (task 1.1), merged to `main`.
 2. frontend: one PR per task group of section 2, each merged after CI and review; then a pre-release to the preview hostname.
 3. The owner checks the preview on Android and approves; the release is promoted.
-4. Rollback: revert the frontend release (image tag pin); no data migration is involved. The dismissal flag and first-launch flag are new device keys that the old code ignores.
+4. specification: `pwa.install.banner_shown` moves to the removed events (task 6.1).
+5. Rollback: revert the frontend release (image tag pin); no data migration is involved. The dismissal flag and first-launch flag are new device keys that the old code ignores.
 
 ## Open Questions
 
