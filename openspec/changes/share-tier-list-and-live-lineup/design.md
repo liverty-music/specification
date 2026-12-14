@@ -159,6 +159,14 @@ The change alters the UI, so approval is needed; the owner gives it on the previ
 - A prompt that cannot be fetched (offline, or the chunk replaced by a deploy) is logged and the screen goes on without asking. A screen opened meanwhile gets its own attempt.
 - My Artists with no follows has no Home dot, so it asks nothing and releases the screen once an empty load succeeds.
 
+### 19. Findings while building the Tier view and the tier list story
+
+- FollowService.List does not return who set a hype level, so for a signed-in fan the Tier view's moment treats a level other than the default as chosen by the fan. A guest's follows say who set it, as decision 6 assumes.
+- The 430 kB start-up budget holds by fetching the Tier view, the share preview and the follow-limit sheet outside the start-up download. The follow-limit sheet is fetched right after the first screen: fetched at the first refusal, it appeared late and the next tap closed it.
+- The story is chosen at start-up from the first arrival's campaign values and kept in `onboarding.story`.
+- Discovery's 「次へ」 link is named 「次へ Tier 表を作る」, because a name without the visible text fails WCAG 2.5.3 (the standard story's link is named the same way).
+- The locale writes half-width parentheses in 「画像に載せない (Hype はそのまま)」, where the my-artists spec shows full-width ones.
+
 ## Risks / Trade-offs
 
 - [An app such as X may accept only one image, or drop the text, from the share sheet on Android. Not verified.] → The owner tries it on the preview. With the hashtag only in the text, an app that drops the text posts the image without the hashtag; the image still names the app at the top.
