@@ -53,7 +53,9 @@ When a signed-in fan views a concert opened from the Concerts view on Discovery,
 - **THEN** the follow button SHALL NOT be displayed
 
 ### Requirement: Bottom Sheet Custom Element
-The system SHALL provide a `<bottom-sheet>` custom element as the single dialog primitive for all overlay content, promoted to the Top Layer via a **non-modal `popover="manual"`** element (NOT `<dialog>.showModal()`), with CSS scroll-snap dismiss via an internal scroll container. The open/closed lifecycle SHALL be driven by an `IntersectionObserver` on the sheet body as the single source of truth: all dismiss paths (swipe, tap-outside, ESC, Android back, programmatic) converge in its callback. Dismissing SHALL be performed by scrolling the container to the closed snap stop; the popover SHALL be hidden (`hidePopover()`) only after the observer confirms the sheet has left the viewport, so the dismiss scroll itself is the (native, momentum-driven, interruptible) close animation. Because a `popover` is non-modal, the CE SHALL manage focus-trap, background `inert`, and the Escape close request itself.
+The system SHALL provide a `<bottom-sheet>` custom element as the single dialog primitive for all overlay content, promoted to the Top Layer via a **non-modal `popover="manual"`** element (NOT `<dialog>.showModal()`), with CSS scroll-snap dismiss via an internal scroll container. The open/closed lifecycle SHALL be driven by an `IntersectionObserver` on the sheet body as the single source of truth: all dismiss paths (swipe, tap-outside, ESC, Android back, programmatic) converge in its callback. Dismissing SHALL be performed by scrolling the container to the closed snap stop; the popover SHALL be hidden (`hidePopover()`) only after the observer confirms the sheet has left the viewport, so the dismiss scroll itself is the (native, momentum-driven, interruptible) close animation. Because a `popover` is non-modal, the CE SHALL manage focus-trap, background `inert`, the Escape key and the platform's close request itself.
+
+The element SHALL take an `owns-history` attribute, `false` by default. A consumer that keeps a history entry of its own for the sheet (one that closes the sheet on `popstate`) SHALL set it to `true`, and the CE SHALL then hold no `CloseWatcher`, so that each sheet answers the back gesture in exactly one way.
 
 #### Scenario: Basic open/close via bindable
 - **WHEN** `<bottom-sheet open.bind="isOpen">` has `open` set to `true`
@@ -186,9 +188,25 @@ The system SHALL provide a `<bottom-sheet>` custom element as the single dialog 
 - **AND** `.sheet-body` SHALL be the only active snap target, ensuring the sheet body is visible on open
 
 #### Scenario: Dismissable mode with close-request dismiss (ESC / Android back)
+
 - **WHEN** `dismissable` is `true` (default)
-- **THEN** pressing Escape (desktop) SHALL close the sheet, handled by a CE `keydown` listener (a `popover="manual"` does not emit a native `cancel`/close request), which SHALL initiate the scroll-to-closed-stop dismiss, set `open` to `false` and dispatch `sheet-closed`
-- **AND** the Android back gesture/button SHALL close the sheet via the consumer's `popstate` handling (history-driven), which sets `open` to `false` and triggers the programmatic close path, where the sheet closes and dispatches `sheet-hidden` but not `sheet-closed`
+- **THEN** pressing Escape (desktop) SHALL close the sheet, handled by a CE `keydown` listener, which SHALL initiate the scroll-to-closed-stop dismiss, set `open` to `false` and dispatch `sheet-closed`
+
+#### Scenario: Back gesture closes the sheet
+
+- **WHEN** a dismissable sheet is open and the fan makes Android's back gesture, in a browser with `CloseWatcher`
+- **THEN** the sheet closes, `sheet-closed` is dispatched and the fan stays on the same page
+- **AND** the CE takes the close request with a `CloseWatcher` it holds while open, so no consumer handles the gesture itself
+
+#### Scenario: Back on a sheet that must be answered
+
+- **WHEN** a sheet with `dismissable` set to `false` is open and the fan makes the back gesture
+- **THEN** the sheet stays and the fan stays on the same page
+
+#### Scenario: Back on a sheet with its own history entry
+
+- **WHEN** the consumer sets `owns-history`, as the concert sheet does where it puts its URL in the history
+- **THEN** the CE holds no `CloseWatcher`, and going back closes the sheet through the consumer's `popstate` handling, which sets `open` to `false` so that the sheet dispatches `sheet-hidden` and not `sheet-closed`
 
 #### Scenario: Close animation completes within 160ms (legacy duration removed)
 - **WHEN** `prefers-reduced-motion: reduce` is NOT active
@@ -201,7 +219,7 @@ The system SHALL provide a `<bottom-sheet>` custom element as the single dialog 
 - **WHEN** the user closes the sheet (ESC, tap-outside, scroll-snap swipe)
 - **THEN** the CE SHALL dispatch a `sheet-closed` CustomEvent with `bubbles: true`
 - **AND** the parent component SHALL respond by setting `open` to `false`
-- **WHEN** the parent sets `open` to `false` itself (including the Android back gesture handled by the consumer)
+- **WHEN** the parent sets `open` to `false` itself (including a back navigation handled by a consumer that owns a history entry)
 - **THEN** the CE SHALL close without dispatching `sheet-closed`, so the parent's response to that event cannot loop, and SHALL dispatch `sheet-hidden` once the sheet has finished closing, so a parent that opens another sheet next can wait for it
 
 #### Scenario: Handle bar rendering
@@ -233,6 +251,7 @@ The system SHALL provide a `<bottom-sheet>` custom element as the single dialog 
 - **WHEN** the sheet opens
 - **THEN** a history entry SHALL NOT be pushed by the CE itself
 - **AND** consuming components MAY manage history state independently via `open` binding
+- **AND** a consuming component that keeps a history entry of its own for the sheet SHALL set `owns-history`, as the requirement above says
 
 #### Scenario: Reduced motion
 - **WHEN** `prefers-reduced-motion: reduce` is active
@@ -241,7 +260,7 @@ The system SHALL provide a `<bottom-sheet>` custom element as the single dialog 
 
 #### Scenario: Detach cleanup
 - **WHEN** the CE is detached from the DOM while the sheet is open
-- **THEN** all event listeners and observers (`.dismiss-zone` click, the Escape `keydown` listener, and the `IntersectionObserver`) SHALL be removed / disconnected
+- **THEN** all event listeners and observers (`.dismiss-zone` click, the Escape `keydown` listener, the `CloseWatcher` and the `IntersectionObserver`) SHALL be removed / disconnected
 - **AND** `hidePopover()` SHALL be called on the popover
 - **AND** any background `inert` applied by the CE SHALL be removed
 - **AND** no memory leaks SHALL occur
@@ -404,7 +423,7 @@ When a sheet opens, it SHALL rise to a position that shows its whole body: that 
 
 ### Requirement: The sheet on top is the one in use
 
-A sheet MAY open while another is open, as the follow-limit sheet does over the concert sheet. The sheet opened last SHALL be on top, and only it SHALL take taps, focus and the Escape key; the sheets below and the page SHALL be inert until it closes, and then the next sheet SHALL be usable again.
+A sheet MAY open while another is open, as the follow-limit sheet does over the concert sheet. The sheet opened last SHALL be on top, and only it SHALL take taps, focus, the Escape key and the back gesture; the sheets below and the page SHALL be inert until it closes, and then the next sheet SHALL be usable again.
 
 #### Scenario: Sheet opened over another sheet
 
