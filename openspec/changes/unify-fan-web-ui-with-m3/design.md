@@ -1,0 +1,130 @@
+## Context
+
+See proposal.md "Why". This design is based on frontend `main` at `95f45e5d` (read on 2026-12-14), the Material 3 snapshot of 2026-11-19 (the `m3-design` skill), and the explore pages the owner annotated over five rounds (`~/.cache/fan-web-ui-explore/index.html` and `motion-samples.html`). The samples there are the reference for the motion of the bubbles' bleed-in, the image fade and the prompt card.
+
+What the code does today, where it matters for the design:
+
+- `src/styles/bottom-banner.css` fixes both banners at `inset-block-end: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom))`. `src/routes/my-artists/my-artists-route.css` `.edit-action-bar` uses the same offset, so the two overlap. `app-shell.css` pads `au-viewport` by `--bottom-banner-height`, and `global.css` keeps a `:root:has(...)` rule per floating element for the snack bar's offset.
+- `src/components/concert-sheet/concert-sheet-hero.ts` decodes, drops stale loads with a generation counter and hides on failure; `src/components/concert-cover/concert-cover.ts` only sets `loaded` on `load`; `src/routes/tickets/ticket-stage/ticket-stage.html` has neither fade nor skeleton. The fade (`.image-arrive` in `src/styles/utilities.css`) uses standard-decelerate over 250 ms.
+- `src/components/bottom-nav-bar/bottom-nav-tab/bottom-nav-tab.css` puts `.state-layer` on the whole tab cell; the 56 × 32 `.nav-indicator` is a sibling.
+- `src/components/page-header/page-header.css`: 12 px block padding + 48 px bell + 1 px border = 73 px.
+- `src/components/artist-bubbles/bubble-physics.ts` `addBubbles` creates bodies with `isSpawning: false, spawnProgress: 1`; a comment says ghost and cached bubbles must paint at once.
+- `src/components/timetable-grid/date-group.css`: `timeline-trigger: --row view() entry 60% exit 40% / cover`; the fallback in `lane-grid.css` uses `entry calc(60% + var(--_lag))`.
+- `global.css` (lines 137-150) gives the old and new View Transition snapshots of `bottom-nav`, `page-header` and `action-menu-toggle` `animation: none; opacity: 0`, but leaves `::view-transition-group(bottom-nav)` animating. Any difference in the bar's box between the two snapshots therefore animates as a move, which matches the reported shift. Why the box differs only on the way into the Timetable is not known yet; task 2.6 reproduces it first.
+
+## Goals / Non-Goals
+
+**Goals:**
+
+- One mechanism per concern, so a fix lands in one place: one bottom dock, one image-arrival mechanism, one View Transition service, one reduced-motion source, one enter/exit pattern, one card, list row, state layer, page error, scrim and onboarding pointer.
+- Every motion value comes from the Material 3 tokens in `shared/styles/m3-sys.css`.
+- No fixed element at the bottom of the screen except the navigation bar, the action menu, snack bars and controls docked through the dock.
+
+**Non-Goals:**
+
+- The concert sheet's container transform, the bell, the tab bounce, the Hype glow and the empty-screen copy: change `add-playful-motion-to-fan-web`.
+- A light theme.
+- Changing brand surfaces that have no Material 3 counterpart (bubbles, celebration, virtual ticket) beyond the bubbles' entrance.
+
+## Decisions
+
+### D1. The prompt card replaces both fixed banners
+
+The guest sign-up banner and the install banner become one `prompt-card` component placed by each route as the first item of its scrolling list, chosen by a `IPromptCardService` singleton from the fan's state (guest, offered installing, closed and not yet re-armed). web.dev "Patterns for promoting PWA installation" (https://web.dev/articles/promote-install, sections "Best practices", "In-feed", "After conversion"; no date on the page) recommends in-feed placement, dismissal that is remembered, and asking again after a conversion. The re-arm trigger is the fan's next follow or hype change, both of which the follow store already reports. The dismissal is stored through `src/adapter/storage/` (not `localStorage` directly), per AGENTS.md.
+
+Alternative considered: keep the banners and stack them with the Done bar in the dock. Rejected by the owner (explore round 2: 「他でも固定バナーは使ってないのなら削除して」), and it keeps a non-dismissible surface on every tab.
+
+### D2. Install offers in four more places, one install path
+
+`IPwaInstallService` keeps its role (prompt capture, installed detection) and gains one method, `startInstall(placement)`, which every place calls: it opens the browser prompt or the 開演準備 guide and reports `pwa.install.answered` with the placement. Its `shouldShowInstallBanner` becomes `isOfferedInstalling`. The action menu item is contributed by the shell for the four tab pages, next to the Settings item that is already contributed there. The push offer's place on iOS reads `isOfferedInstalling` to choose 「ホーム画面に追加」 over 「設定」.
+
+### D3. The 開演準備 guide is moved into this change
+
+The explore page placed the game-like guide in the second change. It moves here because this change replaces the install banner's guide sheet anyway: building the old guide into the new capability and rewriting it in the next change would write the same screen twice, and the second change could not modify a capability that only exists after this change is archived. The guide is a `bottom-sheet` with three light elements whose state is a step index; the flare uses the shared spatial spring and the tap sound and haptic go through the existing sound and haptic services, which already respect the fan's settings. The first standalone launch is detected with `display-mode: standalone` plus a device flag through `src/adapter/storage/`.
+
+### D4. A bottom dock in the shell, filled through `portal`
+
+The shell grid gains a `dock` row between `au-viewport` and the navigation bar. A route renders a docked control (the Done bar) into it with Aurelia's `portal` template controller, the same way the page header slot already works (`src/services/page-header-slot.ts`). Because the dock is a grid row, the route area ends above it without any offset arithmetic, and the snack bar reads one custom property, `--bottom-chrome-height`, that the dock's `ResizeObserver` sets. This deletes `--bottom-banner-height`, the per-element `:has()` rules in `global.css`, and the offset arithmetic in `guide-line.css` (whose fallback misses the safe area today) and `discovery-search-results.css` (which may add the safe area twice; checked in task 2.10).
+
+Alternative considered: a registry service that each fixed element reports its height to. More moving parts, and each element would still be `position: fixed`.
+
+### D5. One image-arrival custom attribute
+
+`image-arrive` (custom attribute on `<img>`) owns the whole lifecycle from `concert-sheet-hero.ts`: wait for `decode()`, drop a stale load with a generation counter, set `data-state` to `loading`, `loaded` or `failed`, and dispatch `image-failed` so the host can remove its box. The fade is CSS keyed off `data-state`, with `--md-sys-motion-spring-effects-slow` (300 ms, `cubic-bezier(0.34, 0.88, 0.34, 1)`, m3.material.io styles/motion/overview "Web: Convert springs to curves"). Material 3's skeleton guidance ("Once content is loaded, it quickly fades in on top of the skeleton loader", styles/motion/transitions, Skeleton loaders) is unchanged; only the curve moves from a transition easing to the effects spring, which Material 3 Expressive uses for a component's opacity. A custom attribute fits because it adds work only to the `<img>` elements that carry it (AGENTS.md "Inline styles" rules out attributes that only copy a value; this one runs behaviour).
+
+### D6. Navigation tab state layer inside the pill
+
+The `.state-layer` moves from the tab cell to the `.nav-indicator` box, which is now rendered on every tab (transparent fill when unselected) so the layer has a pill to live in. Hover rules sit under `@media (hover: hover)`. Source: m3.material.io components/navigation-bar, States and Cursor sections; `md.comp.nav-bar.item.active.hovered.state-layer.opacity` = 0.08.
+
+### D7. Page header at 64 px
+
+Block padding goes from `--space-xs` (12 px) to 8 px and the bottom border becomes an inset 1 px line in `outline-variant`, so 8 + 48 + 8 = 64. Source: `md.comp.app-bar.small.container.height` = 64 dp.
+
+### D8. Bubbles bleed in, drawn from cached sprites
+
+The bleed-in is drawn on the existing canvas: each body gets `spawnProgress` driven by elapsed real time (as the name fade already is), and the glow is a pre-rendered blurred sprite per hue drawn with `globalAlpha` and scale. Nothing calls `filter: blur()` per frame: the explore sample stuttered until the blur was baked once (91 frames in 1.5 s, worst frame 33 ms, measured in Chrome on 2026-12-14). Cached-field re-entry keeps `spawnProgress: 1`. The 300 ms name rule in route/discovery comes from `speed-up-discovery-bubble-reveal` (a performance fix, not a design guideline) and is kept as is.
+
+### D9. Timetable deal-in at 40%
+
+`entry 60%` becomes `entry 40%` in `date-group.css`, and the fallback's `animation-range` start moves to the same 40%. The owner chose 40% over 20% to keep the change small and judge it on a device (explore round 1).
+
+### D10. Shared mechanisms for the other copies
+
+The audit of 2026-12-14 found these copies; each moves to one home. File and line references are from `main` at `95f45e5d` and are re-checked when the task starts.
+
+| Kind | Copies found | One home |
+|---|---|---|
+| Bottom offsets | banners, snack bar, Done bar, FAB, `guide-line.css:53` fallback, month-jump, `discovery-search-results.css:28` | the dock (D4) and `--bottom-chrome-height` |
+| Cards | 7 screens with their own card, radii differ from the shared one | `.card` block, ui-primitives "One card style" |
+| List rows | 3 screens with their own row | the shared list item (ui-primitives "One list item") |
+| State layers | hand-made overlays, a press scale on some controls | `shared/styles/state-layer.css` |
+| Page errors | about 13 hand-written error blocks | one page-error composition with the state placeholder |
+| Scrims | 45%, 60%, 70%, 74% | one scrim token, valued from Material 3 (below) |
+| Onboarding pointers | 3 mechanisms | guide-moment's pointer |
+| Motion values | M2 curves at `global.css:177,182`; a hand-made spring in `discovery-swap-tile.css:6-7` (620 ms); `ease-out` in the confirm dialog; 3 spin and 6+ fade keyframes; literal 100 ms under reduced motion | `m3-sys.css` tokens and one keyframe file |
+| Colours | ~15 literal translucent white borders; literal brand colours; an old purple; 5 hand-written brand gradient lines; 3 blur strengths | `outline-variant`, brand tokens, one gradient and one blur token |
+| View Transitions | 4 starters | `IViewTransitionService` (from `src/util/list-transition.ts`) |
+| Reduced motion in TS | 5 direct `matchMedia` calls | `IAnimationPreference` (`src/services/animation-preference.ts`), `@observable` |
+| Exit waits | 4 ways of waiting for an exit | `detaching()` returning the animation's `finished` (AGENTS.md, Aurelia "Animation" guide) |
+| Page frames | 24 px and 16 px gutters; near-copies of new-lottery-entry and new-resale-entry; 3 legal layouts (licenses not centred); different sheet action rows | one page composition, one entry-form component, one legal layout, one sheet action row |
+
+The scrim value is taken from `md.sys.color.scrim` with the opacity Material 3 gives for modal surfaces at the time of the task (looked up with the `m3-design` skill), and the 4 current strengths are replaced by it.
+
+### D11. Analytics
+
+The rule (config `proposal`/`design`) asks for the event that measures each changed fan action.
+
+| Event | Properties | Emitted by | Measures |
+|---|---|---|---|
+| `prompt_card.shown` (new) | `kind` (`sign_up`, `install`), `screen` (`timetable`, `my_artists`) | frontend | how often each card is seen |
+| `prompt_card.dismissed` (new) | `kind`, `screen` | frontend | how often it is closed |
+| `pwa.install.answered` (changed) | adds `placement` (`prompt_card`, `settings`, `action_menu`, `push_offer`, `post_signup`) | frontend | which place leads to an install |
+| `pwa.installed` | unchanged | frontend | installs |
+| `pwa.install.banner_shown` | retired (no banner) | — | replaced by `prompt_card.shown` |
+| `auth.started` | unchanged; the card keeps the sources `timetable_prompt` and `my_artists_prompt` | frontend | sign-ups from the card |
+
+The catalogue entries merge in the specification repository before the frontend code that sends them (task 1.1).
+
+### D12. Preview and approval
+
+- **Preview: yes.** The change reworks the install flow (PWA install, first launch from the home screen, the iOS guide) and moves sign-up's main entry, which CI can hardly verify and which a real phone's browser shows best (workspace CLAUDE.md "Preview before production"). The frontend release goes to `https://preview.liverty-music.app` first; the owner checks it on an Android phone (the owner has no iPhone) and approves promotion.
+- **Approval before archive: yes**, because the change alters the UI. An approval given on the preview counts.
+
+## Risks / Trade-offs
+
+- [The install funnel's numbers break at the switch] → `pwa.install.answered` gains `placement` and the old banner event is retired on the same release; the catalogue notes the date.
+- [Fewer sign-ups once the prompt can be closed] → the card comes back after the next follow or hype change; `prompt_card.dismissed` against `auth.started` shows the effect.
+- [The iOS guide cannot be verified on a real iPhone by the owner] → Playwright WebKit with an iPhone profile covers the guide's flow and the push-offer action; the standalone first launch is covered by a unit test of the detection and a story of the celebration.
+- [Bubble entrance costs frames on slow phones] → sprites are baked once per hue; the entrance is measured against the existing frame bounds on the reference setup (task 2.5).
+- [Breaking a layout while moving the shared mechanisms] → each refactor task records the layout before and after (`bun run compare-layout`, AGENTS.md "Layout record").
+
+## Migration Plan
+
+1. specification: catalogue entries (task 1.1), merged to `main`.
+2. frontend: one PR per task group of section 2, each merged after CI and review; then a pre-release to the preview hostname.
+3. The owner checks the preview on Android and approves; the release is promoted.
+4. Rollback: revert the frontend release (image tag pin); no data migration is involved. The dismissal flag and first-launch flag are new device keys that the old code ignores.
+
+## Open Questions
+
+None.
