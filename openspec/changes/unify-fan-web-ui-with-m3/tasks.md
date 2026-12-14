@@ -1,6 +1,6 @@
 ## 1. specification: analytics catalogue
 
-- [ ] 1.1 Add `prompt_card.shown` and `prompt_card.dismissed` (`kind`, `screen`) to `docs/analytics/event-catalog.md`, add `placement` to `pwa.install.answered`, and mark `pwa.install.banner_shown` as retiring (design D11; its row stays until task 6.1); verify the PR's `openspec-checks` passes and the PR merges before task 3.5 starts
+- [x] 1.1 Add `prompt_card.shown` and `prompt_card.dismissed` (`kind`, `screen`) to `docs/analytics/event-catalog.md`, add `placement` to `pwa.install.answered`, and mark `pwa.install.banner_shown` as retiring (design D11; its row stays until task 6.1); verify the PR's `openspec-checks` passes and the PR merges before task 3.5 starts
 
 ## 2. frontend: shared mechanisms
 
