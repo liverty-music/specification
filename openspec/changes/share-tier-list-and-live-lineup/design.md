@@ -172,6 +172,7 @@ The change alters the UI, so approval is needed; the owner gives it on the previ
 - A card took its prefecture name in Japanese whatever the display language; it now follows the display language.
 - A home area whose code has no known country shows as not set in Settings, never as the code or an empty line.
 - A guest's screen is decided by `hasStoredSession`, not `isAuthenticated`: an offline fan with an expired token is not a guest.
+- On the preview, the home-area prompt covered the head of the Tier view's HOME row: the panel's height was limited by the screen, not by the space beside the spot. Each placement now takes that space (`position-area`) and scrolls what does not fit (liverty-music/frontend#1289).
 
 ## Risks / Trade-offs
 
