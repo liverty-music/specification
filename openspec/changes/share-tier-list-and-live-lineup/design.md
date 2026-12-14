@@ -167,6 +167,12 @@ The change alters the UI, so approval is needed; the owner gives it on the previ
 - Discovery's 「次へ」 link is named 「次へ Tier 表を作る」, because a name without the visible text fails WCAG 2.5.3 (the standard story's link is named the same way).
 - The locale writes half-width parentheses in 「画像に載せない (Hype はそのまま)」, where the my-artists spec shows full-width ones.
 
+### 20. Findings while fixing the images, the guest screens and the dates
+
+- A card took its prefecture name in Japanese whatever the display language; it now follows the display language.
+- A home area whose code has no known country shows as not set in Settings, never as the code or an empty line.
+- A guest's screen is decided by `hasStoredSession`, not `isAuthenticated`: an offline fan with an expired token is not a guest.
+
 ## Risks / Trade-offs
 
 - [An app such as X may accept only one image, or drop the text, from the share sheet on Android. Not verified.] → The owner tries it on the preview. With the hashtag only in the text, an app that drops the text posts the image without the hashtag; the image still names the app at the top.
