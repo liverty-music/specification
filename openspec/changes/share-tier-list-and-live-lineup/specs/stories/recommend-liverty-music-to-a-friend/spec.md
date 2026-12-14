@@ -1,4 +1,4 @@
-## MODIFIED Requirements
+## ADDED Requirements
 
 ### Requirement: Shared addresses name the share
 
@@ -7,8 +7,6 @@ Every address the fan app hands to a share sheet or copies for sharing SHALL car
 #### Scenario: Each share names what was shared
 - **WHEN** a fan shares the app from Settings, a live lineup image, the tier list image and a Concert page
 - **THEN** the four addresses carry `utm_campaign` `app`, `timetable`, `tier` and `concert` respectively, each with `utm_source=share` and `utm_medium=fan`, and none carries `ref` or an id of the fan
-
-## ADDED Requirements
 
 ### Requirement: A guest can spread the tier list
 

@@ -38,8 +38,6 @@ In both, a Paid concert SHALL be drawn solid, and a Tracking, Applied or Unpaid 
 - **WHEN** a fan has 20 marked concerts in 2027
 - **THEN** each image shows 12 of them and says 8 more
 
-## MODIFIED Requirements
-
 ### Requirement: Share an image of upcoming concerts
 
 Timetable SHALL offer a share action to a signed-in fan whenever it shows at least one upcoming concert, and SHALL NOT offer it to a guest: a guest has no Ticket Journey, so the images would always be empty, and account-only features are hidden from guests (stories/roam-app-as-guest "Account-Only Features Hidden, Not Blocked"). A guest shares the tier list from My Artists instead. The action SHALL open the share preview (global/share-preview) with the two live lineup images, the festival poster first. When the live lineup would show no concert, the preview SHALL instead say how to add one for that year, 「2027年に行きたいライブを開いて、チケット販売の通知を受け取ろう。ここに並びます」 (EN "Open a 2027 concert you want to see and get its ticket alerts. It will show up here."), and SHALL offer no share button. While the fan's Ticket Journeys are being read the preview SHALL show its placeholder, and when they cannot be read it SHALL say so and offer to try again. The share's address SHALL carry the campaign values of a timetable share (stories/recommend-liverty-music-to-a-friend), and its usage analytics event SHALL state which images were shared and how many concerts they show.
@@ -67,6 +65,8 @@ Timetable SHALL offer a share action to a signed-in fan whenever it shows at lea
 #### Scenario: Nothing to share
 - **WHEN** Timetable shows no upcoming concert
 - **THEN** the share action is not offered
+
+## MODIFIED Requirements
 
 ### Requirement: Data-ready side effects gate on observed data arrival
 Side effects that must only run once a route's data is genuinely present (e.g. the Timetable post-signup/guest celebration and the onboarding-completion latch) SHALL be triggered by observing the arrival of that data, NOT by relying on the router having awaited the fetch before the view attaches. Every arrival of the timetable SHALL count as an arrival, including one served from concert data already fetched earlier in the same session.

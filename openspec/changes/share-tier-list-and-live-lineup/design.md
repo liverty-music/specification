@@ -75,8 +75,8 @@ The samples hold 8 artists and 9 concerts. For any other amount the lineup image
 
 | Image | Area | Content that is laid out |
 |---|---|---|
-| Festival timetable | y 446 to 1250 | One line per concert: a month takes as many lines as its fullest column. All 12 months are named (the sample names 8). |
-| Festival poster | y 372 to 1188 | From the bottom up: the 「チケット狙い中」 band, 3 concerts a line, then the Paid artists, with one size for each of AWAY, NEARBY and HOME (the sample draws the last two alike). Because the whole stack is scaled together, the band never meets the names. An artist with several concerts has the name once and one line of date and venue for each. |
+| Festival timetable | y 446 to 1310 | One line per concert: a month takes as many lines as its fullest column. All 12 months are named (the sample names 8). |
+| Festival poster | y 372 to 1288 | From the bottom up: the 「チケット狙い中」 band, 3 concerts a line, then the Paid artists, with one size for each of AWAY, NEARBY and HOME (the sample draws the last two alike). Because the whole stack is scaled together, the band never meets the names. An artist with several concerts has the name once and one line of date and venue for each. |
 
 Porting showed two places where the rules above and the sample's own data disagree (compared pixel by pixel on 2026-12-11; both images match the sample exactly but for the first):
 
@@ -89,7 +89,7 @@ HTML-in-Canvas would let the images reuse the app's CSS, as the virtual ticket a
 
 **The images look exactly like the samples in [`references/samples.html`](references/samples.html)**, which the owner asked for on 2026-12-11. Its `poster`, `grid` and `tier` functions draw them on the same 1080 × 1350 px canvas; the implementation ports those functions, keeping the layout, colours, fonts, background, crowd and wording, and replaces only the sample artists and concerts with the fan's own. A difference is allowed only for what the samples do not show: the count of what was left out, English text, other years, and the amounts below. The preview sheet and the header control follow the mock-ups in the same file for content and arrangement, and Material 3 and the app's tokens for measures. The artists' dates and venues in the file are invented.
 
-**What the images no longer carry (revision of 2026-12-14).** The first preview drew the hashtag, a closing line (「君はどこまで行く?」, 「君の2027年は?」) and `liverty-music.app` at the bottom of every image. The owner rejected them: the hashtag belongs in the post's text, where X and Instagram make it a link, the closing line repeats the title, and the app's name is already at the top while the address is the post's link. All three images lose them, and the rows (tier list) or the concerts (lineup) take the freed height; the samples' layout is otherwise kept. This is the one deliberate difference from `references/samples.html`.
+**What the images no longer carry (revision of 2026-12-14).** The first preview drew the hashtag, a closing line (「君はどこまで行く?」, 「君の2027年は?」) and `liverty-music.app` at the bottom of every image. The owner rejected them: the hashtag belongs in the post's text, where X and Instagram make it a link, the closing line repeats the title, and the app's name is already at the top while the address is the post's link. All three images lose them, and the rows (tier list) or the concerts (lineup) take the freed height; the samples' layout is otherwise kept. This is the one deliberate difference from `references/samples.html`. The tier list's rows are 288 px high and end at y 1256, the lineup areas are those of the table above, and the line that counts what was left out sits below them.
 
 ### 9. Where each value comes from
 
@@ -124,7 +124,7 @@ The sign-up banner is shown to every guest on the Timetable and My Artists. The 
 
 | Class | Instances found | Fix |
 |---|---|---|
-| A guest screen reads an RPC that needs an account | Tickets (`TicketService/List`, `ResaleListingService/List`) | A guest's Tickets reads nothing from the server and shows the invitation. Task 10.4 searches every route a guest can open for the same class. |
+| A guest screen reads an RPC that needs an account | Tickets (`TicketService/List`, `ResaleListingService/List`) | A guest's Tickets reads nothing from the server and shows the invitation. Task 10.4 searches every route a guest can open for the same class. The search found the same reads on an order, the lottery entries and the resale entries opened by address (measured on 2026-12-14 by opening every route as a guest, `e2e/functional/guest-account-reads.spec.ts`); those screens and the checkout and entry forms name in the route table where a guest goes, and the auth hook sends them there. A guest is a device with no stored session, not `isAuthenticated`, which is also false for an offline fan whose token expired (app-shell "A guest's screen reads nothing that needs an account"). |
 | A code shown where a name is expected | `displayName` and `translationKey` for codes outside Japan (concert cards, the concert page, Discovery's Concerts view) | A code outside Japan shows its country's name through `Intl.DisplayNames` with `type: 'region'`; every caller of both functions is checked. |
 | Past concerts read as upcoming | Welcome's sample, Discovery's follow snack and onboarding progress | Concerts before today's date in Japan are dropped where these read `ListByArtist(s)`; the Timetable already does. |
 | Two prompts to sign up at once | the guest hype snack | Decision 13. |
