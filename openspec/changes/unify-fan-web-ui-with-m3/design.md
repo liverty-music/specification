@@ -44,9 +44,11 @@ The explore page placed the game-like guide in the second change. It moves here 
 
 ### D4. A bottom dock in the shell, filled through `portal`
 
-The shell grid gains a `dock` row between `au-viewport` and the navigation bar. A route renders a docked control (the Done bar) into it with Aurelia's `portal` template controller, the same way the page header slot already works (`src/services/page-header-slot.ts`). Because the dock is a grid row, the route area ends above it without any offset arithmetic, and the snack bar reads one custom property, `--bottom-chrome-height`, that the dock's `ResizeObserver` sets. This deletes `--bottom-banner-height`, the per-element `:has()` rules in `global.css`, and the offset arithmetic in `guide-line.css` (whose fallback misses the safe area today) and `discovery-search-results.css` (which may add the safe area twice; checked in task 2.2).
+The shell grid gains a `dock` row between `au-viewport` and the navigation bar. A route renders a docked control (the Done bar) into it with Aurelia's `portal` template controller, the same way the page header slot already works (`src/services/page-header-slot.ts`). Because the dock is a grid row, the route area ends above it without any offset arithmetic.
 
-Alternative considered: a registry service that each fixed element reports its height to. More moving parts, and each element would still be `position: fixed`.
+A control that floats over the bottom of the screen without being docked, Discovery's swap tile, stays in the route's band beside the orb (route/discovery "Swap tile switches between the Artists view and the Concerts view"). So the snack bar's clearance comes from one `floating-control` custom attribute, carried by the dock and by the swap tile: a singleton observes every element that carries it (`ResizeObserver` plus layout changes) and publishes the distance from the window's bottom edge to the highest top edge among them as `--bottom-floating-clearance`, which the snack bar reads. This deletes `--bottom-banner-height`, the per-element `:has()` rules in `global.css` that compute `--bottom-floating-clearance` today (one for the swap tile, one for the Done bar), and the offset arithmetic in `guide-line.css` (whose fallback misses the safe area today) and `discovery-search-results.css` (which may add the safe area twice; checked in task 2.2).
+
+Alternative considered: no dock, with the Done bar fixed and reporting through `floating-control` like the swap tile. The route area would then need offset arithmetic to end above it; as a grid row it ends there by layout.
 
 ### D5. One image-arrival custom attribute
 
@@ -74,7 +76,7 @@ The audit of 2026-12-14 found these copies; each moves to one home. File and lin
 
 | Kind | Copies found | One home |
 |---|---|---|
-| Bottom offsets | banners, snack bar, Done bar, FAB, `guide-line.css:53` fallback, month-jump, `discovery-search-results.css:28` | the dock (D4) and `--bottom-chrome-height` |
+| Bottom offsets | banners, snack bar, Done bar, swap tile clearance, `guide-line.css:53` fallback, `discovery-search-results.css:28` (the action menu already derives its centre from `--bottom-nav-height`, and the month jump is sticky inside the list) | the dock and `floating-control` (D4) |
 | Cards | 7 screens with their own card, radii differ from the shared one | `.card` block, ui-primitives "One card style" |
 | List rows | 3 screens with their own row | the shared list item (ui-primitives "One list item") |
 | State layers | hand-made overlays, a press scale on some controls | `shared/styles/state-layer.css` |

@@ -6,12 +6,12 @@ On the pages of the four navigation tabs (Home, Discover, My Artists, Tickets), 
 
 #### Scenario: Settings is the last item on the timetable
 
-- **WHEN** the timetable is displayed to a fan who is not onboarding and the fan opens the launcher
+- **WHEN** the timetable is displayed to a fan who is not onboarding and is not offered installing, and the fan opens the launcher
 - **THEN** the items are, from the action menu outward, the beam toggle, the filter, help and Settings
 
 #### Scenario: Settings is the only item on Tickets
 
-- **WHEN** the Tickets route is displayed
+- **WHEN** the Tickets route is displayed to a fan who is not offered installing
 - **THEN** the action menu is shown
 - **AND** opening it offers Settings as its only item
 
