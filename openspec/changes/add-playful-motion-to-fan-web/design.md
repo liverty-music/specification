@@ -67,6 +67,7 @@ No new event (proposal "Impact"): opening the sheet and changing a hype level ke
 
 - [A long timetable virtualises a card away while its sheet is open] → closing it closes as a full-screen sheet instead of shrinking (concert-sheet scenario "Opened from a link").
 - [`share-tier-list-and-live-lineup` modifies celebration-overlay "Two-Tier Celebration Overlay" too] → this change's block is built on that change's version (the home-area prompt), so either archive order keeps both edits; the second archive re-checks the block against the living spec.
+- [`share-tier-list-and-live-lineup` modifies route/welcome "Live Timetable Preview on Welcome Page", which this change removes] → the replacement requirement carries that change's rule (only concerts on or after today in Japan, with its scenario), so archiving it first loses nothing; if this change archives first, that change's delta must target the replacement requirement instead.
 - [Two View Transitions at once (a tab change during the transform)] → `IViewTransitionService` already serialises them (unify-fan-web-ui-with-m3 D10).
 - [The hero image arrives during the transform] → `image-arrive` fades it in after the transform's snapshot, inside the live sheet, so the snapshot never holds a half-loaded image.
 
