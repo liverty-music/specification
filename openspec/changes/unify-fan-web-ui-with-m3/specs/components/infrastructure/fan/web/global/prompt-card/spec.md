@@ -12,7 +12,7 @@ The Timetable and My Artists SHALL show at most one prompt card, as the first it
 - a signed-in fan who is offered installing (home-screen-install, "Who is offered installing") SHALL be shown the install card;
 - any other fan SHALL be shown no card.
 
-A card the fan closed SHALL NOT be shown again until the fan next follows an artist or changes a hype level, on any screen. Signing up SHALL remove the sign-up card, and installing the app SHALL remove the install card, for good.
+A card the fan closed SHALL NOT be shown again until the fan next follows an artist or changes a hype level, on any screen. Signing up SHALL remove the sign-up card, and installing the app SHALL remove the install card, for good. While the home-area prompt asks for the fan's home area on the screen, no prompt card SHALL be shown there.
 
 #### Scenario: Guest on the Timetable after onboarding
 - **WHEN** a guest who completed onboarding opens the Timetable
@@ -25,6 +25,10 @@ A card the fan closed SHALL NOT be shown again until the fan next follows an art
 #### Scenario: Guest on My Artists during onboarding
 - **WHEN** a guest in the My Artists onboarding step opens My Artists and the list has loaded
 - **THEN** the sign-up card is the first item of the list, below the hype header legend
+
+#### Scenario: The home area is asked first
+- **WHEN** a guest who completed onboarding without choosing a home opens the Timetable and the home-area prompt opens
+- **THEN** no prompt card is shown until the prompt has closed, and no shown event is sent while it is open
 
 #### Scenario: Signed-in fan without the app installed
 - **WHEN** a signed-in fan who is offered installing opens the Timetable or My Artists

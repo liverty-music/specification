@@ -12,8 +12,8 @@ After a sign-in from any screen, when the app remembers no account for the signe
 #### Scenario: Sign-up from the concert page without a home
 
 - **WHEN** a guest who never chose a home signs up from a concert page
-- **THEN** the account is created without a home and the concert page opens again, with no home sheet
-- **AND** the next time the fan opens the Timetable or My Artists, the app asks for the home area in a sheet that cannot be closed
+- **THEN** the account is created without a home and the concert page opens again, with no home-area prompt
+- **AND** the next time the fan opens the Timetable or My Artists, the app asks for the home area in the home-area prompt, which cannot be closed
 
 #### Scenario: Returning fan signs in on a new device
 

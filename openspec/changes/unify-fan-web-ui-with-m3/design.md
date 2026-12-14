@@ -1,6 +1,6 @@
 ## Context
 
-See proposal.md "Why". This design is based on frontend `main` at `95f45e5d` (read on 2026-12-14), the Material 3 snapshot of 2026-11-19 (the `m3-design` skill), and the explore pages the owner annotated over five rounds (`~/.cache/fan-web-ui-explore/index.html` and `motion-samples.html`). The samples there are the reference for the motion of the bubbles' bleed-in, the image fade and the prompt card.
+See proposal.md "Why". This design is based on frontend `main` at `95f45e5d` (read on 2026-12-14; re-checked at `cf6acbae`, which adds the home-area prompt and changes none of the lines cited below), the Material 3 snapshot of 2026-11-19 (the `m3-design` skill), and the explore pages the owner annotated over five rounds (`~/.cache/fan-web-ui-explore/index.html` and `motion-samples.html`). The samples there are the reference for the motion of the bubbles' bleed-in, the image fade and the prompt card.
 
 What the code does today, where it matters for the design:
 
@@ -116,6 +116,7 @@ The catalogue entries merge in the specification repository before the frontend 
 - [Fewer sign-ups once the prompt can be closed] → the card comes back after the next follow or hype change; `prompt_card.dismissed` against `auth.started` shows the effect.
 - [The iOS guide cannot be verified on a real iPhone by the owner] → Playwright WebKit with an iPhone profile covers the guide's flow and the push-offer action; the standalone first launch is covered by a unit test of the detection and a story of the celebration.
 - [Bubble entrance costs frames on slow phones] → sprites are baked once per hue; the entrance is measured against the existing frame bounds on the reference setup (task 4.4).
+- [`share-tier-list-and-live-lineup` modifies the same requirement, stories/sign-up-or-sign-in "A sign-in from any screen resolves the account with Create"] → this change's block already carries that change's wording (the home-area prompt), so either archive order keeps both edits; the second archive re-checks the block against the living spec.
 - [Breaking a layout while moving the shared mechanisms] → each refactor task records the layout before and after (`bun run compare-layout`, AGENTS.md "Layout record").
 
 ## Migration Plan
