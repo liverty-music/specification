@@ -1,0 +1,72 @@
+## Context
+
+See proposal.md "Why". Based on frontend `main` at `95f45e5d` (2026-12-14) and the Material 3 snapshot of 2026-11-19. The motion reference is `~/.cache/fan-web-ui-explore/motion-samples.html`, sample 1 ("transform" mode), which the owner approved.
+
+- `src/components/concert-sheet/concert-sheet.html` renders its content inside the shared `<bottom-sheet>` (`popover="manual"` dialog, swipe-down dismiss, a dismiss zone above the body).
+- The navigation tab renders one icon name for both states (`bottom-nav-tab.html`).
+- This change runs after `unify-fan-web-ui-with-m3`, which adds `IViewTransitionService`, `IAnimationPreference`, the `image-arrive` attribute on the sheet's hero and the pill state layer on the tab.
+
+## Goals / Non-Goals
+
+**Goals:**
+
+- The four motions are Material 3 patterns or tokens where Material 3 has one (container transform, spatial and effects springs), and brand moments where it has none (the bell's swing, the hype burst), with every value from `shared/styles/m3-sys.css`.
+- Each motion stops under reduced motion as design-tokens "Reduced motion keeps a short fade" requires.
+
+**Non-Goals:**
+
+- The Concert page (`/concerts/:id`) of a first-party concert keeps its route and its screen change; only the discovered concert's sheet changes.
+- The bottom sheets other than the concert sheet stay bottom sheets.
+
+## Decisions
+
+### D1. Full screen, not a dialog
+
+The owner asked (explore round 2) whether a dialog card would be the Material 3 practice once the sheet opens by container transform. It is not: Material 3 uses dialogs to interrupt for a decision ("Use dialogs to make sure users act on information"; "Don't use dialogs for low- or medium-priority information", m3.material.io components/dialogs, Usage), and every container transform from a card or list item in its guidance expands to a full-screen view (styles/motion/transitions, Container transform: an album card into a full player, a carousel tile to full screen, a list item to a full-screen detail). The owner compared full screen, a floating large card and the current sheet in sample 1 and chose full screen on 2026-12-14.
+
+### D2. Container transform with the View Transitions API
+
+`IViewTransitionService.run()` wraps opening and closing. The tapped card and the sheet's surface share `view-transition-name: concert` for the transition only. `::view-transition-group(concert)` runs 500 ms with the standard easing (`md.sys.motion.easing.emphasized` resolves to `standard` on the web, `tokens/md-sys-motion.md`); the old snapshot fades out over 150 ms and the new one fades in over 300 ms with the slow effects spring after a 150 ms delay, so the two are never both opaque. Closing runs 400 ms; Material 3's sample shrinks back in about 383 ms (Container transform video, segment 2). When the card is not in the DOM (a deep link, or the row was virtualised away), closing falls back to a fade. Under reduced motion the service skips the transform and the CSS fades over `short2`.
+
+The sheet leaves `<bottom-sheet>` and becomes its own full-screen `popover="manual"` `<dialog>` with a top bar (close button, artist name) and its own drag-to-dismiss (concert-sheet "Concert sheet computes URLs and handles touch dismiss", 100 px threshold, unchanged). Keeping `popover` rather than `showModal()` keeps coach marks above it, as today.
+
+Alternative considered: animating the sheet's box with `FLIP` by hand. More code, and the View Transitions API is supported by every browser the app supports (AGENTS.md "Supported browsers").
+
+### D3. The name "concert sheet" stays
+
+The surface keeps the name concert sheet in specs, code and translations. "Sheet" in this app names a surface laid over the screen that the fan drags down to close, which the full-screen surface still is; Material 3's "bottom sheet" is the narrower term, and the requirement says the sheet is full screen. Renaming it to "concert detail" would also collide with `concert-details`, the component the sheet shares with the Concert page.
+
+### D4. Bell swing and badge pop
+
+A `@watch` on the unread count in `page-header` compares with the previous value and sets `data-ring` for one animation; `animationend` clears it. The swing is a keyframe of `rotate` around the bell's top on `--md-sys-motion-spring-spatial-slow`; the badge scales with the fast spatial spring. Nothing runs on first render, because the previous value starts unset.
+
+### D5. Tab icon hop and fill
+
+Each tab gets an outlined and a filled icon (Material Symbols, the set the app already uses); `bottom-nav-tab` switches on `active`. The hop is a `translate` keyframe on the fast spatial spring, started by a `data-just-selected` flag that the tab sets only on a fan's tap, so route changes from links and app start show no hop. Translation, not scale, because app-shell "Press is acknowledged by a state layer and shape morph" allows no press scale.
+
+### D6. Hype burst
+
+The hype control dispatches its change after the optimistic update; the row draws a radial burst in `--artist-hue` (already set inline per AGENTS.md "Inline styles") on a `::after` that scales and fades on the effects spring, keyed off a `data-burst` flag cleared on `animationend`. A revert after a failed save sets no flag.
+
+### D7. Copy
+
+The texts are in i18n "Empty screens speak in the friend voice". They follow AGENTS.md "Brand expression and copy voice": friend voice on guide-like surfaces, and none of the screens is a purchase, refusal, money or settings screen.
+
+### D8. Analytics
+
+No new event (proposal "Impact"): opening the sheet and changing a hype level keep their events; the bell, the tab hop and the copy are not fan actions.
+
+### D9. Preview and approval
+
+- **Preview: yes.** Opening a concert's details is a main flow of the Timetable, and its gestures (drag to close, back) need a real phone. The owner checks it on `https://preview.liverty-music.app` on Android before promotion.
+- **Approval before archive: yes**, because the change alters the UI; an approval on the preview counts.
+
+## Risks / Trade-offs
+
+- [A long timetable virtualises a card away while its sheet is open] → closing fades instead of shrinking (scenario "Closing when the card has scrolled away").
+- [Two View Transitions at once (a tab change during the transform)] → `IViewTransitionService` already serialises them (unify-fan-web-ui-with-m3 D10).
+- [The hero image arrives during the transform] → `image-arrive` fades it in after the transform's snapshot, inside the live sheet, so the snapshot never holds a half-loaded image.
+
+## Migration Plan
+
+Frontend PRs, then a pre-release to the preview hostname, the owner's check on Android, then promotion. Rollback: revert the release; nothing is stored.

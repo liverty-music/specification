@@ -1,0 +1,21 @@
+## 1. frontend: concert sheet container transform
+
+- [ ] 1.1 Move the concert sheet out of `<bottom-sheet>` into a full-screen `popover="manual"` `<dialog>` with a top bar and close button, keeping drag-to-dismiss at 100 px, the URL handling and the back button (design D2); verify with unit tests and a story covering route/timetable "The concert sheet opens full screen from its card" ("Dismiss sheet with the close button or Escape", "Dismiss sheet via swipe down", "Dismiss sheet via browser back button", "Display venue information", "Google Maps link", "Ticket / official info link") and concert-sheet "Concert sheet computes URLs and handles touch dismiss"
+- [ ] 1.2 Open and close the sheet through `IViewTransitionService` with the shared `concert` transition name, the timings of design D2, the fade fallback when the card is absent and the reduced-motion fade; verify with a Playwright test that reads the `::view-transition-group(concert)` animation's duration and the old and new opacities, covering "Container transform from the card", "Closing when the card has scrolled away" and "Reduced motion"
+- [ ] 1.3 Run the flow "tap a card → sheet grows → drag down → sheet shrinks into the card" in Playwright Chromium at a 390 px phone size against a local build; verify with the flow screenshots (`bun run e2e:flows`) that the card's place is empty while the sheet is open and the card is back after closing
+
+## 2. frontend: bell, tab and hype motion
+
+- [ ] 2.1 Swing the bell and pop the badge when the unread count rises (design D4); verify with unit tests of the count comparison and a story (reduced-motion tag) covering page-header "The bell swings when a notification arrives" (all scenarios)
+- [ ] 2.2 Add outlined and filled icons for the four tabs and the hop on a fan's tap only (design D5); verify with a story (reduced-motion tag) covering bottom-nav-bar "The selected tab's icon hops and fills" (all scenarios)
+- [ ] 2.3 Flash the artist's colour when a hype level rises, not on a revert (design D6); verify with unit tests and a story (reduced-motion tag) covering route/my-artists "Raising a hype level flashes the artist's colour" (all scenarios)
+
+## 3. frontend: copy
+
+- [ ] 3.1 Replace the empty-state texts in `src/locales/ja/translation.json` and `src/locales/en/translation.json` with i18n "Empty screens speak in the friend voice"; verify with the `storybook-ja` stories of the four empty states (320 px viewport, no text cut off) covering "Empty My Artists in Japanese" and "Empty notifications in English"
+
+## 4. frontend: release
+
+- [ ] 4.1 Cut a pre-release of frontend to the preview hostname once sections 1 to 3 are merged (cloud-provisioning `docs/runbooks/prod-image-tag-pinning.md`, "Preview and promotion"); verify the preview serves the release's commit
+- [ ] 4.2 (owner) On an Android phone, check on `https://preview.liverty-music.app`: opening and closing a concert from the Timetable (tap, close button, drag down, back), the bell on a new notification, the tab hop, the hype burst and the empty screens; approve or list what to fix
+- [ ] 4.3 Promote the approved pre-release to production and check in production (read-only) that the release's image is running
