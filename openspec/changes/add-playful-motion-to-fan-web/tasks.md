@@ -12,7 +12,7 @@
 
 ## 3. frontend: copy
 
-- [ ] 3.1 Replace the empty-state texts in `src/locales/ja/translation.json` and `src/locales/en/translation.json` with i18n "Empty screens speak in the friend voice"; verify with the `storybook-ja` stories of the four empty states (320 px viewport, no text cut off) covering "Empty My Artists in Japanese" and "Empty notifications in English"
+- [ ] 3.1 Replace the empty-state texts in `src/locales/ja/translation.json` and `src/locales/en/translation.json` with i18n "Empty screens speak in the friend voice"; verify with the `storybook-ja` stories of the four empty states (320 px viewport, no text cut off) covering "Empty My Artists in Japanese" and "Empty notifications in English", and update the test of celebration-overlay "Follows but no concert yet" so it reads the empty state's new title
 
 ## 4. frontend: release
 

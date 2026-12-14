@@ -25,6 +25,7 @@ None.
 - `components/infrastructure/fan/web/global/bottom-nav-bar`: the selected tab's icon hops and fills.
 - `components/infrastructure/fan/web/route/my-artists`: raising a hype level flashes the artist's colour.
 - `components/infrastructure/fan/web/global/i18n`: the empty screens' copy is in the friend voice.
+- `components/infrastructure/fan/web/global/celebration-overlay`: the "Follows but no concert yet" scenario points to the empty state's requirement instead of quoting its old text.
 
 No entity, entity behaviour or usecase changes.
 
