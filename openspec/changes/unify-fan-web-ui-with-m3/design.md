@@ -100,6 +100,12 @@ Found while implementing the last three rows of the table (task 2.4):
 - Only the celebration and the coach mark are removed by their screen, so only they return their exit from `detaching()`. The guide line, the home area prompt and the Welcome notification stay in the page, so they wait on the same `animationsFinished` helper where they are.
 - Removing the celebration on the tap means the screen's own `showCelebration` is false while it still fades. The Timetable also checks `isCelebrationOpen` before it celebrates, or a reload during the fade would celebrate twice.
 
+Found while implementing the motion row (task 2.5):
+
+- The shared keyframes are in `shared/styles/keyframes.css`, imported by the fan app and the organizer console: `fade-in` (0 to 1), `fade-from-clear` (ends at the element's own opacity), `fade-out`, `fade-slide-up` and `spin`. The admin console keeps its own `spin`, because its stylesheet imports nothing from the other apps on purpose.
+- The literal timings that remain outside `m3-sys.css` are the choreography of one surface each, which no token names: the browser handoff gate, the confetti burst, the action menu's stagger and equalizer, the onboarding spark, the ticket's entrance, the admission stamp, the Welcome notification, the loop periods, and the circular progress (Material 3's own indeterminate timings). They are not copies of a token, so they stay where they are used.
+- Colour and opacity changes that used `ease-out` take the effects spring, and the swap tile's turn takes the slow spatial spring, so the tile's turn lasts 650 ms (was 620 ms).
+
 ### D11. Analytics
 
 The rule (config `proposal`/`design`) asks for the event that measures each changed fan action.
