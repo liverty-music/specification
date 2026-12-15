@@ -41,12 +41,13 @@ DiscoverOnTracking reads the journey's event with `Concert.ListByIDs` and calls 
 
 Alternative considered: a per-series method that searches only the tracked series. Rejected: it would duplicate the qualification rules, and DiscoverForArtist already sends one request per artist however many series qualify.
 
-### 3. Events of a discovered sale: pass the event ids, constrain them in the response schema, fall back to all
+### 3. Events of a discovered sale: pass the event ids, constrain them in the response schema, name none when unread
 
-Each qualifying series is given with its upcoming events of the artist: event id, date, listed venue name and admin area. The response schema adds `event_ids` per sale with an `enum` of all given event ids, the same mechanism `series_id` uses today. The prompt asks for the events the pages say the sale is for, and for an empty list when they do not say. The searcher keeps only ids given with the sale's own series and, when none remain, names every event given with that series.
+Each qualifying series is given with its upcoming events of the artist: event id, date, listed venue name and admin area. The response schema adds `event_ids` per sale with an `enum` of all given event ids, the same mechanism `series_id` uses today. The prompt asks for the events the pages say the sale is for, and for an empty list when they do not say. The searcher keeps only ids given with the sale's own series; when none remain, the sale names no event.
 
 - **Ids instead of indices.** The owner asked for UUIDs so the logged answer names events without the request beside it. The concern that a model could mistype a 36-character id does not apply: with the `enum` in the response schema, constrained decoding can only produce a listed id. The 2026-06 design used indices because it had no such constraint.
-- **Fallback to every given event.** The 2026-06 design dropped a sale whose events were not resolved, and fans missed it. Here a sale is never dropped for its events; an unresolved sale over-covers, which shows a marker on a date it may not cover but never hides a sale.
+- **No event when unread, meaning every event.** The 2026-06 design dropped a sale whose events were not resolved, and fans missed it. Here a sale is never dropped for its events: a discovered sale that names no event is for every event of its Series (entity rule "The events a sale is for"). It over-covers, which may show a marker on a date it does not cover but never hides a sale.
+- **Why not store every event as the fallback.** The first draft of this plan stored every given event and made "at least one event" an invariant. The Gemini and CI reviews of the plan showed that two existing operations break that invariant for discovered events: `Concert.Delete` removes an event's links and keeps discovered sales, so a sale can be left with none; and `Concert.Merge` moves links to an event of another Series. Reading "no event" as "every event" makes both harmless (a sale left with none is valid), also covers an event added to the Series later, and needs no data migration for the 5 stored sales. Only `Merge` changes: it drops a discovered sale's link to the source instead of moving it to another Series' event.
 
 ### 4. The events are set when the sale is created and kept afterwards; no review queue
 
@@ -61,9 +62,9 @@ The linking is built only after its accuracy is measured and the owner decides. 
 - **Report:** a page with the table per sale and the totals, sent to the owner. The owner decides to adopt or not. A reference bar for the decision: no wrong city among partial-coverage sales, and exact matches for most of them.
 - **If not adopted:** the event-linking requirements and tasks are removed from this change with `/opsx:update`, and Decisions 1 and 2 ship alone.
 
-### 6. Data migration for the stored discovered sales
+### 6. No data migration
 
-A versioned migration inserts into `ticket_sale_events` every event of the Series of each discovered sale (`find_time IS NOT NULL`) that names no event, so every sale satisfies "Every sale names the events it is for". The 5 production sales get all their tour's dates; the Ringo Jam sale then over-covers, which is the fallback's behaviour. The table and column comments change to cover both kinds. The `local_end_time` check against the start of every event stays an Organizer's sale rule. A migration test in `internal/infrastructure/database/rdb/migrationtest/` covers a discovered sale, an Organizer's sale (unchanged) and a Series with no events.
+The 5 stored discovered sales name no event, which the new rule reads as being for every event of their Series. The `ticket_sales` and `ticket_sale_events` comments in `schema.sql` change to cover both kinds. The `local_end_time` check against the start of every event stays an Organizer's sale rule.
 
 ### 7. Analytics
 
@@ -72,20 +73,21 @@ No screen or fan action is added or changed. The existing backend event `ticket_
 ### 8. Preview and approval
 
 - **Preview:** none. The change is backend only and changes no screen; `fan-api` gains no behaviour a browser has to show. It releases straight to production.
-- **Approval before archive:** not needed beyond the gate. The change alters no screen, the migration only adds join rows, and the owner already decides on the event linking at the gate (Decision 5).
+- **Approval before archive:** not needed beyond the gate. The change alters no screen, rewrites no stored data, and the owner already decides on the event linking at the gate (Decision 5).
 
 ## Risks / Trade-offs
 
 - [More Gemini searches, so more cost] → The 10-day interval per series still bounds the searches; the `trigger` property shows the added share. The spend cap on the API key stays in force.
 - [A sale found open may have few days left] → The announcement states the close time, so the fan sees how much time remains.
 - [Over-coverage when the pages do not say] → A marker may appear on a date the sale does not cover; the fan opens the official page from the sheet. The unread count in the usage report measures how often.
+- [`ListByEvent` returns a discovered sale only when it names the event] → No screen reads discovered sales through it today; the screens change that needs sales per event decides between it and the "is for" rule.
 - [Constrained decoding with many enum values] → A series has at most a few dozen events per artist; the evaluation runs on real series and shows any failure before adoption.
 - [Redelivery of a failing tracking run] → Bounded by the consumer's delivery limit; the daily run covers the series afterwards.
 
 ## Migration Plan
 
 1. specification: the analytics catalog row.
-2. backend: the evaluation and the owner's decision, then the implementation, one PR. The migration applies to production on merge (`backend-migrations` tracks `main`), before the release moves the images. For the minutes between, the old code reads discovered sales that name events: `ListByEvent` returns them for a discovered event, and any check that a discovered sale names no event would reject them on load. The backend session checks the old code for such a check before merging; if one exists, the migration goes in a second PR merged after the release.
-3. Release the backend; the read-only production check confirms the migration, the 5 sales' events, the consumer's subscription and the next 21:00 signal with `trigger`.
+2. backend: the evaluation and the owner's decision, then the implementation, one PR.
+3. Release the backend; the read-only production check confirms the consumer's subscription and the next 21:00 signal with `trigger`.
 
-Rollback: revert the backend release. The added join rows stay; the same check as in step 2 decides whether the old code accepts them, and if not, a down migration deletes the join rows of discovered sales.
+Rollback: revert the backend release. Discovered sales stored with events in the meantime keep their `ticket_sale_events` rows. Before merging, the backend session checks that the previous release reads such a sale without failing (its entity check, `ListByEvent`), so a rollback is safe; if it does not, the rollback also deletes those rows.

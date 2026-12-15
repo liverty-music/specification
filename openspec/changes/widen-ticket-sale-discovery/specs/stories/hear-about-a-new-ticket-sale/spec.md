@@ -34,8 +34,8 @@ Tapping the push SHALL open the detail sheet of the fan's earliest upcoming trac
 
 ### Requirement: A fan who starts tracking hears without waiting for the daily run
 
-When a fan starts tracking an event of a tour that has not been searched in the last 10 days and has no sale that is not yet over, the tour SHALL be searched right away, not at the next daily run, and a sale found SHALL reach the fans tracking it as a new discovered sale does.
+When a fan starts tracking an event of a tour that has not been searched in the last 10 days and has no sale that is not yet over, the tour SHALL be searched within 5 minutes of the fan setting Tracking, not at the next daily run, and a sale found SHALL reach the fans tracking it as a new discovered sale does.
 
 #### Scenario: Tracking at noon
 - **WHEN** at 12:00 a fan sets Tracking on an event of a tour that was never searched, and the tour's official page lists a lottery open until next week
-- **THEN** the fan receives the push about that lottery within minutes, before the 21:00 run
+- **THEN** the fan receives the push about that lottery by 12:05, before the 21:00 run

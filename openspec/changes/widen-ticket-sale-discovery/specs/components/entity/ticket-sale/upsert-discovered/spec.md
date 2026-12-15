@@ -2,7 +2,7 @@
 
 ### Requirement: UpsertDiscovered rejects a sale without a valid series or name
 
-UpsertDiscovered SHALL fail with InvalidArgument when the discovered sale names no series, has no name, has no time zone, names no event, or breaks the TicketSale rules for a discovered sale. It SHALL fail with FailedPrecondition when the named series does not exist or has an Organizer, or when an event it names is not an event of that series.
+UpsertDiscovered SHALL fail with InvalidArgument when the discovered sale names no series, has no name, has no time zone, or breaks the TicketSale rules for a discovered sale. It SHALL fail with FailedPrecondition when the named series does not exist or has an Organizer, or when an event it names is not an event of that series.
 
 #### Scenario: No series
 - **WHEN** UpsertDiscovered receives a discovered sale without a series
@@ -14,10 +14,6 @@ UpsertDiscovered SHALL fail with InvalidArgument when the discovered sale names 
 
 #### Scenario: No time zone
 - **WHEN** UpsertDiscovered receives a discovered sale opening on 1 November 12:00 without a time zone
-- **THEN** it fails with InvalidArgument and stores nothing
-
-#### Scenario: No event
-- **WHEN** UpsertDiscovered receives a discovered sale that names no event
 - **THEN** it fails with InvalidArgument and stores nothing
 
 #### Scenario: Unknown series
@@ -34,7 +30,7 @@ UpsertDiscovered SHALL fail with InvalidArgument when the discovered sale names 
 
 ### Requirement: Same series, method and start date is one discovered sale
 
-UpsertDiscovered SHALL treat a discovered sale as the known discovered sale that has the same series and method and a start time on the same calendar day, each sale's start date being the date of its local start date-time in its own time zone. On a match it SHALL replace the name, time zone, start time and end time with the discovered values, and SHALL replace the result date only when the discovered sale has one, so a stored result date is never removed by a discovery that did not read it; a stored result date that falls before the calendar day of the new end time, in the sale's time zone, SHALL be cleared, because a corrected end time made it impossible. It SHALL keep the id, series, method, find time and the events the sale names, and return Updated with the existing id. Without a match it SHALL create a new discovered sale naming the events the discovered sale names, with the result date when the discovered sale has one, a new id and the current time as find time, and return Inserted with the new id.
+UpsertDiscovered SHALL treat a discovered sale as the known discovered sale that has the same series and method and a start time on the same calendar day, each sale's start date being the date of its local start date-time in its own time zone. On a match it SHALL replace the name, time zone, start time and end time with the discovered values, and SHALL replace the result date only when the discovered sale has one, so a stored result date is never removed by a discovery that did not read it; a stored result date that falls before the calendar day of the new end time, in the sale's time zone, SHALL be cleared, because a corrected end time made it impossible. It SHALL keep the id, series, method, find time and the events the sale names, and return Updated with the existing id. Without a match it SHALL create a new discovered sale naming the events the discovered sale names, or no event when it names none, with the result date when the discovered sale has one, a new id and the current time as find time, and return Inserted with the new id.
 
 #### Scenario: Re-discovery with a corrected time
 - **WHEN** a lottery stored as opening on 5 October 16:00 Asia/Tokyo is discovered again as opening on 5 October 18:00 Asia/Tokyo
@@ -71,8 +67,8 @@ UpsertDiscovered SHALL treat a discovered sale as the known discovered sale that
 - **THEN** UpsertDiscovered creates the sale naming those two events and returns Inserted
 
 #### Scenario: Re-discovery keeps the events
-- **WHEN** a stored lottery names the Miyagi and Kanagawa events and is discovered again on the same start date naming every event of the series
-- **THEN** the sale still names only the Miyagi and Kanagawa events and UpsertDiscovered returns Updated
+- **WHEN** a stored lottery names the Miyagi and Kanagawa events and is discovered again on the same start date naming no event
+- **THEN** the sale still names the Miyagi and Kanagawa events and UpsertDiscovered returns Updated
 
 #### Scenario: Different start dates stay separate
 - **WHEN** a series has a stored lottery opening on 5 October and a lottery opening on 10 November is discovered
