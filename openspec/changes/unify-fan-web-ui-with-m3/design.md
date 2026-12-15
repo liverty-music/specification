@@ -113,6 +113,7 @@ Found while implementing the shared card, row, state layer and scrim rows (task 
 - The scrim token (32%, m3.material.io styles/elevation) applies to modal surfaces: sheets, dialogs and the action menu. The coach mark keeps the 70% black its spec requires, since its white text sits directly on the dimmed layer, and the celebration keeps its own darker scrim, since its spec requires that no text behind it can be read and it is one of the brand surfaces.
 - A list none of whose rows has an icon (the language choices, the seats on the Tickets page) keeps no leading place. "One list item" said a row without an icon keeps it so that labels line up, which has nothing to line up with there, so the requirement now says so (delta spec, scenario "A list with no icons").
 - Rows that move onto the list item take its height, padding and text styles, so for those screens the layout record also differs in size and position, beyond the radius and colour task 2.6 names.
+- The shared card also brings its 16 px padding (Material 3), which three cards did not have: a licence entry (12 px before), the order's refund banner and Settings' guest hero (24 px). The layout record shows those shifts and the 1 px border the Concert page's card gained.
 - The halo of the hype dots stays its own rule: a radio button's state layer is a 40 px circle around the dot (`md.comp.radio-button.state-layer.size`), not the target's box, which is what `.state-layer` covers. It already takes the shared opacities.
 
 ### D11. Analytics
