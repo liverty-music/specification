@@ -96,6 +96,10 @@ No screen or fan action is added or changed. The existing backend event `ticket_
 
 Rollback: revert the backend release. Discovered sales stored with events in the meantime keep their `ticket_sale_events` rows. Before merging, the backend session checks that the previous release reads such a sale without failing (its entity check, `ListByEvent`), so a rollback is safe; if it does not, the rollback also deletes those rows.
 
+Checked on 2026-12-15 by reading the code of the release before this change: `TicketSale.SetWindow` validates only a sale with an Organizer, which it guards with `authoredEvents`; `Get`, `ListByEvent` and `listTicketSales` do not call `Validate`. So the previous release reads a discovered sale that names events without failing, and a rollback needs no row deleted. The rows stay and are ignored until the release returns.
+
+The new consumer behavior needs its durable `discover-ticket-sales-on-tracking` in cloud-provisioning before the backend release (task 3.9): the consumer fails to start without a declared durable, which is also why that merge goes first.
+
 ## Accuracy gate result (2026-12-15)
 
 The backend session ran the evaluation of Decision 5 on 2026-12-15 (gemini-4-hydrogen, thinking low, 3 runs per series). Report page: https://claude.ai/artifact/D9PzmxcXDm6nQaJ1yhvsLs. Fixture: `internal/infrastructure/gcp/gemini/testdata/ticket_sale_events_fixture.json` in backend (9 series, 18 sales, 7 for only some events), on branch `worktree-widen-ticket-sale-discovery`, not merged.
