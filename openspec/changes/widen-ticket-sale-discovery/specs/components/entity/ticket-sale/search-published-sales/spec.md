@@ -61,7 +61,7 @@ Every request SearchPublishedSales sends to the search service, including the se
 
 ### Requirement: A sale names the events its pages say it is for
 
-SearchPublishedSales SHALL return each discovered sale naming the events of its series the pages say the sale is for, chosen only from the upcoming events given with that series, such as the dates or the cities a presale lists. When the pages do not say which events the sale is for, or the events they name match none of the given events, the sale SHALL name no event, which makes it a sale for every event of its series (TicketSale, "The events a sale is for"); a sale is never dropped for its events. An event the search returns that was not given with the sale's series SHALL be ignored.
+SearchPublishedSales SHALL return each discovered sale naming the events of its series the pages say the sale is for, chosen only from the upcoming events given with that series, such as the dates or the cities a presale lists. When the pages do not say which events the sale is for, or the events they name match none of the given events, the sale SHALL name no event, which makes it a sale for every event of its series (TicketSale, "The events a sale is for"); a sale is never dropped for its events. An event the search returns that was not given with the sale's series SHALL be ignored. When the events the sale names are every event given with its series, the sale SHALL name no event instead, because both mean every event of the series and no row per event is stored.
 
 #### Scenario: Presale for two cities
 - **WHEN** a series is given with events in Miyagi, Kanagawa and Fukuoka and the page announces 「FC先行 [宮城・神奈川公演]」
@@ -78,3 +78,7 @@ SearchPublishedSales SHALL return each discovered sale naming the events of its 
 #### Scenario: Event not given
 - **WHEN** the search returns, for a sale of series A, an event that was given with series B
 - **THEN** that event is ignored, and the sale names no event when no other event remains
+
+#### Scenario: Pages say every show
+- **WHEN** a series is given with three events and the search returns all three events for a sale
+- **THEN** the discovered sale names no event
