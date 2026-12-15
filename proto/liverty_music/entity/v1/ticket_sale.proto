@@ -173,13 +173,13 @@ message TicketSale {
     (buf.validate.field).enum.defined_only = true
   ];
 
-  // The events the sale sells, at least one, each an event of the sale's
-  // Series (checked server-side). The sale sells every TicketStock of these
-  // events, including a stock created while the sale runs.
-  repeated EventId event_ids = 20 [
-    (google.api.field_behavior) = REQUIRED,
-    (buf.validate.field).repeated.min_items = 1
-  ];
+  // The events the sale is for, each an event of the sale's Series (checked
+  // server-side). An Organizer's sale names at least one event (checked
+  // server-side) and sells every TicketStock of these events, including a
+  // stock created while the sale runs. A discovered sale names the events its
+  // pages say it is for, or none when they do not say, which means every event
+  // of its Series.
+  repeated EventId event_ids = 20 [(google.api.field_behavior) = OPTIONAL];
 
   // Fields 2, 6 to 9 and 11 to 13 were the per-event sale's event, price,
   // per-account limit, quantity, sold count, held count, state and low stock,
