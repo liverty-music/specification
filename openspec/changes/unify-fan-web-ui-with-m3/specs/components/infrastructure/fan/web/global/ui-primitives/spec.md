@@ -157,6 +157,20 @@ A fan page that is not a full-bleed surface (a list of rows, the Timetable's gri
 - **WHEN** the licences, the terms, the privacy policy or the commercial-transactions notice is shown on a screen wider than 70 characters plus its gutters
 - **THEN** its text is a column of 70 characters, centred on the screen, with the same 16 px gutter as other pages
 
+### Requirement: A sheet's actions are stacked at its full width
+
+The actions of a bottom sheet or dialog in the fan app SHALL be stacked in one column at the full width of the sheet's content, 8 px apart, with the main action first. A sheet with one action draws it the same way.
+
+#### Scenario: A sheet with two actions
+
+- **WHEN** a sheet shows a main action and a second action
+- **THEN** the two buttons are one above the other, both as wide as the sheet's content, 8 px apart, the main action on top
+
+#### Scenario: A sheet with one action
+
+- **WHEN** a sheet shows one action
+- **THEN** the button is as wide as the sheet's content
+
 ## REMOVED Requirements
 
 ### Requirement: One button style in four variants

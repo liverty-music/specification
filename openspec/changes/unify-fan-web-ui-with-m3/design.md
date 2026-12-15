@@ -124,6 +124,13 @@ Found while implementing the page errors, pointers and literal values (task 2.7)
 - Translucent white borders are `outline-variant`, the ticket colour swatches `outline`. Delta specs: timetable-grid (card, lane separator, separator blur) and my-artists (WATCH dot).
 - Backdrop blurs of 4, 6 and 12 px are one `--blur-backdrop` (8 px). The indigo and violet literals of the former brand colour take the brand tokens. The confetti palette and the virtual ticket's presets are artwork and keep their colours.
 
+Found while implementing the page frames (task 2.8):
+
+- Pages had two gutters, 24 px (`--space-m`) and 16 px (`--space-s`). Every page now takes `.page`: a 16 px side gutter and a column centred at the page measure (36 rem). The 16 px is the common compact-window margin of Material 3; the snapshot of m3.material.io in the `m3-design` skill names no explicit compact margin value, so this is the guideline's usual figure rather than a quoted measurement. Pages of long text (the licences, terms, privacy policy and commercial-transactions notice) take `data-measure="reading"`, 70 characters; the licences page is now centred like the others.
+- Lottery and resale entries had near-copies of the count and the personal-details steps. `entry-form` draws both and tells the page, by `entry-continue` and `entry-back`, where the fan goes; the two pages share `entry-page.css`.
+- The action row of a sheet is one `.sheet-actions` composition: stacked, full width, 8 px apart, the main action first. The namesake cancel and the date range apply buttons were right-aligned and are now full width.
+- The layout record (16 functional specs, `main` against the branch) differs by the 16 px gutter and what follows from it. Two differences were checked with numbers at 390 px: the consent page is 23 px shorter (686 to 663 px of scroll height) because its text has 16 px more width and wraps less, and the licences page's 140,000 px shift came from the record itself, not the page: the `main` build was made in a worktree that shares `node_modules`, so `npm ls --omit=dev` listed 1,324 packages for it and 96 for the branch (746 and 95 licence cards). The licences card is at x 16 and 358 px wide, and its header 159 px high, in both builds.
+
 ### D11. Analytics
 
 The rule (config `proposal`/`design`) asks for the event that measures each changed fan action.
