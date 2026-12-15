@@ -138,6 +138,25 @@ When a screen of the fan app cannot load what it shows, it SHALL show one page e
 - **WHEN** a screen's content fails to load
 - **THEN** its title, message and action are centred in one column, the action below the text
 
+### Requirement: Every page has one side gutter and one centred column
+
+A fan page that is not a full-bleed surface (a list of rows, the Timetable's grid, Discovery's bubble field) SHALL keep 16 px between its content and each side of the screen (the margin of a compact window in Material 3), and SHALL centre its content in a column that stops growing at 36rem. A page of long text (the licences, the terms, the privacy policy and the commercial-transactions notice) SHALL have the same gutter and be centred in a column of 70 characters.
+
+#### Scenario: A page on a phone
+
+- **WHEN** a page is shown on a 320 px wide screen
+- **THEN** its content starts 16 px from the left edge and ends 16 px from the right edge
+
+#### Scenario: A page on a wide screen
+
+- **WHEN** a page is shown on a screen wider than 36rem plus its gutters
+- **THEN** its content is a column 36rem wide, centred on the screen
+
+#### Scenario: A page of long text is centred
+
+- **WHEN** the licences, the terms, the privacy policy or the commercial-transactions notice is shown on a screen wider than 70 characters plus its gutters
+- **THEN** its text is a column of 70 characters, centred on the screen, with the same 16 px gutter as other pages
+
 ## REMOVED Requirements
 
 ### Requirement: One button style in four variants
