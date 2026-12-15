@@ -111,3 +111,36 @@ The backend session ran the evaluation of Decision 5 on 2026-12-15 (gemini-4-hyd
 - Gemini almost never returns an empty `event_ids`; when the pages name no event it lists every event of the series. If adopted, the searcher should treat "every event of the series" as "no event", so no row per event is stored.
 - Labels were read by subagents through a page-summarising fetch tool; events were matched by date and venue. A failed call was retried up to 3 times in the evaluation (the first run lost 14 of 27 calls to network errors and was discarded).
 
+
+## Readers of ticket_sale_events
+
+Checked on 2026-12-16 against backend `origin/main` (v1.185.0) plus backend#1071. Before this change a discovered sale (`find_time` set) named no event, so every reader that goes through `ticket_sale_events` or `TicketSale.EventIDs` could assume it saw an Organizer's sale. Now a discovered sale names events too, so each reader is either made to leave discovered sales out (a) or kept on purpose (b). The fixes of 2026-12-15 and 2026-12-16 are tested; the "Test" column names the test that fails without the fix.
+
+SQL that reads `ticket_sale_events`:
+
+| Reader | Decision | Reason or fix | Test |
+|---|---|---|---|
+| `ticketSaleListByEventQuery` (`ticket_sale_repo.go:79`, `TicketSaleRepository.ListByEvent`) | (b) returns discovered sales too | The repository answers "every sale that names the event" (spec `ticket-sale/list-by-event`); each caller below decides what to do with a discovered sale | callers below |
+| `ticketSaleEventsOfSalesQuery` (`ticket_sale_repo.go:144`, loads the events of every sale `Get`, `ListBySeries`, `ListByEvent`, `ListDueForDraw` and `ListWithPendingMilestones` return) | (b) | A discovered sale's events are part of the sale; `ListDueForDraw` already excludes discovered sales in SQL (`find_time IS NULL`) | `TestStory_*`, `ticket_sale_discovered_repo_test.go` |
+| `INSERT INTO ticket_sale_events` (`ticket_sale_repo.go:66`, `Create` and `storeAndAnnounceNew`) | (b) writer | Discovered sales store the events the pages name; an event of another series or a gone event is refused or left out | "Event of another series", "Event gone during the search" |
+| `Concert.Merge` (`concert_repo.go:1311-1341`) | (a) handled for discovered sales | A discovered sale naming only the source goes to the target when both belong to one series, and the merge is refused when the target belongs to another series (it would widen the sale to every event) | `concert_same_concert_test.go`, `event_merge_test.go` |
+| `event_removal.go:69` and `:132` | (a) handled | An event's removal deletes the sale it empties, discovered sales included (before: only Organizer's) | `TestConcertRepository_Delete_DiscoveredSales` |
+
+Go readers of `ListByEvent` and of `TicketSale.EventIDs`:
+
+| Reader | Decision | Reason or fix | Test |
+|---|---|---|---|
+| `checkout_uc.go:168` (`openFirstComeSale`, `checkLotteriesDrawn`) | (a) fixed in backend#1070 | `IsOpenFirstComeAt` and `IsLotteryClosedAt` refuse a discovered sale: it sells no TicketStock | `TestTicketSale_IsOpenFirstComeAt`, `..._IsLotteryClosedAt_IgnoresDiscoveredSales` |
+| `lottery_entry.go:262` (`ValidateLotteryEntrySale`, `NamesEvent`) | (a) fixed in backend#1070 | Refuses a discovered sale even when it names the stock's event | `TestValidateLotteryEntrySale` |
+| `resale_entry_uc.go:245`, `order_resale_workflow.go:274` (verification of an event's sales) | (b) | They read `VerificationRequirement`, which is None for a discovered sale, so it never requires verification | none needed (None never requires) |
+| `series_uc.go:639` (`onSale` of an event's start time) | (a) fixed in backend#1071 | An Organizer's series cannot hold a discovered sale today, but the check means "an Organizer's sale offers it": `OrganizersSales` | `TestSeriesUseCase_Update_Lifecycle` (discovered sale case) |
+| `ticket_sale_uc.go:239`, `:280` (`otherSalesOf`, `createSnapshot`, window overlap) | (a) fixed in backend#1070 | `CheckNoOverlap` ignores a discovered sale, so it never blocks an Organizer's window | `TestTicketSale_CheckNoOverlap_IgnoresDiscoveredSales` |
+| `ticket_sale_uc.go:338` (`ListOwnByEvent`, the Organizer's own list) | (a) fixed in backend#1071 | Lists Organizer's sales only; no entry stats read for a discovered lottery | `TestTicketSaleUseCase_ListOwnByEvent` (discovered case) |
+| `ticket_sale_uc.go:379` (`ListByEvent`, the fan-facing RPC) | (a) fixed in backend#1071 | Returns Organizer's sales only (spec `ticket-sale/list-by-event`) | "Discovered sale naming the event", "Discovered sale beside an Organizer's sale" |
+| `ticket_sale_uc.go:414`, `:445` (`SetWindow` and `SetVerificationRequirement` through `ownSale`) | (b) | `ownSale` reads the sale's series through `authoredEvents`, which only an Organizer's series passes | existing `ownSale` tests |
+| `lottery_draw_workflow.go:39`, `:94-98`, `order_issue_uc.go:165`, `order_lottery_workflow.go:348`, `lottery_entry_uc.go:253`, `:477` (reads a sale by id) | (b) | They read a sale referenced by an entry or a checkout; those exist only for Organizer's sales, and `ListDueForDraw` filters `find_time IS NULL` | existing draw tests |
+| `ticket_sale_reminder.go:95` (`ReminderAudience`) | (b) series audience for discovered sales | By design the reminder of a discovered sale goes to every fan tracking the series ("it covers the tour"); `EventIDs` is read only for an Organizer's sale. See "Open product question" below | `ticket_sale_reminder_test.go` |
+| `ticket_sale_announcement_uc.go:60` (audience of the discovery announcement) | (b) series audience | Spec `announce-discovered-sale`: "exactly the fans tracking the series". See "Open product question" below | existing announcement tests |
+| `notification.go:102`, `notification_subject.go:62` (`subjectEvents`, `EventIDs` of a `NewConcerts` subject) | (b) unrelated | They read the events of a new-concert notification, not a sale's | n/a |
+
+Open product question (not a bug, decided by the current spec): a discovered sale that names only some events of a tour, such as Miyagi and Kanagawa out of five, is still announced and reminded to every fan tracking any event of the series, including a fan tracking only the Fukuoka event. The announcement spec says "the fans tracking the series", and the reminder spec says "it covers the tour". If the audience should follow the named events, `AnnounceDiscoveredSale` and `ReminderAudience` would use `ListUserIDsTrackingEvents` with the sale's `EventIDs` (or the series when it names none). This needs an owner decision.
