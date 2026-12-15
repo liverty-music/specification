@@ -84,7 +84,7 @@ No screen or fan action is added or changed. The existing backend event `ticket_
 - [More Gemini searches, so more cost] → The 10-day interval per series still bounds the searches; the `trigger` property shows the added share. The spend cap on the API key stays in force.
 - [A sale found open may have few days left] → The announcement states the close time, so the fan sees how much time remains.
 - [Over-coverage when the pages do not say] → A marker may appear on a date the sale does not cover; the fan opens the official page from the sheet. The unread count in the usage report measures how often.
-- [`ListByEvent` returns a discovered sale only when it names the event] → No screen reads discovered sales through it today; the screens change that needs sales per event decides between it and the "is for" rule.
+- [`TicketSale.ListByEvent` now returns a discovered sale that names the event] → Found in the backend implementation: checkout (`openFirstComeSale`), lottery entry (`ValidateLotteryEntrySale`) and the Organizer's overlap check read that list, and the public `TicketSaleUseCase.ListByEvent` returned it to fans. Mitigation: the first three refuse or ignore a discovered sale (a discovered sale sells no TicketStock), and `TicketSaleUseCase.ListByEvent` returns Organizers' sales only (delta spec `list-by-event`). The screens change that needs discovered sales per event decides between `TicketSale.ListByEvent` and the "is for" rule.
 - [Constrained decoding with many enum values] → A series has at most a few dozen events per artist; the evaluation runs on real series and shows any failure before adoption.
 - [Redelivery of a failing tracking run] → Bounded by the consumer's delivery limit; the daily run covers the series afterwards.
 
