@@ -35,6 +35,16 @@ The JavaScript loaded before the first screen SHALL NOT include the OpenTelemetr
 - **THEN** the OpenTelemetry SDK, web-vitals and the QR code encoder each have a chunk of their own
 - **AND** none of the three is in the start-up JavaScript
 
+#### Scenario: The encoder works without a connection
+- **WHEN** a production build is checked after the build
+- **THEN** the service worker precaches the chunks of the OpenTelemetry SDK, web-vitals and the QR code encoder
+- **AND** a fan who opens an entry code at a venue with no connection gets the encoder from the device, as the tickets screen requires of the code ("with or without a connection")
+
+#### Scenario: The encoder cannot be loaded
+- **WHEN** the fan opens an entry code and the chunk of the QR code encoder cannot be loaded
+- **THEN** the screen keeps its "making" text and the app logs the failure
+- **AND** the next time the fan opens an entry code, the app tries to load the encoder again
+
 #### Scenario: The entry code is shown once its encoder has loaded
 - **WHEN** the fan opens an entry code
 - **THEN** the screen shows its "making" text until the QR code encoder has loaded and a code has been signed
