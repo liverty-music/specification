@@ -174,6 +174,34 @@ The change alters the UI, so approval is needed; the owner gives it on the previ
 - A guest's screen is decided by `hasStoredSession`, not `isAuthenticated`: an offline fan with an expired token is not a guest.
 - On the preview, the home-area prompt covered the head of the Tier view's HOME row: the panel's height was limited by the screen, not by the space beside the spot. Each placement now takes that space (`position-area`) and scrolls what does not fit (liverty-music/frontend#1289).
 
+### 21. Owner's Android review of the preview (approved 2026-12-15)
+
+The owner reviewed the preview on Android, did not approve it, and approved this revision. It supersedes the parts of decisions 2, 3, 4, 6, 8 and 10 that it contradicts. The approved prototype of the tutorial screen is `references/tutorial-screen.html`; its look, timing and sound are the reference.
+
+**One tutorial screen for every guide.** The Welcome demo's coach mark, every guide moment (`discovery.follow`, `discovery.swap`, `concerts.filter`, `sheet.notify`, `myArtists.tier`), the home-area prompt and the help's replay use one presentation, and the two earlier surfaces (coach mark; glow and line) are removed. Why: three looks did not read as one tutorial, and one component needs no onboarding branch.
+- The screen is dimmed except the target, which keeps a brand-accent border and glow.
+- The words are on a venue LED wall flown from a truss with lamps, between two line arrays. Characters appear one at a time (68 ms, 320 ms between lines), each popping in white, then yellow, then white with a pink glow.
+- An equalizer under the words moves while they appear and keeps moving the same way afterwards.
+- Each character that is not punctuation or a space plays a soft electric-piano note on a pentatonic walk, and a short phrase ends the line. The sound follows the app's Sound Effects setting and volume, and is silent until the fan has interacted with the page.
+- A tap on the screen shows the whole line at once. A screen reader gets the whole line from the start. With reduced motion there is no animation and no sound.
+- A tap on the dimmed area closes the guide and still reaches the page. Only the home-area prompt stays until an area is chosen.
+- On the Tier view, a finger shows a card being carried to AWAY.
+- Each moment's conditions, the once-per-device rule and the analytics events are unchanged.
+
+**The home area is asked on the Timetable only.** My Artists does not need it to set a hype level, so it no longer asks, and its row and dot spots and their two lines are removed. 「あとで」 is removed: everyone chooses before going on; the Settings sheet can still be closed. The line is 「あなたの HOME を選択してね。HOMEで開催されるライブがここに並ぶよ！」. The HOME column is the lit target and shows empty cards where lives will line up; the choices are at the bottom of the screen, full width.
+
+**The Tier view looks like the share image.** Title, a coloured level column on the left, and equal-sized artist cards in two columns from the left; a lone card is not stretched, in the image either. 「載せない」 stays below. Under the rows, 「この Tier 表を Share」 opens the share sheet of the device directly (the image is drawn beforehand; a browser that cannot share files downloads it). The page header's Share button and the tier list's preview sheet are removed, so `share.preview.opened` is no longer sent for the tier list. The Timetable keeps its preview sheet, because there are two images to choose from.
+
+**Moving a card starts at once.** Pointer Events with `touch-action: none` on the card and pointer capture; no long press. HTML Drag and Drop is not used: its standard does not define how a touch drag starts and a page cannot control it. Tap-then-row stays.
+
+**The swap tile** has one position and size on Discovery and My Artists: Discovery's.
+
+**No redirect for a returning guest.** `/` shows Welcome to every guest; this reverses frontend#854. A person who installed the app is expected to have an account.
+
+**Copy.** Welcome: 「あなただけの遠征 Tier 表を作ろう！」 and 「あなただけのタイムテーブルを作ろう！」. Tier guide: 「遠征してでも会いたいアーティストは AWAY へ！」. Image title: 「好きなアーティストのためなら」; HOME caption: 「HOMEエリアなら」; 「全国どこでも」 stays. 推し and 地元 are not used in any Japanese copy or in the web app manifest, and `make lint` fails on them.
+
+**Supported browsers** are the latest Safari and Chrome. The specs already say so; the frontend's AGENTS.md drops Firefox. Fallbacks that only Firefox needs are removed in a separate pull request, each after checking Safari.
+
 ## Risks / Trade-offs
 
 - [An app such as X may accept only one image, or drop the text, from the share sheet on Android. Not verified.] → The owner tries it on the preview. With the hashtag only in the text, an app that drops the text posts the image without the hashtag; the image still names the app at the top.
