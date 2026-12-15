@@ -95,3 +95,15 @@ No screen or fan action is added or changed. The existing backend event `ticket_
 3. Release the backend; the read-only production check confirms the consumer's subscription and the next 21:00 signal with `trigger`.
 
 Rollback: revert the backend release. Discovered sales stored with events in the meantime keep their `ticket_sale_events` rows. Before merging, the backend session checks that the previous release reads such a sale without failing (its entity check, `ListByEvent`), so a rollback is safe; if it does not, the rollback also deletes those rows.
+
+## Accuracy gate result (2026-12-15)
+
+The backend session ran the evaluation of Decision 5 on 2026-12-15 (gemini-4-hydrogen, thinking low, 3 runs per series). Report page: https://claude.ai/artifact/D9PzmxcXDm6nQaJ1yhvsLs. Fixture: `internal/infrastructure/gcp/gemini/testdata/ticket_sale_events_fixture.json` in backend (9 series, 18 sales, 7 for only some events), on branch `worktree-widen-ticket-sale-discovery`, not merged.
+
+- 54 answers (18 sales x 3 runs); the sale was found in 36. Of those 36: 27 exact, 8 named every event where the pages name none (same meaning as naming none), 1 left out one of three events, 0 named a wrong event.
+- Sales for only some events: 12 answers, 11 exact, 1 short by one event, 0 wrong. The reference bar is met on this sample, which is small: 3 of the 7 such sales were found in 1 of 3 runs, and 1 in none.
+- 3 sales for events not yet in the database (Vaundy) named no event in all 3 runs.
+- 18 of 54 answers did not return the sale at all (SEKAI NO OWARI's added shows, BIGMAMA's FC presale, 3 of 4 Remioromen e+ sales in 2 of 3 runs). The change was not compared with the previous searcher on recall.
+- Gemini almost never returns an empty `event_ids`; when the pages name no event it lists every event of the series. If adopted, the searcher should treat "every event of the series" as "no event", so no row per event is stored.
+- Labels were read by subagents through a page-summarising fetch tool; events were matched by date and venue. A failed call was retried up to 3 times in the evaluation (the first run lost 14 of 27 calls to network errors and was discarded).
+
