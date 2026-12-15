@@ -106,6 +106,12 @@ Found while implementing the motion row (task 2.5):
 - The literal timings that remain outside `m3-sys.css` are the choreography of one surface each, which no token names: the browser handoff gate, the confetti burst, the action menu's stagger and equalizer, the onboarding spark, the ticket's entrance, the admission stamp, the Welcome notification, the loop periods, and the circular progress (Material 3's own indeterminate timings). They are not copies of a token, so they stay where they are used.
 - Colour and opacity changes that used `ease-out` take the effects spring, and the swap tile's turn takes the slow spatial spring, so the tile's turn lasts 650 ms (was 620 ms).
 
+Found while implementing the shared card, row, state layer and scrim rows (task 2.6):
+
+- The cards with a frame of their own were on the Concert page, Licenses, the Tier view, Tickets, the lottery entry's payment terms, the order's refund banner and Settings' guest hero. The shared card gains the filled variant; the outlined variant of the fan app sits on `surface` (`--md-sys-color-outlined-card`), and the organizer console keeps its own fill.
+- The rows that did not use the list item's layout (`.list-row`) were on Passkeys, Tickets, the language selector and Discovery's search results, whose leading avatar is 40 px. A concert page's performer (a name in the title style with its follow button) is not a list row and stays. The focus ring drawn inside a row was written three times; it is one rule now.
+- The scrim token (32%, m3.material.io styles/elevation) applies to modal surfaces: sheets, dialogs and the action menu. The coach mark keeps the 70% black its spec requires, since its white text sits directly on the dimmed layer, and the celebration keeps its own darker scrim, since its spec requires that no text behind it can be read and it is one of the brand surfaces.
+
 ### D11. Analytics
 
 The rule (config `proposal`/`design`) asks for the event that measures each changed fan action.
