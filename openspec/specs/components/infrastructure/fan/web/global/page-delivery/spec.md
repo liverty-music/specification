@@ -28,16 +28,12 @@ The JavaScript the app loads before its first screen SHALL be at most 430 kB whe
 - **THEN** it is at most 430 kB
 
 ### Requirement: The first screen leaves out what it does not use
-The JavaScript loaded before the first screen SHALL NOT include the OpenTelemetry SDK, the web-vitals library or the QR code encoder. The app SHALL load the first two beside the bootstrap, after it has started, and the encoder when the first entry code opens. Each SHALL be a chunk of its own, loaded only by a dynamic import.
+The JavaScript loaded before the first screen SHALL NOT include the OpenTelemetry SDK, the web-vitals library or the QR code encoder. The app SHALL load the first two beside the bootstrap, after it has started, and the encoder when the first entry code opens. Each SHALL be a chunk of its own, loaded only by a dynamic import. A request sent before the SDK has started carries no `traceparent` header and records no span; that SHALL NOT fail it.
 
 #### Scenario: The first screen leaves out what it does not use
 - **WHEN** a production build is checked after the build
 - **THEN** the OpenTelemetry SDK, web-vitals and the QR code encoder each have a chunk of their own
 - **AND** none of the three is in the start-up JavaScript
-
-#### Scenario: A request sent before the SDK has started
-- **WHEN** the app sends a request to its API before the OpenTelemetry SDK has started
-- **THEN** the request carries no `traceparent` header and records no span, and nothing fails
 
 #### Scenario: The entry code is shown once its encoder has loaded
 - **WHEN** the fan opens an entry code
