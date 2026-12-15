@@ -72,7 +72,7 @@ The 5 stored discovered sales name no event, which the new rule reads as being f
 
 ### 7. Analytics
 
-No screen or fan action is added or changed. The existing backend event `ticket_sale.search.completed` (emitted by the backend from `DiscoverForArtist`) gains a `trigger` property, `daily` or `tracking`, to measure how many searches tracking adds and what they find. The catalog row in `docs/analytics/event-catalog.md` is updated before the code that sends it. The LLM generation report of the searcher gains the count of kept sales whose events were not read, to watch the fallback rate in production.
+No screen or fan action is added or changed. The existing backend event `ticket_sale.search.completed` (emitted by the backend from `DiscoverForArtist`) gains a `trigger` property, `daily` or `tracking`, to measure how many searches tracking adds and what they find. The catalog row in `docs/analytics/event-catalog.md` is updated before the code that sends it. The LLM generation report of the searcher gains the count of kept sales whose events were not read, to watch how often a sale names no event in production.
 
 ### 8. Preview and approval
 
