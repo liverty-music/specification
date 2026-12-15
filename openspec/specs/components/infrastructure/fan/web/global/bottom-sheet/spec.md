@@ -94,7 +94,7 @@ The element SHALL take an `owns-history` attribute, `false` by default. A consum
 - **WHEN** the sheet is open and an element that is a sibling of the popover, or of one of its ancestors, carries the `data-over-sheets` attribute
 - **THEN** the CE SHALL NOT make that element `inert`, and SHALL leave its descendants interactive
 - **AND** an element nested inside any other sibling is outside this scenario: it stays `inert` with that sibling, so a `data-over-sheets` element MUST be mounted as such a sibling
-- **AND** the app shell's snack bar and every `<confirm-dialog>` SHALL carry the attribute: a snack shows above an open sheet and its action must stay pressable, and a confirmation is asked over the sheet
+- **AND** the app shell's snack bar and every `<confirm-dialog>` SHALL be mounted as such a sibling and carry the attribute: a snack shows above an open sheet and its action must stay pressable, and a confirmation is asked over the sheet
 - **NOTE** A modal `<dialog>` inside an `inert` ancestor is `inert` as well, so a `<confirm-dialog>` mounted beside a sheet (the concert sheet asks a guest to sign up) could not be pressed once Chromium 160 applied the ancestor's `inert` to it. `<confirm-dialog>` sets the attribute on its own host, so no screen has to remember it.
 
 #### Scenario: Background interactive during the close animation
