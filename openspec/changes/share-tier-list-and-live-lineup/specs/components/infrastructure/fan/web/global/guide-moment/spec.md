@@ -1,11 +1,87 @@
+## RENAMED Requirements
+
+- FROM: `### Requirement: A guide moment is a glow and one line that never blocks`
+- TO: `### Requirement: Every guide is a tutorial screen that never blocks`
+
+## ADDED Requirements
+
+### Requirement: The words appear one at a time, with an equalizer and notes
+
+The line on the LED wall SHALL appear one character at a time, one every 68 ms with 320 ms between two lines, each character popping in white, then yellow, then white with a pink glow. A tap on the LED wall SHALL show the whole line at once. A screen reader SHALL get the whole line from the start. An equalizer under the words SHALL move while they appear and SHALL keep moving the same way afterwards. Each character that is not punctuation or a space SHALL play a soft electric-piano note on a pentatonic walk, and a short phrase SHALL end the line. The sound SHALL follow the app's Sound Effects setting and volume, and SHALL be silent until the fan has interacted with the page. With a reduced-motion preference there SHALL be no animation and no sound.
+
+#### Scenario: The line appears character by character
+- **WHEN** a tutorial screen with a line of two rows opens
+- **THEN** the characters appear one after another, the second row starting after a longer pause, while the equalizer moves
+- **AND** the equalizer keeps moving once the whole line is shown
+
+#### Scenario: A tap shows the whole line
+- **WHEN** the fan taps the LED wall while the line is still appearing
+- **THEN** the whole line is shown at once and the tutorial screen stays open
+
+#### Scenario: Notes follow the characters
+- **WHEN** the line appears for a fan who has tapped on the page before, with Sound Effects on
+- **THEN** each character other than punctuation and spaces plays a note at the app's volume, and a short phrase plays at the end of the line
+
+#### Scenario: Sound Effects off
+- **WHEN** a fan who turned Sound Effects off gets a tutorial screen
+- **THEN** the line appears with no sound
+
+#### Scenario: No interaction yet
+- **WHEN** a tutorial screen opens before the fan has interacted with the page
+- **THEN** the line appears with no sound
+
+### Requirement: The tutorial screen turns on and fades out
+
+The tutorial screen SHALL appear with its LED wall switching on, over about 420 ms, and SHALL fade out when it closes, over the `md.sys.spring.effects` duration (200 ms) with the effects spring's curve, instead of vanishing at once. While it fades out it SHALL take no tap. With a reduced-motion preference it SHALL appear and vanish without animation.
+
+#### Scenario: The tutorial screen closes with a fade
+- **WHEN** a tutorial screen is showing and its guide ends
+- **THEN** it fades out over 200 ms and is then no longer rendered
+
 ## MODIFIED Requirements
+
+### Requirement: Every guide is a tutorial screen that never blocks
+
+Every guide in the fan app SHALL use one presentation, the tutorial screen: every guide moment, the Welcome demo's guide (route/welcome "The demo's guide points to a concert card"), the home-area prompt (global/home-area-selector) and help's replay. The app SHALL have no other guide surface. The tutorial screen SHALL dim the screen except the guide's target, which SHALL keep a brand-accent border and glow, and SHALL show the guide's line on a venue LED wall flown from a truss with lamps, between two line arrays. The LED wall SHALL NOT cover the target, except a target that fills the screen (Discovery's bubble field), where it stands along its top edge, and its words SHALL break at phrase boundaries, never inside a word. It SHALL appear only over a visible target.
+
+Except for the home-area prompt, which stays until an area is chosen, the tutorial screen SHALL NOT block: it SHALL add no button and SHALL NOT lock scrolling, a tap on the target SHALL perform the target's own action, a tap on the dimmed area SHALL close the guide and still reach the page beneath, and pressing Escape SHALL close it. The line SHALL be announced to assistive technology as a status message. With a reduced-motion preference the target's glow SHALL be steady and nothing SHALL move, bounce, shake or light up in sequence; the line SHALL still show. The Welcome demo's guide is not a guide moment: the requirements of this surface about being seen once and being reported do not apply to it.
+
+The requirements of this surface about the look, the words and the sound apply to the home-area prompt as well.
+
+#### Scenario: The page stays usable
+- **WHEN** a guide moment is shown on Discovery's swap tile
+- **THEN** the screen is dimmed except the tile, the page scrolls, and a tap on a bubble closes the guide and follows that artist
+
+#### Scenario: Tapping the target performs its action
+- **WHEN** the fan taps the glowing swap tile
+- **THEN** Discovery switches to the Concerts view, as a tap without the moment would
+
+#### Scenario: Escape closes the guide
+- **WHEN** a guide moment is shown and the fan presses Escape
+- **THEN** the tutorial screen closes
+
+#### Scenario: The words do not cover the target
+- **WHEN** a guide moment is shown on a 320 px wide phone
+- **THEN** the whole line is readable on the screen and no part of the LED wall lies over the target
+
+#### Scenario: Japanese message breaks at phrase boundaries
+- **WHEN** the line 「カードをタップして、チケットや会場をチェック」 takes two rows
+- **THEN** no word such as 「チケット」 is split across the rows
+
+#### Scenario: Screen reader
+- **WHEN** a guide moment appears
+- **THEN** a screen reader announces its whole line once, from the start
+
+#### Scenario: Reduced motion
+- **WHEN** a fan with a reduced-motion preference gets a guide moment
+- **THEN** the dim layer, the steady glow, the LED wall and the whole line appear at once, with no movement and no sound
 
 ### Requirement: One guide moment at a time, never over another interruption
 
-At most one guide moment SHALL be shown at a time. A guide moment SHALL NOT appear while a bottom sheet, a dialog, the home-area prompt, the celebration overlay or the post-signup dialog is open, except a moment whose target is inside the open concert sheet. A moment that was due while such a surface was open SHALL appear once, after that surface closes, if the fan is still on the same screen. When two moments are due at once, the one whose screen is shown SHALL appear and the other SHALL wait for its own conditions again.
+At most one guide SHALL be shown at a time, the Welcome demo's guide included. A guide moment SHALL NOT appear while a bottom sheet, a dialog, the home-area prompt, the celebration overlay or the post-signup dialog is open, except a moment whose target is inside the open concert sheet. A moment that was due while such a surface was open SHALL appear once, after that surface closes, if the fan is still on the same screen. When two moments are due at once, the one whose screen is shown SHALL appear and the other SHALL wait for its own conditions again.
 
 #### Scenario: Home-area sheet open
-- **WHEN** the Tier view's moment becomes due while the home-area prompt is open on My Artists
+- **WHEN** a moment becomes due on the Timetable while the home-area prompt is open
 - **THEN** the moment does not appear until the prompt closes, and then appears once
 
 #### Scenario: A dialog over the concert sheet
@@ -18,19 +94,19 @@ At most one guide moment SHALL be shown at a time. A guide moment SHALL NOT appe
 
 ### Requirement: A guide moment ends when the fan acts or moves on
 
-A guide moment SHALL end when the fan uses its target, taps anywhere outside it, or leaves the screen, or when a bottom sheet, a dialog, the home-area prompt, the celebration overlay or the post-signup dialog opens over it, and SHALL leave nothing on screen. A moment that such a surface ended before it counted as seen SHALL appear once more after the surface closes, if the fan is still on the same screen.
+A guide moment SHALL end when the fan uses its target, taps the dimmed area outside it, presses Escape, or leaves the screen, or when a bottom sheet, a dialog, the home-area prompt, the celebration overlay or the post-signup dialog opens over it, and SHALL leave nothing on screen. A tap on the LED wall SHALL NOT end it. A moment that such a surface ended before it counted as seen SHALL appear once more after the surface closes, if the fan is still on the same screen.
 
 #### Scenario: Tap elsewhere
-- **WHEN** the fan taps outside the target of a shown moment
-- **THEN** the glow and the line disappear and the tap reaches the page
+- **WHEN** the fan taps the dimmed area of a shown moment
+- **THEN** the tutorial screen closes and the tap reaches the page
 
 #### Scenario: Leaving the screen
 - **WHEN** the fan leaves the screen while a moment is shown
-- **THEN** no glow or line remains on the next screen
+- **THEN** no dim layer, glow or LED wall remains on the next screen
 
 #### Scenario: A sheet opens over a shown moment
 - **WHEN** a sheet opens over a moment that has been on screen for less than 3 seconds
-- **THEN** the glow and the line disappear, and the moment appears again once the sheet closes
+- **THEN** the tutorial screen closes, and the moment appears again once the sheet closes
 
 ### Requirement: Help replays a guide moment
 
@@ -47,3 +123,15 @@ The fan app SHALL send one usage analytics event when a guide moment appears, on
 #### Scenario: Moment used
 - **WHEN** the swap-tile moment appears and the fan taps the tile
 - **THEN** one event reports the moment shown and one reports it used, both naming the swap-tile moment
+
+## REMOVED Requirements
+
+### Requirement: The guide line fades in and out
+
+**Reason**: The guide line is replaced by the tutorial screen ("The tutorial screen turns on and fades out").
+**Migration**: None.
+
+### Requirement: The line stays on screen at an edge
+
+**Reason**: The line is no longer placed next to its target: it is shown on the tutorial screen's LED wall ("Every guide is a tutorial screen that never blocks").
+**Migration**: None.

@@ -1,6 +1,6 @@
 ## Purpose
 
-The share preview is the bottom sheet that shows a fan the images made from their own choices before they post them: the tier list from My Artists, or the two live lineup images from Timetable. The screen that opens it states what its images show; this surface states what every preview shares.
+The share preview is the bottom sheet that shows a fan the two live lineup images from Timetable before they post one or both, because there is a choice to make. The screen that opens it states what the images show. The tier list image has no preview: My Artists hands it to the device directly (route/my-artists "My Artists offers the tier list image"). The rule that an image tells nothing private holds for every shared image, the tier list included.
 
 ## ADDED Requirements
 
@@ -9,8 +9,8 @@ The share preview is the bottom sheet that shows a fan the images made from thei
 The share preview SHALL show each image exactly as it will be posted, with a text alternative that names what the image is. While the images are being made it SHALL show a placeholder of the same shape, and its share button SHALL be disabled. When an image cannot be made, it SHALL say so and offer to try again. Opening or closing the preview SHALL send no image anywhere.
 
 #### Scenario: Look before posting
-- **WHEN** a fan opens the preview from My Artists
-- **THEN** the sheet shows the tier list image, and pressing share hands over that same image
+- **WHEN** a fan opens the preview from Timetable
+- **THEN** the sheet shows the two live lineup images, and pressing share hands over the same images as shown
 
 #### Scenario: The image cannot be made
 - **WHEN** making the image fails
@@ -18,7 +18,7 @@ The share preview SHALL show each image exactly as it will be posted, with a tex
 
 ### Requirement: The fan chooses which images to post
 
-When a preview has two images, each SHALL be selectable on its own, the first SHALL be selected when the preview opens, and the share button SHALL read "Share" for one image and "Share 2 images" for both. With none selected the button SHALL be disabled. A preview of one image SHALL offer no selection and its button SHALL read "Share". The button SHALL show the share icon before its label, and the label SHALL be English in every language.
+Each of the two images SHALL be selectable on its own, the first SHALL be selected when the preview opens, and the share button SHALL read "Share" for one image and "Share 2 images" for both. With none selected the button SHALL be disabled. The button SHALL show the share icon before its label, and the label SHALL be English in every language.
 
 #### Scenario: Post both
 - **WHEN** a fan opens the live lineup preview, selects the festival timetable as well and presses "Share 2 images"
@@ -28,13 +28,9 @@ When a preview has two images, each SHALL be selectable on its own, the first SH
 - **WHEN** the fan clears the selection of both images
 - **THEN** the share button is disabled
 
-#### Scenario: One image
-- **WHEN** a fan opens the tier list preview
-- **THEN** the image has no selection control and the button reads "Share"
-
 ### Requirement: The chosen images are handed to the device
 
-The share button SHALL hand the chosen images, the share's hashtag as text (`#遠征Tier表` for the tier list, `#2027年参戦予定` with the year in question for the live lineup; the images themselves carry no hashtag), and the Welcome address carrying the share's campaign values (stories/recommend-liverty-music-to-a-friend) to the device's share sheet in one share. Where the browser cannot share files, every chosen image SHALL be downloaded instead. The preview SHALL close after a share completes or the images are downloaded, and SHALL stay open with its selection when the fan cancels. When the share fails, the app SHALL show an error snack and the preview SHALL stay open.
+The share button SHALL hand the chosen images, the share's hashtag as text (`#2027年参戦予定` with the year in question; the images themselves carry no hashtag), and the Welcome address carrying the share's campaign values (stories/recommend-liverty-music-to-a-friend) to the device's share sheet in one share. Where the browser cannot share files, every chosen image SHALL be downloaded instead. The preview SHALL close after a share completes or the images are downloaded, and SHALL stay open with its selection when the fan cancels. When the share fails, the app SHALL show an error snack and the preview SHALL stay open.
 
 #### Scenario: Cancelled
 - **WHEN** the fan closes the device's share sheet without posting
@@ -54,8 +50,8 @@ An image made for sharing SHALL NOT contain the fan's name, email address, home 
 
 ### Requirement: Previews and shares are reported
 
-The app SHALL send one usage analytics event each time a preview opens, stating which kind it is and how many artists or concerts its images show, and one when the fan's share ends, stating whether it completed, was cancelled or was downloaded.
+The app SHALL send one usage analytics event each time a preview opens, stating which kind it is and how many concerts its images show, and one when the fan's share ends, stating whether it completed, was cancelled or was downloaded.
 
 #### Scenario: Opened and shared
-- **WHEN** a guest opens a tier list preview with 8 artists and completes the share
-- **THEN** one preview event for the tier list with 8 is sent, then one tier list share event with the outcome completed and 8 artists
+- **WHEN** a signed-in fan opens the live lineup preview with 5 concerts and completes the share
+- **THEN** one preview event for the Timetable with 5 is sent, then one Timetable share event with the outcome completed and 5 concerts

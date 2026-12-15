@@ -2,7 +2,7 @@
 
 ### Requirement: My Artists has a list view and a Tier view
 
-My Artists SHALL offer two views of the same followed artists: the list view, where each row has the 🔥 dots, and the Tier view (see "The Tier view"). A swap tile at the bottom of the screen, on the dominant-hand side and above the bottom navigation bar and any banner, SHALL switch between them, for guests and signed-in fans alike. The tile SHALL follow Discovery's swap tile in look and motion (two arrows in a loop, the glyph of the view on screen large and the other view's glyph as a small badge, no text label, the same switching motion and its reduced-motion fade); the list view's glyph SHALL be three stacked lines and the Tier view's glyph three stacked bars of falling length. Its accessible name SHALL name the view a tap leads to: 「Tier 表」 on the list view and 「リスト」 on the Tier view (English: "Tier list" and "List").
+My Artists SHALL offer two views of the same followed artists: the list view, where each row has the 🔥 dots, and the Tier view (see "The Tier view"). A swap tile SHALL switch between them, for guests and signed-in fans alike. It SHALL have the same position on the screen and the same size as Discovery's swap tile (route/discovery "Swap tile switches between the Artists view and the Concerts view"), mirrored in left-handed mode, and SHALL sit above a visible banner. The tile SHALL follow Discovery's swap tile in look and motion (two arrows in a loop, the glyph of the view on screen large and the other view's glyph as a small badge, no text label, the same switching motion and its reduced-motion fade); the list view's glyph SHALL be three stacked lines and the Tier view's glyph three stacked bars of falling length. Its accessible name SHALL name the view a tap leads to: 「Tier 表」 on the list view and 「リスト」 on the Tier view (English: "Tier list" and "List").
 
 The address SHALL be `/my-artists?view=tier` on the Tier view and `/my-artists` on the list view; switching SHALL rewrite it without adding a history entry. Without `view=tier` in the address, My Artists SHALL open on the view the fan used last on the same device, and on the list view when the device keeps nothing. Choosing Edit in the action menu SHALL switch to the list view and enter edit mode there.
 
@@ -10,6 +10,10 @@ The address SHALL be `/my-artists?view=tier` on the Tier view and `/my-artists` 
 - **WHEN** a fan on the list view taps the swap tile
 - **THEN** My Artists shows the Tier view and the address becomes `/my-artists?view=tier`
 - **AND** going back leaves My Artists as it would have without the switch
+
+#### Scenario: One position on both screens
+- **WHEN** a signed-in fan looks at the swap tile on Discovery and then on My Artists
+- **THEN** the tile is at the same place on the screen and has the same size
 
 #### Scenario: The last view is remembered
 - **WHEN** a fan leaves My Artists on the Tier view and later opens My Artists from the bottom navigation
@@ -25,7 +29,7 @@ The address SHALL be `/my-artists?view=tier` on the Tier view and `/my-artists` 
 
 ### Requirement: The Tier view
 
-The Tier view SHALL show four rows, top to bottom: AWAY, NEARBY and HOME, each holding the followed artists at that hype level, and 「載せない」, holding the artists the fan keeps off the tier list image and every artist at Watch. Each artist SHALL be shown as its name in its own colour, the colour derived from the artist's name alone ("Each artist has a stable color"), as in the image; an artist in 「載せない」 SHALL also show its hype level. Each of the three level rows SHALL state, under its name, which concerts reach the fan by push at that level, in the words of the help's tier table: AWAY 「全てのライブを通知」, NEARBY 「近くのライブも通知」, HOME 「HOMEエリアのライブを通知」; 「載せない」 SHALL state 「画像に載せない（Hype はそのまま）」. A row with no artist SHALL keep its height and show an empty drop area. The view SHALL scroll when the rows are taller than the screen. The English locale SHALL show equivalent texts.
+The Tier view SHALL look like the tier list image. It SHALL show the image's title above four rows, top to bottom: AWAY, NEARBY and HOME, each holding the followed artists at that hype level, and 「載せない」, below them, holding the artists the fan keeps off the tier list image and every artist at Watch. Each row SHALL have a column on its left that names it, coloured by level for AWAY, NEARBY and HOME. Each artist SHALL be a card with its name in the artist's own colour, the colour derived from the artist's name alone ("Each artist has a stable color"), as in the image; a card in 「載せない」 SHALL also show its hype level. The cards SHALL be equal in size, in two columns filled from the left; a lone card SHALL keep the width of one column and SHALL NOT be stretched. Each of the three level rows SHALL state, under its name, which concerts reach the fan by push at that level, in the words of the help's tier table: AWAY 「全てのライブを通知」, NEARBY 「近くのライブも通知」, HOME 「HOMEエリアのライブを通知」; 「載せない」 SHALL state 「画像に載せない (Hype はそのまま)」. A row with no artist SHALL keep its height and show an empty drop area. Under the rows SHALL be the button that shares the tier list ("My Artists offers the tier list image"). The view SHALL scroll when its content is taller than the screen. The English locale SHALL show equivalent texts.
 
 #### Scenario: Rows follow the hype levels
 - **WHEN** a fan with Vaundy at Away, King Gnu at Nearby, sumika at Home and Ado at Watch opens the Tier view
@@ -35,9 +39,13 @@ The Tier view SHALL show four rows, top to bottom: AWAY, NEARBY and HOME, each h
 - **WHEN** a guest who has just followed 6 artists opens the Tier view
 - **THEN** all 6 are under NEARBY, and AWAY and HOME show empty drop areas
 
+#### Scenario: A lone card is not stretched
+- **WHEN** a row holds 3 artists
+- **THEN** their cards are equal in size, the third is in the left column of the second line, and the space to its right stays empty
+
 ### Requirement: Moving an artist in the Tier view
 
-The fan SHALL move an artist to another row by dragging it onto the row, or by tapping it and then tapping the row, so that no move needs a dragging movement (WCAG 2.5.7). A tapped artist SHALL stay selected, visibly and for assistive technology, until it is moved, tapped again or another artist is tapped. A move SHALL take effect as follows:
+The fan SHALL move an artist to another row by dragging it onto the row, or by tapping it and then tapping the row, so that no move needs a dragging movement (WCAG 2.5.7). A drag SHALL start as soon as the fan moves a card, with no long press: a swipe that starts on a card moves the card and does not scroll the page. A tapped artist SHALL stay selected, visibly and for assistive technology, until it is moved, tapped again or another artist is tapped. A move SHALL take effect as follows:
 
 | From | To | Effect |
 |---|---|---|
@@ -50,6 +58,10 @@ A move SHALL show no hype snack, because the row already says what the level doe
 #### Scenario: Move to AWAY by tapping
 - **WHEN** a guest taps Vaundy under NEARBY and then taps the AWAY row
 - **THEN** Vaundy is under AWAY, its hype level is Away and set by the fan, and no snack appears
+
+#### Scenario: Move with no long press
+- **WHEN** a fan on a phone puts a finger on a card under NEARBY and at once swipes it onto the AWAY row
+- **THEN** the card follows the finger without the page scrolling, and the artist is under AWAY when the finger is lifted
 
 #### Scenario: Keep an artist off the image
 - **WHEN** a signed-in fan drags King Gnu from NEARBY onto 「載せない」
@@ -65,17 +77,17 @@ A move SHALL show no hype snack, because the row already says what the level doe
 
 ### Requirement: The Tier view's guide moment
 
-When the Tier view opens and no followed artist has a hype level set by the fan, My Artists SHALL show the guide moment `myArtists.tier` (global/guide-moment) on the first artist under NEARBY, or under HOME when NEARBY is empty, with the line 「いちばんの推しを AWAY へ！」 (EN "Move your top fave to AWAY!"), for a guest and a signed-in fan alike. The fan's first move in the Tier view SHALL end it and count as using it. The Share button SHALL work while it is shown.
+When the Tier view opens and no followed artist has a hype level set by the fan, My Artists SHALL show the guide moment `myArtists.tier` (global/guide-moment), for a guest and a signed-in fan alike, with the line 「遠征してでも会いたいアーティストは AWAY へ！」 (EN "Artists you'd travel to see go in AWAY!"). Its lit target SHALL be the first artist under NEARBY, or under HOME when NEARBY is empty, together with the AWAY row it is to be moved to. Once the line has appeared, a finger SHALL show that artist's card being carried to AWAY, repeatedly; the demonstration SHALL change no hype level, and with a reduced-motion preference it SHALL NOT be shown. The fan's first move in the Tier view SHALL end the moment and count as using it.
 
 #### Scenario: First visit to the Tier view
 - **WHEN** a guest whose 5 follows are all at the default Nearby opens the Tier view for the first time
-- **THEN** the first artist under NEARBY glows with 「いちばんの推しを AWAY へ！」
+- **THEN** the screen is dimmed except the first artist under NEARBY and the AWAY row, 「遠征してでも会いたいアーティストは AWAY へ！」 is shown, and a finger carries the card to AWAY
 - **WHEN** the guest moves that artist to AWAY
 - **THEN** the moment ends
 
 #### Scenario: Sharing without moving
-- **WHEN** the moment is shown and the guest taps Share
-- **THEN** the share preview opens with the tier list image, all artists under NEARBY
+- **WHEN** the moment is shown and the guest taps 「この Tier 表を Share」
+- **THEN** the moment closes and the device's share sheet receives the tier list image, all artists under NEARBY
 
 #### Scenario: A fan who set a level before
 - **WHEN** a signed-in fan who once set an artist to Away opens the Tier view on a new device
@@ -83,27 +95,47 @@ When the Tier view opens and no followed artist has a hype level set by the fan,
 
 ### Requirement: My Artists offers the tier list image
 
-My Artists SHALL show a Share button in the page header, the share icon followed by the label "Share" in every language, to guests and signed-in fans alike, while it lists at least one followed artist. On the list view the button SHALL switch to the Tier view. On the Tier view it SHALL open the share preview (global/share-preview) with the tier list image, and SHALL be disabled while no artist is under AWAY, NEARBY or HOME. It SHALL NOT be shown while the list is loading or in edit mode. When a fan in onboarding whose story is the tier list (stories/recommend-liverty-music-to-a-friend "A friend from a tier list makes one first") completes a share or downloads the image, My Artists SHALL open the Timetable.
+Under the rows of the Tier view, My Artists SHALL show the button 「この Tier 表を Share」 (EN "Share this tier list") to guests and signed-in fans alike, while it lists at least one followed artist. The page header SHALL have no Share button, and the list view SHALL offer no share of the tier list. The button SHALL NOT be shown while the list is loading.
 
-#### Scenario: Share from the list view
-- **WHEN** a fan on the list view taps Share
-- **THEN** My Artists shows the Tier view, and the share preview does not open
+A tap SHALL open the device's share sheet directly, with no preview, and hand it in one share the tier list image of the rows as they are now, the hashtag `#遠征Tier表` as text, and the Welcome address carrying the campaign values of a tier list share (stories/recommend-liverty-music-to-a-friend). The image SHALL be drawn before the tap. The button SHALL be disabled until the image is ready, and while no artist is under AWAY, NEARBY or HOME. When the image cannot be made, My Artists SHALL say so and offer to try again. Where the browser cannot share files, the image SHALL be downloaded instead. When the fan cancels, the Tier view SHALL stay as it was; when the share fails, the app SHALL show an error snack. When the share ends, the app SHALL send one usage analytics event stating whether it completed, was cancelled or was downloaded, how many artists the image shows and how many are kept off it; it SHALL send no share preview event for the tier list.
+
+When a fan in onboarding whose story is the tier list (stories/recommend-liverty-music-to-a-friend "A friend from a tier list makes one first") completes a share or downloads the image, My Artists SHALL open the Timetable.
+
+#### Scenario: The list view offers no share
+- **WHEN** a fan is on the list view
+- **THEN** neither the page header nor the list offers to share the tier list
 
 #### Scenario: Share from the Tier view
-- **WHEN** a fan on the Tier view with 3 artists under NEARBY taps Share
-- **THEN** the share preview opens with the tier list image of those 3 artists
+- **WHEN** a fan on the Tier view with 3 artists under NEARBY taps 「この Tier 表を Share」
+- **THEN** the device's share sheet receives the tier list image of those 3 artists, `#遠征Tier表` and the Welcome address with `utm_campaign=tier`, and no preview is shown
+
+#### Scenario: Share after a move
+- **WHEN** a fan moves an artist from NEARBY to AWAY and then taps the button
+- **THEN** the shared image shows that artist under AWAY
 
 #### Scenario: Everyone kept off the image
 - **WHEN** every followed artist is under 「載せない」
-- **THEN** the Share button on the Tier view is disabled
+- **THEN** the button under the rows is disabled
 
 #### Scenario: Edit mode
-- **WHEN** the fan enters edit mode
-- **THEN** the Share button is hidden until edit mode ends
+- **WHEN** the fan chooses Edit on the Tier view
+- **THEN** the list view in edit mode shows no share button
+
+#### Scenario: Browser that cannot share files
+- **WHEN** a fan taps the button in a desktop browser that cannot share files
+- **THEN** the tier list image is downloaded
+
+#### Scenario: The image cannot be made
+- **WHEN** making the image fails
+- **THEN** My Artists says the image could not be made and offers to try again, and the button stays disabled
+
+#### Scenario: The tier share is reported
+- **WHEN** a guest with 8 artists in the rows and 2 kept off the image completes the share
+- **THEN** one tier list share event with the outcome completed, 8 artists and 2 kept off is sent, and no share preview event
 
 ### Requirement: The tier list image
 
-The tier list image SHALL show three rows, AWAY, NEARBY and HOME in this order, each with the names of the artists in that row of the Tier view in their own colours, and SHALL NOT show an artist under 「載せない」. It SHALL show at most 30 artists, taken from AWAY first, then NEARBY, then HOME, and say how many more there are when it leaves any out. The rows SHALL be equal in height until one holds more artists than fit, and only then SHALL that row take height from the others. No name SHALL overlap another or be drawn in type smaller than 24 px on the 1080 px wide image; a name too wide at that size SHALL be cut with 「…」. It SHALL carry the app's name above the title 「推しのためなら どこまで行く?」, and no hashtag, closing line or address: the hashtag goes into the text of the post (global/share-preview), and the address is the post's link. The height those took SHALL go to the rows. The image SHALL contain no photograph of an artist.
+The tier list image SHALL show three rows, AWAY, NEARBY and HOME in this order, each with a coloured level column on its left holding the level's name and its caption (AWAY 「全国どこでも」, NEARBY 「周辺まで」, HOME 「HOMEエリアなら」), and the artists in that row of the Tier view as cards with their names in their own colours. The cards of a row SHALL be equal in size and filled from the left; a lone card SHALL keep the width of one column and SHALL NOT be stretched. It SHALL NOT show an artist under 「載せない」. It SHALL show at most 30 artists, taken from AWAY first, then NEARBY, then HOME, and say how many more there are when it leaves any out. The rows SHALL be equal in height until one holds more artists than fit, and only then SHALL that row take height from the others. No name SHALL overlap another or be drawn in type smaller than 24 px on the 1080 px wide image; a name too wide at that size SHALL be cut with 「…」. It SHALL carry the app's name above the title 「好きなアーティストのためなら どこまで行く?」, and no hashtag, closing line or address: the hashtag goes into the text of the post (global/share-preview), and the address is the post's link. The height those took SHALL go to the rows. The image SHALL contain no photograph of an artist.
 
 #### Scenario: Rows follow the Tier view
 - **WHEN** a fan has Vaundy under AWAY, King Gnu under NEARBY, sumika under HOME, Ado at Watch and Yorushika at Away kept under 「載せない」
@@ -118,6 +150,41 @@ The tier list image SHALL show three rows, AWAY, NEARBY and HOME in this order, 
 - **THEN** the image shows 30 of them and says 4 more
 
 ## MODIFIED Requirements
+
+### Requirement: Hype header legend stays above the scrolling list
+
+The My Artists list view SHALL display a header row showing hype tier icons and labels above the artist rows. Only the artist rows SHALL scroll; the header SHALL stay outside the scrolling area, so no row can be drawn over it. The header SHALL remain the column header of the artist table for assistive technology.
+
+#### Scenario: Header renders with 4 columns
+
+- **WHEN** the My Artists page renders in list view
+- **THEN** the system SHALL display a header row below the page title
+- **AND** the header SHALL contain 4 equally-spaced columns: 👀 Watch, 🔥 Home, 🔥🔥 Nearby, 🔥🔥🔥 Away, the same in every language
+- **AND** each column SHALL vertically align with the corresponding dot stop on the artist rows
+
+#### Scenario: Header column alignment matches artist row dot positions
+
+- **WHEN** the header and any artist row are visible simultaneously
+- **THEN** the center of each header label SHALL be horizontally aligned, within 1 px, with the center of the corresponding dot in the artist row
+
+#### Scenario: Header remains visible during scroll
+
+- **WHEN** the user scrolls the artist list by 300 px on a 375 × 600 px screen with 40 followed artists
+- **THEN** the header SHALL stay at the same position it had before the scroll
+- **AND** every header label SHALL be fully visible, with no part of a row, a dot or a track line drawn over it
+- **AND** the header SHALL have a `[data-hype-header]` attribute
+
+#### Scenario: Header stays clear while a row animates out
+
+- **WHEN** the fan removes an artist in edit mode while the list is scrolled, in a browser that supports nested view-transition groups (`view-transition-group`, CSS View Transitions 2)
+- **THEN** the row's exit animation SHALL NOT draw over the header
+- **WHEN** the browser does NOT support nested view-transition groups
+- **THEN** rows scrolled under the header MAY be drawn over it until the exit animation ends (the flat groups of the prior behavior); once it has ended, nothing SHALL be drawn over the header
+
+#### Scenario: Table semantics are kept
+
+- **WHEN** a screen reader reads the artist list
+- **THEN** it SHALL announce a table whose column headers are the four hype labels and whose row headers are the artist names
 
 ### Requirement: A hype change says where new concerts are pushed
 

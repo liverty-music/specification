@@ -1,30 +1,17 @@
-## RENAMED Requirements
+## ADDED Requirements
 
-- FROM: `### Requirement: A person without a home is asked on the Timetable and My Artists`
-- TO: `### Requirement: A person without a home is asked where the home matters`
+### Requirement: A person without a home is asked on the Timetable
 
-## MODIFIED Requirements
+Every time the Timetable is opened by a person who has no home area (on the device for a guest, on the account for a signed-in fan), the home-area prompt SHALL open once the screen is shown. No other screen SHALL open the prompt because the home is missing: My Artists does not need the home to set a hype level. Discovery's Concerts view, which only signed-in fans see, opens the selector as its area selector when the fan has no home area and the device keeps no override (Discovery's "Signed-in fan without a home area"); there the choice is kept as the view's area override, not as a home.
 
-### Requirement: A person without a home is asked where the home matters
+The home-area prompt SHALL teach in place what the home area does instead of asking out of context. It is a tutorial screen (global/guide-moment "Every guide is a tutorial screen that never blocks"): its lit target is the Timetable's HOME column, which SHALL show empty cards where concerts will line up, its line is 「あなたの HOME を選択してね。HOMEで開催されるライブがここに並ぶよ！」 (the English locale SHALL show an equivalent line), and the `home-area-selector`'s choices SHALL be at the bottom of the screen, over its full width. Neither the line nor the choices SHALL cover the HOME column. The prompt SHALL be announced to assistive technology as a dialog named by its line, and SHALL keep focus inside it while it is open. The prompt SHALL count as an open interruption for guide moments and the celebration (global/guide-moment "One guide moment at a time, never over another interruption", global/celebration-overlay).
 
-Every time the Timetable or My Artists is opened by a person who has no home area (on the device for a guest, on the account for a signed-in fan), the home-area prompt SHALL open once the screen is shown. No other screen SHALL open the prompt because the home is missing. Discovery's Concerts view, which only signed-in fans see, opens the selector as its area selector when the fan has no home area and the device keeps no override (Discovery's "Signed-in fan without a home area"); there the choice is kept as the view's area override, not as a home.
-
-The home-area prompt SHALL teach in place what the home area does instead of asking out of context. It SHALL dim the screen except the spot whose meaning the home sets, and SHALL NOT cover that spot:
-
-| Screen | Spot | Line |
-|---|---|---|
-| Timetable | the HOME column | 「あなたの地元のライブは、ここに並ぶよ。地元はどこ？」 |
-| My Artists, Tier view | the HOME row | 「HOME には、地元のライブを通知してほしい推しを置こう。地元はどこ？」 |
-| My Artists, list view | the first row's Home dot | 「Home にすると、地元のライブを通知するよ。地元はどこ？」 |
-
-When the screen shows no such spot (My Artists with no followed artist, which shows its empty state), the prompt SHALL NOT open, and SHALL open once the spot is shown. Beside the spot it SHALL show the line and, under it, the `home-area-selector`. The English locale SHALL show equivalent lines. The prompt SHALL be announced to assistive technology as a dialog named by its line, and SHALL keep focus inside it while it is open. The prompt SHALL count as an open interruption for guide moments and the celebration (global/guide-moment "One guide moment at a time, never over another interruption", global/celebration-overlay).
-
-For a signed-in fan, and for a guest in onboarding, the prompt SHALL close only when an area is selected: tapping the dimmed area or pressing ESC SHALL NOT close it. A guest who has finished onboarding SHALL be offered 「あとで」, which closes it, and it SHALL open again the next time the Timetable or My Artists is opened without a home area. The selected area SHALL become the person's home: on the device for a guest, through `UserService.SetHome` for a signed-in fan. On the Timetable, once the concerts are read for the new home, the concert cards SHALL enter their columns with a short animation; with a reduced-motion preference they SHALL appear without movement.
+The prompt SHALL close only when an area is selected, for a signed-in fan and for a guest, in onboarding or after it: it SHALL offer no 「あとで」, and tapping the dimmed area or pressing ESC SHALL NOT close it. The selected area SHALL become the person's home: on the device for a guest, through `UserService.SetHome` for a signed-in fan. Once the concerts are read for the new home, the concert cards SHALL enter their columns with a short animation; with a reduced-motion preference they SHALL appear without movement.
 
 #### Scenario: A guest reaches the Timetable without a home
 
 - **WHEN** a guest in onboarding who follows 5 artists opens the Timetable without a home area
-- **THEN** the screen is dimmed except the HOME column, and 「あなたの地元のライブは、ここに並ぶよ。地元はどこ？」 is shown beside it with the area selector
+- **THEN** the screen is dimmed except the HOME column, which shows empty cards, 「あなたの HOME を選択してね。HOMEで開催されるライブがここに並ぶよ！」 is shown, and the area choices are at the bottom of the screen
 - **AND** tapping the dimmed area or pressing ESC leaves the prompt open
 - **WHEN** the guest selects 東京都
 - **THEN** the prompt closes, JP-13 is kept on the device as the guest's home, and the concert cards enter their columns
@@ -42,9 +29,8 @@ For a signed-in fan, and for a guest in onboarding, the prompt SHALL close only 
 
 #### Scenario: Signed-in fan without a home opens My Artists
 
-- **WHEN** a signed-in fan whose account has no home opens My Artists on the Tier view
-- **THEN** the screen is dimmed except the HOME row, and 「HOME には、地元のライブを通知してほしい推しを置こう。地元はどこ？」 is shown with the area selector
-- **AND** the prompt cannot be closed until an area is selected
+- **WHEN** a signed-in fan whose account has no home opens My Artists, on either view
+- **THEN** no home-area prompt opens
 
 #### Scenario: My Artists with no follows
 
@@ -56,19 +42,58 @@ For a signed-in fan, and for a guest in onboarding, the prompt SHALL close only 
 - **WHEN** a signed-in fan closes the app while the home-area prompt is open, and later opens the Timetable
 - **THEN** the home-area prompt opens again
 
-#### Scenario: Guest after onboarding closes the sheet
+#### Scenario: Guest after onboarding cannot close the prompt
 
-- **WHEN** a guest who finished onboarding without a home opens My Artists and presses 「あとで」
-- **THEN** My Artists stays open without a home, and the prompt opens again the next time the guest opens the Timetable or My Artists
+- **WHEN** a guest who finished onboarding without a home opens the Timetable
+- **THEN** the home-area prompt opens with no 「あとで」, and it stays until an area is selected
 
 #### Scenario: Concert page does not ask
 
 - **WHEN** a signed-in fan without a home opens a Concert page, Discovery or Settings
 - **THEN** no home-area prompt opens
 
+## MODIFIED Requirements
+
+### Requirement: My Home Area Preference
+The system SHALL allow users to change their home area preference (prefecture) which determines the Timetable's geographical context.
+
+#### Scenario: Opening home area selector
+- **WHEN** a user taps the "My Home Area" row in Settings
+- **THEN** the system SHALL display the `home-area-selector` component in a bottom sheet (the `bottom-sheet` component, a native `<dialog popover="manual">`)
+- **AND** the sheet SHALL be promoted to the browser's Top Layer, rendering above all page content including the bottom navigation bar
+- **AND** the sheet SHALL NOT use z-index utilities for stacking
+- **AND** Step 1 SHALL show quick-select major city buttons (Tokyo, Osaka, Nagoya, Fukuoka, Sapporo, Sendai) and region buttons (Hokkaido, Tohoku, Kanto, Chubu, Kinki, Chugoku, Shikoku, Kyushu)
+- **AND** WHEN a user taps a region, Step 2 SHALL show prefectures within the selected region
+
+#### Scenario: Dialog backdrop and dismiss
+- **WHEN** the home area selector sheet is open from Settings or as the Concerts view's area selector
+- **THEN** the `::backdrop` pseudo-element SHALL display a dark translucent overlay with blur effect
+- **AND** tapping the dimmed area SHALL close the sheet
+- **AND** pressing the ESC key SHALL close the sheet
+
+#### Scenario: Dialog open/close animation
+- **WHEN** the home area selector sheet opens
+- **THEN** the sheet SHALL slide up from the bottom of the viewport as every bottom sheet does (see the bottom-sheet requirement "The sheet rises from the bottom edge on entry")
+- **AND** WHEN the sheet closes
+- **THEN** it SHALL close by the dismiss scroll that every bottom sheet closes by
+- **AND** users with `prefers-reduced-motion: reduce` SHALL see the sheet fade in over at most 100 ms without sliding, and the sheet close without sliding
+
+#### Scenario: Changing home area
+- **WHEN** a user selects a prefecture in Step 2 or a quick-select city in Step 1
+- **THEN** the system SHALL update the user's home area preference
+- **AND** the sheet SHALL close
+- **AND** the Settings row SHALL reflect the new home area
+- **AND** the Timetable SHALL use the new home area for Timetable Grid lane calculations on next load
+
+#### Scenario: My Home Area displays from backend User entity
+- **WHEN** the Settings page loads for an authenticated user
+- **THEN** the My Home Area row SHALL display the home area from `UserService.current.home`
+- **AND** SHALL NOT read from localStorage for home area display
+- **AND** if `UserService.current.home` is absent, the row SHALL display the localized "Not set" text
+
 ### Requirement: One home area selector serves every caller
 
-The frontend SHALL provide a single reusable `home-area-selector` component for selecting the user's home area. This component SHALL be used inside the home-area prompt ("A person without a home is asked where the home matters"), on the Settings page, and as the Concerts view's area selector. The component SHALL implement a consistent 2-step selection flow with an optional quick-select shortcut.
+The frontend SHALL provide a single reusable `home-area-selector` component for selecting the user's home area. This component SHALL be used inside the home-area prompt ("A person without a home is asked on the Timetable"), on the Settings page, and as the Concerts view's area selector. The component SHALL implement a consistent 2-step selection flow with an optional quick-select shortcut.
 
 The component SHALL be a pure selection UI: it SHALL NOT call `UserService.setHome()`, write to localStorage, or resolve the user store / the auth service internally. All persistence decisions are delegated to the caller via the `onHomeSelected` callback.
 
@@ -126,3 +151,10 @@ The component SHALL be a pure selection UI: it SHALL NOT call `UserService.setHo
 - **AND** `currentCode` SHALL replace the former store-derived `currentHomeCode` getter; the component SHALL NOT derive the current code from internal state
 - **WHEN** the caller does not provide `currentCode`
 - **THEN** no prefecture SHALL be highlighted
+
+## REMOVED Requirements
+
+### Requirement: A person without a home is asked on the Timetable and My Artists
+
+**Reason**: Only the Timetable asks: My Artists does not need the home to set a hype level. The sheet is replaced by the home-area prompt, which everyone answers before going on ("A person without a home is asked on the Timetable").
+**Migration**: None.

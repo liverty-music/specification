@@ -13,7 +13,7 @@ Every address the fan app hands to a share sheet or copies for sharing SHALL car
 A guest SHALL be able to go from Welcome to a shared tier list without an account, and a friend who opens the shared address SHALL be able to do the same.
 
 #### Scenario: From Welcome to a shared tier list
-- **WHEN** a new visitor with no campaign values starts from Welcome, follows artists on Discovery, chooses a home area on the Timetable, opens My Artists, taps Share, moves one artist to AWAY on the Tier view and shares the tier list
+- **WHEN** a new visitor with no campaign values starts from Welcome, follows artists on Discovery, chooses a home area on the Timetable, opens My Artists, switches to the Tier view, moves one artist to AWAY and taps 「この Tier 表を Share」
 - **THEN** the share sheet receives the tier list image and the Welcome address with `utm_campaign=tier`, and the visitor is still a guest
 
 #### Scenario: The friend starts
@@ -26,14 +26,14 @@ A visitor whose first arrival in the tab carries `utm_source=share` and `utm_cam
 
 #### Scenario: The friend makes a tier list first
 - **WHEN** a friend opens the shared address, taps [Get Started], follows 5 artists and taps 「次へ」
-- **THEN** My Artists opens on the Tier view, the home-area prompt lights the HOME row, and after the friend chooses an area the Tier view's guide moment appears
-- **WHEN** the friend moves one artist to AWAY and completes the share of the tier list
-- **THEN** the Timetable opens
+- **THEN** My Artists opens on the Tier view with no home-area prompt, and the Tier view's guide moment appears
+- **WHEN** the friend moves one artist to AWAY, taps 「この Tier 表を Share」 and completes the share
+- **THEN** the Timetable opens, and asks for the home area
 
 #### Scenario: A visitor from an advertisement
 - **WHEN** a visitor arrives with `utm_source=x` and `utm_campaign=launch`, taps [Get Started] and follows 5 artists
 - **THEN** Discovery's progress becomes 「完成しました！」, which opens the Timetable
 
 #### Scenario: The friend leaves the share
-- **WHEN** a friend on the tier list story closes the share preview without sharing
+- **WHEN** a friend on the tier list story closes the device's share sheet without posting
 - **THEN** My Artists stays on the Tier view, and the Timetable tab opens the Timetable
