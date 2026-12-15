@@ -28,12 +28,17 @@ The JavaScript the app loads before its first screen SHALL be at most 430 kB whe
 - **THEN** it is at most 430 kB
 
 ### Requirement: The first screen leaves out what it does not use
-The JavaScript loaded before the first screen SHALL NOT include the OpenTelemetry SDK, the web-vitals library or the QR code encoder. The app SHALL load the first two beside the bootstrap, after it has started, and the encoder when the first entry code opens. Each SHALL be a chunk of its own, loaded only by a dynamic import. A request sent before the SDK has started carries no `traceparent` header and records no span; that SHALL NOT fail it.
+The JavaScript loaded before the first screen SHALL NOT include the OpenTelemetry SDK, the web-vitals library, the QR code encoder or the descriptor of `buf/validate/validate.proto`. The app SHALL load the first two beside the bootstrap, after it has started, and the encoder when the first entry code opens. Each SHALL be a chunk of its own, loaded only by a dynamic import. A request sent before the SDK has started carries no `traceparent` header and records no span; that SHALL NOT fail it.
 
 #### Scenario: The first screen leaves out what it does not use
 - **WHEN** a production build is checked after the build
 - **THEN** the OpenTelemetry SDK, web-vitals and the QR code encoder each have a chunk of their own
 - **AND** none of the three is in the start-up JavaScript
+
+#### Scenario: The validate descriptor is not in the start-up code
+- **WHEN** a production build is checked after the build
+- **THEN** the start-up JavaScript does not contain the descriptor of `buf/validate/validate.proto`, which only the request validator reads
+- **AND** the validator, loaded on the first RPC, still rejects a request that breaks a rule and accepts one that does not
 
 #### Scenario: The encoder works without a connection
 - **WHEN** a production build is checked after the build
