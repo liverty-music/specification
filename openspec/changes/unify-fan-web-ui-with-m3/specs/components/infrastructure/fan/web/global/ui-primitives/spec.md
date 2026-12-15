@@ -129,6 +129,15 @@ A text button SHALL NOT be rendered as plain text without a fill or a border.
 - **WHEN** the button catalog shows all four variants side by side
 - **THEN** each variant SHALL render as described above, and any change to their look SHALL be detected by comparing the catalog with its approved screenshot
 
+### Requirement: A screen that fails to load shows one page error
+
+When a screen of the fan app cannot load what it shows, it SHALL show one page error in that content's place: centred, on the state placeholder, with an information icon, the screen's message (and its title, where the screen has one) and at most one action, such as retrying or going back. It SHALL be announced as an alert and SHALL NOT show the error's own text. An error that belongs to one control or one form, such as a refused payment card, stays beside that control and is not a page error.
+
+#### Scenario: A screen that fails to load
+
+- **WHEN** a screen's content fails to load
+- **THEN** its title, message and action are centred in one column, the action below the text
+
 ## REMOVED Requirements
 
 ### Requirement: One button style in four variants
