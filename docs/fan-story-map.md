@@ -264,7 +264,7 @@ Source: `route/discovery`, `stories/find-concerts-nearby`.
   the swap tile's guide moment the first time on the bubbles:
   「すぐに行けるライブも見てみよう！」.
 - The first time the Concerts view shows its list or empty state, the action
-  menu glows: 「遠征するときはココを変更！」; the menu's filter item reads
+  menu is lit by its guide moment: 「遠征するときはココを変更！」; the menu's filter item reads
   「エリアと期間を変える」.
 - A concert sheet opened here offers 「Follow」 on the right of the artist name.
 
