@@ -111,6 +111,8 @@ Found while implementing the shared card, row, state layer and scrim rows (task 
 - The cards with a frame of their own were on the Concert page, Licenses, the Tier view, Tickets, the lottery entry's payment terms, the order's refund banner and Settings' guest hero. The shared card gains the filled variant; the outlined variant of the fan app sits on `surface` (`--md-sys-color-outlined-card`), and the organizer console keeps its own fill.
 - The rows that did not use the list item's layout (`.list-row`) were on Passkeys, Tickets, the language selector and Discovery's search results, whose leading avatar is 40 px. A concert page's performer (a name in the title style with its follow button) is not a list row and stays. The focus ring drawn inside a row was written three times; it is one rule now.
 - The scrim token (32%, m3.material.io styles/elevation) applies to modal surfaces: sheets, dialogs and the action menu. The coach mark keeps the 70% black its spec requires, since its white text sits directly on the dimmed layer, and the celebration keeps its own darker scrim, since its spec requires that no text behind it can be read and it is one of the brand surfaces.
+- A list none of whose rows has an icon (the language choices, the seats on the Tickets page) keeps no leading place. "One list item" said a row without an icon keeps it so that labels line up, which has nothing to line up with there, so the requirement now says so (delta spec, scenario "A list with no icons").
+- Rows that move onto the list item take its height, padding and text styles, so for those screens the layout record also differs in size and position, beyond the radius and colour task 2.6 names.
 
 ### D11. Analytics
 
