@@ -1,7 +1,7 @@
 ## 1. specification: analytics catalog and proto
 
-- [ ] 1.1 Add the `trigger` property (`daily` | `tracking`) to the `ticket_sale.search.completed` row of `docs/analytics/event-catalog.md`, merge the PR, and verify the merged row on `main`
-- [ ] 1.2 Relax `TicketSale.event_ids` in `proto/liverty_music/entity/v1/ticket_sale.proto` (no `min_items`, OPTIONAL; the comment states that an Organizer's sale names at least one event, checked server-side, and a discovered sale names none when its pages do not say, which means every event of its Series); keep `min_items = 1` on the organizer `Create` request; merge with the `buf skip breaking` label if `buf breaking` flags it, cut a GitHub Release, and verify the BSR generation for the release succeeded
+- [x] 1.1 Add the `trigger` property (`daily` | `tracking`) to the `ticket_sale.search.completed` row of `docs/analytics/event-catalog.md`, merge the PR, and verify the merged row on `main`
+- [x] 1.2 Relax `TicketSale.event_ids` in `proto/liverty_music/entity/v1/ticket_sale.proto` (no `min_items`, OPTIONAL; the comment states that an Organizer's sale names at least one event, checked server-side, and a discovered sale names none when its pages do not say, which means every event of its Series); keep `min_items = 1` on the organizer `Create` request; merge with the `buf skip breaking` label if `buf breaking` flags it, cut a GitHub Release, and verify the BSR generation for the release succeeded
 
 ## 2. backend: accuracy gate for the event linking (design Decision 5)
 
