@@ -86,9 +86,9 @@ The element SHALL take an `owns-history` attribute, `false` by default. A consum
 
 #### Scenario: Background inert and focus trap
 - **WHEN** the sheet is open
-- **THEN** the CE SHALL make all content outside the popover `inert` (not focusable, not reachable by Tab or assistive technology)
+- **THEN** the CE SHALL make all content outside the popover `inert` (not focusable, not reachable by Tab or assistive technology), except an element marked `data-over-sheets` (see "An element marked over-sheets stays interactive")
 - **AND** keyboard focus SHALL be trapped within the sheet until it closes
-- **NOTE** Because `popover` (unlike `<dialog>.showModal()`) does not provide `inert` or a focus trap natively, the CE SHALL apply `inert` to the document (or the app shell root) while open and remove it on close.
+- **NOTE** Because `popover` (unlike `<dialog>.showModal()`) does not provide `inert` or a focus trap natively, the CE SHALL apply `inert` itself while open and remove it on close. It SHALL set `inert` on the siblings of each ancestor of the popover, up to `<body>`, and never on a common ancestor of the popover and a `data-over-sheets` element: an `inert` root would keep that element inert through its ancestor.
 
 #### Scenario: An element marked over-sheets stays interactive
 - **WHEN** the sheet is open and an element outside the popover carries the `data-over-sheets` attribute
