@@ -2,18 +2,20 @@
 
 ## Purpose
 
-A fan who tracks an event of a tour is told, once, when a new discovered ticket sale for that tour is published, while fans who only follow the artist are not.
+A fan who tracks an event of a tour is told, once, when a new discovered ticket sale for that tour is published or found open, also right after they start tracking, while fans who only follow the artist are not.
 
 ```mermaid
 eventmodeling
 tf 01 pcr Schedule_DailySaleDiscovery
-tf 02 cmd TicketSaleDiscoveryUseCase_DiscoverForArtist
-tf 03 evt TicketSale_Discovered
-tf 04 cmd TicketSaleAnnouncementUseCase_AnnounceDiscoveredSale
-tf 05 cmd NotificationUseCase_Deliver
-tf 06 ui Fan_ConcertSheet
-rf 07 rmo NotificationUseCase_List ->> 05
-tf 08 ui Fan_Notifications
+tf 02 evt TicketJourney_StatusChanged
+tf 03 cmd TicketSaleDiscoveryUseCase_DiscoverOnTracking
+tf 04 cmd TicketSaleDiscoveryUseCase_DiscoverForArtist
+tf 05 evt TicketSale_Discovered
+tf 06 cmd TicketSaleAnnouncementUseCase_AnnounceDiscoveredSale
+tf 07 cmd NotificationUseCase_Deliver
+tf 08 ui Fan_ConcertSheet
+rf 09 rmo NotificationUseCase_List ->> 07
+tf 10 ui Fan_Notifications
 ```
 
 ## Requirements

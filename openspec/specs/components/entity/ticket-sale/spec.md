@@ -1,7 +1,7 @@
 # components/entity/ticket-sale Specification
 
 ## Purpose
-A TicketSale is one sale opportunity (受付) for some or all events of a Series, such as a fan-club presale or a general sale: how tickets are allocated and the window in which fans take part. It is of one of two kinds. An Organizer's sale is sold on the platform for a Series an Organizer owns: it has a name, says whether fans must hold an Active IdentityVerification, and names the events it sells; it sells every TicketStock of those events, and every sale of an event sells from the same stocks. A discovered sale is a sale announced on the artist's official pages for a Series without an Organizer: the platform only reports it to fans under the name its page gives it, and it names no event. The Series tells the kind; nothing on the sale marks it.
+A TicketSale is one sale opportunity (受付) for some or all events of a Series, such as a fan-club presale or a general sale: how tickets are allocated and the window in which fans take part. It is of one of two kinds. An Organizer's sale is sold on the platform for a Series an Organizer owns: it has a name, says whether fans must hold an Active IdentityVerification, and names the events it sells; it sells every TicketStock of those events, and every sale of an event sells from the same stocks. A discovered sale is a sale announced on the artist's official pages for a Series without an Organizer: the platform only reports it to fans under the name its page gives it, and it names the events its pages say it is for, without selling any TicketStock. The Series tells the kind; nothing on the sale marks it.
 
 | attribute | meaning | constraint |
 |-----------|---------|------------|
@@ -13,7 +13,7 @@ A TicketSale is one sale opportunity (受付) for some or all events of a Series
 | start time | when the sale opens, a local date-time in the sale's time zone | required, in whole minutes, before the end time |
 | end time | when the sale closes, a local date-time in the sale's time zone | required, in whole minutes; for an Organizer's Lottery sale, 1 to 14 days after the start time inclusive, measured on the local date-times |
 | verification requirement | whether fans must hold an Active IdentityVerification to take part | None (the default), Verified-any or JPKI-only; None on a discovered sale |
-| events | the events of its Series it sells | an Organizer's sale: at least one; a discovered sale: none |
+| events | the events of its Series it is for: on an Organizer's sale the events it sells, on a discovered sale the events its pages say it covers | at least one, each an event of its Series |
 | find time | when discovery first stored the sale | a discovered sale only, required; set once and never changed |
 | result date | the calendar day on which a lottery's results are announced, as its source states it, without a time zone | a discovered Lottery sale only, optional; no earlier than the date of the local end date-time |
 

@@ -1,7 +1,7 @@
 # components/usecase/ticket-sale/discover-for-artist Specification
 
 ## Purpose
-TicketSaleDiscoveryUseCase.DiscoverForArtist finds the ticket sales that have not opened yet for the series of one artist that fans track and that need a search, and stores them as discovered TicketSales. It updates sales already known, creates new ones and records each searched series. TicketSale.UpsertDiscovered announces each newly created sale to the fans tracking its series, and the method returns the number of new sales.
+TicketSaleDiscoveryUseCase.DiscoverForArtist finds the ticket sales that have not closed yet, with the events each is for, for the series of one artist that fans track and that need a search, and stores them as discovered TicketSales. It updates sales already known, creates new ones and records each searched series. TicketSale.UpsertDiscovered announces each newly created sale to the fans tracking its series, and the method returns the number of new sales.
 
 ```mermaid
 sequenceDiagram
@@ -12,7 +12,7 @@ participant Concert
 participant TicketJourney
 participant TicketSale
 participant TicketSaleSearch
-Note over UC: daily at 21:00 Japan time, one artist at a time
+Note over UC: daily at 21:00 Japan time, one artist at a time, or from DiscoverOnTracking
 Follow-->>UC: ListAll (each followed artist)
 break the artist's activity ended
   Note over UC: return 0

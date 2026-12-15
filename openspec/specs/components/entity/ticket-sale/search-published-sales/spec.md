@@ -1,7 +1,7 @@
 # components/entity/ticket-sale/search-published-sales Specification
 
 ## Purpose
-SearchPublishedSales looks up, in one search per artist, the ticket sales that have not opened yet for the given series of the artist. It reads the artist's official site and official ticket pages and returns each sale as a discovered sale attributed to one of those series. Extraction is best-effort: its results are verified by an integration test against real pages, not guaranteed per page.
+SearchPublishedSales looks up, in one search per artist, the ticket sales that have not closed yet, upcoming or open, for the given series of the artist, together with the events of each series that each sale is for. It reads the artist's official site and official ticket pages and returns each sale as a discovered sale attributed to one of those series. Extraction is best-effort: its results are verified by an integration test against real pages, not guaranteed per page.
 
 ## Requirements
 
