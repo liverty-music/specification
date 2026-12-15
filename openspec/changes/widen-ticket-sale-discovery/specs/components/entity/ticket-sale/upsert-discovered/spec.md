@@ -2,7 +2,7 @@
 
 ### Requirement: UpsertDiscovered rejects a sale without a valid series or name
 
-UpsertDiscovered SHALL fail with InvalidArgument when the discovered sale names no series, has no name, has no time zone, or breaks the TicketSale rules for a discovered sale. It SHALL fail with FailedPrecondition when the named series does not exist or has an Organizer, or when an event it names is not an event of that series.
+UpsertDiscovered SHALL fail with InvalidArgument when the discovered sale names no series, has no name, has no time zone, or breaks the TicketSale rules for a discovered sale. It SHALL fail with FailedPrecondition when the named series does not exist or has an Organizer, or when an event it names is an event of another series. An event that no longer exists SHALL be left out of a new sale, and a new sale that named events and has none left SHALL be skipped.
 
 #### Scenario: No series
 - **WHEN** UpsertDiscovered receives a discovered sale without a series
@@ -27,6 +27,12 @@ UpsertDiscovered SHALL fail with InvalidArgument when the discovered sale names 
 #### Scenario: Event of another series
 - **WHEN** UpsertDiscovered receives a discovered sale whose series is A and which names an event of series B
 - **THEN** it fails with FailedPrecondition and stores nothing
+
+#### Scenario: Event gone during the search
+- **WHEN** UpsertDiscovered receives a new discovered sale naming events X and Y, and Y was merged away or deleted while the search ran
+- **THEN** it stores the sale naming X only
+- **AND** when X is gone too, it skips the sale and stores nothing, rather than storing a sale for every event of the series
+- **AND** a known sale found again with an event that is gone is still updated
 
 ### Requirement: Same series, method and start date is one discovered sale
 
