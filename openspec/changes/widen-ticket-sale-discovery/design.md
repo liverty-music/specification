@@ -58,13 +58,17 @@ The owner suggested an admin review, like ConcertCandidate, for a sale whose eve
 The linking is built only after its accuracy is measured and the owner decides. The backend session implements the searcher change on its branch and adds an evaluation test next to `grounding_variants_integration_test.go`: build tag `integration`, enabled by an environment variable, calling the real Gemini API with the production searcher, model and thinking level, and the API key from Pulumi ESC `liverty-music/dev` (`pulumiConfig.geminiSearchApiKey`).
 
 - **Fixture:** series from production (read-only, through the cloud-provisioning Cloud SQL runbook) whose official pages currently announce a sale that has not closed, with their upcoming events. It must include at least three sales for only some dates of a tour. The correct events of each sale are labelled by reading its official page; the fixture records the page URL and the date it was read. Pages change, so the fixture is valid on the day it is run.
-- **Measurement:** each series is searched 3 times. Per sale: exact match with the labelled events; events wrongly included; events missed; falls back to all; answers that differ between the 3 runs. Also reported: sales returned and kept, and how many were found open (for Decision 1).
+- **Measurement:** each series is searched 3 times. Per sale: exact match with the labelled events; events wrongly included; events missed; names no event (unread); answers that differ between the 3 runs. Also reported: sales returned and kept, and how many were found open (for Decision 1).
 - **Report:** a page with the table per sale and the totals, sent to the owner. The owner decides to adopt or not. A reference bar for the decision: no wrong city among partial-coverage sales, and exact matches for most of them.
 - **If not adopted:** the event-linking requirements and tasks are removed from this change with `/opsx:update`, and Decisions 1 and 2 ship alone.
 
-### 6. No data migration
+### 6. No data migration; the proto rule is relaxed
 
 The 5 stored discovered sales name no event, which the new rule reads as being for every event of their Series. The `ticket_sales` and `ticket_sale_events` comments in `schema.sql` change to cover both kinds. The `local_end_time` check against the start of every event stays an Organizer's sale rule.
+
+`TicketSale.event_ids` in the entity proto has `repeated.min_items = 1`, which a discovered sale naming no event breaks. The 5 stored sales already break it today, whether or not the event linking is adopted, so the relaxation fixes an existing defect and stays in the change either way. The rule moves server-side: the entity requires at least one event only on an Organizer's sale, and the organizer `Create` request keeps `min_items = 1`. Dropping a validation rule changes no wire format.
+
+`Concert.Merge` refuses a merge into another Series that would drop a discovered sale's only event, as it already refuses one that would leave a Series with sales and no events: otherwise the one-date sale would become a sale for the whole tour.
 
 ### 7. Analytics
 

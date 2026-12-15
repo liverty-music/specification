@@ -10,7 +10,7 @@ Merge SHALL take a source Event and a target Event and, all together or not at a
 - add to the target's other listed venue names the source's names that the Event rule "Venue names a merge adds" gives;
 - remove the source, leaving its Series in place.
 
-It SHALL announce nothing (no Concert.Created). It SHALL fail with NotFound when either is not an Event that is not DRAFT, and SHALL refuse a source that is not mergeable into the target (Event, "Mergeable into another event") with that rule's error: InvalidArgument when the two Events are the same Event or are at different Venues or dates, and FailedPrecondition when either has a publish state, or when the source is the last Event of its Series and that Series has a TicketSale, whose sales would otherwise be left on a Series without Events. Whether the source is the last Event of a Series with a TicketSale SHALL be judged on what is stored when the merge is made. It SHALL fail with Unavailable, changing nothing, rather than wait for another change that is writing the source's Series.
+It SHALL announce nothing (no Concert.Created). It SHALL fail with NotFound when either is not an Event that is not DRAFT, and SHALL refuse a source that is not mergeable into the target (Event, "Mergeable into another event") with that rule's error: InvalidArgument when the two Events are the same Event or are at different Venues or dates, and FailedPrecondition when either has a publish state, or when the source is the last Event of its Series and that Series has a TicketSale, whose sales would otherwise be left on a Series without Events, or when the target belongs to another Series and a discovered TicketSale names the source as its only event, which the merge would otherwise turn into a sale for every event of its Series. Whether the source is the last Event of a Series with a TicketSale SHALL be judged on what is stored when the merge is made. It SHALL fail with Unavailable, changing nothing, rather than wait for another change that is writing the source's Series.
 
 #### Scenario: Unknown-start event joins a shared bill
 
@@ -61,3 +61,8 @@ It SHALL announce nothing (no Concert.Created). It SHALL fail with NotFound when
 
 - **WHEN** a discovered TicketSale of the source's Series names the source and another Event of that Series, and the target belongs to another Series
 - **THEN** after the merge the TicketSale names only the other Event of its own Series
+
+#### Scenario: Only event of a discovered sale
+
+- **WHEN** a discovered TicketSale names only the source, and the target belongs to another Series
+- **THEN** Merge fails with FailedPrecondition and nothing changes
