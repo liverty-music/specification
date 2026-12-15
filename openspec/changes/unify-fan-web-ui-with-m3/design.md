@@ -110,11 +110,19 @@ Found while implementing the shared card, row, state layer and scrim rows (task 
 
 - The cards with a frame of their own were on the Concert page, Licenses, the Tier view, Tickets, the lottery entry's payment terms, the order's refund banner and Settings' guest hero. The shared card gains the filled variant; the outlined variant of the fan app sits on `surface` (`--md-sys-color-outlined-card`), and the organizer console keeps its own fill.
 - The rows that did not use the list item's layout (`.list-row`) were on Passkeys, Tickets, the language selector and Discovery's search results, whose leading avatar is 40 px. A concert page's performer (a name in the title style with its follow button) is not a list row and stays. The focus ring drawn inside a row was written three times; it is one rule now.
-- The scrim token (32%, m3.material.io styles/elevation) applies to modal surfaces: sheets, dialogs and the action menu. The coach mark keeps the 70% black its spec requires, since its white text sits directly on the dimmed layer, and the celebration keeps its own darker scrim, since its spec requires that no text behind it can be read and it is one of the brand surfaces.
+- The scrim token (32%, m3.material.io styles/elevation) applies to modal surfaces: sheets, dialogs and the action menu. The coach mark takes it too (task 2.7, delta spec coach-mark): its tip is now drawn as the guide line, on its own surface, so it needs no darker dim. The celebration keeps its own darker scrim, since its spec requires that no text behind it can be read and it is one of the brand surfaces.
 - A list none of whose rows has an icon (the language choices, the seats on the Tickets page) keeps no leading place. "One list item" said a row without an icon keeps it so that labels line up, which has nothing to line up with there, so the requirement now says so (delta spec, scenario "A list with no icons").
 - Rows that move onto the list item take its height, padding and text styles, so for those screens the layout record also differs in size and position, beyond the radius and colour task 2.6 names.
 - The shared card also brings its 16 px padding (Material 3), which three cards did not have: a licence entry (12 px before), the order's refund banner and Settings' guest hero (24 px). The layout record shows those shifts and the 1 px border the Concert page's card gained.
 - The halo of the hype dots stays its own rule: a radio button's state layer is a 40 px circle around the dot (`md.comp.radio-button.state-layer.size`), not the target's box, which is what `.state-layer` covers. It already takes the shared opacities.
+
+Found while implementing the page errors, pointers and literal values (task 2.7):
+
+- The page errors were thirteen blocks in eleven routes. `inline-error` became `page-error`, on the shared state placeholder, with an optional title and the screen's one action.
+- The three pointers were the coach mark, the guide moment and the concert sheet's inline hint; the Welcome notification demo's pulsing 「タップ」 line was a fourth. The guide moment's drawing is the one kept: its glow on the target (the coach mark's cut-out and the demo's notification card) and its line's surface, one `.guide-bubble` block (guide line, coach mark tip, sheet hint). The coach mark's behaviour is unchanged.
+- The hand-written brand gradients (the action menu toggle, the install banner's step numbers and top edge, the line over the navigation bar) are one `--gradient-brand`, magenta to blue; the navigation line loses its lime end. Translucent tints over a surface (avatar, concert cover) stay.
+- Translucent white borders are `outline-variant`, the ticket colour swatches `outline`. Delta specs: timetable-grid (card, lane separator, separator blur) and my-artists (WATCH dot).
+- Backdrop blurs of 4, 6 and 12 px are one `--blur-backdrop` (8 px). The indigo and violet literals of the former brand colour take the brand tokens. The confetti palette and the virtual ticket's presets are artwork and keep their colours.
 
 ### D11. Analytics
 
