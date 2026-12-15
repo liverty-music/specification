@@ -144,3 +144,18 @@ Go readers of `ListByEvent` and of `TicketSale.EventIDs`:
 | `notification.go:102`, `notification_subject.go:62` (`subjectEvents`, `EventIDs` of a `NewConcerts` subject) | (b) unrelated | They read the events of a new-concert notification, not a sale's | n/a |
 
 Open product question (not a bug, decided by the current spec): a discovered sale that names only some events of a tour, such as Miyagi and Kanagawa out of five, is still announced and reminded to every fan tracking any event of the series, including a fan tracking only the Fukuoka event. The announcement spec says "the fans tracking the series", and the reminder spec says "it covers the tour". If the audience should follow the named events, `AnnounceDiscoveredSale` and `ReminderAudience` would use `ListUserIDsTrackingEvents` with the sale's `EventIDs` (or the series when it names none). This needs an owner decision.
+
+
+## Production effect of the readers that were open between v1.183.0 and v1.185.0
+
+Read-only on production on 2026-12-16 at about 01:15 JST (the `db-proxy` Pod of the cloud-provisioning runbook, deleted afterwards; a sale's creation time is read from its UUIDv7 id, which matches `find_time` for every discovered sale). v1.183.0 was created on 2026-12-15 at 22:53 JST and v1.185.0 was published on 2026-12-16 at 00:55 JST.
+
+| Question | Count |
+|---|---|
+| Discovered sales stored in total (all created 2026-11-01 to 2026-12-11, before v1.183.0) | 5 |
+| Discovered sales created since v1.183.0, and discovered sales with a `ticket_sale_events` row ever | 0 and 0 |
+| Lottery entries, orders and checkouts on a discovered sale | 0, 0 and 0 |
+| Discovered sales whose Series has an Organizer or a TicketStock | 0 |
+| Log entries about an Organizer sale refused for overlapping another sale, since v1.183.0 | 0 (searched by the message text of `CheckNoOverlap`, so a reworded message would not match) |
+
+The 21:00 run of 2026-12-15 ran before the release, so the first discovered sale that names events is stored by the run of 2026-12-16, after the guards. The gap caused no effect.
