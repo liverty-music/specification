@@ -59,7 +59,7 @@ Alternative: keep the attributes and add EmailDelivery under them. Two records o
 1. Add `email_deliveries` (`key` primary key, `send_start_time`, `send_time`) and copy every non-null send time into it. Release.
 2. After the release runs in production: copy again for emails sent in between (`ON CONFLICT DO NOTHING`), then drop the four columns. Release.
 
-A rollback of the first release is safe: the old columns are still written by the old code. After the second, there is no rollback to the old code.
+A rollback of the first release keeps the old code working, but the emails the new code sent are in `email_deliveries` only, not in the old columns: the old code sends one of them again if its announcement is delivered again. Announcements are redelivered only after a failure, so the release accepts this instead of writing both records. After the second release, there is no rollback to the old code.
 
 ### Preview and approval
 
