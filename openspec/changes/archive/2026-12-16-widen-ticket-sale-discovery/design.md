@@ -78,7 +78,7 @@ No screen or fan action is added or changed. The existing backend event `ticket_
 ### 8. Preview and approval
 
 - **Preview:** none. The change is backend only and changes no screen; `fan-api` gains no behaviour a browser has to show. It releases straight to production.
-- **Approval before archive:** not needed beyond the gate. The change alters no screen, rewrites no stored data, and the owner already decides on the event linking at the gate (Decision 5).
+- **Approval before archive:** not needed beyond the gate. The change alters no screen. Its one rewrite of stored data is the migration that sets `series_wide` on the stored discovered sales, which follows from the owner's 2026-12-16 decision (task 3.13); the owner already decides on the event linking at the gate (Decision 5).
 
 ## Risks / Trade-offs
 

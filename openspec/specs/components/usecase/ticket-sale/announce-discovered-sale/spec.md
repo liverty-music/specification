@@ -1,7 +1,7 @@
 # components/usecase/ticket-sale/announce-discovered-sale Specification
 
 ## Purpose
-TicketSaleAnnouncementUseCase.AnnounceDiscoveredSale tells the fans tracking the events a new discovered sale is for that it has been published: the events it names, or every event of its Series when it is series-wide. It runs once for each newly created discovered sale. It sends each recipient a short message in their language that names the opening time, the method and the tour, and opens the recipient's tracked event.
+TicketSaleAnnouncementUseCase.AnnounceDiscoveredSale tells the fans tracking the events a new discovered sale is for that it has been published: the events it names, or every event of its Series when it is series-wide. It runs once for each newly created discovered sale. It sends each recipient a short message in their language that names the opening time (the closing time for a sale already open when it was found), the method and the tour, and opens the recipient's tracked event.
 
 ## Requirements
 
@@ -75,7 +75,7 @@ For each recipient AnnounceDiscoveredSale SHALL start NotificationUseCase.Delive
 
 ### Requirement: The announcement names the sale and the tour
 
-Each recipient's announcement SHALL be the message the Notification entity renders for a ticket_sale_announcement of the sale, in the recipient's preferred language: it names the sale's method and start time, the artist alone as its title, and the series title on its last line.
+Each recipient's announcement SHALL be the message the Notification entity renders for a ticket_sale_announcement of the sale, in the recipient's preferred language: it names the sale's method and its start time, or its end time when the sale was already open when it was found, the artist alone as its title, and the series title on its last line.
 
 #### Scenario: First-come sale in Japanese
 - **WHEN** a FirstCome sale of the series 星降る晩餐会 by Vaundy opens on 6 October 19:00 Asia/Tokyo and the recipient's language is `ja`

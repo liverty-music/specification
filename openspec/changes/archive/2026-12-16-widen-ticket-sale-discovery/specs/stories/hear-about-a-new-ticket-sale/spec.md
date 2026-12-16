@@ -7,7 +7,7 @@ When ticket sale discovery (TicketSaleDiscoveryUseCase.DiscoverForArtist, run da
 - receive one push notification about it on each registered browser, naming the artist, the opening date or, for a sale that was already open when it was found, the closing date, the method and the tour, in their language
 - have one ticket sale announcement Notification recorded for them
 
-Tapping the push SHALL open the detail sheet of the fan's earliest upcoming tracked event of the series.
+Tapping the push SHALL open the detail sheet of the fan's earliest upcoming tracked event that the sale is for.
 
 #### Scenario: Tracking fan hears about the new phase
 - **WHEN** a fan tracks the 20 December event of 星降る晩餐会 by Vaundy, and the daily discovery finds a first-come presale opening on 6 October 19:00
