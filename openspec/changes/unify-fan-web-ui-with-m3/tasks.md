@@ -34,7 +34,8 @@
 - [x] 4.7 (owner) Show the prompt card again when its view is reused (after the Tier view); verify with an e2e test of prompt-card "The card is back after the Tier view"
 - [x] 4.8 (owner) Turn the whole view on the list / Tier view swap; verify with an e2e test of route/my-artists "Nothing leaves the turning view"
 - [x] 4.9 (owner) Lay the action menu out on a wider thumb arc with one-line labels (diagonal high on the arc), translucent like the Timetable's month jump, and shorten the ja labels to 「レーザー演出」「絞り込み」「共有」; verify with stories (320px, both hands, six items) and the arc e2e specs
-- [ ] 4.10 Cut a new pre-release that supersedes v1.196.0 once 4.6 to 4.9 are merged; verify the preview serves its commit
+- [x] 4.11 (owner) Keep the Timetable tab on Discovery below 100% of the onboarding progress, with a snack bar, and reword the guest empty state (design D13); verify with `app-shell.spec.ts` and `TimetableReadinessService` tests of complete-onboarding "Onboarding is one latched state"
+- [ ] 4.10 Cut a new pre-release that supersedes v1.196.0 once 4.6 to 4.9 and 4.11 are merged; verify the preview serves its commit
 
 ## 5. frontend: release
 

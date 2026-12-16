@@ -173,6 +173,17 @@ The catalogue entries merge in the specification repository before the frontend 
 - **Preview: yes.** The change reworks the install flow (PWA install, first launch from the home screen, the iOS guide) and moves sign-up's main entry, which CI can hardly verify and which a real phone's browser shows best (workspace CLAUDE.md "Preview before production"). The frontend release goes to `https://preview.liverty-music.app` first; the owner checks it on an Android phone (the owner has no iPhone) and approves promotion.
 - **Approval before archive: yes**, because the change alters the UI. An approval given on the preview counts.
 
+### D13. The Timetable tab below 100%
+
+Decision (owner, 2026-12-16, after the preview check of v1.196.0): during onboarding, while the Discovery progress is below 100%, the Timetable tab keeps the fan on Discovery and a snack bar says the percentage. A deep link still opens the timetable, with an empty state that says what will appear there.
+
+Why: below ready the timetable is empty, and a guest was first asked for a home area in front of it, which reads as a bug. The owner compared this with "open it and show the empty state" and with showing a sample timetable. The soft gate dates from 2026-06-09 (D3), whose reason was to remove the step order; it did not consider what a below-ready timetable shows.
+
+- The condition is the progress (`timetableReadiness(...) < 1`), not "no follows": one or two follows without a found concert also give an empty timetable.
+- `TimetableReadinessService` owns the progress and the concert lookups; Discovery and the navigation bar read it. The lookups are kept in memory only, so the bar makes the missing ones before it decides.
+- The snack bar states the percentage the progress shows. A count of artists left ("N more") would depend on whether the next artists have concerts, and could disagree with the progress.
+- No route guard: the hold is the tab's, so links and notifications behave as before.
+
 ## Risks / Trade-offs
 
 - [The install funnel's numbers break at the switch] → `pwa.install.answered` gains `placement` and the old banner event stops on the same release; the catalogue notes the date (task 6.1).
