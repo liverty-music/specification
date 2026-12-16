@@ -163,3 +163,17 @@ Read-only on production on 2026-12-16 at about 01:15 JST (the `db-proxy` Pod of 
 | Log entries about an Organizer sale refused for overlapping another sale, since v1.183.0 | 0 (searched by the message text of `CheckNoOverlap`, so a reworded message would not match) |
 
 The 21:00 run of 2026-12-15 ran before the release, so the first discovered sale that names events is stored by the run of 2026-12-16, after the guards. The gap caused no effect.
+
+## Guards removed by the series-wide attribute (task 3.13, 2026-12-16)
+
+With `ticket_sales.series_wide`, a discovered sale that names no event and is not series-wide is for no event, so deleting or merging away its events can no longer widen it. Three guards existed only to prevent that widening and were removed in backend (the PR that adds the attribute):
+
+| Guard | What it did | Decision |
+|---|---|---|
+| `Event.CheckMergeInto` check 5 (`mergeSourceIsOnlyEventOfSaleQuery`) | Refused a merge into an event of another Series when a discovered sale named the source as its only event. | Removed. The sale is left for no event and reaches nobody. Check 4 (the last event of a Series with a sale) is a different rule and stays. |
+| `removeEmptiedTicketSalesQuery` in `Concert.Delete` | Removed a discovered sale whose only events were deleted. | Restricted to an Organizer's sale (`find_time IS NULL`). A discovered sale stays, for no event. |
+| The same removal in `takeNewSlot` (a published event taking a discovered event's slot, added in backend#1072) | Same. | Removed again; the plain delete is enough. |
+
+Why a sale for no event is kept and not deleted: nothing reads it (the audience of the announcement and of the reminders is empty, and the fan lists read an Organizer's sales only), and a later discovery of the same sale on the same start date gives it the found events or the series-wide attribute (`UpsertDiscovered`), so the sale is not announced a second time. Deleting it would make that later discovery insert a new sale and announce it again.
+
+The announced `TicketSale` payload carries no series-wide attribute (it is not in the entity proto), so `AnnounceDiscoveredSale` reads the sale by its id and decides the audience from the stored sale, as the Announcements rule of the backend AGENTS.md says a receiver reads values that are not on the entity. This also makes the audience follow the sale as it is when the announcement runs, not as it was when it was announced.
