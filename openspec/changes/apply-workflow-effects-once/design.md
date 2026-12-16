@@ -115,6 +115,8 @@ A rollback of the first release keeps the old code working, but the emails the n
 
 ## Risks / Trade-offs
 
+**Sending an email once is not guaranteed.** Postmark has no idempotency key and its search accepts no header, only one `metadata_` field, so "was it sent" is answered by a search that lags behind acceptance by an undocumented time. The owner keeps Postmark and accepts the rare second email (2026-12-17). A provider with an idempotency key (Resend keeps one for 24 hours) was considered for this.
+
 - [Postmark takes longer than 5 minutes to index a message] → a second email, the behaviour of today. Measured at under 15 seconds.
 - [A run is resumed more than 45 days after an unrecorded send] → Postmark no longer has the message and it is sent again. Accepted.
 - [The Postmark search is down while sending works] → an unrecorded email waits; new emails are unaffected.
