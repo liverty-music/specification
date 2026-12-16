@@ -205,7 +205,7 @@ The owner reviewed the preview on Android, did not approve it, and approved this
 ### 22. Findings while building the Android review
 
 - The tutorial's lamps are written out one by one in the SVG: an interpolated `transform` on an SVG element fails in Aurelia rc.2 (`Cannot set property transform of SVGGraphicsElement`).
-- A custom property is set on an element with `style=`; `css=` renders an attribute that the browser ignores. The home-area prompt's lit box sat at the corner of the screen until the Playwright test compared their positions.
+- A custom property is set on an element with `style=`; a `css=` with no interpolation renders an attribute that the browser ignores. The home-area prompt's lit box sat at the corner of the screen until the Playwright test compared their positions.
 - To keep the lit HOME column clear of the words at 320 px and 375 px, it shows 3 empty cards and the panel of choices is at most 36% of the screen's height.
 - An artist's name takes up to two lines of its card in the Tier view; with one line, names such as "back number" were cut off at 360 px.
 

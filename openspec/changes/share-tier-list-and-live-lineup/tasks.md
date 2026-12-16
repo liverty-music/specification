@@ -61,7 +61,7 @@
 - [x] 10.3 Update the Timetable and My Artists help sections; verify page-help "Timetable help content" for a fan and a guest, and "My Artists help content"
 - [x] 10.4 Make a guest's Tickets read nothing from the server and show the invitation, then search every route a guest can open for another call that needs an account (design.md decision 14) and fix each; verify roam-app-as-guest "Guest navigates to Tickets after timetable" with a test that fails before the fix
 - [x] 10.5 Show a country's name for an area code outside Japan in `displayName` and `translationKey`, checking every caller; verify i18n "A venue outside Japan" with a test that fails before the fix
-- [x] 10.6 Drop concerts before today's date in Japan from Welcome's sample and from Discovery's follow lookup; verify welcome "No past concert in the preview", discovery "Only past concerts" and "No notification for an artist with only past events", each with a test that fails before the fix
+- [x] 10.6 Drop concerts before today's date in Japan from Welcome's sample and from Discovery's follow lookup; verify welcome "No past concert in the demo" (the requirement "The Welcome demo timetable shows live concerts of curated artists", added by add-playful-motion-to-fan-web), discovery "Only past concerts" and "No notification for an artist with only past events", each with a test that fails before the fix
 - [x] 10.7 Update the story's Playwright test "From Welcome to a shared tier list" and "The friend starts" for the new path, at a phone's width against a local build with `navigator.share` replaced; verify it passes
 
 ## 11. frontend: preview and release
