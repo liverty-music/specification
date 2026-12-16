@@ -70,16 +70,16 @@
 
 ## 12. frontend: the owner's Android review (design.md decision 21)
 
-- [ ] 12.1 Change the Japanese and English copy and the manifest, and make the brand vocabulary check fail on 推し and 地元; verify the check fails before the copy change and passes after, and the welcome, my-artists and app-shell tests
-- [ ] 12.2 Ask the home area on the Timetable only, with no 「あとで」 and the choices at the bottom; verify home-area-selector tests, each new one failing without the change, at 320 px and 375 px
-- [ ] 12.3 Show Welcome to a returning guest; verify the welcome tests, failing before the change
-- [ ] 12.4 Give the swap tile one position on Discovery and My Artists; verify a test that compares both screens, failing before the change
-- [ ] 12.5 Make the Tier view and the tier image share one design with unstretched cards, move Share under the rows with no preview sheet, and remove the header button; verify my-artists and share-preview tests
-- [ ] 12.6 Move a card with no long press; verify with touch input that a swipe on a card moves it and that tap-then-row still works, failing before the change
-- [ ] 12.7 Build the tutorial screen and use it for every guide, removing the coach mark and the guide line; verify guide-moment and coach-mark tests, stories, reduced motion and the sound setting
-- [ ] 12.8 Drop Firefox from the frontend's AGENTS.md "Supported browsers"; verify `make lint`
-- [ ] 12.9 Update both stories' Playwright tests; verify they pass against a local build
-- [ ] 12.10 Update `docs/analytics/event-catalog.md` and `docs/fan-story-map.md` in specification for decision 21, merge, and verify on `main`
+- [x] 12.1 Change the Japanese and English copy and the manifest, and make the brand vocabulary check fail on 推し and 地元; verify the check fails before the copy change and passes after, and the welcome, my-artists and app-shell tests
+- [x] 12.2 Ask the home area on the Timetable only, with no 「あとで」 and the choices at the bottom; verify home-area-selector tests, each new one failing without the change, at 320 px and 375 px
+- [x] 12.3 Show Welcome to a returning guest; verify the welcome tests, failing before the change
+- [x] 12.4 Give the swap tile one position on Discovery and My Artists; verify a test that compares both screens, failing before the change
+- [x] 12.5 Make the Tier view and the tier image share one design with unstretched cards, move Share under the rows with no preview sheet, and remove the header button; verify my-artists and share-preview tests
+- [x] 12.6 Move a card with no long press; verify with touch input that a swipe on a card moves it and that tap-then-row still works, failing before the change
+- [x] 12.7 Build the tutorial screen and use it for every guide, removing the coach mark and the guide line; verify guide-moment and coach-mark tests, stories, reduced motion and the sound setting
+- [x] 12.8 Drop Firefox from the frontend's AGENTS.md "Supported browsers"; verify `make lint`
+- [x] 12.9 Update both stories' Playwright tests; verify they pass against a local build
+- [x] 12.10 Update `docs/analytics/event-catalog.md` and `docs/fan-story-map.md` in specification for decision 21, merge, and verify on `main`
 
 ## 13. frontend: second preview and release
 
