@@ -30,6 +30,12 @@
 - [ ] 4.4 Add the bubbles' bleed-in with real-time `spawnProgress` and baked glow sprites, keeping cached re-entry static (design D8); verify with unit tests of the progress timing and the reduced-motion path covering route/discovery "The first bubble field bleeds in" ("Cold visit", "Re-entry", "Reduced motion"), and measure "Frame budget holds" on the frame reference setup (5 runs, median of the 95th-percentile frame interval at most 34 ms), recording the numbers in this design.md
 - [ ] 4.5 Reproduce the navigation bar's shift on the way into the Timetable in Chrome DevTools (record the bar's box in the old and new View Transition snapshots), record the cause in this design.md, fix it at its cause, and add a Playwright test that samples the bar's top edge on every frame of a tab change into the Timetable; verify the test fails without the fix and passes with it (quote both runs), covering app-shell "Screen changes follow their navigation level" ("Into the Timetable from another tab")
 
+- [x] 4.6 (owner, preview check of v1.196.0) Keep the Timetable grid's `.prompt-card-row` style inside the grid, so My Artists' prompt card stays in its table; verify with a unit test that fails when one template uses a class another template's stylesheet is scoped to, and an e2e test of prompt-card "The card stays in its own list"
+- [x] 4.7 (owner) Show the prompt card again when its view is reused (after the Tier view); verify with an e2e test of prompt-card "The card is back after the Tier view"
+- [x] 4.8 (owner) Turn the whole view on the list / Tier view swap; verify with an e2e test of route/my-artists "Nothing leaves the turning view"
+- [x] 4.9 (owner) Lay the action menu out on a wider thumb arc with one-line labels (diagonal high on the arc), translucent like the Timetable's month jump, and shorten the ja labels to 「レーザー演出」「絞り込み」「共有」; verify with stories (320px, both hands, six items) and the arc e2e specs
+- [ ] 4.10 Cut a new pre-release that supersedes v1.196.0 once 4.6 to 4.9 are merged; verify the preview serves its commit
+
 ## 5. frontend: release
 
 - [x] 5.1 Cut a pre-release of frontend to the preview hostname once sections 2 to 4 are merged (cloud-provisioning `docs/runbooks/prod-image-tag-pinning.md`, "Preview and promotion"); verify the preview serves the release's commit

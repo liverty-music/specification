@@ -26,6 +26,14 @@ A card the fan closed SHALL NOT be shown again until the fan next follows an art
 - **WHEN** a guest in the My Artists onboarding step opens My Artists and the list has loaded
 - **THEN** the sign-up card is the first item of the list, below the hype header legend
 
+#### Scenario: The card is back after the Tier view
+- **WHEN** a guest on My Artists with the sign-up card switches to the Tier view and back to the list
+- **THEN** the card is again the first item above the first artist row
+
+#### Scenario: The card stays in its own list
+- **WHEN** a guest opens the Timetable and then My Artists
+- **THEN** the card on My Artists is inside the screen, above the first artist row
+
 #### Scenario: The home area is asked first
 - **WHEN** a guest who completed onboarding without choosing a home opens the Timetable and the home-area prompt opens
 - **THEN** no prompt card is shown until the prompt has closed, and no shown event is sent while it is open

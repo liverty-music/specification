@@ -1,3 +1,13 @@
+## ADDED Requirements
+
+### Requirement: The swap turns the whole view
+
+When the fan switches between the list and the Tier view with the swap tile, the view SHALL turn over as one piece: no row or artist SHALL be animated on its own while it turns. The swap tile SHALL stay where it is.
+
+#### Scenario: Nothing leaves the turning view
+- **WHEN** the fan taps the swap tile, on either view
+- **THEN** every row and artist turns with the view, none drawn flat over it
+
 ## MODIFIED Requirements
 
 ### Requirement: Inline Dot Slider
