@@ -93,6 +93,14 @@ A fan who already dismissed the first sees the repeat again.
 - The organizer sign-in links, sent today by a goroutine of the RPC, are sent by `send-sign-in-links`. The RPC starts it for every accepted request, whether or not the address owns an Organizer, so the answer and its timing still tell nothing.
 - `send-verification` keeps its limit of 4 sends; its own 1-minute loop is replaced by the waits of `EmailDelivery.Send`.
 
+### A temporary failure is redelivered, for every consumer
+
+A consumer's work is now to start a workflow, and it can still fail: the router retries 3 times within 4 seconds and then moves the message to the poison queue, which alerts (`alert-poison-queue-message`) but is not replayed, so the email of a database outage is never sent. The router, not each consumer, turns an `Unavailable` or `DeadlineExceeded` failure into a redelivery after 1 minute (`eventmsg.RedeliverLater`); the three consumers that do this themselves drop their branches. The workflow client maps a database connection failure to `Unavailable` (today `Internal`, `internal/infrastructure/workflow`). Consumers already have `maxDeliver: -1`, and the entity streams keep messages 7 days.
+
+The rule reaches consumers that send no email too: each is already redelivered on failure and must be safe to run again, and one that calls a paid API directly would now repeat it each minute of an outage (checked in task 2.9).
+
+Whether an accepted email reached the recipient is not part of this change; it is tracked as its own issue.
+
 ### EmailDelivery replaces the email send times
 
 `Order.confirmation_send_time`, `LotteryEntry.loss_email_send_time`, `ResaleEntry.ended_email_send_time` and `ResaleListing.sold_email_send_time` record the same fact as an EmailDelivery and are removed, with their `Due` and `Mark...Sent` methods. The cancellation, refund and passkey change emails never had such an attribute; now all seven work the same way. No client reads `confirmation_send_time` (no reference in `frontend`).

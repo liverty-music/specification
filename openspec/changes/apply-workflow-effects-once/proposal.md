@@ -14,6 +14,9 @@ A second problem has the same cause. Four emails (order confirmation, lottery lo
 - DBOS is upgraded from v1.10.0 to v1.11.0, which lets the existing repositories run on a DBOS transaction.
 - Emails that carry a link (email verification, passkey registration, organizer sign-in) are covered too: a step that runs again no longer mails a second, newer link. A new request from the user still sends a new email.
 
+- A consumer whose handling fails because something is temporarily unavailable is redelivered after 1 minute instead of going to the poison queue, so a database outage no longer drops the email it would have started.
+- Out of scope, tracked as its own issue: confirming that an accepted email reached the recipient.
+
 No screen or fan action changes, so no analytics event is added.
 
 ## Capabilities
@@ -29,6 +32,7 @@ No screen or fan action changes, so no analytics event is added.
 
 ### Modified Capabilities
 
+- `components/infrastructure/backend/process/event-delivery`: a delivery that fails for the moment is delivered again.
 - `components/infrastructure/backend/process/durable-workflows`: a step that runs again stores no second Notification and sends no second email.
 - The eleven send behaviors carry the delivery key: `components/entity/order/send-confirmation-email`, `send-cancellation-email`, `send-refund-email`, `lottery-entry/send-loss-email`, `resale-entry/send-ended-email`, `resale-listing/send-sold-email`, `user/send-passkey-change-email`, `user/send-verification`, `user/resend-verification`, `user/send-passkey-registration-link`, `organizer/send-sign-in-links`.
 - `components/entity/push-subscription/send`: only the latest undelivered message of one tag is kept.
