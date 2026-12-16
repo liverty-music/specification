@@ -121,5 +121,5 @@ A rollback of the first release sends an email again only if its announcement is
 - [Postmark takes longer than the wait to index a message] → a second email, the behaviour of today. Measured at under 15 seconds, against a wait of 1 minute after a restart and 5 minutes after an unknown outcome.
 - [A run is executed again more than 45 days after an unrecorded send] → sent again. Accepted.
 - [The Postmark search is down] → sends wait until it answers.
-- [Postmark refuses or times out] → the same email is tried again 5 minutes later. A verification email that fails 4 times is given up after about 35 minutes instead of 3.
+- [Postmark refuses or times out] → the same email is tried again 5 minutes later. A verification email that fails 4 times is given up after about 75 minutes (waits of 5, 10, 20 and 40) instead of 3.
 - [Personal data in the `read` output] → it is in the same database as the records it comes from, and goes when the run is deleted.
