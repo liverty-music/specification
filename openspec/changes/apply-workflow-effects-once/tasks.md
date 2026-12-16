@@ -11,7 +11,7 @@
 - [ ] 2.3 Add `Flow.ID()` and pass it as the delivery key through all eleven sends, composing codes and links inside `SendOnce`; verify every send behavior's "Called again with the same delivery key" scenario and a test that fails when a sending workflow's ID can exceed 80 characters
 - [ ] 2.4 Replace the four consumer sends with the workflows `send-order-confirmation`, `send-lottery-loss`, `send-resale-entry-ended` and `send-resale-sold`, registered in `cmd/worker`; verify the usecase tests of the four `send-*` specs, including "Mail unavailable for an hour"
 - [ ] 2.5 Send the organizer sign-in links in the `send-sign-in-links` workflow and make `send-verification` wait 2 minutes between tries; verify the usecase scenarios of `user/create`, `organizer/send-sign-in-links`, `send-passkey-recovery-link` and `reissue-email-verification`
-- [ ] 2.6 Set the Web Push `Topic` header from the tag; verify the "Sent again while the browser is offline" scenario on the request headers
+- [ ] 2.6 Pass the grouping tag to `PushSubscription.Send` and set the Web Push `Topic` header from it; verify the "Same tag, same topic" scenario on the request headers
 - [ ] 2.7 Remove the reads and writes of the four send times and their `Due` and `Mark...Sent` methods (the columns stay); verify no reference is left outside the migrations and `schema.sql`
 - [ ] 2.8 Release, and verify in production: the migration is applied, the worker logs `DBOS launched`, `email_deliveries` holds the backfilled rows, and no error logs of the send workflows
 

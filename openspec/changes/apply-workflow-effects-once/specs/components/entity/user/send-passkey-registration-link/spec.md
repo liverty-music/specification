@@ -4,7 +4,7 @@
 
 ### Requirement: SendPasskeyRegistrationLink emails a single-use link to a verified address
 
-SendPasskeyRegistrationLink SHALL send one email to the address the User's identity has verified, in the User's preferred language (Japanese when none), with a link that opens the hosted login and registers a new passkey for that identity without signing in first. The link SHALL stop working 1 hour after it is sent, and once a registration has been started with it. The email SHALL say that it was requested from the Liverty Music sign-in help and can be ignored when the recipient did not request it. Passkeys the identity already has SHALL stay registered. It SHALL fail with FailedPrecondition and send nothing when the identity's address is not verified, with NotFound when the identity no longer exists, and with Internal on any other failure to send. SendPasskeyRegistrationLink SHALL take a delivery key and send the email through EmailDelivery.SendOnce with it, so calls with the same key send one email. It SHALL issue the link only when SendOnce sends, so a call that sends nothing leaves the link already sent working, and it SHALL fail with Unavailable when SendOnce does.
+SendPasskeyRegistrationLink SHALL send one email to the address the User's identity has verified, in the User's preferred language (Japanese when none), with a link that opens the hosted login and registers a new passkey for that identity without signing in first. The link SHALL stop working 1 hour after it is sent, and once a registration has been started with it. The email SHALL say that it was requested from the Liverty Music sign-in help and can be ignored when the recipient did not request it. Passkeys the identity already has SHALL stay registered. It SHALL fail with FailedPrecondition and send nothing when the identity's address is not verified, with NotFound when the identity no longer exists, and with Internal on any other failure to send. SendPasskeyRegistrationLink SHALL take a delivery key and send the email through EmailDelivery.SendOnce with it, so calls with the same key send one email. It SHALL issue the link only when SendOnce sends, so a call that sends nothing leaves the link already sent working. It SHALL fail with Unavailable, not Internal, when SendOnce fails with Unavailable.
 
 #### Scenario: Verified address
 
@@ -39,3 +39,7 @@ SendPasskeyRegistrationLink SHALL send one email to the address the User's ident
 #### Scenario: Called again with the same delivery key
 - **WHEN** SendPasskeyRegistrationLink is called again with the delivery key of an email that was sent
 - **THEN** no second email is sent, no new link is issued and the link already sent works
+
+#### Scenario: Earlier send not yet known
+- **WHEN** SendPasskeyRegistrationLink is called again with the delivery key while SendOnce does not yet know whether the earlier send succeeded
+- **THEN** it fails with Unavailable and sends nothing

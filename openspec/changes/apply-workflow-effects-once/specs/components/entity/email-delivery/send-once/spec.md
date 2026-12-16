@@ -51,11 +51,23 @@ SendOnce SHALL take a delivery key and the email to compose and send. It SHALL c
 - **THEN** one email is sent
 
 ### Requirement: An attempt that sent nothing is released
-When the email cannot be composed, or the mail service refuses it, SendOnce SHALL remove the delivery with EmailDelivery.Release and fail with that failure, so the next call sends at once. When the outcome of handing over the email is unknown, it SHALL keep the delivery and fail. An unsent attempt that is no longer recent and whose email the mail service does not report SHALL be released and sent again. The mail service reports an email for 45 days; an email whose send was not recorded MAY be sent again after that, or when the service takes more than 5 minutes to report it.
+When the email cannot be composed, or the mail service refuses it, SendOnce SHALL remove the delivery with EmailDelivery.Release and fail with that failure, so the next call sends at once. When the outcome of handing over the email is unknown, it SHALL keep the delivery and fail. When EmailDelivery.Release fails with FailedPrecondition, because another call changed the delivery, SendOnce SHALL fail with Unavailable. An unsent attempt that is no longer recent and whose email the mail service does not report SHALL be released and sent again. The mail service reports an email for 45 days; an email whose send was not recorded MAY be sent again after that, or when the service takes more than 5 minutes to report it.
 
 #### Scenario: Refused by the mail service
 - **WHEN** the mail service refuses the email and SendOnce runs again with the key
 - **THEN** it sends the email without waiting
+
+#### Scenario: Outcome of the send unknown
+- **WHEN** handing over the email times out or the mail service answers with a server error
+- **THEN** SendOnce fails and the delivery is kept, so a call within 5 minutes sends nothing
+
+#### Scenario: Email cannot be composed
+- **WHEN** composing the email fails
+- **THEN** no delivery has the key and SendOnce fails with that failure
+
+#### Scenario: Release lost to another call
+- **WHEN** EmailDelivery.Release fails with FailedPrecondition
+- **THEN** SendOnce fails with Unavailable
 
 #### Scenario: Never arrived
 - **WHEN** SendOnce runs again more than 5 minutes after an attempt whose email the mail service does not report
