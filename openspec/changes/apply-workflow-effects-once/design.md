@@ -60,7 +60,7 @@ sequenceDiagram
 
 - **Search and POST are in one step.** A step's recorded output is replayed, not run again, on recovery. A search in an earlier step would replay "not found" and the POST would run again. The search changes nothing, so the step still has one effect.
 - **The step writes nothing to our database.** The checkpoint is the record that the email was accepted, and Postmark answers whether an unrecorded one was. An earlier version kept an `email_deliveries` table with a claim written inside the step and a "mark sent" transaction after it; both duplicated these two.
-- **A re-run waits 1 minute before it searches**, because the search lags behind acceptance (measured: up to 15 seconds). The step knows it is a re-run from its own workflow's `Attempts`, which DBOS raises each time it claims the run again. A resume by an admin resets it, so the search itself never depends on it.
+- **A re-run waits 1 minute before it searches**, because the search lags behind acceptance (measured: up to 15 seconds). The step knows it is a re-run from its own workflow's `Attempts`, which DBOS raises each time it claims the run again. It counts the whole run, so after a restart during `read` the first `send` waits too, which costs a minute. A resume or `Fork` by an admin starts from zero, so no wait happens then; an admin acts long after the search has caught up. The search itself never depends on it.
 - **The step does not retry** (`WithStepMaxRetries` unset). An unknown outcome is returned as a value and only the workflow decides to run another `send` step, after a durable sleep.
 - The message is composed inside the step, after the search, so a code or a link is issued only when the email is about to leave. The link senders stop turning an Unavailable from Postmark into Internal.
 
@@ -73,7 +73,7 @@ sequenceDiagram
 | passkey change, verification | `<kind>:<announcement id>` |
 | resend verification, passkey registration link, organizer sign-in links | `<kind>:<request id>` |
 
-Whoever starts the workflow puts the key in its input. It is not the workflow ID: `Fork`, which an admin uses to run a failed run again, gives the new run a new workflow ID and the same input, so a key taken from the ID would not find the email the first run sent. The longest key is under Postmark's 80 characters; a test fails if one can exceed it.
+Whoever starts the workflow puts the key in its input. For an email with no record or announcement behind it, the usecase that accepts the request (`ReissueEmailVerification`, `SendPasskeyRecoveryLink`, `SendSignInLinks`) generates a new request id for each accepted request, never one derived from the user or the address. It is not the workflow ID: `Fork`, which an admin uses to run a failed run again, gives the new run a new workflow ID and the same input, so a key taken from the ID would not find the email the first run sent. The longest key is under Postmark's 80 characters; a test fails if one can exceed it.
 
 ### A push is collapsed, not made exactly once
 
@@ -104,7 +104,7 @@ Whether an accepted email reached the recipient is not part of this change; it i
 
 ### Migration in two releases
 
-1. The new code stops writing the four send times. The four `read` steps still skip a record whose send time is set, so an announcement in flight at the deploy sends no second email. No migration.
+1. The new code stops writing the four send times. The four `read` steps still skip a record whose send time is set, so an announcement in flight at the deploy sends no second email. No migration. This check is transitional and gone before the change is archived, so it is in no spec; task 2.6 names its tests.
 2. After that release runs in production: remove the check, the methods and the four columns. Release.
 
 A rollback of the first release sends an email again only if its announcement is redelivered, which happens only after a failure; accepted. After the second release there is no rollback to the old code.
@@ -119,7 +119,8 @@ A rollback of the first release sends an email again only if its announcement is
 **Sending an email once is not guaranteed.** Postmark has no idempotency key, so "was it sent" is answered by a search that lags behind acceptance by an undocumented time. Checking and then sending also does not stop two executions of one workflow that run at the same moment ([dbos-transact-py#818](https://github.com/dbos-inc/dbos-transact-py/issues/818)). The owner keeps Postmark and accepts the rare second email (2026-12-17). Neither DBOS's documentation nor its examples give a pattern for an API without idempotency keys (searched 2026-12-17).
 
 - [Postmark takes longer than the wait to index a message] → a second email, the behaviour of today. Measured at under 15 seconds, against a wait of 1 minute after a restart and 5 minutes after an unknown outcome.
+- [An admin resumes or forks a run within seconds of an unrecorded send] → no wait, so a second email is possible. Accepted: it needs an admin to act within 15 seconds.
 - [A run is executed again more than 45 days after an unrecorded send] → sent again. Accepted.
 - [The Postmark search is down] → sends wait until it answers.
-- [Postmark refuses or times out] → the same email is tried again 5 minutes later. A verification email that fails 4 times is given up after about 75 minutes (waits of 5, 10, 20 and 40) instead of 3.
+- [Postmark times out or is unavailable] → the same email is tried again 5 minutes later; a refusal ends the send. A verification email that fails 4 times is given up after about 75 minutes (waits of 5, 10, 20 and 40) instead of 3.
 - [Personal data in the `read` output] → it is in the same database as the records it comes from, and goes when the run is deleted.

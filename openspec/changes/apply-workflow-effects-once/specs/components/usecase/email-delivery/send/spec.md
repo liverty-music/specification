@@ -32,7 +32,7 @@ What the process keeps after each step:
 ## ADDED Requirements
 
 ### Requirement: Every email is sent through Send
-Every usecase that sends an email SHALL send it through Send, with a delivery key and the send behavior to call. In one step, Send SHALL ask EmailDelivery.Find for the key and, only when there is no such email, call the send behavior with the key. A step that runs again SHALL ask again before it sends. A step that runs after its process was interrupted SHALL wait 1 minute before it asks. Send SHALL write nothing to the database of the product.
+Every usecase that sends an email SHALL send it through Send, with a delivery key and the send behavior to call. In one step, Send SHALL ask EmailDelivery.Find for the key and, only when there is no such email, call the send behavior with the key. A step that runs again SHALL ask again before it sends. A step of a run that is taken up again after its process stopped SHALL wait 1 minute before it asks; a run an admin resumes or runs again waits nothing. Send SHALL write nothing to the database of the product.
 
 #### Scenario: First send
 - **WHEN** Send runs for a key the mail service has no email for

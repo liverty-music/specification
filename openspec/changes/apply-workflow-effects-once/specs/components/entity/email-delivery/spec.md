@@ -12,7 +12,7 @@ An EmailDelivery is the one email that one request asks for. The mail service ke
 ## ADDED Requirements
 
 ### Requirement: A delivery key names one request
-A delivery key SHALL be derived from what the email is about (the record, the announcement or the request) and the kind of email, and SHALL be given to the sending process by whoever starts it. Running the same request again, also as a new run, SHALL use the same key, and every other request a different one.
+A delivery key SHALL be derived from what the email is about (the record, the announcement or the request) and the kind of email, and SHALL be given to the sending process by whoever starts it. Running the same request again, also as a new run, SHALL use the same key, and every other request a different one. For an email with no record or announcement behind it, each accepted request SHALL get a new id, never one derived from the user or the address.
 
 #### Scenario: Same request run again as a new run
 - **WHEN** an admin runs the confirmation of an Order again as a new run
