@@ -6,8 +6,8 @@ A GeoLocation is a reference point — the code of a first-level Area and, when 
 
 | attribute | meaning | constraint |
 |-----------|---------|------------|
-| latitude | WGS 84 degrees north | optional, present exactly when longitude is; −90 to 90 |
-| longitude | WGS 84 degrees east | optional, present exactly when latitude is; −180 to 180 |
+| latitude | WGS 84 degrees north | optional, present exactly when longitude is |
+| longitude | WGS 84 degrees east | optional, present exactly when latitude is |
 | admin area | the first-level Area of the reference point, compared with a Venue's admin area | required; in the form of a first-level Area code (`JP-13`, `HK`) |
 
 ## Requirements
