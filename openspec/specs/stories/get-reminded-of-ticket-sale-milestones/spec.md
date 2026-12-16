@@ -2,7 +2,7 @@
 
 ## Purpose
 
-A fan tracking a tour is reminded of each ticket sale: 30 minutes before a first-come sale opens, and when a lottery opens and 24 hours before it closes. Each milestone is reminded once, and never between 22:00 and 08:00 in the fan's time zone.
+A fan tracking an event of a tour is reminded of each ticket sale for that event: 30 minutes before a first-come sale opens, and when a lottery opens and 24 hours before it closes. Each milestone is reminded once, and never between 22:00 and 08:00 in the fan's time zone.
 
 ```mermaid
 eventmodeling

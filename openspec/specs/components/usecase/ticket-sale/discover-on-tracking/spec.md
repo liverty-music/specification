@@ -45,7 +45,7 @@ DiscoverOnTracking SHALL read the journey's event as a concert (Concert.ListByID
 
 #### Scenario: Series never searched
 - **WHEN** a fan starts tracking an event of a series that was never searched and has no sale
-- **THEN** the series is searched at once and a sale found for it is stored and announced to the fans tracking the series
+- **THEN** the series is searched at once and a sale found for it is stored and announced to the fans tracking the events it is for
 
 #### Scenario: Series searched three days ago
 - **WHEN** a fan starts tracking an event of a series last searched 3 days ago

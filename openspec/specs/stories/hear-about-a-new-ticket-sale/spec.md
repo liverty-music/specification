@@ -20,7 +20,7 @@ tf 10 ui Fan_Notifications
 
 ## Requirements
 
-### Requirement: A new discovered sale reaches the fans tracking its series
+### Requirement: A new discovered sale reaches the fans tracking its events
 
 When ticket sale discovery (TicketSaleDiscoveryUseCase.DiscoverForArtist, run daily or by DiscoverOnTracking) finds, for a series that a fan tracks, a ticket sale that has not closed and was not known before, TicketSaleAnnouncementUseCase.AnnounceDiscoveredSale SHALL announce it. Every fan whose ticket journey is Tracking on an event the sale is for (every event of the series when the sale is series-wide) SHALL then:
 
