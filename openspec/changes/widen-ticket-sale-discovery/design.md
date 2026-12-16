@@ -177,3 +177,13 @@ With `ticket_sales.series_wide`, a discovered sale that names no event and is no
 Why a sale for no event is kept and not deleted: nothing reads it (the audience of the announcement and of the reminders is empty, and the fan lists read an Organizer's sales only), and a later discovery of the same sale on the same start date gives it the found events or the series-wide attribute (`UpsertDiscovered`), so the sale is not announced a second time. Deleting it would make that later discovery insert a new sale and announce it again.
 
 The announced `TicketSale` payload carries no series-wide attribute (it is not in the entity proto), so `AnnounceDiscoveredSale` reads the sale by its id and decides the audience from the stored sale, as the Announcements rule of the backend AGENTS.md says a receiver reads values that are not on the entity. This also makes the audience follow the sale as it is when the announcement runs, not as it was when it was announced.
+
+Production check after the v1.188.0 release (2026-12-16, about 10:05 JST, read-only through the `db-proxy` Pod, deleted afterwards). The migration was applied at the merge of backend#1073 (00:50Z) and the event consumer ran v1.188.0 from the release (00:56Z), so the query ran after the window in which v1.187.0 could still store a discovered sale with no event and the default `series_wide = false`.
+
+| Question | Count |
+|---|---|
+| Discovered sales stored | 5 |
+| Discovered sales with `series_wide = true` | 5 |
+| Discovered sales with no `ticket_sale_events` row and `series_wide = false` (for no event) | 0 |
+
+No follow-up migration is needed.
