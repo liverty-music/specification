@@ -1,7 +1,7 @@
 # components/entity/ticket-sale Specification
 
 ## Purpose
-A TicketSale is one sale opportunity (受付) for some or all events of a Series, such as a fan-club presale or a general sale: how tickets are allocated and the window in which fans take part. It is of one of two kinds. An Organizer's sale is sold on the platform for a Series an Organizer owns: it has a name, says whether fans must hold an Active IdentityVerification, and names the events it sells; it sells every TicketStock of those events, and every sale of an event sells from the same stocks. A discovered sale is a sale announced on the artist's official pages for a Series without an Organizer: the platform only reports it to fans under the name its page gives it, and it names the events its pages say it is for, or none when they do not say, without selling any TicketStock. The Series tells the kind; nothing on the sale marks it.
+A TicketSale is one sale opportunity (受付) for some or all events of a Series, such as a fan-club presale or a general sale: how tickets are allocated and the window in which fans take part. It is of one of two kinds. An Organizer's sale is sold on the platform for a Series an Organizer owns: it has a name, says whether fans must hold an Active IdentityVerification, and names the events it sells; it sells every TicketStock of those events, and every sale of an event sells from the same stocks. A discovered sale is a sale announced on the artist's official pages for a Series without an Organizer: the platform only reports it to fans under the name its page gives it, and it names the events its pages say it is for, or is series-wide when they do not say, without selling any TicketStock. The Series tells the kind; nothing on the sale marks it.
 
 | attribute | meaning | constraint |
 |-----------|---------|------------|
@@ -114,30 +114,6 @@ A discovered sale's find time SHALL be set when the sale is first stored and SHA
 #### Scenario: Re-discovery keeps the find time
 - **WHEN** a sale first stored on 1 June is discovered again on 5 June with new details
 - **THEN** its find time stays 1 June
-
-### Requirement: An Organizer's sale names events, a discovered sale none
-
-A TicketSale of a Series that has an Organizer SHALL be that Organizer's sale. It SHALL name at least one event, each an event of its Series, SHALL sell every TicketStock of the events it names, and SHALL have no find time. A TicketSale of a Series without an Organizer SHALL be a discovered sale. It SHALL name no event, SHALL have a find time and SHALL have the verification requirement None.
-
-#### Scenario: Organizer's presale
-- **WHEN** a sale belongs to a Series owned by an Organizer and names two of its events
-- **THEN** it is the Organizer's sale and sells every TicketStock of those two events
-
-#### Scenario: Sale found by discovery
-- **WHEN** a sale belongs to a Series that has no Organizer
-- **THEN** it is a discovered sale and names no event
-
-#### Scenario: Discovered sale naming an event
-- **WHEN** a sale of a Series without an Organizer names an event
-- **THEN** the sale is invalid
-
-#### Scenario: Organizer's sale without an event
-- **WHEN** a sale of a Series with an Organizer names no event
-- **THEN** the sale is invalid
-
-#### Scenario: Event of another Series
-- **WHEN** an Organizer's sale names an event of another Series
-- **THEN** the sale is invalid
 
 ### Requirement: Every sale has a name
 
@@ -386,3 +362,39 @@ A sale found by discovery SHALL be storable only when both its start time and it
 
 - **WHEN** a discovered FirstCome sale has no end time
 - **THEN** it is skipped
+
+### Requirement: The events a sale is for
+
+An Organizer's sale SHALL name at least one event, each an event of its Series: the events it sells. It SHALL sell every TicketStock of those events, SHALL have no find time and SHALL NOT be series-wide. A discovered sale SHALL either name the events of its Series its pages say it is for, or be series-wide, which says the pages do not say which events it is for and so it is for every event of its Series; it SHALL NOT be both. A discovered sale SHALL sell no TicketStock, SHALL have a find time and SHALL have the verification requirement None. A sale SHALL be for an event when it names that event, or when it is series-wide and the event belongs to its Series. A discovered sale that names no event and is not series-wide, which is what deleting or merging away all the events it named leaves, SHALL be for no event. Naming or not naming an event SHALL NOT change whether a sale is series-wide: deleting or merging an event never makes a sale series-wide. No sale SHALL name an event of another Series.
+
+#### Scenario: Organizer's presale
+- **WHEN** a sale belongs to a Series owned by an Organizer and names two of its events
+- **THEN** it is the Organizer's sale, it is for those two events and sells every TicketStock of them
+
+#### Scenario: Discovered sale for two dates of a tour
+- **WHEN** a sale belongs to a Series that has no Organizer and names its Miyagi and Kanagawa events out of five
+- **THEN** it is a discovered sale for those two events only and sells no TicketStock
+
+#### Scenario: Series-wide discovered sale
+- **WHEN** a discovered sale of a Series with five events is series-wide
+- **THEN** the sale is valid and is for all five events, and for an event added to the Series later
+
+#### Scenario: Discovered sale that is both
+- **WHEN** a discovered sale names an event and is series-wide
+- **THEN** the sale is invalid
+
+#### Scenario: Discovered sale left for no event
+- **WHEN** the only event a discovered sale named is deleted and the sale is not series-wide
+- **THEN** the sale is for no event and is not for the other events of its Series
+
+#### Scenario: Organizer's sale without an event
+- **WHEN** a sale of a Series with an Organizer names no event
+- **THEN** the sale is invalid
+
+#### Scenario: Organizer's sale that is series-wide
+- **WHEN** a sale of a Series with an Organizer is series-wide
+- **THEN** the sale is invalid
+
+#### Scenario: Event of another Series
+- **WHEN** an Organizer's sale or a discovered sale names an event of another Series
+- **THEN** the sale is invalid
