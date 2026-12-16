@@ -9,6 +9,11 @@ When a receiver's handling of an announcement fails with Unavailable or Deadline
 - **WHEN** a paid Order is announced and starting its confirmation fails for 1 hour because the database cannot be reached
 - **THEN** the confirmation starts once the database answers again, and one confirmation email is sent
 
+#### Scenario: Handling times out
+
+- **WHEN** a receiver's handling of an announcement fails with DeadlineExceeded
+- **THEN** the announcement is delivered to that receiver again 1 minute later and is not set aside
+
 #### Scenario: Announcement that cannot be read
 
 - **WHEN** an announcement that names no record is delivered

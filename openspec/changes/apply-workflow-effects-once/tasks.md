@@ -13,7 +13,7 @@
 - [ ] 2.5 Send the organizer sign-in links in the `send-sign-in-links` workflow and move `send-verification` onto `EmailDelivery.Send` with 4 sends at most; verify the usecase scenarios of `user/create`, `organizer/send-sign-in-links`, `send-passkey-recovery-link` and `reissue-email-verification`
 - [ ] 2.6 Pass the grouping tag to `PushSubscription.Send` and set the Web Push `Topic` header from it; verify the "Same tag, same topic" scenario on the request headers
 - [ ] 2.7 Remove the reads and writes of the four send times and their `Due` and `Mark...Sent` methods (the columns stay); verify no reference is left outside the migrations and `schema.sql`
-- [ ] 2.8 Redeliver `Unavailable` and `DeadlineExceeded` failures after 1 minute in the router, remove the three per-consumer branches, and map a database connection failure of the workflow client to `Unavailable`; verify the two `event-delivery` scenarios, one against a stopped database, failing without the change
+- [ ] 2.8 Redeliver `Unavailable` and `DeadlineExceeded` failures after 1 minute in the router, remove the three per-consumer branches, and map a database connection failure of the workflow client to `Unavailable`; verify the three `event-delivery` scenarios, one against a stopped database, failing without the change
 - [ ] 2.9 List every consumer that calls an external API directly and confirm that repeating it each minute is safe and costs nothing that matters; record the result in design.md and fix any that is not
 - [ ] 2.10 Release, and verify in production: the migration is applied, the worker logs `DBOS launched`, `email_deliveries` holds the backfilled rows, and no error logs of the send workflows
 
