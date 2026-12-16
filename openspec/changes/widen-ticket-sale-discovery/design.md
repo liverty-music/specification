@@ -41,13 +41,14 @@ DiscoverOnTracking reads the journey's event with `Concert.ListByIDs` and calls 
 
 Alternative considered: a per-series method that searches only the tracked series. Rejected: it would duplicate the qualification rules, and DiscoverForArtist already sends one request per artist however many series qualify.
 
-### 3. Events of a discovered sale: pass the event ids, constrain them in the response schema, name none when unread
+### 3. Events of a discovered sale: pass the event ids, constrain them in the response schema, mark a sale series-wide when unread
 
-Each qualifying series is given with its upcoming events of the artist: event id, date, listed venue name and admin area. The response schema adds `event_ids` per sale with an `enum` of all given event ids, the same mechanism `series_id` uses today. The prompt asks for the events the pages say the sale is for, and for an empty list when they do not say. The searcher keeps only ids given with the sale's own series; when none remain, the sale names no event.
+Each qualifying series is given with its upcoming events of the artist: event id, date, listed venue name and admin area. The response schema adds `event_ids` per sale with an `enum` of all given event ids, the same mechanism `series_id` uses today. The prompt asks for the events the pages say the sale is for, and for an empty list when they do not say. The searcher keeps only ids given with the sale's own series; when none remain, or when the remaining ones are every given event, the sale is series-wide.
 
 - **Ids instead of indices.** The owner asked for UUIDs so the logged answer names events without the request beside it. The concern that a model could mistype a 36-character id does not apply: with the `enum` in the response schema, constrained decoding can only produce a listed id. The 2026-06 design used indices because it had no such constraint.
-- **No event when unread, meaning every event.** The 2026-06 design dropped a sale whose events were not resolved, and fans missed it. Here a sale is never dropped for its events: a discovered sale that names no event is for every event of its Series (entity rule "The events a sale is for"). It over-covers, which may show a marker on a date it does not cover but never hides a sale.
-- **Why not store every event as the fallback.** The first draft of this plan stored every given event and made "at least one event" an invariant. The Gemini and CI reviews of the plan showed that two existing operations break that invariant for discovered events: `Concert.Delete` removes an event's links and keeps discovered sales, so a sale can be left with none; and `Concert.Merge` moves links to an event of another Series. Reading "no event" as "every event" makes both harmless (a sale left with none is valid), also covers an event added to the Series later, and needs no data migration for the 5 stored sales. Only `Merge` changes: it drops a discovered sale's link to the source instead of moving it to another Series' event.
+- **Series-wide when unread.** The 2026-06 design dropped a sale whose events were not resolved, and fans missed it. Here a sale is never dropped for its events: a discovered sale whose pages do not say which events it is for is marked series-wide, an attribute that means it is for every event of its Series, including one added later (entity rule "The events a sale is for"). It over-covers, which may show a marker on a date it does not cover but never hides a sale.
+- **Why an attribute and not "names no event" (revised 2026-12-16).** The first design read an empty event list as "every event". Four defects in a row came from that one rule, each turning a one-date sale into a whole-tour sale: `Concert.Delete` of an event, `Concert.Merge` into another Series, an event vanishing during a search, and `takeNewSlot`. An emptied list and an unread list look the same, so every operation that could empty a list needed its own guard. With the attribute, "which events the pages named" and "the pages did not say" are two stored facts: deleting or merging events never changes the attribute, and a sale left with no event and no attribute is for no event, which is safe (it reaches nobody). Rules and exceptions before: one rule plus four guards (Merge's refusal, Delete's and `takeNewSlot`'s removal of an emptied sale, UpsertDiscovered's skip); after: one attribute and one rule, with the Merge refusal, the Delete and `takeNewSlot` removals dropped. UpsertDiscovered's skip of a new sale whose named events all vanished stays for another reason: a sale for no event announces to nobody and would only sit as the match for a later discovery. A stored sale that is for no event takes the events and the attribute of the discovered sale that matches it, so it does not block one that should reach fans.
+- **Why not store every event as the fallback.** The first draft of this plan stored every given event and made "at least one event" an invariant. The Gemini and CI reviews of the plan showed that two existing operations break that invariant for discovered events: `Concert.Delete` removes an event's links and keeps discovered sales, so a sale can be left with none; and `Concert.Merge` moves links to an event of another Series. Storing every event also would not cover an event added to the Series later.
 
 ### 4. The events are set when the sale is created and kept afterwards; no review queue
 
@@ -62,13 +63,13 @@ The linking is built only after its accuracy is measured and the owner decides. 
 - **Report:** a page with the table per sale and the totals, sent to the owner. The owner decides to adopt or not. A reference bar for the decision: no wrong city among partial-coverage sales, and exact matches for most of them.
 - **If not adopted:** the event-linking requirements and tasks are removed from this change with `/opsx:update`, and Decisions 1 and 2 ship alone.
 
-### 6. No data migration; the proto rule is relaxed
+### 6. One data migration; the proto rule is relaxed
 
-The 5 stored discovered sales name no event, which the new rule reads as being for every event of their Series. The `ticket_sales` and `ticket_sale_events` comments in `schema.sql` change to cover both kinds. The `local_end_time` check against the start of every event stays an Organizer's sale rule.
+The 5 stored discovered sales name no event and were read as being for every event of their Series, so the migration that adds the series-wide attribute (a `ticket_sales.series_wide` boolean, false by default) sets it on every discovered sale already stored. The `ticket_sales` and `ticket_sale_events` comments in `schema.sql` change to cover both kinds. The `local_end_time` check against the start of every event stays an Organizer's sale rule.
 
-`TicketSale.event_ids` in the entity proto has `repeated.min_items = 1`, which a discovered sale naming no event breaks. The 5 stored sales already break it today, whether or not the event linking is adopted, so the relaxation fixes an existing defect and stays in the change either way. The rule moves server-side: the entity requires at least one event only on an Organizer's sale, and the organizer `Create` request keeps `min_items = 1`. Dropping a validation rule changes no wire format.
+`TicketSale.event_ids` in the entity proto has `repeated.min_items = 1`, which a discovered sale naming no event breaks. The 5 stored sales already break it today, so the relaxation fixes an existing defect. The series-wide attribute is not added to the entity proto: no RPC returns a discovered sale (the fan `ListByEvent` returns Organizers' sales only and the organizer RPCs list the Organizer's own), so no client reads it. The `event_ids` comment says that a discovered sale is never returned over RPC. The rule moves server-side: the entity requires at least one event only on an Organizer's sale, and the organizer `Create` request keeps `min_items = 1`. Dropping a validation rule changes no wire format.
 
-`Concert.Merge` refuses a merge into another Series that would drop a discovered sale's only event, as it already refuses one that would leave a Series with sales and no events: otherwise the one-date sale would become a sale for the whole tour.
+`Concert.Merge` still refuses a merge that would leave a Series with sales and no events (the existing rule); it no longer refuses a merge that drops a discovered sale's only event, because that sale is then for no event and never series-wide.
 
 ### 7. Analytics
 
@@ -92,7 +93,8 @@ No screen or fan action is added or changed. The existing backend event `ticket_
 
 1. specification: the analytics catalog row.
 2. backend: the evaluation and the owner's decision, then the implementation, one PR.
-3. Release the backend; the read-only production check confirms the consumer's subscription and the next 21:00 signal with `trigger`.
+3. backend: the series-wide attribute (task 3.13), its migration setting the 5 stored sales, and the removal of the guards it makes unnecessary, one PR and release before the next discovery run if possible.
+4. Release the backend; the read-only production check confirms the consumer's subscription and the next 21:00 signal with `trigger`.
 
 Rollback: revert the backend release. Discovered sales stored with events in the meantime keep their `ticket_sale_events` rows. Before merging, the backend session checks that the previous release reads such a sale without failing (its entity check, `ListByEvent`), so a rollback is safe; if it does not, the rollback also deletes those rows.
 
@@ -115,6 +117,8 @@ The backend session ran the evaluation of Decision 5 on 2026-12-15 (gemini-4-hyd
 ## Readers of ticket_sale_events
 
 Checked on 2026-12-16 against backend `origin/main` (v1.185.0) plus backend#1071. Before this change a discovered sale (`find_time` set) named no event, so every reader that goes through `ticket_sale_events` or `TicketSale.EventIDs` could assume it saw an Organizer's sale. Now a discovered sale names events too, so each reader is either made to leave discovered sales out (a) or kept on purpose (b). The fixes of 2026-12-15 and 2026-12-16 are tested; the "Test" column names the test that fails without the fix.
+
+Revised 2026-12-16 (task 3.13): a discovered sale for every event of its Series is series-wide and has no `ticket_sale_events` row, so the readers of `ticket_sale_events` above no longer see it, and each reader that decides what a sale is for reads the attribute (`IsFor`, the audience of the announcement and of the reminders). The guards on a discovered sale that names events stay.
 
 SQL that reads `ticket_sale_events`:
 

@@ -8,10 +8,10 @@ Delete SHALL remove the Event and, with it:
 - the Tickets of those Orders and the Tickets' ResaleListings;
 - the Reversed Settlements of those Orders;
 - the Scanners of the Event, with their Admissions and RejectedScans;
-- every TicketSale the removal leaves naming no event, though it named at least one before: an Organizer's, and a discovered one whose pages named only the removed Event, because a discovered sale naming no event means every event of its Series;
+- every Organizer's TicketSale the removal leaves naming no event, though it named at least one before;
 - the Event's Series when it leaves with its last Event (see Series, "A first-party series leaves with its last event"), with its SeatTypes.
 
-All of these effects SHALL happen together or not at all. A discovered Series SHALL remain, and so SHALL its discovered TicketSales that name no event or still name another one. Delete SHALL record nothing about the removed Event's Venue, date or start time, so a Concert can be created at that slot again.
+All of these effects SHALL happen together or not at all. A discovered Series SHALL remain, and so SHALL all its discovered TicketSales, whatever events they still name: a discovered sale left naming no event that is not series-wide is for no event, and no sale becomes series-wide. Delete SHALL record nothing about the removed Event's Venue, date or start time, so a Concert can be created at that slot again.
 
 #### Scenario: Concert with fan journeys
 - **WHEN** a Concert that fans track in TicketJourneys is deleted
@@ -19,11 +19,15 @@ All of these effects SHALL happen together or not at all. A discovered Series SH
 
 #### Scenario: Series stays
 - **WHEN** one Event of a Series with discovered TicketSales is deleted
-- **THEN** the Series and its TicketSales that name no event or another event remain
+- **THEN** the Series and all its TicketSales remain
 
 #### Scenario: Discovered sale for only the deleted event
 - **WHEN** an Event is deleted that a discovered TicketSale names as its only event, in a Series that has other Events
-- **THEN** that TicketSale is removed, and is not left naming no event, which would make it a sale for the other Events
+- **THEN** that TicketSale remains, names no event and is not series-wide, so it is not for the other Events
+
+#### Scenario: Series-wide discovered sale
+- **WHEN** an Event is deleted from a Series that has a series-wide discovered TicketSale
+- **THEN** the TicketSale remains series-wide
 
 #### Scenario: Concert with an abandoned checkout
 - **WHEN** a Concert whose TicketStock has only a Void Order of an Expired Checkout whose card authorization was released is deleted

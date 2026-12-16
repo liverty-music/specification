@@ -2,7 +2,7 @@
 
 ### Requirement: A new discovered sale reaches the fans tracking its series
 
-When ticket sale discovery (TicketSaleDiscoveryUseCase.DiscoverForArtist, run daily or by DiscoverOnTracking) finds, for a series that a fan tracks, a ticket sale that has not closed and was not known before, TicketSaleAnnouncementUseCase.AnnounceDiscoveredSale SHALL announce it. Every fan whose ticket journey is Tracking on an event the sale is for (every event of the series when the sale names no event) SHALL then:
+When ticket sale discovery (TicketSaleDiscoveryUseCase.DiscoverForArtist, run daily or by DiscoverOnTracking) finds, for a series that a fan tracks, a ticket sale that has not closed and was not known before, TicketSaleAnnouncementUseCase.AnnounceDiscoveredSale SHALL announce it. Every fan whose ticket journey is Tracking on an event the sale is for (every event of the series when the sale is series-wide) SHALL then:
 
 - receive one push notification about it on each registered browser, naming the artist, the opening date or, for a sale that was already open when it was found, the closing date, the method and the tour, in their language
 - have one ticket sale announcement Notification recorded for them
@@ -26,8 +26,8 @@ Tapping the push SHALL open the detail sheet of the fan's earliest upcoming trac
 - **WHEN** a discovered presale names the Miyagi and Kanagawa events of a tour, fan A tracks the Miyagi event and fan B tracks only the Fukuoka event
 - **THEN** fan A receives the push and has the Notification, and fan B receives nothing about that sale
 
-#### Scenario: Sale naming no event reaches the whole tour
-- **WHEN** a discovered sale names no event, fan A tracks the Miyagi event and fan B tracks only the Fukuoka event
+#### Scenario: Series-wide sale reaches the whole tour
+- **WHEN** a discovered sale is series-wide, fan A tracks the Miyagi event and fan B tracks only the Fukuoka event
 - **THEN** both fans receive the push
 
 #### Scenario: Follower who tracks nothing

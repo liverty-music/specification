@@ -13,7 +13,8 @@ A TicketSale is one sale opportunity (受付) for some or all events of a Series
 | start time | when the sale opens, a local date-time in the sale's time zone | required, in whole minutes, before the end time |
 | end time | when the sale closes, a local date-time in the sale's time zone | required, in whole minutes; for an Organizer's Lottery sale, 1 to 14 days after the start time inclusive, measured on the local date-times |
 | verification requirement | whether fans must hold an Active IdentityVerification to take part | None (the default), Verified-any or JPKI-only; None on a discovered sale |
-| events | the events of its Series it is for: on an Organizer's sale the events it sells, on a discovered sale the events its pages say it covers | each an event of its Series; an Organizer's sale: at least one; a discovered sale: none when its pages do not say, which makes it a sale for every event of its Series |
+| events | the events of its Series it is for: on an Organizer's sale the events it sells, on a discovered sale the events its pages say it covers | each an event of its Series; an Organizer's sale: at least one; a discovered sale: zero or more, none when it is series-wide |
+| series wide | a discovered sale for every event of its Series, including one added later, because its pages do not say which events it is for | a discovered sale only, false by default, never both series-wide and naming an event; never changed by deleting or merging events |
 | find time | when discovery first stored the sale | a discovered sale only, required; set once and never changed |
 | result date | the calendar day on which a lottery's results are announced, as its source states it, without a time zone | a discovered Lottery sale only, optional; no earlier than the date of the local end date-time |
 

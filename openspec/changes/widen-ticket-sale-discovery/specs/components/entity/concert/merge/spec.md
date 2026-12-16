@@ -6,11 +6,11 @@ Merge SHALL take a source Event and a target Event and, all together or not at a
 
 - add every performer of the source to the target;
 - move every fan's TicketJourney from the source to the target, except that a fan who already has a TicketJourney for the target keeps that one;
-- move the source's links to TicketSales to the target, except that a discovered TicketSale whose Series is not the target's loses its link to the source instead;
+- move the source's links to TicketSales to the target, except that a discovered TicketSale whose Series is not the target's loses its link to the source instead, and a sale's series-wide attribute never changes;
 - add to the target's other listed venue names the source's names that the Event rule "Venue names a merge adds" gives;
 - remove the source, leaving its Series in place.
 
-It SHALL announce nothing (no Concert.Created). It SHALL fail with NotFound when either is not an Event that is not DRAFT, and SHALL refuse a source that is not mergeable into the target (Event, "Mergeable into another event") with that rule's error: InvalidArgument when the two Events are the same Event or are at different Venues or dates, and FailedPrecondition when either has a publish state, or when the source is the last Event of its Series and that Series has a TicketSale, whose sales would otherwise be left on a Series without Events, or when the target belongs to another Series and a discovered TicketSale names the source as its only event, which the merge would otherwise turn into a sale for every event of its Series. Whether the source is the last Event of a Series with a TicketSale SHALL be judged on what is stored when the merge is made. It SHALL fail with Unavailable, changing nothing, rather than wait for another change that is writing the source's Series.
+It SHALL announce nothing (no Concert.Created). It SHALL fail with NotFound when either is not an Event that is not DRAFT, and SHALL refuse a source that is not mergeable into the target (Event, "Mergeable into another event") with that rule's error: InvalidArgument when the two Events are the same Event or are at different Venues or dates, and FailedPrecondition when either has a publish state, or when the source is the last Event of its Series and that Series has a TicketSale, whose sales would otherwise be left on a Series without Events. Whether the source is the last Event of a Series with a TicketSale SHALL be judged on what is stored when the merge is made. It SHALL fail with Unavailable, changing nothing, rather than wait for another change that is writing the source's Series.
 
 #### Scenario: Unknown-start event joins a shared bill
 
@@ -65,4 +65,9 @@ It SHALL announce nothing (no Concert.Created). It SHALL fail with NotFound when
 #### Scenario: Only event of a discovered sale
 
 - **WHEN** a discovered TicketSale names only the source, and the target belongs to another Series
-- **THEN** Merge fails with FailedPrecondition and nothing changes
+- **THEN** the merge succeeds, and the TicketSale names no event and is not series-wide, so it is for no event
+
+#### Scenario: Series-wide discovered sale
+
+- **WHEN** a series-wide discovered TicketSale belongs to the source's Series, and the target belongs to another Series
+- **THEN** the merge succeeds and the TicketSale is still series-wide for its own Series
