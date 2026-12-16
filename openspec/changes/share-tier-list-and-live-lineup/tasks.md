@@ -83,6 +83,6 @@
 
 ## 13. frontend: second preview and release
 
-- [ ] 13.1 Publish the pre-release; verify on `https://preview.liverty-music.app` both onboarding stories as a guest, the tutorial screen, the home-area prompt and the Tier view, and that no console error appears
+- [x] 13.1 Publish the pre-release; verify on `https://preview.liverty-music.app` both onboarding stories as a guest, the tutorial screen, the home-area prompt and the Tier view, and that no console error appears
 - [ ] 13.2 Owner, on an Android phone: walk through both onboarding stories on the preview hostname, post the tier list, then one and both live lineup images, as far as the composer of X, LINE and Instagram (no need to publish), and approve the change; the session records in design.md which apps took two images and the text
 - [ ] 13.3 Promote the release; verify in production, read-only, that My Artists shows the swap tile and the Tier view's Share button and that PostHog receives `my_artists.view.changed` and `tier.shared`
