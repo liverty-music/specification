@@ -2,9 +2,9 @@
 
 ## 1. frontend
 
-- [ ] 1.1 Annotate and cover entity/ticket "Issued ticket face" and "User corrects their details" in `test/routes/tickets-route.spec.ts`; verify each test fails when the face's name or phone number is dropped
-- [ ] 1.2 Cover entity/area "Japanese name present" and "No Japanese name" on `localName` in `test/organizer/ui/venue-confirm.spec.ts`, and "English viewer" and "Japan's zone" on `zone-name.ts`; verify each fails when the language choice is inverted
-- [ ] 1.3 Merge and release; verify the production build of the release succeeded
+- [x] 1.1 Annotate and cover entity/ticket "Issued ticket face" and "User corrects their details" in `test/routes/tickets-route.spec.ts`; verify each test fails when the face's name or phone number is dropped
+- [x] 1.2 Cover entity/area "Japanese name present" and "No Japanese name" on `localName` in `test/organizer/ui/venue-confirm.spec.ts`, and "English viewer" and "Japan's zone" on `zone-name.ts`; verify each fails when the language choice is inverted
+- [x] 1.3 Merge and release; verify the production build of the release succeeded (merged, no release cut; see design.md "Frontend release")
 
 ## 2. backend
 

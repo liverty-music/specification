@@ -40,6 +40,10 @@ The ranges were stated only by the removed requirement and by this table. `Coord
 - **Preview:** none. No behaviour a fan sees changes.
 - **Approval before archive:** not needed. No UI change; the migration only adds constraints and rewrites no data.
 
+### Frontend release
+
+No frontend release is cut for this change (2026-12-17). frontend `main` carries the pre-releases v1.195.0 to v1.198.0, which wait for the owner's preview check, so a release now would ship them to production. liverty-music/frontend#1315 adds tests only, so production behaves the same without it; it ships with the next release the owner promotes. The push-path build of the merge commit (`51e8ceac`, "Deploy Frontend") succeeded. The close-out does not wait for that release.
+
 ## Risks / Trade-offs
 
 - [A frontend scenario loses coverage between the two merges] → the frontend tests merge first, then the backend removal.
