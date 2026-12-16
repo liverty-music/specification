@@ -38,6 +38,8 @@ The mail adapter, the one place every email goes through, sends an email with a 
 
 After a successful send: `MarkSent`. The key goes into the message's `Metadata`. A search that fails is Unavailable. 5 minutes is 20 times the longest measured search delay.
 
+A `Reclaim` that loses to another call (FailedPrecondition) is returned as Unavailable, so the step is tried again and then finds the delivery Sent.
+
 The same path covers a killed worker, a timeout after Postmark accepted the message, and a 5xx answer. No admin has to check anything.
 
 Alternatives: resend without asking (the duplicate we are removing); never resend an unrecorded email (it loses email); another provider with idempotency keys (their windows are 30 minutes to 24 hours, shorter than a workflow an admin resumes, so the record is still needed).

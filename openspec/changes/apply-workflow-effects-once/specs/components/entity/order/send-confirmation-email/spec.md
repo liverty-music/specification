@@ -3,7 +3,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: The confirmation email is sent as given
-SendConfirmationEmail SHALL take an Order's id, the email address of the Order's user and the finished message, and send the message as an email to that address, tagged with the Order's id. It SHALL fail with InvalidArgument when the address or the message is empty and with Unavailable when email cannot be sent. SendConfirmationEmail SHALL send the email once per Order: a call again for the same Order, also after a stop between the send and its record, SHALL send nothing and succeed. While it cannot yet tell whether an earlier call's email was sent, for at most 5 minutes after that call, it SHALL fail with Unavailable.
+SendConfirmationEmail SHALL take an Order's id, the email address of the Order's user and the finished message, and send the message as an email to that address, tagged with the Order's id. It SHALL fail with InvalidArgument when the address or the message is empty and with Unavailable when email cannot be sent. SendConfirmationEmail SHALL send the email once per Order: a call again for the same Order, also after a stop between the send and its record, SHALL send nothing and succeed. While it cannot yet tell whether an earlier call's email was sent, for at most 5 minutes after that call, it SHALL fail with Unavailable; after those 5 minutes, an earlier call's email that the mail service does not report SHALL be sent again. When it cannot ask the mail service, or another call is sending the same email, it SHALL fail with Unavailable and send nothing. The mail service reports an email for 45 days; after that an email whose send was not recorded may be sent again.
 
 #### Scenario: Email sent
 - **WHEN** SendConfirmationEmail is called with an address and a message
@@ -24,3 +24,15 @@ SendConfirmationEmail SHALL take an Order's id, the email address of the Order's
 #### Scenario: Outcome not yet known
 - **WHEN** SendConfirmationEmail is called again within 5 minutes of a call whose email cannot yet be found
 - **THEN** it fails with Unavailable and sends nothing
+
+#### Scenario: The earlier email never arrived
+- **WHEN** SendConfirmationEmail is called again more than 5 minutes after a call whose email the mail service does not report
+- **THEN** the email is sent
+
+#### Scenario: The mail service cannot be asked
+- **WHEN** SendConfirmationEmail is called again after an unrecorded call and the mail service cannot be asked whether it was sent
+- **THEN** it fails with Unavailable and sends nothing
+
+#### Scenario: Two calls at once
+- **WHEN** two calls of SendConfirmationEmail for the same Order run at the same time
+- **THEN** one email is sent and the other call succeeds or fails with Unavailable

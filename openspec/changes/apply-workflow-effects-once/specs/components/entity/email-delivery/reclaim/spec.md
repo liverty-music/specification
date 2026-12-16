@@ -16,3 +16,7 @@ Reclaim SHALL take a key, the send start time the caller read and a new time. It
 #### Scenario: Taken over by another
 - **WHEN** the stored send start time is no longer the one the caller read
 - **THEN** Reclaim fails with FailedPrecondition and nothing changes
+
+#### Scenario: Sent delivery not reclaimed
+- **WHEN** Reclaim runs on a Sent delivery with its stored send start time
+- **THEN** Reclaim fails with FailedPrecondition and nothing changes
