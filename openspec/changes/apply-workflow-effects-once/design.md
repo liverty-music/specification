@@ -6,7 +6,7 @@ See proposal.md - Why. What shapes the approach:
 - `rdb.TracedPool` already runs `Query`, `QueryRow` and `Exec` on a transaction bound to the context (`rdb/bound_tx.go`). DBOS v1.11.0 adds `dbos.PgxTx`, which returns the `pgx.Tx` of a DBOS transaction; v1.10.0 has no way to reach it.
 - Postmark, the email provider, has no idempotency key. `GET /messages/outbound?metadata_<name>=<value>` finds sent messages by metadata; a field name holds 20 characters, a value 80, and messages are kept 45 days by default.
 - Postmark documents no delay before a sent message is searchable. Measured on 2026-12-17 with five messages to its black hole domain: 11.9, 5.0, 3.0, 6.4 and 14.8 seconds; each was found with status `Sent` and the same `MessageID`.
-- The event consumers retry 3 times from 500 ms, then move the message to the poison queue (`internal/infrastructure/messaging/router.go`). Workflow steps retry an Unavailable error up to 10,000 times, at most 1 hour apart.
+- The event consumers retry 3 times from 500 ms, then move the message to the poison queue (`internal/infrastructure/messaging/router.go`). Other workflow steps retry an Unavailable error up to 10,000 times, at most 1 hour apart.
 
 ## Goals / Non-Goals
 
@@ -26,57 +26,54 @@ Only `Query`, `QueryRow` and `Exec` join the bound transaction; `Begin` takes a 
 
 Alternative: a Notification id derived from the workflow with `ON CONFLICT DO NOTHING`. It changes what `Notification.Create` promises, and every later insert would need its own key; the transaction gives exactly once without either.
 
-### A send is several steps of the workflow
+### A send is one step that asks before it sends
 
-`EmailDelivery.Send` is a usecase function over `usecase.Flow`, so every effect is its own checkpoint in the calling workflow. All eleven sends use it.
+`EmailDelivery.Send` is a usecase function over `usecase.Flow`. All eleven sends use it.
 
 ```mermaid
 sequenceDiagram
     participant W as workflow
-    participant DB as PostgreSQL<br/>(checkpoints, email_deliveries)
+    participant DB as DBOS checkpoints
     participant M as Postmark
-    W->>DB: step "read": the records the email is about
-    rect rgb(238, 241, 246)
-    Note over W,M: step "send"
-    W->>DB: Claim(key)
-    W->>M: POST, metadata delivery_key = key
-    M-->>W: accepted
-    end
-    W->>DB: checkpoint "send"
-    W->>DB: transaction "mark-sent": MarkSent + checkpoint
-    Note over W,M: unconfirmed: timeout or 5xx, or a re-run of "send" finds its claim
-    W->>W: durable sleep 5 minutes
-    W->>M: step "find": search by delivery_key
-    alt found
-        W->>DB: transaction "mark-sent"
-    else not found
-        W->>DB: transaction "release": Release(key)
-        Note over W,M: next "send" step
+    W->>DB: step "read" output: what the email is about
+    loop until accepted
+        rect rgb(238, 241, 246)
+        Note over W,M: step "send"
+        W->>M: search: metadata_delivery_key = key
+        alt found
+            M-->>W: MessageID
+        else not found
+            W->>M: POST, metadata delivery_key = key
+            M-->>W: MessageID, or no answer
+        end
+        end
+        W->>DB: step "send" output: MessageID, or "unconfirmed"
+        Note over W: unconfirmed: durable sleep, 5 minutes doubling to 1 hour
     end
 ```
 
-- **Claim is inside step "send"**, not a transaction of its own. A step is at-least-once, and the claim is what tells a re-run that an earlier execution may already have reached Postmark. A claim checkpointed separately would let the re-run send again.
-- **"send" returns "unconfirmed" as a value**, not as an Unavailable error, so the step's own retry never repeats the POST. Only the workflow decides to send again, after the search.
-- **Waiting is a durable sleep** (`Flow.Recv` with a timeout, as `send-verification` does today), so it survives deploys and holds no worker. It doubles from 5 minutes to 1 hour. 5 minutes is 20 times the longest measured search delay.
-- **The message is composed inside step "send"**, after the claim. A verification code or a passkey link is therefore never written to a DBOS checkpoint, and is issued only when the email is about to leave.
-- **Writes after the send are transactions** (`Flow.Transaction`), exactly once with their checkpoint.
-- Any other failure releases the delivery and ends the send with that failure. The link senders stop turning an Unavailable from Postmark into Internal, so they retry like the others.
+| Step | Output kept by DBOS | Notes |
+|------|---------------------|-------|
+| `read` | the ids and fields the email is composed from, the recipient's address and language | personal data, kept until `delete-old-workflows` deletes the run |
+| `send` | `{message_id}`, or `{unconfirmed}`; a refusal is kept as the step's error | never the composed email, a verification code or a link |
+| durable sleep | the wake time | |
 
-### The delivery key is the workflow ID
+- **Search and POST are in one step.** A step's recorded output is replayed, not run again, on recovery. A search in an earlier step would replay "not found" and the POST would run again. The search changes nothing, so the step still has one effect.
+- **The step writes nothing to our database.** The checkpoint is the record that the email was accepted, and Postmark answers whether an unrecorded one was. An earlier version kept an `email_deliveries` table with a claim written inside the step and a "mark sent" transaction after it; both duplicated these two.
+- **A re-run waits 1 minute before it searches**, because the search lags behind acceptance (measured: up to 15 seconds). The step knows it is a re-run from its own workflow's `Attempts`, which DBOS raises each time it claims the run again. A resume by an admin resets it, so the search itself never depends on it.
+- **The step does not retry** (`WithStepMaxRetries` unset). An unknown outcome is returned as a value and only the workflow decides to run another `send` step, after a durable sleep.
+- The message is composed inside the step, after the search, so a code or a link is issued only when the email is about to leave. The link senders stop turning an Unavailable from Postmark into Internal.
 
-| Send | Delivery key (workflow ID) | Same on a retry because |
-|------|----------------------------|-------------------------|
-| order confirmation, lottery loss, resale entry ended, sold | `send-<kind>:<record id>` | the record id is fixed |
-| cancellation, refund | `notify-event-cancelled:<order id>`, `notify-order-refunded:<order id>` | the Order id is fixed |
-| passkey change, verification | `<workflow>:<announcement id>` | a redelivered message keeps its id |
-| resend verification, passkey registration link | `<workflow>:<request id>` | the request id is fixed when the workflow starts |
-| organizer sign-in links | `send-sign-in-links:<request id>` | the same |
+### The delivery key is a business key passed to the workflow
 
-DBOS keeps a workflow ID across every retry and recovery, so the key never changes under a running send, and a new request is a new workflow and a new email. `Flow` gains `ID()`; the workflow passes it to `EmailDelivery.Send`. The longest ID is 63 characters, inside Postmark's 80; a test fails if a sending workflow's ID can exceed it.
+| Send | Delivery key |
+|------|--------------|
+| order confirmation, cancellation, refund | `order-confirmation:<order id>`, `cancellation:<order id>`, `refund:<order id>` |
+| lottery loss, resale entry ended, sold | `loss:<entry id>`, `resale-ended:<entry id>`, `sold:<listing id>` |
+| passkey change, verification | `<kind>:<announcement id>` |
+| resend verification, passkey registration link, organizer sign-in links | `<kind>:<request id>` |
 
-No admin has to check anything.
-
-Alternatives: a key built from the email's content (`<tag>:<record id>`), which needs a rule per kind and cannot name a resent link; resend without asking (the duplicate we are removing); never resend an unrecorded email (it loses email); another provider with idempotency keys (their windows are 30 minutes to 24 hours, shorter than a workflow an admin resumes, so the record is still needed).
+Whoever starts the workflow puts the key in its input. It is not the workflow ID: `Fork`, which an admin uses to run a failed run again, gives the new run a new workflow ID and the same input, so a key taken from the ID would not find the email the first run sent. The longest key is under Postmark's 80 characters; a test fails if one can exceed it.
 
 ### A push is collapsed, not made exactly once
 
@@ -101,20 +98,16 @@ The rule reaches consumers that send no email too: each is already redelivered o
 
 Whether an accepted email reached the recipient is not part of this change; it is tracked as its own issue.
 
-### EmailDelivery replaces the email send times
+### The email send times are removed
 
-`Order.confirmation_send_time`, `LotteryEntry.loss_email_send_time`, `ResaleEntry.ended_email_send_time` and `ResaleListing.sold_email_send_time` record the same fact as an EmailDelivery and are removed, with their `Due` and `Mark...Sent` methods. The cancellation, refund and passkey change emails never had such an attribute; now all seven work the same way. No client reads `confirmation_send_time` (no reference in `frontend`).
-
-Alternative: keep the attributes and add EmailDelivery under them. Two records of one fact can disagree, and each email would have two rules for "already sent".
+`Order.confirmation_send_time`, `LotteryEntry.loss_email_send_time`, `ResaleEntry.ended_email_send_time` and `ResaleListing.sold_email_send_time` record what the workflow's checkpoint now records, and are removed with their `Due` and `Mark...Sent` methods. No client reads `confirmation_send_time` (no reference in `frontend`).
 
 ### Migration in two releases
 
-`backend-migrations` applies a migration at merge, before the release moves the images.
+1. The new code stops writing the four send times. The four `read` steps still skip a record whose send time is set, so an announcement in flight at the deploy sends no second email. No migration.
+2. After that release runs in production: remove the check, the methods and the four columns. Release.
 
-1. Add `email_deliveries` (`key` primary key, `send_time`) and copy every non-null send time into it under the new workflow IDs (`send-order-confirmation:<order id>` and so on). Release.
-2. After the release runs in production: copy again for emails sent in between (`ON CONFLICT DO NOTHING`), then drop the four columns. Release.
-
-A rollback of the first release keeps the old code working, but the emails the new code sent are in `email_deliveries` only, not in the old columns: the old code sends one of them again if its announcement is delivered again. Announcements are redelivered only after a failure, so the release accepts this instead of writing both records. After the second release, there is no rollback to the old code.
+A rollback of the first release sends an email again only if its announcement is redelivered, which happens only after a failure; accepted. After the second release there is no rollback to the old code.
 
 ### Preview and approval
 
@@ -123,10 +116,10 @@ A rollback of the first release keeps the old code working, but the emails the n
 
 ## Risks / Trade-offs
 
-**Sending an email once is not guaranteed.** Postmark has no idempotency key and its search accepts no header, only one `metadata_` field, so "was it sent" is answered by a search that lags behind acceptance by an undocumented time. The owner keeps Postmark and accepts the rare second email (2026-12-17). A provider with an idempotency key (Resend keeps one for 24 hours) was considered for this.
+**Sending an email once is not guaranteed.** Postmark has no idempotency key, so "was it sent" is answered by a search that lags behind acceptance by an undocumented time. Checking and then sending also does not stop two executions of one workflow that run at the same moment ([dbos-transact-py#818](https://github.com/dbos-inc/dbos-transact-py/issues/818)). The owner keeps Postmark and accepts the rare second email (2026-12-17). Neither DBOS's documentation nor its examples give a pattern for an API without idempotency keys (searched 2026-12-17).
 
-- [Postmark takes longer than 5 minutes to index a message] → a second email, the behaviour of today. Measured at under 15 seconds.
-- [A run is resumed more than 45 days after an unrecorded send] → Postmark no longer has the message and it is sent again. Accepted.
-- [The Postmark search is down while sending works] → an unrecorded email waits; new emails are unaffected.
-- [Postmark refuses or times out] → the same email is tried again 5 minutes later, not at once. A verification email that fails 4 times is given up after about 35 minutes instead of 3.
-- [A workflow already running a consumer's work at deploy] → the consumer's redelivery starts the workflow, and the backfilled EmailDelivery stops a second email.
+- [Postmark takes longer than the wait to index a message] → a second email, the behaviour of today. Measured at under 15 seconds, against a wait of 1 minute after a restart and 5 minutes after an unknown outcome.
+- [A run is executed again more than 45 days after an unrecorded send] → sent again. Accepted.
+- [The Postmark search is down] → sends wait until it answers.
+- [Postmark refuses or times out] → the same email is tried again 5 minutes later. A verification email that fails 4 times is given up after about 35 minutes instead of 3.
+- [Personal data in the `read` output] → it is in the same database as the records it comes from, and goes when the run is deleted.

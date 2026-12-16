@@ -2,72 +2,76 @@
 
 ## Purpose
 
-Sends the email of a delivery key once, as the steps of the process that asks for it.
+Sends the email of a delivery key once, as steps of the process that asks for it.
 
 ```mermaid
 sequenceDiagram
     participant W as process
-    participant D as EmailDelivery
     participant M as mail service
-    W->>D: step send: Claim(key)
-    D-->>W: new
-    W->>M: step send: the send behavior, carrying the key
-    M-->>W: accepted
-    W->>D: transaction: MarkSent(key)
-    Note over W,M: outcome unknown, or the process stopped inside step send
-    W->>W: durable sleep, at least 5 minutes
-    W->>M: step find: Find(key)
-    alt reported
-        W->>D: transaction: MarkSent(key)
-    else not reported
-        W->>D: transaction: Release(key)
-        Note over W: back to step send
+    loop until accepted
+        W->>M: step send: Find(key)
+        alt the mail service has it
+            M-->>W: message id
+        else it has none
+            W->>M: step send: the send behavior, carrying the key
+            M-->>W: message id, or unknown
+        end
+        Note over W: unknown: durable sleep, at least 5 minutes
     end
 ```
+
+What the process keeps after each step:
+
+| step | kept | never kept |
+|------|------|------------|
+| send, accepted or already there | the message id | the recipient's address, the subject and body, a verification code, a link |
+| send, unconfirmed | that it is unconfirmed | the same |
+| send, refused | the failure's code | the same |
+| durable sleep | when to wake | |
 
 ## ADDED Requirements
 
 ### Requirement: Every email is sent through Send
-Every usecase that sends an email SHALL send it through Send, with a delivery key and the send behavior to call. Send SHALL claim the key with EmailDelivery.Claim and, when the delivery is new, call the send behavior with the key in the same step; when that succeeds it SHALL record it with EmailDelivery.MarkSent. When the delivery is not new and is Sent, Send SHALL succeed without sending.
+Every usecase that sends an email SHALL send it through Send, with a delivery key and the send behavior to call. In one step, Send SHALL ask EmailDelivery.Find for the key and, only when there is no such email, call the send behavior with the key. A step that runs again SHALL ask again before it sends. A step that runs after its process was interrupted SHALL wait 1 minute before it asks. Send SHALL write nothing to the database of the product.
 
 #### Scenario: First send
-- **WHEN** Send runs for a new key
-- **THEN** one email is sent and the delivery is Sent
+- **WHEN** Send runs for a key the mail service has no email for
+- **THEN** one email is sent and the step keeps its message id
 
-#### Scenario: Sent before
-- **WHEN** Send runs for the key of a Sent delivery
+#### Scenario: Already there
+- **WHEN** Send runs for a key the mail service has an email for
 - **THEN** nothing is sent and it succeeds
 
 #### Scenario: Stopped after the email was accepted
 - **WHEN** the process stops after the mail service accepted the email and before the step ended, and runs again
-- **THEN** one email exists and the delivery is Sent
+- **THEN** the email is found after the wait and one email exists
+
+#### Scenario: Stopped before the email was handed over
+- **WHEN** the process stops before the mail service got the email, and runs again
+- **THEN** the email is sent once
 
 ### Requirement: An unconfirmed send is looked up before it is repeated
-Send alone SHALL repeat a send; a caller SHALL NOT retry around it. When the send behavior fails with Unavailable, or Send finds a delivery that is neither new nor Sent, the send is unconfirmed. Send SHALL then wait at least 5 minutes, ask EmailDelivery.Find, and record a reported email with MarkSent; an email the mail service does not report SHALL be released with EmailDelivery.Release and sent again. Waits SHALL double from 5 minutes to at most 1 hour. A caller MAY limit how often the send behavior is called; when the limit is reached and the email is still not reported, Send SHALL release the delivery and fail with Unavailable. An email MAY be sent again when the mail service first reports it more than 5 minutes after accepting it, or when its send was not recorded for 45 days.
+Send alone SHALL repeat a send; a caller SHALL NOT retry around it. When EmailDelivery.Find or the send behavior fails with Unavailable, the send is unconfirmed: Send SHALL keep that, wait at least 5 minutes and run the step again. Waits SHALL double from 5 minutes to at most 1 hour. A caller MAY limit how often the send behavior is called; when the limit is reached and the mail service still has no email with the key, Send SHALL fail with Unavailable. An email MAY be sent a second time when the mail service reports it only after the next step asked, when two runs of one process execute at the same time, or after 45 days.
 
 #### Scenario: Timeout after the mail service accepted
 - **WHEN** the send behavior fails with Unavailable although the mail service accepted the email
-- **THEN** after the wait the email is found, nothing is sent again and the delivery is Sent
+- **THEN** after the wait the email is found and nothing is sent again
 
 #### Scenario: Never arrived
 - **WHEN** the send behavior fails with Unavailable and the mail service has no email with the key
 - **THEN** after the wait the email is sent
 
-#### Scenario: Stopped before the email was handed over
-- **WHEN** the process stops after Claim and before the mail service got the email, and runs again
-- **THEN** after the wait the email is sent once
-
 #### Scenario: Limit reached
-- **WHEN** a caller allows 4 sends and the fourth is not reported after its wait
-- **THEN** no delivery has the key and Send fails with Unavailable
+- **WHEN** a caller allows 4 sends and the mail service has no email with the key after the fourth and its wait
+- **THEN** Send fails with Unavailable
 
 #### Scenario: Mail service cannot be asked
 - **WHEN** EmailDelivery.Find fails with Unavailable
-- **THEN** it is asked again and nothing is sent meanwhile
+- **THEN** nothing is sent and the step runs again after the wait
 
-### Requirement: Another failure sends nothing
-When the send behavior fails with any code other than Unavailable, Send SHALL release the delivery with EmailDelivery.Release and fail with that failure.
+### Requirement: Another failure ends the send
+When the send behavior or EmailDelivery.Find fails with any code other than Unavailable, Send SHALL fail with that failure.
 
 #### Scenario: Nothing to send
 - **WHEN** the send behavior fails with FailedPrecondition
-- **THEN** no delivery has the key and Send fails with FailedPrecondition
+- **THEN** Send fails with FailedPrecondition and nothing is sent

@@ -2,18 +2,22 @@
 
 ## Purpose
 
-An EmailDelivery records that one requested email is being sent or was sent, so each request sends one email.
+An EmailDelivery is the one email that one request asks for. The mail service keeps it; the backend keeps no copy.
 
 | attribute | meaning | constraint |
 |-----------|---------|------------|
-| key | the delivery key: names one request to send one email | required, unique, at most 80 characters |
-| send time | when the email was known to be sent | absent until sent; set once |
+| key | the delivery key: names one request to send one email | required, at most 80 characters |
+| message id | the mail service's id of the email | present once the mail service has accepted it |
 
 ## ADDED Requirements
 
-### Requirement: An EmailDelivery is Sent once its send time is set
-An EmailDelivery SHALL be Sent when its send time is present.
+### Requirement: A delivery key names one request
+A delivery key SHALL be derived from what the email is about (the record, the announcement or the request) and the kind of email, and SHALL be given to the sending process by whoever starts it. Running the same request again, also as a new run, SHALL use the same key, and every other request a different one.
 
-#### Scenario: Sent delivery
-- **WHEN** the send time is present
-- **THEN** the delivery is Sent
+#### Scenario: Same request run again as a new run
+- **WHEN** an admin runs the confirmation of an Order again as a new run
+- **THEN** it uses the key of the first run
+
+#### Scenario: Two requests
+- **WHEN** a fan asks for a passkey registration link twice
+- **THEN** the two sends have different keys

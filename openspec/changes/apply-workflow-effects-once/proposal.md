@@ -7,10 +7,10 @@ A second problem has the same cause. Four emails (order confirmation, lottery lo
 ## What Changes
 
 - A Notification is recorded in the same database transaction as the workflow's own checkpoint, so a step that runs again stores no second Notification.
-- A new entity, EmailDelivery, records every email the backend sends, under a delivery key that is the ID of the workflow sending it. The usecase `EmailDelivery.Send` is the one way an email leaves: it runs as separate workflow steps (claim and send, mark sent), and when a send was not confirmed it waits and asks the email provider whether it has the message before sending again.
+- Every email is sent through one usecase, `EmailDelivery.Send`: in one workflow step it asks the email provider whether it already has the email of this delivery key, and sends it only if not. The key is derived from what the email is about. When the outcome is unknown, the workflow waits and runs the step again. The backend keeps no table of sent emails.
 - The four emails sent by event consumers move into workflows, so they are retried until they are sent. The organizer sign-in links, sent by a background goroutine, move into a workflow too.
 - A push sent again replaces the undelivered one at the push service (Web Push `Topic` header), as it already replaces the shown one on the device.
-- EmailDelivery replaces the four "email send time" attributes (Order, LotteryEntry, ResaleEntry, ResaleListing). **BREAKING** for the wire: `entity.v1.Order.confirmation_send_time` is removed (no client reads it).
+- The four "email send time" attributes (Order, LotteryEntry, ResaleEntry, ResaleListing) are removed; the checkpoint of the sending workflow records the same. **BREAKING** for the wire: `entity.v1.Order.confirmation_send_time` is removed (no client reads it).
 - DBOS is upgraded from v1.10.0 to v1.11.0, which lets the existing repositories run on a DBOS transaction.
 - Emails that carry a link (email verification, passkey registration, organizer sign-in) are covered too: a step that runs again no longer mails a second, newer link. A new request from the user still sends a new email.
 
@@ -25,9 +25,6 @@ No screen or fan action changes, so no analytics event is added.
 
 - `components/entity/email-delivery`
 - `components/entity/email-delivery/find`
-- `components/entity/email-delivery/claim`
-- `components/entity/email-delivery/release`
-- `components/entity/email-delivery/mark-sent`
 - `components/usecase/email-delivery/send`
 
 ### Modified Capabilities
@@ -44,5 +41,5 @@ No screen or fan action changes, so no analytics event is added.
 ## Impact
 
 - **specification**: `order.proto` loses field 13 (reserved), released before backend drops the column.
-- **backend**: `internal/usecase` (Flow gains a transaction and its workflow ID, delivery and send workflows), Web Push sender, `internal/infrastructure` (workflow runtime, `rdb`, `mail`), `internal/adapter/event` (consumers start workflows), DBOS v1.11.0, migrations (add `email_deliveries`, later drop four columns).
+- **backend**: `internal/usecase` (Flow gains a transaction, delivery and send workflows), Web Push sender, `internal/infrastructure` (workflow runtime, `rdb`, `mail`), `internal/adapter/event` (consumers start workflows), DBOS v1.11.0, a migration that later drops four columns.
 - **cloud-provisioning**, **frontend**: none.
