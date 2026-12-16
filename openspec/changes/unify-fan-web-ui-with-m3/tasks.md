@@ -32,7 +32,7 @@
 
 ## 5. frontend: release
 
-- [ ] 5.1 Cut a pre-release of frontend to the preview hostname once sections 2 to 4 are merged (cloud-provisioning `docs/runbooks/prod-image-tag-pinning.md`, "Preview and promotion"); verify the preview serves the release's commit
+- [x] 5.1 Cut a pre-release of frontend to the preview hostname once sections 2 to 4 are merged (cloud-provisioning `docs/runbooks/prod-image-tag-pinning.md`, "Preview and promotion"); verify the preview serves the release's commit
 - [ ] 5.2 (owner) On an Android phone, check on `https://preview.liverty-music.app`: the Timetable and My Artists cards, closing a card and its return after a follow, installing from the card, Settings and the action menu, the first launch from the home screen, the header height, the nav tab press, the bubbles' entrance, the date rows' timing and the nav bar on the way into the Timetable; approve or list what to fix
 - [ ] 5.3 Promote the approved pre-release to production and check in production (read-only) that the release's image is running and that `prompt_card.shown` arrives in PostHog
 
