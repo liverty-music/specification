@@ -4,7 +4,7 @@
 
 ### Requirement: The owner's Organizers are sent to the owner's mailbox only
 
-SendSignInLinks SHALL take an email address and read the Organizers it owns through Organizer.ListByOwnerEmail. When the list is not empty, it SHALL send their sign-in links through Organizer.SendSignInLinks. When the list is empty, it SHALL send nothing. In both cases it SHALL succeed in the same way, so the caller cannot tell whether the address owns an Organizer. The call SHALL succeed without waiting for the send, which continues after a stop and sends with the same delivery key each time it runs for one request. A send that fails with Unavailable SHALL be tried again until it succeeds or fails otherwise. A failure to read or to send SHALL be logged and SHALL NOT fail the call.
+SendSignInLinks SHALL take an email address and read the Organizers it owns through Organizer.ListByOwnerEmail. When the list is not empty, it SHALL send their sign-in links through Organizer.SendSignInLinks. When the list is empty, it SHALL send nothing. In both cases it SHALL succeed in the same way, so the caller cannot tell whether the address owns an Organizer. The call SHALL succeed without waiting for the send, which continues after a stop and sends with the same delivery key each time it runs for one request. It SHALL send through EmailDelivery.Send. A failure to read or to send SHALL be logged and SHALL NOT fail the call.
 
 #### Scenario: Owner asks for links
 
@@ -25,6 +25,6 @@ SendSignInLinks SHALL take an email address and read the Organizers it owns thro
 - **WHEN** the process stops after the request was accepted and before the email was sent, and starts again
 - **THEN** the owner receives one email
 
-#### Scenario: Send not yet known
-- **WHEN** Organizer.SendSignInLinks fails with Unavailable
-- **THEN** the send is tried again and the owner receives one email
+#### Scenario: Mail service down, then back
+- **WHEN** Organizer.SendSignInLinks fails with Unavailable and the mail service then answers
+- **THEN** the owner receives one email

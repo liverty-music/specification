@@ -17,7 +17,7 @@ It SHALL send, with ResaleListing.SendSoldEmail to the user's email address and 
 - that the refund goes to the card with the Order's card brand and last four digits, and that when it appears on the statement depends on the card issuer;
 - that the resold ticket is no longer valid for entry.
 
-When reading or sending fails, SendResaleSold SHALL try again until it succeeds, also when email is unavailable for hours, and SHALL send with the same delivery key each time, so a repeated announcement or a run again after a stop sends no second email. When the listing's user no longer exists (User.Get fails with NotFound), because the user deleted their account after the sale, it SHALL send nothing and succeed: the refund does not depend on the user, and there is no one left to tell.
+When reading or sending fails, SendResaleSold SHALL try again until it succeeds, also when email is unavailable for hours, and SHALL send through EmailDelivery.Send with the same delivery key each time, so a repeated announcement or a run again after a stop sends no second email. When the listing's user no longer exists (User.Get fails with NotFound), because the user deleted their account after the sale, it SHALL send nothing and succeed: the refund does not depend on the user, and there is no one left to tell.
 
 #### Scenario: Sold email
 - **WHEN** a listing priced 5000 yen is announced as refunded

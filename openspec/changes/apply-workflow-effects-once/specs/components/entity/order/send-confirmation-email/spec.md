@@ -3,7 +3,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: The confirmation email is sent as given
-SendConfirmationEmail SHALL take an Order's id, the email address of the Order's user and the finished message, and send the message as an email to that address, tagged with the Order's id. It SHALL fail with InvalidArgument when the address or the message is empty and with Unavailable when email cannot be sent. SendConfirmationEmail SHALL take a delivery key and send the email through EmailDelivery.SendOnce with it, so calls with the same key send one email.
+SendConfirmationEmail SHALL take an Order's id, the email address of the Order's user and the finished message, and send the message as an email to that address, tagged with the Order's id. It SHALL fail with InvalidArgument when the address or the message is empty and with Unavailable when email cannot be sent. SendConfirmationEmail SHALL take a delivery key and send the email carrying it, so EmailDelivery.Find can report it.
 
 #### Scenario: Email sent
 - **WHEN** SendConfirmationEmail is called with an address and a message
@@ -13,6 +13,6 @@ SendConfirmationEmail SHALL take an Order's id, the email address of the Order's
 - **WHEN** email cannot be sent
 - **THEN** SendConfirmationEmail fails with Unavailable
 
-#### Scenario: Called again with the same delivery key
-- **WHEN** SendConfirmationEmail is called again with the delivery key of an email that was sent
-- **THEN** no second email is sent and it succeeds
+#### Scenario: The email carries the delivery key
+- **WHEN** SendConfirmationEmail sends with a delivery key
+- **THEN** EmailDelivery.Find with that key reports the email

@@ -7,7 +7,7 @@ A second problem has the same cause. Four emails (order confirmation, lottery lo
 ## What Changes
 
 - A Notification is recorded in the same database transaction as the workflow's own checkpoint, so a step that runs again stores no second Notification.
-- A new entity, EmailDelivery, records every email the backend sends, under a delivery key that is the ID of the workflow sending it. Its `SendOnce` behavior is the one way an email leaves: when a send was not recorded, it asks the email provider whether it has the message before sending again.
+- A new entity, EmailDelivery, records every email the backend sends, under a delivery key that is the ID of the workflow sending it. The usecase `EmailDelivery.Send` is the one way an email leaves: it runs as separate workflow steps (claim and send, mark sent), and when a send was not confirmed it waits and asks the email provider whether it has the message before sending again.
 - The four emails sent by event consumers move into workflows, so they are retried until they are sent. The organizer sign-in links, sent by a background goroutine, move into a workflow too.
 - A push sent again replaces the undelivered one at the push service (Web Push `Topic` header), as it already replaces the shown one on the device.
 - EmailDelivery replaces the four "email send time" attributes (Order, LotteryEntry, ResaleEntry, ResaleListing). **BREAKING** for the wire: `entity.v1.Order.confirmation_send_time` is removed (no client reads it).
@@ -21,17 +21,19 @@ No screen or fan action changes, so no analytics event is added.
 ### New Capabilities
 
 - `components/entity/email-delivery`
-- `components/entity/email-delivery/send-once`
+- `components/entity/email-delivery/find`
 - `components/entity/email-delivery/claim`
 - `components/entity/email-delivery/release`
 - `components/entity/email-delivery/mark-sent`
+- `components/usecase/email-delivery/send`
 
 ### Modified Capabilities
 
 - `components/infrastructure/backend/process/durable-workflows`: a step that runs again stores no second Notification and sends no second email.
-- The eleven send behaviors send through `EmailDelivery.SendOnce`: `components/entity/order/send-confirmation-email`, `send-cancellation-email`, `send-refund-email`, `lottery-entry/send-loss-email`, `resale-entry/send-ended-email`, `resale-listing/send-sold-email`, `user/send-passkey-change-email`, `user/send-verification`, `user/resend-verification`, `user/send-passkey-registration-link`, `organizer/send-sign-in-links`.
+- The eleven send behaviors carry the delivery key: `components/entity/order/send-confirmation-email`, `send-cancellation-email`, `send-refund-email`, `lottery-entry/send-loss-email`, `resale-entry/send-ended-email`, `resale-listing/send-sold-email`, `user/send-passkey-change-email`, `user/send-verification`, `user/resend-verification`, `user/send-passkey-registration-link`, `organizer/send-sign-in-links`.
 - `components/entity/push-subscription/send`: only the latest undelivered message of one tag is kept.
 - `components/usecase/notification/send-order-confirmation`, `send-lottery-loss`, `send-resale-sold`, `send-resale-entry-ended`: retried until sent. Their Purposes drop the Due and Mark calls.
+- `components/usecase/user/notify-passkey-change`: sends through `EmailDelivery.Send`.
 - `components/usecase/user/create`, `send-passkey-recovery-link`, `reissue-email-verification`, `components/usecase/organizer/send-sign-in-links`: a run again sends no second email.
 - `components/entity/order`, `lottery-entry`, `resale-entry`, `resale-listing` (Purpose): the email send time attribute is removed.
 

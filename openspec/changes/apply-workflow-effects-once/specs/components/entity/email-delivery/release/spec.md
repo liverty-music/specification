@@ -6,17 +6,17 @@ Gives up an attempt that sent nothing, so the key can be claimed again.
 
 ## ADDED Requirements
 
-### Requirement: Release removes an unsent attempt once
-Release SHALL take a key and the send start time the caller read. It SHALL remove the delivery only when it is not Sent and its send start time is still the one read, and SHALL fail with FailedPrecondition otherwise.
+### Requirement: Release removes an unsent delivery
+Release SHALL take a key and remove its delivery when it is not Sent. It SHALL succeed when no delivery has the key, and SHALL fail with FailedPrecondition and change nothing when the delivery is Sent.
 
-#### Scenario: Unsent attempt released
-- **WHEN** Release runs with the stored send start time of a delivery that is not Sent
+#### Scenario: Unsent delivery released
+- **WHEN** Release runs for a delivery that is not Sent
 - **THEN** no delivery has the key
 
-#### Scenario: Claimed by another since
-- **WHEN** the stored send start time is no longer the one the caller read
-- **THEN** Release fails with FailedPrecondition and nothing changes
+#### Scenario: Released again
+- **WHEN** Release runs for a key with no delivery
+- **THEN** it succeeds
 
 #### Scenario: Sent delivery kept
-- **WHEN** Release runs on a Sent delivery
+- **WHEN** Release runs for a Sent delivery
 - **THEN** Release fails with FailedPrecondition and nothing changes
