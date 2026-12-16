@@ -50,8 +50,16 @@ Every usecase that sends an email SHALL send it through Send, with a delivery ke
 - **WHEN** the process stops before the mail service got the email, and runs again
 - **THEN** the email is sent once
 
+#### Scenario: Taken up again after a stop
+- **WHEN** the process stops during a run and the run is taken up again
+- **THEN** the step waits 1 minute before it asks EmailDelivery.Find
+
+#### Scenario: Resumed by an admin
+- **WHEN** an admin resumes a run or runs it again
+- **THEN** the step asks EmailDelivery.Find without waiting
+
 ### Requirement: An unconfirmed send is looked up before it is repeated
-Send alone SHALL repeat a send; a caller SHALL NOT retry around it. When EmailDelivery.Find or the send behavior fails with Unavailable, the send is unconfirmed: Send SHALL keep that, wait at least 5 minutes and run the step again. Waits SHALL double from 5 minutes to at most 1 hour. A caller MAY limit how often the send behavior is called; when the limit is reached and the mail service still has no email with the key, Send SHALL fail with Unavailable. An email MAY be sent a second time when the mail service reports it only after the next step asked, when two runs of one process execute at the same time, or after 45 days.
+Send alone SHALL repeat a send; a caller SHALL NOT retry around it. When EmailDelivery.Find or the send behavior fails with Unavailable, the send is unconfirmed: Send SHALL keep that, wait at least 5 minutes and run the step again. Waits SHALL double from 5 minutes to at most 1 hour. A caller MAY limit how often the send behavior is called; when the limit is reached and the mail service still has no email with the key, Send SHALL fail with Unavailable. An email MAY be sent a second time when the mail service reports it only after the next step asked, when two runs of one process execute at the same time, when an admin resumes or runs again a run before the mail service reports its unrecorded email, or after 45 days.
 
 #### Scenario: Timeout after the mail service accepted
 - **WHEN** the send behavior fails with Unavailable although the mail service accepted the email
