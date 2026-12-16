@@ -131,6 +131,17 @@ Found while implementing the page frames (task 2.8):
 - The action row of a sheet is one `.sheet-actions` composition: stacked, full width, 8 px apart, the main action first. The namesake cancel and the date range apply buttons were right-aligned and are now full width.
 - The layout record (16 functional specs, `main` against the branch) differs by the 16 px gutter and what follows from it. Two differences were checked with numbers at 390 px: the consent page is 23 px shorter (686 to 663 px of scroll height) because its text has 16 px more width and wraps less, and the licences page's 140,000 px shift came from the record itself, not the page: the `main` build was made in a worktree that shares `node_modules`, so `npm ls --omit=dev` listed 1,324 packages for it and 96 for the branch (746 and 95 licence cards). The licences card is at x 16 and 358 px wide, and its header 159 px high, in both builds.
 
+Found while implementing the offers (tasks 3.1 to 3.4, frontend#1305):
+
+- The card's label uses `--color-brand-primary` (5.14:1 on the dark surface), not the `primary` role the delta spec names: `--md-sys-color-primary` measures 4.06:1 there and fails 4.5:1.
+- The Timetable's empty states shared the grid's cell with the list and covered the card (a tap on the card's action hit `<state-placeholder>`). They are now projected into the grid's list under the card (`au-slot name="empty"`), and the card is not passed to the grid while the page shows its error.
+- A guest with no follow sees My Artists' empty state and no card: the list the card opens does not exist. The Tier view shows no card either; the spec names the list view only (owner agreed 2026-12-16).
+- The install card steps aside while the post-signup sheet is open (it has its own install step), as the launch celebration does.
+- 「追加したよ」 replaces 「次へ」 in the same spot, so it is disabled until the browser reports the last light's `transitionend`; a double tap on 「次へ」 at step 2 would otherwise confirm an install.
+- Stories of the guide crashed the test browser ("Browser connection was closed", 60 to 100 % locally) when 「次へ」 was clicked twice while the lights were still changing; waiting with `transitionsEnded(document.body)` between clicks gave 0 of 6. The stories wait that way and none closes the sheet by a tap after a flare (a unit test covers closing). On CI the flake is a Chromium abort: `out_of_range ... "map::at: key not found"`, `Received signal 6` in `chrome-headless-shell` 1259 (run 49704186902), not in a story.
+- The 71 screenshot stories that failed locally at 80 % size came from a stale `node_modules` (Vitest 4.1.12, Playwright 1.64.1 against pins of 5.1.2 and 1.66.0: Vitest 4 scales the tester iframe). `make lint` now fails on a stale install (frontend#1306).
+- `e2e/functional/bottom-banners.spec.ts` tested the banner's attention cue only; with the banner gone it was deleted instead of rewritten. `pwa-install-prompt.spec.ts` is rewritten for the card and the guide.
+
 ### D11. Analytics
 
 The rule (config `proposal`/`design`) asks for the event that measures each changed fan action.
