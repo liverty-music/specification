@@ -4,7 +4,7 @@
 
 ### Requirement: The ended email is sent as given
 
-SendEndedEmail SHALL take a ResaleEntry's id, the fan's email address and a message, and send the message to that address, tagged with the entry's id. It SHALL fail with InvalidArgument when the address or the message is empty and with Unavailable when email cannot be sent. SendEndedEmail SHALL send the email once per ResaleEntry: a call again for the same ResaleEntry, also after a stop between the send and its record, SHALL send nothing and succeed. While it cannot yet tell whether an earlier call's email was sent, for at most 5 minutes after that call, it SHALL fail with Unavailable; after those 5 minutes, an earlier call's email that the mail service does not report SHALL be sent again. When it cannot ask the mail service, or another call is sending the same email, it SHALL fail with Unavailable and send nothing. The mail service reports an email for 45 days; after that an email whose send was not recorded may be sent again.
+SendEndedEmail SHALL take a ResaleEntry's id, the fan's email address and a message, and send the message to that address, tagged with the entry's id. It SHALL fail with InvalidArgument when the address or the message is empty and with Unavailable when email cannot be sent. SendEndedEmail SHALL send the email once per ResaleEntry: a call again for the same ResaleEntry, also after a stop between the send and its record, SHALL send nothing and succeed. While it cannot yet tell whether an earlier call's email was sent, for at most 5 minutes after that call, it SHALL fail with Unavailable; after those 5 minutes, an earlier call's email that the mail service does not report SHALL be sent again. When it cannot ask the mail service, it SHALL fail with Unavailable and send nothing. A call that runs while another is sending the same email SHALL send nothing: it SHALL succeed when the mail service already reports that email and fail with Unavailable otherwise. The mail service reports an email for 45 days; after that an email whose send was not recorded may be sent again.
 
 #### Scenario: First send
 - **WHEN** SendEndedEmail is called with an address and a message
@@ -35,5 +35,5 @@ SendEndedEmail SHALL take a ResaleEntry's id, the fan's email address and a mess
 - **THEN** it fails with Unavailable and sends nothing
 
 #### Scenario: Two calls at once
-- **WHEN** two calls of SendEndedEmail for the same ResaleEntry run at the same time
-- **THEN** one email is sent and the other call succeeds or fails with Unavailable
+- **WHEN** SendEndedEmail runs while another call is sending the email of the same ResaleEntry and the mail service does not report it yet
+- **THEN** it fails with Unavailable and sends nothing

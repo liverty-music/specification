@@ -3,7 +3,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: The sold email is sent as given
-SendSoldEmail SHALL take a ResaleListing's id, an email address and the finished message, and send the message as an email to that address, tagged with the listing's id. It SHALL fail with InvalidArgument when the address or the message is empty and with Unavailable when mail cannot be sent, so it can be tried again. SendSoldEmail SHALL send the email once per ResaleListing: a call again for the same ResaleListing, also after a stop between the send and its record, SHALL send nothing and succeed. While it cannot yet tell whether an earlier call's email was sent, for at most 5 minutes after that call, it SHALL fail with Unavailable; after those 5 minutes, an earlier call's email that the mail service does not report SHALL be sent again. When it cannot ask the mail service, or another call is sending the same email, it SHALL fail with Unavailable and send nothing. The mail service reports an email for 45 days; after that an email whose send was not recorded may be sent again.
+SendSoldEmail SHALL take a ResaleListing's id, an email address and the finished message, and send the message as an email to that address, tagged with the listing's id. It SHALL fail with InvalidArgument when the address or the message is empty and with Unavailable when mail cannot be sent, so it can be tried again. SendSoldEmail SHALL send the email once per ResaleListing: a call again for the same ResaleListing, also after a stop between the send and its record, SHALL send nothing and succeed. While it cannot yet tell whether an earlier call's email was sent, for at most 5 minutes after that call, it SHALL fail with Unavailable; after those 5 minutes, an earlier call's email that the mail service does not report SHALL be sent again. When it cannot ask the mail service, it SHALL fail with Unavailable and send nothing. A call that runs while another is sending the same email SHALL send nothing: it SHALL succeed when the mail service already reports that email and fail with Unavailable otherwise. The mail service reports an email for 45 days; after that an email whose send was not recorded may be sent again.
 
 #### Scenario: First send
 - **WHEN** SendSoldEmail is called with an address and a message
@@ -34,5 +34,5 @@ SendSoldEmail SHALL take a ResaleListing's id, an email address and the finished
 - **THEN** it fails with Unavailable and sends nothing
 
 #### Scenario: Two calls at once
-- **WHEN** two calls of SendSoldEmail for the same ResaleListing run at the same time
-- **THEN** one email is sent and the other call succeeds or fails with Unavailable
+- **WHEN** SendSoldEmail runs while another call is sending the email of the same ResaleListing and the mail service does not report it yet
+- **THEN** it fails with Unavailable and sends nothing

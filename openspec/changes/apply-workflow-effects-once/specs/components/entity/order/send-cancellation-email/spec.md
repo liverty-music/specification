@@ -4,7 +4,7 @@
 
 ### Requirement: SendCancellationEmail tells the user the concert is cancelled
 
-SendCancellationEmail SHALL take an Order, an email address and a finished message, and SHALL send one email to that address. It SHALL fail with InvalidArgument when the address or the message is empty, and with Unavailable when email cannot be sent. SendCancellationEmail SHALL send the email once per Order: a call again for the same Order, also after a stop between the send and its record, SHALL send nothing and succeed. While it cannot yet tell whether an earlier call's email was sent, for at most 5 minutes after that call, it SHALL fail with Unavailable; after those 5 minutes, an earlier call's email that the mail service does not report SHALL be sent again. When it cannot ask the mail service, or another call is sending the same email, it SHALL fail with Unavailable and send nothing. The mail service reports an email for 45 days; after that an email whose send was not recorded may be sent again.
+SendCancellationEmail SHALL take an Order, an email address and a finished message, and SHALL send one email to that address. It SHALL fail with InvalidArgument when the address or the message is empty, and with Unavailable when email cannot be sent. SendCancellationEmail SHALL send the email once per Order: a call again for the same Order, also after a stop between the send and its record, SHALL send nothing and succeed. While it cannot yet tell whether an earlier call's email was sent, for at most 5 minutes after that call, it SHALL fail with Unavailable; after those 5 minutes, an earlier call's email that the mail service does not report SHALL be sent again. When it cannot ask the mail service, it SHALL fail with Unavailable and send nothing. A call that runs while another is sending the same email SHALL send nothing: it SHALL succeed when the mail service already reports that email and fail with Unavailable otherwise. The mail service reports an email for 45 days; after that an email whose send was not recorded may be sent again.
 
 #### Scenario: Email sent
 - **WHEN** SendCancellationEmail runs for an Order with an address and a message
@@ -43,5 +43,5 @@ SendCancellationEmail SHALL take an Order, an email address and a finished messa
 - **THEN** it fails with Unavailable and sends nothing
 
 #### Scenario: Two calls at once
-- **WHEN** two calls of SendCancellationEmail for the same Order run at the same time
-- **THEN** one email is sent and the other call succeeds or fails with Unavailable
+- **WHEN** SendCancellationEmail runs while another call is sending the email of the same Order and the mail service does not report it yet
+- **THEN** it fails with Unavailable and sends nothing
