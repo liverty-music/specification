@@ -4,7 +4,7 @@
 
 ### Requirement: Sending a verification email
 
-SendVerification SHALL send a verification email to the registered address of the User with the given provider user ID. The email SHALL be written in the User's preferred language (Japanese when none is set), SHALL be sent in the name of Liverty Music, and SHALL contain a link to the email verification screen that carries the User and a fresh code. It SHALL say that the link works for 1 hour and that the email can be ignored by someone who did not sign up. When the address is already verified it SHALL send nothing and fail with FailedPrecondition. It SHALL fail with Unavailable when the email cannot be handed to the mail service and with Internal on any other failure. SendVerification SHALL take a delivery key and send the email carrying it, so EmailDelivery.Find can report it.
+SendVerification SHALL send a verification email to the registered address of the User with the given provider user ID. The email SHALL be written in the User's preferred language (Japanese when none is set), SHALL be sent in the name of Liverty Music, and SHALL contain a link to the email verification screen that carries the User and a fresh code. It SHALL say that the link works for 1 hour and that the email can be ignored by someone who did not sign up. When the address is already verified it SHALL send nothing and fail with FailedPrecondition. It SHALL fail with Unavailable when the identity provider cannot be reached or the email cannot be handed to the mail service, and with Internal on any other failure. SendVerification SHALL take a delivery key and send the email carrying it, so EmailDelivery.Find can report it.
 
 #### Scenario: Unverified user
 

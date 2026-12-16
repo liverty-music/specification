@@ -43,7 +43,7 @@ Every usecase that sends an email SHALL send it through Send, with a delivery ke
 - **THEN** one email exists and the delivery is Sent
 
 ### Requirement: An unconfirmed send is looked up before it is repeated
-When the send behavior fails with Unavailable, or Send finds a delivery that is neither new nor Sent, the send is unconfirmed. Send SHALL then wait at least 5 minutes, ask EmailDelivery.Find, and record a reported email with MarkSent; an email the mail service does not report SHALL be released with EmailDelivery.Release and sent again. Waits SHALL double from 5 minutes to at most 1 hour, and a caller MAY limit how often the send behavior is called. An email MAY be sent again when the mail service first reports it more than 5 minutes after accepting it, or when its send was not recorded for 45 days.
+When the send behavior fails with Unavailable, or Send finds a delivery that is neither new nor Sent, the send is unconfirmed. Send SHALL then wait at least 5 minutes, ask EmailDelivery.Find, and record a reported email with MarkSent; an email the mail service does not report SHALL be released with EmailDelivery.Release and sent again. Waits SHALL double from 5 minutes to at most 1 hour. A caller MAY limit how often the send behavior is called; when the limit is reached and the email is still not reported, Send SHALL release the delivery and fail with Unavailable. An email MAY be sent again when the mail service first reports it more than 5 minutes after accepting it, or when its send was not recorded for 45 days.
 
 #### Scenario: Timeout after the mail service accepted
 - **WHEN** the send behavior fails with Unavailable although the mail service accepted the email
@@ -56,6 +56,10 @@ When the send behavior fails with Unavailable, or Send finds a delivery that is 
 #### Scenario: Stopped before the email was handed over
 - **WHEN** the process stops after Claim and before the mail service got the email, and runs again
 - **THEN** after the wait the email is sent once
+
+#### Scenario: Limit reached
+- **WHEN** a caller allows 4 sends and the fourth is not reported after its wait
+- **THEN** no delivery has the key and Send fails with Unavailable
 
 #### Scenario: Mail service cannot be asked
 - **WHEN** EmailDelivery.Find fails with Unavailable

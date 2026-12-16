@@ -7,7 +7,7 @@
 ## 2. backend: EmailDelivery and the send paths
 
 - [ ] 2.1 Add the `email_deliveries` table with the backfill of the four send times keyed by the new workflow IDs, the `EmailDelivery` entity and `Claim`, `Release`, `MarkSent`; verify one contract test per scenario of those behaviors
-- [ ] 2.2 Put the delivery key into the Postmark metadata of the eleven send behaviors, keep Postmark's Unavailable in the link senders, and implement `EmailDelivery.Find` over the message search; verify adapter tests against a fake Postmark server for the scenarios of `email-delivery/find` and of each send behavior
+- [ ] 2.2 Put the delivery key into the Postmark metadata of the eleven send behaviors, keep Postmark's Unavailable and the identity provider's Unavailable in the link senders, and implement `EmailDelivery.Find` over the message search; verify adapter tests against a fake Postmark server for the scenarios of `email-delivery/find` and of each send behavior
 - [ ] 2.3 Add `Flow.ID()` and the `EmailDelivery.Send` usecase (steps "send" and "find", transactions "mark-sent" and "release", durable sleep); verify every scenario of `usecase/email-delivery/send`, "Stopped after the email was accepted" failing without the change, and a test that fails when a sending workflow's ID can exceed 80 characters
 - [ ] 2.4 Replace the four consumer sends with the workflows `send-order-confirmation`, `send-lottery-loss`, `send-resale-entry-ended` and `send-resale-sold`, registered in `cmd/worker`; send through `EmailDelivery.Send` there and in the cancellation, refund, passkey change and link workflows; verify the usecase tests of the four `send-*` specs, including "Mail unavailable for an hour"
 - [ ] 2.5 Send the organizer sign-in links in the `send-sign-in-links` workflow and move `send-verification` onto `EmailDelivery.Send` with 4 sends at most; verify the usecase scenarios of `user/create`, `organizer/send-sign-in-links`, `send-passkey-recovery-link` and `reissue-email-verification`
@@ -26,4 +26,4 @@
 
 ## 5. specification: main spec Purposes
 
-- [ ] 5.1 Remove the email send time rows from the `order`, `lottery-entry`, `resale-entry` and `resale-listing` Purposes, the Due and Mark calls from the four `send-*` sequence diagrams, and "Whether the email is due ... are the caller's" from the send behavior Purposes; verify `openspec validate --specs --strict` passes
+- [ ] 5.1 Remove the email send time rows from the `order`, `lottery-entry`, `resale-entry` and `resale-listing` Purposes, the Due and Mark calls from the four `send-*` sequence diagrams, the "fail and run again" note on an unavailable send from the diagrams of the six `send-*` usecases, and "Whether the email is due ... are the caller's" from the send behavior Purposes; verify `openspec validate --specs --strict` passes

@@ -8,7 +8,7 @@ SendResaleEntryEnded SHALL run for each ResaleEntry that became Lapsed or Lost. 
 - send, with ResaleEntry.SendEndedEmail, in the user's preferred language (Japanese when none), a message naming the concert's title, date, venue and seat type and, for a Lapsed entry, that the card authorization for the application expired before a resale ticket was found, that nothing was charged and that the fan can apply again while resale is open, with a link to the resale entry screen; for a Lost entry, by its lost reason, that no resale ticket was left at the last draw, that the concert was cancelled, that the entry won but the card could not be charged so the win was cancelled, or that the entry won but the payment could not be completed before the show because of a problem at the payment provider, and that nothing was charged; or, for the lost reason "listing cancelled", that the entry won but the ticket allocated to it could no longer be sold, so the win was cancelled and the amount charged is refunded to the card. For a win cancelled because the card could not be charged, while resale of the event is still open (before its resale deadline) the message SHALL also invite the fan to apply again with another card, with a link to the resale entry screen; after the deadline it SHALL say resale for the event has closed;
 - start NotificationUseCase.Deliver for the user with a notification of type `resale_entry_lapsed` or `resale_entry_lost` whose subject is the ResaleEntry, named after the type and the entry; its message is the one the Notification entity renders for that type and lost reason, shorter than the email, and opens the resale entry screen; a run again for the same entry starts no second push.
 
-When reading or sending fails, SendResaleEntryEnded SHALL try again until it succeeds, also when email is unavailable for hours, and SHALL send through EmailDelivery.Send with the same delivery key each time, so a repeated announcement or a run again after a stop sends no second email.
+When reading fails, it SHALL fail with that error and is run again. It SHALL send through EmailDelivery.Send with the same delivery key each time, which tries an unavailable send again until it succeeds, also after hours; a repeated announcement or a run again after a stop sends no second email.
 
 #### Scenario: Lapsed entry
 - **WHEN** a fan's entry for 2 S席 lapses while resale of the event is open
@@ -41,7 +41,3 @@ When reading or sending fails, SendResaleEntryEnded SHALL try again until it suc
 #### Scenario: Listing cancelled
 - **WHEN** a fan's entry is Lost with the lost reason "listing cancelled"
 - **THEN** the fan receives one email and one `resale_entry_lost` push saying the win was cancelled because the ticket could no longer be sold and the amount charged is refunded to the card
-
-#### Scenario: Mail unavailable for an hour
-- **WHEN** email cannot be sent for an hour and then can
-- **THEN** the user receives the email

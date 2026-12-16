@@ -15,7 +15,7 @@ It SHALL send, with LotteryEntry.SendLossEmail to the user's email address and i
 - by the entry's lost reason: that the entry was not drawn, that the entry won but its card could not be charged, so the win was cancelled, or that the concert is 中止 (cancelled), so the entry ended;
 - that the card was not charged, and that the amount held on the card is given back, which may still show on the card statement for a few days.
 
-When reading or sending fails, SendLotteryLoss SHALL try again until it succeeds, also when email is unavailable for hours, and SHALL send through EmailDelivery.Send with the same delivery key each time, so a repeated announcement or a run again after a stop sends no second email.
+When reading fails, it SHALL fail with that error and is run again. It SHALL send through EmailDelivery.Send with the same delivery key each time, which tries an unavailable send again until it succeeds, also after hours; a repeated announcement or a run again after a stop sends no second email.
 
 #### Scenario: Entry not drawn
 - **WHEN** a fan's entry for 2 tickets is announced Lost with the lost reason "not drawn"
@@ -34,9 +34,5 @@ When reading or sending fails, SendLotteryLoss SHALL try again until it succeeds
 - **THEN** the fan receives one email
 
 #### Scenario: Mail unavailable
-- **WHEN** LotteryEntry.SendLossEmail fails with Unavailable
-- **THEN** SendLotteryLoss fails and the email is sent when it runs again
-
-#### Scenario: Mail unavailable for an hour
-- **WHEN** email cannot be sent for an hour and then can
-- **THEN** the user receives the email
+- **WHEN** LotteryEntry.SendLossEmail fails with Unavailable and the mail service later answers
+- **THEN** the email is sent once

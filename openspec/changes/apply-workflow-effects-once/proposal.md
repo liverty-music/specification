@@ -33,7 +33,7 @@ No screen or fan action changes, so no analytics event is added.
 - The eleven send behaviors carry the delivery key: `components/entity/order/send-confirmation-email`, `send-cancellation-email`, `send-refund-email`, `lottery-entry/send-loss-email`, `resale-entry/send-ended-email`, `resale-listing/send-sold-email`, `user/send-passkey-change-email`, `user/send-verification`, `user/resend-verification`, `user/send-passkey-registration-link`, `organizer/send-sign-in-links`.
 - `components/entity/push-subscription/send`: only the latest undelivered message of one tag is kept.
 - `components/usecase/notification/send-order-confirmation`, `send-lottery-loss`, `send-resale-sold`, `send-resale-entry-ended`: retried until sent. Their Purposes drop the Due and Mark calls.
-- `components/usecase/user/notify-passkey-change`: sends through `EmailDelivery.Send`.
+- `components/usecase/user/notify-passkey-change`, `components/usecase/notification/send-event-cancelled`, `send-order-refunded`: send through `EmailDelivery.Send`, so an unavailable mail service no longer fails the run.
 - `components/usecase/user/create`, `send-passkey-recovery-link`, `reissue-email-verification`, `components/usecase/organizer/send-sign-in-links`: a run again sends no second email.
 - `components/entity/order`, `lottery-entry`, `resale-entry`, `resale-listing` (Purpose): the email send time attribute is removed.
 

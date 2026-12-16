@@ -20,7 +20,7 @@ It SHALL send, with Order.SendConfirmationEmail to the user's email address and 
 - that tickets cannot be cancelled or refunded except when the concert is 中止 (cancelled);
 - how to show the tickets.
 
-When reading or sending fails, SendOrderConfirmation SHALL try again until it succeeds, also when email is unavailable for hours, and SHALL send through EmailDelivery.Send with the same delivery key each time, so a repeated announcement or a run again after a stop sends no second email.
+When reading fails, it SHALL fail with that error and is run again. It SHALL send through EmailDelivery.Send with the same delivery key each time, which tries an unavailable send again until it succeeds, also after hours; a repeated announcement or a run again after a stop sends no second email.
 
 #### Scenario: Checkout paid
 - **WHEN** a fan's Order for 2 tickets of 6000 yen is announced as paid
@@ -35,9 +35,5 @@ When reading or sending fails, SendOrderConfirmation SHALL try again until it su
 - **THEN** the fan receives one email
 
 #### Scenario: Mail unavailable
-- **WHEN** Order.SendConfirmationEmail fails with Unavailable
-- **THEN** SendOrderConfirmation fails and the email is sent when it runs again
-
-#### Scenario: Mail unavailable for an hour
-- **WHEN** email cannot be sent for an hour and then can
-- **THEN** the user receives the email
+- **WHEN** Order.SendConfirmationEmail fails with Unavailable and the mail service later answers
+- **THEN** the email is sent once
