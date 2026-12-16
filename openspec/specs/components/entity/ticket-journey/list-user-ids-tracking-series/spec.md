@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Returns the fans who are tracking any event of a series, which is the audience that hears about that series' discovered ticket sales.
+Returns the fans who are tracking any event of a series, which is the audience that hears about that series' series-wide discovered ticket sales and the group that makes the series qualify for discovery.
 
 ## Requirements
 
