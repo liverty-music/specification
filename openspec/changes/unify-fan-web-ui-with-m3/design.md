@@ -142,6 +142,8 @@ Found while implementing the offers (tasks 3.1 to 3.4, frontend#1305):
 - The 71 screenshot stories that failed locally at 80 % size came from a stale `node_modules` (Vitest 4.1.12, Playwright 1.64.1 against pins of 5.1.2 and 1.66.0: Vitest 4 scales the tester iframe). `make lint` now fails on a stale install (frontend#1306).
 - `e2e/functional/bottom-banners.spec.ts` tested the banner's attention cue only; with the banner gone it was deleted instead of rewritten. `pwa-install-prompt.spec.ts` is rewritten for the card and the guide.
 
+- Flows (tasks 3.5 and 3.6, frontend#1307, 2026-12-16): the guest flow and the signed-in install flow ran at 390 px on Chromium (`bun run e2e:flows`, 2 passed; the screenshots show the card as the first item under the header, the action menu item directly before Settings, the Settings row first in its section, and nothing fixed above the navigation bar). The iPhone flow (`stage-setup-flow.spec.ts`, `webkit-shell`) could not run on the implementing machine (WSL lacks WebKit's system libraries); it was rehearsed on Chromium with an iPhone user agent and without `PushManager`, and runs on real WebKit in CI. The shown and closed events are asserted by the `Closing` story, the no-repeat on scroll by a story that scrolls with `scrollEnded`.
+
 ### D11. Analytics
 
 The rule (config `proposal`/`design`) asks for the event that measures each changed fan action.
