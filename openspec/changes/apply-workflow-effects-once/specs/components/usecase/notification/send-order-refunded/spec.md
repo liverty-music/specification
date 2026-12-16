@@ -21,7 +21,11 @@ It SHALL send, with Order.SendRefundEmail to the user's email address and in the
 
 When every Ticket of the Order was resold, it SHALL send nothing.
 
-After the email is sent, it SHALL start NotificationUseCase.Deliver for the user with a notification of type order_refunded, named after the type and the Order, whose message the Notification entity renders in the user's language with the refund amount, and opening the Order when tapped. A user with no registered browser receives the email only. When Order.Get fails with NotFound, SendOrderRefunded SHALL send nothing and finish. When reading fails otherwise, it SHALL fail and run again. It SHALL send through EmailDelivery.Send with the same delivery key each time, which tries an unavailable send again until it succeeds, also after hours; a repeated announcement or a run again after a stop sends no second email.
+After the email is sent, it SHALL start NotificationUseCase.Deliver for the user with a notification of type order_refunded, named after the type and the Order, whose message the Notification entity renders in the user's language with the refund amount, and opening the Order when tapped. A user with no registered browser receives the email only. When Order.Get fails with NotFound, SendOrderRefunded SHALL send nothing and finish. When reading fails otherwise, it SHALL fail and run again. It SHALL send through EmailDelivery.Send with the same delivery key each time, so a repeated announcement or a run again after a stop sends no second email. When Send fails, it SHALL end with that failure, which is reported for an admin.
+
+#### Scenario: Mail service refuses
+- **WHEN** Order.SendRefundEmail fails with InvalidArgument
+- **THEN** SendOrderRefunded ends with that failure and is reported for an admin
 
 #### Scenario: Refund email
 - **WHEN** a 6000 yen Order of 2 tickets paid with a VISA card ending in 1234 is announced refunded with the reason Cancellation and the amount 6000 yen
