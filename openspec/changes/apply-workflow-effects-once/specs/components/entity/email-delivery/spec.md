@@ -2,11 +2,11 @@
 
 ## Purpose
 
-An EmailDelivery records that one email about one business fact is being sent or was sent, so the email is sent once.
+An EmailDelivery records that one requested email is being sent or was sent, so each request sends one email.
 
 | attribute | meaning | constraint |
 |-----------|---------|------------|
-| key | the business fact the email is about: the kind of email and the id of the record it is about | required, unique, at most 80 characters |
+| key | the delivery key: names one request to send one email | required, unique, at most 80 characters |
 | send start time | when the latest attempt to send started | required |
 | send time | when the email was known to be sent | absent until sent; set once |
 

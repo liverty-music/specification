@@ -3,7 +3,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: The sold email is sent as given
-SendSoldEmail SHALL take a ResaleListing's id, an email address and the finished message, and send the message as an email to that address, tagged with the listing's id. It SHALL fail with InvalidArgument when the address or the message is empty and with Unavailable when mail cannot be sent, so it can be tried again. SendSoldEmail SHALL send the email once per ResaleListing: a call again for the same ResaleListing, also after a stop between the send and its record, SHALL send nothing and succeed. While it cannot yet tell whether an earlier call's email was sent, for at most 5 minutes after that call, it SHALL fail with Unavailable; after those 5 minutes, an earlier call's email that the mail service does not report SHALL be sent again. When it cannot ask the mail service, it SHALL fail with Unavailable and send nothing. A call that runs while another is sending the same email SHALL send nothing: it SHALL succeed when the mail service already reports that email and fail with Unavailable otherwise. The mail service reports an email for 45 days; after that an email whose send was not recorded may be sent again.
+SendSoldEmail SHALL take a ResaleListing's id, an email address and the finished message, and send the message as an email to that address, tagged with the listing's id. It SHALL fail with InvalidArgument when the address or the message is empty and with Unavailable when mail cannot be sent, so it can be tried again. SendSoldEmail SHALL take a delivery key and send the email through EmailDelivery.SendOnce with it, so calls with the same key send one email.
 
 #### Scenario: First send
 - **WHEN** SendSoldEmail is called with an address and a message
@@ -13,26 +13,6 @@ SendSoldEmail SHALL take a ResaleListing's id, an email address and the finished
 - **WHEN** sending fails
 - **THEN** SendSoldEmail fails with Unavailable
 
-#### Scenario: Called again after the email was sent
-- **WHEN** SendSoldEmail is called again for the same ResaleListing after its email was sent
+#### Scenario: Called again with the same delivery key
+- **WHEN** SendSoldEmail is called again with the delivery key of an email that was sent
 - **THEN** no second email is sent and it succeeds
-
-#### Scenario: Stopped before the send was recorded
-- **WHEN** the process stops after the email was accepted and before that is recorded, and SendSoldEmail is called again
-- **THEN** it finds the email was sent, sends nothing and succeeds
-
-#### Scenario: Outcome not yet known
-- **WHEN** SendSoldEmail is called again within 5 minutes of a call whose email cannot yet be found
-- **THEN** it fails with Unavailable and sends nothing
-
-#### Scenario: The earlier email never arrived
-- **WHEN** SendSoldEmail is called again more than 5 minutes after a call whose email the mail service does not report
-- **THEN** the email is sent
-
-#### Scenario: The mail service cannot be asked
-- **WHEN** SendSoldEmail is called again after an unrecorded call and the mail service cannot be asked whether it was sent
-- **THEN** it fails with Unavailable and sends nothing
-
-#### Scenario: Two calls at once
-- **WHEN** SendSoldEmail runs while another call is sending the email of the same ResaleListing and the mail service does not report it yet
-- **THEN** it fails with Unavailable and sends nothing

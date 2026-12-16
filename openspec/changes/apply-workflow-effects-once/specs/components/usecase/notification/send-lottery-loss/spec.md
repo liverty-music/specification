@@ -15,7 +15,7 @@ It SHALL send, with LotteryEntry.SendLossEmail to the user's email address and i
 - by the entry's lost reason: that the entry was not drawn, that the entry won but its card could not be charged, so the win was cancelled, or that the concert is 中止 (cancelled), so the entry ended;
 - that the card was not charged, and that the amount held on the card is given back, which may still show on the card statement for a few days.
 
-When reading or sending fails, SendLotteryLoss SHALL try again until it succeeds, also when email is unavailable for hours; LotteryEntry.SendLossEmail sends the email once, so a repeated announcement or a run again after a stop sends no second email.
+When reading or sending fails, SendLotteryLoss SHALL try again until it succeeds, also when email is unavailable for hours, and SHALL send with the same delivery key each time, so a repeated announcement or a run again after a stop sends no second email.
 
 #### Scenario: Entry not drawn
 - **WHEN** a fan's entry for 2 tickets is announced Lost with the lost reason "not drawn"

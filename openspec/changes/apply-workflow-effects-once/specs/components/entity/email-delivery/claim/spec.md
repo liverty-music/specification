@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Takes the first attempt to send the email of a key.
+Takes the attempt to send the email of a delivery key.
 
 ## ADDED Requirements
 

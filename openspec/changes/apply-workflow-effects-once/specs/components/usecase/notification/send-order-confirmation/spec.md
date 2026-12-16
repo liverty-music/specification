@@ -20,7 +20,7 @@ It SHALL send, with Order.SendConfirmationEmail to the user's email address and 
 - that tickets cannot be cancelled or refunded except when the concert is 中止 (cancelled);
 - how to show the tickets.
 
-When reading or sending fails, SendOrderConfirmation SHALL try again until it succeeds, also when email is unavailable for hours; Order.SendConfirmationEmail sends the email once, so a repeated announcement or a run again after a stop sends no second email.
+When reading or sending fails, SendOrderConfirmation SHALL try again until it succeeds, also when email is unavailable for hours, and SHALL send with the same delivery key each time, so a repeated announcement or a run again after a stop sends no second email.
 
 #### Scenario: Checkout paid
 - **WHEN** a fan's Order for 2 tickets of 6000 yen is announced as paid

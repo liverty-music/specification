@@ -10,9 +10,9 @@ See proposal.md - Why. What shapes the approach:
 
 ## Goals / Non-Goals
 
-**Goals:** one mechanism for each kind of effect, on every path that has it.
+**Goals:** one mechanism for each kind of effect, on every path that has it; every email this backend sends goes through the same one.
 
-**Non-Goals:** making a push exactly once (it is outside the database and the device replaces it); link emails; the other workflow database writes, which the audit found safe to run twice.
+**Non-Goals:** emails Zitadel sends itself; the other workflow database writes, which the audit found safe to run twice.
 
 ## Decisions
 
@@ -26,27 +26,61 @@ Only `Query`, `QueryRow` and `Exec` join the bound transaction; `Begin` takes a 
 
 Alternative: a Notification id derived from the workflow with `ON CONFLICT DO NOTHING`. It changes what `Notification.Create` promises, and every later insert would need its own key; the transaction gives exactly once without either.
 
-### Each notification email is recorded and reconciled
+### Every email is sent through `EmailDelivery.SendOnce`
 
-The mail adapter, the one place every email goes through, sends an email with a key `<Postmark tag>:<id>` (the id of the Order, LotteryEntry, ResaleEntry or ResaleListing; for a passkey change the User id, the change time in seconds and the kind, because a `PasskeyChange` carries no Passkey id):
+All eleven sends already meet in one method of the mail adapter (`postmarkClient.post`). It takes a delivery key and a function that composes the message, and runs:
 
-1. `EmailDelivery.Claim(key)`. New: send.
-2. Sent: return success.
-3. Otherwise search Postmark for `metadata_delivery_key=<key>`. Found: `MarkSent`, success.
-4. Not found and the attempt is recent (within 5 minutes): Unavailable, so the step is tried again.
-5. Not found and older: `Reclaim`, then send.
+```mermaid
+flowchart TD
+    A([send with a delivery key]) --> B{Claim: new?}
+    B -- yes --> S[compose, then POST to Postmark]
+    B -- no --> C{Sent?}
+    C -- yes --> OK([success])
+    C -- no --> D{Postmark search<br/>metadata_delivery_key}
+    D -- found --> M[MarkSent] --> OK
+    D -- search failed --> U([Unavailable:<br/>the step is retried])
+    D -- not found --> E{started less than<br/>5 minutes ago?}
+    E -- yes --> U
+    E -- no --> R[Release] --> B
+    S -- accepted --> M
+    S -- "4xx or not composed" --> X[Release] --> F([that error])
+    S -- "timeout or 5xx" --> F
+```
 
-After a successful send: `MarkSent`. The key goes into the message's `Metadata`. A search that fails is Unavailable. 5 minutes is 20 times the longest measured search delay.
+A `Release` that loses to another call is returned as Unavailable. 5 minutes is 20 times the longest measured search delay.
 
-A `Reclaim` that loses to another call (FailedPrecondition) is returned as Unavailable, so the step is tried again and then finds the delivery Sent.
+The message is composed after the claim and only when it is about to be sent: issuing a verification code or a passkey link again would end the one already mailed.
 
-The same path covers a killed worker, a timeout after Postmark accepted the message, and a 5xx answer. No admin has to check anything.
+### The delivery key is the workflow ID
 
-Alternatives: resend without asking (the duplicate we are removing); never resend an unrecorded email (it loses email); another provider with idempotency keys (their windows are 30 minutes to 24 hours, shorter than a workflow an admin resumes, so the record is still needed).
+| Send | Delivery key (workflow ID) | Same on a retry because |
+|------|----------------------------|-------------------------|
+| order confirmation, lottery loss, resale entry ended, sold | `send-<kind>:<record id>` | the record id is fixed |
+| cancellation, refund | `notify-event-cancelled:<order id>`, `notify-order-refunded:<order id>` | the Order id is fixed |
+| passkey change, verification | `<workflow>:<announcement id>` | a redelivered message keeps its id |
+| resend verification, passkey registration link | `<workflow>:<request id>` | the request id is fixed when the workflow starts |
+| organizer sign-in links | `send-sign-in-links:<request id>` | the same |
 
-### Consumers start a workflow
+DBOS keeps a workflow ID across every retry and recovery, so the key never changes under a running send, and a new request is a new workflow and a new email. `Flow` gains `ID()`; usecases pass it to the send. The longest ID is 63 characters, inside Postmark's 80; a test fails if a sending workflow's ID can exceed it.
 
-The consumers of `ORDER.paid`, the lost lottery entry, the ended resale entry and the refunded listing start `send-order-confirmation`, `send-lottery-loss`, `send-resale-entry-ended` and `send-resale-sold`, each named by the record it is about, as `SendEventCancelled` already does. The workflow reads, sends and starts `deliver-notification`. The waiting in step 4 above is then a durable retry; in a consumer it would end in the poison queue.
+The same path covers a killed worker, a timeout after Postmark accepted the message and a 5xx answer. No admin has to check anything.
+
+Alternatives: a key built from the email's content (`<tag>:<record id>`), which needs a rule per kind and cannot name a resent link; resend without asking (the duplicate we are removing); never resend an unrecorded email (it loses email); another provider with idempotency keys (their windows are 30 minutes to 24 hours, shorter than a workflow an admin resumes, so the record is still needed).
+
+### A push is collapsed, not made exactly once
+
+A push service has no way to ask whether a message was sent, so a key of our own cannot prevent a second request. Two things make the repeat invisible:
+
+- The stored Notification gives both requests the same `tag` and `notification_id`; the service worker shows the message with that tag, and the device replaces the one shown.
+- The request carries the Web Push `Topic` header (RFC 8030 section 5.4) derived from the tag (at most 32 base64url characters), so the push service keeps only one undelivered message while the device is offline.
+
+A fan who already dismissed the first sees the repeat again.
+
+### Every sending path is a workflow
+
+- The consumers of `ORDER.paid`, the lost lottery entry, the ended resale entry and the refunded listing start `send-order-confirmation`, `send-lottery-loss`, `send-resale-entry-ended` and `send-resale-sold`, named by the record, as `SendEventCancelled` already does.
+- The organizer sign-in links, sent today by a goroutine of the RPC, are sent by `send-sign-in-links`. The RPC starts it for every accepted request, whether or not the address owns an Organizer, so the answer and its timing still tell nothing.
+- `send-verification` waits 2 minutes between its 4 tries instead of 1, so the last try comes after the 5 minutes in which an unknown outcome blocks a resend.
 
 ### EmailDelivery replaces the email send times
 
@@ -58,7 +92,7 @@ Alternative: keep the attributes and add EmailDelivery under them. Two records o
 
 `backend-migrations` applies a migration at merge, before the release moves the images.
 
-1. Add `email_deliveries` (`key` primary key, `send_start_time`, `send_time`) and copy every non-null send time into it. Release.
+1. Add `email_deliveries` (`key` primary key, `send_start_time`, `send_time`) and copy every non-null send time into it under the new workflow IDs (`send-order-confirmation:<order id>` and so on). Release.
 2. After the release runs in production: copy again for emails sent in between (`ON CONFLICT DO NOTHING`), then drop the four columns. Release.
 
 A rollback of the first release keeps the old code working, but the emails the new code sent are in `email_deliveries` only, not in the old columns: the old code sends one of them again if its announcement is delivered again. Announcements are redelivered only after a failure, so the release accepts this instead of writing both records. After the second release, there is no rollback to the old code.
@@ -73,4 +107,5 @@ A rollback of the first release keeps the old code working, but the emails the n
 - [Postmark takes longer than 5 minutes to index a message] → a second email, the behaviour of today. Measured at under 15 seconds.
 - [A run is resumed more than 45 days after an unrecorded send] → Postmark no longer has the message and it is sent again. Accepted.
 - [The Postmark search is down while sending works] → an unrecorded email waits; new emails are unaffected.
+- [A 5xx or timeout during a mail outage] → the next send of that key waits 5 minutes, so `send-verification` makes 2 sends in an outage instead of 4. Accepted.
 - [A workflow already running a consumer's work at deploy] → the consumer's redelivery starts the workflow, and the backfilled EmailDelivery stops a second email.
