@@ -6,11 +6,15 @@ The share preview is the bottom sheet that shows a fan the two live lineup image
 
 ### Requirement: The fan sees an image before posting it
 
-The share preview SHALL show each image exactly as it will be posted, with a text alternative that names what the image is. While the images are being made it SHALL show a placeholder of the same shape, and its share button SHALL be disabled. When an image cannot be made, it SHALL say so and offer to try again. Opening or closing the preview SHALL send no image anywhere.
+The share preview SHALL show each image exactly as it will be posted, with a text alternative that names what the image is. While the images are being made it SHALL show a placeholder of the same shape, and its share button SHALL be disabled. Until it has read that there are images, it SHALL show one low placeholder, no image's shape and no share button, so that a sheet with nothing to show never rises and drops back. When an image cannot be made, it SHALL say so and offer to try again. Opening or closing the preview SHALL send no image anywhere.
 
 #### Scenario: Look before posting
 - **WHEN** a fan opens the preview from Timetable
 - **THEN** the sheet shows the two live lineup images, and pressing share hands over the same images as shown
+
+#### Scenario: Nothing to show yet
+- **WHEN** a fan opens the preview and what it shows has not been read yet
+- **THEN** the sheet shows no image placeholder and no share button, and it is no taller than what it says when there is nothing to show
 
 #### Scenario: The image cannot be made
 - **WHEN** making the image fails
