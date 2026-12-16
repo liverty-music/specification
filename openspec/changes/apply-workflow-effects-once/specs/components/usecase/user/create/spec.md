@@ -18,7 +18,7 @@ User.Create announces each new User it stores (components/entity/user/create); C
 
 #### Scenario: Sending keeps failing
 
-- **WHEN** sending the verification email fails with Unavailable on the first attempt and on 3 retries
+- **WHEN** none of the 4 sends of EmailDelivery.Send is accepted or reported and it fails with Unavailable
 - **THEN** the send is given up and the User stays created
 
 #### Scenario: Announcing fails
