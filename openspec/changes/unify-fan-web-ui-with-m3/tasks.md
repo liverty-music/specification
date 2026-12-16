@@ -24,9 +24,9 @@
 
 ## 4. frontend: Material 3 fixes
 
-- [ ] 4.1 Move the navigation tab's state layer into the pill, render the indicator box on every tab and put hover under `@media (hover: hover)` (design D6); verify with a story covering bottom-nav-bar "A tab's state layer sits inside its pill" (all scenarios)
-- [ ] 4.2 Set the page header to 64 px with 8 px block padding and an inset `outline-variant` line (design D7); verify with a story covering page-header "Page header provides consistent visual styling" (all scenarios)
-- [ ] 4.3 Change the date rows' trigger and fallback range from 60% to 40% (design D9); verify with the timetable-grid story covering timetable-grid "Date rows deal their concerts in as they come into view", including "The deal-in starts at 40% of the row"
+- [x] 4.1 Move the navigation tab's state layer into the pill, render the indicator box on every tab and put hover under `@media (hover: hover)` (design D6); verify with a story covering bottom-nav-bar "A tab's state layer sits inside its pill" (all scenarios)
+- [x] 4.2 Set the page header to 64 px with 8 px block padding and an inset `outline-variant` line (design D7); verify with a story covering page-header "Page header provides consistent visual styling" (all scenarios)
+- [x] 4.3 Change the date rows' trigger and fallback range from 60% to 40% (design D9); verify with the timetable-grid story covering timetable-grid "Date rows deal their concerts in as they come into view", including "The deal-in starts at 40% of the row"
 - [ ] 4.4 Add the bubbles' bleed-in with real-time `spawnProgress` and baked glow sprites, keeping cached re-entry static (design D8); verify with unit tests of the progress timing and the reduced-motion path covering route/discovery "The first bubble field bleeds in" ("Cold visit", "Re-entry", "Reduced motion"), and measure "Frame budget holds" on the frame reference setup (5 runs, median of the 95th-percentile frame interval at most 34 ms), recording the numbers in this design.md
 - [ ] 4.5 Reproduce the navigation bar's shift on the way into the Timetable in Chrome DevTools (record the bar's box in the old and new View Transition snapshots), record the cause in this design.md, fix it at its cause, and add a Playwright test that samples the bar's top edge on every frame of a tab change into the Timetable; verify the test fails without the fix and passes with it (quote both runs), covering app-shell "Screen changes follow their navigation level" ("Into the Timetable from another tab")
 
