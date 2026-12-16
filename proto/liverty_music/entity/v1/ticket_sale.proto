@@ -176,9 +176,9 @@ message TicketSale {
   // The events the sale is for, each an event of the sale's Series (checked
   // server-side). An Organizer's sale names at least one event (checked
   // server-side) and sells every TicketStock of these events, including a
-  // stock created while the sale runs. A discovered sale names the events its
-  // pages say it is for, or none when they do not say, which means every event
-  // of its Series.
+  // stock created while the sale runs. A discovered sale is never returned over
+  // RPC; on the server it names the events its pages say it is for, or none and
+  // is series-wide when they do not say, which means every event of its Series.
   repeated EventId event_ids = 20 [(google.api.field_behavior) = OPTIONAL];
 
   // Fields 2, 6 to 9 and 11 to 13 were the per-event sale's event, price,
