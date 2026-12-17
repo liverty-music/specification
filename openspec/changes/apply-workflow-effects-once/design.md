@@ -110,7 +110,7 @@ This changes a living requirement: a waiting search now holds one of the 8 place
 
 ### Changes to running workflows
 
-Each workflow whose step list changes goes through `Patched`, so a run in flight at the deploy replays its old path, which keeps the methods and columns it calls. The second release starts only once no run started before the first is unfinished or failed; it replaces `Patched` with `DeprecatePatch` and deletes the old paths. The `DeprecatePatch` calls are removed by a later issue.
+Each workflow whose step list changes goes through `Patched`, so a run in flight at the deploy replays its old path, which keeps the methods and columns it calls. The second release starts only once no run started before the last deploy of the first (task 4.5) is unfinished or failed; it replaces `Patched` with `DeprecatePatch` and deletes the old paths. The `DeprecatePatch` calls are removed by a later issue.
 
 ### Preview and approval
 
