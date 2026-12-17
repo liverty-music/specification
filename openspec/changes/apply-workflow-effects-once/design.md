@@ -1,0 +1,133 @@
+## Context
+
+See proposal.md. A backend workflow is an ordered list of steps run by DBOS. DBOS records the output of every step that returned, and on recovery or resume replays the recorded output instead of running the step again.
+
+- A step is at-least-once until its output is recorded ([Steps](https://docs.dbos.dev/golang/tutorials/step-tutorial): "Steps execute **at least once**"). `dbos.RunAsTransaction` commits application writes with the step's record, so such a step is exactly once. The worker gives DBOS the same `pgxpool.Pool` the repositories use (`internal/di/worker.go`).
+- A failure is an error, retried by the step's retry policy ([Workflows](https://docs.dbos.dev/golang/tutorials/workflow-tutorial): "those should be performed in steps with configured retries"). The retry predicate of this backend is `Unavailable` or `DeadlineExceeded` (`internal/infrastructure/workflow/workflow.go`).
+- A step's retry count and wait are kept in memory only; after a restart the step starts from its first try at once.
+- `rdb.TracedPool` runs `Query`, `QueryRow` and `Exec` on a transaction bound to the context (`rdb/bound_tx.go`); `Begin` takes a connection of its own. DBOS v1.11.0 adds `dbos.PgxTx`; v1.10.0 cannot reach the transaction.
+- Postmark has no idempotency key. `GET /messages/outbound?metadata_<name>=<value>` finds sent messages by metadata; values hold 80 characters, messages are kept for the account's retention period, 45 days by default and 7 to 365 days with Postmark's Retention Add-on. Indexing measured on 2026-12-17: 3.0 to 14.8 seconds.
+
+## Audit
+
+Every workflow registered in `cmd/worker` and the shared runtime, read at backend `764045db` against ten rules (failure is an error; no hand-written retry; temporary failures are `Unavailable` or `DeadlineExceeded`; a re-run has the same effect and output; a database write that changes on re-run is a transaction; one external effect per step; an external effect has a key or checks first; deterministic workflow body; no DBOS operation in a step; no secrets or large payloads recorded). Static reading; nothing was run. The findings are the items of tasks.md.
+
+Judged not to violate the rules: Stripe `Capture` and `Release` send no key but read the `PaymentIntent` state first; the dispute reread loop follows a concurrent change and is not a retry; `end-follow-plan` ends several Subscriptions in one step and skips ended ones; verification emails issue the code and send in one step so that the code is never recorded, after `Email.Find`.
+
+## Goals / Non-Goals
+
+**Goals:** every finding of the audit is fixed; each kind of effect has one mechanism.
+
+**Non-Goals:** emails Zitadel sends itself; delivery confirmation (specification#1628).
+
+## Decisions
+
+### Database writes are transaction steps
+
+`usecase.Flow` gains `Transaction`. The infrastructure flow runs it with `dbos.RunAsTransaction`, binds `dbos.PgxTx(tx)` to the context and holds the same stop gate as `Step`. **Every step that only writes the product database uses it**, also where a second run happens to be harmless today, so no step needs a separate argument for why it may stay plain.
+
+Only `Query`, `QueryRow` and `Exec` join the bound transaction. A repository method that begins its own transaction must use the bound one instead (nested as a savepoint) before it is called inside `Transaction`; a test per such method rolls the outer transaction back and checks that nothing is stored.
+
+### An email is `create` then `send`
+
+```mermaid
+sequenceDiagram
+    participant W as workflow
+    participant DB as product database and DBOS record
+    participant M as Postmark
+    W->>DB: step "create" (transaction): insert Email, read recipient and body fields
+    W->>M: step "send": search metadata_email_id
+    alt found
+        M-->>W: MessageID
+    else not found
+        W->>M: POST, metadata email_id = Email.id
+        M-->>W: MessageID, or an error
+    end
+    W->>DB: step "send" output: MessageID
+```
+
+| Step | Output | Never recorded |
+|------|--------|----------------|
+| `create` | `Email.id`, recipient address and language, body fields | code, link |
+| `send` | `message_id` | composed subject and body, code, link |
+
+- The key is `Email.id`, made by the first step and replayed from its record, so every try of `send` uses the same key. `Fork` from `send` keeps it; a run from the start makes a new `Email`.
+- Search and POST are in one step: a search recorded in an earlier step would replay "not found" and the POST would run again.
+- `send` has the retry policy first 1 minute, factor 2, at most 1 hour apart; the workflow deadline is 24 hours. 1 minute is above the measured indexing time. `send-verification` also limits the tries to 4.
+- A run taken up again after its process stopped waits 1 minute before the search, because DBOS restarts the step at once. The step reads its run's attempt count without recording it (see "Runtime").
+- `emails` holds `id`, `kind`, `create_time`. No address, subject or body.
+- Code or link emails (verification, passkey registration, sign-in links) are composed inside `send` after the search, so a code is issued only when the email is about to leave.
+- The four consumer sends (`ORDER.paid`, lost lottery entry, ended resale entry, refunded listing) and the organizer sign-in goroutine become workflows. The RPC of the sign-in links starts its workflow for every accepted request, whether or not the address owns an Organizer.
+
+### A push is one child workflow for each `PushSubscription`
+
+`deliver-notification` renders (step), creates the Notification (transaction) and starts one child workflow per `PushSubscription`, whose `send` step is retried for 24 hours; the parent awaits them for the outcome. A down endpoint delays no other browser. A push service cannot say whether a message was accepted, so a repeat is made invisible: the same `tag` replaces the shown notification, and the Web Push `Topic` header (RFC 8030 section 5.4) keeps only the latest undelivered one.
+
+`deliver-reminder` has the workflow id (user, sale, stage) instead of (user, sale, stage, scan period): the step retry replaces the later scan as the retry.
+
+### Temporary failures carry their code to the step
+
+| Adapter | Change |
+|---------|--------|
+| `stripe_card_authorization.go` | 429, 503, 409 become `Unavailable` |
+| `stripe_settlement.go` reads, Stripe dispute reads | 500, 502, 504 become `Unavailable` / `DeadlineExceeded`; money writes keep `Internal` (Stripe stores a 500 under the key, the outcome is unknown) |
+| `mail/email_verification.go`, `passkey_registration_link.go` | keep the inner code instead of wrapping `Internal` |
+| Zitadel adapters | unreachable and `ResourceExhausted` become `Unavailable` |
+| Web Push sender, Google Places | 429, 5xx, network become `Unavailable`, timeout `DeadlineExceeded` |
+| `create-from-discovered` step | the method `SearchPlaces` keeps its `ResourceExhausted`; the step that calls it fails as `Unavailable` |
+| workflow client | database connection failure becomes `Unavailable` |
+
+### Steps with several effects are split
+
+| Today | Becomes |
+|-------|---------|
+| `refund-sold` "refund" | read, create refund, record (transaction) |
+| dispute "accept", "submit" | Stripe call, then database (transaction) |
+| concert search "record-end" | database (transaction), then the PostHog signal with an event id recorded before it |
+| create-from-discovered "create" | resolve places, write (transaction), signal; `Series` ids recorded before the write |
+| release sweep claim and `Workflows.Start` | the step returns the claims, the workflow body starts `Release` |
+| passkey "await-added" | `Await` in the workflow body; only `NotFound`, a failed run and a cancelled run let the removal go on |
+
+`release-due-settlements` runs one step per Settlement with 3 tries, collects the failures and returns them at the end. A child workflow per Settlement would need an id that neither blocks a later eligible run nor reports the same broken Settlement every 5 minutes; the sweep already is that retry.
+
+### Concert search retries its step
+
+The self re-enqueue is replaced by the step's retry policy (first 1 minute, at most 1 hour apart). The step reads `ConcertSearch` and the Artist and then calls `Concert.Search`, so every try checks again; it fails permanently once 20 hours have passed since the search time.
+
+The `concert-search` queue drops its global concurrency of 8 and gets a rate limiter of 8 starts a minute ([Rate limiting](https://docs.dbos.dev/golang/tutorials/queue-tutorial#rate-limiting): "especially useful when working with a rate-limited API"). Global concurrency counts every `PENDING` run, so a run waiting between step retries would hold a place; the limiter counts only runs started within the last period (`DequeueWorkflows`, v1.11.0). The aim of the old cap, moving the daily batch while staying far below Gemini's request limits, is a limit on frequency.
+
+| Candidate | Why not |
+|---|---|
+| Keep the delayed self re-enqueue | a hand-written retry, and a busy call is not recorded as a failure |
+| Suspend mode (`Sleep` with `WithSleepSuspend`) | frees queue capacity, but is part of the paid Enterprise Extensions, needs Conductor, and covers `Sleep`, not step retries |
+| Step retry with the global concurrency kept | rejected on 2026-12-07 (`move-concert-search-to-flex-tier` D2): 8 busy searches block all others |
+
+Accepted: more than 8 calls can run at once (at most one per due Artist, about 80); after a restart every waiting search calls again at once, because the Go SDK keeps step retry state in memory ([dbos-transact-golang#581](https://github.com/dbos-inc/dbos-transact-golang/issues/581)). The Gemini request limit of the project is checked before release (task 3.3).
+
+### Runtime
+
+- `start()` (`internal/infrastructure/workflow/client.go`) reads the clock before recording its enqueue and returns without a step when the deadline passed, which breaks replay. It always records the enqueue.
+- `ownStatus` reads the attempt count with `ListWorkflows` inside a workflow, which DBOS records as a step, so a recovered run sees the old count. It is read without recording.
+- `usecase.Flow` gains a per-step retry policy.
+- Errors stored by DBOS keep type, code, status and request id of a Stripe error, not its full JSON (which may hold a `PaymentIntent` with `client_secret`; whether the live response does is unverified).
+- Every workflow gets a deadline: emails and pushes 24 hours, reminders the reminder's expiry, money and dispute workflows 7 days, scheduled runs their interval or 1 day.
+
+### The email send times are removed
+
+`confirmation_send_time`, `loss_email_send_time`, `ended_email_send_time`, `sold_email_send_time` record what the workflow records, and go with their `Due` and `Mark...Sent` methods, in two releases: first stop writing them and keep skipping a record that has one (tests in the tasks), then remove the check and the columns. `entity.v1.Order.confirmation_send_time` has no reader in `frontend`.
+
+### Changes to running workflows
+
+Each workflow whose step list changes goes through `Patched`, so a run in flight at the deploy replays its old path, which keeps the methods and columns it calls. The second release starts only once no run started before the last deploy of the first (task 4.5) is unfinished or failed; it replaces `Patched` with `DeprecatePatch` and deletes the old paths. The `DeprecatePatch` calls are removed by a later issue.
+
+### Preview and approval
+
+- **Preview: no.** The workflow worker, event consumers and adapters have no preview.
+- **Approval before archive: yes.** The second migration drops columns, and payment workflows change.
+
+## Risks / Trade-offs
+
+- [Postmark indexes later than the next try] a second email, today's behaviour. Also two executions of one run at the same moment ([dbos-transact-py#818](https://github.com/dbos-inc/dbos-transact-py/issues/818)). Accepted by the owner (2026-12-17).
+- [A Settlement, send or search with a permanent failure] is now reported to an admin where it was silent; expect more reports at first.
+- [Recipient address in the `create` output] same database as its source, deleted with the run after 30 days.
+- [A failed run whose cause was a wrong address] must be run from the start, not from `send`.
