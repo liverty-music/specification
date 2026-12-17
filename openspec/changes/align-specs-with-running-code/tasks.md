@@ -13,7 +13,7 @@
 - [x] 2.3 Verify entity/referral "Code from a link", "Empty or too long" and "Other characters" on the `ReferralCode` proto rule and `chk_orders_referral_code`; remove `ReferralCode.Validate`, `Ticket.Face` and their tests and annotations
 - [x] 2.4 Remove `GeoLocation.Validate` with its tests; verify the build
 - [x] 2.5 Remove Order.GetByCheckoutID, Order.ListByUser and Checkout.GetByCardAuthorizationID (interfaces, queries, mocks, contract tests); tests that read through them read the same rows another way; verify `git grep` finds none of the three
-- [ ] 2.6 Merge and release; verify the AtlasMigration status is healthy in prod and the rollout finished
+- [x] 2.6 Merge and release; verify the AtlasMigration status is healthy in prod and the rollout finished
 
 ## 3. specification
 
