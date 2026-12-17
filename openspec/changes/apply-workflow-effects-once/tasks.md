@@ -5,7 +5,7 @@ Every fix comes with a test that fails without it and passes with it.
 - [ ] 1.1 Card authorization (`stripe_card_authorization.go`): 429, 503, 409 are `Unavailable`
 - [ ] 1.2 Stripe reads (transfers, refunds, reversals, disputes): 500, 502, 504 are `Unavailable` or `DeadlineExceeded`; money writes stay `Internal`
 - [ ] 1.3 Verification and passkey link senders keep the mail service's code; Zitadel adapters map unreachable and rate limit to `Unavailable`
-- [ ] 1.4 Web Push sender and Google Places map 429, 5xx, network and timeout to retried codes
+- [ ] 1.4 Web Push sender and Google Places map 429, 5xx, network and timeout to retried codes; a `ResourceExhausted` of `SearchPlaces` fails the `create-from-discovered` step as `Unavailable`
 - [ ] 1.5 `send-verification`: replace the `return false, nil` loop with the step's retry, 4 tries; the worker fails to start outside local without verification settings
 - [ ] 1.6 `release-due-settlements`: one step per Settlement with 3 tries, failures returned at the end; a failed `PayoutAccount.GetStatus` fails that Settlement
 - [ ] 1.7 Concert search: a failed Organizer check does not search; a failed start of create-from-discovered, status update or `MarkFound` is an error; a permanent failure ends the run as failed
