@@ -31,6 +31,10 @@ When the database or an external service a step uses is overloaded, limits the r
 - **WHEN** reading a captured payment answers with a rate limit once and then succeeds
 - **THEN** the step is tried again, the workflow continues and nothing is reported
 
+#### Scenario: Place search limit spent
+- **WHEN** a step that stores discovered concerts searches for a place and the place catalog answers that the request limit is spent
+- **THEN** the step fails with Unavailable and is tried again
+
 #### Scenario: Push service answers with a server error
 - **WHEN** a push service answers 503 to a send
 - **THEN** the send is tried again
@@ -40,7 +44,7 @@ When the database or an external service a step uses is overloaded, limits the r
 - **THEN** the step fails with Internal and the workflow is reported for an admin
 
 ### Requirement: A failure is never recorded as a success
-A step whose action failed SHALL fail; it SHALL NOT end as successful with the failure only logged or returned as a value. A step SHALL have at most one effect outside the product database, apart from reads, and a step that writes the product database SHALL make no such effect. A step that writes the product database SHALL be applied exactly once, also when it is run again.
+A step whose action failed SHALL fail; it SHALL NOT end as successful with the failure only logged or returned as a value. A step SHALL have at most one effect outside the product database, apart from reads, and a step that writes the product database SHALL make no such effect. Issuing a verification code or a link that the email of the same step carries, and that is not recorded, is part of that send. A step that writes the product database SHALL be applied exactly once, also when it is run again.
 
 #### Scenario: A send fails for good
 - **WHEN** the email provider refuses a send

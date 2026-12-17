@@ -1,5 +1,7 @@
 Every fix comes with a test that fails without it and passes with it.
 
+Tasks 1.5, 1.6, 1.8, 3.1 to 3.5 and 4.3 change the steps of a workflow. Each puts the change under `Patched`, with a test that a run recorded on the old path replays; 6.1 removes the old paths.
+
 ## 1. backend: temporary failures and recorded successes (release 1)
 
 - [ ] 1.1 Card authorization (`stripe_card_authorization.go`): 429, 503, 409 are `Unavailable`

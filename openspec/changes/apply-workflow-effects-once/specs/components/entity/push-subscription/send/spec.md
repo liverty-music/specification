@@ -26,6 +26,14 @@ Send SHALL deliver the message to the push service of the PushSubscription and s
 - **WHEN** Send hands a message to the push service
 - **THEN** the push service is asked to keep it for 24 hours while the browser is offline
 
+#### Scenario: Push service limits the rate
+- **WHEN** the push service answers 429
+- **THEN** Send fails with Unavailable
+
+#### Scenario: Push service does not answer in time
+- **WHEN** the push service does not answer in time
+- **THEN** Send fails with DeadlineExceeded
+
 #### Scenario: Push service unavailable
 - **WHEN** the push service answers 503 or cannot be reached
 - **THEN** Send fails with Unavailable

@@ -16,4 +16,4 @@ ScanDueReminders SHALL NOT deliver reminders or record them as sent; it SHALL st
 
 #### Scenario: Not yet recorded as sent
 - **WHEN** the run of 18:30 requested a reminder whose push failed, and the run of 18:45 finds the stage still due and not recorded as sent
-- **THEN** DeliverReminder runs again for that fan, sale and stage
+- **THEN** no second DeliverReminder starts for that fan, sale and stage

@@ -74,7 +74,7 @@ sequenceDiagram
 | `mail/email_verification.go`, `passkey_registration_link.go` | keep the inner code instead of wrapping `Internal` |
 | Zitadel adapters | unreachable and `ResourceExhausted` become `Unavailable` |
 | Web Push sender, Google Places | 429, 5xx, network become `Unavailable`, timeout `DeadlineExceeded` |
-| `create-from-discovered` | a `ResourceExhausted` of `SearchPlaces` fails the step as `Unavailable` |
+| `create-from-discovered` step | the method `SearchPlaces` keeps its `ResourceExhausted`; the step that calls it fails as `Unavailable` |
 | workflow client | database connection failure becomes `Unavailable` |
 
 ### Steps with several effects are split
