@@ -48,8 +48,9 @@ screen's edge, and never past 56 degrees. The first contributed action SHALL sit
 Long-press or gesture activation SHALL NOT be required. Every action item SHALL be
 presented as a 48px circular icon **and** a short text label together; icon-only
 items SHALL NOT be allowed. Each label SHALL be one line. It SHALL sit on the outer side of
-its icon (away from the thumb): beside the icon low on the arc, and diagonally above it for
-the items where the arc has bent more than 35 degrees. No label SHALL overlap any other
+its icon (away from the thumb) and turn with the arc: beside the icon where the arc starts,
+and higher round the icon the further the arc has bent, so that neighbouring labels never
+change place around their icons abruptly. No label SHALL overlap any other
 item's icon or label. Every item SHALL
 lie within the screen with at least a 16px margin. When collapsed, the action menu SHALL show
 an equalizer glyph (three vertical bars of different heights) 32px tall; when
@@ -83,6 +84,12 @@ expanded it SHALL show a close (`×`) affordance.
 - **WHEN** the action arc is open
 - **THEN** each item SHALL render both an icon and a short text label
 - **AND** no item SHALL be rendered as an icon alone
+
+#### Scenario: Labels turn gradually with the arc
+
+- **WHEN** the action arc is open with three to six items
+- **THEN** each label SHALL sit a little higher around its icon than the label of the item before it
+- **AND** from one item to the next, the label's place relative to its icon SHALL move at most 16px
 
 #### Scenario: Labels never overlap icons
 
