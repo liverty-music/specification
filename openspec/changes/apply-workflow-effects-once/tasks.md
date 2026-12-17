@@ -31,7 +31,7 @@ Tasks 1.5, 1.6, 1.8, 3.1 to 3.5 and 4.3 change the steps of a workflow. Each put
 
 - [ ] 3.1 Move every database-only step to `Transaction`: unclaim, commit, revert commit, record capture, revert win, issue, checkout release, mark released, record the refund, cancel listings, dispute state, lottery draw outcome, resale draw, remove, remove-user, forget, passkey record and remove, Series create
 - [ ] 3.2 Split `refund-sold`, dispute accept and submit, concert search record-end, create-from-discovered; `Series` and signal ids are recorded before use; `Workflows.Start` leaves the settlement sweep step; under `Patched`
-- [ ] 3.3 Concert search: replace the self re-enqueue with the step's retry policy; test the scenarios of `search-new-concerts`
+- [ ] 3.3 Concert search: check the project's Gemini request limit against about 80 calls at once and record it in design.md; replace the self re-enqueue with the step's retry policy, and the `concert-search` queue's global concurrency with a rate limiter of 8 starts a minute; test the scenarios of `search-new-concerts`
 - [ ] 3.4 `deliver-notification`: render, create Notification (transaction), one child workflow per `PushSubscription` with 24-hour retry; Web Push `Topic` from the tag
 - [ ] 3.5 `deliver-reminder`: id (user, sale, stage), steps split, `RecordSent` retried and returned
 

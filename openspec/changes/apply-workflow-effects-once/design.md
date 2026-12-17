@@ -94,7 +94,15 @@ sequenceDiagram
 
 The self re-enqueue is replaced by the step's retry policy (first 1 minute, at most 1 hour apart). The step reads `ConcertSearch` and the Artist and then calls `Concert.Search`, so every try checks again; it fails permanently once 20 hours have passed since the search time.
 
-This changes a living requirement: a waiting search now holds one of the 8 places of the `concert-search` queue. When Gemini is down no search could succeed anyway. The cost is a single Artist whose search keeps timing out: it holds a place for up to 20 hours, and eight such Artists would stop the others for that day.
+The `concert-search` queue drops its global concurrency of 8 and gets a rate limiter of 8 starts a minute ([Rate limiting](https://docs.dbos.dev/golang/tutorials/queue-tutorial#rate-limiting): "especially useful when working with a rate-limited API"). Global concurrency counts every `PENDING` run, so a run waiting between step retries would hold a place; the limiter counts only runs started within the last period (`DequeueWorkflows`, v1.11.0). The aim of the old cap, moving the daily batch while staying far below Gemini's request limits, is a limit on frequency.
+
+| Candidate | Why not |
+|---|---|
+| Keep the delayed self re-enqueue | a hand-written retry, and a busy call is not recorded as a failure |
+| Suspend mode (`Sleep` with `WithSleepSuspend`) | frees queue capacity, but is part of the paid Enterprise Extensions, needs Conductor, and covers `Sleep`, not step retries |
+| Step retry with the global concurrency kept | rejected on 2026-12-07 (`move-concert-search-to-flex-tier` D2): 8 busy searches block all others |
+
+Accepted: more than 8 calls can run at once (at most one per due Artist, about 80); after a restart every waiting search calls again at once, because the Go SDK keeps step retry state in memory ([dbos-transact-golang#581](https://github.com/dbos-inc/dbos-transact-golang/issues/581)). The Gemini request limit of the project is checked before release (task 3.3).
 
 ### Runtime
 

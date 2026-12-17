@@ -70,27 +70,27 @@ Before calling Concert.Search, every attempt of a background search SHALL read t
 
 ## ADDED Requirements
 
-### Requirement: The search runs in the background, at most 8 at once
+### Requirement: The search runs in the background, at most 8 starting a minute
 
 After recording the ConcertSearch as pending, SearchNewConcerts SHALL start the rest of the search (Concert.Search, the filtering, the hand-on, the status update and the completed signal) as a background search for the Artist and the search time of its ConcertSearch, and SHALL return without concerts and without waiting for it. When it cannot be started, SearchNewConcerts SHALL fail.
 
 The background search SHALL call Concert.Search in attempts:
 - Each attempt SHALL call Concert.Search once.
 - When Concert.Search fails with Unavailable or DeadlineExceeded, the next attempt SHALL start after a wait of 1 minute for the first retry, doubling with each further retry up to at most 1 hour, provided that it would start less than 20 hours after the search time. Otherwise no further attempt SHALL start.
-- At most 8 background searches SHALL run at once across all backend processes, those waiting to retry included.
+- At most 8 background searches SHALL start in any 1 minute across all backend processes. A started search SHALL NOT delay the start of another, whether it is calling Concert.Search or waiting to retry.
 - No attempt SHALL call Concert.Search 20 hours or more after the search time. The search then SHALL end as failed (see "The search is recorded").
 
 #### Scenario: Daily run starts searches and ends
 - **WHEN** the daily run reaches 80 followed Artists that are due for a search
 - **THEN** each of them has a pending ConcertSearch and a started background search, and the run ends without waiting for any of them
 
-#### Scenario: Eight at once
-- **WHEN** 20 background searches are ready to call Concert.Search and none has ended
-- **THEN** 8 of them are running and 12 are waiting
+#### Scenario: Eight a minute
+- **WHEN** 20 background searches are ready to start at once
+- **THEN** 8 start at once, 8 more a minute later and the last 4 a minute after that
 
-#### Scenario: Waiting retries hold a place
-- **WHEN** 8 background searches are waiting to retry after Unavailable and a ninth is ready to start
-- **THEN** the ninth starts when one of the 8 ends
+#### Scenario: Waiting retries delay no one
+- **WHEN** 8 background searches that started 1 minute ago are waiting to retry after Unavailable and a ninth is ready to start
+- **THEN** the ninth starts without waiting for any of the 8 to end
 
 #### Scenario: Same search started twice
 - **WHEN** the background search of one Artist and search time is started twice
@@ -112,6 +112,6 @@ The background search SHALL call Concert.Search in attempts:
 
 ### Requirement: The search runs in the background
 
-**Reason**: A busy Concert.Search is now tried again by the step's own retries, so a waiting search holds one of the 8 places.
+**Reason**: A busy Concert.Search is now tried again by the step's own retries, and the 8 is now a limit on starts in a minute, so a waiting search delays no other.
 
-**Migration**: Replaced by "The search runs in the background, at most 8 at once".
+**Migration**: Replaced by "The search runs in the background, at most 8 starting a minute".

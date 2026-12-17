@@ -15,7 +15,7 @@ A backend workflow records each step's output so that a stopped run goes on from
 - Every email is an `Email` entity: one step creates it, one step asks Postmark for its id and sends only when there is none, retried by the step's retry policy. Emails sent by event consumers and by a goroutine move into workflows.
 - A push is sent by its own workflow for each `PushSubscription`, with the Web Push `Topic` header.
 - Every workflow has a deadline; the runtime no longer branches on the clock or records a secret.
-- **Behaviour changes to note:** a waiting concert search holds one of the 8 places; a failed Organizer check no longer lets the search go on; a failed payout account refresh no longer uses the stored status; a reminder is delivered once per fan, sale and stage.
+- **Behaviour changes to note:** concert searches are limited to 8 starts a minute instead of 8 at once; a failed Organizer check no longer lets the search go on; a failed payout account refresh no longer uses the stored status; a reminder is delivered once per fan, sale and stage.
 - The four email send time attributes are removed. **BREAKING** for the wire: `entity.v1.Order.confirmation_send_time` is removed (no client reads it).
 - Out of scope: confirming that an accepted email reached the recipient (specification#1628).
 
