@@ -184,6 +184,14 @@ Why: below ready the timetable is empty, and a guest was first asked for a home 
 - The snack bar states the percentage the progress shows. A count of artists left ("N more") would depend on whether the next artists have concerts, and could disagree with the progress.
 - No route guard: the hold is the tab's, so links and notifications behave as before.
 
+### D14. The prompt card above the hype header, compact, and a closer arc
+
+Decision (owner, after the preview check of v1.198.0): on My Artists the card sits above the hype header; the card takes less height on every screen it appears on; the action menu's items sit closer together on a more curved arc.
+
+- My Artists has one scroll container holding the card and the table. The header is `position: sticky` and needs `z-index: 1`: the rows hold positioned elements later in the tree, `order` does not reorder positioned boxes, and a `thead` cannot follow its `tbody`. A card outside the scroll container was rejected: it would never scroll away (prompt-card "The card SHALL scroll with the list").
+- The compact card puts the close control beside the label and title and the action beside the description. With the Japanese line height it goes from 188px to 121px tall at 360px to 412px wide, and from 215px to 171px at 320px. M3 Cards gives 16dp left and right padding; the card keeps it.
+- Arc: up to four items take 60px steps on a 170 × 210px quarter ellipse (before: 87px apart on 130 × 330px). Five or six take 56px steps on 130 × 320px, because a wider one does not fit them on a 320px screen.
+
 ## Risks / Trade-offs
 
 - [The install funnel's numbers break at the switch] → `pwa.install.answered` gains `placement` and the old banner event stops on the same release; the catalogue notes the date (task 6.1).

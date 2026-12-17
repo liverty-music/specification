@@ -38,6 +38,11 @@
 - [x] 4.12 Do not end the bottom sheet's dismiss or the month jump on a stalled page before the scroll has reported (frontend#1313, merged after v1.198.0); verify with the `CloseOnAStalledPage` story and the `timetable-grid.spec.ts` stalled-page test
 - [x] 4.10 Cut a new pre-release that supersedes v1.196.0 once 4.6 to 4.9 and 4.11 are merged; verify the preview serves its commit (v1.198.0, 2026-12-17)
 
+- [x] 4.13 (owner, preview check of v1.198.0) Put My Artists' prompt card above the hype header, which stays at the top once the card has scrolled away (design D14); verify with the `GuestSignUpCard` story and `prompt-card-flows.spec.ts`
+- [x] 4.14 (owner) Lay the prompt card out compactly on every screen; verify with the `FitsEveryPhoneWidthAndLanguage` story (at most 124px from 360px wide)
+- [x] 4.15 (owner) Set the action menu's items closer on a more curved arc; verify with `action-menu-arc.spec.ts` "Items sit close along a curved arc"
+- [ ] 4.16 Cut a new pre-release that supersedes v1.198.0 once 4.12 to 4.15 are merged; verify the preview serves its commit
+
 ## 5. frontend: release
 
 - [x] 5.1 Cut a pre-release of frontend to the preview hostname once sections 2 to 4 are merged (cloud-provisioning `docs/runbooks/prod-image-tag-pinning.md`, "Preview and promotion"); verify the preview serves the release's commit

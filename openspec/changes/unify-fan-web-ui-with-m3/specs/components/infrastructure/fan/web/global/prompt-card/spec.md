@@ -6,7 +6,7 @@ The prompt card is the one card at the top of the Timetable and My Artists lists
 
 ### Requirement: One prompt card at the top of the list
 
-The Timetable and My Artists SHALL show at most one prompt card, as the first item of their scrolling list: on the Timetable above the first date row, on My Artists above the first artist row and below the hype header legend. The card SHALL scroll with the list and SHALL NOT be fixed to the screen. Which card is shown SHALL follow from the fan's state:
+The Timetable and My Artists SHALL show at most one prompt card, as the first item of their scrolling list: on the Timetable above the first date row, on My Artists above the hype header legend. The card SHALL scroll with the list and SHALL NOT be fixed to the screen. Which card is shown SHALL follow from the fan's state:
 
 - a guest SHALL be shown the sign-up card, on the Timetable once onboarding is completed and on My Artists in any onboarding state once the artist list has loaded;
 - a signed-in fan who is offered installing (home-screen-install, "Who is offered installing") SHALL be shown the install card;
@@ -24,15 +24,15 @@ A card the fan closed SHALL NOT be shown again until the fan next follows an art
 
 #### Scenario: Guest on My Artists during onboarding
 - **WHEN** a guest in the My Artists onboarding step opens My Artists and the list has loaded
-- **THEN** the sign-up card is the first item of the list, below the hype header legend
+- **THEN** the sign-up card is the first item of the list, above the hype header legend
 
 #### Scenario: The card is back after the Tier view
 - **WHEN** a guest on My Artists with the sign-up card switches to the Tier view and back to the list
-- **THEN** the card is again the first item above the first artist row
+- **THEN** the card is again the first item, above the hype header legend
 
 #### Scenario: The card stays in its own list
 - **WHEN** a guest opens the Timetable and then My Artists
-- **THEN** the card on My Artists is inside the screen, above the first artist row
+- **THEN** the card on My Artists is inside the screen, above the hype header legend
 
 #### Scenario: The home area is asked first
 - **WHEN** a guest who completed onboarding without choosing a home opens the Timetable and the home-area prompt opens
@@ -104,7 +104,11 @@ The close control SHALL be an icon button with the accessible name 「閉じる�
 
 ### Requirement: The prompt card's presentation
 
-The card SHALL be an outlined card of the shared card style (UI Primitives, "One card style"), with a 2 px brand gradient line along its top edge in place of the top of its outline, and SHALL keep the page's horizontal margins. Its label SHALL use the label-small style in the `primary` role, its title the title-medium style and its description the body-medium style in the `on-surface-variant` role, each at 4.5:1 or more against the card. The action SHALL be the shared filled button at its standard size. On every screen from 320 px to 412 px wide, in Japanese and English, the title and the description SHALL fit without truncation and the action and the close control SHALL stay on screen.
+The card SHALL be an outlined card of the shared card style (UI Primitives, "One card style"), with a 2 px brand gradient line along its top edge in place of the top of its outline, and SHALL keep the page's horizontal margins. Its label SHALL use the label-small style in the `primary` role, its title the title-medium style and its description the body-medium style in the `on-surface-variant` role, each at 4.5:1 or more against the card. The action SHALL be the shared filled button at its standard size, beside the description and not on a row of its own; the close control SHALL stand beside the label and the title. On every screen from 320 px to 412 px wide, in Japanese and English, the title and the description SHALL fit without truncation and the action and the close control SHALL stay on screen.
+
+#### Scenario: Card stays compact
+- **WHEN** the sign-up card is shown on a screen 360 px to 412 px wide in Japanese
+- **THEN** the card is at most 124 px tall, and the Sign Up button stands beside the description
 
 #### Scenario: Card on a 320 px screen
 - **WHEN** the sign-up card is shown on a 320 px wide screen in Japanese

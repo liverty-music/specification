@@ -41,7 +41,9 @@ A single tap on the action menu SHALL toggle the action arc: the contributed act
 along an arc that follows the dominant thumb's sweep, with the action menu as the arc's tip.
 For a right-handed user the arc SHALL start at the action menu and curve upward and to the
 right in one sweep, as a quarter of an ellipse that rises more than it widens, so that
-each item sits higher and further right than the one before it. The first contributed action SHALL sit closest to the action menu.
+each item sits higher and further right than the one before it. With up to four items their
+centres SHALL be about 60px apart on a quarter that widens to at least 0.8 of its height; with
+five or six they SHALL be about 56px apart on a taller quarter that fits a 320px screen. The first contributed action SHALL sit closest to the action menu.
 Long-press or gesture activation SHALL NOT be required. Every action item SHALL be
 presented as a 48px circular icon **and** a short text label together; icon-only
 items SHALL NOT be allowed. Each label SHALL be one line. It SHALL sit on the outer side of
@@ -57,6 +59,12 @@ expanded it SHALL show a close (`×`) affordance.
 - **WHEN** the user taps the collapsed action menu
 - **THEN** every contributed action SHALL be laid out along the arc, each item higher and further toward the dominant-hand side than the previous one
 - **AND** the action menu glyph SHALL change from the equalizer glyph to a close (`×`) affordance
+
+#### Scenario: Items sit close along a curved arc
+
+- **WHEN** a fan opens the launcher with four items or fewer
+- **THEN** the centres of neighbouring items are 52px to 64px apart
+- **AND** the third item lies at least 0.3px to the dominant-hand side of the action menu for each px it lies above it
 
 #### Scenario: Tapping again collapses the list
 
