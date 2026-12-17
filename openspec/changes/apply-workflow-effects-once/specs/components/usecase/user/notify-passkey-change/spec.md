@@ -4,7 +4,7 @@
 
 ### Requirement: Each passkey change of a fan is emailed
 
-NotifyPasskeyChange SHALL run for each Passkey announced as added by Passkey.Create or as removed by Passkey.Delete, carrying the Passkey. It SHALL read the Passkey's User with User.Get and send the email through EmailDelivery.Send with User.SendPasskeyChangeEmail, with the kind of change, the Passkey's name (empty when it has none), and as the time of the change the Passkey's create time for an added Passkey and the time the removal was announced for a removed one. When User.Get fails with NotFound, it SHALL finish without sending. Because a Passkey is recorded only once its User exists, the passkey registered at sign-up is emailed as added once it is recorded. A send that fails with Unavailable is tried again by EmailDelivery.Send until it succeeds; an announcement delivered twice is emailed once.
+NotifyPasskeyChange SHALL run for each Passkey announced as added by Passkey.Create or as removed by Passkey.Delete, carrying the Passkey. It SHALL read the Passkey's User with User.Get and send the email through EmailUseCase.Send with User.SendPasskeyChangeEmail, with the kind of change, the Passkey's name (empty when it has none), and as the time of the change the Passkey's create time for an added Passkey and the time the removal was announced for a removed one. When User.Get fails with NotFound, it SHALL finish without sending. Because a Passkey is recorded only once its User exists, the passkey registered at sign-up is emailed as added once it is recorded. A send that fails with Unavailable is tried again by EmailUseCase.Send until it succeeds or its deadline passes; an announcement delivered twice is emailed once.
 
 #### Scenario: Passkey added on a new device
 

@@ -4,7 +4,7 @@
 
 ### Requirement: SendCancellationEmail tells the user the concert is cancelled
 
-SendCancellationEmail SHALL take an Order, an email address and a finished message, and SHALL send one email to that address. It SHALL fail with InvalidArgument when the address or the message is empty, and with Unavailable when email cannot be sent. SendCancellationEmail SHALL take a delivery key and send the email carrying it, so EmailDelivery.Find can report it.
+SendCancellationEmail SHALL take an Order, an email address and a finished message, and SHALL send one email to that address. It SHALL fail with InvalidArgument when the address or the message is empty, and with Unavailable when email cannot be sent. SendCancellationEmail SHALL take an Email id and send the email carrying it, so Email.Find can report it.
 
 #### Scenario: Email sent
 - **WHEN** SendCancellationEmail runs for an Order with an address and a message
@@ -22,6 +22,6 @@ SendCancellationEmail SHALL take an Order, an email address and a finished messa
 - **WHEN** email cannot be sent
 - **THEN** SendCancellationEmail fails with Unavailable
 
-#### Scenario: The email carries the delivery key
-- **WHEN** SendCancellationEmail sends with a delivery key
-- **THEN** EmailDelivery.Find with that key reports the email
+#### Scenario: The email carries the Email id
+- **WHEN** SendCancellationEmail sends for an Email
+- **THEN** Email.Find with that Email's id reports the email

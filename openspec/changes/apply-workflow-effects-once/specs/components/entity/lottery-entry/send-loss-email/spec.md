@@ -3,7 +3,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: The loss email is sent as given
-SendLossEmail SHALL take a LotteryEntry's id, the email address of its Order's user and the finished message, and send the message as an email to that address, tagged with the entry's id. It SHALL fail with InvalidArgument when the address or the message is empty and with Unavailable when email cannot be sent. SendLossEmail SHALL take a delivery key and send the email carrying it, so EmailDelivery.Find can report it.
+SendLossEmail SHALL take a LotteryEntry's id, the email address of its Order's user and the finished message, and send the message as an email to that address, tagged with the entry's id. It SHALL fail with InvalidArgument when the address or the message is empty and with Unavailable when email cannot be sent. SendLossEmail SHALL take an Email id and send the email carrying it, so Email.Find can report it.
 
 #### Scenario: Email sent
 - **WHEN** SendLossEmail is called with an address and a message
@@ -13,6 +13,6 @@ SendLossEmail SHALL take a LotteryEntry's id, the email address of its Order's u
 - **WHEN** email cannot be sent
 - **THEN** SendLossEmail fails with Unavailable
 
-#### Scenario: The email carries the delivery key
-- **WHEN** SendLossEmail sends with a delivery key
-- **THEN** EmailDelivery.Find with that key reports the email
+#### Scenario: The email carries the Email id
+- **WHEN** SendLossEmail sends for an Email
+- **THEN** Email.Find with that Email's id reports the email

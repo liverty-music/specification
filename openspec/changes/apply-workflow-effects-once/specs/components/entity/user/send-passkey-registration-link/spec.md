@@ -4,7 +4,7 @@
 
 ### Requirement: SendPasskeyRegistrationLink emails a single-use link to a verified address
 
-SendPasskeyRegistrationLink SHALL send one email to the address the User's identity has verified, in the User's preferred language (Japanese when none), with a link that opens the hosted login and registers a new passkey for that identity without signing in first. The link SHALL stop working 1 hour after it is sent, and once a registration has been started with it. The email SHALL say that it was requested from the Liverty Music sign-in help and can be ignored when the recipient did not request it. Passkeys the identity already has SHALL stay registered. It SHALL fail with FailedPrecondition and send nothing when the identity's address is not verified, with NotFound when the identity no longer exists, with Unavailable when the identity provider cannot be reached or the email cannot be handed to the mail service, and with Internal on any other failure to send. SendPasskeyRegistrationLink SHALL take a delivery key and send the email carrying it, so EmailDelivery.Find can report it.
+SendPasskeyRegistrationLink SHALL send one email to the address the User's identity has verified, in the User's preferred language (Japanese when none), with a link that opens the hosted login and registers a new passkey for that identity without signing in first. The link SHALL stop working 1 hour after it is sent, and once a registration has been started with it. The email SHALL say that it was requested from the Liverty Music sign-in help and can be ignored when the recipient did not request it. Passkeys the identity already has SHALL stay registered. It SHALL fail with FailedPrecondition and send nothing when the identity's address is not verified, with NotFound when the identity no longer exists, with Unavailable when the identity provider cannot be reached or the email cannot be handed to the mail service, and with Internal on any other failure to send. SendPasskeyRegistrationLink SHALL take an Email id and send the email carrying it, so Email.Find can report it.
 
 #### Scenario: Verified address
 
@@ -36,6 +36,6 @@ SendPasskeyRegistrationLink SHALL send one email to the address the User's ident
 - **WHEN** the User's identity no longer exists
 - **THEN** SendPasskeyRegistrationLink fails with NotFound
 
-#### Scenario: The email carries the delivery key
-- **WHEN** SendPasskeyRegistrationLink sends with a delivery key
-- **THEN** EmailDelivery.Find with that key reports the email
+#### Scenario: The email carries the Email id
+- **WHEN** SendPasskeyRegistrationLink sends for an Email
+- **THEN** Email.Find with that Email's id reports the email

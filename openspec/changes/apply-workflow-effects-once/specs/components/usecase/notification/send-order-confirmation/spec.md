@@ -20,7 +20,7 @@ It SHALL send, with Order.SendConfirmationEmail to the user's email address and 
 - that tickets cannot be cancelled or refunded except when the concert is 中止 (cancelled);
 - how to show the tickets.
 
-When reading fails with Unavailable, it is run again; any other read failure ends with that failure, which is reported for an admin. It SHALL send through EmailDelivery.Send with the same delivery key each time, so a repeated announcement or a run again after a stop sends no second email. When Send fails, it SHALL end with that failure, which is reported for an admin.
+When reading fails with Unavailable, it is run again; any other read failure ends with that failure, which is reported for an admin. It SHALL send through EmailUseCase.Send, so a repeated announcement or a run again after a stop sends no second email. When Send fails, it SHALL end with that failure, which is reported for an admin.
 
 #### Scenario: Read refused
 - **WHEN** reading fails with Internal

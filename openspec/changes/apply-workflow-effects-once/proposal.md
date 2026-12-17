@@ -1,21 +1,23 @@
 ## Why
 
-A workflow step interrupted by a deploy or a killed worker runs again. For two kinds of effect a second run repeats it: the Notification record is stored again, and an email is sent again, because the email provider has no idempotency key. The specs already promise one email per fact, and the audit of every registered workflow (backend#1077) left these two unfixed.
+A backend workflow records each step's output so that a stopped run goes on from the next step. That only works when a failed step fails, a temporary failure says it is temporary, and a step can safely run again. An audit of every registered workflow found many that break these rules:
 
-A second problem has the same cause. Four emails (order confirmation, lottery loss, resale entry ended, resale sold) are sent by event consumers, which give up after 3 retries starting at 500 ms. A short outage of the email provider loses the email, although the specs say the send is run again.
+- A rate limit or outage of Stripe, Postmark, Zitadel, a push service or Google Places is reported under a code that is never retried. A fan can be charged and get no tickets, and a verification email is never retried.
+- Failures are recorded as successes: push sends, reminder sends, account checks before a payout, the Organizer check before a concert search.
+- A step that runs again repeats an effect: a second Notification, a second email, a second lottery of resale tickets, orphaned Series.
+- The runtime itself breaks replay after a deadline and reads an outdated attempt count, and may keep a payment client secret in a stored error.
 
 ## What Changes
 
-- A Notification is recorded in the same database transaction as the workflow's own checkpoint, so a step that runs again stores no second Notification.
-- Every email is sent through one usecase, `EmailDelivery.Send`: in one workflow step it asks the email provider whether it already has the email of this delivery key, and sends it only if not. The key is derived from what the email is about. When the outcome is unknown, the workflow waits and runs the step again. The backend keeps no table of sent emails.
-- The four emails sent by event consumers move into workflows, so they are retried until they are sent. The organizer sign-in links, sent by a background goroutine, move into a workflow too.
-- A push sent again replaces the undelivered one at the push service (Web Push `Topic` header), as it already replaces the shown one on the device.
-- The four "email send time" attributes (Order, LotteryEntry, ResaleEntry, ResaleListing) are removed; the checkpoint of the sending workflow records the same. **BREAKING** for the wire: `entity.v1.Order.confirmation_send_time` is removed (no client reads it).
-- DBOS is upgraded from v1.10.0 to v1.11.0, which lets the existing repositories run on a DBOS transaction.
-- Emails that carry a link (email verification, passkey registration, organizer sign-in) are covered too: a step that runs again no longer mails a second, newer link. A new request from the user still sends a new email.
-
-- A consumer whose handling fails because something is temporarily unavailable is redelivered after 1 minute instead of going to the poison queue, so a database outage no longer drops the email it would have started.
-- Out of scope, tracked as its own issue: confirming that an accepted email reached the recipient.
+- Every external failure that is temporary reaches the step as `Unavailable` or `DeadlineExceeded`; money writes with an unknown outcome stay `Internal`.
+- No step ends as successful when its action failed. Failures that never pass are reported to an admin.
+- Every step that only writes the database is a DBOS transaction step (DBOS v1.11.0). Steps with several effects are split.
+- Every email is an `Email` entity: one step creates it, one step asks Postmark for its id and sends only when there is none, retried by the step's retry policy. Emails sent by event consumers and by a goroutine move into workflows.
+- A push is sent by its own workflow for each `PushSubscription`, with the Web Push `Topic` header.
+- Every workflow has a deadline; the runtime no longer branches on the clock or records a secret.
+- **Behaviour changes to note:** a waiting concert search holds one of the 8 places; a failed Organizer check no longer lets the search go on; a failed payout account refresh no longer uses the stored status; a reminder is delivered once per fan, sale and stage.
+- The four email send time attributes are removed. **BREAKING** for the wire: `entity.v1.Order.confirmation_send_time` is removed (no client reads it).
+- Out of scope: confirming that an accepted email reached the recipient (specification#1628).
 
 No screen or fan action changes, so no analytics event is added.
 
@@ -23,23 +25,23 @@ No screen or fan action changes, so no analytics event is added.
 
 ### New Capabilities
 
-- `components/entity/email-delivery`
-- `components/entity/email-delivery/find`
-- `components/usecase/email-delivery/send`
+- `components/entity/email`
+- `components/entity/email/create`
+- `components/entity/email/find`
+- `components/usecase/email/send`
 
 ### Modified Capabilities
 
+- `components/infrastructure/backend/process/durable-workflows`: temporary failures, failures and successes, deadlines, secrets, start-up, repeated steps.
 - `components/infrastructure/backend/process/event-delivery`: a delivery that fails for the moment is delivered again.
-- `components/infrastructure/backend/process/durable-workflows`: a step that runs again stores no second Notification and sends no second email.
-- The eleven send behaviors carry the delivery key: `components/entity/order/send-confirmation-email`, `send-cancellation-email`, `send-refund-email`, `lottery-entry/send-loss-email`, `resale-entry/send-ended-email`, `resale-listing/send-sold-email`, `user/send-passkey-change-email`, `user/send-verification`, `user/resend-verification`, `user/send-passkey-registration-link`, `organizer/send-sign-in-links`.
+- The eleven send behaviors of `order`, `lottery-entry`, `resale-entry`, `resale-listing`, `user` and `organizer`: they carry the `Email` id.
 - `components/entity/push-subscription/send`: only the latest undelivered message of one tag is kept.
-- `components/usecase/notification/send-order-confirmation`, `send-lottery-loss`, `send-resale-sold`, `send-resale-entry-ended`: retried until sent. Their Purposes drop the Due and Mark calls.
-- `components/usecase/user/notify-passkey-change`, `components/usecase/notification/send-event-cancelled`, `send-order-refunded`: send through `EmailDelivery.Send`, so an unavailable mail service no longer fails the run.
-- `components/usecase/user/create`, `send-passkey-recovery-link`, `reissue-email-verification`, `components/usecase/organizer/send-sign-in-links`: a run again sends no second email.
-- `components/entity/order`, `lottery-entry`, `resale-entry`, `resale-listing` (Purpose): the email send time attribute is removed.
+- `components/usecase/notification/*` (six send behaviors and `deliver`), `components/usecase/user/create`, `notify-passkey-change`, `reissue-email-verification`, `send-passkey-recovery-link`, `components/usecase/organizer/send-sign-in-links`: send through `EmailUseCase.Send`, retried until the deadline.
+- `components/usecase/ticket-sale-reminder/deliver-reminder`, `ticket-sale/scan-due-reminders`, `settlement/release-due-settlements`, `series/remove-empty-discovered-series`, `concert/search-new-concerts`: failures are retried and reported instead of skipped.
+- Purposes of `order`, `lottery-entry`, `resale-entry`, `resale-listing`: the email send time attribute is removed.
 
 ## Impact
 
-- **specification**: `order.proto` loses field 13 (reserved), released before backend drops the column.
-- **backend**: `internal/usecase` (Flow gains a transaction, delivery and send workflows), Web Push sender, `internal/infrastructure` (workflow runtime, `rdb`, `mail`), `internal/adapter/event` (consumers start workflows), DBOS v1.11.0, a migration that later drops four columns.
+- **specification**: `order.proto` field 13 reserved, released before backend drops the column.
+- **backend**: usecases, workflow runtime, `rdb`, `mail`, Stripe, Zitadel, Web Push and Google adapters, event consumers, DBOS v1.11.0, migrations for `emails` and the dropped columns.
 - **cloud-provisioning**, **frontend**: none.

@@ -1,30 +1,55 @@
-## 1. backend: DBOS v1.11.0 and the Notification transaction
+Every fix comes with a test that fails without it and passes with it.
 
-- [ ] 1.1 Upgrade `dbos-transact-golang` to v1.11.0 with the Atlas migration its `migrate --print-migrations` adds, if any (AGENTS.md "Durable workflows"); verify `TestDBOSMigrationsMatchModule` and the `workflow` tests pass
-- [ ] 1.2 Add `Flow.Transaction` and its inline test runner; implement it with `dbos.RunAsTransaction` and the bound `pgx.Tx`, behind the stop gate; verify a test where the worker stops after the insert and before the checkpoint stores one row, and one where the function fails stores none, both failing without the implementation
-- [ ] 1.3 Split `deliver-notification` and `deliver-reminder` into read, record (transaction) and push under `Patched("record-notification")`; verify the usecase tests cover the scenario "Worker killed after the Notification was stored" and the old path still replays
+## 1. backend: temporary failures and recorded successes (release 1)
 
-## 2. backend: EmailDelivery and the send paths
+- [ ] 1.1 Card authorization (`stripe_card_authorization.go`): 429, 503, 409 are `Unavailable`
+- [ ] 1.2 Stripe reads (transfers, refunds, reversals, disputes): 500, 502, 504 are `Unavailable` or `DeadlineExceeded`; money writes stay `Internal`
+- [ ] 1.3 Verification and passkey link senders keep the mail service's code; Zitadel adapters map unreachable and rate limit to `Unavailable`
+- [ ] 1.4 Web Push sender and Google Places map 429, 5xx, network and timeout to retried codes
+- [ ] 1.5 `send-verification`: replace the `return false, nil` loop with the step's retry, 4 tries; the worker fails to start outside local without verification settings
+- [ ] 1.6 `release-due-settlements`: one step per Settlement with 3 tries, failures returned at the end; a failed `PayoutAccount.GetStatus` fails that Settlement
+- [ ] 1.7 Concert search: a failed Organizer check does not search; a failed start of create-from-discovered, status update or `MarkFound` is an error; a permanent failure ends the run as failed
+- [ ] 1.8 `record-passkey-change`: `Await` in the workflow body; only `NotFound`, a failed or a cancelled run lets the removal go on
+- [ ] 1.9 `Issue`: an `AlreadyExists` is success only when the `Order` is `Paid`
+- [ ] 1.10 `remove-empty-discovered-series`: retried for 1 hour, then failed
+- [ ] 1.11 Release and verify in production: worker ready, no new failed workflow
 
-- [ ] 2.1 Put the delivery key into the Postmark metadata of the eleven send behaviors, keep Postmark's Unavailable and the identity provider's Unavailable in the link senders, and implement `EmailDelivery.Find` over the message search; verify adapter tests against a fake Postmark server for the scenarios of `email-delivery/find` and of each send behavior
-- [ ] 2.2 Add the `EmailDelivery.Send` usecase (step "send": wait when the run is executed again, search, send; durable sleep); verify every scenario of `usecase/email-delivery/send`, "Stopped after the email was accepted" failing without the change, that the step can read its run's `Attempts`, and that no step output holds an address, code or link
-- [ ] 2.3 Replace the four consumer sends with the workflows `send-order-confirmation`, `send-lottery-loss`, `send-resale-entry-ended` and `send-resale-sold`, registered in `cmd/worker`; pass the delivery key in every sending workflow's input and send through `EmailDelivery.Send` there and in the cancellation, refund, passkey change and link workflows; verify the usecase tests of the `send-*` specs and a test that fails when a key can exceed 80 characters
-- [ ] 2.4 Send the organizer sign-in links in the `send-sign-in-links` workflow and move `send-verification` onto `EmailDelivery.Send` with 4 sends at most; verify the usecase scenarios of `user/create`, `organizer/send-sign-in-links`, `send-passkey-recovery-link` and `reissue-email-verification`
-- [ ] 2.5 Pass the grouping tag to `PushSubscription.Send` and set the Web Push `Topic` header from it; verify the "Same tag, same topic" scenario on the request headers
-- [ ] 2.6 Stop writing the four send times and remove their `Mark...Sent` methods; keep skipping a record whose send time is set; verify one usecase test per `send-*` in which the record has a send time and `EmailDelivery.Send` is not called, failing without the check
-- [ ] 2.7 Redeliver `Unavailable` and `DeadlineExceeded` failures after 1 minute in the router, remove the three per-consumer branches, and map a database connection failure of the workflow client to `Unavailable`; verify the three `event-delivery` scenarios, one against a stopped database, failing without the change
-- [ ] 2.8 List every consumer that calls an external API directly and confirm that repeating it each minute is safe and costs nothing that matters; record the result in design.md and fix any that is not
-- [ ] 2.9 Release, and verify in production: the worker logs `DBOS launched` and no error logs of the send workflows
+## 2. backend: runtime and DBOS transaction (release 1)
 
-## 3. specification: the wire field
+- [ ] 2.1 Upgrade to DBOS v1.11.0 with its migration if any; `TestDBOSMigrationsMatchModule` passes
+- [ ] 2.2 `start()` always records the enqueue; test a replay after the deadline
+- [ ] 2.3 `ownStatus` reads the attempt count unrecorded; test a recovered run sees the new count
+- [ ] 2.4 `usecase.Flow`: per-step retry policy and `Transaction` (bound `pgx.Tx`, stop gate); test one row after a stop between insert and record, none after a failure
+- [ ] 2.5 Stripe errors are stored as type, code, status, request id only
+- [ ] 2.6 Every workflow has a deadline; a test fails when a registered workflow is started without one
+- [ ] 2.7 Router redelivers `Unavailable` and `DeadlineExceeded` after 1 minute; drop the three per-consumer branches; database connection failure of the workflow client is `Unavailable`
+- [ ] 2.8 List every consumer that calls an external API directly, confirm a repeat each minute is safe, record it in design.md and fix what is not
 
-- [ ] 3.1 After 2.9, reserve field 13 of `entity.v1.Order` in place of `confirmation_send_time`, and release the proto; verify BSR generation succeeds
+## 3. backend: transactions and split steps (release 1)
 
-## 4. backend: drop the columns
+- [ ] 3.1 Move every database-only step to `Transaction`: unclaim, commit, revert commit, record capture, revert win, issue, checkout release, mark released, record the refund, cancel listings, dispute state, lottery draw outcome, resale draw, remove, remove-user, forget, passkey record and remove, Series create
+- [ ] 3.2 Split `refund-sold`, dispute accept and submit, concert search record-end, create-from-discovered; `Series` and signal ids are recorded before use; `Workflows.Start` leaves the settlement sweep step; under `Patched`
+- [ ] 3.3 Concert search: replace the self re-enqueue with the step's retry policy; test the scenarios of `search-new-concerts`
+- [ ] 3.4 `deliver-notification`: render, create Notification (transaction), one child workflow per `PushSubscription` with 24-hour retry; Web Push `Topic` from the tag
+- [ ] 3.5 `deliver-reminder`: id (user, sale, stage), steps split, `RecordSent` retried and returned
 
-- [ ] 4.1 Bump the generated types, remove the send time checks and the `Due` methods, and drop the four columns; verify `make lint-schema` and the migration tests
-- [ ] 4.2 Release, and verify in production: the migration is applied and no error names a dropped column
+## 4. backend: Email (release 1)
 
-## 5. specification: main spec Purposes
+- [ ] 4.1 `emails` migration, `Email` entity, `Email.Create`, `Email.Find` over the Postmark search, `email_id` metadata on the eleven send behaviors; adapter tests against a fake Postmark
+- [ ] 4.2 `EmailUseCase.Send` (`create` transaction, `send` with its retry policy, 1-minute wait on a recovered run); test every scenario of `usecase/email/send`; no step output holds a code or link
+- [ ] 4.3 Workflows `send-order-confirmation`, `send-lottery-loss`, `send-resale-entry-ended`, `send-resale-sold` replace the consumer sends; cancellation, refund, passkey change, verification, passkey link and `send-sign-in-links` use `EmailUseCase.Send`
+- [ ] 4.4 Stop writing the four send times and remove `Mark...Sent`; keep skipping a record that has one; one test per `send-*` that nothing is sent then
+- [ ] 4.5 Release, and verify in production: `DBOS launched`, no error logs of the send workflows, one confirmation email for a test purchase in the Postmark activity
 
-- [ ] 5.1 Remove the email send time rows from the `order`, `lottery-entry`, `resale-entry` and `resale-listing` Purposes, the Due and Mark calls from the four `send-*` sequence diagrams, the "fail and run again" note on an unavailable send from the diagrams of the six `send-*` usecases, and "Whether the email is due ... are the caller's" from the send behavior Purposes; verify `openspec validate --specs --strict` passes
+## 5. specification: the wire field
+
+- [ ] 5.1 Reserve field 13 of `entity.v1.Order` in place of `confirmation_send_time`, release the proto, verify BSR generation
+
+## 6. backend: drop the columns (release 2)
+
+- [ ] 6.1 Bump the generated types, remove the send time checks, the `Due` methods and the old `Patched` paths, drop the four columns; `make lint-schema` and migration tests
+- [ ] 6.2 Release, and verify in production: migration applied, no error names a dropped column
+
+## 7. specification: main spec Purposes
+
+- [ ] 7.1 Update the Purposes and sequence diagrams the delta does not replace: email send time rows of `order`, `lottery-entry`, `resale-entry`, `resale-listing`; the `send-*` diagrams; "stored status when the refresh fails" in `release-due-settlements`; `remove-empty-discovered-series`; `search-new-concerts`; `deliver-reminder`; `openspec validate --specs --strict` passes

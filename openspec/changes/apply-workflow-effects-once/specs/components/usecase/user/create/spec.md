@@ -4,7 +4,7 @@
 
 ### Requirement: A verification email follows every new user
 
-User.Create announces each new User it stores (components/entity/user/create); Create itself SHALL announce nothing. Each announced new User SHALL cause User.SendVerification to run for that User's provider user ID; when Create returns an existing User, nothing is announced or sent. The send SHALL go through EmailDelivery.Send with one delivery key, so the User gets one verification email. SendVerification SHALL be given to Send with a limit of 4 sends and no other retry; when Send fails, the send is given up. The User stays created. When User.Create fails with Unavailable because the new User cannot be announced, Create SHALL fail with Unavailable and no User is stored. When email verification is not configured, the announcement is accepted and no email is sent.
+User.Create announces each new User it stores (components/entity/user/create); Create itself SHALL announce nothing. Each announced new User SHALL cause User.SendVerification to run for that User's provider user ID; when Create returns an existing User, nothing is announced or sent. The send SHALL go through EmailUseCase.Send, so the User gets one verification email. SendVerification SHALL be given to Send with a limit of 4 sends and no other retry; when Send fails, the send is given up, which is reported for an admin. The User stays created. When User.Create fails with Unavailable because the new User cannot be announced, Create SHALL fail with Unavailable and no User is stored. When email verification is not configured, the announcement is accepted and no email is sent.
 
 #### Scenario: New user
 
@@ -18,7 +18,7 @@ User.Create announces each new User it stores (components/entity/user/create); C
 
 #### Scenario: Sending keeps failing
 
-- **WHEN** none of the 4 sends of EmailDelivery.Send is accepted or reported and it fails with Unavailable
+- **WHEN** none of the 4 sends of EmailUseCase.Send is accepted or reported and it fails with Unavailable
 - **THEN** the send is given up and the User stays created
 
 #### Scenario: Announcing fails
@@ -33,4 +33,4 @@ User.Create announces each new User it stores (components/entity/user/create); C
 
 #### Scenario: A send with an unknown outcome
 - **WHEN** the first try times out before the mail service accepted the email
-- **THEN** a later try sends it, more than 5 minutes after the first
+- **THEN** a later try sends it, at least 1 minute after the first
