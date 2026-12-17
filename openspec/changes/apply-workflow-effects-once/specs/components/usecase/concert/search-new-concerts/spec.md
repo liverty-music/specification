@@ -82,14 +82,14 @@ The background search SHALL call Concert.Search in attempts:
 
 #### Scenario: Daily run starts searches and ends
 - **WHEN** the daily run reaches 80 followed Artists that are due for a search
-- **THEN** each of them has a pending ConcertSearch and a started background search, and the run ends without waiting for any of them
+- **THEN** each of them has a pending ConcertSearch and a queued background search, and the run ends without waiting for any of them
 
 #### Scenario: Eight a minute
 - **WHEN** 20 background searches are ready to start at once
 - **THEN** 8 start at once, 8 more a minute later and the last 4 a minute after that
 
 #### Scenario: Waiting retries delay no one
-- **WHEN** 8 background searches that started 1 minute ago are waiting to retry after Unavailable and a ninth is ready to start
+- **WHEN** 8 background searches that started 61 seconds ago are waiting to retry after Unavailable and a ninth is ready to start
 - **THEN** the ninth starts without waiting for any of the 8 to end
 
 #### Scenario: Same search started twice
