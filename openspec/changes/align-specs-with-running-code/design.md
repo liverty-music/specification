@@ -44,6 +44,14 @@ The ranges were stated only by the removed requirement and by this table. `Coord
 
 No frontend release is cut for this change (2026-12-17). frontend `main` carries the pre-releases v1.195.0 to v1.198.0, which wait for the owner's preview check, so a release now would ship them to production. liverty-music/frontend#1315 adds tests only, so production behaves the same without it; it ships with the next release the owner promotes. The push-path build of the merge commit (`51e8ceac`, "Deploy Frontend") succeeded. The close-out does not wait for that release.
 
+### Backend findings
+
+Implemented in liverty-music/backend#1081 (2026-12-17).
+
+- "Country with one zone" has no database constraint: the reference data generator gives the zone. Its test reads `JP-13` and also checks that every non-region Area of a one-zone country has a zone.
+- "Lower-level Area in a region" was already rejected by `fk_area_memberships_member`; only the other two region rules needed the new constraints. Each of the three rejection tests failed with its constraint dropped.
+- `TicketFace` was used only by `Ticket.Face` and is removed with it. The story and usecase tests that read a face now assert the Ticket and User values directly.
+
 ## Risks / Trade-offs
 
 - [A frontend scenario loses coverage between the two merges] → the frontend tests merge first, then the backend removal.
