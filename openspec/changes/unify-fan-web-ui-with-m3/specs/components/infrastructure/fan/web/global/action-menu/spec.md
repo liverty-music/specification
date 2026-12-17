@@ -40,15 +40,16 @@ On the pages of the four navigation tabs (Home, Discover, My Artists, Tickets), 
 A single tap on the action menu SHALL toggle the action arc: the contributed actions laid out
 along an arc that follows the dominant thumb's sweep, with the action menu as the arc's tip.
 For a right-handed user the arc SHALL start at the action menu and curve upward and to the
-right in one sweep, as a quarter of an ellipse that rises more than it widens, so that
-each item sits higher and further right than the one before it. With up to four items their
-centres SHALL be about 60px apart on a quarter that widens to at least 0.8 of its height; with
-five or six they SHALL be about 56px apart on a taller quarter that fits a 320px screen. The first contributed action SHALL sit closest to the action menu.
+right in one sweep, along an arc of a circle that rises more than it widens, so that
+each item sits higher and further right than the one before it. Neighbouring items' centres
+SHALL be about 54px apart, whatever their number. The arc SHALL bend as far as the screen
+allows: its last item up to 150px to the side of the action menu, never closer than 16px to the
+screen's edge, and never past 56 degrees. The first contributed action SHALL sit closest to the action menu.
 Long-press or gesture activation SHALL NOT be required. Every action item SHALL be
 presented as a 48px circular icon **and** a short text label together; icon-only
 items SHALL NOT be allowed. Each label SHALL be one line. It SHALL sit on the outer side of
 its icon (away from the thumb): beside the icon low on the arc, and diagonally above it for
-the items high on the arc (the last quarter of its length). No label SHALL overlap any other
+the items where the arc has bent more than 35 degrees. No label SHALL overlap any other
 item's icon or label. Every item SHALL
 lie within the screen with at least a 16px margin. When collapsed, the action menu SHALL show
 an equalizer glyph (three vertical bars of different heights) 32px tall; when
@@ -62,9 +63,9 @@ expanded it SHALL show a close (`×`) affordance.
 
 #### Scenario: Items sit close along a curved arc
 
-- **WHEN** a fan opens the launcher with four items or fewer
-- **THEN** the centres of neighbouring items are 52px to 64px apart
-- **AND** the third item lies at least 0.3px to the dominant-hand side of the action menu for each px it lies above it
+- **WHEN** a fan opens the launcher with three to six items on a screen 320px to 390px wide
+- **THEN** the centres of neighbouring items are 52px to 56px apart, the first one at most 64px from the action menu
+- **AND** the last item lies at least 0.38px to the dominant-hand side of the action menu for each px it lies above it
 
 #### Scenario: Tapping again collapses the list
 

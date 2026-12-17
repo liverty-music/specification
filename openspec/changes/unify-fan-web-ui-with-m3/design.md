@@ -190,7 +190,7 @@ Decision (owner, after the preview check of v1.198.0): on My Artists the card si
 
 - My Artists has one scroll container holding the card and the table. The header is `position: sticky` and needs `z-index: 1`: the rows hold positioned elements later in the tree, `order` does not reorder positioned boxes, and a `thead` cannot follow its `tbody`. A card outside the scroll container was rejected: it would never scroll away (prompt-card "The card SHALL scroll with the list").
 - The compact card puts the close control beside the label and title and the action beside the description. With the Japanese line height it goes from 188px to 121px tall at 360px to 412px wide, and from 215px to 171px at 320px. M3 Cards gives 16dp left and right padding; the card keeps it.
-- Arc: up to four items take 60px steps on a 170 × 210px quarter ellipse (before: 87px apart on 130 × 330px). Five or six take 56px steps on 130 × 320px, because a wider one does not fit them on a 320px screen.
+- Arc: one circular arc for every length, computed in `thumb-arc.ts` from the item count and the screen's width (a CSS `path()` takes no viewport-relative length). Items are 54px apart (8px more before the first, to clear the FAB's focus ring). The bend is the largest that keeps the last item within `min(150px, half the screen - 40px)` to the side, up to 56 degrees: past that the labels stacked above the top items run into each other. Six items at 390px: the last one goes from 101px side and 322px up to 150px and 275px. A first fix with a fixed second ellipse for five and six items (130 × 320px) was rejected: it left the owner's menu on almost the same curve.
 
 ## Risks / Trade-offs
 

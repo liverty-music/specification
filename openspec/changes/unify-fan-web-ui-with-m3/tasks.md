@@ -40,7 +40,7 @@
 
 - [x] 4.13 (owner, preview check of v1.198.0) Put My Artists' prompt card above the hype header, which stays at the top once the card has scrolled away (design D14); verify with the `GuestSignUpCard` story and `prompt-card-flows.spec.ts`
 - [x] 4.14 (owner) Lay the prompt card out compactly on every screen; verify with the `FitsEveryPhoneWidthAndLanguage` story (at most 124px from 360px wide)
-- [x] 4.15 (owner) Set the action menu's items closer on a more curved arc; verify with `action-menu-arc.spec.ts` "Items sit close along a curved arc"
+- [x] 4.15 (owner) Set the action menu's items closer on a more curved arc; for every count; verify with `thumb-arc.spec.ts`, the six-item stories and `action-menu-arc.spec.ts` "Items sit close along a curved arc"
 - [ ] 4.16 Cut a new pre-release that supersedes v1.198.0 once 4.12 to 4.15 are merged; verify the preview serves its commit
 
 ## 5. frontend: release
