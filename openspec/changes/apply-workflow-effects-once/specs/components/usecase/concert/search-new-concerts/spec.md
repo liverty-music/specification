@@ -77,7 +77,7 @@ After recording the ConcertSearch as pending, SearchNewConcerts SHALL start the 
 The background search SHALL call Concert.Search in attempts:
 - Each attempt SHALL call Concert.Search once.
 - When Concert.Search fails with Unavailable or DeadlineExceeded, the next attempt SHALL start after a wait of 1 minute for the first retry, doubling with each further retry up to at most 1 hour, provided that it would start less than 20 hours after the search time. Otherwise no further attempt SHALL start.
-- At most 8 background searches SHALL start in any 1 minute across all backend processes. A started search SHALL NOT delay the start of another, whether it is calling Concert.Search or waiting to retry.
+- At most 8 background searches SHALL start in any 1 minute across all backend processes. A search SHALL count against that limit only for 1 minute after it starts, so one that has started, calling Concert.Search or waiting to retry, delays no later search for longer than that.
 - No attempt SHALL call Concert.Search 20 hours or more after the search time. The search then SHALL end as failed (see "The search is recorded").
 
 #### Scenario: Daily run starts searches and ends
