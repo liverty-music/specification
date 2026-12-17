@@ -89,6 +89,6 @@
 
 ## 14. frontend: picking concerts by tearing tickets (design.md decision 23)
 
-- [ ] 14.1 Build `timetable/pick` and open it from the share action when the live lineup holds fewer than 3 concerts, removing the empty preview's sample; verify the scenarios of "Picking concerts by tearing their tickets" and "Share an image of upcoming concerts" with tests and stories
-- [ ] 14.2 Draw a lineup with no Paid concert as the poster's line-up; verify with a test that fails before the change
+- [x] 14.1 Build `timetable/pick` and open it from the share action when the live lineup holds fewer than 3 concerts, removing the empty preview's sample; verify the scenarios of "Picking concerts by tearing their tickets" and "Share an image of upcoming concerts" with tests and stories
+- [x] 14.2 Draw a lineup with no Paid concert as the poster's line-up; verify with a test that fails before the change
 - [ ] 14.3 Publish the pre-release and verify on the preview hostname; the owner tries it on an Android phone and approves it (with 13.2), then promote (13.3)
