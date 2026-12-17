@@ -29,7 +29,11 @@ Deliver SHALL send the message (PushSubscription.Send) to every PushSubscription
 #### Scenario: Cancelled after one accepted send
 
 - **WHEN** Deliver is cancelled after the first of three sends was accepted and while the other two are being tried again
-- **THEN** the two go on until they are accepted or 24 hours have passed, and no browser gets the message twice
+- **THEN** the two go on until they are accepted or 24 hours have passed
+
+#### Scenario: Cancelled before the sends start
+- **WHEN** Deliver is cancelled before it starts any send
+- **THEN** no send is made
 
 #### Scenario: Push service down for a minute
 - **WHEN** a browser's push service answers 503 and accepts the send a minute later

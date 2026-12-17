@@ -50,6 +50,14 @@ A step whose action failed SHALL fail; it SHALL NOT end as successful with the f
 - **WHEN** the email provider refuses a send
 - **THEN** the workflow ends with that failure and is reported for an admin
 
+#### Scenario: Code carried by the step's email
+- **WHEN** a step issues a verification code and sends the email that carries it
+- **THEN** that counts as one effect, and the code is in no record of the step
+
+#### Scenario: Code that would be recorded
+- **WHEN** a code or a link has to be kept for a later step
+- **THEN** it is not issued as part of another step's send
+
 #### Scenario: Worker killed after a database write
 - **WHEN** the worker is killed right after a step wrote the database, and starts again
 - **THEN** the write is applied once and the step's result is the one of the first run
