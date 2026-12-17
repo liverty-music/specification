@@ -54,7 +54,7 @@ Every usecase that sends an email SHALL send it through Send, with its kind and 
 - **THEN** the step waits 1 minute before it asks Email.Find
 
 ### Requirement: A send that fails for the moment is tried again
-When Email.Find or the send behavior fails with Unavailable or DeadlineExceeded, the send step SHALL fail with it and be tried again: first after 1 minute, then at doubling intervals of at most 1 hour, until the process's deadline, which is 24 hours for an email. A caller SHALL NOT retry around Send. A caller MAY limit how often the step is tried. An email MAY be sent a second time when the mail service reports it only after the next try asked, when two runs of one process execute at the same time, when an admin runs the process again from its start, or when a send step runs again 45 days or more after an unrecorded send.
+When Email.Find or the send behavior fails with Unavailable or DeadlineExceeded, the send step SHALL fail with it and be tried again: first after 1 minute, then at doubling intervals of at most 1 hour, until the process's deadline, which is 24 hours for an email. A caller SHALL NOT retry around Send. A caller MAY limit how often the step is tried. An email MAY be sent a second time when the mail service reports it only after the next try asked, when two runs of one process execute at the same time, when an admin runs the process again from its start, or when a send step runs again after the mail service's retention period has passed since an unrecorded send.
 
 #### Scenario: Timeout after the mail service accepted
 - **WHEN** the send behavior fails with DeadlineExceeded although the mail service accepted the email

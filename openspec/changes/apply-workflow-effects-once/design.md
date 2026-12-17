@@ -6,7 +6,7 @@ See proposal.md. A backend workflow is an ordered list of steps run by DBOS. DBO
 - A failure is an error, retried by the step's retry policy ([Workflows](https://docs.dbos.dev/golang/tutorials/workflow-tutorial): "those should be performed in steps with configured retries"). The retry predicate of this backend is `Unavailable` or `DeadlineExceeded` (`internal/infrastructure/workflow/workflow.go`).
 - A step's retry count and wait are kept in memory only; after a restart the step starts from its first try at once.
 - `rdb.TracedPool` runs `Query`, `QueryRow` and `Exec` on a transaction bound to the context (`rdb/bound_tx.go`); `Begin` takes a connection of its own. DBOS v1.11.0 adds `dbos.PgxTx`; v1.10.0 cannot reach the transaction.
-- Postmark has no idempotency key. `GET /messages/outbound?metadata_<name>=<value>` finds sent messages by metadata; values hold 80 characters, messages are kept 45 days. Indexing measured on 2026-12-17: 3.0 to 14.8 seconds.
+- Postmark has no idempotency key. `GET /messages/outbound?metadata_<name>=<value>` finds sent messages by metadata; values hold 80 characters, messages are kept for the account's retention period, 45 days by default and 7 to 365 days with Postmark's Retention Add-on. Indexing measured on 2026-12-17: 3.0 to 14.8 seconds.
 
 ## Audit
 
@@ -110,7 +110,7 @@ This changes a living requirement: a waiting search now holds one of the 8 place
 
 ### Changes to running workflows
 
-Each workflow whose step list changes goes through `Patched`, so a run in flight at the deploy replays its old path. Old paths are removed with the second release.
+Each workflow whose step list changes goes through `Patched`, so a run in flight at the deploy replays its old path, which keeps the methods and columns it calls. The second release starts only once no run started before the first is unfinished or failed; it replaces `Patched` with `DeprecatePatch` and deletes the old paths. The `DeprecatePatch` calls are removed by a later issue.
 
 ### Preview and approval
 

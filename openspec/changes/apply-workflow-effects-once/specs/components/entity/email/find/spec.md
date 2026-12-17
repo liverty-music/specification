@@ -7,7 +7,7 @@ Email.Find asks the mail service whether it has the message of an Email.
 ## ADDED Requirements
 
 ### Requirement: Find reports a message the mail service has
-Find SHALL take an Email id and report the message id of a message carrying it, or that there is none. It SHALL fail with Unavailable when the mail service cannot be asked. The mail service reports a message for 45 days, and may report one only some seconds after accepting it.
+Find SHALL take an Email id and report the message id of a message carrying it, or that there is none. It SHALL fail with Unavailable when the mail service cannot be asked. The mail service reports a message for its retention period, 45 days unless the account changes it, and may report one only some seconds after accepting it.
 
 #### Scenario: Accepted email
 - **WHEN** Find runs 5 minutes after the mail service accepted a message carrying the id

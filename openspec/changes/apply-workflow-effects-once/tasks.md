@@ -1,6 +1,6 @@
 Every fix comes with a test that fails without it and passes with it.
 
-Tasks 1.5, 1.6, 1.8, 3.1 to 3.5 and 4.3 change the steps of a workflow. Each puts the change under `Patched`, with a test that a run recorded on the old path replays; 6.1 removes the old paths.
+Tasks 1.5, 1.6, 1.8, 3.1 to 3.5 and 4.3 change the steps of a workflow. Each puts the change under `Patched`, with a test that a run recorded on the old path replays. An old path keeps every method and column it calls until 6.1 removes it, so release 1 removes nothing an old path uses.
 
 ## 1. backend: temporary failures and recorded successes (release 1)
 
@@ -40,7 +40,7 @@ Tasks 1.5, 1.6, 1.8, 3.1 to 3.5 and 4.3 change the steps of a workflow. Each put
 - [ ] 4.1 `emails` migration, `Email` entity, `Email.Create`, `Email.Find` over the Postmark search, `email_id` metadata on the eleven send behaviors; adapter tests against a fake Postmark
 - [ ] 4.2 `EmailUseCase.Send` (`create` transaction, `send` with its retry policy, 1-minute wait on a recovered run); test every scenario of `usecase/email/send`; no step output holds a code or link
 - [ ] 4.3 Workflows `send-order-confirmation`, `send-lottery-loss`, `send-resale-entry-ended`, `send-resale-sold` replace the consumer sends; cancellation, refund, passkey change, verification, passkey link and `send-sign-in-links` use `EmailUseCase.Send`
-- [ ] 4.4 Stop writing the four send times and remove `Mark...Sent`; keep skipping a record that has one; one test per `send-*` that nothing is sent then
+- [ ] 4.4 Stop writing the four send times on the new paths (old paths still call `Mark...Sent`); keep skipping a record that has one; one test per `send-*` that nothing is sent then
 - [ ] 4.5 Release, and verify in production: `DBOS launched`, no error logs of the send workflows, one confirmation email for a test purchase in the Postmark activity
 
 ## 5. specification: the wire field
@@ -49,8 +49,9 @@ Tasks 1.5, 1.6, 1.8, 3.1 to 3.5 and 4.3 change the steps of a workflow. Each put
 
 ## 6. backend: drop the columns (release 2)
 
-- [ ] 6.1 Bump the generated types, remove the send time checks, the `Due` methods and the old `Patched` paths, drop the four columns; `make lint-schema` and migration tests
-- [ ] 6.2 Release, and verify in production: migration applied, no error names a dropped column
+- [ ] 6.1 Before anything else, confirm read-only in production that no workflow started before release 1 is unfinished or failed, resolving those that are. Then replace each `Patched` with `DeprecatePatch` and delete its old path (backend AGENTS.md "Durable workflows"), and file an issue to remove the `DeprecatePatch` calls later
+- [ ] 6.2 Bump the generated types, remove the send time checks, the `Due` and `Mark...Sent` methods, drop the four columns; `make lint-schema` and migration tests
+- [ ] 6.3 Release, and verify in production: migration applied, no error names a dropped column
 
 ## 7. specification: main spec Purposes
 
