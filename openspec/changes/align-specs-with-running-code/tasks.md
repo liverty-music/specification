@@ -17,4 +17,4 @@
 
 ## 3. specification
 
-- [ ] 3.1 Verify the change and archive it; verify the three removed spec directories are gone from `openspec/specs`
+- [x] 3.1 Verify the change and archive it; verify the three removed spec directories are gone from `openspec/specs`
