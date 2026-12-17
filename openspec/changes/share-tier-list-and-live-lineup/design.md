@@ -209,6 +209,10 @@ The owner reviewed the preview on Android, did not approve it, and approved this
 - To keep the lit HOME column clear of the words at 320 px and 375 px, it shows 3 empty cards and the panel of choices is at most 36% of the screen's height.
 - An artist's name takes up to two lines of its card in the Tier view; with one line, names such as "back number" were cut off at 360 px.
 
+### 23. Marking concerts by tearing tickets replaces the empty preview's sample (approved 2026-12-17)
+
+The owner rejected the sample of pressing the notification button shown by the empty preview, and approved an interactive HTML prototype instead: paper tickets stacked like a card deck, torn to the right to mark Tracking and thrown to the left to skip. It is a screen of its own, not a sheet. Skips are not stored: Ticket Journey has no status for them, and a skipped ticket only goes to the back of the stack. The ticket reuses the virtual ticket's inks, faces and layout, not the `virtual-ticket` component, which draws a purchased Ticket with its holder's details, a back side and WebGL effects. The paper sounds are synthesised in the audio engine (no audio asset), following the fan's sound setting. With no Paid concert the poster draws the marked concerts as its line-up, so that three torn tickets do not give a nearly empty poster. Ships through a preview (decision 16).
+
 ## Risks / Trade-offs
 
 - [An app such as X may accept only one image, or drop the text, from the share sheet on Android. Not verified.] → The owner tries it on the preview. With the hashtag only in the text, an app that drops the text posts the image without the hashtag; the image still names the app at the top.

@@ -5,7 +5,7 @@
 The live lineup images SHALL show the upcoming concerts of one calendar year that the fan's Ticket Journey marks as Paid, Tracking, Applied or Unpaid, and no other concert: not one marked Lost, and not one without a journey. The year SHALL be the current year in Japan, or the next one in December. The filters set on Timetable SHALL NOT change the images. Each concert SHALL show its date, its artist's name and its venue's name. When several Artists perform, the concert's artist SHALL be the one the fan follows at the highest hype level, the earliest in display order among equals, as in a Notification (components/entity/notification).
 
 There SHALL be two images of the same concerts, each carrying the app's name and the title 「2027 参戦予定」 (with the year in question), and no hashtag, closing line or address: the hashtag 「#2027年参戦予定」 goes into the text of the post (global/share-preview), and the address is the post's link. The height those took SHALL go to the concerts:
-- **Festival poster**: the artists as a festival's line-up, the name larger the higher the artist's hype level.
+- **Festival poster**: the artists as a festival's line-up, the name larger the higher the artist's hype level. Paid concerts form the line-up and the others stand under it in a smaller band; when no concert is Paid, the others form the line-up themselves, in outline and under 「チケット狙い中」.
 - **Festival timetable**: three columns, AWAY STAGE, NEARBY STAGE and HOME STAGE, chosen by the artist's hype level and not by the distance to the venue, and one row for each month that has a concert; concerts in the same column and month are stacked.
 
 In both, a Paid concert SHALL be drawn solid, and a Tracking, Applied or Unpaid concert in outline, named 「チケット狙い中」. An artist at Watch SHALL be drawn as one at Home. The images SHALL show at most 12 concerts, Paid ones first and the soonest first among each, and say how many more there are when they leave any out. No text SHALL overlap other text or run off an image.
@@ -40,35 +40,69 @@ In both, a Paid concert SHALL be drawn solid, and a Tracking, Applied or Unpaid 
 
 ### Requirement: Share an image of upcoming concerts
 
-Timetable SHALL offer a share action to a signed-in fan whenever it shows at least one upcoming concert, and SHALL NOT offer it to a guest: a guest has no Ticket Journey, so the images would always be empty, and account-only features are hidden from guests (stories/roam-app-as-guest "Account-Only Features Hidden, Not Blocked"). A guest shares the tier list from My Artists instead. The action SHALL open the share preview (global/share-preview) with the two live lineup images, the festival poster first. When the live lineup would show no concert, the preview SHALL instead say how to add one for that year, 「2027年に行きたいライブを開いて、チケット販売の通知を受け取ろう。ここに並びます」 (EN "Open a 2027 concert you want to see and get its ticket alerts. It will show up here."), and SHALL offer no share button. Under those words it SHALL show a sample of doing so when a followed artist has a concert of that year still to come: the card of the soonest such concert that is not first-party, its notification button pressed by a finger, and the festival poster with that concert. The sample only moves, cannot be pressed and saves nothing; with reduced motion it shows its end. While the fan's Ticket Journeys are being read the preview SHALL show its placeholder, and when they cannot be read it SHALL say so and offer to try again. The share's address SHALL carry the campaign values of a timetable share (stories/recommend-liverty-music-to-a-friend), and its usage analytics event SHALL state which images were shared and how many concerts they show.
+Timetable SHALL offer a share action to a signed-in fan whenever it shows at least one upcoming concert, and SHALL NOT offer it to a guest: a guest has no Ticket Journey, so the images would always be empty, and account-only features are hidden from guests (stories/roam-app-as-guest "Account-Only Features Hidden, Not Blocked"). A guest shares the tier list from My Artists instead.
+
+When the live lineup holds fewer than 3 concerts and there is a concert to offer (see "Picking concerts by tearing their tickets"), the action SHALL open that screen. Otherwise it SHALL open the share preview (global/share-preview) with the two live lineup images, the festival poster first; a live lineup with no concert and nothing to offer SHALL say 「2027年の参戦予定は、まだ空っぽ」 (with the year) and offer no share button. When the Ticket Journeys cannot be read the preview SHALL say so and offer to try again. The share's address SHALL carry the campaign values of a timetable share (stories/recommend-liverty-music-to-a-friend), and its usage analytics event SHALL state which images were shared and how many concerts they show.
 
 #### Scenario: Share the live lineup
 - **WHEN** a signed-in fan with 5 concerts in the live lineup uses the share action, keeps the poster selected and completes the share
 - **THEN** the share sheet receives the festival poster and the Welcome address with `utm_campaign=timetable`, and one share event with the outcome completed, the poster and 5 concerts is sent
 
+#### Scenario: Fewer than 3 concerts marked
+- **WHEN** a signed-in fan with 1 concert in the live lineup, and followed artists with other concerts that year, uses the share action
+- **THEN** the screen for picking concerts opens with that concert already among the stubs
+
+#### Scenario: Nothing left to offer
+- **WHEN** a signed-in fan with no marked concert of that year, and no concert to offer, uses the share action
+- **THEN** the preview says the year's plans are still empty, and offers no share button
+
 #### Scenario: A guest sees no share action
 - **WHEN** a guest opens a Timetable that shows 12 concerts
 - **THEN** the Timetable offers no share action
 
-#### Scenario: A fan has marked no concert
-- **WHEN** a signed-in fan with no Ticket Journey uses the share action
-- **THEN** the preview says to open a concert and get its ticket alerts, and offers no share button
-
-#### Scenario: Sample of adding one
-- **WHEN** a signed-in fan with no marked concert of 2027, and a followed artist with a concert on 2027-01-23, uses the share action
-- **THEN** the preview shows that concert's card, its notification button being pressed and a poster with the concert, and no Ticket Journey is created
-
-#### Scenario: Only another year is marked
-- **WHEN** a signed-in fan in December 2026 has marked only concerts in 2026 and uses the share action
-- **THEN** the preview says to open a 2027 concert and get its ticket alerts
-
 #### Scenario: Ticket Journeys cannot be read
 - **WHEN** a signed-in fan uses the share action and reading the Ticket Journeys fails
-- **THEN** the preview says the images could not be made and offers to try again, and does not say how to add a concert
+- **THEN** the preview says the images could not be made and offers to try again
 
 #### Scenario: Nothing to share
 - **WHEN** Timetable shows no upcoming concert
 - **THEN** the share action is not offered
+
+### Requirement: Picking concerts by tearing their tickets
+
+Timetable SHALL have a screen of its own, at `timetable/pick`, for a signed-in fan to mark concerts by tearing paper tickets; it is not a sheet, and going back returns to the Timetable. It SHALL offer the upcoming concerts of the live lineup's year by followed artists that have no Ticket Journey and are not first-party, those matching the fan's hype first and the soonest first, taking one concert of each artist before a second of any. It SHALL show them as a stack of tickets drawn like the virtual ticket, one on top, and three places for stubs holding the concerts already in the live lineup.
+
+Pulling the top ticket to the right SHALL tear it along its perforation: the stub stays, goes to the stubs and marks the concert Tracking. Pulling it to the left SHALL throw it away, saving nothing; it comes round again after the others. Without dragging, tapping the stub SHALL tear it, tapping 「見送る」 SHALL throw it away, and the right and left arrow keys SHALL do the same. Tapping a stub torn on this screen SHALL bring its ticket back and remove the Tracking; a stub of a concert marked earlier SHALL NOT be removable here. When saving or removing fails, the screen SHALL return to what is saved and say so. Tearing and throwing SHALL sound like paper unless the fan has turned sound off, and with reduced motion the tickets SHALL change without flying.
+
+When the stubs reach 3, or no concert is left to offer and at least 1 stub is held, the screen SHALL show the festival poster large, with 「共有する」, which hands the poster to the share sheet, and 「もっと追加」, which returns to the stack.
+
+#### Scenario: Tear a ticket
+- **WHEN** a fan pulls the top ticket to the right past the tear
+- **THEN** its stub joins the stubs, the concert is marked Tracking and the next ticket is on top
+
+#### Scenario: Throw a ticket away
+- **WHEN** a fan pulls the top ticket to the left
+- **THEN** the next ticket is on top and nothing is saved
+
+#### Scenario: Without dragging
+- **WHEN** a fan taps the stub of the top ticket, then taps 「見送る」
+- **THEN** the first concert is marked Tracking and the second is thrown away
+
+#### Scenario: Put a stub back
+- **WHEN** a fan taps a stub torn on this screen
+- **THEN** that ticket is on top again and the concert has no Ticket Journey
+
+#### Scenario: Saving fails
+- **WHEN** a fan tears a ticket and saving the Tracking fails
+- **THEN** the ticket is on top again, no stub is added and the screen says it could not be saved
+
+#### Scenario: The third stub
+- **WHEN** a fan with 2 concerts in the live lineup tears a ticket
+- **THEN** the festival poster with the 3 concerts is shown with 「共有する」 and 「もっと追加」
+
+#### Scenario: Going back
+- **WHEN** a fan on this screen goes back
+- **THEN** the Timetable is shown and the torn concerts are marked Tracking on it
 
 ## MODIFIED Requirements
 

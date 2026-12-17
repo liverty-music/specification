@@ -86,3 +86,9 @@
 - [x] 13.1 Publish the pre-release; verify on `https://preview.liverty-music.app` both onboarding stories as a guest, the tutorial screen, the home-area prompt and the Tier view, and that no console error appears
 - [ ] 13.2 Owner, on an Android phone: walk through both onboarding stories on the preview hostname, post the tier list, then one and both live lineup images, as far as the composer of X, LINE and Instagram (no need to publish), and approve the change; the session records in design.md which apps took two images and the text
 - [ ] 13.3 Promote the release; verify in production, read-only, that My Artists shows the swap tile and the Tier view's Share button and that PostHog receives `my_artists.view.changed` and `tier.shared`
+
+## 14. frontend: picking concerts by tearing tickets (design.md decision 23)
+
+- [ ] 14.1 Build `timetable/pick` and open it from the share action when the live lineup holds fewer than 3 concerts, removing the empty preview's sample; verify the scenarios of "Picking concerts by tearing their tickets" and "Share an image of upcoming concerts" with tests and stories
+- [ ] 14.2 Draw a lineup with no Paid concert as the poster's line-up; verify with a test that fails before the change
+- [ ] 14.3 Publish the pre-release and verify on the preview hostname; the owner tries it on an Android phone and approves it (with 13.2), then promote (13.3)
