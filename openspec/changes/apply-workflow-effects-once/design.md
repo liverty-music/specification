@@ -159,3 +159,7 @@ The router delivers a message again after 1 minute when its handler fails with `
 - Counters and signals move out of transaction steps: a retried transaction would count again. The signal of a batch and of a search is sent under an id recorded in a step before.
 - `Disputes.SendEvidence` returns the inquiry flag it sent for, and `RecordContested` matches it, so an escalation recorded between the two steps stays Open for its own answer (found by the commit review).
 - The settlement sweep already starts `Release` from the workflow body (the claim is the only step), so that part of 3.2 needed no change.
+
+### Gemini request limit against the search burst (task 3.3, measured 2026-12-18)
+
+The Service Usage API of `liverty-music-prod` (`generativelanguage.googleapis.com`, `consumerQuotaMetrics`, read only) lists "Generate content requests per model" for `gemini-4-hydrogen`, the model of the concert searcher: 1,000 a minute at the lowest paid tier, 2,000 a minute at paid tier 2 and 40,000 a minute at paid tier 3; the daily limit is 100,000 at paid tier 2. About 80 calls at once are far below the lowest of these, and the rate limiter of 8 starts a minute keeps the steady rate far below it too. The free tier (15 a minute) does not apply: the project is billed for the Gemini search SKU.
