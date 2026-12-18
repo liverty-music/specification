@@ -96,8 +96,9 @@
 
 ## 15. frontend: owner's check of production (design.md decision 24)
 
-- [ ] 15.1 Remove 「アカウント不要・30秒で体験」 and the Timetable line of the Welcome note, so that only a friend from a shared tier list reads a line; verify welcome "From a tier list on X", "From a Timetable share" and "Any other visitor" with a test that fails before the change
-- [ ] 15.2 Put the LED wall above a target that fills the screen, so that on Discovery it covers none of the bubble field, and check the other guide moments for the same overlap; verify guide-moment "The words do not cover the target" with a test that fails before the change
-- [ ] 15.3 Give the kept-off row the single label 「画像に載せない」 and drop 「（Hype はそのまま）」; verify my-artists "The kept-off row has one label" with a test that fails before the change
-- [ ] 15.4 Keep the fan on the Tier view after a share on the tier list story; verify recommend-liverty-music-to-a-friend "The friend makes a tier list first" and complete-onboarding "A friend on the tier list story reaches the Timetable by the bottom navigation" with a test that fails before the change
+- [x] 15.1 Remove 「アカウント不要・30秒で体験」 and the Timetable line of the Welcome note, so that only a friend from a shared tier list reads a line; verify welcome "From a tier list on X", "From a Timetable share" and "Any other visitor" with a test that fails before the change
+- [x] 15.2 Put the LED wall above a target that fills the screen, so that on Discovery it covers none of the bubble field, and check the other guide moments for the same overlap; verify guide-moment "The words do not cover the target" with a test that fails before the change
+- [x] 15.3 Give the kept-off row the single label 「画像に載せない」 and drop 「（Hype はそのまま）」; verify my-artists "The kept-off row has one label" with a test that fails before the change
+- [x] 15.4 Keep the fan on the Tier view after a share on the tier list story; verify recommend-liverty-music-to-a-friend "The friend makes a tier list first" and complete-onboarding "A friend on the tier list story reaches the Timetable by the bottom navigation" with a test that fails before the change
 - [ ] 15.5 Release the frontend and verify in production, read-only, that Welcome shows no account line and the Discovery tutorial leaves the bubbles clear
+  Released as frontend v1.203.0 (liverty-music/frontend#1320, merged without the Gemini review on the owner's word: quota). All frontend deployments run v1.203.0; the post-deploy smoke passed. Open: the owner's look at Welcome and the Discovery tutorial on Android.
