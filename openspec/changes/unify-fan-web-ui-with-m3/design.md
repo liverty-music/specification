@@ -162,7 +162,7 @@ The rule (config `proposal`/`design`) asks for the event that measures each chan
 |---|---|---|---|
 | `prompt_card.shown` (new) | `kind` (`sign_up`, `install`), `screen` (`timetable`, `my_artists`) | frontend | how often each card is seen |
 | `prompt_card.dismissed` (new) | `kind`, `screen` | frontend | how often it is closed |
-| `pwa.install.answered` (changed) | adds `placement` (`prompt_card`, `settings`, `action_menu`, `push_offer`, `post_signup`) | frontend | which place leads to an install |
+| `pwa.install.answered` (changed) | adds `placement` (`prompt_card`, `settings`, `action_menu`, `push_offer`, `post_signup`, `checkout`) | frontend | which place leads to an install |
 | `pwa.installed` | unchanged | frontend | installs |
 | `pwa.install.banner_shown` | retired (no banner), after the release | — | replaced by `prompt_card.shown` |
 | `auth.started` | unchanged; the card keeps the sources `timetable_prompt` and `my_artists_prompt` | frontend | sign-ups from the card |
@@ -194,13 +194,19 @@ Decision (owner, after the preview check of v1.198.0): on My Artists the card si
 - Arc: one circular arc for every length, computed in `thumb-arc.ts` from the item count and the screen's width (a CSS `path()` takes no viewport-relative length). Items are 54px apart (8px more before the first, to clear the FAB's focus ring). The bend is the largest that keeps the last item within `min(150px, half the screen - 40px)` to the side, up to 56 degrees: past that the labels stacked above the top items run into each other. Six items at 390px: the last one goes from 101px side and 322px up to 150px and 275px. A first fix with a fixed second ellipse for five and six items (130 × 320px) was rejected: it left the owner's menu on almost the same curve.
 - Labels turn with the arc (owner, after the preview check of v1.199.0): switching a label from beside its icon to diagonally above it at 35 degrees made a visible jump. The item now carries the arc's angle (`--turn`) and CSS places the label with `sin()` and `cos()`: its near end goes round the icon at that angle and the label grows upward from it.
 
+### Verification (2026-12-18)
+
+- The checkout completion screen kept its own install offer, which did nothing without a deferred browser prompt. It stays, because route/checkout requires it, and uses the one install path (D2) with the placement `checkout`.
+- The coach-mark delta is dropped: the shipped app draws the tutorial screen, and `share-tier-list-and-live-lineup` removes the coach-mark requirements.
+- The delta no longer changes the content fade ("Content that loads shows a skeleton and fades in"): only images take the 300 ms effects spring (D5).
+
 ## Risks / Trade-offs
 
 - [The install funnel's numbers break at the switch] → `pwa.install.answered` gains `placement` and the old banner event stops on the same release; the catalogue notes the date (task 6.1).
 - [Fewer sign-ups once the prompt can be closed] → the card comes back after the next follow or hype change; `prompt_card.dismissed` against `auth.started` shows the effect.
 - [The iOS guide cannot be verified on a real iPhone by the owner] → Playwright WebKit with an iPhone profile covers the guide's flow and the push-offer action; the standalone first launch is covered by a unit test of the detection and a story of the celebration.
 - [Bubble entrance costs frames on slow phones] → sprites are baked once per hue; the entrance is measured against the existing frame bounds on the reference setup (task 4.4).
-- [`share-tier-list-and-live-lineup` modifies the same requirement, stories/sign-up-or-sign-in "A sign-in from any screen resolves the account with Create"] → this change's block already carries that change's wording (the home-area prompt), so either archive order keeps both edits; the second archive re-checks the block against the living spec.
+- [`share-tier-list-and-live-lineup` modifies requirements this change also modifies or removes: app-shell (install dialog), bottom-nav-bar "Conditional Navigation Display", snack-bar, route/discovery "Following artists on Discovery", route/my-artists "Hype header legend stays above the scrolling list", complete-onboarding "Onboarding is one latched state" and sign-up-or-sign-in "A sign-in from any screen resolves the account with Create"] → this change archives first; the second archive merges its blocks into the living spec this change leaves, so neither edit is lost.
 - [Breaking a layout while moving the shared mechanisms] → each refactor task records the layout before and after (`bun run compare-layout`, AGENTS.md "Layout record").
 
 ## Migration Plan

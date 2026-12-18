@@ -32,10 +32,10 @@ The system SHALL conditionally show or hide the navigation bar based on the curr
 - **AND** the navigation bar SHALL NOT include a Settings tab
 
 #### Scenario: Navigation remains visible beneath area setup dialog
-- **WHEN** the first-visit area setup dialog is displayed on the Timetable
-- **THEN** the area setup dialog SHALL render in the browser's Top Layer (a `<dialog>` shown with `showPopover()`, the bottom-sheet convention)
+- **WHEN** the home-area prompt is displayed on the Timetable
+- **THEN** the prompt SHALL render in the browser's Top Layer
 - **AND** the bottom navigation bar SHALL remain in its normal grid position beneath the Top Layer
-- **AND** the `::backdrop` pseudo-element SHALL visually dim the entire page including the navigation bar
+- **AND** the navigation bar SHALL be dimmed with the rest of the page, which is dimmed except the HOME column
 
 #### Scenario: Timetable icon data attribute for coach mark targeting
 - **WHEN** the bottom navigation bar renders

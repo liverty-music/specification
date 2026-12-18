@@ -1,21 +1,5 @@
 ## MODIFIED Requirements
 
-### Requirement: Content that loads shows a skeleton and fades in
-
-While a screen or a section of it waits for data to show, it SHALL show grey placeholder shapes in the positions, and with the sizes, of the content that will replace them (a skeleton), instead of only a line of loading text or an empty area. The skeleton SHALL take the same space as the loaded content so that the layout does not move when the content arrives; where the loaded height follows the data (the number of entries, the steps of a form), the skeleton uses the shared placeholder row sizes and a small layout move is accepted. While earlier results are still on screen (a search being refined), they stay and no skeleton is added. When the content arrives it SHALL fade in over the skeleton's place in 300 ms without overshoot (Material 3's slow effects curve, the curve for opacity), and lists and grids SHALL fade in row by row rather than all at once. A skeleton SHALL NOT be used for a wait the fan started on purpose and for which a progress indicator already exists (a payment being confirmed, a file being sent). Under reduced motion the skeleton SHALL be still, and the content SHALL replace it through a fade of 100 ms or less.
-
-#### Scenario: List loads
-
-- **WHEN** the fan opens a list screen whose data takes 600 ms to arrive
-- **THEN** placeholder rows of the same height as the loaded rows are shown while the data is pending
-- **AND** the loaded rows fade in row by row, with no movement of the rows below or above them
-
-#### Scenario: Reduced motion
-
-- **WHEN** the fan has asked the system for reduced motion and a skeleton is shown
-- **THEN** the skeleton does not animate
-- **AND** the content replaces it through a fade of 100 ms or less
-
 ### Requirement: One list item
 
 Every row of a list in the fan app that shows an icon, a label, an optional line of supporting text and an optional caret, such as the rows of Settings and of the Concerts view's filter sheet, SHALL be the same list item, in the Material 3 layout: at least 56 px tall, 16 px of space at both ends, a 24 px leading icon, the label in the body-large style and the supporting text under it in the body-medium style. A setting's current state (the language, the plan, the area) SHALL be the row's supporting text, so it reads as part of the row and is never set smaller than a line of description. The list item SHALL NOT have a separate value at the trailing edge: Material 3 sets that place in the label-small style, which is meant for meta text such as a count. A row without an icon SHALL keep the leading place, so labels line up with those of the rows with an icon on the same screen; a list none of whose rows has an icon, on a surface where no other row has one (such as the language choices), SHALL NOT keep the place. Supporting text that does not fit on one line SHALL wrap and be shown whole, except in a row that asks for one line cut with an ellipsis (rows told apart by their first words, such as the namesakes of Discovery's sheet). A row that does something on tap SHALL be a button or a link, with a state layer.
@@ -55,7 +39,7 @@ Every row of a list in the fan app that shows an icon, a label, an optional line
 
 ### Requirement: An image loaded from the network arrives once decoded
 
-Every artist or concert image the fan app loads from the network (the concert sheet's hero, the Concert page's cover and the ticket's image on Tickets) SHALL arrive the same way. While it loads, its box SHALL already have the size the image will give it and SHALL show the skeleton. Once the image has loaded and been decoded, it SHALL fade in over the skeleton in 300 ms without overshoot, and the fade SHALL run in full after the decode, not during it. When a newer image replaces the one loading (the fan opens another concert), the older one SHALL be dropped and SHALL NOT appear. When the image cannot be loaded, its box SHALL be removed and the surface SHALL show the layout it has without that image, with no skeleton left on screen. Under reduced motion the skeleton SHALL be still and the image SHALL replace it through a fade of 100 ms or less.
+Every artist or concert image the fan app loads from the network (the concert sheet's hero, the Concert page's cover and the ticket's image on Tickets) SHALL arrive the same way. While it loads, its box SHALL already have the size the image will give it and SHALL show the skeleton. Once the image has loaded and been decoded, it SHALL fade in over the skeleton in 300 ms without overshoot, and the fade SHALL run in full after the decode, not during it. When a newer image replaces the one loading (the fan opens another concert), the older one SHALL be dropped and SHALL NOT appear. When the image cannot be loaded, no skeleton SHALL stay and the surface SHALL show what it shows when there is no image (the Concert page its cover placeholder, the concert sheet its layout without a hero). Under reduced motion the skeleton SHALL be still and the image SHALL replace it through a fade of 100 ms or less.
 
 #### Scenario: Concert page cover arrives
 - **WHEN** the fan opens a Concert page whose cover takes 800 ms to load
@@ -63,7 +47,7 @@ Every artist or concert image the fan app loads from the network (the concert sh
 
 #### Scenario: Broken cover
 - **WHEN** the Concert page's cover image cannot be loaded
-- **THEN** no empty box and no skeleton stay; the page shows its layout without a cover
+- **THEN** no skeleton stays; the page shows the cover placeholder it shows for a concert without a cover
 
 #### Scenario: Ticket image
 - **WHEN** the fan opens Tickets and a ticket's image has loaded
@@ -159,7 +143,7 @@ A fan page that is not a full-bleed surface (a list of rows, the Timetable's gri
 
 ### Requirement: A sheet's actions are stacked at its full width
 
-The actions of a bottom sheet or dialog in the fan app SHALL be stacked in one column at the full width of the sheet's content, 8 px apart, with the main action first. A sheet with one action draws it the same way.
+The actions of a bottom sheet in the fan app SHALL be stacked in one column at the full width of the sheet's content, 8 px apart, with the main action first. A sheet with one action draws it the same way. A centred dialog is not a sheet and keeps Material 3's row of actions at its end.
 
 #### Scenario: A sheet with two actions
 

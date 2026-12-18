@@ -54,7 +54,8 @@ Installing SHALL be offered only in these places, each to a fan who is offered i
 - the 「ホーム画面に追加」 / "Add to home screen" row in Settings (route/settings);
 - the 「ホーム画面に追加」 / "Add to home screen" item of the action menu on the tab pages (action-menu);
 - on iOS and iPadOS, the place of a push offer, because push there reaches only an app opened from the home screen (notification-prompt);
-- the install step of the post-signup dialog (post-signup-dialog).
+- the install step of the post-signup dialog (post-signup-dialog);
+- the checkout's completion screen (route/checkout, "Outcome of placing the order").
 
 No surface SHALL be fixed to the bottom of the screen to offer installing, and no other screen SHALL offer it.
 
@@ -105,7 +106,7 @@ The guide SHALL be a sheet that presents adding the app to the home screen as se
 
 ### Requirement: Opening from the home screen for the first time is celebrated
 
-The first time the app runs from the home screen on a device, it SHALL show the celebration overlay with 「開演準備 OK！」 / "Ready for showtime!" before the screen it opens. When the fan is eligible for a push offer (notification-prompt "Push offer eligibility"), closing the celebration SHALL show the push offer as the first step of a sheet with the title 「新着ライブ、すぐ届けるね」 / "We'll bring you new shows right away", the action 「通知をオンにする」 and the text action 「あとで」. The celebration SHALL be shown once per device.
+The first time the app runs from the home screen on a device with a signed-in fan who completed onboarding, it SHALL show the celebration overlay with 「開演準備 OK！」 / "Ready for showtime!" before the screen it opens. When the fan is eligible for a push offer (notification-prompt "Push offer eligibility"), closing the celebration SHALL show the push offer as the first step of a sheet with the title 「新着ライブ、すぐ届けるね」 / "We'll bring you new shows right away", the action 「通知をオンにする」 and the text action 「あとで」. While another celebration or the post-signup dialog is open, or the navigation is hidden, the celebration SHALL wait until that is over. The celebration SHALL be shown once per device.
 
 #### Scenario: iPhone opened from the new icon
 - **WHEN** a signed-in fan who followed the guide opens the app from the new home-screen icon for the first time
@@ -133,7 +134,11 @@ Every text of the install offers, the guide and the celebration SHALL come from 
 
 ### Requirement: Installing is reported
 
-The fan app SHALL send one usage analytics event with the fan's answer each time the fan starts installing from an offer (accepted or dismissed in the browser's install dialog, or the guide opened where the browser offers no dialog), naming the place it was started from (the prompt card, Settings, the action menu, a push offer, or the post-signup dialog), and one event when the app is installed, whatever started the install. The events SHALL obey the analytics opt-out.
+The fan app SHALL send one usage analytics event with the fan's answer each time the fan starts installing from an offer (accepted or dismissed in the browser's install dialog, or the guide opened where the browser offers no dialog), naming the place it was started from (the prompt card, Settings, the action menu, a push offer, the post-signup dialog, or the checkout's completion screen), and one event when the app is installed, whatever started the install. The events SHALL obey the analytics opt-out.
+
+#### Scenario: Install from the checkout completion screen
+- **WHEN** a fan who is offered installing presses the add-to-home-screen button on the checkout's completion screen where the browser offers no install dialog
+- **THEN** the 開演準備 guide opens, and one answer event with the checkout as its place is sent
 
 #### Scenario: Install from the action menu
 - **WHEN** a fan presses 「ホーム画面に追加」 in the action menu and accepts the browser's install dialog

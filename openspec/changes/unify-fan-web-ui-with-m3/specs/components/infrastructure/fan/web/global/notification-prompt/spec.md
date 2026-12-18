@@ -14,7 +14,7 @@ After the fan answers the browser's push-permission request, the fan app SHALL s
 
 ### Requirement: Where the push offer appears
 
-The push offer SHALL appear only in these places: the first step of the post-signup sheet (stated by the post-signup dialog surface), the sheet after the first launch from the home screen (stated by home-screen-install), the hype snack on My Artists (stated by the My Artists screen), and next to the push line of the ticket section and of the out-of-range notice in the concert sheet (stated by the concert sheet surface). No other screen or surface SHALL show a push offer; the push toggle in Settings stays available at all times.
+The push offer SHALL appear only in these places: the first step of the post-signup sheet (stated by the post-signup dialog surface), the sheet after the first launch from the home screen (stated by home-screen-install), the hype snack on My Artists (stated by the My Artists screen), next to the push line of the ticket section and of the out-of-range notice in the concert sheet (stated by the concert sheet surface), and the checkout's completion screen (stated by the checkout screen). No other screen or surface SHALL show a push offer; the push toggle in Settings stays available at all times.
 
 #### Scenario: Offer after sign-up
 
