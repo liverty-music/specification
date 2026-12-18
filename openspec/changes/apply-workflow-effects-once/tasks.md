@@ -4,16 +4,16 @@ Tasks 1.5, 1.6, 1.8, 3.1 to 3.5 and 4.3 change the steps of a workflow. Each put
 
 ## 1. backend: temporary failures and recorded successes (release 1)
 
-- [ ] 1.1 Card authorization (`stripe_card_authorization.go`): 429, 503, 409 are `Unavailable`
-- [ ] 1.2 Stripe reads (transfers, refunds, reversals, disputes): 500, 502, 504 are `Unavailable` or `DeadlineExceeded`; money writes stay `Internal`
-- [ ] 1.3 Verification and passkey link senders keep the mail service's code; Zitadel adapters map unreachable and rate limit to `Unavailable`
-- [ ] 1.4 Web Push sender and Google Places map 429, 5xx, network and timeout to retried codes; a `ResourceExhausted` of `SearchPlaces` fails the `create-from-discovered` step as `Unavailable`
-- [ ] 1.5 `send-verification`: replace the `return false, nil` loop with the step's retry, 4 tries; the worker fails to start outside local without verification settings
-- [ ] 1.6 `release-due-settlements`: one step per Settlement with 3 tries, failures returned at the end; a failed `PayoutAccount.GetStatus` fails that Settlement
-- [ ] 1.7 Concert search: a failed Organizer check does not search; a failed start of create-from-discovered, status update or `MarkFound` is an error; a permanent failure ends the run as failed
-- [ ] 1.8 `record-passkey-change`: `Await` in the workflow body; only `NotFound`, a failed or a cancelled run lets the removal go on
-- [ ] 1.9 `Issue`: an `AlreadyExists` is success only when the `Order` is `Paid`
-- [ ] 1.10 `remove-empty-discovered-series`: retried for 1 hour, then failed
+- [x] 1.1 Card authorization (`stripe_card_authorization.go`): 429, 503, 409 are `Unavailable`
+- [x] 1.2 Stripe reads (transfers, refunds, reversals, disputes): 500, 502, 504 are `Unavailable` or `DeadlineExceeded`; money writes stay `Internal`
+- [x] 1.3 Verification and passkey link senders keep the mail service's code; Zitadel adapters map unreachable and rate limit to `Unavailable`
+- [x] 1.4 Web Push sender and Google Places map 429, 5xx, network and timeout to retried codes; a `ResourceExhausted` of `SearchPlaces` fails the `create-from-discovered` step as `Unavailable`
+- [x] 1.5 `send-verification`: replace the `return false, nil` loop with the step's retry, 4 tries; the worker fails to start outside local without verification settings
+- [x] 1.6 `release-due-settlements`: one step per Settlement with 3 tries, failures returned at the end; a failed `PayoutAccount.GetStatus` fails that Settlement
+- [x] 1.7 Concert search: a failed Organizer check does not search; a failed start of create-from-discovered, status update or `MarkFound` is an error; a permanent failure ends the run as failed
+- [x] 1.8 `record-passkey-change`: `Await` in the workflow body; only `NotFound`, a failed or a cancelled run lets the removal go on
+- [x] 1.9 `Issue`: an `AlreadyExists` is success only when the `Order` is `Paid`
+- [x] 1.10 `remove-empty-discovered-series`: retried for 1 hour, then failed
 - [ ] 1.11 Release and verify in production: worker ready, no new failed workflow
 
 ## 2. backend: runtime and DBOS transaction (release 1)

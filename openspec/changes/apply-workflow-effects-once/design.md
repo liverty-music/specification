@@ -53,7 +53,7 @@ sequenceDiagram
 
 - The key is `Email.id`, made by the first step and replayed from its record, so every try of `send` uses the same key. `Fork` from `send` keeps it; a run from the start makes a new `Email`.
 - Search and POST are in one step: a search recorded in an earlier step would replay "not found" and the POST would run again.
-- `send` has the retry policy first 1 minute, factor 2, at most 1 hour apart; the workflow deadline is 24 hours. 1 minute is above the measured indexing time. `send-verification` also limits the tries to 4.
+- `send` has the retry policy first 1 minute, factor 2, at most 1 hour apart; the workflow deadline is 24 hours. 1 minute is above the measured indexing time. `send-verification` also limits the tries to 4. Before release 1 moves it to `send`, its `send` step waits 64 seconds before the first retry: DBOS varies a retry interval by 5%, and 64 seconds stays above 1 minute.
 - A run taken up again after its process stopped waits 1 minute before the search, because DBOS restarts the step at once. The step reads its run's attempt count without recording it (see "Runtime").
 - `emails` holds `id`, `kind`, `create_time`. No address, subject or body.
 - Code or link emails (verification, passkey registration, sign-in links) are composed inside `send` after the search, so a code is issued only when the email is about to leave.
@@ -89,6 +89,10 @@ sequenceDiagram
 | passkey "await-added" | `Await` in the workflow body; only `NotFound`, a failed run and a cancelled run let the removal go on |
 
 `release-due-settlements` runs one step per Settlement with 3 tries, collects the failures and returns them at the end. A child workflow per Settlement would need an id that neither blocks a later eligible run nor reports the same broken Settlement every 5 minutes; the sweep already is that retry.
+
+A removal's wait for the addition that fails for any other reason than the three above ends the run as failed. The workflow client retries a database that cannot be reached until the wait times out, so this is an addition that has not ended or a lookup that failed for good.
+
+`remove-empty-discovered-series` retries its step with a first interval of 1 minute, factor 2 and 7 tries: the last try is 63 minutes after the first. The options are not recorded, so no patch is needed.
 
 ### Concert search retries its step
 
