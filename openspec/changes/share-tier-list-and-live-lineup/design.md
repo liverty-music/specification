@@ -34,32 +34,32 @@ Every decision below follows one rule taken from published research on onboardin
 
 | Arrival | Story |
 |---|---|
-| `utm_source=share` and `utm_campaign=tier` | Welcome → Discovery → 「次へ」 → My Artists, Tier view → Share → Timetable |
+| `utm_source=share` and `utm_campaign=tier` | Welcome → Discovery → 「次へ」 → My Artists, Tier view → Share, on the Tier view; the Timetable is one tap away on the bottom navigation |
 | anything else (advertisements, search, a live lineup image, a direct visit) | Welcome → Discovery → 「完成しました！」 → Timetable; the tier list comes later from My Artists |
 
-A friend who saw a tier list came to make one; showing them the Timetable first delays the thing they came for. A visitor from an advertisement came for concert alerts, which the Timetable shows. The story is chosen once, from the campaign values of the tab's first arrival, and kept on the device with the onboarding state until onboarding completes, because the landing visit itself is removed when analytics reads it. The onboarding state stays one latched yes/no (complete-onboarding): the story only changes where Discovery's link leads and where the tier list share leads next, and every screen stays reachable.
+A friend who saw a tier list came to make one; showing them the Timetable first delays the thing they came for. A visitor from an advertisement came for concert alerts, which the Timetable shows. The story is chosen once, from the campaign values of the tab's first arrival, and kept on the device with the onboarding state until onboarding completes, because the landing visit itself is removed when analytics reads it. The onboarding state stays one latched yes/no (complete-onboarding): the story only changes where Discovery's link leads, and every screen stays reachable. The share does not move the fan on (decision 24): the friend stays on the Tier view, as after closing the share, and onboarding completes when they reach the Timetable by the bottom navigation.
 
 ### 3. The home area is asked by one router hook, on the spot it changes
 
-Two screens need the home area (the Timetable places concerts by it; the Tier view's HOME row means it), and both asked for it with their own code. Each route now declares `needsHomeArea` in its route configuration, and one router hook checks the home on every navigation to such a route and opens the home-area prompt. A new screen that needs the home declares it; no screen checks it itself.
+Two screens need the home area (the Timetable places concerts by it; the Tier view's HOME row means it. Decision 21 later removed the Tier view's ask: only the Timetable needs it), and both asked for it with their own code. Each route now declares `needsHomeArea` in its route configuration, and one router hook checks the home on every navigation to such a route and opens the home-area prompt. A new screen that needs the home declares it; no screen checks it itself.
 
-The prompt replaces the sheet. It dims the screen except the spot whose meaning the home sets (the Timetable's HOME column, the Tier view's HOME row, the list view's Home dot), places its line and the existing `home-area-selector` beside the spot without covering it, and on the Timetable lets the concert cards fly into their columns once the home is chosen, so the fan sees what the choice did. It keeps the sheet's rules for who may close it, and it counts as an interruption for guide moments and the celebration, as the sheet did. The selector component is unchanged; only its container changes.
+The prompt replaces the sheet. It dims the screen except the spot whose meaning the home sets (the Timetable's HOME column; decision 21 removed the Tier view's row and the list view's dot), places its line and the existing `home-area-selector` beside the spot without covering it, and on the Timetable lets the concert cards fly into their columns once the home is chosen, so the fan sees what the choice did. It keeps the sheet's rules for who may close it, and it counts as an interruption for guide moments and the celebration, as the sheet did. The selector component is unchanged; only its container changes.
 
 ### 4. My Artists has two views; the Tier view is where hype is set for the tier list
 
 The first design kept the 🔥 dots as the only control and drew the tier list from them. The preview showed the cost: the fan cannot see the tier list while setting it, so a guest pressed Share with everyone in NEARBY. The Tier view shows the rows of the image and lets the fan move artists between them; a move between AWAY, NEARBY and HOME is a hype change, saved exactly as a change with the dots, so there is one hype and two ways to set it. Each row states what its level notifies, so the fan learns the hype levels from the place they are set, and the move needs no snack.
 
-Moves work by dragging or by tapping the artist and then the row; the tap path satisfies WCAG 2.5.7 (Dragging Movements), which the first design cited against dragging alone. The two views switch with a swap tile modelled on Discovery's, and the last view is remembered as on Discovery. The list view's Share button switches to the Tier view instead of opening the preview, so the fan always sees and can adjust the rows before posting.
+Moves work by dragging or by tapping the artist and then the row; the tap path satisfies WCAG 2.5.7 (Dragging Movements), which the first design cited against dragging alone. The two views switch with a swap tile modelled on Discovery's, and the last view is remembered as on Discovery. The Tier view carries the share under its rows, so the fan always sees and can adjust the rows before posting; the list view offers no share (decision 21).
 
 There is no 「未分類」 row. An earlier draft of this revision put new follows there so that the fan would have to place each one; the owner rejected it because many artists rightly stay at Nearby, and forcing an action for each is the cost a tier list should not have. New follows stay at the default Nearby and need no action.
 
-### 5. 「載せない」 is kept on the device, apart from hype
+### 5. 「画像に載せない」 is kept on the device, apart from hype
 
-A fan with 30 follows may want a tier list of the 10 they care to show, without turning off the alerts for the other 20. 「載せない」 holds those artists and Watch artists (Watch means no alerts, and posting "I would not go" is awkward). Which artists are kept off is a choice about one image, not about notifications, so it is kept on the device, for guests and signed-in fans alike, and is not sent to the server. It survives sign-up on the same device. A new device starts with no artist kept off; the image still shows only the artists the fan follows at Home, Nearby or Away.
+A fan with 30 follows may want a tier list of the 10 they care to show, without turning off the alerts for the other 20. 「画像に載せない」 holds those artists and Watch artists (Watch means no alerts, and posting "I would not go" is awkward). Which artists are kept off is a choice about one image, not about notifications, so it is kept on the device, for guests and signed-in fans alike, and is not sent to the server. It survives sign-up on the same device. A new device starts with no artist kept off; the image still shows only the artists the fan follows at Home, Nearby or Away.
 
 ### 6. One guide moment, on the Tier view
 
-The Tier view's moment `myArtists.tier` lights the first artist under NEARBY (under HOME when NEARBY is empty) with 「いちばんの推しを AWAY へ！」 when no follow has `HypeSetBy` FAN. Using `HypeSetBy` instead of "every level is Nearby" means a fan who once chose Nearby on purpose is not told again. The moment follows guide-moment as it is: it never blocks, so Share works while it shows, and any tap elsewhere ends it. The page shown to the owner had a 「あとで」 link in the bubble; it is left out because guide-moment forbids buttons in a moment and a tap anywhere already does what 「あとで」 would. The moments `timetable.myArtists` and `myArtists.hype` are removed (decision 1).
+The Tier view's moment `myArtists.tier` lights the first artist under NEARBY (under HOME when NEARBY is empty) with 「遠征してでも会いたいアーティストは AWAY へ！」 (decision 21) when no follow has `HypeSetBy` FAN. Using `HypeSetBy` instead of "every level is Nearby" means a fan who once chose Nearby on purpose is not told again. The moment follows guide-moment as it is: it never blocks, so Share works while it shows, and any tap elsewhere ends it. The page shown to the owner had a 「あとで」 link in the bubble; it is left out because guide-moment forbids buttons in a moment and a tap anywhere already does what 「あとで」 would. The moments `timetable.myArtists` and `myArtists.hype` are removed (decision 1).
 
 ### 7. The live lineup replaces the list of 6 concerts, for signed-in fans only
 
@@ -136,7 +136,7 @@ All are sent by the frontend. They carry no artist id, concert id or other fan d
 | Event | Properties | Answers |
 |---|---|---|
 | `share.preview.opened` | `kind` (`tier`, `timetable`), `item_count`, `trace_id?` | How many fans get as far as seeing their image |
-| `tier.shared` (changed) | `outcome`, `artist_count`, adds `excluded_count`, `trace_id?` | How many tier lists are posted, and whether fans use 「載せない」 |
+| `tier.shared` (changed) | `outcome`, `artist_count`, adds `excluded_count`, `trace_id?` | How many tier lists are posted, and whether fans use 「画像に載せない」 |
 | `timetable.shared` | `outcome`, `concert_count`, `images`, `trace_id?` | Which live lineup image fans post |
 | `my_artists.view.changed` (new) | `view` (`list`, `tier`), `source` (`swap_tile`, `share_button`, `onboarding`), `trace_id?` | How fans reach the Tier view |
 | `home_area.prompt.shown` (new) | `surface` (`timetable`, `my_artists`), `is_onboarding`, `trace_id?` | How many people are asked for a home, and where |
@@ -165,7 +165,7 @@ The change alters the UI, so approval is needed; the owner gives it on the previ
 - The 430 kB start-up budget holds by fetching the Tier view, the share preview and the follow-limit sheet outside the start-up download. The follow-limit sheet is fetched right after the first screen: fetched at the first refusal, it appeared late and the next tap closed it.
 - The story is chosen at start-up from the first arrival's campaign values and kept in `onboarding.story`.
 - Discovery's 「次へ」 link is named 「次へ Tier 表を作る」, because a name without the visible text fails WCAG 2.5.3 (the standard story's link is named the same way).
-- The locale writes half-width parentheses in 「画像に載せない (Hype はそのまま)」, where the my-artists spec shows full-width ones.
+- The locale wrote half-width parentheses in 「画像に載せない (Hype はそのまま)」, where the my-artists spec showed full-width ones. Decision 24 removes the note, so the difference is gone.
 
 ### 20. Findings while fixing the images, the guest screens and the dates
 
@@ -190,7 +190,7 @@ The owner reviewed the preview on Android, did not approve it, and approved this
 
 **The home area is asked on the Timetable only.** My Artists does not need it to set a hype level, so it no longer asks, and its row and dot spots and their two lines are removed. 「あとで」 is removed: everyone chooses before going on; the Settings sheet can still be closed. The line is 「あなたの HOME を選択してね。HOMEで開催されるライブがここに並ぶよ！」. The HOME column is the lit target and shows empty cards where lives will line up; the choices are at the bottom of the screen, full width.
 
-**The Tier view looks like the share image.** Title, a coloured level column on the left, and equal-sized artist cards in two columns from the left; a lone card is not stretched, in the image either. 「載せない」 stays below. Under the rows, 「この Tier 表を Share」 opens the share sheet of the device directly (the image is drawn beforehand; a browser that cannot share files downloads it). The page header's Share button and the tier list's preview sheet are removed, so `share.preview.opened` is no longer sent for the tier list. The Timetable keeps its preview sheet, because there are two images to choose from.
+**The Tier view looks like the share image.** Title, a coloured level column on the left, and equal-sized artist cards in two columns from the left; a lone card is not stretched, in the image either. 「画像に載せない」 stays below. Under the rows, 「この Tier 表を Share」 opens the share sheet of the device directly (the image is drawn beforehand; a browser that cannot share files downloads it). The page header's Share button and the tier list's preview sheet are removed, so `share.preview.opened` is no longer sent for the tier list. The Timetable keeps its preview sheet, because there are two images to choose from.
 
 **Moving a card starts at once.** Pointer Events with `touch-action: none` on the card and pointer capture; no long press. HTML Drag and Drop is not used: its standard does not define how a touch drag starts and a page cannot control it. Tap-then-row stays.
 
@@ -198,7 +198,7 @@ The owner reviewed the preview on Android, did not approve it, and approved this
 
 **No redirect for a returning guest.** `/` shows Welcome to every guest; this reverses frontend#854. A person who installed the app is expected to have an account.
 
-**Copy.** Welcome: 「あなただけの遠征 Tier 表を作ろう！」 and 「あなただけのタイムテーブルを作ろう！」. Tier guide: 「遠征してでも会いたいアーティストは AWAY へ！」. Image title: 「好きなアーティストのためなら」; HOME caption: 「HOMEエリアなら」; 「全国どこでも」 stays. 推し and 地元 are not used in any Japanese copy or in the web app manifest, and `make lint` fails on them.
+**Copy.** Welcome: 「あなただけの遠征 Tier 表を作ろう！」 (the Timetable's line was removed by decision 24). Tier guide: 「遠征してでも会いたいアーティストは AWAY へ！」. Image title: 「好きなアーティストのためなら」; HOME caption: 「HOMEエリアなら」; 「全国どこでも」 stays. 推し and 地元 are not used in any Japanese copy or in the web app manifest, and `make lint` fails on them.
 
 **Supported browsers** are the latest Safari and Chrome. The specs already say so; the frontend's AGENTS.md drops Firefox. Fallbacks that only Firefox needs are removed in a separate pull request, each after checking Safari.
 
@@ -213,12 +213,21 @@ The owner reviewed the preview on Android, did not approve it, and approved this
 
 The owner rejected the sample of pressing the notification button shown by the empty preview, and approved an interactive HTML prototype instead: paper tickets stacked like a card deck, torn to the right to mark Tracking and thrown to the left to skip. It is a screen of its own, not a sheet. Skips are not stored: Ticket Journey has no status for them, and a skipped ticket only goes to the back of the stack. The ticket reuses the virtual ticket's inks, faces and layout, not the `virtual-ticket` component, which draws a purchased Ticket with its holder's details, a back side and WebGL effects. The paper sounds are synthesised in the audio engine (no audio asset), following the fan's sound setting. With no Paid concert the poster draws the marked concerts as its line-up, so that three torn tickets do not give a nearly empty poster. Ships through a preview (decision 16).
 
+### 24. Owner's check of production on Android (2026-12-18)
+
+The owner opened the released frontend on Android and decided four changes. They supersede the parts of decisions 2, 21 and the Welcome copy that they contradict.
+
+- **Welcome carries no line about the account and no Timetable line.** 「アカウント不要・30秒で体験」 and 「あなただけのタイムテーブルを作ろう！」 are removed because they squeezed the sample timetable's area. The tier list line 「あなただけの遠征 Tier 表を作ろう！」 stays for a friend from a shared tier list. The requirement "Guest-Friendly Welcome Copy" is removed.
+- **A tutorial screen never covers what it explains.** On Discovery the LED wall stood over the first row of the bubble field, which is the target of 「気になるアーティストをタップしてフォローしよう！」. The wall now ends where a target that fills the screen begins, over the page header and the search bar, and runs off the top of the screen if it is taller than the room above. Every other guide puts the wall in the half of the screen the target is not in, and the rule "no part of the LED wall lies over the target" holds for all of them (global/guide-moment "The words do not cover the target").
+- **The kept-off row has one label.** 「（Hype はそのまま）」 is removed because a first-time visitor cannot understand it, and the row name 「載せない」 and its description 「画像に載せない」 become the single label 「画像に載せない」. The help's explanation of the row still says that its artists keep their Hype.
+- **A share does not move the fan.** After the friend shares the tier list, My Artists stays on the Tier view, as when the share is closed without posting. The Timetable stays on the bottom navigation, and onboarding completes when the friend reaches it there (stories/complete-onboarding). This follows the rule that onboarding forces no navigation.
+
 ## Risks / Trade-offs
 
 - [An app such as X may accept only one image, or drop the text, from the share sheet on Android. Not verified.] → The owner tries it on the preview. With the hashtag only in the text, an app that drops the text posts the image without the hashtag; the image still names the app at the top.
 - [The catalogue may hold few concerts for 2027. Not measured.] → A lineup of one concert is still drawn. The tier list, which needs no concert, is the main image for new visitors.
 - [A friend who opens the shared address in a new tab later, without campaign values, gets the standard story.] → They can still make a tier list from My Artists; the standard story is not worse than before.
-- [「載せない」 does not follow a signed-in fan to a new device.] → Decision 5: the image is the only thing it changes, and the new device shows every followed artist at its level.
+- [「画像に載せない」 does not follow a signed-in fan to a new device.] → Decision 5: the image is the only thing it changes, and the new device shows every followed artist at its level.
 - [Hashtags are provisional.] → They are translation strings; changing them is a text change.
 
 ## Migration Plan
@@ -231,4 +240,4 @@ The owner rejected the sample of pressing the notification button shown by the e
 
 Pre-release `v1.193.0` (frontend 4d509431) went to the preview hostname on 2026-12-12, when no other change held it. There a guest went from Welcome through Discovery and Timetable to the tier list preview, with no console error. The owner rejected it on 2026-12-13 for the reasons in Context.
 
-Rollback: release the previous frontend version. Nothing is stored on a server; 「載せない」 is kept on the device and ignored by an older version.
+Rollback: release the previous frontend version. Nothing is stored on a server; 「画像に載せない」 is kept on the device and ignored by an older version.

@@ -43,6 +43,12 @@ stateDiagram-v2
 - **THEN** onboarding SHALL still become completed
 - **AND** the latch SHALL NOT be gated on the celebration overlay actually rendering
 
+#### Scenario: A friend on the tier list story reaches the Timetable by the bottom navigation
+
+- **WHEN** a fan in onboarding on the tier list story (stories/recommend-liverty-music-to-a-friend), who follows at least one artist, shares the tier list and stays on the Tier view, then taps the Timetable on the bottom navigation
+- **AND** chooses a home area in the home-area prompt
+- **THEN** onboarding SHALL become completed, as for any other fan who reaches a meaningful first timetable
+
 #### Scenario: No latch for a zero-follow timetable arrival
 
 - **WHEN** a fan in onboarding with zero followed artists lands on the timetable (e.g. via deep link, served the empty-state CTA)

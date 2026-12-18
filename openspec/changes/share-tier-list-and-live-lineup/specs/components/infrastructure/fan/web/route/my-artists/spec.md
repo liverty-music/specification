@@ -29,15 +29,19 @@ The address SHALL be `/my-artists?view=tier` on the Tier view and `/my-artists` 
 
 ### Requirement: The Tier view
 
-The Tier view SHALL look like the tier list image. It SHALL show the image's title above four rows, top to bottom: AWAY, NEARBY and HOME, each holding the followed artists at that hype level, and 「載せない」, below them, holding the artists the fan keeps off the tier list image and every artist at Watch. Each row SHALL have a column on its left that names it, coloured by level for AWAY, NEARBY and HOME. Each artist SHALL be a card with its name in the artist's own colour, the colour derived from the artist's name alone ("Each artist has a stable color"), as in the image; a card in 「載せない」 SHALL also show its hype level. The cards SHALL be equal in size, in two columns filled from the left; a lone card SHALL keep the width of one column and SHALL NOT be stretched. Each of the three level rows SHALL state, under its name, which concerts reach the fan by push at that level, in the words of the help's tier table: AWAY 「全てのライブを通知」, NEARBY 「近くのライブも通知」, HOME 「HOMEエリアのライブを通知」; 「載せない」 SHALL state 「画像に載せない (Hype はそのまま)」. A row with no artist SHALL keep its height and show an empty drop area. Under the rows SHALL be the button that shares the tier list ("My Artists offers the tier list image"). The view SHALL scroll when its content is taller than the screen. The English locale SHALL show equivalent texts.
+The Tier view SHALL look like the tier list image. It SHALL show the image's title above four rows, top to bottom: AWAY, NEARBY and HOME, each holding the followed artists at that hype level, and 「画像に載せない」, below them, holding the artists the fan keeps off the tier list image and every artist at Watch. Each row SHALL have a column on its left that names it, coloured by level for AWAY, NEARBY and HOME. Each artist SHALL be a card with its name in the artist's own colour, the colour derived from the artist's name alone ("Each artist has a stable color"), as in the image; a card in 「画像に載せない」 SHALL also show its hype level. The cards SHALL be equal in size, in two columns filled from the left; a lone card SHALL keep the width of one column and SHALL NOT be stretched. Each of the three level rows SHALL state, under its name, which concerts reach the fan by push at that level, in the words of the help's tier table: AWAY 「全てのライブを通知」, NEARBY 「近くのライブも通知」, HOME 「HOMEエリアのライブを通知」. The row 「画像に載せない」 SHALL have one label, its name, and no text under it: the name says what the row does, and a first-time visitor cannot read a note about hype there. Its English label SHALL be 「Keep off the image」. A row with no artist SHALL keep its height and show an empty drop area. Under the rows SHALL be the button that shares the tier list ("My Artists offers the tier list image"). The view SHALL scroll when its content is taller than the screen. The English locale SHALL show equivalent texts.
 
 #### Scenario: Rows follow the hype levels
 - **WHEN** a fan with Vaundy at Away, King Gnu at Nearby, sumika at Home and Ado at Watch opens the Tier view
-- **THEN** Vaundy is under AWAY, King Gnu under NEARBY, sumika under HOME, and Ado under 「載せない」 with its level Watch
+- **THEN** Vaundy is under AWAY, King Gnu under NEARBY, sumika under HOME, and Ado under 「画像に載せない」 with its level Watch
 
 #### Scenario: Right after following
 - **WHEN** a guest who has just followed 6 artists opens the Tier view
 - **THEN** all 6 are under NEARBY, and AWAY and HOME show empty drop areas
+
+#### Scenario: The kept-off row has one label
+- **WHEN** a fan opens the Tier view
+- **THEN** the last row is labelled 「画像に載せない」 and has no text under its name, and no row says 「Hype はそのまま」
 
 #### Scenario: A lone card is not stretched
 - **WHEN** a row holds 3 artists
@@ -50,8 +54,8 @@ The fan SHALL move an artist to another row by dragging it onto the row, or by t
 | From | To | Effect |
 |---|---|---|
 | AWAY, NEARBY or HOME | another of these rows | the artist's hype level becomes that row's level, set by the fan, saved as a change made with the 🔥 dots is saved |
-| AWAY, NEARBY or HOME | 「載せない」 | the artist is kept off the tier list image on this device; the hype level does not change |
-| 「載せない」 | AWAY, NEARBY or HOME | the artist is no longer kept off the image, and its hype level becomes that row's level, set by the fan |
+| AWAY, NEARBY or HOME | 「画像に載せない」 | the artist is kept off the tier list image on this device; the hype level does not change |
+| 「画像に載せない」 | AWAY, NEARBY or HOME | the artist is no longer kept off the image, and its hype level becomes that row's level, set by the fan |
 
 A move SHALL show no hype snack, because the row already says what the level does. A move whose hype save fails SHALL put the artist back in its row and show the failure message. Which artists are kept off the image SHALL be kept on the device, for a guest and for a signed-in fan alike, and SHALL survive sign-up on the same device; unfollowing an artist SHALL forget it.
 
@@ -64,11 +68,11 @@ A move SHALL show no hype snack, because the row already says what the level doe
 - **THEN** the card follows the finger without the page scrolling, and the artist is under AWAY when the finger is lifted
 
 #### Scenario: Keep an artist off the image
-- **WHEN** a signed-in fan drags King Gnu from NEARBY onto 「載せない」
-- **THEN** King Gnu is under 「載せない」 with its level Nearby, its hype level is unchanged, and the tier list image no longer shows it
+- **WHEN** a signed-in fan drags King Gnu from NEARBY onto 「画像に載せない」
+- **THEN** King Gnu is under 「画像に載せない」 with its level Nearby, its hype level is unchanged, and the tier list image no longer shows it
 
 #### Scenario: Bring a Watch artist onto the image
-- **WHEN** a fan moves Ado, at Watch, from 「載せない」 to HOME
+- **WHEN** a fan moves Ado, at Watch, from 「画像に載せない」 to HOME
 - **THEN** Ado is under HOME and its hype level is Home
 
 #### Scenario: Save fails
@@ -99,7 +103,7 @@ Under the rows of the Tier view, My Artists SHALL show the button 「この Tier
 
 A tap SHALL open the device's share sheet directly, with no preview, and hand it in one share the tier list image of the rows as they are now, the hashtag `#遠征Tier表` as text, and the Welcome address carrying the campaign values of a tier list share (stories/recommend-liverty-music-to-a-friend). The image SHALL be drawn before the tap. The button SHALL be disabled until the image is ready, and while no artist is under AWAY, NEARBY or HOME. When the image cannot be made, My Artists SHALL say so and offer to try again. Where the browser cannot share files, the image SHALL be downloaded instead. When the fan cancels, the Tier view SHALL stay as it was; when the share fails, the app SHALL show an error snack. When the share ends, the app SHALL send one usage analytics event stating whether it completed, was cancelled or was downloaded, how many artists the image shows and how many are kept off it; it SHALL send no share preview event for the tier list.
 
-When a fan in onboarding whose story is the tier list (stories/recommend-liverty-music-to-a-friend "A friend from a tier list makes one first") completes a share or downloads the image, My Artists SHALL open the Timetable.
+A share, a download or a share the fan closes without posting SHALL leave the fan on the Tier view, whatever the fan's onboarding story: onboarding forces no navigation (stories/complete-onboarding), and the Timetable stays on the bottom navigation.
 
 #### Scenario: The list view offers no share
 - **WHEN** a fan is on the list view
@@ -114,7 +118,7 @@ When a fan in onboarding whose story is the tier list (stories/recommend-liverty
 - **THEN** the shared image shows that artist under AWAY
 
 #### Scenario: Everyone kept off the image
-- **WHEN** every followed artist is under 「載せない」
+- **WHEN** every followed artist is under 「画像に載せない」
 - **THEN** the button under the rows is disabled
 
 #### Scenario: Edit mode
@@ -135,10 +139,10 @@ When a fan in onboarding whose story is the tier list (stories/recommend-liverty
 
 ### Requirement: The tier list image
 
-The tier list image SHALL show three rows, AWAY, NEARBY and HOME in this order, each with a coloured level column on its left holding the level's name and its caption (AWAY 「全国どこでも」, NEARBY 「周辺まで」, HOME 「HOMEエリアなら」), and the artists in that row of the Tier view as cards with their names in their own colours. The cards of a row SHALL be equal in size and filled from the left; a lone card SHALL keep the width of one column and SHALL NOT be stretched. It SHALL NOT show an artist under 「載せない」. It SHALL show at most 30 artists, taken from AWAY first, then NEARBY, then HOME, and say how many more there are when it leaves any out. The rows SHALL be equal in height until one holds more artists than fit, and only then SHALL that row take height from the others. No name SHALL overlap another or be drawn in type smaller than 24 px on the 1080 px wide image; a name too wide at that size SHALL be cut with 「…」. It SHALL carry the app's name above the title 「好きなアーティストのためなら どこまで行く?」, and no hashtag, closing line or address: the hashtag goes into the text of the post (global/share-preview), and the address is the post's link. The height those took SHALL go to the rows. The image SHALL contain no photograph of an artist.
+The tier list image SHALL show three rows, AWAY, NEARBY and HOME in this order, each with a coloured level column on its left holding the level's name and its caption (AWAY 「全国どこでも」, NEARBY 「周辺まで」, HOME 「HOMEエリアなら」), and the artists in that row of the Tier view as cards with their names in their own colours. The cards of a row SHALL be equal in size and filled from the left; a lone card SHALL keep the width of one column and SHALL NOT be stretched. It SHALL NOT show an artist under 「画像に載せない」. It SHALL show at most 30 artists, taken from AWAY first, then NEARBY, then HOME, and say how many more there are when it leaves any out. The rows SHALL be equal in height until one holds more artists than fit, and only then SHALL that row take height from the others. No name SHALL overlap another or be drawn in type smaller than 24 px on the 1080 px wide image; a name too wide at that size SHALL be cut with 「…」. It SHALL carry the app's name above the title 「好きなアーティストのためなら どこまで行く?」, and no hashtag, closing line or address: the hashtag goes into the text of the post (global/share-preview), and the address is the post's link. The height those took SHALL go to the rows. The image SHALL contain no photograph of an artist.
 
 #### Scenario: Rows follow the Tier view
-- **WHEN** a fan has Vaundy under AWAY, King Gnu under NEARBY, sumika under HOME, Ado at Watch and Yorushika at Away kept under 「載せない」
+- **WHEN** a fan has Vaundy under AWAY, King Gnu under NEARBY, sumika under HOME, Ado at Watch and Yorushika at Away kept under 「画像に載せない」
 - **THEN** the image shows Vaundy under AWAY, King Gnu under NEARBY and sumika under HOME, and neither Ado nor Yorushika
 
 #### Scenario: Nothing below the rows

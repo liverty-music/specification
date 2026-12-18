@@ -63,6 +63,7 @@ The requirements of this surface about the look, the words and the sound apply t
 #### Scenario: The words do not cover the target
 - **WHEN** a guide moment is shown on a 320 px wide phone
 - **THEN** the whole line is readable on the screen and no part of the LED wall lies over the target
+- **AND** when the target fills the screen, as the bubble field of Discovery does, the wall ends where the target begins, over the page header, and covers none of it
 
 #### Scenario: Japanese message breaks at phrase boundaries
 - **WHEN** the line 「カードをタップして、チケットや会場をチェック」 takes two rows

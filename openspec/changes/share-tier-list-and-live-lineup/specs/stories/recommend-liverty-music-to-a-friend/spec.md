@@ -22,12 +22,14 @@ A guest SHALL be able to go from Welcome to a shared tier list without an accoun
 
 ### Requirement: A friend from a tier list makes one first
 
-A visitor whose first arrival in the tab carries `utm_source=share` and `utm_campaign=tier` SHALL follow the tier list story while onboarding: Welcome, then Discovery, whose onboarding progress leads with 「次へ」 to My Artists' Tier view, then the tier list's share, then the Timetable. Every other visitor SHALL follow the standard story: Welcome, then Discovery, then the Timetable, and makes a tier list later from My Artists. The story SHALL be chosen from the campaign values of the first arrival, as they survive the move to the device's browser (global/browser-handoff), and SHALL NOT change while the fan is onboarding. Each screen of either story SHALL stay reachable from the bottom navigation, as onboarding forces no navigation (stories/complete-onboarding).
+A visitor whose first arrival in the tab carries `utm_source=share` and `utm_campaign=tier` SHALL follow the tier list story while onboarding: Welcome, then Discovery, whose onboarding progress leads with 「次へ」 to My Artists' Tier view, then the tier list's share, on the Tier view. Every other visitor SHALL follow the standard story: Welcome, then Discovery, then the Timetable, and makes a tier list later from My Artists. The story SHALL be chosen from the campaign values of the first arrival, as they survive the move to the device's browser (global/browser-handoff), and SHALL NOT change while the fan is onboarding. Each screen of either story SHALL stay reachable from the bottom navigation, as onboarding forces no navigation (stories/complete-onboarding).
 
 #### Scenario: The friend makes a tier list first
 - **WHEN** a friend opens the shared address, taps [Get Started], follows 5 artists and taps 「次へ」
 - **THEN** My Artists opens on the Tier view with no home-area prompt, and the Tier view's guide moment appears
 - **WHEN** the friend moves one artist to AWAY, taps 「この Tier 表を Share」 and completes the share
+- **THEN** My Artists stays on the Tier view
+- **WHEN** the friend taps the Timetable on the bottom navigation
 - **THEN** the Timetable opens, and asks for the home area
 
 #### Scenario: A visitor from an advertisement
