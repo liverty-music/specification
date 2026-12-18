@@ -111,7 +111,7 @@ Accepted: more than 8 calls can run at once (at most one per due Artist, about 8
 ### Runtime
 
 - `start()` (`internal/infrastructure/workflow/client.go`) reads the clock before recording its enqueue and returns without a step when the deadline passed, which breaks replay. It always records the enqueue.
-- `ownStatus` reads the attempt count with `ListWorkflows` inside a workflow, which DBOS records as a step, so a recovered run sees the old count. It is read without recording.
+- `ownStatus` reads the attempt count with `ListWorkflows` inside a workflow, which DBOS records as a step, so a recovered run sees the old count. It is read without recording. DBOS v1.11.0 records a listing made with the workflow context as the step `DBOS.listWorkflows`, so every run started before this change holds it as its first step: the unrecorded read goes under `Patched`, and an older run keeps the recorded one.
 - `usecase.Flow` gains a per-step retry policy.
 - Errors stored by DBOS keep type, code, status and request id of a Stripe error, not its full JSON (which may hold a `PaymentIntent` with `client_secret`; whether the live response does is unverified).
 - Every workflow gets a deadline: emails and pushes 24 hours, reminders the reminder's expiry, money and dispute workflows 7 days, scheduled runs their interval or 1 day.
