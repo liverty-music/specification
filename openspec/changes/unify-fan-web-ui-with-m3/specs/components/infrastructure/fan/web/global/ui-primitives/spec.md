@@ -140,7 +140,7 @@ When a screen of the fan app cannot load what it shows, it SHALL show one page e
 
 ### Requirement: Every page has one side gutter and one centred column
 
-A fan page that is not a full-bleed surface (a list of rows, the Timetable's grid, Discovery's bubble field) SHALL keep 16 px between its content and each side of the screen (the margin of a compact window in Material 3), and SHALL centre its content in a column that stops growing at 36rem. A page of long text (the licences, the terms, the privacy policy and the commercial-transactions notice) SHALL have the same gutter and be centred in a column of 70 characters.
+A fan page that is not a full-bleed surface (a list of rows, the Timetable's grid, Discovery's bubble field) SHALL keep 16 px between its content and each side of the screen, and SHALL centre its content in a column that stops growing at 36rem. A page of long text (the licences, the terms, the privacy policy and the commercial-transactions notice) SHALL have the same gutter and be centred in a column of 70 characters.
 
 #### Scenario: A page on a phone
 

@@ -77,5 +77,6 @@ stateDiagram-v2
 #### Scenario: A link to the timetable below 100%
 
 - **WHEN** a fan in onboarding with no followed artist opens `/timetable` from a link or a notification
-- **THEN** the timetable SHALL be displayed with its empty state
+- **THEN** the timetable SHALL be displayed, not Discovery
+- **AND** its empty state SHALL be shown once no home-area prompt is open over it
 - **AND** the empty state SHALL say that followed artists' concerts appear there and offer the way to Discovery

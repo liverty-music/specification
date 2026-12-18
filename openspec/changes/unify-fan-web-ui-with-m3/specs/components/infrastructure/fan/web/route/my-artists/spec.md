@@ -12,7 +12,7 @@ When the fan switches between the list and the Tier view with the swap tile, the
 
 ### Requirement: Hype header legend stays above the scrolling list
 
-The My Artists list view SHALL display a header row showing hype tier icons and labels above the artist rows. The list SHALL scroll as one: what opens it above the header (the prompt card) scrolls away, and the header SHALL then stay at the top of the list, with no row drawn over it. The header SHALL remain the column header of the artist table for assistive technology.
+The My Artists list view SHALL display a header row showing hype tier icons and labels above the artist rows. The list SHALL scroll as one: what opens it above the header (the prompt card) scrolls away, and the header SHALL then stay at the top of the list, with no row drawn over it, except during a removed row's exit animation in a browser without nested view-transition groups. The header SHALL remain the column header of the artist table for assistive technology.
 
 #### Scenario: Header renders with 4 columns
 
