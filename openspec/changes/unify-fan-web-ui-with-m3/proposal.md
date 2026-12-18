@@ -54,6 +54,8 @@ web.dev's "Patterns for promoting PWA installation" advises keeping install prom
 - `stories/sign-up-or-sign-in`: sign-up starts from the prompt card instead of the banners.
 - `stories/track-ticket-journey`: the later sign-up in two scenarios starts from the prompt card.
 - `stories/set-hype-for-an-artist`: a guest's hype change shows the sign-up card again.
+- `stories/complete-onboarding`: the Timetable tab stays on Discovery below 100% of the onboarding progress.
+- `stories/roam-app-as-guest`: the timetable stays reachable by its address; its tab is held below 100%.
 
 No entity, entity behaviour or usecase changes: every change is in the fan web app.
 
