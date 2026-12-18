@@ -5,7 +5,7 @@
 The live lineup images SHALL show the upcoming concerts of one calendar year that the fan's Ticket Journey marks as Paid, Tracking, Applied or Unpaid, and no other concert: not one marked Lost, and not one without a journey. The year SHALL be the current year in Japan, or the next one in December. The filters set on Timetable SHALL NOT change the images. Each concert SHALL show its date, its artist's name and its venue's name. When several Artists perform, the concert's artist SHALL be the one the fan follows at the highest hype level, the earliest in display order among equals, as in a Notification (components/entity/notification).
 
 There SHALL be two images of the same concerts, each carrying the app's name and the title 「2027 参戦予定」 (with the year in question), and no hashtag, closing line or address: the hashtag 「#2027年参戦予定」 goes into the text of the post (global/share-preview), and the address is the post's link. The height those took SHALL go to the concerts:
-- **Festival poster**: the artists as a festival's line-up, the name larger the higher the artist's hype level. Paid concerts form the line-up and the others stand under it in a smaller band; when no concert is Paid, the others form the line-up themselves, under 「チケット狙い中」.
+- **Festival poster**: the artists as a festival's line-up, the name larger the higher the artist's hype level. With 4 artists or fewer, and no concert in the band, each artist SHALL have a line of its own and the whole line-up SHALL grow, by up to 2.4 times, to fill the room between the title and the crowd, keeping the order of the sizes; with more, the poster keeps the sizes of the samples. Paid concerts form the line-up and the others stand under it in a smaller band; when no concert is Paid, the others form the line-up themselves, under 「チケット狙い中」.
 - **Festival timetable**: three columns, AWAY STAGE, NEARBY STAGE and HOME STAGE, chosen by the artist's hype level and not by the distance to the venue, and one row for each month that has a concert; concerts in the same column and month are stacked.
 
 In both, every concert SHALL be drawn in one style, in its artist's colour (the poster's names with their glow, the timetable's cards filled), whether it is Paid or not (the owner's check of 2026-12-18: white outlines looked poor); a Tracking, Applied or Unpaid concert differs only by its place, under 「チケット狙い中」 where the poster has a band. An artist at Watch SHALL be drawn as one at Home. The images SHALL show at most 12 concerts, Paid ones first and the soonest first among each, and say how many more there are when they leave any out. No text SHALL overlap other text or run off an image.
@@ -13,6 +13,10 @@ In both, every concert SHALL be drawn in one style, in its artist's colour (the 
 #### Scenario: Ticket Journey decides what is drawn
 - **WHEN** a fan in December 2026 has a 2027 concert marked Paid, one marked Tracking, one marked Lost and one with no journey
 - **THEN** both images show the Paid concert and the Tracking concert in one style, the Tracking one under 「チケット狙い中」 where the poster has a band, and neither of the others
+
+#### Scenario: A poster of few artists fills its area
+- **WHEN** a fan has 3 concerts of 3 artists at Nearby
+- **THEN** the poster shows the 3 names one to a line down the middle, each larger than a Nearby name of the samples, and the lines end above the crowd
 
 #### Scenario: Every concert has one style
 - **WHEN** a fan has one Paid concert and four Tracking concerts
