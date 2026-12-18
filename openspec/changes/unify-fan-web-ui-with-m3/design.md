@@ -200,6 +200,8 @@ Decision (owner, after the preview check of v1.198.0): on My Artists the card si
 - The coach-mark delta is dropped: the shipped app draws the tutorial screen, and `share-tier-list-and-live-lineup` removes the coach-mark requirements.
 - The delta no longer changes the content fade ("Content that loads shows a skeleton and fades in"): only images take the 300 ms effects spring (D5).
 
+- "Frame budget holds" is not met by v1.201.0 (task 4.4, measured 2026-12-18: Windows Chrome 157 over CDP, Intel D3D11, 412 x 1200 at DPR 2, 4x CPU, 50 artists, `scripts/measure-discovery-frames.ts`): entrance p95 has a median of 50.1 ms over 5 runs (100.2, 50.1, 50.1, 50, 50.1) against a bound of 34 ms, with the idle control at p50 16.7 ms and p95 16.8 ms. The build before the bleed-in (2c09d2fa) misses too (66.6 and 50.0 ms), so the start-up cost causes it and the bleed-in does not. Decision (owner, 2026-12-18): keep the bound and make the start-up faster in this change, under task 4.4.
+
 ## Risks / Trade-offs
 
 - [The install funnel's numbers break at the switch] → `pwa.install.answered` gains `placement` and the old banner event stops on the same release; the catalogue notes the date (task 6.1).
