@@ -135,3 +135,18 @@ Each workflow whose step list changes goes through `Patched`, so a run in flight
 - [A Settlement, send or search with a permanent failure] is now reported to an admin where it was silent; expect more reports at first.
 - [Recipient address in the `create` output] same database as its source, deleted with the run after 30 days.
 - [A failed run whose cause was a wrong address] must be run from the start, not from `send`.
+
+## Consumers that call an external API (task 2.8)
+
+The router delivers a message again after 1 minute when its handler fails with `Unavailable` or `DeadlineExceeded`, as often as it takes. Read at backend `954b97ab`, every consumer whose handler calls an external API itself, and whether a repeat each minute is safe:
+
+| Consumer | External call | A repeat each minute |
+|---|---|---|
+| `artist_consumer` `VerifyMBID` | MusicBrainz read | Safe: a read, and the write checks that the MBID is still unverified. MusicBrainz allows one request per second. |
+| `artist_image_consumer` `SyncArtistImage` | fanart.tv read | Safe: a read, then an overwrite of the same artist's images. |
+| `series_image_consumer` `Process` | Cloud Storage read and write | Safe: the variants are written under their ids, the cut-over is one transaction, and a request whose original is already deleted ends without an error. |
+| `analytics_consumer` | PostHog capture | Safe: PostHog's `uuid` of the announcement drops a second capture. |
+| `order_paid`, `lottery_entry_result` (loss), `resale_entry` (ended), `resale_listing_refunded` (sold), `cancellation_notice` | email send | Safe only until 4.3: each send records its send time after the provider accepted, so a provider that accepts and then times out sends a second email. Task 4.3 replaces these sends with the workflows of 4.2, whose email id is looked up at the provider before a repeat. |
+| `ticket_journey_tracking_consumer` `DiscoverOnTracking` | Gemini grounded search | **Not safe**: Gemini bills a search that timed out, and the search is recorded only after it succeeded, so a search that always times out would be paid every minute. The consumer returns such a failure as `Internal` (text only), which keeps the earlier behaviour: 3 tries in the router, then the poison queue; the daily run searches the series again. Fixed with a test in 2.8. |
+
+`follow_search`, `notification`, `checkout`, `passkey`, `lottery_cancellation`, `lottery_entry_entered` and `ticket_sale_announcement` call no external API themselves: they start a workflow or write the database.

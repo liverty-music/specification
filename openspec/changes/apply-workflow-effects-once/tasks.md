@@ -18,14 +18,14 @@ Tasks 1.5, 1.6, 1.8, 3.1 to 3.5 and 4.3 change the steps of a workflow. Each put
 
 ## 2. backend: runtime and DBOS transaction (release 1)
 
-- [ ] 2.1 Upgrade to DBOS v1.11.0 with its migration if any; `TestDBOSMigrationsMatchModule` passes
-- [ ] 2.2 `start()` always records the enqueue; test a replay after the deadline
-- [ ] 2.3 `ownStatus` reads the attempt count unrecorded; test a recovered run sees the new count
-- [ ] 2.4 `usecase.Flow`: per-step retry policy and `Transaction` (bound `pgx.Tx`, stop gate); test one row after a stop between insert and record, none after a failure
-- [ ] 2.5 Stripe errors are stored as type, code, status, request id only
-- [ ] 2.6 Every workflow has a deadline; a test fails when a registered workflow is started without one
-- [ ] 2.7 Router redelivers `Unavailable` and `DeadlineExceeded` after 1 minute; drop the three per-consumer branches; database connection failure of the workflow client is `Unavailable`
-- [ ] 2.8 List every consumer that calls an external API directly, confirm a repeat each minute is safe, record it in design.md and fix what is not
+- [x] 2.1 Upgrade to DBOS v1.11.0 with its migration if any; `TestDBOSMigrationsMatchModule` passes
+- [x] 2.2 `start()` always records the enqueue; test a replay after the deadline
+- [x] 2.3 `ownStatus` reads the attempt count unrecorded; test a recovered run sees the new count
+- [x] 2.4 `usecase.Flow`: per-step retry policy and `Transaction` (bound `pgx.Tx`, stop gate); test one row after a stop between insert and record, none after a failure
+- [x] 2.5 Stripe errors are stored as type, code, status, request id only
+- [x] 2.6 Every workflow has a deadline; a test fails when a registered workflow is started without one
+- [x] 2.7 Router redelivers `Unavailable` and `DeadlineExceeded` after 1 minute; drop the three per-consumer branches; database connection failure of the workflow client is `Unavailable`
+- [x] 2.8 List every consumer that calls an external API directly, confirm a repeat each minute is safe, record it in design.md and fix what is not
 
 ## 3. backend: transactions and split steps (release 1)
 
