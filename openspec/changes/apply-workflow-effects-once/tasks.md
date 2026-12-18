@@ -14,7 +14,7 @@ Tasks 1.5, 1.6, 1.8, 3.1 to 3.5 and 4.3 change the steps of a workflow. Each put
 - [x] 1.8 `record-passkey-change`: `Await` in the workflow body; only `NotFound`, a failed or a cancelled run lets the removal go on
 - [x] 1.9 `Issue`: an `AlreadyExists` is success only when the `Order` is `Paid`
 - [x] 1.10 `remove-empty-discovered-series`: retried for 1 hour, then failed
-- [ ] 1.11 Release and verify in production: worker ready, no new failed workflow
+- [x] 1.11 Release and verify in production: worker ready, no new failed workflow
 
 ## 2. backend: runtime and DBOS transaction (release 1)
 
