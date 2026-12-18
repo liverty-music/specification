@@ -90,7 +90,7 @@ sequenceDiagram
 
 `release-due-settlements` runs one step per Settlement with 3 tries, collects the failures and returns them at the end. A child workflow per Settlement would need an id that neither blocks a later eligible run nor reports the same broken Settlement every 5 minutes; the sweep already is that retry.
 
-A removal's wait for the addition that fails for any other reason than the three above ends the run as failed. The workflow client retries a database that cannot be reached until the wait times out, so this is an addition that has not ended or a lookup that failed for good.
+In the body no step retries the wait, so the removal waits again, one blocking wait after another, while the addition has not ended; the workflow deadline bounds it. A wait that fails for any other reason than the three above ends the run as failed.
 
 `remove-empty-discovered-series` retries its step with a first interval of 1 minute, factor 2 and 7 tries: the last try is 63 minutes after the first. The options are not recorded, so no patch is needed.
 
