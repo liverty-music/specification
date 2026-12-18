@@ -24,7 +24,7 @@ Judged not to violate the rules: Stripe `Capture` and `Release` send no key but 
 
 ### Database writes are transaction steps
 
-`usecase.Flow` gains `Transaction`. The infrastructure flow runs it with `dbos.RunAsTransaction`, binds `dbos.PgxTx(tx)` to the context and holds the same stop gate as `Step`. **Every step that only writes the product database uses it**, also where a second run happens to be harmless today, so no step needs a separate argument for why it may stay plain.
+`usecase.Flow` gains `Transaction`. The infrastructure flow runs it with `dbos.RunAsTransaction`, binds `dbos.PgxTx(tx)` to the context and holds the same stop gate as `Step`. The system database is the product database, so DBOS needs no table of its own for this. DBOS v1.11.0 waits between the tries of a step inside its transaction, so `Transaction` records a failed try as a step and sleeps durably between tries; a serialization failure, a deadlock or a lost connection is tried again by DBOS in a new transaction without a record. **Every step that only writes the product database uses it**, also where a second run happens to be harmless today, so no step needs a separate argument for why it may stay plain.
 
 Only `Query`, `QueryRow` and `Exec` join the bound transaction. A repository method that begins its own transaction must use the bound one instead (nested as a savepoint) before it is called inside `Transaction`; a test per such method rolls the outer transaction back and checks that nothing is stored.
 
