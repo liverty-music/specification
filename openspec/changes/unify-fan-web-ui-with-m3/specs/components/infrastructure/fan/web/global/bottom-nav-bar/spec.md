@@ -23,8 +23,7 @@ The system SHALL conditionally show or hide the navigation bar based on the curr
 #### Scenario: Navigation shown during onboarding (discover, timetable, my-artists)
 - **WHEN** the user is on the Artist Discovery, Timetable, or My Artists route during onboarding
 - **THEN** the system SHALL display the bottom navigation bar
-- **AND** navigation SHALL be restricted by the existing route guards (`AuthHook.canLoad()`)
-- **AND** the system SHALL NOT apply additional click prevention on the navigation bar
+- **AND** each tab SHALL open its screen when tapped, except the Timetable tab while the Discovery progress is below 100% (story complete-onboarding, "Onboarding is one latched state")
 
 #### Scenario: Navigation shown on post-onboarding routes
 - **WHEN** the user is on the Timetable or post-onboarding routes
