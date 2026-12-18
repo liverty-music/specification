@@ -9,9 +9,15 @@ How a backend workflow, a business process written as ordered steps, survives a 
 
 A workflow that was started SHALL run to its end even when the process running it stops. When that process starts again, the workflow SHALL continue with the step after its last completed one; a completed step SHALL NOT run again, and its recorded result SHALL be used instead. Starting a workflow again with the id of one that exists SHALL NOT start a second run: the caller SHALL get the existing run and its result.
 
+A workflow worker that is stopping SHALL start no further step and SHALL record each running step that ends within 20 seconds, so that step does not run again and its effect, such as an email, is not repeated. A step still running after that, or running when the process is killed without a stop, runs again.
+
 #### Scenario: Worker stops between two steps
 - **WHEN** the workflow worker stops after the first of two steps of a workflow completed and starts again
 - **THEN** the workflow runs only its second step and ends
+
+#### Scenario: Worker stops while a step runs
+- **WHEN** the workflow worker is told to stop while a step that sends a message runs, and the step ends within 20 seconds
+- **THEN** its result is recorded, no further step starts, and the next worker continues with the following step without sending the message again
 
 #### Scenario: Same workflow started twice
 - **WHEN** two API servers start a workflow with the same id at the same time
