@@ -23,7 +23,7 @@ The owner reviewed the revised preview on Android, did not approve it, and appro
   - 「画像に載せない」 keeps an artist off the image without changing its hype; it is kept on the device. Watch artists start there.
   - 「この Tier 表を Share」 under the rows hands the image straight to the device's share sheet, with no preview. The page header has no Share button.
   - The first time a fan who never set a hype opens the Tier view, one guide moment suggests moving an artist the fan would travel for to AWAY, and a finger shows the card being carried there.
-- **Fewer interruptions.** The guide moments on the My Artists tab and on the 🔥 dots are removed. A guest gets no hype snack, because the sign-up banner is the one prompt to sign up on a screen.
+- **Fewer interruptions.** The guide moments on the My Artists tab and on the 🔥 dots are removed. A guest gets no hype snack, because the sign-up card is the one prompt to sign up on a screen.
 - **Tier list image (遠征 Tier 表).** It shows the Tier view's rows and leaves out 「画像に載せない」. It carries the app's name and the title, and no hashtag, closing line or address; the hashtag goes into the post's text.
 - **Live lineup images (参戦予定).** Timetable's share action makes a festival poster and a festival timetable of the concerts the fan marked in their Ticket Journey. They replace the list of the next 6 concerts. Guests no longer see the action, since they have no Ticket Journey. The images lose the hashtag, the closing line and the address, as the tier list does.
 - **Share preview.** A new bottom sheet shows the two live lineup images before they are posted, so that the fan posts either one or both at once. The tier list has no preview.
@@ -64,7 +64,7 @@ Out of scope:
 - `components/infrastructure/fan/web/route/discovery`: 「次へ」 leads a friend from a tier list to the Tier view, and past concerts do not count as found.
 - `components/infrastructure/fan/web/route/welcome`: the line for a friend; the sample shows no past concert; the demo's guide uses the tutorial screen; a returning guest is no longer redirected.
 - `components/infrastructure/fan/web/global/home-area-selector`: one router hook and the in-place home-area prompt, on the Timetable only.
-- `components/infrastructure/fan/web/global/signup-prompt-banner`: one sign-up prompt on a screen.
+- `components/infrastructure/fan/web/global/prompt-card`: one sign-up prompt on a screen.
 - `components/infrastructure/fan/web/global/i18n`: a code outside Japan shows its country's name; 推し and 地元 are rejected in Japanese copy and the manifest.
 - `components/infrastructure/fan/web/global/celebration-overlay`, `global/guide-moment`, `stories/complete-onboarding`, `stories/sign-up-or-sign-in`: the home-area prompt replaces the home-area sheet.
 - `components/infrastructure/fan/web/global/guide-moment`: every guide is the tutorial screen.

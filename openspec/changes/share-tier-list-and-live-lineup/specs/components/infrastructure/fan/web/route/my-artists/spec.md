@@ -2,7 +2,7 @@
 
 ### Requirement: My Artists has a list view and a Tier view
 
-My Artists SHALL offer two views of the same followed artists: the list view, where each row has the 🔥 dots, and the Tier view (see "The Tier view"). A swap tile SHALL switch between them, for guests and signed-in fans alike. It SHALL have the same position on the screen and the same size as Discovery's swap tile (route/discovery "Swap tile switches between the Artists view and the Concerts view"), mirrored in left-handed mode, and SHALL sit above a visible banner. The tile SHALL follow Discovery's swap tile in look and motion (two arrows in a loop, the glyph of the view on screen large and the other view's glyph as a small badge, no text label, the same switching motion and its reduced-motion fade); the list view's glyph SHALL be three stacked lines and the Tier view's glyph three stacked bars of falling length. Its accessible name SHALL name the view a tap leads to: 「Tier 表」 on the list view and 「リスト」 on the Tier view (English: "Tier list" and "List").
+My Artists SHALL offer two views of the same followed artists: the list view, where each row has the 🔥 dots, and the Tier view (see "The Tier view"). A swap tile SHALL switch between them, for guests and signed-in fans alike. It SHALL have the same position on the screen and the same size as Discovery's swap tile (route/discovery "Swap tile switches between the Artists view and the Concerts view"), mirrored in left-handed mode. The tile SHALL follow Discovery's swap tile in look and motion (two arrows in a loop, the glyph of the view on screen large and the other view's glyph as a small badge, no text label, the same switching motion and its reduced-motion fade); the list view's glyph SHALL be three stacked lines and the Tier view's glyph three stacked bars of falling length. Its accessible name SHALL name the view a tap leads to: 「Tier 表」 on the list view and 「リスト」 on the Tier view (English: "Tier list" and "List").
 
 The address SHALL be `/my-artists?view=tier` on the Tier view and `/my-artists` on the list view; switching SHALL rewrite it without adding a history entry. Without `view=tier` in the address, My Artists SHALL open on the view the fan used last on the same device, and on the list view when the device keeps nothing. Choosing Edit in the action menu SHALL switch to the list view and enter edit mode there.
 
@@ -202,7 +202,7 @@ When a hype level change made with the 🔥 dots on the list view applies for a 
 
 The English locale SHALL show equivalent texts. Push is on for this browser when the fan allowed notifications and this browser is registered for push.
 
-When push is on, the snack for a level SHALL appear only the first time the fan picks that level on this device; later picks of the same level show no snack. When push is off, the snack SHALL appear on every change, except that Watch shows no snack then. A guest SHALL see no hype snack: the sign-up banner is the guest's one prompt to sign up (global/signup-prompt-banner "One sign-up prompt on a screen"). A move in the Tier view shows no snack ("Moving an artist in the Tier view"). A change whose save fails SHALL show the failure message and no hype snack. Several changes to the same artist in a row SHALL leave only the latest snack for that artist on screen.
+When push is on, the snack for a level SHALL appear only the first time the fan picks that level on this device; later picks of the same level show no snack. When push is off, the snack SHALL appear on every change, except that Watch shows no snack then. A guest SHALL see no hype snack: the sign-up card is the guest's one prompt to sign up (global/prompt-card "One sign-up prompt on a screen"). A move in the Tier view shows no snack ("Moving an artist in the Tier view"). A change whose save fails SHALL show the failure message and no hype snack. Several changes to the same artist in a row SHALL leave only the latest snack for that artist on screen.
 
 #### Scenario: First pick of Away with push on
 
@@ -232,7 +232,7 @@ When push is on, the snack for a level SHALL appear only the first time the fan 
 #### Scenario: Guest picks Home
 
 - **WHEN** a guest sets ヨルシカ to Home with the 🔥 dots
-- **THEN** the change applies and no snack appears, and the sign-up banner stays the only prompt to sign up
+- **THEN** the change applies and no snack appears, and the sign-up card stays the only prompt to sign up
 
 #### Scenario: Quick changes to one artist
 

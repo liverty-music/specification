@@ -6,7 +6,7 @@ After a sign-in from any screen, when the app remembers no account for the signe
 
 #### Scenario: New fan signs up after choosing a home
 
-- **WHEN** a guest who chose home JP-13 during onboarding and uses the app in Japanese signs up from the Timetable banner
+- **WHEN** a guest who chose home JP-13 during onboarding and uses the app in Japanese signs up from the Timetable's sign-up card
 - **THEN** a new account is created with home JP-13 and preferred language `ja`, and the app uses it from then on
 
 #### Scenario: Sign-up from the concert page without a home

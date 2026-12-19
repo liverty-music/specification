@@ -4,7 +4,7 @@ See proposal.md for the motivation. This design was revised on 2026-12-14, after
 
 - Right after following, every artist is at the default Nearby. A guest who pressed Share then got a tier list with one full row and two empty ones. Two guide moments in a row (the My Artists tab, then the 🔥 dots) were meant to fix this, and stacked on top of the celebration and the home-area sheet.
 - The home-area sheet opens on arrival at the Timetable and My Artists with no explanation of what the home changes (`home-area-selector` "A person without a home is asked on the Timetable and My Artists").
-- On My Artists after a guest's hype change, the hype snack with its 「Sign Up」 action sat above the sign-up banner: two prompts to sign up at once.
+- On My Artists after a guest's hype change, the hype snack with its 「Sign Up」 action sat above the sign-up prompt: two prompts to sign up at once.
 - The guest Tickets tab shows 「読み込みに失敗しました」: `TicketService/List` and `ResaleListingService/List` answer 401 to a guest (`tickets-route.ts` `load`), while roam-app-as-guest "Guest navigates to Tickets after timetable" requires the empty state.
 - Timetable cards show raw codes for venues outside Japan (`TW-TPE`, `SG-01`, `AU-VIC`, `AU-NSW`, `US-CA`, `US-NY`, `KR-41` seen on the preview): `displayName` in `src/entities/user.ts` returns the code when it is not a Japanese prefecture.
 - `ConcertService.ListByArtist(s)` returns past and upcoming concerts (usecase list-by-artist "Past concerts included"). Timetable drops the past ones, but Welcome's sample does not (it showed July 2026 on 2026-12-13), and Discovery's follow lookup counts them: back number, whose only concerts were in September 2026, got 「開催予定のライブが見つかりました！」 and counted toward the onboarding progress.
@@ -118,7 +118,7 @@ The proposal page suggested a link preview image for a shared tier list. It is l
 
 ### 13. One sign-up prompt on a screen
 
-The sign-up banner is shown to every guest on the Timetable and My Artists. The hype snack's 「Sign Up」 action for guests duplicated it, so guests get no hype snack; in the Tier view nobody does, because the rows say what each level does. The rule is written once, in signup-prompt-banner, so that a later surface does not add a second prompt.
+The sign-up card is shown to every guest on the Timetable and My Artists. The hype snack's 「Sign Up」 action for guests duplicated it, so guests get no hype snack; in the Tier view nobody does, because the rows say what each level does. The rule is written once, in prompt-card, so that a later surface does not add a second prompt.
 
 ### 14. Defects found in the review, by class
 
@@ -236,8 +236,11 @@ The owner opened the released frontend on Android and decided four changes. They
 2. Frontend works from `main`, which already holds the first implementation (#1272); the revision's tasks change that code. **Any frontend release from `main` before the revision lands ships the rejected first version**: no frontend release is cut for other work until section 11 of tasks.md, unless the owner asks for one.
 3. A frontend preview waits while `prepare-fan-web-for-public-launch` holds one.
 4. Target: promoted to production by 2026-12-28.
-5. **This change is archived after `prepare-fan-web-for-public-launch`.** Its deltas for route/timetable, global/page-help and the story modify requirements which that change adds. If the two meet in another order, `openspec archive` refuses.
+5. **This change is archived after `prepare-fan-web-for-public-launch`, `unify-fan-web-ui-with-m3` and `add-playful-motion-to-fan-web`.** The first adds the requirements that this change's deltas for route/timetable, global/page-help and the story modify. The other two change or remove requirements that this change also modifies (read on 2026-12-19): `stories/sign-up-or-sign-in` "A sign-in from any screen resolves the account with Create", `stories/complete-onboarding` "Onboarding is one latched state", `route/my-artists` "Hype header legend stays above the scrolling list", `route/discovery` "Following artists on Discovery", `global/bottom-nav-bar` "Conditional Navigation Display", `global/coach-mark` (the two requirements this change removes), `global/celebration-overlay` "Two-Tier Celebration Overlay", `route/timetable` "Concert sheet" and `global/app-shell` "The install dialog shows what the app offers" (which `unify-fan-web-ui-with-m3` renames, so this change's delta already uses the new name). A MODIFIED requirement replaces the whole text, so once those changes are archived this change's copies are merged with theirs before archiving, and `openspec archive` is the check that none was missed. The rule for banners moved to `global/prompt-card` for the same reason: `unify-fan-web-ui-with-m3` removes the banners.
 
 Pre-release `v1.193.0` (frontend 4d509431) went to the preview hostname on 2026-12-12, when no other change held it. There a guest went from Welcome through Discovery and Timetable to the tier list preview, with no console error. The owner rejected it on 2026-12-13 for the reasons in Context.
 
 Rollback: release the previous frontend version. Nothing is stored on a server; 「画像に載せない」 is kept on the device and ignored by an older version.
+
+@spec-manual components/infrastructure/fan/web/global/i18n "Registry of deprecated terms maintained in this spec" -- the registry is the table of this spec; no code reads it, and the lint test verifies the two terms it lists, so a reviewer reads the table when the requirement changes
+@spec-manual components/infrastructure/fan/web/global/i18n "Adding a new deprecated term" -- a rule for how the team edits this spec; the lint test then fails on the new term, and a reviewer checks that its row was added alongside

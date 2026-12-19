@@ -21,7 +21,7 @@ A device that keeps no session SHALL call no operation that needs an account, on
 
 ## MODIFIED Requirements
 
-### Requirement: Install dialog shows what the app offers
+### Requirement: The install dialog shows what the app offers
 
 The web app manifest SHALL give browsers that show a richer install dialog (Chrome on Android) a Japanese description and phone-sized screenshots, so that a fan deciding to install sees what the app does.
 
@@ -37,9 +37,9 @@ The manifest SHALL list exactly three screenshots, all for phones (`form_factor`
 
 The Discovery screenshot SHALL show the field a first visit shows a fan in Japan at the screenshot's width: the Artists ArtistUseCase.ListTop listed for Japan when the screenshots were taken, in its order, as many as the field holds (50 at 412 CSS px), leaving out Liverty Music Band, the test Artist of the production checks. The Timetable and Notifications screenshots SHALL show the welcome preview's artists and shows that existed for them when the screenshots were taken. No screenshot SHALL show any fan's own data. No screenshot for wide (desktop) screens SHALL be listed.
 
-#### Scenario: Installing from the install banner on an Android phone
+#### Scenario: Installing from the install card on an Android phone
 
-- **WHEN** a signed-in fan on Chrome for Android taps the install banner's Install button and the browser opens its install dialog
+- **WHEN** a signed-in fan on Chrome for Android taps the install card's Install button and the browser opens its install dialog
 - **THEN** the dialog shows the three screenshots in the order Discovery, Timetable, Notifications
 - **AND** the dialog shows the description 「ホーム画面からワンタップで、好きなアーティストの新着ライブをすぐチェック。…」
 
