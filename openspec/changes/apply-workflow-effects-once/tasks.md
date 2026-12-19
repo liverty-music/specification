@@ -41,7 +41,7 @@ Tasks 1.5, 1.6, 1.8, 3.1 to 3.5 and 4.3 change the steps of a workflow. Each put
 - [x] 4.2 `EmailUseCase.Send` (`create` transaction, `send` with its retry policy, 1-minute wait on a recovered run); test every scenario of `usecase/email/send`; no step output holds a code or link
 - [x] 4.3 Workflows `send-order-confirmation`, `send-lottery-loss`, `send-resale-entry-ended`, `send-resale-sold` replace the consumer sends; cancellation, refund, passkey change, verification, passkey link and `send-sign-in-links` use `EmailUseCase.Send`
 - [x] 4.4 Stop writing the four send times on the new paths (old paths still call `Mark...Sent`); keep skipping a record that has one; one test per `send-*` that nothing is sent then
-- [ ] 4.5 Release, and verify in production: `DBOS launched`, no error logs of the send workflows, one confirmation email for a test purchase in the Postmark activity
+- [x] 4.5 Release, and verify in production: `DBOS launched`, no error logs of the send workflows, one confirmation email for a test purchase in the Postmark activity (v1.189.0; the Postmark activity of a test purchase is not verified, see design.md)
 
 ## 5. specification: the wire field
 

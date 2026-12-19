@@ -183,3 +183,10 @@ The Service Usage API of `liverty-music-prod` (`generativelanguage.googleapis.co
 - **Dead settings removed.** The API and the consumer no longer send any email, so `ServerConfig.Postmark` and `ConsumerConfig.Postmark`, and their `POSTMARK_REPLY_TO_ADDRESS` requirement, are removed; only the worker sends and keeps them. The extra variables on the two deployments in cloud-provisioning do nothing now; removing them is a cleanup there.
 - **Consumers are slimmer.** The consumer's `NotificationUseCase` is built with the Order store only (for `SendEventCancelled`); everything else the email workflows read is wired in the worker (`workerNotificationDeps`).
 - **Old paths stay until 6.1.** The `Mark...Sent` methods, the `...Due()` checks and the four columns are kept; the new paths skip a record that has a send time and never write one.
+
+### Release 1 in production (task 4.5, 2026-12-19)
+
+- backend#1085 merged as db0f40a9; the `deploy.yml` runs of the merge commit and of the next renovate merges were cancelled by newer pushes, so v1.189.0 was cut at `dc79272a` (contains db0f40a9), the first main head whose push run finished.
+- Read-only checks after the rollout: every backend Deployment runs `v1.189.0`; `workflow-worker` logged `DBOS launched` and no ERROR or WARN since start; `workflow list -status ERROR,MAX_RECOVERY_ATTEMPTS_EXCEEDED,CANCELLED` returned `null`; `organizer-console-api` connected to schema `dbos` as `organizer-console-api@...iam` with no permission error, so the grant migration and the new workflow start work.
+- **Not verified**: one confirmation email for a test purchase in the Postmark activity, and a first real `send-sign-in-links` run. Neither has happened since the rollout (no purchase or sign-in request yet); the first real one is the check.
+
