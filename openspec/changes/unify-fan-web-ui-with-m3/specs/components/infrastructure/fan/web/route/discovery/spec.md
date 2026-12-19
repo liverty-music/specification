@@ -115,6 +115,37 @@ The system SHALL provide an engaging, gamified interface for users to discover a
 - **WHEN** a signed-in fan follows an artist and the server refuses it because the fan has newly followed 50 artists today
 - **THEN** the follow is undone and a snack says 今日フォローできるのは50組までです。明日またお試しください。
 
+### Requirement: Physics-Based Bubble Animation
+The system SHALL implement smooth, natural bubble movement using physics simulation. With a field showing 50 bubbles on the frame reference setup, the bubble field SHALL keep a median frame interval of at most 17 ms and a 95th-percentile frame interval of at most 34 ms while the fan does not touch it, and in the 2.5 s after a tap on a bubble no frame SHALL take longer than 200 ms and at most 5 frames SHALL take longer than 50 ms, each as the median of about 5 runs. The frame reference setup is a real Android phone running Chrome (the owner's own phone), connected for remote debugging, on a guest's field of 50 artists in a field that shows 50 bubbles, with no CPU throttling. The device, its Android version and its Chrome version are recorded with each measurement. The bounds hold with motion enabled; decorative animations elsewhere on the screen count toward them.
+
+#### Scenario: Realistic bubble physics
+- **WHEN** artist bubbles are displayed
+- **THEN** the system SHALL use a physics engine (e.g., Matter.js, D3.js force simulation)
+- **AND** bubbles SHALL float, bounce, and interact naturally
+- **AND** performance SHALL be optimized for mobile devices using component optimization or Canvas/WebGL rendering
+
+#### Scenario: Idle field of 50 bubbles
+- **WHEN** a guest's field of 50 bubbles is shown about 5 times on the frame reference setup and the fan does not touch it
+- **THEN** the median over those runs of the median frame interval is at most 17 ms
+- **AND** the median over those runs of the 95th-percentile frame interval is at most 34 ms
+
+#### Scenario: Tap on a bubble in a field of 50
+- **WHEN** the fan taps an artist bubble in a field of 50, about 5 times on the frame reference setup, and each time similar artists arrive and enter the field
+- **THEN** the median over those runs of the longest frame in the 2.5 s after the tap is at most 200 ms
+- **AND** the median over those runs of the number of frames longer than 50 ms in that window is at most 5
+
+#### Scenario: Bubbles at rest stay where they are
+- **WHEN** the bubbles have come to rest and the fan does not touch the field
+- **THEN** no bubble moves until the field changes or the canvas is resized
+
+#### Scenario: Field change wakes the bubbles at rest
+- **WHEN** a bubble is removed from or added to a field whose bubbles are at rest
+- **THEN** the remaining bubbles move again under gravity, and none stays floating where the removed bubble held it up
+
+#### Scenario: Bubbles that come back to a full field come to rest apart
+- **WHEN** the answers for a follow's similar artists push bubbles out of the field and a later answer brings some of them back, so they enter a field where other bubbles already rest
+- **THEN** once the field is at rest no bubble rests on top of another: no two bubbles overlap by a third of the smaller radius or more
+
 ## ADDED Requirements
 
 ### Requirement: The first bubble field bleeds in
