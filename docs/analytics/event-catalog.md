@@ -76,10 +76,9 @@ Events that were removed (never fired, duplicated another event, or double-count
 | `perf.long_animation_frame` | frontend | perf | active | `duration_ms`, `top_function`, `top_script`, `route` | Main-thread jank by route | — |
 | `perf.rpc_call_telemetry` | frontend | perf | active | `window_ms`, `total`, `ok`, `deadline_exceeded`, `canceled`, `error`, `buckets`, `methods` | Client-observed RPC latency and deadline rate | — |
 | `perf.slow_interaction` | frontend | perf | active | `interaction_type`, `duration_ms`, `route` | Slow interactions by route | — |
-| `prompt_card.dismissed` | frontend | prompt_card | dormant | `kind`, `screen`, `trace_id?` | Prompt cards: how often each card is closed. `kind` is `sign_up` or `install`, `screen` is `timetable` or `my_artists` | components/infrastructure/fan/web/global/prompt-card "Prompt cards are reported" |
-| `prompt_card.shown` | frontend | prompt_card | dormant | `kind`, `screen`, `trace_id?` | Prompt cards: how often each card is seen, once per visit to the screen. `kind` and `screen` as for `prompt_card.dismissed` | components/infrastructure/fan/web/global/prompt-card "Prompt cards are reported" |
+| `prompt_card.dismissed` | frontend | prompt_card | active | `kind`, `screen`, `trace_id?` | Prompt cards: how often each card is closed. `kind` is `sign_up` or `install`, `screen` is `timetable` or `my_artists` | components/infrastructure/fan/web/global/prompt-card "Prompt cards are reported" |
+| `prompt_card.shown` | frontend | prompt_card | active | `kind`, `screen`, `trace_id?` | Prompt cards: how often each card is seen, once per visit to the screen. `kind` and `screen` as for `prompt_card.dismissed` | components/infrastructure/fan/web/global/prompt-card "Prompt cards are reported" |
 | `pwa.install.answered` | frontend | pwa | active | `answer`, `placement`, `trace_id?` | Install funnel: which place leads to an install. `placement` is `prompt_card`, `settings`, `action_menu`, `push_offer` or `post_signup`, and is absent from events sent before the release of `unify-fan-web-ui-with-m3` (December 2026) | components/infrastructure/fan/web/global/home-screen-install "Installing is reported" |
-| `pwa.install.banner_shown` | frontend | pwa | active | `install_mode`, `trace_id?` | Install funnel. Retiring with the install banner: `unify-fan-web-ui-with-m3` replaces it with `prompt_card.shown` (`kind` `install`) | — |
 | `pwa.installed` | frontend | pwa | active | `via`, `trace_id?` | Install funnel | — |
 | `share.preview.opened` | frontend | share | active | `kind`, `item_count`, `trace_id?` | Word of mouth: how many fans get as far as seeing their image. `kind` is `timetable`. `item_count` 0 is a fan sent to mark a concert | components/infrastructure/fan/web/global/share-preview "Previews and shares are reported" |
 | `ticket.image.shared` | frontend | ticket | active | `event_id`, `outcome`, `trace_id?` | Word of mouth: a virtual ticket image shared. `outcome` is `completed`, `cancelled` or `downloaded` | components/infrastructure/fan/web/route/tickets "Sharing a ticket image is reported" |
@@ -135,6 +134,7 @@ The following events were removed from the collected set. Each is recorded here 
 | `ticket.mint.completed` | BE | **Capability removed** — the blockchain ticket (SBT mint) system was removed under the Scenario A walled-garden pivot; the emitter no longer exists. |
 | `entry.zk_proof.verified` | BE | **Capability removed** — the blockchain ZKP entry system was removed under the Scenario A walled-garden pivot; the emitter no longer exists. |
 | `entry.zk_proof.rejected` | BE | **Capability removed** — the blockchain ZKP entry system was removed under the Scenario A walled-garden pivot; the emitter no longer exists. |
+| `pwa.install.banner_shown` | FE | **Surface removed**: the install banner gave way to the prompt card (`unify-fan-web-ui-with-m3`), and `prompt_card.shown` with `kind` `install` measures what it did. Last emitted by frontend releases before v1.200.0, which reached production on 2026-12-17 (UTC). |
 
 ### Sign-in source notes
 

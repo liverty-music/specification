@@ -16,6 +16,41 @@ While a screen or a section of it waits for data to show, it SHALL show grey pla
 - **THEN** the skeleton does not animate
 - **AND** the content replaces it through a fade of 100 ms or less
 
+### Requirement: One list item
+
+Every row of a list in the fan app that shows an icon, a label, an optional line of supporting text and an optional caret, such as the rows of Settings and of the Concerts view's filter sheet, SHALL be the same list item, in the Material 3 layout: at least 56 px tall, 16 px of space at both ends, a 24 px leading icon, the label in the body-large style and the supporting text under it in the body-medium style. A setting's current state (the language, the plan, the area) SHALL be the row's supporting text, so it reads as part of the row and is never set smaller than a line of description. The list item SHALL NOT have a separate value at the trailing edge: Material 3 sets that place in the label-small style, which is meant for meta text such as a count. A row without an icon SHALL keep the leading place, so labels line up with those of the rows with an icon on the same screen; a list none of whose rows has an icon, on a surface where no other row has one (such as the language choices), SHALL NOT keep the place. Supporting text that does not fit on one line SHALL wrap and be shown whole, except in a row that asks for one line cut with an ellipsis (rows told apart by their first words, such as the namesakes of Discovery's sheet). A row that does something on tap SHALL be a button or a link, with a state layer.
+
+#### Scenario: Settings row and filter row match
+
+- **WHEN** a Settings row with an icon, a current state and a caret is compared with a Concerts view's filter row
+- **THEN** both have the same height, the same space at both ends and the same text styles
+
+#### Scenario: A setting's current state
+
+- **WHEN** a Settings row shows the fan's current language
+- **THEN** the language is a line under the row's label, in the body-medium style
+- **AND** no text is set at the trailing edge beside the caret
+
+#### Scenario: Long value
+
+- **WHEN** a row's current state is too long to fit on one line
+- **THEN** it wraps and is shown whole under the label
+
+#### Scenario: Long label
+
+- **WHEN** a row's label, such as the fan's own name, is longer than the row and the row also has a current state
+- **THEN** the label wraps onto more lines and the state is shown whole
+
+#### Scenario: Row with two lines
+
+- **WHEN** a row also has a line of supporting text in the body-medium style
+- **THEN** the row grows to fit it and stays a single target
+
+#### Scenario: A list with no icons
+
+- **WHEN** the fan opens the language choices
+- **THEN** each language starts 16 px from the start of its row, with no empty place before it
+
 ## ADDED Requirements
 
 ### Requirement: An image loaded from the network arrives once decoded
@@ -93,6 +128,48 @@ A text button SHALL NOT be rendered as plain text without a fill or a border.
 #### Scenario: Catalog matches the specification
 - **WHEN** the button catalog shows all four variants side by side
 - **THEN** each variant SHALL render as described above, and any change to their look SHALL be detected by comparing the catalog with its approved screenshot
+
+### Requirement: A screen that fails to load shows one page error
+
+When a screen of the fan app cannot load what it shows, it SHALL show one page error in that content's place: centred, on the state placeholder, with an information icon, the screen's message (and its title, where the screen has one) and at most one action, such as retrying or going back. It SHALL be announced as an alert and SHALL NOT show the error's own text. An error that belongs to one control or one form, such as a refused payment card, stays beside that control and is not a page error.
+
+#### Scenario: A screen that fails to load
+
+- **WHEN** a screen's content fails to load
+- **THEN** its title, message and action are centred in one column, the action below the text
+
+### Requirement: Every page has one side gutter and one centred column
+
+A fan page that is not a full-bleed surface (a list of rows, the Timetable's grid, Discovery's bubble field) SHALL keep 16 px between its content and each side of the screen, and SHALL centre its content in a column that stops growing at 36rem. A page of long text (the licences, the terms, the privacy policy and the commercial-transactions notice) SHALL have the same gutter and be centred in a column of 70 characters.
+
+#### Scenario: A page on a phone
+
+- **WHEN** a page is shown on a 320 px wide screen
+- **THEN** its content starts 16 px from the left edge and ends 16 px from the right edge
+
+#### Scenario: A page on a wide screen
+
+- **WHEN** a page is shown on a screen wider than 36rem plus its gutters
+- **THEN** its content is a column 36rem wide, centred on the screen
+
+#### Scenario: A page of long text is centred
+
+- **WHEN** the licences, the terms, the privacy policy or the commercial-transactions notice is shown on a screen wider than 70 characters plus its gutters
+- **THEN** its text is a column of 70 characters, centred on the screen, with the same 16 px gutter as other pages
+
+### Requirement: A sheet's actions are stacked at its full width
+
+The actions of a bottom sheet or dialog in the fan app SHALL be stacked in one column at the full width of the sheet's content, 8 px apart, with the main action first. A sheet with one action draws it the same way.
+
+#### Scenario: A sheet with two actions
+
+- **WHEN** a sheet shows a main action and a second action
+- **THEN** the two buttons are one above the other, both as wide as the sheet's content, 8 px apart, the main action on top
+
+#### Scenario: A sheet with one action
+
+- **WHEN** a sheet shows one action
+- **THEN** the button is as wide as the sheet's content
 
 ## REMOVED Requirements
 
