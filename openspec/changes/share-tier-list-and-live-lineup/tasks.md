@@ -86,6 +86,7 @@
 - [x] 13.1 Publish the pre-release; verify on `https://preview.liverty-music.app` both onboarding stories as a guest, the tutorial screen, the home-area prompt and the Tier view, and that no console error appears
 - [x] 13.2 Owner, on an Android phone: walk through both onboarding stories on the preview hostname, post the tier list, then one and both live lineup images, as far as the composer of X, LINE and Instagram (no need to publish), and approve the change; the session records in design.md which apps took two images and the text
 - [x] 13.3 Promote the release; verify in production, read-only, that My Artists shows the swap tile and the Tier view's Share button and that PostHog receives `my_artists.view.changed` and `tier.shared`
+  13.3, read-only on 2026-12-19: PostHog holds `my_artists.view.changed` (29 events), `tier.shared` (6) and `share.preview.opened` (16) from the last 3 days, the last of the first two on 2026-12-18 after v1.203.0 went out; raw counts, without the test-account filter.
 
 ## 14. frontend: picking concerts by tearing tickets (design.md decision 23)
 
@@ -104,4 +105,3 @@
   Released as frontend v1.203.0 (liverty-music/frontend#1320, merged without the Gemini review on the owner's word: quota). All frontend deployments run v1.203.0; the post-deploy smoke passed. The owner checked it on Android on 2026-12-18 and found no problem.
 - [x] 15.6 Draw every concert of the live lineup images in one style, and fill a poster of 4 artists or fewer (design.md decision 23); verify timetable "Every concert has one style" and "A poster of few artists fills its area" with tests that fail before the change
   Released as frontend v1.204.0 (liverty-music/frontend#1321, merged without the Gemini review on the owner's word: quota). The owner checked it on Android on 2026-12-18 and found no problem.
-  13.3, read-only on 2026-12-19: PostHog holds `my_artists.view.changed` (29 events), `tier.shared` (6) and `share.preview.opened` (16) from the last 3 days, the last of the first two on 2026-12-18 after v1.203.0 went out; raw counts, without the test-account filter.
