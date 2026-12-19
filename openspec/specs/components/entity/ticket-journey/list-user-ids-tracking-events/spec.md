@@ -1,7 +1,7 @@
 # components/entity/ticket-journey/list-user-ids-tracking-events Specification
 
 ## Purpose
-Returns the fans who are tracking any of the given events, each with one linked event among them, which is the audience that hears about an Organizer's ticket sale offering those events.
+Returns the fans who are tracking any of the given events, each with one linked event among them, which is the audience that hears about a ticket sale naming those events, an Organizer's or a discovered one.
 
 ## Requirements
 

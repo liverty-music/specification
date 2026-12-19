@@ -153,11 +153,3 @@ Once every task is checked:
 
 When the `specification` session reports the archive, tell the owner in a few lines and offer the `archive`
 action in `wrap_up`. Archiving the parent also archives the finished sessions.
-
-## First run
-
-This workflow has not yet carried a change from end to end. On the first change that does, check these three
-and say the result in the final report: one OK from the owner started every session; a session resumed when
-its sibling messaged it; the steps of section 2 ran after `/opsx:propose` without being asked. When all three
-hold, delete `.claude/skills/plan-change/`, the `store-branch-guard` hook (`pannpers/dotfiles`,
-`.claude/hooks/store-branch-guard.js` and its entry in `.claude/settings.json`) and this section.
