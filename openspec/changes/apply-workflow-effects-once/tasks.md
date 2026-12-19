@@ -45,7 +45,7 @@ Tasks 1.5, 1.6, 1.8, 3.1 to 3.5 and 4.3 change the steps of a workflow. Each put
 
 ## 5. specification: the wire field
 
-- [x] 5.1 Reserve field 13 of `entity.v1.Order` in place of `confirmation_send_time`, release the proto, verify BSR generation
+- [ ] 5.1 Reserve field 13 of `entity.v1.Order` in place of `confirmation_send_time`, release the proto, verify BSR generation
 
 ## 6. backend: drop the columns (release 2)
 
