@@ -55,4 +55,4 @@ Tasks 1.5, 1.6, 1.8, 3.1 to 3.5 and 4.3 change the steps of a workflow. Each put
 
 ## 7. specification: main spec Purposes
 
-- [ ] 7.1 Update the Purposes and sequence diagrams the delta does not replace: email send time rows of `order`, `lottery-entry`, `resale-entry`, `resale-listing`; the `send-*` diagrams; "stored status when the refresh fails" in `release-due-settlements`; `remove-empty-discovered-series`; `search-new-concerts`, whose diagram still says at most 8 call at once; `deliver-reminder`; `openspec validate --specs --strict` passes
+- [x] 7.1 Update the Purposes and sequence diagrams the delta does not replace: email send time rows of `order`, `lottery-entry`, `resale-entry`, `resale-listing`; the `send-*` diagrams; "stored status when the refresh fails" in `release-due-settlements`; `remove-empty-discovered-series`; `search-new-concerts`, whose diagram still says at most 8 call at once; `deliver-reminder`; `openspec validate --specs --strict` passes
