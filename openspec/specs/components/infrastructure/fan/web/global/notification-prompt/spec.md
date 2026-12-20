@@ -8,7 +8,7 @@ Offers push notifications to a signed-in fan where the fan has just asked for so
 
 ### Requirement: The permission answer is reported
 
-After the fan answers the browser's push-permission request, the fan app SHALL send one usage analytics event with the answer (granted, denied, or dismissed without an answer) and where the request started: the hype snack on My Artists (the notification prompt), the concert sheet, the post-signup sheet, Settings, or checkout.
+After the fan answers the browser's push-permission request, the fan app SHALL send one usage analytics event with the answer (granted, denied, or dismissed without an answer) and where the request started: the hype snack on My Artists (the notification prompt), the concert sheet, the post-signup sheet, the sheet after the first launch from the home screen, Settings, or checkout.
 
 #### Scenario: Fan denies
 - **WHEN** the fan presses 「オンにする」 on the push offer and then blocks notifications in the browser's request
@@ -34,7 +34,7 @@ The notification prompt SHALL be the app's own offer to turn on push notificatio
 
 ### Requirement: Where the push offer appears
 
-The push offer SHALL appear only in these places: the first step of the post-signup sheet (stated by the post-signup dialog surface), the hype snack on My Artists (stated by the My Artists screen), and next to the push line of the ticket section and of the out-of-range notice in the concert sheet (stated by the concert sheet surface). No other screen or surface SHALL show a push offer; the push toggle in Settings stays available at all times.
+The push offer SHALL appear only in these places: the first step of the post-signup sheet (stated by the post-signup dialog surface), the sheet after the first launch from the home screen (stated by home-screen-install), the hype snack on My Artists (stated by the My Artists screen), next to the push line of the ticket section and of the out-of-range notice in the concert sheet (stated by the concert sheet surface), and the checkout's completion screen (stated by the checkout screen). No other screen or surface SHALL show a push offer; the push toggle in Settings stays available at all times.
 
 #### Scenario: Offer after sign-up
 
@@ -56,9 +56,14 @@ The push offer SHALL appear only in these places: the first step of the post-sig
 - **WHEN** an eligible fan uses Discovery, the Timetable outside the concert sheet, Tickets or a Concert page
 - **THEN** no push offer appears
 
+#### Scenario: Offer after the first launch from the home screen
+
+- **WHEN** an eligible fan opens the app from the home screen for the first time and closes the celebration
+- **THEN** the sheet that follows offers push notifications
+
 ### Requirement: Push offer eligibility
 
-The push offer SHALL be shown only to a signed-in fan whose browser can receive push notifications and whose browser notification permission is undecided, or allowed while this browser is not registered for push; for the latter, pressing the offer SHALL register this browser without opening the browser's permission prompt. On iOS and iPadOS, the browser can receive push notifications only when the app was added to the home screen and opened from there. A guest SHALL never see a push offer. Where a signed-in fan whose push is off is not eligible, because the browser blocked notifications or cannot receive them, the place of the offer SHALL show the action 「設定」 instead, which opens Settings, where the fan is told how to turn notifications on.
+The push offer SHALL be shown only to a signed-in fan whose browser can receive push notifications and whose browser notification permission is undecided, or allowed while this browser is not registered for push; for the latter, pressing the offer SHALL register this browser without opening the browser's permission prompt. On iOS and iPadOS, the browser can receive push notifications only when the app was added to the home screen and opened from there. A guest SHALL never see a push offer. Where a signed-in fan whose push is off is not eligible, the place of the offer SHALL show another action instead: on iOS and iPadOS without the app on the home screen, the action 「ホーム画面に追加」 / "Add to home screen", which opens the 開演準備 guide (home-screen-install); where the browser blocked notifications or cannot receive them otherwise, the action 「設定」, which opens Settings, where the fan is told how to turn notifications on.
 
 #### Scenario: Guest
 
@@ -83,7 +88,7 @@ The push offer SHALL be shown only to a signed-in fan whose browser can receive 
 #### Scenario: iOS Safari without the app on the home screen
 
 - **WHEN** a signed-in fan uses the app in iOS Safari without adding it to the home screen and saves a hype change
-- **THEN** no push offer appears and the hype snack's action is 「設定」
+- **THEN** no push offer appears and the hype snack's action is 「ホーム画面に追加」, which opens the 開演準備 guide
 
 ### Requirement: Outcome of the browser permission prompt
 

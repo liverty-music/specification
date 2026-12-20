@@ -504,26 +504,6 @@ The timetable route SHALL use semantic HTML elements instead of generic `<div>` 
 - **THEN** the lane SHALL display a dash placeholder using CSS `:empty` pseudo-element (or `[data-empty]` attribute fallback)
 - **AND** no conditional template markup SHALL be used for the empty state
 
-### Requirement: Signup Banner on Timetable
-
-The Timetable page SHALL display a persistent fixed banner above the bottom navigation bar prompting unauthenticated users to sign up.
-
-#### Scenario: Banner appears on timetable for unauthenticated users
-
-- **WHEN** an unauthenticated user views the Timetable
-- **AND** the user has completed onboarding (onboardingStep >= 7) or has dismissed the notification dialog
-- **THEN** the system SHALL display the signup-prompt-banner
-
-#### Scenario: Banner not shown during onboarding steps 1-4
-
-- **WHEN** the user is at onboarding steps 1 through 4
-- **THEN** the timetable signup banner SHALL NOT be rendered
-
-#### Scenario: Banner not shown for authenticated users on timetable
-
-- **WHEN** an authenticated user views the Timetable
-- **THEN** the signup banner SHALL NOT be rendered
-
 ### Requirement: Concert cards show the fan's journey status
 
 Each discovered concert's card on the Timetable SHALL show a badge with the fan's ticket journey status for that concert, and no badge when the fan has none. Each first-party concert's card SHALL instead show a purchased badge when the signed-in fan holds at least one Issued Ticket for it, and no badge otherwise; the fan's journey status is not shown on a first-party card. A guest sees no badges, as the story stories/track-ticket-journey states. When the fan's journey statuses or tickets cannot be loaded, the Timetable SHALL still show the concerts, without the badges that depend on them and without an error message.

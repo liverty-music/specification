@@ -357,7 +357,7 @@ The concert sheet SHALL display the artist's hero image as a hero section above 
 - **THEN** no request for the artist's image goes to the image catalog's host
 
 ### Requirement: The hero image arrives gently
-While the hero image is loading, the hero's box SHALL already have the size the loaded image will give it and SHALL show the shared skeleton (UI Primitives, "Content that loads shows a skeleton and fades in"). When the image has loaded and been decoded, it SHALL fade in over the skeleton, and the fade SHALL run in full after the decode, not while it. When the image cannot be loaded, the hero SHALL be removed, so the sheet reads as it does for an artist without a hero, and no skeleton SHALL stay on screen. Under reduced motion the skeleton SHALL be still and the image SHALL replace it through a fade of 100 ms or less.
+The hero image SHALL arrive as UI Primitives "An image loaded from the network arrives once decoded" states: its box keeps the loaded size and shows the skeleton, the image fades in only after it is decoded, and when it cannot be loaded the hero is removed so the sheet reads as it does for an artist without a hero.
 
 #### Scenario: Skeleton while the image loads
 - **WHEN** the detail sheet opens and the hero image has not loaded yet
@@ -366,7 +366,7 @@ While the hero image is loading, the hero's box SHALL already have the size the 
 
 #### Scenario: Image fades in after decoding
 - **WHEN** the hero image has loaded and been decoded
-- **THEN** the image goes from transparent to opaque over the skeleton's place, through intermediate opacities, and the skeleton ends
+- **THEN** the image goes from transparent to opaque over the skeleton's place in 300 ms, through intermediate opacities and without overshoot, and the skeleton ends
 
 #### Scenario: Image cannot be loaded
 - **WHEN** the hero image cannot be loaded
