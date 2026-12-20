@@ -205,6 +205,7 @@ Decision (owner, after the preview check of v1.198.0): on My Artists the card si
 - @spec-manual components/infrastructure/fan/web/route/discovery "Frame budget holds" -- the owner watched a cold Discovery entrance on a Pixel 11 (Android 17, Chrome 159, 120 Hz) running v1.205.0 and approved it by eye on 2026-12-20; no frame numbers were recorded, so the 34 ms bound is unmeasured
 - @spec-manual components/infrastructure/fan/web/route/discovery "Idle field of 50 bubbles" -- not measured on the phone; the last numbers are from the old desktop setup on 2026-12-18 (idle p50 16.7 ms, p95 16.8 ms), and the owner saw nothing wrong by eye on the Pixel 11 on 2026-12-20
 - @spec-manual components/infrastructure/fan/web/route/discovery "Tap on a bubble in a field of 50" -- not measured on the phone; the owner saw nothing wrong by eye on the Pixel 11 on 2026-12-20, and the old desktop setup's tap bounds held on 2026-12-18
+- Owner decisions after the release (2026-12-20): the follow-quota card keeps no state colour on its border ("外したままでいい"); its state stays on the ring, per "One card style", which supersedes the border of the cap-follows-with-fan-plans mockup. The narrowing of the image-arrival requirement to the concert sheet's hero, the Concert page's cover and the Tickets image (the virtual ticket's cover excluded) was shown to the owner, who did not object.
 
 ## Risks / Trade-offs
 
