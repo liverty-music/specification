@@ -101,7 +101,7 @@ journey
       Press 🔔 on a concert: 4: Guest, Signed-in fan
       Choose Sign Up in the dialog: 4: Guest, Hosted login
     section 登録して通知を受け取る
-      Sign up from a banner or 🔔: 4: Guest, Hosted login
+      Sign up from the card or 🔔: 4: Guest, Hosted login
       Turn push on: 3: Signed-in fan
     section 近くのライブを探す
       Open the Concerts view: 4: Signed-in fan
@@ -166,7 +166,7 @@ Source: `route/timetable`, `global/home-area-selector`, `global/celebration-over
   Onboarding latches as completed on a meaningful arrival (at least one follow).
 - An empty Timetable offers 「アーティストを探す」 (Discovery) and, to a
   signed-in fan only, 「ライブを探す」 (the Concerts view).
-- A guest sees the signup banner 「新着ライブ通知を受け取ろう！」 [Sign Up], and no
+- A guest sees the sign-up card 「新着ライブ通知を受け取ろう！」 [Sign Up] at the top of the list, and no
   share action.
 
 ### 推しを見せる (My Artists, the tier list)
@@ -199,7 +199,7 @@ journey
   list's campaign values, so a friend starts on the tier list story. A browser
   that cannot share files downloads the image.
 - A signed-in fan's hype change with the dots shows a snack saying where new
-  concerts are pushed. A guest gets none: the sign-up banner is the one prompt
+  concerts are pushed. A guest gets none: the sign-up card is the one prompt
   to sign up.
 
 ### チケットを逃さない (concert sheet)
@@ -246,9 +246,9 @@ Source: `stories/sign-up-or-sign-in`, `global/prompt-card`,
 `global/post-signup-dialog`, `global/notification-prompt`.
 
 - Sign-up starts only from a control the fan chooses: the Timetable and My
-  Artists banners, a Concert page, the 🔔 dialog's 「Sign Up」, the out-of-range
-  notice's 「Sign Up」 and Settings. While the banner shows, no snack, other
-  banner or guide moment offers sign-up.
+  Artists sign-up card, a Concert page, the 🔔 dialog's 「Sign Up」, the out-of-range
+  notice's 「Sign Up」 and Settings. While the card shows, no snack, other
+  card or guide moment offers sign-up.
 - After a sign-up (not from 🔔, not from a Concert page) the post-signup
   celebration plays: 「ようこそ！もうライブは見逃さない」 /
   「新着ライブは」「Liverty Music にお任せ！」, then the post-signup dialog asks
@@ -295,8 +295,8 @@ A guide moment never shows while one marked **blocks moments** is open.
 | Light celebration | Timetable | First meaningful arrival in onboarding | Yes |
 | Post-signup celebration | Timetable | After a sign-up, not from 🔔 or a Concert page | Yes |
 | Post-signup dialog | Timetable | After the celebration, or after closing the sheet of a 🔔 sign-up | Yes |
-| Signup prompt banner | Timetable, My Artists | A guest | No |
-| PWA install banner | Every tab | A signed-in fan after onboarding | No |
+| Sign-up card | Timetable, My Artists | A guest | No |
+| Install card | Timetable, My Artists | A signed-in fan who is offered installing | No |
 | Hype snack | My Artists, list view | A signed-in fan's hype change with the dots | No |
 | Push offer | Concert sheet, hype snack | Push is off for this browser | No |
 | Out-of-range notice | Concert sheet | The hype level does not cover the concert | No |
