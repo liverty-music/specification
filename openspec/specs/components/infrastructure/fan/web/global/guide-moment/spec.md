@@ -46,7 +46,7 @@ The requirements of this surface about the look, the words and the sound apply t
 
 At most one guide SHALL be shown at a time, the Welcome demo's guide included. A guide moment SHALL NOT appear while a bottom sheet, a dialog, the home-area prompt, the celebration overlay or the post-signup dialog is open, except a moment whose target is inside the open concert sheet. A moment that was due while such a surface was open SHALL appear once, after that surface closes, if the fan is still on the same screen. When two moments are due at once, the one whose screen is shown SHALL appear and the other SHALL wait for its own conditions again.
 
-#### Scenario: Home-area sheet open
+#### Scenario: Home-area prompt open
 - **WHEN** a moment becomes due on the Timetable while the home-area prompt is open
 - **THEN** the moment does not appear until the prompt closes, and then appears once
 
