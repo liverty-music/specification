@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Displays and manages the artists a user follows, letting them adjust each artist's hype level with an inline slider and remove artists via an accessible edit mode with undo.
+Displays and manages the artists a user follows, letting them adjust each artist's hype level with an inline dot slider in the list view or by moving the artist between tiers in the Tier view, remove artists via an accessible edit mode with undo, and share the tier list as an image.
 
 ## Requirements
 

@@ -1,7 +1,7 @@
 # stories/recommend-liverty-music-to-a-friend Specification
 
 ## Purpose
-TBD - created by archiving change share-tier-list-and-live-lineup. Update Purpose after archive.
+A fan who likes the app recommends it to a friend by sharing the app, their live lineup images, their tier list image or a Concert page, and every address they share names what was shared without identifying the fan who shared it.
 
 ## Requirements
 

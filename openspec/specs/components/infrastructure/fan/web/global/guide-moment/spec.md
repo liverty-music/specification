@@ -1,7 +1,7 @@
 # components/infrastructure/fan/web/global/guide-moment Specification
 
 ## Purpose
-A guide moment shows a fan one feature at the moment the fan needs it: a glow on the control and one short line next to it, with no dimmed screen, no steps and no button of its own. Each screen states its own moments (where, when and the line); this surface states what every moment shares.
+A guide moment shows a fan one feature at the moment the fan needs it: the tutorial screen, which dims everything except the control the guide points to and shows one short line on a venue LED wall, with no steps and no button of its own. Each screen states its own moments (where, when and the line); this surface states what every moment shares.
 
 ## Requirements
 
