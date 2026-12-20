@@ -42,7 +42,7 @@ The surface keeps the name concert sheet in specs, code and translations. "Sheet
 
 ### D4. Bell swing and badge pop
 
-`notification-bell` compares each new `unreadCount` with the count it last showed and sets `data-ring` for one animation; `animationend` clears it. The swing is a keyframe of `rotate` around the bell's top on `--md-sys-motion-spring-spatial-slow`; the badge scales with the fast spatial spring. Nothing runs for the first count after the app starts: `NotificationStore.unreadCount` becomes `null` until the first list has been read (it was 0), and the bell compares only two known counts. A header that a screen change builds again starts over from the count it shows first, so a screen change never swings the bell.
+`NotificationStore.arrivals` counts the refreshes that brought new notifications: the unread count rose, and an unread notification is one the last list did not hold. `notification-bell` sets `data-ring` for one animation each time `arrivals` changes. The store decides because the count alone does not tell an arrival from a failed `markRead`, which puts a notification back to unread and raises the count too. The swing is a keyframe of `rotate` around the bell's top on `--md-sys-motion-spring-spatial-slow`; the badge scales with the fast spatial spring. Nothing runs for the first count after the app starts, because the first list is no arrival, and a header that a screen change builds again only binds the number it finds.
 
 ### D5. Tab icon hop and fill
 
