@@ -242,7 +242,7 @@ Source: `route/my-artists`, `global/page-help`.
 
 ### 登録して通知を受け取る
 
-Source: `stories/sign-up-or-sign-in`, `global/signup-prompt-banner`,
+Source: `stories/sign-up-or-sign-in`, `global/prompt-card`,
 `global/post-signup-dialog`, `global/notification-prompt`.
 
 - Sign-up starts only from a control the fan chooses: the Timetable and My
