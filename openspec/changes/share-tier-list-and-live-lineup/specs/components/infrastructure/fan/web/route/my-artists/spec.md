@@ -157,7 +157,7 @@ The tier list image SHALL show three rows, AWAY, NEARBY and HOME in this order, 
 
 ### Requirement: Hype header legend stays above the scrolling list
 
-The My Artists list view SHALL display a header row showing hype tier icons and labels above the artist rows. Only the artist rows SHALL scroll; the header SHALL stay outside the scrolling area, so no row can be drawn over it. The header SHALL remain the column header of the artist table for assistive technology.
+The My Artists list view SHALL display a header row showing hype tier icons and labels above the artist rows. The list SHALL scroll as one: what opens it above the header (the prompt card) scrolls away, and the header SHALL then stay at the top of the list, with no row drawn over it, except during a removed row's exit animation in a browser without nested view-transition groups. The header SHALL remain the column header of the artist table for assistive technology.
 
 #### Scenario: Header renders with 4 columns
 
@@ -177,6 +177,12 @@ The My Artists list view SHALL display a header row showing hype tier icons and 
 - **THEN** the header SHALL stay at the same position it had before the scroll
 - **AND** every header label SHALL be fully visible, with no part of a row, a dot or a track line drawn over it
 - **AND** the header SHALL have a `[data-hype-header]` attribute
+
+#### Scenario: Header takes the top once the card has scrolled away
+
+- **WHEN** a guest with the sign-up card scrolls a long artist list
+- **THEN** the card moves out of view above the header
+- **AND** the header stops at the top of the list and the rows pass under it
 
 #### Scenario: Header stays clear while a row animates out
 

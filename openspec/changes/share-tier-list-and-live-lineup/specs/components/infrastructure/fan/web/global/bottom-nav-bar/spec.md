@@ -5,11 +5,12 @@ The system SHALL conditionally show or hide the navigation bar based on the curr
 
 #### Scenario: App shell uses CSS Grid layout with named areas
 - **WHEN** the application shell renders
-- **THEN** the root container SHALL use CSS Grid with `grid-template-areas: "header" "viewport" "nav"` and `grid-template-rows: auto 1fr auto`
+- **THEN** the root container SHALL use CSS Grid with `grid-template-areas: "header" "viewport" "dock" "nav"` and `grid-template-rows: auto 1fr auto auto`
 - **AND** the container height SHALL be `100dvh` (dynamic viewport height)
 - **AND** the shell-hosted `<page-header>` SHALL occupy the `header` area
 - **AND** `<au-viewport>` SHALL be a direct child of the root container (no intermediate wrapper div) and SHALL be explicitly assigned `grid-area: viewport`
 - **AND** `<au-viewport>` SHALL receive ONLY grid-area placement from `app-shell.css` (no other layout styling) — its block-size is determined by the `viewport` row's grid stretch. The explicit placement is required so the viewport never auto-places into the `auto` `header` row when the header/nav are hidden (which would collapse the route to zero block-size)
+- **AND** the dock for docked controls (app-shell "Route content ends above a docked control") SHALL occupy the `dock` area between the viewport and the navigation bar, and SHALL take no height while no control is docked
 - **AND** `<bottom-nav-bar>` SHALL be explicitly assigned `grid-area: nav`
 - **AND** the navigation bar SHALL NOT use `position: fixed`, `position: absolute`, or the Popover API
 
@@ -22,8 +23,7 @@ The system SHALL conditionally show or hide the navigation bar based on the curr
 #### Scenario: Navigation shown during onboarding (discover, timetable, my-artists)
 - **WHEN** the user is on the Artist Discovery, Timetable, or My Artists route during onboarding
 - **THEN** the system SHALL display the bottom navigation bar
-- **AND** navigation SHALL be restricted by the existing route guards (`AuthHook.canLoad()`)
-- **AND** the system SHALL NOT apply additional click prevention on the navigation bar
+- **AND** each tab SHALL open its screen when tapped, except the Timetable tab while the Discovery progress is below 100% (story complete-onboarding, "Onboarding is one latched state")
 
 #### Scenario: Navigation shown on post-onboarding routes
 - **WHEN** the user is on the Timetable or post-onboarding routes
@@ -46,3 +46,4 @@ The system SHALL conditionally show or hide the navigation bar based on the curr
 - **WHEN** any route component renders inside the `<au-viewport>` element
 - **THEN** the route component SHALL NOT apply viewport-relative height constraints (e.g., `100dvh`, `100vh`) or bottom padding (e.g., `pb-14`) to account for the navigation bar
 - **AND** the CSS Grid layout SHALL ensure the route content fills the available space within the `1fr` track
+

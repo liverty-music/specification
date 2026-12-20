@@ -29,3 +29,4 @@ After a sign-in from any screen, when the app remembers no account for the signe
 
 - **WHEN** a guest who followed artists as a guest signs in with an existing account through the Log In link on the landing page
 - **THEN** the guest's follows are merged into the account as stories/merge-guest-data-on-signup describes, and none of them is discarded before or during the sign-in
+
