@@ -608,13 +608,17 @@ When a user follows an artist from the search results, the system SHALL transiti
 - **AND** the search results SHALL remain visible and interactive
 
 ### Requirement: Snack announces an artist's upcoming live events
-The system SHALL provide instant feedback about available live events with a snack.
+The system SHALL provide instant feedback about available live events with a snack. A live event counts as upcoming when it is on or after today's date in Japan.
 
 #### Scenario: Live event notification on artist follow
 - **WHEN** a user follows an artist
 - **AND** the artist has upcoming live events in the catalog
 - **THEN** the system SHALL display a snack with the message 「{{name}}の開催予定のライブが見つかりました！」
 - **AND** the snack SHALL stay for the duration the snack-bar surface sets for its length, then fade out
+
+#### Scenario: No notification for an artist with only past events
+- **WHEN** a user follows an artist whose catalog lookup returns only concerts before today
+- **THEN** the system SHALL NOT display a snack
 
 #### Scenario: No notification for artists without events
 - **WHEN** a user taps an artist bubble
@@ -734,7 +738,7 @@ The system SHALL provide an engaging, gamified interface for users to discover a
 
 - **WHEN** an onboarding fan's follows reach the ready value of the onboarding progress
 - **THEN** the header progress becomes the 「完成しました！」 link
-- **AND** no spotlight or coach mark is shown on the bottom navigation
+- **AND** no guide is shown on the bottom navigation
 - **AND** the fan MAY open the Timetable from the Timetable tab whenever they choose
 
 #### Scenario: Pre-seeded follows on page reload
@@ -1155,11 +1159,11 @@ On each visit to Discovery, the fan app SHALL send one usage analytics event abo
 
 ### Requirement: The bubble field's guide moment
 
-While the artist bubbles are shown to a fan who follows no artist (on the device for a guest, on the account for a signed-in fan), Discovery SHALL show a guide moment once the first artist name has appeared in the bubble field: the inner edge of the bubble field glows, without singling out any bubble and without lighting the orb, with the line 「気になるアーティストをタップしてフォローしよう！」 (EN "Tap an artist you like to follow!"). The fan's first follow, from a bubble or from a search result, SHALL end it and count as using it. It SHALL NOT appear over bubbles that show no name yet, and SHALL NOT appear to a fan who follows at least one artist.
+While the artist bubbles are shown to a fan who follows no artist (on the device for a guest, on the account for a signed-in fan), Discovery SHALL show a guide moment once the first artist name has appeared in the bubble field: its target is the bubble field, so that the rest of the screen is dimmed and the field keeps the border and glow, without singling out any bubble and without lighting the orb, with the line 「気になるアーティストをタップしてフォローしよう！」 (EN "Tap an artist you like to follow!"). The fan's first follow, from a bubble or from a search result, SHALL end it and count as using it. It SHALL NOT appear over bubbles that show no name yet, and SHALL NOT appear to a fan who follows at least one artist.
 
 #### Scenario: A new guest opens Discovery
 - **WHEN** a guest who follows no artist opens Discovery and the first artist name appears
-- **THEN** the bubble field's edge glows and 「気になるアーティストをタップしてフォローしよう！」 is shown
+- **THEN** the screen is dimmed except the bubble field, and 「気になるアーティストをタップしてフォローしよう！」 is shown on the tutorial screen
 
 #### Scenario: Follow from search
 - **WHEN** that guest follows an artist from a search result
@@ -1175,7 +1179,7 @@ When a signed-in fan whose onboarding is complete and who follows at least one a
 
 #### Scenario: First visit after onboarding
 - **WHEN** a signed-in fan whose onboarding is complete opens Discovery on the artist bubbles for the first time on this device
-- **THEN** the swap tile glows and 「すぐに行けるライブも見てみよう！」 is shown
+- **THEN** the screen is dimmed except the swap tile, and 「すぐに行けるライブも見てみよう！」 is shown on the tutorial screen
 - **WHEN** the fan taps the swap tile
 - **THEN** Discovery shows the Concerts view and the moment does not appear again on this device
 
@@ -1199,7 +1203,7 @@ The first time the Concerts view shows its list, or its empty state, on a device
 
 #### Scenario: First visit to the Concerts view
 - **WHEN** a signed-in fan opens the Concerts view for the first time on this device and its list shows
-- **THEN** the action menu button glows and 「遠征するときはココを変更！」 is shown
+- **THEN** the screen is dimmed except the action menu button, and 「遠征するときはココを変更！」 is shown on the tutorial screen
 - **WHEN** the fan opens the action menu
 - **THEN** the moment ends and the menu offers 「エリアと期間を変える」
 
@@ -1422,7 +1426,7 @@ The Discovery search bar SHALL hold one control in its trailing slot at a time: 
 - **THEN** the Reset control takes the trailing slot again
 
 ### Requirement: Onboarding progress in the page header
-While the fan is onboarding, the Discovery screen SHALL show, at the trailing end of the page header, how close the fan's timetable is to ready, so that it takes no height from the bubble field. Its value SHALL be (followed artists without a found concert) / 5 + (followed artists with a found concert) / 3, capped at 1, where a concert is found for an artist when the catalog lookup after its follow returns at least one concert. Below 1 it SHALL show a ring filled to the value in the same gradient the onboarding progress bar used, the text 「完成まで」 and the value in percent; the ring SHALL move to a new value with a short animation (none with a reduced-motion preference). At 1 it SHALL become a link labelled 「完成しました！」 that opens the Timetable, with an icon of the finished timetable that invites the tap in place of an arrow; its accessible name also says where it leads (「タイムテーブルを見る」). It SHALL expose its value to assistive technology as a progress value from 0 to 100 percent, labelled 「タイムテーブル完成まで」. It SHALL be shown only on Discovery's artist bubbles: hidden in search mode and on the Concerts view, and not shown once onboarding is complete. When the notification bell also shows in the header, the progress SHALL sit before the bell.
+While the fan is onboarding, the Discovery screen SHALL show, at the trailing end of the page header, how close the fan's timetable is to ready, so that it takes no height from the bubble field. Its value SHALL be (followed artists without a found concert) / 5 + (followed artists with a found concert) / 3, capped at 1, where a concert is found for an artist when the catalog lookup after its follow returns at least one concert. Below 1 it SHALL show a ring filled to the value in the same gradient the onboarding progress bar used, the text 「完成まで」 and the value in percent; the ring SHALL move to a new value with a short animation (none with a reduced-motion preference). At 1 it SHALL become a link labelled 「完成しました！」 that opens the Timetable, with an icon of the finished timetable that invites the tap in place of an arrow; its accessible name also says where it leads (「タイムテーブルを見る」). For a fan whose onboarding story is the tier list (stories/recommend-liverty-music-to-a-friend "A friend from a tier list makes one first"), the link SHALL instead be labelled 「次へ」, open My Artists on the Tier view, carry the Tier view's glyph in place of the timetable icon, and its accessible name also says where it leads (「Tier 表を作る」). A concert is found only when it is on or after today's date in Japan; a lookup that returns only past concerts finds none. It SHALL expose its value to assistive technology as a progress value from 0 to 100 percent, labelled 「タイムテーブル完成まで」. It SHALL be shown only on Discovery's artist bubbles: hidden in search mode and on the Concerts view, and not shown once onboarding is complete. When the notification bell also shows in the header, the progress SHALL sit before the bell.
 
 #### Scenario: Follow without a found concert
 - **WHEN** an onboarding fan with no follows follows an artist whose catalog lookup returns no concert
@@ -1443,6 +1447,14 @@ While the fan is onboarding, the Discovery screen SHALL show, at the trailing en
 #### Scenario: Ready by found concerts
 - **WHEN** an onboarding fan follows 3 artists and each lookup finds at least one concert
 - **THEN** the header progress becomes the 「完成しました！」 link
+
+#### Scenario: Only past concerts
+- **WHEN** an onboarding fan with no follows follows an artist whose catalog lookup returns 4 concerts, all before today
+- **THEN** the header progress shows 20 percent, and no snack says that concerts were found
+
+#### Scenario: A friend from a tier list
+- **WHEN** an onboarding guest who arrived from a shared tier list reaches a value of 1
+- **THEN** the header progress becomes the 「次へ」 link, and tapping it opens My Artists on the Tier view
 
 #### Scenario: Button opens the Timetable
 - **WHEN** the fan taps the 「完成しました！」 link

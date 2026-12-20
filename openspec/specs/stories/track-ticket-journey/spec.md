@@ -82,7 +82,7 @@ A guest SHALL have no ticket journey statuses, and the app SHALL not ask the ser
 
 ### Requirement: Adding a concert to the calendar starts tracking it
 
-When a signed-in fan with no journey for an event adds its concert to their calendar from the concert sheet, TicketJourneyUseCase.InferTracking SHALL record Tracking for the event as an inference, every screen SHALL show Tracking for it, and the fan SHALL be able to undo it from the snack shown when they come back to the app. A journey the fan or the platform already recorded SHALL never be changed by a calendar add. A calendar add SHALL be the only action the app records Tracking from; opening a notification or a detail sheet SHALL record no journey.
+When a signed-in fan with no journey for an event adds its concert to their calendar from the concert sheet, TicketJourneyUseCase.InferTracking SHALL record Tracking for the event as an inference, every screen SHALL show Tracking for it, and the fan SHALL be able to undo it from the snack shown when they come back to the app. A journey the fan or the platform already recorded SHALL never be changed by a calendar add. A calendar add SHALL be the only action the app infers Tracking from: otherwise Tracking is recorded only when the fan chooses it (the ticket sale notification button, or tearing a ticket), and opening a notification or a detail sheet SHALL record no journey.
 
 #### Scenario: Calendar add starts tracking and the fan hears about the sale
 
@@ -130,3 +130,15 @@ When a guest presses the ticket sale notification button on a concert's detail s
 #### Scenario: Guest chooses later
 - **WHEN** a guest presses the button and chooses 「あとで」
 - **THEN** no sign-up starts and, after a later sign-up from the Timetable's prompt card, the fan has no journey for that event
+
+### Requirement: Tearing a ticket starts tracking it
+
+When a signed-in fan tears a concert's ticket on the screen for picking concerts (components/infrastructure/fan/web/route/timetable "Picking concerts by tearing their tickets"), the app SHALL set Tracking for that event through TicketJourneyUseCase.SetStatus, so the fan hears about its ticket sale as one who pressed the ticket sale notification button, and every screen SHALL show Tracking for it. The screen offers only events without a journey, so no journey is replaced. Taking the stub back SHALL remove that journey.
+
+#### Scenario: A torn ticket is tracked everywhere
+- **WHEN** a signed-in fan with no journey for an event tears its ticket
+- **THEN** the event has a journey at Tracking, and the Timetable and the concert's detail sheet show it
+
+#### Scenario: The stub is taken back
+- **WHEN** the fan taps the stub they just tore
+- **THEN** the event has no journey again
