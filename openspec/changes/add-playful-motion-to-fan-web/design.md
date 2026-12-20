@@ -46,7 +46,7 @@ The owner's first check on the preview (2026-12-20, v1.206.0) found that opening
 - **Tickets.** The event moved (top edge 224, 96, then 291 px on a second device), because the saved list was shown as "no connection" while its live read was only under way, and the device check landed later. The route now calls the fan offline only after a failed read, and shows the live list and the device check together.
 - **Timetable.** Left at its top, it opened 145 px down, past its prompt card. The scroll anchor now counts back from the first date while the prompt card shows.
 
-Both are requirements of `route/tickets` and `route/timetable`. They are in v1.206.1; the owner has not yet said whether the jump they saw is gone.
+Both are requirements of `route/tickets` and `route/timetable`. They are in v1.206.1, and the owner confirmed on their Android phone on 2026-12-21 that both tabs are steady there.
 
 ### D4. Bell swing and badge pop
 
