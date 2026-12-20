@@ -1,7 +1,7 @@
 # components/usecase/ticket-sale/scan-due-reminders Specification
 
 ## Purpose
-TicketSaleReminderUseCase.ScanDueReminders runs every 15 minutes. For each TicketSale with a pending milestone, discovered or an Organizer's, it works out which reminder stages have become due for each fan tracking the sale (an event the sale names, or any event of its Series when a discovered sale is series-wide). It requests one reminder for each fan, sale and stage not yet sent, with due times adjusted to the fan's time zone and quiet hours, and returns the number of reminders requested.
+TicketSaleReminderUseCase.ScanDueReminders runs every 15 minutes. For each TicketSale with a pending milestone, discovered or an Organizer's, it works out which reminder stages have become due for each fan tracking the sale (an event the sale names, or any event of its Series when a discovered sale is series-wide). It requests each reminder once for each fan, sale and stage (a later run starts no second delivery, and DeliverReminder tries a failing push again for itself), with due times adjusted to the fan's time zone and quiet hours, and returns the number of reminders requested.
 
 ## Requirements
 
