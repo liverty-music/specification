@@ -45,7 +45,7 @@ The system SHALL conditionally show or hide the navigation bar based on the curr
 
 #### Scenario: Timetable icon data attribute for coach mark targeting
 - **WHEN** the bottom navigation bar renders
-- **THEN** the Timetable tab link SHALL carry `data-nav="timetable"`, the route name, which identifies the tab for tests and analytics (no coach mark targets the navigation bar)
+- **THEN** the Timetable tab link SHALL carry `data-nav="timetable"`, the route name, which identifies the tab for tests and analytics (no guide targets a navigation tab)
 - **AND** the My Artists tab link SHALL carry `data-nav="my-artists"`
 
 #### Scenario: Pages do not compensate for navigation bar height

@@ -40,7 +40,7 @@ stateDiagram-v2
 #### Scenario: Completion latches after choosing the home area on arrival
 
 - **WHEN** a fan in onboarding who follows at least one artist reaches the timetable without a home area
-- **AND** the fan chooses a home area in the home-area sheet
+- **AND** the fan chooses a home area in the home-area prompt
 - **AND** the timetable then loads, including when it loads from concert data already fetched earlier in the same session
 - **THEN** onboarding SHALL become completed exactly once
 
@@ -50,6 +50,12 @@ stateDiagram-v2
 - **AND** the light celebration is suppressed (it was already shown in an earlier session, or the timetable holds no concert)
 - **THEN** onboarding SHALL still become completed
 - **AND** the latch SHALL NOT be gated on the celebration overlay actually rendering
+
+#### Scenario: A friend on the tier list story reaches the Timetable by the bottom navigation
+
+- **WHEN** a fan in onboarding on the tier list story (stories/recommend-liverty-music-to-a-friend), who follows at least one artist, shares the tier list and stays on the Tier view, then taps the Timetable on the bottom navigation
+- **AND** chooses a home area in the home-area prompt
+- **THEN** onboarding SHALL become completed, as for any other fan who reaches a meaningful first timetable
 
 #### Scenario: No latch for a zero-follow timetable arrival
 

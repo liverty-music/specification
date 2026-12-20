@@ -83,17 +83,6 @@ The landing page Screen 1 SHALL provide a single, clearly labeled affordance tha
 - **WHEN** the landing page is rendered in English
 - **THEN** the button label SHALL display the English scroll-affordance label
 
-### Requirement: Guest-Friendly Welcome Copy
-
-The Welcome page SHALL communicate that no account is required to try the product, and SHALL place this message where the primary CTA's intent is most clearly disambiguated.
-
-#### Scenario: Guest-friendly copy displayed near primary CTA
-
-- **WHEN** the Welcome page renders
-- **THEN** the page SHALL display copy equivalent to "アカウント不要でお試しいただけます" in immediate visual proximity to the primary CTA
-- **AND** the copy MAY be rendered as a caption directly below the CTA label, as a sub-line above the CTA group, or as inline microcopy adjacent to the button — whichever placement keeps the message visible without requiring the user to scroll past the CTA
-- **AND** the copy SHALL NOT be hidden inside an expandable affordance or relegated below other less-relevant text
-
 ### Requirement: Authenticated User Redirect
 
 The system SHALL redirect already-authenticated users away from the landing page to the Timetable, regardless of `onboardingStep` value.
@@ -232,12 +221,12 @@ The landing page SHALL render an ambient background effect behind its content to
 
 ### Requirement: Landing Page Value Pillars Scope
 
-The landing page SHALL communicate only the product capabilities that currently exist: concert-information auto-collection, ticket and goods information, and new-concert push notifications. The landing page SHALL NOT advertise capabilities that are not currently offered, and SHALL NOT present device-frame chrome, usage statistics, social-proof material, or a promotional name marquee as value signals.
+The landing page SHALL communicate only the product capabilities that currently exist: concert-information auto-collection, ticket and goods information, new-concert push notifications and, to a visitor from a shared tier list, the tier list a fan can make. The landing page SHALL NOT advertise capabilities that are not currently offered, and SHALL NOT present device-frame chrome, usage statistics, social-proof material, or a promotional name marquee as value signals.
 
 #### Scenario: Only existing capabilities are advertised
 
 - **WHEN** the landing page renders its demo and value content
-- **THEN** the system SHALL present only concert-information auto-collection, ticket and goods information, and new-concert push notifications
+- **THEN** the system SHALL present only concert-information auto-collection, ticket and goods information, and new-concert push notifications, and the line of "A friend from a shared tier list reads what they can make" where that requirement shows it
 - **AND** the system SHALL NOT present any capability that is not currently offered
 - **AND** the system SHALL NOT present usage statistics, social-proof material, or a promotional name marquee as value signals
 
@@ -311,27 +300,59 @@ The landing page SHALL send one usage analytics event when a visitor taps `[Get 
 
 ### Requirement: The screen's address
 
-The welcome page SHALL be served at `/welcome`, and `/` SHALL lead to it, except that `/` leads a returning guest, as "Returning Guest Redirect" defines, to the Timetable.
+The welcome page SHALL be served at `/welcome`, and `/` SHALL lead to it for every guest, whether or not onboarding is complete and whatever the guest follows. No guest SHALL be sent from `/` on to the Timetable.
 
 #### Scenario: The page's address
-- **WHEN** a guest who is not a returning guest opens `/`
+- **WHEN** a guest opens `/`
 - **THEN** the app shows the welcome page at `/welcome`
-
-### Requirement: Returning Guest Redirect
-
-The system SHALL redirect an unauthenticated guest whose onboarding is complete and who follows at least one artist away from the landing page to the Timetable. A guest still in onboarding, and a guest who follows no artist, SHALL still be able to load the landing page. The redirect SHALL NOT discard any guest data.
 
 #### Scenario: Returning guest opens the app
 
-- **WHEN** an unauthenticated user whose onboarding is complete and who follows at least one artist navigates to `/`
-- **THEN** the system SHALL redirect to the Timetable
+- **WHEN** a guest whose onboarding is complete and who follows at least one artist opens `/`
+- **THEN** the app shows the welcome page, and the guest's data is kept
 
 #### Scenario: Guest in onboarding opens Welcome
 
-- **WHEN** an unauthenticated user still in onboarding navigates to `/`, whether or not they follow an artist
-- **THEN** the system SHALL load the landing page
+- **WHEN** a guest still in onboarding opens `/`, whether or not they follow an artist
+- **THEN** the app shows the welcome page
 
 #### Scenario: Guest with no follows opens Welcome
 
-- **WHEN** an unauthenticated user whose onboarding is complete but who follows no artist (a signed-out fan, for example) navigates to `/`
-- **THEN** the system SHALL load the landing page
+- **WHEN** a guest whose onboarding is complete but who follows no artist opens `/`
+- **THEN** the app shows the welcome page
+
+### Requirement: The demo's guide points to a concert card
+
+5 seconds after the demo timetable becomes interactive, Welcome SHALL show its guide on the first concert card of the demo timetable with the line 「カードをタップして、チケットや会場をチェック」 (the English locale SHALL show an equivalent line), unless the visitor has already tapped a card. The guide SHALL use the tutorial screen (global/guide-moment "Every guide is a tutorial screen that never blocks"). It SHALL wait up to 5 more seconds for a card that is not yet visible, and SHALL NOT be shown when none becomes visible. A tap on the card SHALL open that concert's detail, as without the guide, and close the guide; a tap on the dimmed area, Escape and leaving Welcome SHALL close it too. It SHALL never change the onboarding state, and SHALL NOT be remembered: it can appear again on a later visit.
+
+#### Scenario: The demo's guide appears after 5 seconds
+- **WHEN** the demo timetable has been interactive for 5 seconds and the visitor has not tapped a concert card
+- **THEN** the screen is dimmed except the first concert card, and the line is shown on the tutorial screen
+
+#### Scenario: A card tap before 5 seconds cancels the guide
+- **WHEN** the visitor taps a concert card before the 5 seconds pass
+- **THEN** the guide does not appear on that visit to the demo
+
+#### Scenario: Target tap performs the target's own action
+- **WHEN** the visitor taps the card the guide lights
+- **THEN** the concert sheet for that card opens and the guide closes
+
+#### Scenario: The demo's guide closes on a tap or on leaving
+- **WHEN** the visitor taps the dimmed area, or leaves Welcome, while the guide is shown
+- **THEN** the guide closes and nothing of it remains, and onboarding state is unchanged
+
+### Requirement: A friend from a shared tier list reads what they can make
+
+When Welcome is opened at an address whose campaign values name a shared tier list (`utm_source=share` and `utm_campaign=tier`), Welcome SHALL show, next to the primary CTA, the line 「あなただけの遠征 Tier 表を作ろう！」 (EN "Make your own tier list of how far you'd go!"). At any other address, a shared Timetable image's (`utm_campaign=timetable`) included, no such line SHALL be shown: the demo timetable keeps the room.
+
+#### Scenario: From a tier list on X
+- **WHEN** a visitor opens Welcome from an address with `utm_source=share` and `utm_campaign=tier`
+- **THEN** the line 「あなただけの遠征 Tier 表を作ろう！」 is shown next to [Get Started]
+
+#### Scenario: From a Timetable share
+- **WHEN** a visitor opens Welcome from an address with `utm_source=share` and `utm_campaign=timetable`
+- **THEN** no line about what the visitor can make is shown
+
+#### Scenario: Any other visitor
+- **WHEN** a visitor opens Welcome with no campaign values
+- **THEN** no line about what the visitor can make is shown
