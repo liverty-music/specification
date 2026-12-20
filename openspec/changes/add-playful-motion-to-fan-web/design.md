@@ -1,12 +1,14 @@
 ## Context
 
-See proposal.md "Why". Based on frontend `main` at `95f45e5d` (2026-12-14) and the Material 3 snapshot of 2026-11-19. The motion reference is `~/.cache/fan-web-ui-explore/motion-samples.html`, sample 1 ("transform" mode), which the owner approved.
+See proposal.md "Why". Based on frontend `main` at `95f45e5d` (2026-12-14), re-checked at `85f7be3a` (2026-12-20) after `unify-fan-web-ui-with-m3` was released and archived, and the Material 3 snapshot of 2026-11-19. The motion reference is `~/.cache/fan-web-ui-explore/motion-samples.html`, sample 1 ("transform" mode), which the owner approved.
 
 - `src/components/concert-sheet/concert-sheet.html` renders its content inside the shared `<bottom-sheet>` (`popover="manual"` dialog, swipe-down dismiss, a dismiss zone above the body). The same component opens from the Timetable (`timetable-route.html`), Discovery's Concerts view (`discovery-concerts.html`) and Welcome's demo timetable (`welcome-route.html`, without history), each from a tapped card.
 - The bell is the `notification-bell` component, which app-shell places in the page header's slot and binds to `notifications.unreadCount` (`app-shell.html`).
 - A My Artists row sets its artist's colour as `--_dot-color` (`artist-hype-table.html`).
 - The navigation tab renders one icon name for both states (`bottom-nav-tab.html`).
-- This change runs after `unify-fan-web-ui-with-m3`, which adds `IViewTransitionService`, `IAnimationPreference`, the `image-arrive` attribute on the sheet's hero and the pill state layer on the tab.
+- `unify-fan-web-ui-with-m3` added `IViewTransitionService`, `IAnimationPreference`, the `image-arrive` attribute on the sheet's hero, the pill state layer on the tab and the prompt card at the top of the Timetable and My Artists lists.
+- `IViewTransitionService.run()` starts a View Transition at once. A newer transition makes the browser skip the one still running, whose edit of the screen is still made. The service does not look at reduced motion: a rule in `src/styles/global.css` sets `animation: none` on every `::view-transition-*` pseudo-element, and each transition that keeps a fade has its own rule after it.
+- `NotificationStore.unreadCount` is 0 until the first list arrives (`state` is `loading`).
 
 ## Goals / Non-Goals
 
@@ -28,7 +30,7 @@ The owner asked (explore round 2) whether a dialog card would be the Material 3 
 
 ### D2. Container transform with the View Transitions API
 
-`IViewTransitionService.run()` wraps opening and closing. The tapped card and the sheet's surface share `view-transition-name: concert` for the transition only. `::view-transition-group(concert)` runs 500 ms with the standard easing (`md.sys.motion.easing.emphasized` resolves to `standard` on the web, `tokens/md-sys-motion.md`); the old snapshot fades out over 150 ms and the new one fades in over 300 ms with the slow effects spring (`--md-sys-motion-spring-effects-slow`, added by unify-fan-web-ui-with-m3) after a 150 ms delay, so the two are never both opaque. Closing runs 400 ms; Material 3's sample shrinks back in about 383 ms (Container transform video, segment 2). When the card is not in the DOM (a deep link, or the row was virtualised away), the sheet opens and closes as a full-screen sheet. Under reduced motion the service skips the transform and the CSS fades over `--md-sys-motion-duration-reduced-fade` (100 ms; `short2` drops to 0 ms under reduced motion in `m3-sys.css`).
+`IViewTransitionService.run()` wraps opening and closing. The tapped card and the sheet's surface share `view-transition-name: concert` for the transition only. `::view-transition-group(concert)` runs 500 ms with the standard easing (`md.sys.motion.easing.emphasized` resolves to `standard` on the web, `tokens/md-sys-motion.md`); the old snapshot fades out over 150 ms and the new one fades in over 300 ms with the slow effects spring (`--md-sys-motion-spring-effects-slow`, added by unify-fan-web-ui-with-m3) after a 150 ms delay, so the two are never both opaque. Closing runs 400 ms; Material 3's sample shrinks back in about 383 ms (Container transform video, segment 2). When the card is not in the DOM (a deep link, or the row was virtualised away), the sheet opens and closes as a full-screen sheet. Under reduced motion the rule in `global.css` already stops the transform; a rule for `concert` after it fades the sheet over `--md-sys-motion-duration-reduced-fade` (100 ms; `short2` drops to 0 ms under reduced motion in `m3-sys.css`), as `area-step` and `discovery-view` do.
 
 The concert sheet stays a `<bottom-sheet>`, which gains a `fullscreen` attribute (bottom-sheet "A sheet may cover the whole screen"). bottom-sheet is the app's single overlay primitive ("Bottom Sheet Custom Element"); a concert sheet of its own would duplicate its swipe and back handling, focus trap, inert page, `owns-history` and stacking, and leave `owns-history` with no user. The full-screen sheet drops the dismiss zone and the handle; the concert sheet adds a top bar with the close button only; the artist name and its Follow button stay in the sheet's head below the hero, in the order concert-sheet "The ticket section follows the venue and holds the official site button" gives, with the Follow button of bottom-sheet "Follow CTA in Concert Sheet". The same sheet opens from the Timetable, the Concerts view and Welcome's demo timetable, so all three grow from their card.
 
@@ -40,7 +42,7 @@ The surface keeps the name concert sheet in specs, code and translations. "Sheet
 
 ### D4. Bell swing and badge pop
 
-A `@watch` on `unreadCount` in `notification-bell` compares with the previous value and sets `data-ring` for one animation; `animationend` clears it. The swing is a keyframe of `rotate` around the bell's top on `--md-sys-motion-spring-spatial-slow`; the badge scales with the fast spatial spring. Nothing runs on first render, because the previous value starts unset.
+A `@watch` on `unreadCount` in `notification-bell` compares with the previous value and sets `data-ring` for one animation; `animationend` clears it. The swing is a keyframe of `rotate` around the bell's top on `--md-sys-motion-spring-spatial-slow`; the badge scales with the fast spatial spring. Nothing runs for the first count after the app starts: the store reports 0 until the first list arrives, so the comparison starts from the first count the store gives once its `state` has been `ready`, not from that 0.
 
 ### D5. Tab icon hop and fill
 
@@ -48,7 +50,7 @@ Each tab gets an outlined and a filled icon (Material Symbols, the set the app a
 
 ### D6. Hype burst
 
-The hype control dispatches its change after the optimistic update; the row draws a radial burst in `--_dot-color` (already set inline per AGENTS.md "Inline styles") on a `::after` that scales and fades on the effects spring, keyed off a `data-burst` flag cleared on `animationend`. A revert after a failed save sets no flag.
+The hype control dispatches its change after the optimistic update; the row draws a radial burst in `--_dot-color` (already set inline per AGENTS.md "Inline styles") on a `::after` that scales and fades on the effects spring, keyed off a `data-burst` flag cleared on `animationend`. A revert after a failed save sets no flag. A hype change also brings back a prompt card the fan closed (prompt-card "One prompt card at the top of the list"), which moves the whole list down; the burst is drawn inside the row, so it moves with it.
 
 ### D7. Copy
 
@@ -68,7 +70,7 @@ No new event (proposal "Impact"): opening the sheet and changing a hype level ke
 - [A long timetable virtualises a card away while its sheet is open] → closing it closes as a full-screen sheet instead of shrinking (concert-sheet scenario "Opened from a link").
 - [`share-tier-list-and-live-lineup` modifies celebration-overlay "Two-Tier Celebration Overlay" too] → this change's block is built on that change's version (the home-area prompt), so either archive order keeps both edits; the second archive re-checks the block against the living spec.
 - [`share-tier-list-and-live-lineup` modifies route/welcome "Live Timetable Preview on Welcome Page", which this change removes] → the replacement requirement carries that change's rule (only concerts on or after today in Japan, with its scenario), so archiving it first loses nothing; if this change archives first, that change's delta must target the replacement requirement instead.
-- [Two View Transitions at once (a tab change during the transform)] → `IViewTransitionService` already serialises them (unify-fan-web-ui-with-m3 D10).
+- [Two View Transitions at once (a tab change during the transform)] → the newer one makes the browser skip the transform, and the sheet is open or closed as the fan asked, without the rest of the animation. The `concert` name is cleared through the service's `TransitionMarks.clear()`, which also runs for a skipped transition, so no card keeps it.
 - [The hero image arrives during the transform] → `image-arrive` fades it in after the transform's snapshot, inside the live sheet, so the snapshot never holds a half-loaded image.
 
 ## Migration Plan
