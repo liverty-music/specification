@@ -154,13 +154,13 @@ The system SHALL display live events in a three-column equal-width timeline layo
 #### Scenario: Stage-colored lane accents
 - **WHEN** rendering the lane columns in the timetable
 - **THEN** each lane SHALL have a subtle `border-block-start` accent using its stage color at 40% opacity
-- **AND** lane separators SHALL use `border-inline-end` with white at 5% opacity
+- **AND** lane separators SHALL use `border-inline-end` in `outline-variant`
 
 #### Scenario: Date separator gradient treatment
 - **WHEN** rendering a date separator between date groups
 - **THEN** the separator background SHALL use a linear gradient from `--color-stage-home` through `--color-stage-near` to `--color-stage-away` at 10% opacity
 - **AND** the date text SHALL use `--color-brand-accent` color
-- **AND** the separator SHALL maintain `position: sticky` with `inset-block-start: 0` behavior and `backdrop-filter: blur(4px)`
+- **AND** the separator SHALL maintain `position: sticky` with `inset-block-start: 0` behavior and the app's one backdrop blur
 
 ### Requirement: The beam effect is presentational and costs nothing to render
 
@@ -263,7 +263,7 @@ The match truth table:
 
 - **WHEN** an unmatched event card is rendered
 - **THEN** the card SHALL fill with the same diagonal gradient of the artist's color as a matched card, at a lighter shade
-- **AND** the card SHALL have a 1px border in white at 12% opacity
+- **AND** the card SHALL have a 1px border in `outline-variant`
 - **AND** the card SHALL show a fine grain texture at 8% opacity over its background
 - **AND** the card SHALL have no glow, no light beam, and no glow on the artist name
 
@@ -313,7 +313,7 @@ Every timetable event card SHALL show the artist's name as text, horizontally ce
 
 ### Requirement: Date rows deal their concerts in as they come into view
 
-When a date row comes into view from either the bottom or the top edge of the timetable, its concert cards SHALL be dealt in: each card flies in from the right and from behind, turning towards the fan in depth, and settles with a slight overshoot. Only the cards SHALL move; the lanes' frames and the mark of an empty lane SHALL stay in place. In a browser that can start an animation when an element comes into view, the cards SHALL be dealt in lane by lane in the order HOME, NEAR, AWAY, and within a lane from the top card down, whichever edge the row comes in from; the animation SHALL start once 60% of the row is in view, SHALL run for 800 ms on each card whatever the scroll speed, and each card SHALL start 100 ms after the card above it in its lane, with each lane starting 100 ms after the lane before it. In a browser that cannot, the same motion SHALL follow the scroll position while the row enters, so its pace follows the scroll; in such a browser each card SHALL follow its own scroll position, so each card moves as it crosses the edge: in a row entering from the bottom, lane by lane in the order HOME, NEAR, AWAY and within a lane from the top down; in a row coming back from the top, each card as it reappears. In such a browser each card SHALL also deal out as it leaves through the top edge, once 40% of the card has left, so that scrolling back up deals it in again at the top edge. A row that has fully left the view SHALL be dealt in again the next time it comes into view. Under reduced motion the rows SHALL appear in place with no movement.
+When a date row comes into view from either the bottom or the top edge of the timetable, its concert cards SHALL be dealt in: each card flies in from the right and from behind, turning towards the fan in depth, and settles with a slight overshoot. Only the cards SHALL move; the lanes' frames and the mark of an empty lane SHALL stay in place. In a browser that can start an animation when an element comes into view, the cards SHALL be dealt in lane by lane in the order HOME, NEAR, AWAY, and within a lane from the top card down, whichever edge the row comes in from; the animation SHALL start once 40% of the row is in view, SHALL run for 800 ms on each card whatever the scroll speed, and each card SHALL start 100 ms after the card above it in its lane, with each lane starting 100 ms after the lane before it. In a browser that cannot, the same motion SHALL follow the scroll position while the row enters, so its pace follows the scroll; in such a browser each card SHALL follow its own scroll position, so each card moves as it crosses the edge: in a row entering from the bottom, lane by lane in the order HOME, NEAR, AWAY and within a lane from the top down; in a row coming back from the top, each card as it reappears. In such a browser each card SHALL also deal out as it leaves through the top edge, once 40% of the card has left, so that scrolling back up deals it in again at the top edge. A row that has fully left the view SHALL be dealt in again the next time it comes into view. Under reduced motion the rows SHALL appear in place with no movement.
 
 #### Scenario: Scrolling down
 
@@ -352,3 +352,8 @@ When a date row comes into view from either the bottom or the top edge of the ti
 
 - **WHEN** the fan has asked the system for reduced motion
 - **THEN** rows appear in place with no movement or delay
+
+#### Scenario: The deal-in starts at 40% of the row
+
+- **WHEN** the fan scrolls down slowly, in a browser that can start an animation when an element comes into view, and a row 200 px tall has 80 px in view
+- **THEN** its first HOME card has started to be dealt in

@@ -124,9 +124,9 @@ When a guest presses the ticket sale notification button on a concert's detail s
 
 #### Scenario: Sign-up abandoned
 
-- **WHEN** a guest presses the button, chooses 「Sign Up」, leaves hosted login without signing up, and later signs up from the Timetable banner
+- **WHEN** a guest presses the button, chooses 「Sign Up」, leaves hosted login without signing up, and later signs up from the Timetable's prompt card
 - **THEN** the fan has no journey for that event
 
 #### Scenario: Guest chooses later
 - **WHEN** a guest presses the button and chooses 「あとで」
-- **THEN** no sign-up starts and, after a later sign-up from the Timetable banner, the fan has no journey for that event
+- **THEN** no sign-up starts and, after a later sign-up from the Timetable's prompt card, the fan has no journey for that event

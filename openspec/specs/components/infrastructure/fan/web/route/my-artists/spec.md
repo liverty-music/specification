@@ -77,7 +77,7 @@ My Artists SHALL list the fan's followed artists, each with its hype level activ
 
 ### Requirement: Hype header legend stays above the scrolling list
 
-The My Artists list view SHALL display a header row showing hype tier icons and labels above the artist rows. Only the artist rows SHALL scroll; the header SHALL stay outside the scrolling area, so no row can be drawn over it. The header SHALL remain the column header of the artist table for assistive technology.
+The My Artists list view SHALL display a header row showing hype tier icons and labels above the artist rows. The list SHALL scroll as one: what opens it above the header (the prompt card) scrolls away, and the header SHALL then stay at the top of the list, with no row drawn over it, except during a removed row's exit animation in a browser without nested view-transition groups. The header SHALL remain the column header of the artist table for assistive technology.
 
 #### Scenario: Header renders with 4 columns
 
@@ -97,6 +97,12 @@ The My Artists list view SHALL display a header row showing hype tier icons and 
 - **THEN** the header SHALL stay at the same position it had before the scroll
 - **AND** every header label SHALL be fully visible, with no part of a row, a dot or a track line drawn over it
 - **AND** the header SHALL have a `[data-hype-header]` attribute for coach mark targeting
+
+#### Scenario: Header takes the top once the card has scrolled away
+
+- **WHEN** a guest with the sign-up card scrolls a long artist list
+- **THEN** the card moves out of view above the header
+- **AND** the header stops at the top of the list and the rows pass under it
 
 #### Scenario: Header stays clear while a row animates out
 
@@ -148,7 +154,7 @@ The slider SHALL use native HTML `<fieldset>` with a visually hidden `<legend>` 
 
 - **WHEN** the slider renders with a specific hype level selected
 - **THEN** the active dot SHALL apply CSS glow effects based on the `HypeType` enum value:
-  - WATCH: `1px solid white/10` border, no glow
+  - WATCH: `1px solid` `outline-variant` border, no glow
   - HOME: `1px solid` artist-color border, the dot at 40% opacity, `box-shadow: 0 0 8px` at 30% opacity
   - NEARBY: artist-color `2px solid` border, `box-shadow: 0 0 16px` at 50% opacity, gentle pulse animation
   - AWAY: artist-color `2px solid` border, layered glow (`0 0 24px` at 60% + `0 0 48px` at 20%), strong pulse animation
@@ -219,7 +225,7 @@ The system SHALL persist hype changes made by guest users to localStorage withou
 - **THEN** the system SHALL persist the hype value in the artist's entry of `guest.followedArtists`
 - **AND** the system SHALL NOT revert the hype change in the UI
 - **AND** the system SHALL NOT mutate onboarding state (no step advance, no completion)
-- **AND** the signup-prompt-banner SHALL already have been visible (per the `Signup Banner on My Artists` requirement in the `signup-prompt-banner` capability); no additional banner-visibility mutation is required by this change handler
+- **AND** the sign-up card SHALL be shown at the top of the list, including when the guest had closed it (global/prompt-card "One prompt card at the top of the list")
 
 #### Scenario: Repeated hype change applies every time
 
@@ -233,7 +239,7 @@ The system SHALL persist hype changes made by guest users to localStorage withou
 - **WHEN** a guest user (onboarding completed) changes a hype level on the My Artists page
 - **THEN** the system SHALL persist the hype value in `GuestService`
 - **AND** the system SHALL NOT show a modal dialog
-- **AND** the signup-prompt-banner SHALL remain visible (non-modal, persistent per its own capability spec)
+- **AND** the sign-up card SHALL be shown at the top of the list, including when the guest had closed it
 
 ### Requirement: View Toggle (List / Grid)
 
@@ -301,33 +307,6 @@ The artists-table column-header cells (`.hype-col-header` in `my-artists-route.h
   - `🔥🔥 Nearby`
   - `🔥🔥🔥 Away`
 - **AND** these surface forms SHALL remain identical across all supported locales
-
-### Requirement: Signup Banner on My Artists
-
-The My Artists page SHALL display a persistent fixed banner above the bottom navigation bar prompting unauthenticated users to sign up. The banner SHALL be visible for any guest user on the My Artists page, regardless of onboarding state.
-
-#### Scenario: Banner appears for guest user during onboarding
-
-- **WHEN** an unauthenticated user views the My Artists page
-- **AND** the user is in the My Artists onboarding step (or any earlier step that has progressed to this page)
-- **THEN** the system SHALL display the signup-prompt-banner
-- **AND** the banner SHALL be present from the moment the artist list has finished loading
-
-#### Scenario: Banner appears for guest user after onboarding
-
-- **WHEN** an unauthenticated user views the My Artists page
-- **AND** the user has completed onboarding (`onboarding.isCompleted` is true)
-- **THEN** the system SHALL display the signup-prompt-banner
-
-#### Scenario: Banner not shown for authenticated users
-
-- **WHEN** an authenticated user views the My Artists page
-- **THEN** the signup banner SHALL NOT be shown: it is hidden and inert
-
-#### Scenario: Banner disappears after signup
-
-- **WHEN** the user completes signup (isAuthenticated becomes true) while on the My Artists page
-- **THEN** the signup banner SHALL slide out and stay hidden and inert
 
 ### Requirement: Each artist has a stable color
 
@@ -520,3 +499,11 @@ For a signed-in fan, My Artists SHALL show a card above the list when the fan ca
 
 - **WHEN** the fan taps プランを見る
 - **THEN** the Plan screen opens
+
+### Requirement: The swap turns the whole view
+
+When the fan switches between the list and the Tier view with the swap tile, the view SHALL turn over as one piece: no row or artist SHALL be animated on its own while it turns. The swap tile SHALL stay where it is.
+
+#### Scenario: Nothing leaves the turning view
+- **WHEN** the fan taps the swap tile, on either view
+- **THEN** every row and artist turns with the view, none drawn flat over it
