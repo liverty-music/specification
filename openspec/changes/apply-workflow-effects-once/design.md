@@ -24,7 +24,7 @@ Judged not to violate the rules: Stripe `Capture` and `Release` send no key but 
 
 ### Database writes are transaction steps
 
-`usecase.Flow` gains `Transaction`. The infrastructure flow runs it with `dbos.RunAsTransaction`, binds `dbos.PgxTx(tx)` to the context and holds the same stop gate as `Step`. **Every step that only writes the product database uses it**, also where a second run happens to be harmless today, so no step needs a separate argument for why it may stay plain.
+`usecase.Flow` gains `Transaction`. The infrastructure flow runs it with `dbos.RunAsTransaction`, binds `dbos.PgxTx(tx)` to the context and holds the same stop gate as `Step`. The system database is the product database, so DBOS needs no table of its own for this. DBOS v1.11.0 waits between the tries of a step inside its transaction, so `Transaction` records a failed try as a step and sleeps durably between tries; a serialization failure, a deadlock or a lost connection is tried again by DBOS in a new transaction without a record. **Every step that only writes the product database uses it**, also where a second run happens to be harmless today, so no step needs a separate argument for why it may stay plain.
 
 Only `Query`, `QueryRow` and `Exec` join the bound transaction. A repository method that begins its own transaction must use the bound one instead (nested as a savepoint) before it is called inside `Transaction`; a test per such method rolls the outer transaction back and checks that nothing is stored.
 
@@ -53,7 +53,7 @@ sequenceDiagram
 
 - The key is `Email.id`, made by the first step and replayed from its record, so every try of `send` uses the same key. `Fork` from `send` keeps it; a run from the start makes a new `Email`.
 - Search and POST are in one step: a search recorded in an earlier step would replay "not found" and the POST would run again.
-- `send` has the retry policy first 1 minute, factor 2, at most 1 hour apart; the workflow deadline is 24 hours. 1 minute is above the measured indexing time. `send-verification` also limits the tries to 4.
+- `send` has the retry policy first 1 minute, factor 2, at most 1 hour apart; the workflow deadline is 24 hours. 1 minute is above the measured indexing time. `send-verification` also limits the tries to 4. Before release 1 moves it to `send`, its `send` step waits 64 seconds before the first retry: DBOS varies a retry interval by 5%, and 64 seconds stays above 1 minute.
 - A run taken up again after its process stopped waits 1 minute before the search, because DBOS restarts the step at once. The step reads its run's attempt count without recording it (see "Runtime").
 - `emails` holds `id`, `kind`, `create_time`. No address, subject or body.
 - Code or link emails (verification, passkey registration, sign-in links) are composed inside `send` after the search, so a code is issued only when the email is about to leave.
@@ -90,6 +90,10 @@ sequenceDiagram
 
 `release-due-settlements` runs one step per Settlement with 3 tries, collects the failures and returns them at the end. A child workflow per Settlement would need an id that neither blocks a later eligible run nor reports the same broken Settlement every 5 minutes; the sweep already is that retry.
 
+In the body no step retries the wait, so the removal retries it itself while the addition has not ended (`DeadlineExceeded`, after one blocking wait) or the engine cannot be asked (`Unavailable`, 10 seconds apart); the workflow deadline bounds it. A wait that fails for any other reason than the three above ends the run as failed.
+
+`remove-empty-discovered-series` retries its step with a first interval of 1 minute, factor 2 and 7 tries: the last try is 63 minutes after the first. The options are not recorded, so no patch is needed.
+
 ### Concert search retries its step
 
 The self re-enqueue is replaced by the step's retry policy (first 1 minute, at most 1 hour apart). The step reads `ConcertSearch` and the Artist and then calls `Concert.Search`, so every try checks again; it fails permanently once 20 hours have passed since the search time.
@@ -107,7 +111,7 @@ Accepted: more than 8 calls can run at once (at most one per due Artist, about 8
 ### Runtime
 
 - `start()` (`internal/infrastructure/workflow/client.go`) reads the clock before recording its enqueue and returns without a step when the deadline passed, which breaks replay. It always records the enqueue.
-- `ownStatus` reads the attempt count with `ListWorkflows` inside a workflow, which DBOS records as a step, so a recovered run sees the old count. It is read without recording.
+- `ownStatus` reads the attempt count with `ListWorkflows` inside a workflow, which DBOS records as a step, so a recovered run sees the old count. It is read without recording. DBOS v1.11.0 records a listing made with the workflow context as the step `DBOS.listWorkflows`, so every run started before this change holds it as its first step: the unrecorded read goes under `Patched`, and an older run keeps the recorded one.
 - `usecase.Flow` gains a per-step retry policy.
 - Errors stored by DBOS keep type, code, status and request id of a Stripe error, not its full JSON (which may hold a `PaymentIntent` with `client_secret`; whether the live response does is unverified).
 - Every workflow gets a deadline: emails and pushes 24 hours, reminders the reminder's expiry, money and dispute workflows 7 days, scheduled runs their interval or 1 day.
@@ -131,3 +135,58 @@ Each workflow whose step list changes goes through `Patched`, so a run in flight
 - [A Settlement, send or search with a permanent failure] is now reported to an admin where it was silent; expect more reports at first.
 - [Recipient address in the `create` output] same database as its source, deleted with the run after 30 days.
 - [A failed run whose cause was a wrong address] must be run from the start, not from `send`.
+
+## Consumers that call an external API (task 2.8)
+
+The router delivers a message again after 1 minute when its handler fails with `Unavailable` or `DeadlineExceeded`, as often as it takes. Read at backend `954b97ab`, every consumer whose handler calls an external API itself, and whether a repeat each minute is safe:
+
+| Consumer | External call | A repeat each minute |
+|---|---|---|
+| `artist_consumer` `VerifyMBID` | MusicBrainz read | Safe: a read, and the write checks that the MBID is still unverified. MusicBrainz allows one request per second. |
+| `artist_image_consumer` `SyncArtistImage` | fanart.tv read | Safe: a read, then an overwrite of the same artist's images. |
+| `series_image_consumer` `Process` | Cloud Storage read and write | Safe: the variants are written under their ids, the cut-over is one transaction, and a request whose original is already deleted ends without an error. |
+| `analytics_consumer` | PostHog capture | Safe: PostHog's `uuid` of the announcement drops a second capture. |
+| `order_paid`, `lottery_entry_result` (loss), `resale_entry` (ended), `resale_listing_refunded` (sold), `cancellation_notice` | email send | Safe only until 4.3: each send records its send time after the provider accepted, so a provider that accepts and then times out sends a second email. Task 4.3 replaces these sends with the workflows of 4.2, whose email id is looked up at the provider before a repeat. |
+| `ticket_journey_tracking_consumer` `DiscoverOnTracking` | Gemini grounded search | **Not safe**: Gemini bills a search that timed out, and the search is recorded only after it succeeded, so a search that always times out would be paid every minute. The NATS consumer has `maxDeliver: -1`, so the redelivery would not stop. `DiscoverForArtist` returns a failed search of a tracking (`Unavailable` or `DeadlineExceeded`) as `Internal` with the original text, which keeps the earlier behaviour: 3 tries in the router, then the poison queue; the daily run searches the series again. A failure of the database stays `Unavailable` and is delivered again after a minute. The requirement "A failure is retried without affecting the journey" of `discover-on-tracking` says DiscoverOnTracking fails "with that error"; task 5.1 words it as failing with the failure of the search, as `Internal` when the search was unavailable or too slow. Fixed with a test in 2.8. |
+
+`follow_search`, `notification`, `checkout`, `passkey`, `lottery_cancellation`, `lottery_entry_entered` and `ticket_sale_announcement` call no external API themselves: they start a workflow or write the database.
+
+### Findings while implementing tasks 3.1 and 3.2 (2026-12-18)
+
+- A step recorded as a function step replays under the same name when the code makes it a transaction step: DBOS matches a step by position and name, and both kinds are encoded the same way. So the move of a database-only step to `Transaction` (3.1) needs no `Patched`; `TestRuntime_RunRecordedAsAStepReplaysAsATransactionStep` proves it. The splits of 3.2 add or rename steps, so each is under its own `Patched`.
+- A transaction step runs on the connection of the workflow's pool, so that pool needs `search_path=app` as in production; the story tests had none and failed with "relation ticket_sales does not exist".
+- The `Series` ids of create-from-discovered need no recording: the whole batch is one transaction step, so a retried try rolls back the earlier ids with the rows. The place lookups are a step before it, and inside the transaction a place nobody looked up (the Artist's stored events changed in between) stages the event for review instead of calling the catalog.
+- Counters and signals move out of transaction steps: a retried transaction would count again. The signal of a batch and of a search is sent under an id recorded in a step before.
+- `Disputes.SendEvidence` returns the inquiry flag it sent for, and `RecordContested` matches it, so an escalation recorded between the two steps stays Open for its own answer (found by the commit review).
+- The settlement sweep already starts `Release` from the workflow body (the claim is the only step), so that part of 3.2 needed no change.
+
+### Gemini request limit against the search burst (task 3.3, measured 2026-12-18)
+
+The Service Usage API of `liverty-music-prod` (`generativelanguage.googleapis.com`, `consumerQuotaMetrics`, read only) lists "Generate content requests per model" for `gemini-4-hydrogen`, the model of the concert searcher: 1,000 a minute at the lowest paid tier, 2,000 a minute at paid tier 2 and 40,000 a minute at paid tier 3; the daily limit is 100,000 at paid tier 2. About 80 calls at once are far below the lowest of these, and the rate limiter of 8 starts a minute keeps the steady rate far below it too. The free tier (15 a minute) does not apply: the project is billed for the Gemini search SKU.
+
+### Findings while implementing tasks 3.3 to 3.5 (2026-12-18)
+
+- A `deliver-notification` run starts its `send-push` runs after it has begun, so with the same 24 hours a browser that stayed down all day outlived the run that awaited it. The delivery now has `messageTimeout` plus one hour (`deliverTimeout`), found by the commit review of the split.
+- A `deliver-reminder` request now carries `expire_time`, the expiry of the stage, and its `send-push` runs end by it, so a push service that is down at the expiry cannot deliver a reminder after the sale opened (CI review of the section 3 PR). A request recorded before the field has none and keeps the day.
+- A push service that answers 404 for an unregistered browser (FCM does) is a gone browser like 410, not a permanent failure that pages an admin on every notification (CI review).
+- Known limit of the concert search retry: the retry state (`called`, the last error kind) is in memory, so after a worker restart in the middle of the retries and a next try past the 20-hour window, the search ends as failed without its `concert.search.completed` signal and error kind. A step cannot read its run's start time to tell this from a search queued late. Not fixed; the effect is one lost signal.
+- The workflow worker passed no `Workflows` to the notification use case. The steps now await the sends, so `registerNotificationWorkflows` builds the workflow client like the concert workflows do.
+
+### Findings while implementing tasks 4.1 to 4.4 (2026-12-19)
+
+- **`SendEmail` is a function, not a method.** Go has no generic methods, and the content a workflow keeps between its two steps differs for each kind, so `EmailUseCase.Send` of the specs is the generic function `usecase.SendEmail[C](ctx, f, uc, req)`; `EmailUseCase` holds the Email store, the finder and the wait.
+- **`Flow.Resumed()` tells a run taken up again.** It is true when DBOS's `recovery_attempts` of the run is above 1, and the send step waits 1 minute on its first try then. Whether an admin's resume of a workflow counts as such is not verified: DBOS sets the same counter for a resume and for a recovery after a stop, so a resumed run may wait once too; the wait only delays.
+- **The retry interval is 64 seconds, not 60.** DBOS shortens each wait by up to 5 percent; `emailRetryInterval` keeps the first wait at least a minute after that.
+- **The organizer API starts a workflow now.** `OrganizerService.SendSignInLinks` ran its lookup and send in a goroutine that a stop lost; it starts `send-sign-in-links` instead, with a fresh id for every request the per-address limit allows. The organizer API workload therefore connects to the workflow tables: `ServerConfig.StartsWorkflows()` includes `WorkloadOrganizer`, and a grant migration gives `organizer-console-api@%.iam` the `dbos` grants (as `fan-api`, `backend-app` and `admin-console-api` have), with `TestMigrationGrants` extended. The reception API still starts none. The role grants of the Cloud SQL IAM user and the workload's `DBOS` settings in cloud-provisioning are not checked here; the first prod run of `send-sign-in-links` is the check (task 4.5).
+- **The sign-in links workflow keeps the address the caller typed** in its input, as the workflow input has to name what to look up. The recipient and Organizers are kept by the create step.
+- **A verification email that fails after its last try ends the workflow**, as the spec says, and is reported for an admin; the old path logged and finished.
+- **Dead settings removed.** The API and the consumer no longer send any email, so `ServerConfig.Postmark` and `ConsumerConfig.Postmark`, and their `POSTMARK_REPLY_TO_ADDRESS` requirement, are removed; only the worker sends and keeps them. The extra variables on the two deployments in cloud-provisioning do nothing now; removing them is a cleanup there.
+- **Consumers are slimmer.** The consumer's `NotificationUseCase` is built with the Order store only (for `SendEventCancelled`); everything else the email workflows read is wired in the worker (`workerNotificationDeps`).
+- **Old paths stay until 6.1.** The `Mark...Sent` methods, the `...Due()` checks and the four columns are kept; the new paths skip a record that has a send time and never write one.
+
+### Release 1 in production (task 4.5, 2026-12-19)
+
+- backend#1085 merged as db0f40a9; the `deploy.yml` runs of the merge commit and of the next renovate merges were cancelled by newer pushes, so v1.189.0 was cut at `dc79272a` (contains db0f40a9), the first main head whose push run finished.
+- Read-only checks after the rollout: every backend Deployment runs `v1.189.0`; `workflow-worker` logged `DBOS launched` and no ERROR or WARN since start; `workflow list -status ERROR,MAX_RECOVERY_ATTEMPTS_EXCEEDED,CANCELLED` returned `null`; `organizer-console-api` connected to schema `dbos` as `organizer-console-api@...iam` with no permission error, so the grant migration and the new workflow start work.
+- **Not verified**: one confirmation email for a test purchase in the Postmark activity, and a first real `send-sign-in-links` run. Neither has happened since the rollout (no purchase or sign-in request yet); the first real one is the check.
+

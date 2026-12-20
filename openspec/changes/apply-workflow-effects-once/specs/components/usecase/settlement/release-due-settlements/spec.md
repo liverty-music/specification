@@ -22,7 +22,7 @@ ReleaseDueSettlements SHALL withhold the Settlement, without failing it, when th
 
 ### Requirement: One failure does not block the others
 
-A Settlement whose evaluation, claim or release fails SHALL NOT stop the others. A failure with Unavailable or DeadlineExceeded SHALL be tried again up to 3 times. After the others, ReleaseDueSettlements SHALL fail with the failures, so they are reported for an admin. When Settlement.ListHeld or Settlement.ListReleasing fails, ReleaseDueSettlements SHALL fail with that error.
+A Settlement whose evaluation, claim or release fails SHALL NOT stop the others. A failure with Unavailable or DeadlineExceeded SHALL be tried up to 3 times in total. After the others, ReleaseDueSettlements SHALL fail with the failures, so they are reported for an admin. When Settlement.ListHeld or Settlement.ListReleasing fails, ReleaseDueSettlements SHALL fail with that error.
 
 #### Scenario: One payout fails
 
