@@ -69,6 +69,8 @@ No new event (proposal "Impact"): opening the sheet and changing a hype level ke
 - **Preview: yes.** Opening a concert's details is a main flow of the Timetable, and its gestures (drag to close, back) need a real phone. The owner checks it on `https://preview.liverty-music.app` on Android before promotion.
 - **Approval before archive: yes**, because the change alters the UI; an approval on the preview counts.
 
+**The owner's first check (2026-12-20, v1.206.0) was not an approval.** Opening the Tickets and Timetable tabs moved the screen. Measured per frame on a phone profile, on v1.205.0 and v1.206.0, from each tab to each tab: the header, the navigation bar and the scroll containers keep their boxes, and the two versions behave alike. The Tickets event moved (top edge 224, 96, then 291 px on a second device), because the saved list was shown as "no connection" while its live read was only under way and the device check landed later. The Timetable, left at its top, opened 145 px down, past its prompt card. Both are fixed and became requirements of `route/tickets` and `route/timetable`. The owner also found the closing transform of the concert sheet janky; whether the sheet goes back to a bottom sheet is the owner's decision.
+
 ## Risks / Trade-offs
 
 - [A long timetable virtualises a card away while its sheet is open] → closing it closes as a full-screen sheet instead of shrinking (concert-sheet scenario "Opened from a link").

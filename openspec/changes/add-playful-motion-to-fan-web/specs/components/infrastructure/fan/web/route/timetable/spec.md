@@ -1,5 +1,13 @@
 ## ADDED Requirements
 
+### Requirement: The Timetable opens where the fan left it, its prompt card included
+
+When the fan comes back to the Timetable from another screen, what was at the top of its list SHALL be at the top again. A prompt card above the first date counts as part of the list.
+
+#### Scenario: Left at the top under the install card
+- **WHEN** a fan who sees the install card above the first date goes to My Artists and comes back
+- **THEN** the install card is at the top of the Timetable, with the first date below it
+
 ### Requirement: The concert sheet shows a discovered concert
 
 The system SHALL provide a detail view for a selected discovered concert using a popover-based sheet (not a modal dialog), ensuring compatibility with coach mark overlays in the top layer. The sheet SHALL cover the screen and open from the tapped card, as global/concert-sheet "The concert sheet opens full screen from its card" describes. A first-party concert (one whose Series belongs to an Organizer) SHALL NOT open the sheet; tapping its card opens its Concert page instead (see "Timetable routes event selection and shows its loading states").
