@@ -11,13 +11,11 @@ participant ResaleEntry
 participant User
 participant Concert
 Note over UC: runs for each ResaleEntry that became Lapsed or Lost
-Note over UC: on a failure it fails and is run again
+Note over UC: an Unavailable read runs it again, any other failure ends it and is reported for an admin; the email goes through EmailUseCase.Send
 UC->>ResaleEntry: Get
 UC->>User: Get
 UC->>Concert: ListByIDs
-UC->>ResaleEntry: EndedEmailDue
 UC->>ResaleEntry: SendEndedEmail "once per entry"
-UC->>ResaleEntry: MarkEndedEmailSent
 UC->>UC: Deliver "resale_entry_lapsed or resale_entry_lost, once per entry"
 ```
 
@@ -28,7 +26,20 @@ UC->>UC: Deliver "resale_entry_lapsed or resale_entry_lost, once per entry"
 SendResaleEntryEnded SHALL run for each ResaleEntry that became Lapsed or Lost. It SHALL read the entry with ResaleEntry.Get, its user with User.Get and the event's concert with Concert.ListByIDs, then:
 - send, with ResaleEntry.SendEndedEmail, in the user's preferred language (Japanese when none), a message naming the concert's title, date, venue and seat type and, for a Lapsed entry, that the card authorization for the application expired before a resale ticket was found, that nothing was charged and that the fan can apply again while resale is open, with a link to the resale entry screen; for a Lost entry, by its lost reason, that no resale ticket was left at the last draw, that the concert was cancelled, that the entry won but the card could not be charged so the win was cancelled, or that the entry won but the payment could not be completed before the show because of a problem at the payment provider, and that nothing was charged; or, for the lost reason "listing cancelled", that the entry won but the ticket allocated to it could no longer be sold, so the win was cancelled and the amount charged is refunded to the card. For a win cancelled because the card could not be charged, while resale of the event is still open (before its resale deadline) the message SHALL also invite the fan to apply again with another card, with a link to the resale entry screen; after the deadline it SHALL say resale for the event has closed;
 - start NotificationUseCase.Deliver for the user with a notification of type `resale_entry_lapsed` or `resale_entry_lost` whose subject is the ResaleEntry, named after the type and the entry; its message is the one the Notification entity renders for that type and lost reason, shorter than the email, and opens the resale entry screen; a run again for the same entry starts no second push.
-When reading or sending fails, it SHALL fail with that error and is run again; it SHALL send the email only while none has been sent for the entry (ResaleEntry.EndedEmailDue) and then record the send (ResaleEntry.MarkEndedEmailSent), so a run again after the email was sent sends no second email.
+
+When reading fails with Unavailable, it is run again; any other read failure ends with that failure, which is reported for an admin. It SHALL send through EmailUseCase.Send, so a repeated announcement or a run again after a stop sends no second email. When Send fails, it SHALL end with that failure, which is reported for an admin.
+
+#### Scenario: Read refused
+- **WHEN** reading fails with Internal
+- **THEN** SendResaleEntryEnded ends with that failure, sends nothing and is reported for an admin
+
+#### Scenario: Mail unavailable
+- **WHEN** ResaleEntry.SendEndedEmail fails with Unavailable and the mail service later answers
+- **THEN** the email is sent once
+
+#### Scenario: Mail service refuses
+- **WHEN** ResaleEntry.SendEndedEmail fails with InvalidArgument
+- **THEN** SendResaleEntryEnded ends with that failure and is reported for an admin
 
 #### Scenario: Lapsed entry
 - **WHEN** a fan's entry for 2 S席 lapses while resale of the event is open

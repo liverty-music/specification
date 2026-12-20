@@ -7,7 +7,7 @@ UserUseCase.ReissueEmailVerification sends a fresh verification code for each re
 
 ### Requirement: Each resend request sends one fresh code to an unverified address
 
-ReissueEmailVerification SHALL run when UserUseCase.ResendEmailVerification starts it, with the caller's User. It SHALL read the User with User.Get and send a fresh code with User.ResendVerification. When User.Get fails with NotFound, or User.ResendVerification fails with FailedPrecondition because the address is already verified, it SHALL finish without sending. When email verification is not configured, it SHALL log that and finish without sending. A step that fails with Unavailable SHALL be tried again; a step tried again after a code was sent sends a newer code. Any other failure SHALL end ReissueEmailVerification with that failure, and it is reported for an admin.
+ReissueEmailVerification SHALL run when UserUseCase.ResendEmailVerification starts it, with the caller's User. It SHALL read the User with User.Get and send a fresh code with User.ResendVerification. When User.Get fails with NotFound, or User.ResendVerification fails with FailedPrecondition because the address is already verified, it SHALL finish without sending. When email verification is not configured, it SHALL log that and finish without sending. A read that fails with Unavailable SHALL be tried again, and an unavailable send is repeated only by EmailUseCase.Send; a step tried again after a code was sent sends no second email, because ReissueEmailVerification sends through EmailUseCase.Send. Any other failure SHALL end ReissueEmailVerification with that failure, and it is reported for an admin.
 
 #### Scenario: Unverified address
 
@@ -32,9 +32,13 @@ ReissueEmailVerification SHALL run when UserUseCase.ResendEmailVerification star
 #### Scenario: Identity provider down
 
 - **WHEN** User.ResendVerification fails with Unavailable
-- **THEN** the step is tried again and the code is sent once the identity provider answers
+- **THEN** EmailUseCase.Send tries again after its wait and the code is sent once the identity provider answers
 
 #### Scenario: Identity provider refuses
 
 - **WHEN** User.ResendVerification fails with Internal
 - **THEN** ReissueEmailVerification ends with that failure and is reported for an admin
+
+#### Scenario: Stopped after the code was sent
+- **WHEN** the process stops after the email was accepted and ReissueEmailVerification runs again
+- **THEN** the User has one email and its link works

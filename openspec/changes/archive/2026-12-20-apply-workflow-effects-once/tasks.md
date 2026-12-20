@@ -45,14 +45,14 @@ Tasks 1.5, 1.6, 1.8, 3.1 to 3.5 and 4.3 change the steps of a workflow. Each put
 
 ## 5. specification: the wire field
 
-- [ ] 5.1 Reserve field 13 of `entity.v1.Order` in place of `confirmation_send_time`, release the proto, verify BSR generation
+- [x] 5.1 Reserve field 13 of `entity.v1.Order` in place of `confirmation_send_time`, release the proto, verify BSR generation
 
 ## 6. backend: drop the columns (release 2)
 
-- [ ] 6.1 Before anything else, confirm read-only in production that no workflow started before the 4.5 release, the last one of release 1, is unfinished or failed, resolving those that are. Then replace each `Patched` with `DeprecatePatch` and delete its old path (backend AGENTS.md "Durable workflows"), and file an issue to remove the `DeprecatePatch` calls later
-- [ ] 6.2 Bump the generated types, remove the send time checks, the `Due` and `Mark...Sent` methods, drop the four columns; `make lint-schema` and migration tests
-- [ ] 6.3 Release, and verify in production: migration applied, no error names a dropped column
+- [x] 6.1 Before anything else, confirm read-only in production that no workflow started before the 4.5 release, the last one of release 1, is unfinished or failed, resolving those that are. Then replace each `Patched` with `DeprecatePatch` and delete its old path (backend AGENTS.md "Durable workflows"), and file an issue to remove the `DeprecatePatch` calls later
+- [x] 6.2 Bump the generated types, remove the send time checks, the `Due` and `Mark...Sent` methods, drop the four columns; `make lint-schema` and migration tests
+- [x] 6.3 Release, and verify in production: migration applied, no error names a dropped column
 
 ## 7. specification: main spec Purposes
 
-- [ ] 7.1 Update the Purposes and sequence diagrams the delta does not replace: email send time rows of `order`, `lottery-entry`, `resale-entry`, `resale-listing`; the `send-*` diagrams; "stored status when the refresh fails" in `release-due-settlements`; `remove-empty-discovered-series`; `search-new-concerts`, whose diagram still says at most 8 call at once; `deliver-reminder`; `openspec validate --specs --strict` passes
+- [x] 7.1 Update the Purposes and sequence diagrams the delta does not replace: email send time rows of `order`, `lottery-entry`, `resale-entry`, `resale-listing`; the `send-*` diagrams; "stored status when the refresh fails" in `release-due-settlements`; `remove-empty-discovered-series`; `search-new-concerts`, whose diagram still says at most 8 call at once; `deliver-reminder`; `openspec validate --specs --strict` passes

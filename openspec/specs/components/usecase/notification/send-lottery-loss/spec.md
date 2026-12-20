@@ -15,15 +15,13 @@ participant Concert
 LotteryEntry-->>UC: PersistDrawOutcome (Lost)
 LotteryEntry-->>UC: RevertWin (Lost)
 LotteryEntry-->>UC: EndEnteredByEvent (Lost)
-Note over UC: a failed read or send fails the run, which is run again
+Note over UC: an Unavailable read runs it again, any other failure ends it and is reported for an admin; the email goes through EmailUseCase.Send
 UC->>LotteryEntry: Get
 UC->>Order: Get
 UC->>User: Get
 UC->>TicketStock: Get
 UC->>Concert: ListByIDs
-UC->>LotteryEntry: LossEmailDue
 UC->>LotteryEntry: SendLossEmail "once per entry"
-UC->>LotteryEntry: MarkLossEmailSent
 UC->>UC: Deliver "lottery_loss, once per entry"
 ```
 
@@ -42,7 +40,15 @@ It SHALL send, with LotteryEntry.SendLossEmail to the user's email address and i
 - by the entry's lost reason: that the entry was not drawn, that the entry won but its card could not be charged, so the win was cancelled, or that the concert is 中止 (cancelled), so the entry ended;
 - that the card was not charged, and that the amount held on the card is given back, which may still show on the card statement for a few days.
 
-When reading or sending fails, SendLotteryLoss SHALL fail with that error and is run again; it SHALL send the email only while none has been sent for the entry (LotteryEntry.LossEmailDue) and then record the send (LotteryEntry.MarkLossEmailSent), so a run again after the email was sent sends no second email.
+When reading fails with Unavailable, it is run again; any other read failure ends with that failure, which is reported for an admin. It SHALL send through EmailUseCase.Send, so a repeated announcement or a run again after a stop sends no second email. When Send fails, it SHALL end with that failure, which is reported for an admin.
+
+#### Scenario: Read refused
+- **WHEN** reading fails with Internal
+- **THEN** SendLotteryLoss ends with that failure, sends nothing and is reported for an admin
+
+#### Scenario: Mail service refuses
+- **WHEN** LotteryEntry.SendLossEmail fails with InvalidArgument
+- **THEN** SendLotteryLoss ends with that failure and is reported for an admin
 
 #### Scenario: Entry not drawn
 - **WHEN** a fan's entry for 2 tickets is announced Lost with the lost reason "not drawn"
@@ -61,8 +67,8 @@ When reading or sending fails, SendLotteryLoss SHALL fail with that error and is
 - **THEN** the fan receives one email
 
 #### Scenario: Mail unavailable
-- **WHEN** LotteryEntry.SendLossEmail fails with Unavailable
-- **THEN** SendLotteryLoss fails and the email is sent when it runs again
+- **WHEN** LotteryEntry.SendLossEmail fails with Unavailable and the mail service later answers
+- **THEN** the email is sent once
 
 ### Requirement: Push notification after the email
 
