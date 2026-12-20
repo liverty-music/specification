@@ -138,7 +138,7 @@ With a reduced-motion preference the overlay SHALL show no confetti, no scaling 
 
 The system SHALL open a celebration overlay only when no bottom sheet and no home-area prompt is on screen, so that its animation is seen. When the Timetable becomes real while one is still open (the home-area prompt closes only after the fan's choice is saved, and the Timetable loads behind it), the system SHALL wait until the last of them has closed and then decide whether to celebrate and whether the onboarding completion latch applies, in that order. When the fan leaves the Timetable first, the system SHALL decide nothing.
 
-#### Scenario: Celebration plays after the home-area sheet closes
+#### Scenario: Celebration plays after the home-area prompt closes
 
 - **WHEN** a guest in onboarding who follows 3 artists chooses a home area in the home-area prompt on arrival at the Timetable, and the Timetable's data loads while the prompt is still closing
 - **THEN** the celebration overlay is not active while the prompt is on screen
