@@ -49,9 +49,9 @@ Tasks 1.5, 1.6, 1.8, 3.1 to 3.5 and 4.3 change the steps of a workflow. Each put
 
 ## 6. backend: drop the columns (release 2)
 
-- [ ] 6.1 Before anything else, confirm read-only in production that no workflow started before the 4.5 release, the last one of release 1, is unfinished or failed, resolving those that are. Then replace each `Patched` with `DeprecatePatch` and delete its old path (backend AGENTS.md "Durable workflows"), and file an issue to remove the `DeprecatePatch` calls later
-- [ ] 6.2 Bump the generated types, remove the send time checks, the `Due` and `Mark...Sent` methods, drop the four columns; `make lint-schema` and migration tests
-- [ ] 6.3 Release, and verify in production: migration applied, no error names a dropped column
+- [x] 6.1 Before anything else, confirm read-only in production that no workflow started before the 4.5 release, the last one of release 1, is unfinished or failed, resolving those that are. Then replace each `Patched` with `DeprecatePatch` and delete its old path (backend AGENTS.md "Durable workflows"), and file an issue to remove the `DeprecatePatch` calls later
+- [x] 6.2 Bump the generated types, remove the send time checks, the `Due` and `Mark...Sent` methods, drop the four columns; `make lint-schema` and migration tests
+- [x] 6.3 Release, and verify in production: migration applied, no error names a dropped column
 
 ## 7. specification: main spec Purposes
 
