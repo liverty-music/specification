@@ -46,7 +46,7 @@ When User.Create fails with AlreadyExists, Create SHALL look the identity up wit
 
 ### Requirement: A verification email follows every new user
 
-User.Create announces each new User it stores (components/entity/user/create); Create itself SHALL announce nothing. Each announced new User SHALL cause User.SendVerification to run for that User's provider user ID; when Create returns an existing User, nothing is announced or sent. A failed send SHALL be retried up to 3 more times and then given up, and the User stays created. When User.Create fails with Unavailable because the new User cannot be announced, Create SHALL fail with Unavailable and no User is stored. When email verification is not configured, the announcement is accepted and no email is sent.
+User.Create announces each new User it stores (components/entity/user/create); Create itself SHALL announce nothing. Each announced new User SHALL cause User.SendVerification to run for that User's provider user ID; when Create returns an existing User, nothing is announced or sent. The send SHALL go through EmailUseCase.Send, so the User gets one verification email. SendVerification SHALL be given to Send with a limit of 4 sends and no other retry; when Send fails, the send is given up, which is reported for an admin. The User stays created. When User.Create fails with Unavailable because the new User cannot be announced, Create SHALL fail with Unavailable and no User is stored. When email verification is not configured, the announcement is accepted and no email is sent.
 
 #### Scenario: New user
 
@@ -60,7 +60,7 @@ User.Create announces each new User it stores (components/entity/user/create); C
 
 #### Scenario: Sending keeps failing
 
-- **WHEN** sending the verification email fails on the first attempt and on 3 retries
+- **WHEN** none of the 4 sends of EmailUseCase.Send is accepted or reported and it fails with Unavailable
 - **THEN** the send is given up and the User stays created
 
 #### Scenario: Announcing fails
@@ -72,6 +72,10 @@ User.Create announces each new User it stores (components/entity/user/create); C
 
 - **WHEN** a new User is announced while email verification is not configured
 - **THEN** no email is sent and the User stays created
+
+#### Scenario: A send with an unknown outcome
+- **WHEN** the first try times out before the mail service accepted the email
+- **THEN** a later try sends it, at least 1 minute after the first
 
 ### Requirement: A new identity is registered with its language
 

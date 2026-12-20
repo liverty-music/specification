@@ -12,7 +12,6 @@ A ResaleEntry is one fan account's application, through its Order, for official 
 | draw time | the draw that ended it: the draw it won, lost or lapsed at | absent while Entered and on a Withdrawn entry |
 | withdraw time | when the fan withdrew it | absent unless Withdrawn |
 | lost reason | why it lost: no ticket left at the last draw, the concert cancelled, the card could not be charged after it won, the payment could not be completed before the show, or a listing allocated to it was cancelled after it was charged, so the charge was refunded | present only when Lost |
-| ended email send time | when the email telling the fan that the entry lapsed or lost was sent | absent until sent; set once |
 
 Events announced about it:
 
