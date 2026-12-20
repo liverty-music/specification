@@ -18,6 +18,6 @@
 ## 4. frontend: release
 
 - [x] 4.1 Cut a pre-release of frontend to the preview hostname once sections 1 to 3 are merged (cloud-provisioning `docs/runbooks/prod-image-tag-pinning.md`, "Preview and promotion"); verify the preview serves the release's commit
-- [ ] 4.1.1 Keep Tickets and Timetable in place when their tab opens (found in the owner's first check, design D9), merge it and cut a new pre-release
+- [x] 4.1.1 Keep Tickets and Timetable in place when their tab opens (found in the owner's first check, design D9), merge it and cut a new pre-release
 - [ ] 4.2 (owner) On an Android phone, check on `https://preview.liverty-music.app`: opening and closing a concert from the Timetable (tap, close button, drag down, back), the bell on a new notification, the tab hop, the hype burst and the empty screens; approve or list what to fix
 - [ ] 4.3 Promote the approved pre-release to production and check in production (read-only) that the release's image is running
