@@ -184,7 +184,7 @@ Tapping a ticket row on the screen SHALL open its virtual ticket in a dialog ove
 - The front SHALL show the event's cover image, its performers and title, the date, the venue and its prefecture, the open and start times, the ticket's seat type's name and that no seat is assigned. It SHALL hold no personal details, no QR code and no ticket id.
 - The back SHALL show the same event and seat items, the eligible person's full name and phone number, a statement that the eligible person's name and contact details were confirmed at the sale, and a statement that paid transfer without the organizer's consent is prohibited.
 
-The text of both sides SHALL be selectable and SHALL be read by a screen reader; the side that is turned away SHALL NOT be reachable. The actions for that ticket (show the QR code, list for official resale, withdraw a listing, view its order) and sharing its image SHALL be placed outside the ticket, below it in the dialog; the list's rows offer none of them. The virtual ticket SHALL open without a connection from the last loaded list; when the cover image cannot be loaded, the front SHALL be shown without it. The art SHALL be drawn every time the ticket is opened, however many times the fan has closed and opened it before.
+The text of both sides SHALL be selectable and SHALL be read by a screen reader; the side that is turned away SHALL NOT be reachable. The actions for that ticket (show the QR code, list for official resale, withdraw a listing, view its order) and sharing its image SHALL be placed outside the ticket, below it in the dialog; the list's rows offer none of them. The virtual ticket SHALL open without a connection from the last loaded list; when the cover image cannot be loaded, the front SHALL be shown without it. The art SHALL be drawn every time the ticket is opened, however many times the fan has closed and opened it before. The dialog SHALL reach its full height every time: the drawing SHALL start after the dialog has finished rising. A swipe that starts on the ticket SHALL scroll the dialog, and close it from its top, as a swipe elsewhere in it does.
 
 #### Scenario: Fan taps a ticket
 
@@ -219,7 +219,12 @@ The text of both sides SHALL be selectable and SHALL be read by a screen reader;
 #### Scenario: Opened again after it was closed
 
 - **WHEN** the fan opens a virtual ticket, closes it, and opens a ticket again, more than once in a row
-- **THEN** each time the front is drawn with its art as the first time was, and the screen keeps responding to taps
+- **THEN** each time the dialog rises to its full height, the front is drawn with its art as the first time was, and the screen keeps responding to taps
+
+#### Scenario: Swipe on the ticket
+
+- **WHEN** the fan swipes up or down starting on the virtual ticket
+- **THEN** the dialog's content scrolls, or at its top the dialog closes, as it does for a swipe outside the ticket
 
 ### Requirement: The fan chooses the design of a virtual ticket
 

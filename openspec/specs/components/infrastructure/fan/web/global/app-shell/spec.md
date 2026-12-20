@@ -180,11 +180,11 @@ API), and SHALL never be the sole feedback for an action.
 - **THEN** the action still completes with full visual feedback and no error
 
 ### Requirement: Synchronous prelude remains in loading()
-The synchronous setup a menu-tab route performs before fetching — toggling `isLoading`, restoring filters from URL query params, hydrating persisted guest state, and computing banner visibility — SHALL run inside `loading()` before the fetch routine is invoked, so this state is correct on the first render. The request `AbortController` is owned by the fetch routine (see "Re-entrant load"), not created separately in the `loading()` body, so there is a single owner and the routine never aborts a controller the `loading()` body just created.
+The synchronous setup a menu-tab route performs before fetching — toggling `isLoading`, restoring filters from URL query params, and hydrating persisted guest state — SHALL run inside `loading()` before the fetch routine is invoked, so this state is correct on the first render. The request `AbortController` is owned by the fetch routine (see "Re-entrant load"), not created separately in the `loading()` body, so there is a single owner and the routine never aborts a controller the `loading()` body just created.
 
 #### Scenario: Prelude state is set before first paint
 - **WHEN** `loading()` runs for a menu-tab route
-- **THEN** `isLoading`, URL-derived filters, hydrated guest state, and banner flags SHALL be assigned before the fetch routine is invoked
+- **THEN** `isLoading`, URL-derived filters, and hydrated guest state SHALL be assigned before the fetch routine is invoked
 - **AND** the fetch routine's `AbortController` SHALL be created synchronously at the head of the routine (before its first await), so it exists before first paint
 - **AND** the first render SHALL reflect that prelude state
 
@@ -322,27 +322,9 @@ stable while the visual shape changes.
 - **THEN** no work SHALL be performed per control for press acknowledgement
   until a control is pressed
 
-### Requirement: Route content ends above a bottom banner
-
-While a persistent bottom banner (the signup prompt or the install banner) is visible, the area in which routes render SHALL end at the banner's top edge instead of the navigation bar's, so that no route content lies under the banner. Routes SHALL NOT compensate for the banner themselves. While no banner is visible, the area SHALL end at the navigation bar as before.
-
-#### Scenario: Last row clears the banner
-- **WHEN** a signed-in fan scrolls Settings to its end while the install banner is visible
-- **THEN** the Sign out row SHALL lie entirely above the banner's top edge
-- **AND** a tap at the row's centre SHALL reach the row, not the banner
-
-#### Scenario: Empty state clears the banner and the action menu
-- **WHEN** a guest with no followed artists opens My Artists while the signup prompt is visible
-- **THEN** the empty state's button SHALL lie entirely above the banner's top edge
-- **AND** a tap at the button's centre SHALL reach the button, not the banner or the action menu
-
-#### Scenario: No banner, no reserved space
-- **WHEN** no bottom banner is visible
-- **THEN** the route area SHALL end at the navigation bar's top edge
-
 ### Requirement: Screen changes follow their navigation level
 
-Every change of the screen shown SHALL animate according to the kind of navigation it is, so the fan sees one screen give way to the next instead of a cut. The navigation bar and the page header SHALL stay in place without fading.
+Every change of the screen shown SHALL animate according to the kind of navigation it is, so the fan sees one screen give way to the next instead of a cut. The navigation bar and the page header SHALL stay in place without fading or moving, whichever screen the change leaves or opens.
 
 - **Switching between the tabs of the bottom navigation bar** is a top-level change: the outgoing route SHALL fade out quickly and only then the incoming route SHALL fade in, so that the two are not both visible at full strength. Nothing slides, because top-level destinations are not related to each other and the fan cannot swipe between them. The whole change SHALL take 200 ms or less.
 - **Opening a screen from inside a page, and going back from it** (for example opening a concert's page from the timetable, opening the link of a notification, or moving from a region to its prefectures inside a sheet) is a forward or backward change: the outgoing screen SHALL fade out and the incoming screen SHALL fade in, completing within 500 ms. Going back SHALL use the same motion as going forward.
@@ -383,6 +365,11 @@ The first screen shown when the app opens (the first load, a deep link or a redi
 - **WHEN** the fan has asked the system for reduced motion and taps another tab or opens a concert page
 - **THEN** the new route is shown through a fade of 100 ms or less, with no movement
 
+#### Scenario: Into the Timetable from another tab
+
+- **WHEN** the fan taps the Timetable tab while My Artists, Discovery or Tickets is shown
+- **THEN** the navigation bar's top edge stays at the same position in every frame of the change
+
 ### Requirement: The fan web app served from the preview address calls the preview API
 
 Production serves a release the owner holds (a GitHub pre-release) on a preview address before fans receive it: the fan web app at `https://preview.liverty-music.app` and the fan API at `https://api.preview.liverty-music.app`. A release that is not held goes live at once, and the preview address then shows the same release. When the fan web app is loaded from the preview address, it SHALL send every request to the preview API address, whatever `apiBaseUrl` in `/config.json` says, so that a held web app is always checked together with the held API it will run beside. The same files serve the production address after the release is promoted, so the choice SHALL be made from the address the page was loaded from and not from a value fixed in `/config.json`.
@@ -414,41 +401,6 @@ The environment check that compares `/config.json`'s `environment` with the addr
 - **AND** `/config.json` has `environment` `dev`
 - **THEN** startup stops with the static error page naming the environment mismatch
 
-### Requirement: Install dialog shows what the app offers
-
-The web app manifest SHALL give browsers that show a richer install dialog (Chrome on Android) a Japanese description and phone-sized screenshots, so that a fan deciding to install sees what the app does.
-
-The manifest `description` SHALL read 「ホーム画面からワンタップで、推しの新着ライブをすぐチェック。公式サイトや SNS のパトロールはもう終わり。Liverty Music が追う。あなたは行くだけ。」, at most 324 characters, and SHALL NOT state that installing is needed to receive notifications.
-
-The manifest SHALL list exactly three screenshots, all for phones (`form_factor` `narrow`), as PNG images of one size, 824 × 1830 px, in this order and with these labels:
-
-| # | screen | label |
-|---|---|---|
-| 1 | Discovery | 気になるアーティストをタップしてフォロー。推しがどんどん見つかる |
-| 2 | Timetable | 推しのライブがタイムテーブルに集合。HOME・NEAR・AWAY で遠征もひと目でわかる |
-| 3 | Notifications | 新着ライブはすぐお知らせ。もうライブは見逃さない |
-
-The Discovery screenshot SHALL show the field a first visit shows a fan in Japan at the screenshot's width: the Artists ArtistUseCase.ListTop listed for Japan when the screenshots were taken, in its order, as many as the field holds (50 at 412 CSS px), leaving out Liverty Music Band, the test Artist of the production checks. The Timetable and Notifications screenshots SHALL show the welcome preview's artists and shows that existed for them when the screenshots were taken. No screenshot SHALL show any fan's own data. No screenshot for wide (desktop) screens SHALL be listed.
-
-#### Scenario: Installing from the install banner on an Android phone
-
-- **WHEN** a signed-in fan on Chrome for Android taps the install banner's Install button and the browser opens its install dialog
-- **THEN** the dialog shows the three screenshots in the order Discovery, Timetable, Notifications
-- **AND** the dialog shows the description 「ホーム画面からワンタップで、推しの新着ライブをすぐチェック。…」
-
-#### Scenario: Every screenshot meets the browser's limits
-
-- **WHEN** the web app manifest is served
-- **THEN** each of its three screenshots is a 824 × 1830 px PNG whose declared size and type match the image served, with `form_factor` `narrow` and a non-empty label
-- **AND** the manifest lists no other screenshot
-
-#### Scenario: Screenshots carry no fan's data
-
-- **WHEN** a person looks at any of the three screenshots
-- **THEN** Discovery shows a full field of the artists Liverty Music listed for a fan in Japan at the time the screenshots were taken, without Liverty Music Band
-- **AND** Timetable and Notifications show only the welcome preview's artists, and their shows are real shows of theirs at that time
-- **AND** no name, email address, ticket or other data of a real fan appears
-
 ### Requirement: Every page's content can be reached by scrolling
 
 The app shell SHALL let the fan scroll to the end of every page's content, whatever the screen's height. The page header and the bottom navigation bar SHALL stay where they are, and the document root SHALL NOT scroll. A page that keeps a part fixed and scrolls another part SHALL behave as its own requirements say.
@@ -477,3 +429,70 @@ The app shell SHALL let the fan scroll to the end of every page's content, whate
 
 - **WHEN** the fan scrolls a page down and then opens another page
 - **THEN** the other page is shown from its top
+
+### Requirement: Route content ends above a docked control
+
+A control that a screen docks at its bottom edge (the Done bar of My Artists' edit mode) SHALL sit directly above the navigation bar, and while it is shown the area in which the route renders SHALL end at the control's top edge, so that no route content lies under it and nothing else covers it. Routes SHALL NOT compute the control's offset themselves. While no control is docked, the area SHALL end at the navigation bar.
+
+#### Scenario: Last row clears the Done bar
+- **WHEN** a fan in edit mode on My Artists scrolls to the end of the list
+- **THEN** the last artist row lies entirely above the Done bar's top edge
+- **AND** a tap at the Done button's centre reaches the Done button
+
+#### Scenario: Nothing docked
+- **WHEN** no control is docked
+- **THEN** the route area ends at the navigation bar's top edge
+
+### Requirement: The install dialog shows what the app offers
+
+The web app manifest SHALL give browsers that show a richer install dialog (Chrome on Android) a Japanese description and phone-sized screenshots, so that a fan deciding to install sees what the app does.
+
+The manifest `description` SHALL read 「ホーム画面からワンタップで、好きなアーティストの新着ライブをすぐチェック。公式サイトや SNS のパトロールはもう終わり。Liverty Music が追う。あなたは行くだけ。」, at most 324 characters, and SHALL NOT state that installing is needed to receive notifications.
+
+The manifest SHALL list exactly three screenshots, all for phones (`form_factor` `narrow`), as PNG images of one size, 824 × 1830 px, in this order and with these labels:
+
+| # | screen | label |
+|---|---|---|
+| 1 | Discovery | 気になるアーティストをタップしてフォロー。好きなアーティストがどんどん見つかる |
+| 2 | Timetable | 好きなアーティストのライブがタイムテーブルに集合。HOME・NEAR・AWAY で遠征もひと目でわかる |
+| 3 | Notifications | 新着ライブはすぐお知らせ。もうライブは見逃さない |
+
+The Discovery screenshot SHALL show the field a first visit shows a fan in Japan at the screenshot's width: the Artists ArtistUseCase.ListTop listed for Japan when the screenshots were taken, in its order, as many as the field holds (50 at 412 CSS px), leaving out Liverty Music Band, the test Artist of the production checks. The Timetable and Notifications screenshots SHALL show the welcome preview's artists and shows that existed for them when the screenshots were taken. No screenshot SHALL show any fan's own data. No screenshot for wide (desktop) screens SHALL be listed.
+
+#### Scenario: Installing from the install card on an Android phone
+
+- **WHEN** a signed-in fan on Chrome for Android taps the install card's Install button and the browser opens its install dialog
+- **THEN** the dialog shows the three screenshots in the order Discovery, Timetable, Notifications
+- **AND** the dialog shows the description 「ホーム画面からワンタップで、好きなアーティストの新着ライブをすぐチェック。…」
+
+#### Scenario: Every screenshot meets the browser's limits
+
+- **WHEN** the web app manifest is served
+- **THEN** each of its three screenshots is a 824 × 1830 px PNG whose declared size and type match the image served, with `form_factor` `narrow` and a non-empty label
+- **AND** the manifest lists no other screenshot
+
+#### Scenario: Screenshots carry no fan's data
+
+- **WHEN** a person looks at any of the three screenshots
+- **THEN** Discovery shows a full field of the artists Liverty Music listed for a fan in Japan at the time the screenshots were taken, without Liverty Music Band
+- **AND** Timetable and Notifications show only the welcome preview's artists, and their shows are real shows of theirs at that time
+- **AND** no name, email address, ticket or other data of a real fan appears
+
+### Requirement: A guest's screen reads nothing that needs an account
+
+A device that keeps no session SHALL call no operation that needs an account, on any screen it can open, including a screen opened by its address. Tickets SHALL show its invitation. A screen that is a signed-in fan's only SHALL send the guest away before it loads: the checkout and the lottery and resale entry screens of a concert to that concert's page, the resale entries and an order to Tickets, and the identity verification return to the Timetable. A fan whose session is kept on the device SHALL NOT be treated as a guest, also while an expired token cannot be renewed, as on an offline start.
+
+#### Scenario: A guest's screen reads nothing that needs an account
+
+- **WHEN** a guest opens any screen by its address
+- **THEN** no operation that needs an account is called
+
+#### Scenario: A guest opens a checkout address
+
+- **WHEN** a guest opens the address of a concert's checkout
+- **THEN** the concert's page is shown
+
+#### Scenario: An offline fan with an expired token
+
+- **WHEN** a fan whose stored token has expired opens Tickets without a connection
+- **THEN** the tickets saved on the device are shown

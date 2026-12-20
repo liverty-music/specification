@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tutorial screen (approved prototype)</title></head><body style="background:#11121a;color:#eee;font-family:system-ui,sans-serif">
+<div class="demo" id="demo">
+<style>
+.demo{margin:1rem 0}
+.demo button{font:inherit;cursor:pointer;padding:8px 12px;border-radius:999px;border:1px solid #8886;background:transparent;color:inherit}
+.demo button[aria-pressed="true"]{background:#e0008a;border-color:#e0008a;color:#fff;font-weight:700}
+.demo .row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center}
+.demo label{display:flex;align-items:center;gap:6px;margin-left:auto}
+.demo .phone{position:relative;width:340px;max-width:100%;height:620px;margin:0 auto;border-radius:34px;border:8px solid #000;overflow:hidden;background:#0d0f1f;color:#fff;font-family:system-ui,"Noto Sans JP",sans-serif;user-select:none;cursor:pointer}
+.demo .phone *{box-sizing:border-box}
+.demo .bar{position:absolute;inset:0 0 auto 0;height:52px;padding:14px 16px;font-weight:800;font-size:1.05rem;background:#171a30}
+.demo .lane{position:absolute;top:52px;bottom:0;width:33.34%}
+.demo .lane b{display:block;text-align:center;padding:10px 0;color:#12052a}
+.demo .ghost{position:absolute;left:11px;width:88px;height:40px;border-radius:10px;border:2px dashed #ffb04d;background:#ff8a0022;display:grid;place-items:center;color:#ffd9a8}
+.demo .spot{position:absolute;border:3px solid #6ee14f;border-radius:12px;box-shadow:0 0 24px 4px #6ee14f,0 0 0 900px rgb(0 0 0/.74);pointer-events:none}
+.demo .picks{position:absolute;left:8px;right:8px;bottom:8px;border-radius:20px;background:#1e2235;padding:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.demo .picks span{border:1px solid #fff3;border-radius:10px;padding:7px 0;text-align:center;font-size:.8rem}
+.demo .tier{position:absolute;left:8px;right:8px;height:92px;border-radius:12px;background:#12052a;display:flex;overflow:hidden}
+.demo .tier b{width:76px;display:grid;place-items:center;color:#12052a;font-size:.85rem}
+.demo .chip{position:absolute;width:104px;height:44px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:.85rem}
+.demo .finger{position:absolute;width:44px;height:44px;border-radius:50%;background:#fffc;box-shadow:0 0 0 8px #fff4;pointer-events:none}
+/* the venue's LED wall, flown from a truss between two line arrays */
+.demo .rig{position:absolute;left:0;right:0}
+.demo .truss{display:block;width:100%;height:36px;overflow:visible}
+.demo .screen{position:relative;margin:0 32px;background:linear-gradient(115deg,#ffffff12,transparent 32%),
+ linear-gradient(90deg,transparent calc(25% - 1px),#0007 25%,transparent calc(25% + 1px),transparent calc(50% - 1px),#0007 50%,transparent calc(50% + 1px),transparent calc(75% - 1px),#0007 75%,transparent calc(75% + 1px)),
+ linear-gradient(transparent calc(50% - 1px),#0007 50%,transparent calc(50% + 1px)),
+ radial-gradient(120% 90% at 50% 100%,#3a0b52,#0b0620 70%);border:solid #050507;border-width:4px 3px 6px;box-shadow:0 0 0 1px #34343f,0 18px 26px #000c;animation:on .42s ease-out both}
+.demo .screen::after{content:"";position:absolute;inset:0;pointer-events:none;background:
+ repeating-linear-gradient(0deg,#0003 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,#0003 0 1px,transparent 1px 4px)}
+.demo .array{position:absolute;top:30px;width:24px}
+.demo .array.l{left:3px}.demo .array.r{right:3px;transform:scaleX(-1)}
+.demo .array s{display:block;height:17px;margin-bottom:1px;text-decoration:none;border-radius:1px;transform-origin:100% 0;
+ background:repeating-linear-gradient(90deg,transparent 0 2px,#0009 2px 3px) 3px 3px/calc(100% - 6px) calc(100% - 6px) no-repeat,linear-gradient(#3b3b46,#17171d);box-shadow:inset 0 1px 0 #6b6b7a}
+@keyframes on{0%{transform:scaleY(.04);filter:brightness(4)}55%{transform:scaleY(1.05)}100%{transform:none;filter:none}}
+.demo .lyrics{position:relative;margin:0;padding:12px 8px 20px;text-align:center;font-weight:900;font-size:1.02rem;line-height:1.75;letter-spacing:.02em}
+.demo .lyrics span.l{display:block;white-space:nowrap}
+.demo .lyrics i{font-style:normal;display:inline-block;white-space:pre;opacity:0;color:#fff}
+.demo .lyrics i.on{opacity:1;text-shadow:0 0 6px #ff3d9a88;animation:sing .5s ease-out both}
+@keyframes sing{0%{transform:translateY(7px) scale(1.55);color:#fff;text-shadow:0 0 18px #fff,0 0 34px #ff3d9a}35%{color:#ffe14d;text-shadow:0 0 14px #ffe14d}100%{transform:none;color:#fff;text-shadow:0 0 6px #ff3d9a88}}
+.demo .eqz{position:absolute;left:10px;right:10px;bottom:3px;height:13px;display:flex;gap:3px;align-items:flex-end}
+.demo .eqz u{flex:1;height:3px;border-radius:2px;background:linear-gradient(#2fe0ea,#ff4fd0);text-decoration:none}
+.demo .playing .eqz u{animation:bars .42s ease-in-out infinite alternate}
+.demo .playing .eqz u:nth-child(3n){animation-delay:.13s}.demo .playing .eqz u:nth-child(3n+1){animation-delay:.27s}.demo .playing .eqz u:nth-child(5n){animation-duration:.31s}
+@keyframes bars{to{height:13px}}
+.demo .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){.demo *{animation:none!important}}
+</style>
+<div class="row" role="group" aria-label="場面"><button type="button" data-scene="home" aria-pressed="true">場面: HOME を選ぶ</button><button type="button" data-scene="tier" aria-pressed="false">場面: AWAY に移す</button><label><input type="checkbox" id="demoSound" checked> 音</label></div>
+<div class="phone" id="demoPhone"></div>
+<script>
+(()=>{
+const root=document.getElementById('demo'),phone=document.getElementById('demoPhone'),check=document.getElementById('demoSound'),list={children:[]}
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches
+const PENTA=[523.25,587.33,659.25,783.99,880,1046.5]
+const WALK=[0,2,1,3,2,4,3,1,4,2,5,3]
+/* one note: soft attack, exponential decay, optional pitch glide and filter */
+function osc(c,out,{f,t,type='sine',g=.2,a=.006,d=.15,to,glide=.05,lp,lpTo}){
+ const o=c.createOscillator(),v=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+glide)
+ v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(g,t+a);v.gain.exponentialRampToValueAtTime(.0001,t+a+d)
+ let n=o;if(lp){const l=c.createBiquadFilter();l.type='lowpass';l.frequency.setValueAtTime(lp,t);if(lpTo)l.frequency.exponentialRampToValueAtTime(lpTo,t+d);n.connect(l);n=l}
+ n.connect(v).connect(out);o.start(t);o.stop(t+a+d+.02)
+}
+const VOWELS=[[800,1200],[320,2200],[350,1300],[500,1900],[500,900]]
+const SOUNDS=[
+ ['マリンバ',(c,o,t,f)=>{osc(c,o,{f,t,g:.22,d:.2});osc(c,o,{f:f*4,t,g:.04,d:.04})}],
+ ['カリンバ',(c,o,t,f)=>{osc(c,o,{f,t,g:.2,a:.004,d:.34});osc(c,o,{f:f*5.4,t,g:.025,d:.03})}],
+ ['オルゴール',(c,o,t,f)=>{osc(c,o,{f:f*2,t,g:.13,d:.42});osc(c,o,{f:f*4,t,g:.02,d:.2})}],
+ ['水滴',(c,o,t,f)=>osc(c,o,{f:f*.7,to:f*1.4,glide:.06,t,g:.26,a:.008,d:.08})],
+ ['ぽこぽこ泡',(c,o,t,f)=>osc(c,o,{f:f*.25,to:f*.6,glide:.045,t,g:.3,a:.01,d:.07})],
+ ['木のコツコツ',(c,o,t,f)=>{osc(c,o,{f:f*.75,t,g:.26,a:.003,d:.05});osc(c,o,{f:f*2.1,t,type:'triangle',g:.05,d:.025})}],
+ ['電子ピアノ',(c,o,t,f)=>{osc(c,o,{f:f*.5,t,type:'triangle',g:.2,a:.012,d:.28,lp:2600});osc(c,o,{f,t,g:.07,a:.012,d:.2})}],
+ ['ガラスの鈴',(c,o,t,f)=>{osc(c,o,{f:f*1.5,t,g:.15,a:.008,d:.38});osc(c,o,{f:f*1.5*2.76,t,g:.018,d:.14})}],
+ ['おしゃべり声',(c,o,t,f,i)=>{const [a,b]=VOWELS[i%5];for(const [fc,g] of [[a,1],[b,.5]]){const s=c.createOscillator(),bp=c.createBiquadFilter(),v=c.createGain();s.type='sawtooth';s.frequency.value=f*.42;bp.type='bandpass';bp.frequency.value=fc;bp.Q.value=6;v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(g,t+.012);v.gain.exponentialRampToValueAtTime(.0001,t+.085);s.connect(bp).connect(v).connect(o);s.start(t);s.stop(t+.1)}}],
+ ['ライブのシンセ',(c,o,t,f)=>osc(c,o,{f:f*.5,t,type:'sawtooth',g:.27,a:.006,d:.13,lp:3200,lpTo:500})],
+]
+function chain(c){const m=c.createGain(),l=c.createBiquadFilter();m.gain.value=.8;l.type='lowpass';l.frequency.value=6000;m.connect(l).connect(c.destination);return m}
+const flourish=(c,o,i,t)=>[0,2,3,5].forEach((n,k)=>SOUNDS[i][1](c,o,t+k*.085,PENTA[n],k))
+window.__sounds={SOUNDS,chain,flourish,PENTA,WALK}
+let ac,out,timers=[],scene='home',sound=6,finish=null
+const later=(f,ms)=>timers.push(setTimeout(f,ms))
+const audible=()=>ac&&check.checked&&!calm
+const lines={home:['あなたの HOME を選択してね。','HOMEで開催されるライブが','ここに並ぶよ！'],tier:['遠征してでも会いたい','アーティストは','AWAY へ！']}
+function screen(top){
+ const L=lines[scene]
+ const lamp=(x,c)=>`<path d="M${x-4} 15L${x-13} -10H${x+13}L${x+4} 15Z" fill="${c}" opacity=".16"/><rect x="${x-5}" y="13" width="10" height="11" rx="2" fill="#22222a" stroke="#5a5a68"/><ellipse cx="${x}" cy="13" rx="4" ry="2" fill="${c}"/>`
+ const brace=Array.from({length:21},(_,i)=>`${6+i*16},${i%2?26:34}`).join(' ')
+ const array=side=>`<div class="array ${side}">${[0,0,.8,2,3.8,6.2].map((d,i)=>`<s style="transform:rotate(${d}deg) translateX(${-i*i*.12}px)"></s>`).join('')}</div>`
+ const truss=`<svg class="truss" viewBox="0 0 340 36" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M46 25V-40M294 25V-40" stroke="#6b6b7a" stroke-width="1"/>
+  <polyline points="${brace}" fill="none" stroke="#6f7080" stroke-width="1.3"/>
+  <path d="M4 26H336M4 34H336" stroke="#b9bac8" stroke-width="2.2"/>
+  ${lamp(72,'#ff4fd0')}${lamp(140,'#2fe0ea')}${lamp(200,'#2fe0ea')}${lamp(268,'#ff4fd0')}</svg>`
+ return `<div class="rig" style="top:${top-36}px">${truss}${array('l')}${array('r')}<div class="screen playing"><p class="lyrics"><span class="sr">${L.join('')}</span>${L.map(l=>`<span class="l" aria-hidden="true">${[...l].map(c=>`<i>${c}</i>`).join('')}</span>`).join('')}</p><div class="eqz">${'<u></u>'.repeat(26)}</div></div></div>`
+}
+function sing(){
+ const el=phone.querySelector('.screen'),chars=[...el.querySelectorAll('i')];let i=0,n=0
+ const end=()=>{timers.forEach(clearTimeout);timers=[];chars.forEach(c=>c.classList.add('on'));0;finish=null;if(audible())flourish(ac,out,sound,ac.currentTime+.05);if(scene==='tier')drag()}
+ finish=end
+ if(calm){finish=null;chars.forEach(c=>c.classList.add('on'));0;return}
+ const step=()=>{const c=chars[i],x=c.textContent;c.classList.add('on');if(!/[ 。！、]/.test(x)){if(audible())SOUNDS[sound][1](ac,out,ac.currentTime+.01,PENTA[WALK[n%WALK.length]],n);n++}
+  const lineEnd=c===c.parentNode.lastElementChild;i++;i<chars.length?later(step,lineEnd?320:68):later(end,260)}
+ later(step,430)
+}
+function drag(){
+ const move=[{transform:'none',offset:0},{transform:'none',offset:.2},{transform:'translate(112px,-108px)',offset:.65},{transform:'translate(112px,-108px)',offset:1}]
+ const o={duration:2200,iterations:Infinity,easing:'ease-in-out'}
+ const c=phone.querySelector('#drag'),f=phone.querySelector('#finger');f.hidden=false;c.animate(move,o);f.animate(move,o)
+}
+const scenes={
+ home:()=>`<div class="bar">Timetable</div><div class="lane" style="left:0"><b style="background:#ff7a00">HOME</b></div><div class="lane" style="left:33.33%"><b style="background:#007c7e">NEAR</b></div><div class="lane" style="left:66.66%"><b style="background:#8b2b85">AWAY</b></div>
+  <div class="spot" style="left:4px;top:56px;width:102px;height:252px"></div>${[0,1,2,3].map(i=>`<div class="ghost" style="top:${108+i*48}px">♪</div>`).join('')}
+  <div class="picks">${['東京','大阪','名古屋','福岡','札幌','仙台'].map(c=>`<span>${c}</span>`).join('')}</div>${screen(360)}`,
+ tier:()=>{const row=(y,c,n)=>`<div class="tier" style="top:${y}px"><b style="background:${c}">${n}</b></div>`
+  return `<div class="bar">My Artists</div>${row(80,'#ff4fd0','AWAY')}${row(186,'#2fe0ea','NEARBY')}${row(292,'#ffb04d','HOME')}
+  <div class="spot" style="left:8px;top:80px;width:308px;height:200px"></div>
+  <div class="chip" style="left:96px;top:104px;background:linear-gradient(135deg,#1766c4,#321283)">YOASOBI</div><div class="chip" id="drag" style="left:96px;top:212px;background:linear-gradient(135deg,#c2188f,#80161a)">Vaundy</div>
+  <div class="finger" id="finger" style="left:126px;top:212px" hidden></div>${screen(420)}`}
+}
+function play(user){
+ timers.forEach(clearTimeout);timers=[];finish=null
+ if(user){ac??=new AudioContext();ac.resume();out??=chain(ac)}
+ root.querySelectorAll('[data-scene]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.scene===scene)))
+ ;[...list.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===sound)))
+ phone.innerHTML=scenes[scene]();sing()
+}
+root.querySelectorAll('[data-scene]').forEach(b=>b.addEventListener('click',()=>{scene=b.dataset.scene;play(true)}))
+phone.addEventListener('click',()=>finish?finish():play(true))
+play(false)
+})()
+</script>
+</div>
+</body></html>

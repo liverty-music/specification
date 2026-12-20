@@ -12,7 +12,7 @@ participant User
 participant Order
 participant Concert
 Note over UC: runs for each ResaleListing announced as refunded
-Note over UC: on a failure it fails and is run again
+Note over UC: an Unavailable read runs it again, any other failure ends it and is reported for an admin; the email goes through EmailUseCase.Send
 UC->>ResaleListing: Get
 UC->>User: Get
 break User.Get fails with NotFound
@@ -20,9 +20,7 @@ break User.Get fails with NotFound
 end
 UC->>Order: Get
 UC->>Concert: ListByIDs
-UC->>ResaleListing: SoldEmailDue
 UC->>ResaleListing: SendSoldEmail "once per listing"
-UC->>ResaleListing: MarkSoldEmailSent
 ```
 
 ## Requirements
@@ -42,7 +40,15 @@ It SHALL send, with ResaleListing.SendSoldEmail to the user's email address and 
 - that the refund goes to the card with the Order's card brand and last four digits, and that when it appears on the statement depends on the card issuer;
 - that the resold ticket is no longer valid for entry.
 
-When reading or sending fails, SendResaleSold SHALL fail with that error and is run again; it SHALL send the email only while none has been sent for the listing (ResaleListing.SoldEmailDue) and then record the send (ResaleListing.MarkSoldEmailSent), so a run again after the email was sent sends no second email. When the listing's user no longer exists (User.Get fails with NotFound), because the user deleted their account after the sale, it SHALL send nothing and succeed: the refund does not depend on the user, and there is no one left to tell.
+When reading fails with Unavailable, it is run again; any other read failure ends with that failure, which is reported for an admin. It SHALL send through EmailUseCase.Send, so a repeated announcement or a run again after a stop sends no second email. When Send fails, it SHALL end with that failure, which is reported for an admin. When the listing's user no longer exists (User.Get fails with NotFound), because the user deleted their account after the sale, it SHALL send nothing and succeed: the refund does not depend on the user, and there is no one left to tell.
+
+#### Scenario: Read refused
+- **WHEN** reading fails with Internal
+- **THEN** SendResaleSold ends with that failure, sends nothing and is reported for an admin
+
+#### Scenario: Mail service refuses
+- **WHEN** ResaleListing.SendSoldEmail fails with InvalidArgument
+- **THEN** SendResaleSold ends with that failure and is reported for an admin
 
 #### Scenario: Sold email
 - **WHEN** a listing priced 5000 yen is announced as refunded
@@ -53,8 +59,8 @@ When reading or sending fails, SendResaleSold SHALL fail with that error and is 
 - **THEN** the user receives one email
 
 #### Scenario: Mail unavailable
-- **WHEN** ResaleListing.SendSoldEmail fails with Unavailable
-- **THEN** SendResaleSold fails and the email is sent when it runs again
+- **WHEN** ResaleListing.SendSoldEmail fails with Unavailable and the mail service later answers
+- **THEN** the email is sent once
 
 #### Scenario: Listing's user deleted
 

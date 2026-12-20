@@ -7,7 +7,7 @@ Emails the user of a Refunded Order how much was refunded to their card for the 
 
 ### Requirement: SendRefundEmail tells the user the refund was made
 
-SendRefundEmail SHALL take an Order, an email address and a finished message, and SHALL send one email to that address. It SHALL fail with InvalidArgument when the address or the message is empty, and with Unavailable when email cannot be sent. It records nothing on the Order.
+SendRefundEmail SHALL take an Order, an email address and a finished message, and SHALL send one email to that address. It SHALL fail with InvalidArgument when the address or the message is empty, and with Unavailable when email cannot be sent. SendRefundEmail SHALL take an Email id and send the email carrying it, so Email.Find can report it.
 
 #### Scenario: Email sent
 - **WHEN** SendRefundEmail runs for a Refunded Order with an address and a message
@@ -24,3 +24,7 @@ SendRefundEmail SHALL take an Order, an email address and a finished message, an
 #### Scenario: Mail unavailable
 - **WHEN** email cannot be sent
 - **THEN** SendRefundEmail fails with Unavailable
+
+#### Scenario: The email carries the Email id
+- **WHEN** SendRefundEmail sends for an Email
+- **THEN** Email.Find with that Email's id reports the email

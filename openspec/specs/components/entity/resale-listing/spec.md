@@ -18,7 +18,6 @@ A ResaleListing is a fan's offer of one of their Tickets for official resale (å…
 | withdraw time | when the fan withdrew it | absent unless Withdrawn |
 | provider refund ID | the payment provider's ID for the refund to the listing's user | absent until refunded; set once |
 | refund time | when the listing's user was refunded | absent until refunded; set once |
-| sold email send time | when the email telling the user the Ticket sold was sent | absent until sent; set once |
 
 Events announced about it:
 

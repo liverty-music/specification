@@ -34,7 +34,7 @@ loop each Held Settlement, a failed one does not stop the others
     Note over UC: skip or withhold
   end
   UC->>PayoutAccount: GetByOrganizerID
-  UC->>PayoutAccount: GetStatus "stored status when the refresh fails"
+  UC->>PayoutAccount: GetStatus "when the refresh fails, fail this Settlement and leave it Held"
   break no payout account, or not Active
     Note over UC: withhold without failing
   end
@@ -53,7 +53,7 @@ end
 
 ### Requirement: Payout waits for the Organizer's payout account
 
-ReleaseDueSettlements SHALL withhold the Settlement, without failing it, when the Organizer has no payout account, found with PayoutAccount.GetByOrganizerID, or when the account is not Active. It SHALL refresh the account's status with PayoutAccount.GetStatus before deciding, and use the stored status when the refresh fails.
+ReleaseDueSettlements SHALL withhold the Settlement, without failing it, when the Organizer has no payout account, found with PayoutAccount.GetByOrganizerID, or when the account is not Active. It SHALL refresh the account's status with PayoutAccount.GetStatus before deciding, and when the refresh fails it SHALL fail that Settlement, leaving it Held.
 
 #### Scenario: No payout account
 
@@ -64,6 +64,10 @@ ReleaseDueSettlements SHALL withhold the Settlement, without failing it, when th
 
 - **WHEN** the Organizer's payout account is Pending or Restricted
 - **THEN** the Settlement stays Held
+
+#### Scenario: Account status cannot be read
+- **WHEN** PayoutAccount.GetStatus keeps failing for a due Settlement
+- **THEN** nothing is paid for it, it stays Held and the run is reported for an admin
 
 ### Requirement: Pay out and mark Released
 
@@ -91,7 +95,7 @@ For an eligible Settlement with an Active payout account, ReleaseDueSettlements 
 
 ### Requirement: One failure does not block the others
 
-A Settlement whose claim or release fails SHALL NOT stop the others. When Settlement.ListHeld or Settlement.ListReleasing fails, ReleaseDueSettlements SHALL fail with that error.
+A Settlement whose evaluation, claim or release fails SHALL NOT stop the others. A failure with Unavailable or DeadlineExceeded SHALL be tried up to 3 times in total. After the others, ReleaseDueSettlements SHALL fail with the failures, so they are reported for an admin. When Settlement.ListHeld or Settlement.ListReleasing fails, ReleaseDueSettlements SHALL fail with that error.
 
 #### Scenario: One payout fails
 
