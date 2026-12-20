@@ -30,7 +30,7 @@ A step that fails keeps no result; it is tried again, and only the last failure 
 ## Requirements
 
 ### Requirement: Every email is sent through Send
-Every usecase that sends an email SHALL send it through Send, with its kind and the send behavior to call. Send SHALL first create the Email (Email.Create) and read what the email is about, as one indivisible step. In a second step it SHALL ask Email.Find for that Email and, only when there is no message, call the send behavior with the Email id. A step that runs again SHALL ask again before it sends. A send step of a run that is taken up again after its process stopped SHALL wait 1 minute before it asks; a run an admin resumes or runs again waits nothing.
+Every usecase that sends an email SHALL send it through Send, with its kind and the send behavior to call. Send SHALL first create the Email (Email.Create) and read what the email is about, as one indivisible step. In a second step it SHALL ask Email.Find for that Email and, only when there is no message, call the send behavior with the Email id. A step that runs again SHALL ask again before it sends. A send step of a run that is taken up again after its process stopped SHALL wait 1 minute before it asks. A run an admin resumes may wait too, because the runtime counts a resume like a recovery after a stop.
 
 #### Scenario: First send
 - **WHEN** Send runs and the mail service has no message for the Email
