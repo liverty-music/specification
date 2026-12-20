@@ -11,11 +11,12 @@ The system SHALL conditionally show or hide the navigation bar based on the curr
 
 #### Scenario: App shell uses CSS Grid layout with named areas
 - **WHEN** the application shell renders
-- **THEN** the root container SHALL use CSS Grid with `grid-template-areas: "header" "viewport" "nav"` and `grid-template-rows: auto 1fr auto`
+- **THEN** the root container SHALL use CSS Grid with `grid-template-areas: "header" "viewport" "dock" "nav"` and `grid-template-rows: auto 1fr auto auto`
 - **AND** the container height SHALL be `100dvh` (dynamic viewport height)
 - **AND** the shell-hosted `<page-header>` SHALL occupy the `header` area
 - **AND** `<au-viewport>` SHALL be a direct child of the root container (no intermediate wrapper div) and SHALL be explicitly assigned `grid-area: viewport`
 - **AND** `<au-viewport>` SHALL receive ONLY grid-area placement from `app-shell.css` (no other layout styling) — its block-size is determined by the `viewport` row's grid stretch. The explicit placement is required so the viewport never auto-places into the `auto` `header` row when the header/nav are hidden (which would collapse the route to zero block-size)
+- **AND** the dock for docked controls (app-shell "Route content ends above a docked control") SHALL occupy the `dock` area between the viewport and the navigation bar, and SHALL take no height while no control is docked
 - **AND** `<bottom-nav-bar>` SHALL be explicitly assigned `grid-area: nav`
 - **AND** the navigation bar SHALL NOT use `position: fixed`, `position: absolute`, or the Popover API
 
@@ -28,8 +29,7 @@ The system SHALL conditionally show or hide the navigation bar based on the curr
 #### Scenario: Navigation shown during onboarding (discover, timetable, my-artists)
 - **WHEN** the user is on the Artist Discovery, Timetable, or My Artists route during onboarding
 - **THEN** the system SHALL display the bottom navigation bar
-- **AND** navigation SHALL be restricted by the existing route guards (`AuthHook.canLoad()`)
-- **AND** the system SHALL NOT apply additional click prevention on the navigation bar
+- **AND** each tab SHALL open its screen when tapped, except the Timetable tab while the Discovery progress is below 100% (story complete-onboarding, "Onboarding is one latched state")
 
 #### Scenario: Navigation shown on post-onboarding routes
 - **WHEN** the user is on the Timetable or post-onboarding routes
@@ -38,10 +38,10 @@ The system SHALL conditionally show or hide the navigation bar based on the curr
 - **AND** the navigation bar SHALL NOT include a Settings tab
 
 #### Scenario: Navigation remains visible beneath area setup dialog
-- **WHEN** the first-visit area setup dialog is displayed on the Timetable
-- **THEN** the area setup dialog SHALL render in the browser's Top Layer (a `<dialog>` shown with `showPopover()`, the bottom-sheet convention)
+- **WHEN** the home-area prompt is displayed on the Timetable
+- **THEN** the prompt SHALL render in the browser's Top Layer
 - **AND** the bottom navigation bar SHALL remain in its normal grid position beneath the Top Layer
-- **AND** the `::backdrop` pseudo-element SHALL visually dim the entire page including the navigation bar
+- **AND** the navigation bar SHALL be dimmed with the rest of the page, which is dimmed except the HOME column
 
 #### Scenario: Timetable icon data attribute for coach mark targeting
 - **WHEN** the bottom navigation bar renders
@@ -147,33 +147,6 @@ Every bottom-nav menu-tab route SHALL NOT block the router view swap on its data
 - **THEN** that route SHALL satisfy this requirement from the moment it appears in the nav
 - **AND** no enumeration of route names SHALL be required to bring it into scope
 
-### Requirement: Centre slot and notch around the action menu
-
-The navigation bar SHALL keep a centre slot between its second and third tabs on every route where it is shown, so that the four tabs stay at the same positions on every route. While the action menu is shown, the bar SHALL cut a notch around the action menu in its top edge at the centre slot, including while the action menu is sunk under a snack bar or a bottom banner (see action menu Menu), so that the sunk action menu reads as resting in its socket. While the action menu is not shown, the bar SHALL show no notch and the centre slot SHALL stay empty.
-
-#### Scenario: Route with action menu actions
-- **WHEN** the timetable is displayed and the action menu is shown
-- **THEN** the bar's top edge SHALL have a notch around the action menu at the centre slot
-
-#### Scenario: Tickets shows the action menu
-- **WHEN** the Tickets route is displayed
-- **THEN** the action menu is shown with the Settings item (see action menu Menu)
-- **AND** the bar's top edge SHALL have a notch around it
-
-#### Scenario: Route without action menu actions
-- **WHEN** the Settings route is displayed and the launcher has no item
-- **THEN** the bar's top edge SHALL be straight, with no notch
-- **AND** the centre slot SHALL be empty
-
-#### Scenario: action menu sunk under a banner
-- **WHEN** the timetable is displayed with the action menu shown while the install banner is visible
-- **THEN** the action menu SHALL rest sunk in the centre slot
-- **AND** the bar's top edge SHALL keep the notch around it
-
-#### Scenario: Tabs do not move between routes
-- **WHEN** the user moves from the timetable (action menu shown) to Settings (action menu hidden)
-- **THEN** each of the four tabs SHALL stay at the same horizontal position
-
 ### Requirement: Navigation bar size
 
 The navigation bar SHALL be 64 px tall, not counting the safe area of the device, as in Material 3 Expressive. Tab icons SHALL be 24 px and tab labels SHALL use the label-medium style. On a bar narrower than 360 px, where four label-medium labels and the floating button do not fit side by side, the labels SHALL use the label-small size with no letter spacing instead (measured with Noto Sans JP, label-small alone leaves 1.5 px between two labels), so that no two labels touch and no tab's touch target overlaps the floating button.
@@ -227,3 +200,47 @@ With the text size at 130% on a screen 360 px wide, the labels of the bottom nav
 #### Scenario: Larger text
 - **WHEN** a fan views a tab page at 130% text size
 - **THEN** every tab label is readable and apart from the others
+
+### Requirement: A tab's state layer sits inside its pill
+
+A navigation tab SHALL show its hover, focus and pressed state layers only inside the 56 × 32 px pill area behind its icon, with the pill's fully rounded shape, as Material 3's navigation bar does (`md.comp.nav-bar.item.active.hovered.state-layer.opacity` 0.08 for hover, the shared pressed opacity while pressed); the rest of the tab, its label included, SHALL show no state layer. On an unselected tab the state layer SHALL appear in the pill's place without the pill's fill. A hover state layer SHALL appear only on a device whose primary pointer can hover, so a tap on a touch screen leaves no layer behind after the finger lifts. The tab's touch target SHALL stay the whole tab.
+
+#### Scenario: Pressing a tab on a phone
+- **WHEN** the fan presses the My Artists tab on a touch screen
+- **THEN** a rounded state layer appears in the 56 × 32 px area behind the icon, and nothing is drawn over the rest of the tab
+- **AND** once the finger lifts, no state layer stays on the tab
+
+#### Scenario: Hovering a tab with a mouse
+- **WHEN** a mouse pointer rests over an unselected tab
+- **THEN** a rounded state layer at 8% opacity appears behind its icon only
+
+#### Scenario: Tap anywhere in the tab
+- **WHEN** the fan taps the tab's label
+- **THEN** the tab is selected
+
+### Requirement: The bar keeps a centre slot and a notch around the action menu
+
+The navigation bar SHALL keep a centre slot between its second and third tabs on every route where it is shown, so that the four tabs stay at the same positions on every route. While the action menu is shown, the bar SHALL cut a notch around the action menu in its top edge at the centre slot, including while the action menu is sunk under a snack bar (see action menu Menu), so that the sunk action menu reads as resting in its socket. While the action menu is not shown, the bar SHALL show no notch and the centre slot SHALL stay empty.
+
+#### Scenario: Route with action menu actions
+- **WHEN** the timetable is displayed and the action menu is shown
+- **THEN** the bar's top edge SHALL have a notch around the action menu at the centre slot
+
+#### Scenario: Tickets shows the action menu
+- **WHEN** the Tickets route is displayed
+- **THEN** the action menu is shown with the Settings item (see action menu Menu)
+- **AND** the bar's top edge SHALL have a notch around it
+
+#### Scenario: Route without action menu actions
+- **WHEN** the Settings route is displayed and the launcher has no item
+- **THEN** the bar's top edge SHALL be straight, with no notch
+- **AND** the centre slot SHALL be empty
+
+#### Scenario: action menu sunk under a snack bar
+- **WHEN** the timetable is displayed with the action menu shown while a snack bar is open
+- **THEN** the action menu SHALL rest sunk in the centre slot
+- **AND** the bar's top edge SHALL keep the notch around it
+
+#### Scenario: Tabs do not move between routes
+- **WHEN** the user moves from the timetable (action menu shown) to Settings (action menu hidden)
+- **THEN** each of the four tabs SHALL stay at the same horizontal position

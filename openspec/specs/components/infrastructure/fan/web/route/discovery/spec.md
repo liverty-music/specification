@@ -111,7 +111,7 @@ Each search result item SHALL use the entire row as the interactive tap area, re
 ---
 
 ### Requirement: Physics-Based Bubble Animation
-The system SHALL implement smooth, natural bubble movement using physics simulation. With a field showing 50 bubbles on the frame reference setup, the bubble field SHALL keep a median frame interval of at most 17 ms and a 95th-percentile frame interval of at most 34 ms while the fan does not touch it, and in the 2.5 s after a tap on a bubble no frame SHALL take longer than 200 ms and at most 5 frames SHALL take longer than 50 ms, each as the median of about 5 runs. The frame reference setup is desktop Chrome with GPU rendering, device emulation at a 412 × 1,200 px viewport (where the bubble field is about 1,011 px tall and shows 50 bubbles), and 4x CPU throttling, on a guest's field of 50 artists. The bounds hold with motion enabled; decorative animations elsewhere on the screen count toward them.
+The system SHALL implement smooth, natural bubble movement using physics simulation. With a field showing 50 bubbles on the frame reference setup, the bubble field SHALL keep a median frame interval of at most 17 ms and a 95th-percentile frame interval of at most 34 ms while the fan does not touch it, and in the 2.5 s after a tap on a bubble no frame SHALL take longer than 200 ms and at most 5 frames SHALL take longer than 50 ms, each as the median of about 5 runs. The frame reference setup is a real Android phone running Chrome (the owner's own phone), connected for remote debugging, on a guest's field of 50 artists in a field that shows 50 bubbles, with no CPU throttling. The device, its Android version and its Chrome version are recorded with each measurement. The bounds hold with motion enabled; decorative animations elsewhere on the screen count toward them.
 
 #### Scenario: Realistic bubble physics
 - **WHEN** artist bubbles are displayed
@@ -715,7 +715,7 @@ While the fan is a guest, each follow that takes effect SHALL send one usage ana
 
 ### Requirement: Following artists on Discovery
 
-The system SHALL provide an engaging, gamified interface for users to discover and follow artists from the catalog's artist listings. A guest's follows are kept on the device and not sent to the server; a signed-in fan's follows are sent to the server. After each follow the system SHALL look up the artist's concerts already in the catalog and count the followed artists that have upcoming concerts; it SHALL NOT start a concert search itself (a first follow starts one on the server, as the story stories/follow-an-artist describes). A follow SHALL show at once; following an artist that is already followed SHALL change nothing; when a signed-in fan's follow fails, it SHALL be undone, the artist's bubble returns and an error snack is shown, except as follows. When the fan already follows as many artists as their plan allows (a guest: 30), the follow SHALL NOT be made and the follow-limit sheet SHALL open for the tapped artist instead; when the server refuses a follow because the fan is at the limit, the follow SHALL be undone, the bubble returns and the same sheet opens, with no error snack. When the server refuses it because the fan has newly followed 50 artists today, the follow SHALL be undone and a snack SHALL say 「今日フォローできるのは50組までです。明日またお試しください。」 This applies to a follow from a bubble and from a search result alike. While the fan is onboarding, the onboarding progress in the page header SHALL show how close the timetable is to ready and SHALL turn into a link to the Timetable when ready. Navigation to the Timetable is never forced — the Timetable is always reachable from the Timetable tab of the bottom navigation at the fan's own pace.
+The system SHALL provide an engaging, gamified interface for users to discover and follow artists from the catalog's artist listings. A guest's follows are kept on the device and not sent to the server; a signed-in fan's follows are sent to the server. After each follow the system SHALL look up the artist's concerts already in the catalog and count the followed artists that have upcoming concerts; it SHALL NOT start a concert search itself (a first follow starts one on the server, as the story stories/follow-an-artist describes). A follow SHALL show at once; following an artist that is already followed SHALL change nothing; when a signed-in fan's follow fails, it SHALL be undone, the artist's bubble returns and an error snack is shown, except as follows. When the fan already follows as many artists as their plan allows (a guest: 30), the follow SHALL NOT be made and the follow-limit sheet SHALL open for the tapped artist instead; when the server refuses a follow because the fan is at the limit, the follow SHALL be undone, the bubble returns and the same sheet opens, with no error snack. When the server refuses it because the fan has newly followed 50 artists today, the follow SHALL be undone and a snack SHALL say 「今日フォローできるのは50組までです。明日またお試しください。」 This applies to a follow from a bubble and from a search result alike. While the fan is onboarding, the onboarding progress in the page header SHALL show how close the timetable is to ready and SHALL turn into a link to the Timetable when ready. Navigation to the Timetable is never forced. While the onboarding progress is below 100%, the Timetable tab of the bottom navigation keeps the fan on Discovery (story complete-onboarding, "Onboarding is one latched state"); from 100% on, the fan opens the Timetable at their own pace.
 
 #### Scenario: Guest user follows artist via bubble tap
 
@@ -735,7 +735,7 @@ The system SHALL provide an engaging, gamified interface for users to discover a
 - **WHEN** an onboarding fan's follows reach the ready value of the onboarding progress
 - **THEN** the header progress becomes the 「完成しました！」 link
 - **AND** no spotlight or coach mark is shown on the bottom navigation
-- **AND** the fan MAY open the Timetable from the Timetable tab at any time, ready or not
+- **AND** the fan MAY open the Timetable from the Timetable tab whenever they choose
 
 #### Scenario: Pre-seeded follows on page reload
 
@@ -817,7 +817,7 @@ A tap SHALL switch the view. The arrows SHALL make a half turn, always in the sa
 
 #### Scenario: A snack bar is open
 - **WHEN** a snack bar opens on Discovery, for example after a follow that finds concerts
-- **THEN** the snack bar sits above the swap tile, as "Snack bars sit above the bottom navigation and any banner" states, and the tile does not move
+- **THEN** the snack bar sits above the swap tile, as "Snack bars sit above the bottom navigation and any floating control" states, and the tile does not move
 - **AND** the tile stays tappable
 
 #### Scenario: Search mode
@@ -1511,3 +1511,24 @@ The orb SHALL sit at the bottom centre of the field on one baseline at every scr
 #### Scenario: Bubble area top edge fades gracefully
 - **WHEN** artist bubbles are rendered near the top boundary of the Discovery canvas
 - **THEN** the bubble area SHALL apply a fade-out at its top edge so that bubbles dissolve toward the search bar rather than being hard-clipped at the boundary
+
+### Requirement: The first bubble field bleeds in
+
+When Discovery draws a field for the first time on a visit (the ghost bubbles of a cold load, or the artists when they arrive before any ghost is drawn), each bubble SHALL bleed into the field instead of appearing in one frame: a soft glow in the bubble's colour SHALL spread from its centre first, then the bubble's body SHALL fade in over 700 ms without overshoot while it rises about 10 px into place and grows from 82% to its full size with a slight overshoot, over 900 ms. Bubbles SHALL start in a scattered order, all within 650 ms of the first. The artist name keeps its own timing ("Revealed bubble names fade in on real time"). Re-entry that paints the cached field SHALL show the bubbles in place with no entrance, and bubbles that join a field already on screen (similar artists) keep their own entrance. The entrance SHALL hold the frame bounds of "Physics-Based Bubble Animation". Under reduced motion each bubble SHALL fade in over at most 100 ms without moving or growing.
+
+#### Scenario: Cold visit
+- **WHEN** a guest opens Discovery with no cached field
+- **THEN** each bubble's glow appears before its body, the bodies fade in and rise into place over about 700 to 900 ms, and the bubbles do not all start in the same frame
+- **AND** every bubble has started within 650 ms of the first
+
+#### Scenario: Re-entry
+- **WHEN** the fan returns to Discovery within the session and the cached field is painted
+- **THEN** the bubbles are shown in place with no entrance
+
+#### Scenario: Frame budget holds
+- **WHEN** a guest's field of 50 bubbles bleeds in about 5 times on the frame reference setup
+- **THEN** the median over those runs of the 95th-percentile frame interval during the entrance is at most 34 ms
+
+#### Scenario: Reduced motion
+- **WHEN** the fan has asked for reduced motion and opens Discovery with no cached field
+- **THEN** each bubble fades in over at most 100 ms, without moving or growing
