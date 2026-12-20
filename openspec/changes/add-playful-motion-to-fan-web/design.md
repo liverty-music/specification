@@ -8,7 +8,7 @@ See proposal.md "Why". Based on frontend `main` at `95f45e5d` (2026-12-14), re-c
 - The navigation tab renders one icon name for both states (`bottom-nav-tab.html`).
 - `unify-fan-web-ui-with-m3` added `IViewTransitionService`, `IAnimationPreference`, the `image-arrive` attribute on the sheet's hero, the pill state layer on the tab and the prompt card at the top of the Timetable and My Artists lists.
 - `IViewTransitionService.run()` starts a View Transition at once. A newer transition makes the browser skip the one still running, whose edit of the screen is still made. The service does not look at reduced motion: a rule in `src/styles/global.css` sets `animation: none` on every `::view-transition-*` pseudo-element, and each transition that keeps a fade has its own rule after it.
-- Before this change `NotificationStore.unreadCount` is 0 until the first list arrives (`state` is `loading`).
+- `NotificationStore.unreadCount` is 0 until the first list arrives (`state` is `loading`).
 
 ## Goals / Non-Goals
 
