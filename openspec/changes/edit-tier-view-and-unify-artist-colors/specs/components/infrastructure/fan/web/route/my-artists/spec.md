@@ -28,7 +28,7 @@ The Tier view SHALL have an edit mode of its own, entered by choosing "編集" /
 
 ### Requirement: The move bar
 
-In the Tier view's edit mode, the move bar SHALL be shown at the bottom of the screen, above the Done bar, and SHALL stay there while the rows scroll. It SHALL hold four targets, in this order: AWAY, NEARBY, HOME and 「画像に載せない」 (EN "Keep off the image"), the first three in their level colours. Dropping a card on a target, or tapping a selected card's target, SHALL move the artist to that row exactly as dropping it on the row does ("Moving an artist in the Tier view"). While a card is dragged over a target, the target SHALL show that a drop there moves the artist. Each target SHALL be at least 48 × 48 px and SHALL have an accessible name that is its row's name. The rows SHALL scroll so that their last row can be read above the move bar.
+In the Tier view's edit mode, the move bar SHALL be shown at the bottom of the screen, above the Done bar, and SHALL stay there while the rows scroll. The move bar and the Done bar SHALL be docked together as one control (global/app-shell "Route content ends above a docked control"), so the route area ends at the move bar's top edge. It SHALL hold four targets, in this order: AWAY, NEARBY, HOME and 「画像に載せない」 (EN "Keep off the image"), the first three in their level colours. Dropping a card on a target, or tapping a selected card's target, SHALL move the artist to that row exactly as dropping it on the row does ("Moving an artist in the Tier view"). While a card is dragged over a target, the target SHALL show that a drop there moves the artist. Each target SHALL be at least 48 × 48 px and SHALL have an accessible name that is its row's name. The rows SHALL scroll so that their last row can be read above the move bar.
 
 #### Scenario: A row out of view is reached
 - **WHEN** a fan in edit mode with 60 artists under NEARBY has scrolled to the end of NEARBY and drags a card onto AWAY in the move bar
@@ -200,13 +200,17 @@ A move SHALL show no hype snack, because the row already says what the level doe
 
 ### Requirement: The Tier view's guide moment
 
-When the Tier view opens and no followed artist has a hype level set by the fan, My Artists SHALL show the guide moment `myArtists.tier` (global/guide-moment), for a guest and a signed-in fan alike, with the line 「遠征してでも会いたいアーティストは AWAY へ！」 (EN "Artists you'd travel to see go in AWAY!"). The moment SHALL put the Tier view in edit mode, so that the fan can move at once. Its lit area SHALL run from the AWAY row down to the row that holds the artist to move: NEARBY, or HOME when NEARBY is empty. Once the line has appeared, a finger SHALL show that artist's card being carried to the AWAY row, repeatedly; the demonstration SHALL change no hype level, and with a reduced-motion preference it SHALL NOT be shown. The fan's first move SHALL end the moment, count as using it, and end the edit mode the moment opened, so that the Share button is shown at once. Pressing Done while the moment is shown SHALL end the moment and edit mode together.
+When the Tier view opens and no followed artist has a hype level set by the fan, My Artists SHALL show the guide moment `myArtists.tier` (global/guide-moment), for a guest and a signed-in fan alike, with the line 「遠征してでも会いたいアーティストは AWAY へ！」 (EN "Artists you'd travel to see go in AWAY!"). The moment SHALL put the Tier view in edit mode, so that the fan can move at once. Its lit area SHALL run from the AWAY row down to the row that holds the artist to move: NEARBY, or HOME when NEARBY is empty. Once the line has appeared, a finger SHALL show that artist's card being carried to the AWAY row, repeatedly; the demonstration SHALL change no hype level, and with a reduced-motion preference it SHALL NOT be shown. The fan's first move SHALL end the moment, count as using it, and end the edit mode the moment opened, so that the Share button is shown at once. While the moment is shown, a tap on the move bar or a drop onto it SHALL be part of the moment, not a tap on the dimmed area: a move made through the move bar is the fan's first move. Pressing Done while the moment is shown SHALL end the moment and edit mode together.
 
 #### Scenario: First visit to the Tier view
 - **WHEN** a guest whose 5 follows are all at the default Nearby opens the Tier view for the first time
 - **THEN** the Tier view is in edit mode, the screen is dimmed except the AWAY and NEARBY rows, 「遠征してでも会いたいアーティストは AWAY へ！」 is shown, and a finger carries the card to AWAY
 - **WHEN** the guest moves that artist to AWAY
 - **THEN** the moment ends, edit mode ends, and the button 「この Tier 表を Share」 is shown
+
+#### Scenario: First move through the move bar
+- **WHEN** the moment is shown and the guest drags the NEARBY artist onto AWAY in the move bar
+- **THEN** the artist is under AWAY, the moment ends and counts as used, edit mode ends, and the button 「この Tier 表を Share」 is shown
 
 #### Scenario: Sharing without moving
 - **WHEN** the moment is shown and the guest presses Done
