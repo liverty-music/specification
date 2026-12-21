@@ -7,12 +7,17 @@ Returns a fan's current Checkout of a FirstCome TicketSale for a TicketStock, or
 
 ### Requirement: At most one holding checkout per fan and ticket stock
 
-GetOrCreateHeld SHALL take a TicketStock, a FirstCome TicketSale that names the stock's event, a User, a count, an optional ReferralCode and a time:
+GetOrCreateHeld SHALL take a TicketStock, a FirstCome TicketSale that names the stock's event, a User, a count and an optional ReferralCode. It SHALL judge them at the time it starts the Checkout. That time SHALL be no earlier than the time of any commit or start of a Checkout for the same TicketStock that finished before it, and it is the new Checkout's create time, from which its hold expiry follows.
 - When the User has a holding Checkout of the sale for the TicketStock whose Order has the same count, it SHALL return it and its Order and change nothing.
-- Otherwise it SHALL create a new Held Checkout of the sale together with its Pending Order for the TicketStock, the User, the count and the ReferralCode, but only when the TicketStock's remaining count at that time, counting the User's own holding Checkout for the TicketStock as free, is at least the count, failing with ResourceExhausted otherwise. It also requires that the application fits the stock's event for the User, with the tickets the User holds for the event as Order.GetHeldForEvent counts them, leaving out the Order of the User's own holding Checkout that is replaced, failing with FailedPrecondition otherwise.
-- When it creates one, a holding Checkout of the User for the TicketStock SHALL be made Released, a Held one that is no longer holding SHALL be made Expired, and the Order of each SHALL be made Void, in the same step. When it fails, nothing SHALL change, so the fan keeps their current hold.
+- Otherwise it SHALL create a new Held Checkout of the sale together with its Pending Order for the TicketStock, the User, the count and the ReferralCode, but only when the TicketStock's remaining count at that time is at least the count. The User's own holding Checkout for the TicketStock counts as free. It SHALL fail with ResourceExhausted otherwise.
+- It also requires that the application fits the stock's event for the User, failing with FailedPrecondition otherwise. The tickets the User holds for the event are counted as Order.GetHeldForEvent counts them, leaving out the Order of the User's own holding Checkout that is replaced.
+- When it creates one, in the same step:
+  - a holding Checkout of the User for the TicketStock SHALL be made Released;
+  - a Held one that is no longer holding SHALL be made Expired;
+  - the Order of each SHALL be made Void.
+- When it fails, nothing SHALL change, so the fan keeps their current hold.
 
-Checking and creating SHALL be one indivisible step with every other creation of an Order by the same User, so two concurrent calls by the same User, for the same or another TicketStock of the event, never let the User hold more than the event allows, and two Users asking for the last tickets hold them at most once. It SHALL return the new Checkout and its Order. It SHALL fail with NotFound when no TicketStock has the id.
+Checking and creating SHALL be one indivisible step with every other creation of an Order by the same User. So two concurrent calls by the same User, for the same or another TicketStock of the event, never let the User hold more than the event allows, and two Users asking for the last tickets hold them at most once. It SHALL return the new Checkout and its Order. It SHALL fail with NotFound when no TicketStock has the id.
 
 #### Scenario: First start
 - **WHEN** a fan starts a checkout for 2 of 44 remaining tickets
@@ -53,6 +58,10 @@ Checking and creating SHALL be one indivisible step with every other creation of
 #### Scenario: Unknown ticket stock
 - **WHEN** no TicketStock has the id
 - **THEN** GetOrCreateHeld fails with NotFound
+
+#### Scenario: Start judged after a commit it waited for
+- **WHEN** a fan's start for the last 2 tickets runs while another fan's Checkout holding them, expiring at 18:15, is committed at 18:14:59.900, and the start finishes after that commit
+- **THEN** the start counts those 2 tickets as sold and fails with ResourceExhausted
 
 ### Requirement: A new hold and the checkouts it ends are announced with it
 
