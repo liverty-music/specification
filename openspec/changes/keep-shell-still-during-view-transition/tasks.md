@@ -9,4 +9,4 @@
 
 ## 2. Owner's check
 
-- [ ] 2.1 The owner opens the production fan web app on the Pixel in a Chrome tab, switches to the Timetable tab from Tickets and My Artists several times, and confirms the navigation bar stays still; then opens the installed app and does the same (owner only; Android only)
+- [x] 2.1 The owner opens the production fan web app on the Pixel in a Chrome tab, switches to the Timetable tab from Tickets and My Artists several times, and confirms the navigation bar stays still; then opens the installed app and does the same (owner only; Android only)

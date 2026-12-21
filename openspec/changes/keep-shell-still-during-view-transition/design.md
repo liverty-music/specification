@@ -71,3 +71,5 @@ Premise measured on the code of main (3e932d06): 14 of the 30 fan routes have a 
 - The tests that parse the raw `timetable-route.html` into a document read it through `hostContent` (`test/helpers/host-content.ts`), because the content of its `<template role="main">` wrapper is inert in a parsed document.
 
 **Release of task 1.6 (2026-12-21).** frontend#1348 merged as b22cb8a1 and released as v1.206.4 (straight to production). The release workflow's `post-deploy-smoke` succeeded and `fan-web-app` runs `fan-web:v1.206.4` (`kubectl rollout status`: successfully rolled out, two pods running). Gemini reported no findings on any run; CodeQL alerts on an earlier version of the test helper were fixed in 7897ae06 and the check passed. The release also carried what other sessions had merged to main since v1.206.3 (#1346).
+
+**Owner check (task 2.1, 2026-12-21).** On v1.206.4 the owner switched to the Timetable tab on the Pixel and reported that the navigation bar did not move.
