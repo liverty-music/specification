@@ -29,3 +29,12 @@ The document root (`html` and `body`) SHALL be a non-scrolling frame so that it 
 #### Scenario: A script scrolling the document does not move the shell
 - **WHEN** a script scrolls the document while the browser has given it extra scroll range, as it does during a screen change in a browser tab whose address bar makes the captured area taller than the visible viewport
 - **THEN** the top edge of the bottom navigation bar and the top edge of the page header SHALL stay at the same position in every frame
+
+## ADDED Requirements
+
+### Requirement: Every fan screen has one main landmark
+Each screen of the fan app SHALL expose exactly one main landmark, so that a screen reader can jump to the screen's content. The route component SHALL provide it: either a `<main>` element, or `role="main"` on the route's host element when its template has no single root element. The app shell SHALL NOT provide a second one around the route outlet.
+
+#### Scenario: A fan screen has exactly one main landmark
+- **WHEN** any route of the fan app is rendered, including the screens without the shell's chrome (`/welcome`, `/legal/*`)
+- **THEN** the document SHALL contain exactly one `<main>` element or element with `role="main"`
