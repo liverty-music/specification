@@ -31,6 +31,7 @@ None.
 - `components/infrastructure/fan/web/route/my-artists`: the Tier view gets edit mode and the move bar; moves need edit mode; Edit on the Tier view stays on the Tier view; the rows get a band header and cards sized to their names; the tier list image follows the new layout; the Tier view's guide moment works with edit mode; an artist's colour comes from the one definition.
 - `components/infrastructure/fan/web/global/design-tokens`: artist colours have one definition, at the timetable's lightness and chroma, used by every screen and image, and white text on an artist's colour has a dark halo that meets 4.5:1 on every hue.
 - `components/infrastructure/fan/web/global/timetable-grid`: the artist name on a card carries the halo.
+- `components/infrastructure/fan/web/route/discovery`: a bubble's colours come from the artist colours instead of an HSL formula.
 - `components/infrastructure/fan/web/global/page-help`: the My Artists help content describes moving in edit mode and unfollowing from the list view.
 
 ## Impact

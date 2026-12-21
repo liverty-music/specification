@@ -54,7 +54,7 @@ A separate flag per view was rejected. The flags would have to be kept exclusive
 
 The move bar is portalled into `dockSlot` above the Done bar, as the Done bar is today. Each target carries `data-tier-row="<row>"`, so the drag's existing hit test (`closest('[data-tier-row]')`) finds a target exactly as it finds a row. A tap on a target calls the same move handler as a tap on a row.
 
-The Tier view adds bottom padding equal to the dock's height, read from the dock's size through a container query unit or a ResizeObserver. This is what keeps the last row readable above the bar ("The move bar", scenario "Last row above the move bar").
+The move bar is a docked control in the sense of global/app-shell "Route content ends above a docked control": the shell ends the route area at its top edge, as it does for the Done bar, so the Tier view computes no offset of its own and the last row stays readable above the bar ("The move bar", scenario "Last row above the move bar").
 
 Edge auto-scroll was rejected. It would need a scroll loop each frame, a correction of the dragged card by the scrolled distance, and a fresh hit test each frame. The move bar already puts every target under the finger, by drag and by tap.
 
@@ -63,7 +63,7 @@ The name "move bar" is new to the spec, with no earlier defined name to reuse.
 ### 3. Rows with a band header and cards that wrap (`display: flex; flex-wrap: wrap`)
 
 - **Row layout.** A row becomes a column: the band (name and push caption on one line, wrapping on a narrow screen), then the cards.
-- **Card size.** Cards are `inline-size: max-content; max-inline-size: 100%`, with `text-overflow: ellipsis` and `min-block-size: 48px` (design-tokens "Every control is at least 48 × 48 px to touch").
+- **Card size.** Cards are `inline-size: max-content; max-inline-size: 100%`, with `text-overflow: ellipsis`, `min-inline-size: 48px` and `min-block-size: 48px` (design-tokens "Every control is at least 48 × 48 px to touch").
 - **Order.** Flex wrap keeps the cards in source order. Source order is the list view's order.
 
 Two alternatives were rejected:
@@ -105,7 +105,7 @@ This replaces decision 8 of the archived `share-tier-list-and-live-lineup` ("mat
 | `lit-white`, `lit-bright`, `lit-mid`, `lit-dim`, `lit-glow` and the beam stops | as in `concert-card-spotlight.css` | unchanged |
 | `accent` | `oklch(75% 0.3 h)` | 🔥 dots and burst, were `hsl(h 65% 60%)` |
 | `halo` | `oklch(15% 0.04 h)` | new |
-| `poster-name`, `poster-glow` | the lineup poster's name and glow, moved to oklch at the accent's hue | were `hsl(h 100% 87%)` and `hsl(h 100% 55%)` |
+| `poster-name`, `poster-glow` | the lineup poster's name and glow, moved to oklch with today's lightness (about 87% and 55%) | were `hsl(h 100% 87%)` and `hsl(h 100% 55%)` |
 | `bubble-core`, `bubble-mid`, `bubble-edge`, `bubble-glow` | radial stops at the card fill's lightness and chroma, tuned on screenshots | were `hsla(h 60% 75%)`… |
 | `ticket-paper`, `ticket-ink`, `ticket-ink-muted`, `ticket-rule`, `ticket-cover`, `ticket-shadow` | as in the ticket stylesheets | unchanged |
 
@@ -161,7 +161,7 @@ Stage tokens written into the image painters as literals were rejected, because 
 
 ### 8. The guide moment opens edit mode (owner to confirm)
 
-Moves now need edit mode. The Tier view's guide moment exists to teach the first move, so it enters edit mode itself and points at the move bar ("The Tier view's guide moment"). The moment's first move also ends that edit mode, so the Share button appears right after the move. This keeps stories/recommend-liverty-music-to-a-friend unchanged ("moves one artist to AWAY and taps 「この Tier 表を Share」"). Its scenario "Sharing without moving" changes: the Share button is hidden in edit mode, so a fan who does not want to move presses Done, and the button appears.
+Moves now need edit mode. The Tier view's guide moment exists to teach the first move, so it enters edit mode itself ("The Tier view's guide moment"). Its lit area and demonstration stay as they are, from the AWAY row down to the artist's row: the guide surface lights one element at a time (`custom-attributes/guide-target.ts`, "One anchor at a time"), and the move bar sits at the bottom of the screen, apart from the rows, so lighting both would need a second lit area. The moment's first move also ends that edit mode, so the Share button appears right after the move. This keeps stories/recommend-liverty-music-to-a-friend unchanged ("moves one artist to AWAY and taps 「この Tier 表を Share」"). Its scenario "Sharing without moving" changes: the Share button is hidden in edit mode, so a fan who does not want to move presses Done, and the button appears.
 
 The alternative is a moment that points at Edit in the action menu. A first-time guest would then need two extra taps before the demonstrated move works.
 

@@ -200,11 +200,11 @@ A move SHALL show no hype snack, because the row already says what the level doe
 
 ### Requirement: The Tier view's guide moment
 
-When the Tier view opens and no followed artist has a hype level set by the fan, My Artists SHALL show the guide moment `myArtists.tier` (global/guide-moment), for a guest and a signed-in fan alike, with the line 「遠征してでも会いたいアーティストは AWAY へ！」 (EN "Artists you'd travel to see go in AWAY!"). The moment SHALL put the Tier view in edit mode, so that the fan can move at once. Its lit area SHALL be the row that holds the artist to move (NEARBY, or HOME when NEARBY is empty) and the move bar. Once the line has appeared, a finger SHALL show that artist's card being carried to AWAY in the move bar, repeatedly; the demonstration SHALL change no hype level, and with a reduced-motion preference it SHALL NOT be shown. The fan's first move SHALL end the moment, count as using it, and end the edit mode the moment opened, so that the Share button is shown at once. Pressing Done while the moment is shown SHALL end the moment and edit mode together.
+When the Tier view opens and no followed artist has a hype level set by the fan, My Artists SHALL show the guide moment `myArtists.tier` (global/guide-moment), for a guest and a signed-in fan alike, with the line 「遠征してでも会いたいアーティストは AWAY へ！」 (EN "Artists you'd travel to see go in AWAY!"). The moment SHALL put the Tier view in edit mode, so that the fan can move at once. Its lit area SHALL run from the AWAY row down to the row that holds the artist to move: NEARBY, or HOME when NEARBY is empty. Once the line has appeared, a finger SHALL show that artist's card being carried to the AWAY row, repeatedly; the demonstration SHALL change no hype level, and with a reduced-motion preference it SHALL NOT be shown. The fan's first move SHALL end the moment, count as using it, and end the edit mode the moment opened, so that the Share button is shown at once. Pressing Done while the moment is shown SHALL end the moment and edit mode together.
 
 #### Scenario: First visit to the Tier view
 - **WHEN** a guest whose 5 follows are all at the default Nearby opens the Tier view for the first time
-- **THEN** the Tier view is in edit mode, the screen is dimmed except the NEARBY row and the move bar, 「遠征してでも会いたいアーティストは AWAY へ！」 is shown, and a finger carries the card to AWAY in the move bar
+- **THEN** the Tier view is in edit mode, the screen is dimmed except the AWAY and NEARBY rows, 「遠征してでも会いたいアーティストは AWAY へ！」 is shown, and a finger carries the card to AWAY
 - **WHEN** the guest moves that artist to AWAY
 - **THEN** the moment ends, edit mode ends, and the button 「この Tier 表を Share」 is shown
 
