@@ -45,3 +45,14 @@ Candidates tried on the device that did not remove the range: `overflow: clip` o
 - [Overlays placed against the shell change] → `snack-bar`, `error-banner`, `action-menu`, `stage-setup-guide` and `launch-celebration` are already `position: fixed`; task 1.3 runs the stories and e2e of the shell.
 - [The explicit scroll offset differs by a pixel from `scrollIntoView`'s result] → the saved anchor stores an offset relative to the group, so the existing Timetable stories (place kept across re-entry and across data landing) are the check.
 - [The fix works only where the document has a range] → it does not depend on a range; the fixed shell holds with or without one.
+
+## Findings
+
+**Pixel check of the fixed shell with `block-size: 100dvh` kept (task 1.4, 2026-12-21, Pixel 11, Chrome 159 in a tab, local build of frontend#1345).**
+
+| Check | Result |
+|---|---|
+| 12 re-entries into the Timetable, every animation frame sampled (about 100 per re-entry) | The document's `scrollTop` was 0 in every frame. The extra scroll range was present (`scrollHeight - clientHeight` = 93 px during the change), so the check exercised the bug. The bar's top stayed at 700.2 px and the page header's top at 0 in all frames. The saved place was restored every time (list `scrollTop` 485). |
+| Discovery search field focused with a touch, keyboard open | The shell stayed at top 0 (height 792, the layout viewport once the address bar hid), the field's box was 80 to 128 px with the visual viewport 428 px tall, so the keyboard did not cover it, and the document's `scrollTop` was 0. |
+
+**axe treats the fixed shell as a modal.** After the fixed shell, CI's production build check failed: the `landmark-one-main` entries of `KNOWN_VIOLATIONS` no longer occurred. The screens still have no `<main>`. axe-core's `isModalOpen` counts a fixed or absolute element covering 75% of the viewport as an open modal, and its `page-has-main` check passes for a modal (`passForModal`, axe-core 4.14.1). The entries were removed and a comment in `rendered-screens.spec.ts` records that the rule is blind on the fan screens. The other checks that use `isModalOpen` (`axe.js` lines 31256, 31286, 31326) are affected the same way.
