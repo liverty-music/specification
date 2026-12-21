@@ -32,7 +32,7 @@ See proposal.md "Why" for the problems. The current implementation, read on fron
 
 **Non-Goals:**
 - Unfollowing from the Tier view: the list view's edit mode keeps that.
-- Auto-scroll at the screen's edges during a drag. The move bar makes it unnecessary (decision 2).
+- Auto-scroll at the screen's edges during a drag. The rows become drop targets instead (decision 2).
 - A light theme, and the orb's own base palette on Discovery (hue 260 and its particles that are not an artist's).
 - Changing the timetable's or the virtual ticket's colours. Their values move into the one definition unchanged.
 
@@ -43,22 +43,25 @@ See proposal.md "Why" for the problems. The current implementation, read on fron
 `startEditing()` stops switching to the list view. Each view reads the same `editing` flag:
 
 - The list view shows its remove controls.
-- The Tier view arms the drag and the tap selection, shows the move bar and hides the Share button.
+- The Tier view arms the drag and the tap selection and hides the Share button.
 - The route hides the swap tile and the action menu, as it does today.
 
 Outside edit mode the card keeps the button role, but the Tier view ignores its pointer events and clicks. The CSS sets `touch-action: none` only under `[data-editing]` (the default `auto` elsewhere), so the browser scrolls normally.
 
 A separate flag per view was rejected. The flags would have to be kept exclusive, and nothing differs in their lifecycle: both end on Done, on navigation and on the last unfollow.
 
-### 2. The move bar: four targets in the shell's dock, no auto-scroll
+### 2. Rows become drop targets while an artist is moved; no auto-scroll
 
-The move bar is portalled into `dockSlot` above the Done bar, as the Done bar is today. Each target carries `data-tier-row="<row>"`, so the drag's existing hit test (`closest('[data-tier-row]')`) finds a target exactly as it finds a row. A tap on a target calls the same move handler as a tap on a row.
+While an artist is moved (`draggingId` or `selectedId` is set), the Tier view sets `data-moving` on itself. The CSS under `[data-moving]` hides every card but the moved one and collapses each row to its band and one drop area of at least 48 px, so the four rows fit on the screen. In a collapsed row the band and the drop area share one line, 64 px tall. Measured on production at 320 × 568 on 2026-12-21: page header 64 px, nav bar 64 px, so the route area is 440 px; with a Done bar of about 64 px, 376 px remain for four rows of 64 px and three 8 px gaps (280 px). The rows keep `data-tier-row`, so the drag's hit test (`closest('[data-tier-row]')`) and the tap handler stay as they are. The row the artist comes from carries `aria-current` and a visible mark.
 
-The move bar and the Done bar are one element in `dockSlot`, one docked control in the sense of global/app-shell "Route content ends above a docked control": the shell ends the route area at its top edge, as it does for the Done bar, so the Tier view computes no offset of its own and the last row stays readable above the bar ("The move bar", scenario "Last row above the move bar").
+- **The moved card leaves the layout.** Today the card follows the finger by `translate` from its own place, which moves when the rows collapse. On the first move past `DRAG_THRESHOLD` the Tier view records the card's rectangle and the scroll position, and the card is drawn `position: fixed` at that rectangle plus the finger's offset, so it stays under the finger while the rows change beneath it. A tap-selected card stays in its collapsed row, marked as selected.
+- **Scroll.** The collapse brings the rows to the top of the scroll container. When the move ends without another row, the Tier view restores the recorded scroll position after the cards return.
+- **Motion.** The collapse uses a View Transition (`document.startViewTransition`) where the browser has one, and switches at once under `prefers-reduced-motion: reduce` or without the API. A hit test during the transition reads the new layout, since the old one is only a snapshot.
 
-Edge auto-scroll was rejected. It would need a scroll loop each frame, a correction of the dragged card by the scrolled distance, and a fresh hit test each frame. The move bar already puts every target under the finger, by drag and by tap.
+Two alternatives were rejected:
 
-The name "move bar" is new to the spec, with no earlier defined name to reuse.
+- **The move bar** (four targets docked at the bottom in edit mode). The owner found two places to drop on, the rows and the bar, cluttered; they also stacked a second docked control on the Done bar and needed the guide moment to keep a region outside its lit area.
+- **Edge auto-scroll.** It needs a scroll loop each frame, a correction of the dragged card by the scrolled distance, and a fresh hit test each frame, and reaching a far row from 100 follows still takes seconds.
 
 ### 3. Rows with a band header and cards that wrap (`display: flex; flex-wrap: wrap`)
 
@@ -161,7 +164,7 @@ Stage tokens written into the image painters as literals were rejected, because 
 
 ### 8. The guide moment opens edit mode (owner to confirm)
 
-Moves now need edit mode. The Tier view's guide moment exists to teach the first move, so it enters edit mode itself ("The Tier view's guide moment"). Its lit area and demonstration stay as they are, from the AWAY row down to the artist's row: the guide surface lights one element at a time (`custom-attributes/guide-target.ts`, "One anchor at a time"), and the move bar sits at the bottom of the screen, apart from the rows, so lighting both would need a second lit area. The move bar carries `data-guide-keep`, as the rows already do (`guide-service.ts`), so a tap or a drop on it while the moment is shown counts as part of the move and not as a tap on the dimmed area. The moment's first move also ends that edit mode, so the Share button appears right after the move. This keeps stories/recommend-liverty-music-to-a-friend unchanged ("moves one artist to AWAY and taps 「この Tier 表を Share」"). Its scenario "Sharing without moving" changes: the Share button is hidden in edit mode, so a fan who does not want to move presses Done, and the button appears.
+Moves now need edit mode. The Tier view's guide moment exists to teach the first move, so it enters edit mode itself ("The Tier view's guide moment"). Its lit area runs from the AWAY row down to the artist's row, one guide anchor (`custom-attributes/guide-target.ts`, "One anchor at a time"); while the rows are drop targets the anchor spans the collapsed rows, so every drop target stays lit and inside the `data-guide-keep` area the rows already have (`guide-service.ts`). The demonstration plays the real sequence: the card lifts, the rows collapse, the card is carried to AWAY. The moment's first move also ends that edit mode, so the Share button appears right after the move. This keeps stories/recommend-liverty-music-to-a-friend unchanged ("moves one artist to AWAY and taps 「この Tier 表を Share」"). Its scenario "Sharing without moving" changes: the Share button is hidden in edit mode, so a fan who does not want to move presses Done, and the button appears.
 
 The alternative is a moment that points at Edit in the action menu. A first-time guest would then need two extra taps before the demonstrated move works.
 
@@ -181,7 +184,7 @@ Every value shown comes from data the screen already reads: artist names and hyp
 
 ### 12. Shipping: preview first, approval on preview
 
-- **Preview.** Yes. The change reworks a main flow (moving artists in the Tier view) and recolours several screens and both share images. Release `fan-web` to `https://preview.liverty-music.app` and have the owner check it on an Android phone: edit mode, the move bar while dragging and tapping, the layout with 30 or more follows, and the colours and halo on the Timetable, the Tier view, Discovery and both images.
+- **Preview.** Yes. The change reworks a main flow (moving artists in the Tier view) and recolours several screens and both share images. Release `fan-web` to `https://preview.liverty-music.app` and have the owner check it on an Android phone: edit mode, the rows turning into drop targets while dragging and tapping, the layout with 30 or more follows, and the colours and halo on the Timetable, the Tier view, Discovery and both images.
 - **Approval before archive.** Needed, because the change alters the UI. The owner's preview approval counts as that approval.
 
 ## Risks / Trade-offs

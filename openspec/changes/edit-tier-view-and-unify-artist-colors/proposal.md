@@ -11,7 +11,7 @@ The Tier view of My Artists is hard to use once a fan follows many artists, and 
 ## What Changes
 
 - **Edit mode in the Tier view.** Choosing Edit in the action menu on the Tier view enters edit mode there; it no longer switches to the list view. Outside edit mode a card is not moved by a swipe or a tap, and the page scrolls. In edit mode a card is moved at once by dragging (no long press) or by tapping it and then a target, as today; the Share button and the swap tile are hidden, and Done leaves edit mode. Unfollowing stays in the list view's edit mode.
-- **A bar of the four rows at the bottom of the screen in edit mode** (the move bar, a new surface name). It holds AWAY, NEARBY, HOME and 「画像に載せない」 as targets, so any card reaches any row from any scroll position, by drag or by tap.
+- **The rows become drop targets while an artist is moved.** When a card is lifted or tapped in edit mode, the other cards are hidden and the four rows shrink to drop targets that fit on one screen, so any card reaches any row from any scroll position, by drag or by tap, with the least movement to the next row.
 - **Rows with a band header and cards sized to their names.** Each row is headed by a band with the row's name and its push caption, in place of the left column, and the cards are as wide as their names and wrap onto the next line in display order. **BREAKING** for the look the owner approved: the Tier view and the tier list image no longer have equal cards in two columns. The tier list image follows the Tier view, so it changes the same way.
 - **One definition of an artist's colours.** Every screen and image that draws an artist in its colour (timetable cards, the Tier view, the tier list image, the list view's 🔥 dots, the live lineup images, Discovery's bubbles and the virtual ticket) takes its colours from one definition, at the timetable's lightness and chroma. The Tier view, the tier list image, the 🔥 dots, the lineup images and the bubbles change colour; the timetable and the virtual ticket keep theirs.
 - **A dark halo behind white artist names.** White names on an artist's colour get a dark halo in the artist's own hue, so they meet 4.5:1 on every hue. This adds the halo to the timetable's cards.
@@ -28,7 +28,7 @@ None.
 
 ### Modified Capabilities
 
-- `components/infrastructure/fan/web/route/my-artists`: the Tier view gets edit mode and the move bar; moves need edit mode; Edit on the Tier view stays on the Tier view; the rows get a band header and cards sized to their names; the tier list image follows the new layout; the Tier view's guide moment works with edit mode; an artist's colour comes from the one definition.
+- `components/infrastructure/fan/web/route/my-artists`: the Tier view gets edit mode, and its rows become drop targets while an artist is moved; moves need edit mode; Edit on the Tier view stays on the Tier view; the rows get a band header and cards sized to their names; the tier list image follows the new layout; the Tier view's guide moment works with edit mode; an artist's colour comes from the one definition.
 - `components/infrastructure/fan/web/global/design-tokens`: artist colours have one definition, at the timetable's lightness and chroma, used by every screen and image, and white text on an artist's colour has a dark halo that meets 4.5:1 on every hue.
 - `components/infrastructure/fan/web/global/timetable-grid`: the artist name on a card carries the halo.
 - `components/infrastructure/fan/web/route/discovery`: a bubble's colours come from the artist colours instead of an HSL formula.
