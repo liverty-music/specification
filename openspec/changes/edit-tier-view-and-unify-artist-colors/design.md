@@ -159,6 +159,8 @@ So the two 0.08em shadows carry the contrast, and the 0.4em shadow is ignored by
 
 **WCAG.** Understanding SC 1.4.3, Note 5: "A narrow border around the letter would be used as the letter"; a wide one "acts as a halo and would be considered background". Either way, the dark ring next to the letter carries the contrast.
 
+**Finding while implementing (2026-12-21).** The halo colour measures at least 4.5:1 against both ends of the card fill on every hue (5.09:1 at worst). It does not against the lit fill: at hues 238 and 279 it measures 4.05:1, and even black would reach only 4.3:1, because the lit fill (62%) is too light for a dark ring alone. White text alone on the lit fill is no better at the worst hues (neither reaches 4.5:1 at hues 219 and 259; 4.44:1 at best). What reaches 4.5:1 is the composite axe computes: white over the lit fill under the two tight shadows (alpha 0.385 each). `artist-colors.spec.ts` therefore checks the halo colour against the card fill (scenario "Readable on every hue", first half) and white text under that composite for the lit fill. The scenario's first half should read "both ends of the card fill, and white text on both ends of the lit fill under the halo". The Storybook story "Artist name is readable on every hue" (24 hues, matched and unmatched cards, in `storybook` and `storybook-ja`) passes the real axe check.
+
 **Canvas.** The images and the bubbles draw the name three times. The two tight passes use `shadowColor = halo` and `shadowBlur = 0.08 × fontSize × 2`, because canvas `shadowBlur` is twice the standard deviation while CSS blur is the radius. The soft pass uses `0.4 × fontSize × 2` at 60%. A white fill comes last.
 
 ### 7. The stage colours and the images' palette each have one source
