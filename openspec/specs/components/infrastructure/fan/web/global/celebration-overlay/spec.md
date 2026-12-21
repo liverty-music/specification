@@ -36,7 +36,7 @@ The English locale SHALL show equivalent texts.
 - **WHEN** a fan in onboarding who follows at least 1 artist reaches the Timetable
 - **AND** the timetable holds no concert
 - **THEN** the system SHALL NOT display the light celebration
-- **AND** the Timetable empty state 「新しいライブが見つかり次第、ここに並びます」 SHALL guide the fan instead
+- **AND** the Timetable empty state (i18n "Empty screens speak in the friend voice") SHALL guide the fan instead
 
 #### Scenario: No follows
 

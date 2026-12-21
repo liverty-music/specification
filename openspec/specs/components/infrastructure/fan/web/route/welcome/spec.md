@@ -230,52 +230,6 @@ The landing page SHALL communicate only the product capabilities that currently 
 - **AND** the system SHALL NOT present any capability that is not currently offered
 - **AND** the system SHALL NOT present usage statistics, social-proof material, or a promotional name marquee as value signals
 
-### Requirement: Live Timetable Preview on Welcome Page
-
-The system SHALL display an interactive, read-only timetable preview on the Welcome page using live concert data from a curated popular-artist fallback list.
-
-#### Scenario: Preview loads with live data via ListWithProximity RPC
-
-- **WHEN** the Welcome page renders
-- **THEN** the system SHALL call the `ListWithProximity` RPC with the curated artist UUIDs and a fixed home location of Tokyo (JP, JP-13)
-- **AND** the system SHALL render the response using the `<timetable-grid>` custom element in readonly mode
-- **AND** concerts SHALL be correctly classified into home/nearby/away lanes by the backend's proximity calculation
-
-#### Scenario: Fallback when artist has no concerts
-
-- **WHEN** a curated artist has no upcoming concerts in the database
-- **THEN** that artist SHALL be excluded from the preview data
-- **AND** the system SHALL continue fetching from the remaining list until at least 5 artists with concerts are found
-
-#### Scenario: Preview is read-only
-
-- **WHEN** the user interacts with concert cards in the preview
-- **THEN** tapping a card SHALL NOT navigate or open a detail sheet
-- **AND** the preview SHALL serve as a visual demonstration only
-
-#### Scenario: Two-screen scroll-snap layout with hero-only Screen 1 and preview-with-CTA Screen 2
-
-- **WHEN** the Welcome page renders with preview data
-- **THEN** the page SHALL use a two-screen scroll-snap layout composed of:
-  - **Screen 1 (hero)**: brand, headline, subtitle, language selector, and a single `[See how it works ↓]` scroll-affordance button — with no `[Get Started]` or `[Log In]` buttons present
-  - **Screen 2 (preview + CTA)**: a contextual label, the `<timetable-grid>` preview (capped at approximately 30 concerts), a fade-out gradient mask at the bottom, and the `[Get Started]` + `[Log In]` CTAs
-- **AND** Screen 1 SHALL be sized so that the top edge of Screen 2 is faintly visible above the fold of the initial viewport (Screen 1 occupying approximately 95% of the small viewport height, revealing approximately 5% of Screen 2 as a peek)
-- **AND** the scroll container SHALL use `scroll-snap-type: y proximity` so the viewport snaps only when the user's scroll position is near a snap point, allowing mid-scroll reading of the peek
-- **AND** the user SHALL be able to scroll between screens via natural scroll gestures, with the proximity-snap providing soft alignment at the two snap points
-- **AND** the system SHALL NOT render a floating arrow or icon-only scroll-hint element at any position
-
-#### Scenario: Guest-friendly copy shown alongside preview
-
-- **WHEN** the Welcome page renders
-- **THEN** the page SHALL display the text "アカウント不要でお試しいただけます" near the CTA buttons on Screen 2
-
-#### Scenario: Artist list is environment-configurable
-
-- **WHEN** the application is built for a given environment
-- **THEN** the curated artist UUID list SHALL be sourced from the `VITE_PREVIEW_ARTIST_IDS` environment variable (comma-separated UUIDs)
-- **AND** the corresponding artist display names SHALL be sourced from the `VITE_PREVIEW_ARTIST_NAMES` environment variable (comma-separated, same order as IDs)
-- **AND** all IDs in the list SHALL be valid UUIDs accepted by the `ConcertService/List` RPC
-
 ### Requirement: Sign-in help link next to Log In
 
 Wherever the welcome page shows the `[Log In]` CTA, it SHALL show a "can't sign in" text link directly below it that opens the sign-in help screen. The link SHALL be a native link with a minimum tap target of 48px height.
@@ -356,3 +310,31 @@ When Welcome is opened at an address whose campaign values name a shared tier li
 #### Scenario: Any other visitor
 - **WHEN** a visitor opens Welcome with no campaign values
 - **THEN** no line about what the visitor can make is shown
+
+### Requirement: The Welcome demo timetable shows live concerts of curated artists
+
+The demo timetable on the Welcome page ("Guided Product Demo Sequence") SHALL show live concerts of a curated list of popular artists, whose ids and display names come from the app's runtime configuration. It SHALL ask ConcertService for those artists' concerts as seen from a fixed home of Tokyo (JP, JP-13), so the concerts are sorted into the home, nearby and away lanes as for a fan living there. It SHALL show only concerts on or after today's date in Japan, because a sample dated in the past tells a visitor the service is stale. Concerts whose performer could not be resolved SHALL NOT be shown. Date rows SHALL be added in date order until the rows shown hold 30 concerts or more, and no row SHALL be added after that. When fewer than 5 of the curated artists have an upcoming concert, the demo SHALL NOT be shown and the hero offers its call to action instead. Tapping a concert card SHALL open the concert sheet, as "Interactive Timetable Detail" describes.
+
+#### Scenario: Live concerts from Tokyo
+- **WHEN** the Welcome page loads and at least 5 curated artists have upcoming concerts
+- **THEN** the demo timetable shows their concerts in the home, nearby and away lanes as seen from Tokyo
+
+#### Scenario: No past concert in the demo
+- **WHEN** the Welcome page renders on 2026-12-14 and a curated artist has concerts on 2026-07-14 and 2027-02-17
+- **THEN** the demo shows the concert on 2027-02-17 and not the one on 2026-07-14
+
+#### Scenario: The rows stop at 30 concerts
+- **WHEN** the first date rows hold 12, 14 and 9 concerts and more rows follow
+- **THEN** the demo shows those three rows (35 concerts) and no later row
+
+#### Scenario: Too few artists with concerts
+- **WHEN** fewer than 5 curated artists have an upcoming concert
+- **THEN** no demo is shown and the hero shows its call to action
+
+#### Scenario: Unresolved performers are left out
+- **WHEN** a concert's performer could not be resolved
+- **THEN** that concert's card is not shown
+
+#### Scenario: A card opens the concert sheet
+- **WHEN** a visitor taps a concert card in the demo timetable
+- **THEN** the concert sheet opens for that concert
