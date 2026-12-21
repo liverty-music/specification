@@ -91,6 +91,8 @@ Flex wrap is Baseline widely available.
 - **Row heights.** A row's height is its line count times the line height. The existing rule ("equal until one holds more than fit") is applied to those heights.
 - **Band.** The band replaces the left level column and holds the level name and its caption.
 
+**Finding while implementing (2026-12-21).** Thirty artists in one row at the 24 px minimum can need more height than three rows hold when their names are long (for example 30 names of 14 Japanese characters: about 1045 px against 864 px). The implementation tries the largest names first, and when even 24 px does not fit it narrows the widest card to a half, a third or a quarter of the row and cuts longer names with 「…」, so the image never grows past its canvas. The spec says only that a name too wide for its row is cut; this extra cap applies only to that overflow.
+
 This replaces decision 8 of the archived `share-tier-list-and-live-lineup` ("match `references/samples.html` exactly") for the tier list image only. The owner chose the layout in this change's explore session (2026-12-21). The live lineup images keep their samples' layout and change only colour.
 
 ### 5. One definition of the artist colours: a TypeScript table that generates the stylesheet
@@ -134,6 +136,10 @@ This replaces decision 8 of the archived `share-tier-list-and-live-lineup` ("mat
 - **DTCG design tokens with Style Dictionary.** Tokens are fixed values, while these colours are computed from a hue at runtime. Style Dictionary's own documentation states that support for DTCG 2025.10 is still in progress for v5.
 
 **Canvas and `oklch()`.** On 2026-12-21, HeadlessChrome 158 accepted `oklch()` in `fillStyle` on a main-thread canvas and on an OffscreenCanvas in a Worker. It read back as `oklch(0.75 0.3 210)` and drew pixel `[0,214,255]`. Safari is not verified. Task 2.4 checks it in CI's WebKit project, and the frontend supports only the latest Safari (frontend CLAUDE.md "Supported browsers").
+
+**Finding while implementing (2026-12-21).** Two places keep a hue formula outside `artist-colors.ts` on purpose. The virtual ticket's PixiJS backdrop (`ticket-art.ts`) uses `hsl()` because Pixi's colour parser (colord) does not read `oklch()`. Discovery's orb keeps its fixed base palette, as the Non-Goals say.
+
+**Finding while implementing (2026-12-21).** Per-block stylesheets with different `@scope` roots lose to each other by scope proximity before specificity or order. The drop-target rules of a move therefore use the same scope root as the row's own rules (`tier-view[data-moving] .tier-row-body`), and the row's state (`data-over`, `data-source`) is set on that element too.
 
 ### 6. The halo: two tight shadows and one soft shadow
 
