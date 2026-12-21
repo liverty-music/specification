@@ -50,7 +50,7 @@ Both are requirements of `route/tickets` and `route/timetable`. They are in v1.2
 
 ### D4. Bell swing and badge pop
 
-`NotificationStore.arrivals` counts the refreshes that brought new notifications: the unread count rose, and an unread notification is one the last list did not hold. `notification-bell` sets `data-ring` for one animation each time `arrivals` changes. The store decides because the count alone does not tell an arrival from a failed `markRead`, which puts a notification back to unread and raises the count too. The swing is a keyframe of `rotate` around the bell's top on `--md-sys-motion-spring-spatial-slow`; the badge scales with the fast spatial spring. Nothing runs for the first count after the app starts, because the first list is no arrival, and a header that a screen change builds again only binds the number it finds.
+`NotificationStore.arrivals` counts the refreshes that brought new notifications: the unread count rose, and an unread notification is one the last list did not hold. `notification-bell` rings (`ringing`) once each time `arrivals` changes, until its animations end; page-header "The bell swings when a notification arrives" states the same condition. The store decides because the count alone does not tell an arrival from a failed `markRead`, which puts a notification back to unread and raises the count too. The swing is a keyframe of `rotate` around the bell's top on `--md-sys-motion-spring-spatial-slow`; the badge scales with the fast spatial spring. Nothing runs for the first count after the app starts, because the first list is no arrival, and a header that a screen change builds again only binds the number it finds.
 
 ### D5. Tab icon hop and fill
 
@@ -77,8 +77,8 @@ The owner's check of v1.206.0 (2026-12-20) was not an approval: it led to D3 and
 
 ## Risks / Trade-offs
 
-- [`share-tier-list-and-live-lineup` modifies celebration-overlay "Two-Tier Celebration Overlay" too] → this change's block is built on that change's version (the home-area prompt), so either archive order keeps both edits; the second archive re-checks the block against the living spec.
-- [`share-tier-list-and-live-lineup` modifies route/welcome "Live Timetable Preview on Welcome Page", which this change removes] → the replacement requirement carries that change's rule (only concerts on or after today in Japan, with its scenario), so archiving it first loses nothing; if this change archives first, that change's delta must target the replacement requirement instead.
+- [`share-tier-list-and-live-lineup` also modified celebration-overlay "Two-Tier Celebration Overlay"] → it was archived first, on 2026-12-20 (specification#1638). This change's block is that change's text with one line changed, the Timetable empty state's, so archiving it keeps both edits (checked against `main` at the archive).
+- [`share-tier-list-and-live-lineup` left route/welcome "Live Timetable Preview on Welcome Page" in place, and removed "Guest-Friendly Welcome Copy"] → this change removes the preview requirement; its replacement carries the rule that only concerts on or after today in Japan are shown, and the removal's reason no longer cites the copy requirement.
 
 ## Migration Plan
 

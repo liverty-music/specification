@@ -31,5 +31,5 @@ The demo timetable on the Welcome page ("Guided Product Demo Sequence") SHALL sh
 ## REMOVED Requirements
 
 ### Requirement: Live Timetable Preview on Welcome Page
-**Reason**: Out of date. The demo timetable is interactive ("Interactive Timetable Detail"), not read-only; the data comes from ConcertService for the curated artists in the runtime configuration, not from `ListWithProximity` with build-time variables; the page is the hero and the guided demo ("Guided Product Demo Sequence"), not two snapped screens; and the guest-friendly copy is "Guest-Friendly Welcome Copy".
+**Reason**: Out of date. The demo timetable is interactive ("Interactive Timetable Detail"), not read-only; the data comes from ConcertService for the curated artists in the runtime configuration, not from `ListWithProximity` with build-time variables; the page is the hero and the guided demo ("Guided Product Demo Sequence"), and not two snapped screens; and the page shows no line about the account.
 **Migration**: See "The Welcome demo timetable shows live concerts of curated artists" in this spec.
