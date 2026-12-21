@@ -228,7 +228,7 @@ All overlay custom elements (`pwa-install-prompt`, `toast-notification`, `error-
 - **THEN** the overlay SHALL render correctly via the browser top-layer API, unaffected by the flow removal
 
 ### Requirement: Document root is a non-scrolling frame
-The document root (`html` and `body`) SHALL be a non-scrolling frame so that it is never a scroll source and native overscroll gestures (pull-to-refresh) in a standalone PWA cannot shift the shell chrome. All scrolling SHALL be confined to inner scroll containers.
+The document root (`html` and `body`) SHALL be a non-scrolling frame so that it is never a scroll source and native overscroll gestures (pull-to-refresh) in a standalone PWA cannot shift the shell chrome. All scrolling SHALL be confined to inner scroll containers. The app shell SHALL stay where it is when something scrolls the document, whether the cause is a gesture, a script, or the scroll range the browser adds to the document while a screen change runs.
 
 #### Scenario: Root elements do not scroll
 - **WHEN** the application is loaded in any route
@@ -247,6 +247,15 @@ The document root (`html` and `body`) SHALL be a non-scrolling frame so that it 
 - **WHEN** the user scrolls the concert list to its top or bottom boundary
 - **THEN** the concert scroll container SHALL declare `overscroll-behavior: contain`
 - **AND** the scroll SHALL NOT chain into the document root
+
+#### Scenario: A screen change in a browser tab does not move the shell
+- **WHEN** the fan switches to a tab while the page is open in a browser tab whose address bar makes the area captured for the change taller than the visible viewport, and the new screen scrolls its own list to the place the fan left it
+- **THEN** the document's scroll position SHALL stay at 0 in every frame of the change
+- **AND** the top edge of the bottom navigation bar and the top edge of the page header SHALL stay at the same position in every frame of the change
+
+#### Scenario: A script scrolling the document does not move the shell
+- **WHEN** a script scrolls the document while the browser has given it extra scroll range, as it does during a screen change in a browser tab whose address bar makes the captured area taller than the visible viewport
+- **THEN** the top edge of the bottom navigation bar and the top edge of the page header SHALL stay at the same position in every frame
 
 ### Requirement: A request that gets no answer fails within a bounded time
 
@@ -496,3 +505,10 @@ A device that keeps no session SHALL call no operation that needs an account, on
 
 - **WHEN** a fan whose stored token has expired opens Tickets without a connection
 - **THEN** the tickets saved on the device are shown
+
+### Requirement: Every fan screen has one main landmark
+Each screen of the fan app SHALL expose exactly one main landmark, so that a screen reader can jump to the screen's content. The route component SHALL provide it: either a `<main>` element, or `role="main"` on the route's host element when its template has no single root element. The app shell SHALL NOT provide a second one around the route outlet.
+
+#### Scenario: A fan screen has exactly one main landmark
+- **WHEN** any route of the fan app is rendered, including the screens without the shell's chrome (`/welcome`, `/legal/*`)
+- **THEN** the document SHALL contain exactly one `<main>` element or element with `role="main"`
