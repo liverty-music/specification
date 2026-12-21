@@ -28,7 +28,7 @@ The Tier view SHALL have an edit mode of its own, entered by choosing "編集" /
 
 ### Requirement: Rows become drop targets while an artist is moved
 
-From the moment a fan in the Tier view's edit mode starts dragging a card or selects an artist by tapping it, until the artist is moved, the drag ends elsewhere, the selection ends or edit mode ends, the Tier view SHALL show its four rows as drop targets: every card other than the one being moved SHALL be hidden, and each row SHALL shrink to its band and one empty drop area, so that AWAY, NEARBY, HOME and 「画像に載せない」 are all on the screen together, whatever the scroll position and however many artists the fan follows. Each drop target SHALL be at least 48 px tall, SHALL say that the artist can be put there, and SHALL keep the name of its row as its accessible name; the row the artist comes from SHALL be marked as its current row. While a card is dragged over a drop target, the target SHALL show that a drop there moves the artist. When the move ends without a drop on another row, the rows and the cards SHALL return as they were, at the scroll position they had. The change of the rows SHALL be animated; with a reduced-motion preference it SHALL happen at once.
+From the moment a fan in the Tier view's edit mode starts dragging a card or selects an artist by tapping it, until the artist is moved, the drag ends elsewhere, the selection ends or edit mode ends, the Tier view SHALL show its four rows as drop targets: every card other than the one being moved SHALL be hidden, and each row SHALL shrink to one line holding its band and a drop area, so that AWAY, NEARBY, HOME and 「画像に載せない」 are all on the screen together, whatever the scroll position and however many artists the fan follows. Each drop target SHALL be at least 48 px tall, SHALL say that the artist can be put there, and SHALL keep the name of its row as its accessible name; the row the artist comes from SHALL be marked as its current row, and a tap on it SHALL move nothing. A dragged card SHALL stay under the finger while the rows change. A card selected by tap SHALL stay visible, selected, in the drop area of its own row, cut with 「…」 when its name is longer than the area; a tap on it SHALL end the selection. While a card is dragged over a drop target, the target SHALL show that a drop there moves the artist. When the move ends without a drop on another row, the rows and the cards SHALL return as they were, at the scroll position they had. The change of the rows SHALL be animated; with a reduced-motion preference it SHALL happen at once.
 
 #### Scenario: A row out of view is reached
 - **WHEN** a fan in edit mode with 60 artists under NEARBY has scrolled to the end of NEARBY and starts dragging the last card
@@ -47,6 +47,12 @@ From the moment a fan in the Tier view's edit mode starts dragging a card or sel
 #### Scenario: Drop targets on a small screen
 - **WHEN** a fan starts dragging a card on a 320 × 568 px screen
 - **THEN** the four drop targets and the Done bar are all on the screen, each target at least 48 px tall, and no row name is cut off
+
+#### Scenario: Tap selection on a small screen
+- **WHEN** a fan on a 320 × 568 px screen taps the card 「ずっと真夜中でいいのに。」 under NEARBY
+- **THEN** the four drop targets and the Done bar are all on the screen, the selected card is shown in NEARBY's drop area, cut with 「…」 if it does not fit, and no row name is cut off
+- **WHEN** the fan taps the selected card
+- **THEN** the selection ends and the rows and cards return at the scroll position they had
 
 #### Scenario: Reduced motion
 - **WHEN** a fan with `prefers-reduced-motion: reduce` starts dragging a card
@@ -206,13 +212,17 @@ A move SHALL show no hype snack, because the row already says what the level doe
 
 ### Requirement: The Tier view's guide moment
 
-When the Tier view opens and no followed artist has a hype level set by the fan, My Artists SHALL show the guide moment `myArtists.tier` (global/guide-moment), for a guest and a signed-in fan alike, with the line 「遠征してでも会いたいアーティストは AWAY へ！」 (EN "Artists you'd travel to see go in AWAY!"). The moment SHALL put the Tier view in edit mode, so that the fan can move at once. Its lit area SHALL run from the AWAY row down to the row that holds the artist to move: NEARBY, or HOME when NEARBY is empty. The lit area SHALL follow the rows while they are drop targets. Once the line has appeared, a finger SHALL show that artist's card being lifted, the rows turning into drop targets and the card being carried to AWAY, repeatedly; the demonstration SHALL change no hype level, and with a reduced-motion preference it SHALL NOT be shown. The fan's first move SHALL end the moment, count as using it, and end the edit mode the moment opened, so that the Share button is shown at once. Pressing Done while the moment is shown SHALL end the moment and edit mode together.
+When the Tier view opens and no followed artist has a hype level set by the fan, My Artists SHALL show the guide moment `myArtists.tier` (global/guide-moment), for a guest and a signed-in fan alike, with the line 「遠征してでも会いたいアーティストは AWAY へ！」 (EN "Artists you'd travel to see go in AWAY!"). The moment SHALL put the Tier view in edit mode, so that the fan can move at once. Its lit area SHALL run from the AWAY row down to the row that holds the artist to move: NEARBY, or HOME when NEARBY is empty. While the rows are drop targets, the lit area SHALL cover all four of them, so that a tap or a drop on any row is a use of the moment's target and none is a tap on the dimmed area. Once the line has appeared, a finger SHALL show that artist's card being lifted, the rows turning into drop targets and the card being carried to AWAY, repeatedly; the demonstration SHALL change no hype level, and with a reduced-motion preference it SHALL NOT be shown. The fan's first move SHALL end the moment, count as using it, and end the edit mode the moment opened, so that the Share button is shown at once. Pressing Done while the moment is shown SHALL end the moment and edit mode together.
 
 #### Scenario: First visit to the Tier view
 - **WHEN** a guest whose 5 follows are all at the default Nearby opens the Tier view for the first time
 - **THEN** the Tier view is in edit mode, the screen is dimmed except the AWAY and NEARBY rows, 「遠征してでも会いたいアーティストは AWAY へ！」 is shown, and a finger lifts the card, the rows turn into drop targets, and the finger carries the card to AWAY
 - **WHEN** the guest moves that artist to AWAY
 - **THEN** the moment ends, edit mode ends, and the button 「この Tier 表を Share」 is shown
+
+#### Scenario: First move to a row below the artist
+- **WHEN** the moment is shown for an artist under NEARBY and the guest drags the card onto 「画像に載せない」
+- **THEN** the artist is under 「画像に載せない」, the moment ends and counts as used, edit mode ends, and the button 「この Tier 表を Share」 is shown
 
 #### Scenario: Sharing without moving
 - **WHEN** the moment is shown and the guest presses Done
