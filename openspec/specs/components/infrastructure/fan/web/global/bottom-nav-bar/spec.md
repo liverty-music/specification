@@ -43,9 +43,9 @@ The system SHALL conditionally show or hide the navigation bar based on the curr
 - **AND** the bottom navigation bar SHALL remain in its normal grid position beneath the Top Layer
 - **AND** the navigation bar SHALL be dimmed with the rest of the page, which is dimmed except the HOME column
 
-#### Scenario: Timetable icon data attribute for coach mark targeting
+#### Scenario: Navigation tabs carry their route names
 - **WHEN** the bottom navigation bar renders
-- **THEN** the Timetable tab link SHALL carry `data-nav="timetable"`, the route name, which identifies the tab for tests and analytics (no coach mark targets the navigation bar)
+- **THEN** the Timetable tab link SHALL carry `data-nav="timetable"`, the route name, which identifies the tab for tests and analytics (no guide targets a navigation tab)
 - **AND** the My Artists tab link SHALL carry `data-nav="my-artists"`
 
 #### Scenario: Pages do not compensate for navigation bar height

@@ -13,7 +13,7 @@ parent session            propose -> plan PR + review + HTML page (in parallel) 
                           -> start the sessions
 one session per repository   its tasks -> PR -> merge -> release -> production check -> hand over
 specification session        proto tasks ... then verify -> approval when needed -> archive -> clean up
-parent session            report, offer the archive button
+parent session            report, archive the finished sessions
 ```
 
 ## Names
@@ -119,7 +119,7 @@ For the `specification` session the code worktree is `<W>` itself.
 - When no task is left unchecked, hand over to the `specification` session.
 - Stay available: the `specification` session may send you `/opsx:verify` findings to fix. Fix them, then
   message it back.
-- Do not archive your session. The owner archives the parent, which archives the finished sessions with it.
+- Do not archive your own session; the parent does (section 6).
 
 ## 5. Close out (specification session)
 
@@ -151,5 +151,5 @@ Once every task is checked:
 
 ## 6. Finish (parent)
 
-When the `specification` session reports the archive, tell the owner in a few lines and offer the `archive`
-action in `wrap_up`. Archiving the parent also archives the finished sessions.
+When the `specification` session reports the archive, archive the change's finished sessions
+(`mcp__ccd_session_mgmt__archive_session`) without asking, and tell the owner in a few lines.
