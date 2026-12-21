@@ -8,7 +8,7 @@ Sends a verification email to the registered address of the User linked to a giv
 
 ### Requirement: Sending a verification email
 
-SendVerification SHALL send a verification email to the registered address of the User with the given provider user ID. The email SHALL be written in the User's preferred language (Japanese when none is set), SHALL be sent in the name of Liverty Music, and SHALL contain a link to the email verification screen that carries the User and a fresh code. It SHALL say that the link works for 1 hour and that the email can be ignored by someone who did not sign up. When the address is already verified it SHALL send nothing and fail with FailedPrecondition. Any other failure to send SHALL fail with Internal.
+SendVerification SHALL send a verification email to the registered address of the User with the given provider user ID. The email SHALL be written in the User's preferred language (Japanese when none is set), SHALL be sent in the name of Liverty Music, and SHALL contain a link to the email verification screen that carries the User and a fresh code. It SHALL say that the link works for 1 hour and that the email can be ignored by someone who did not sign up. When the address is already verified it SHALL send nothing and fail with FailedPrecondition. It SHALL fail with Unavailable when the identity provider cannot be reached or the email cannot be handed to the mail service, and with Internal on any other failure. SendVerification SHALL take an Email id and send the email carrying it, so Email.Find can report it.
 
 #### Scenario: Unverified user
 
@@ -22,5 +22,9 @@ SendVerification SHALL send a verification email to the registered address of th
 
 #### Scenario: Sending fails
 
-- **WHEN** the email cannot be sent, for any reason
-- **THEN** SendVerification fails with Internal
+- **WHEN** the email cannot be handed to the mail service
+- **THEN** SendVerification fails with Unavailable
+
+#### Scenario: The email carries the Email id
+- **WHEN** SendVerification sends for an Email
+- **THEN** Email.Find with that Email's id reports the email

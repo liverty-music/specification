@@ -49,7 +49,15 @@ It SHALL send, with Order.SendRefundEmail to the user's email address and in the
 
 When every Ticket of the Order was resold, it SHALL send nothing.
 
-After the email is sent, it SHALL start NotificationUseCase.Deliver for the user with a notification of type order_refunded, named after the type and the Order, whose message the Notification entity renders in the user's language with the refund amount, and opening the Order when tapped. A user with no registered browser receives the email only. When Order.Get fails with NotFound, SendOrderRefunded SHALL send nothing and finish. When reading or sending fails otherwise, it SHALL fail and run again.
+After the email is sent, it SHALL start NotificationUseCase.Deliver for the user with a notification of type order_refunded, named after the type and the Order, whose message the Notification entity renders in the user's language with the refund amount, and opening the Order when tapped. A user with no registered browser receives the email only. When Order.Get fails with NotFound, SendOrderRefunded SHALL send nothing and finish. When reading fails with Unavailable, it is run again; any other read failure ends with that failure, which is reported for an admin. It SHALL send through EmailUseCase.Send, so a repeated announcement or a run again after a stop sends no second email. When Send fails, it SHALL end with that failure, which is reported for an admin.
+
+#### Scenario: Read refused
+- **WHEN** reading fails with Internal
+- **THEN** SendOrderRefunded ends with that failure, sends nothing and is reported for an admin
+
+#### Scenario: Mail service refuses
+- **WHEN** Order.SendRefundEmail fails with InvalidArgument
+- **THEN** SendOrderRefunded ends with that failure and is reported for an admin
 
 #### Scenario: Refund email
 - **WHEN** a 6000 yen Order of 2 tickets paid with a VISA card ending in 1234 is announced refunded with the reason Cancellation and the amount 6000 yen
@@ -84,5 +92,5 @@ After the email is sent, it SHALL start NotificationUseCase.Deliver for the user
 - **THEN** nothing is sent and the notice is finished
 
 #### Scenario: Mail unavailable
-- **WHEN** Order.SendRefundEmail fails with Unavailable
-- **THEN** SendOrderRefunded fails and the email is sent when it runs again
+- **WHEN** Order.SendRefundEmail fails with Unavailable and the mail service later answers
+- **THEN** the email is sent once

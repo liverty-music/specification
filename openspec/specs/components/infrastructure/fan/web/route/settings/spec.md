@@ -579,7 +579,7 @@ For a signed-in fan, Settings SHALL show a 「アカウントを削除」 (Delet
 
 ### Requirement: Settings sections follow a fixed order
 
-The Settings page SHALL show its sections in this order: Account (アカウント), Name on your tickets (チケットの名義), Notifications and sound (通知とサウンド), Display and controls (表示と操作), Help improve the service (サービス改善の協力), About (このアプリについて), then the Sign Out group and the Delete account group. Notifications and sound SHALL hold Push Notifications, Sound Effects and its volume; Display and controls SHALL hold My Home Area, Language, Left-handed mode and Animation. For a guest, the sign-in hero SHALL come first and the sections that need an account (Account, Name on your tickets, Sign Out, Delete account, and the Push Notifications row) SHALL NOT be shown; the remaining sections keep the same relative order.
+The Settings page SHALL show its sections in this order: Account (アカウント), Name on your tickets (チケットの名義), Notifications and sound (通知とサウンド), Display and controls (表示と操作), Help improve the service (サービス改善の協力), About (このアプリについて), then the Sign Out group and the Delete account group. Notifications and sound SHALL hold, in this order, Add to home screen (while the fan is offered installing), Push Notifications, Sound Effects and its volume; Display and controls SHALL hold My Home Area, Language, Left-handed mode and Animation. For a guest, the sign-in hero SHALL come first and the sections that need an account (Account, Name on your tickets, Sign Out, Delete account, and the Push Notifications row) SHALL NOT be shown; the remaining sections keep the same relative order.
 
 #### Scenario: Signed-in fan sees the account first
 
@@ -729,7 +729,7 @@ The description under a consent row's label SHALL open and close with a height a
 
 ### Requirement: Every Settings row shares one row layout
 
-Every row of every card on the Settings page, with or without an icon, a value, a switch, an action or a slider, SHALL use one row layout: a 24 px leading place, the label, its supporting text and a trailing place. A row without an icon SHALL keep the leading place empty, so every label of the page starts at the same distance from the card's edge. In a row whose text is one line, the icon, the label and the trailing control SHALL be centred on one another, and the row's content SHALL sit with equal space above and below it. A description SHALL span from the label's start to the card's trailing edge, under the trailing control.
+Every row of every card on the Settings page, with or without an icon, a current state, a switch, an action or a slider, SHALL use one row layout: a 24 px leading place, the label, its supporting text and a trailing place. A row without an icon SHALL keep the leading place empty, so every label of the page starts at the same distance from the card's edge. In a row whose text is one line, the icon, the label and the trailing control SHALL be centred on one another, and the row's content SHALL sit with equal space above and below it. A description SHALL span from the label's start to the card's trailing edge, under the trailing control.
 
 #### Scenario: Labels line up
 - **WHEN** a signed-in fan views Settings with sound effects on
@@ -766,3 +766,33 @@ Display and controls (表示と操作) SHALL offer an Animation (アニメーシ
 #### Scenario: Chosen over the device setting
 - **WHEN** a fan on a device that asks to reduce motion turns Animation on
 - **THEN** the equalizer and the Tickets stage move
+
+### Requirement: Plan row in the Account section
+
+For a signed-in fan, the Account section SHALL hold a 「プラン」 row that shows the fan's current tier (LIVE HOUSE, HALL or ARENA) and opens the Plan screen. A guest SHALL NOT see it.
+
+#### Scenario: HALL fan
+
+- **WHEN** a HALL fan opens Settings
+- **THEN** the Account section has a プラン row showing HALL, and tapping it opens `/settings/plan`
+
+### Requirement: The About section links the 特商法 表記
+
+The About section SHALL hold a 「特定商取引法に基づく表記」 row that opens the in-app `/legal/commercial-transactions` page, for a guest and a signed-in fan alike.
+
+#### Scenario: Fan opens the disclosure
+
+- **WHEN** a fan taps 特定商取引法に基づく表記 in the About section
+- **THEN** the in-app `/legal/commercial-transactions` page opens
+
+### Requirement: Add to home screen row
+
+While the fan is offered installing (home-screen-install, "Who is offered installing"), the 通知とサウンド section SHALL begin with a row 「ホーム画面に追加」 / "Add to home screen", in the shared Settings row layout with the add-to-home-screen icon and the description 「ワンタップで開けて、新着ライブも届きやすくなるよ」 / "Open it in one tap and get alerts more reliably". Pressing the row SHALL start installing as home-screen-install "Installing by platform" describes. The row SHALL disappear once the app is installed.
+
+#### Scenario: Fan not yet installed
+- **WHEN** a signed-in fan who is offered installing opens Settings
+- **THEN** 通知とサウンド begins with the 「ホーム画面に追加」 row, followed by Push Notifications
+
+#### Scenario: App opened from the home screen
+- **WHEN** a fan opens Settings in the app opened from the home screen
+- **THEN** no 「ホーム画面に追加」 row is shown
