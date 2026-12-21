@@ -25,3 +25,7 @@ The document root (`html` and `body`) SHALL be a non-scrolling frame so that it 
 - **WHEN** the fan switches to a tab while the page is open in a browser tab whose address bar makes the area captured for the change taller than the visible viewport, and the new screen scrolls its own list to the place the fan left it
 - **THEN** the document's scroll position SHALL stay at 0 in every frame of the change
 - **AND** the top edge of the bottom navigation bar and the top edge of the page header SHALL stay at the same position in every frame of the change
+
+#### Scenario: A script scrolling the document does not move the shell
+- **WHEN** a script scrolls the document while the browser has given it extra scroll range, as it does during a screen change in a browser tab whose address bar makes the captured area taller than the visible viewport
+- **THEN** the top edge of the bottom navigation bar and the top edge of the page header SHALL stay at the same position in every frame

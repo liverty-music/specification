@@ -6,7 +6,7 @@ Measured on a Pixel 11 (Chrome tab): while a screen change runs, the document ge
 
 ## What Changes
 
-- The app shell no longer depends on the document's scroll range: it is placed with `position: fixed` and keeps its `100dvh` height, so scrolling the document cannot move it.
+- The app shell no longer depends on the document's scroll range: it is placed with `position: fixed` and keeps its `100dvh` height, so scrolling the document is expected not to move it (measured on a device with the `inset: 0` form of the same change; the `100dvh` form is measured in task 1.4).
 - The Timetable restores and jumps to a place by scrolling its own scroll container, not by `scrollIntoView`, which scrolls every ancestor.
 - The "Document root is a non-scrolling frame" requirement gets a scenario for a screen change in a browser tab whose snapshot area is taller than the viewport.
 - A regression test reproduces that extra scroll range on desktop Chromium and fails without the fix.
@@ -27,6 +27,6 @@ None.
 
 ## Impact
 
-- `frontend`: `src/app-shell.css`, `src/components/timetable-grid/timetable-grid.ts`, a new e2e spec, and the stories of the two components. Released directly to production as a bug fix.
+- `frontend`: `src/app-shell.css`, `src/components/timetable-grid/timetable-grid.ts`, a new e2e spec; the existing stories of the two components are re-run, not changed. Released directly to production as a bug fix.
 - No proto, backend or cloud-provisioning change.
 - The Android check in a Chrome tab needs the owner's Pixel; the agent's USB check does not carry over to later sessions.
