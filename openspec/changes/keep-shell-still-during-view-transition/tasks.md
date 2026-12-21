@@ -4,7 +4,7 @@
 - [x] 1.2 Replace `scrollIntoView` in `TimetableGrid`'s `scrollAnchor` setter and in `jumpToMonth` with a computed `scrollTo` on the scroll container, update the explaining comment, and verify the Timetable stories that keep the place across re-entry and data landing pass (`bun run test-storybook`, the timetable-grid stories)
 - [x] 1.3 Make `app-shell` `position: fixed` with `block-size: 100dvh` kept, and verify `app-shell-scroll-lock`, `fan-shell-layout`, `page-scroll` and `nav-bar-steady-on-tab-change` specs and the `app-shell` stories pass in Chromium (WebKit runs in CI)
 - [x] 1.4 Before the PR merges, check the fixed shell on the Pixel in a Chrome tab against the local build (USB debugging with the port reversed): re-enter the Timetable 12 times, reading the document's `scrollTop` and the navigation bar's top in every frame, and focus a text field (the Discovery search) to read the shell's box with the keyboard open. It passes with 0 frames of a document scroll above 0, the bar's top constant, and the field not covered by the shell. The release in 1.5 does not start until it passes; when no Pixel is connected, ask the owner to connect one
-- [ ] 1.5 After 1.4 passes, merge, release and verify the new image runs in production (rollout and logs, read-only)
+- [x] 1.5 After 1.4 passes, merge, release and verify the new image runs in production (rollout and logs, read-only)
 
 ## 2. Owner's check
 
