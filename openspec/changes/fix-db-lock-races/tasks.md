@@ -43,5 +43,6 @@
 
 ## 5. Production check (read-only, no worktree)
 
-- [ ] 5.1 After the backend PR merges, confirm the prod rollout of every backend Deployment completed with the new image. Then confirm that the Cloud Logging query for `deadlock detected` or `could not serialize` over the following 7 days shows no workflow reported for an admin with SQLSTATE 40P01/40001 as its cause (read-only).
+- [x] 5.1 After the backend PR merges, confirm the prod rollout of every backend Deployment completed with the new image. Then confirm that the Cloud Logging query for `deadlock detected` or `could not serialize` over the following 7 days shows no workflow reported for an admin with SQLSTATE 40P01/40001 as its cause (read-only).
   - 2026-12-07: backend#1035 merged (9a1fd8b7), release v1.177.5, cloud-provisioning aae69dd7 pinned prod to it; every backend Deployment rolled out (`kubectl rollout status`) and every CronJob uses v1.177.5. Baseline: no `deadlock detected`, `could not serialize`, `SQLSTATE 40P01` or `SQLSTATE 40001` log line in prod from 2026-11-30 to 2026-12-07. Re-run that query on or after 2026-12-14 and check this task off when it still finds no workflow reported for an admin with one of them as its cause.
+  - 2026-12-21: the query over 2026-12-07T11:00Z to 2026-12-21 (Kubernetes containers and Cloud SQL) found no such line. The only workflows reported for an admin were four `record-passkey-change` runs cancelled when `workflow-worker` stopped on 2026-12-10, fixed by backend#1076; none had a database conflict as its cause.
