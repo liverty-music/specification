@@ -257,7 +257,7 @@ The match truth table:
 #### Scenario: Matched card artist name glows
 
 - **WHEN** a matched event card is rendered
-- **THEN** the artist name SHALL glow in the artist's color
+- **THEN** the artist name SHALL be white with the halo of design-tokens "Artist colours", and SHALL glow in the artist's color outside the halo
 
 #### Scenario: Unmatched card shows the artist's color without light
 
@@ -265,6 +265,7 @@ The match truth table:
 - **THEN** the card SHALL fill with the same diagonal gradient of the artist's color as a matched card, at a lighter shade
 - **AND** the card SHALL have a 1px border in `outline-variant`
 - **AND** the card SHALL show a fine grain texture at 8% opacity over its background
+- **AND** the artist name SHALL be white with the halo of design-tokens "Artist colours"
 - **AND** the card SHALL have no glow, no light beam, and no glow on the artist name
 
 #### Scenario: Away artist matched on all stages
@@ -289,7 +290,12 @@ The match truth table:
 #### Scenario: Artist color source
 
 - **WHEN** computing visual effects for a matched or unmatched event card
-- **THEN** the artist color SHALL be derived from the existing deterministic color generation logic
+- **THEN** the card's colours SHALL be the artist's colours of design-tokens "Artist colours": the unmatched fill, the matched fill and the matched card's border, glow and beam
+
+#### Scenario: Artist name is readable on every hue
+
+- **WHEN** a matched or an unmatched card is rendered for an artist of any hue from 0 to 359 degrees
+- **THEN** the artist name and the location label measure at least 4.5:1 against the card in the automated contrast check
 
 #### Scenario: Card treatments hold still
 

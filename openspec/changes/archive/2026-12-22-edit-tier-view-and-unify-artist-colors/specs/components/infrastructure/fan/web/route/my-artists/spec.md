@@ -144,7 +144,7 @@ The address SHALL be `/my-artists?view=tier` on the Tier view and `/my-artists` 
 
 The Tier view SHALL show the tier list image's title above four rows, top to bottom: AWAY, NEARBY and HOME, each holding the followed artists at that hype level, and 「画像に載せない」, below them, holding the artists the fan keeps off the tier list image and every artist at Watch. Each row SHALL be headed by a band across its full width that names it, coloured by level for AWAY, NEARBY and HOME. Each of the three level bands SHALL state, beside the name, which concerts reach the fan by push at that level, in the words of the help's tier table: AWAY 「全てのライブを通知」, NEARBY 「近くのライブも通知」, HOME 「HOMEエリアのライブを通知」. The band of 「画像に載せない」 SHALL hold its name only: the name says what the row does, and a first-time visitor cannot read a note about hype there. Its English label SHALL be 「Keep off the image」.
 
-Each artist SHALL be a card filled with the artist's colours and showing its name in white with the halo of design-tokens "Artist colours"; a card in 「画像に載せない」 SHALL also show its hype level. A card SHALL be as wide as its name needs and no wider than its row; a name wider than the row SHALL be cut with 「…」. Every card SHALL be the same height and at least 48 × 48 px. The cards of a row SHALL be placed from the left in the order the list view shows the artists, and SHALL continue on the next line when the next card does not fit. A row with no artist SHALL keep the height of one line of cards and show an empty drop area. Under the rows SHALL be the button that shares the tier list ("My Artists offers the tier list image"). The view SHALL scroll when its content is taller than the screen. The English locale SHALL show equivalent texts.
+Each artist SHALL be a card filled with the artist's colours and showing its name in white with the halo of design-tokens "Artist colours"; a card in 「画像に載せない」 SHALL also show its hype level. A card SHALL be as wide as its name needs and no wider than its row; a name wider than the row SHALL be cut with 「…」. Every card SHALL be the same height and at least 48 × 48 px. The cards of a row SHALL be placed from the left in the order the list view shows the artists, and SHALL continue on the next line when the next card does not fit. A row with no artist SHALL keep the height of one line of cards, and SHALL show an empty drop area with 「ここにドロップ」 only in edit mode. When the rows together are shorter than the screen, AWAY, NEARBY and HOME SHALL each grow by the same share of the room that is left, so that the rows and the share button below them fill the screen instead of leaving a blank; 「画像に載せない」 keeps its own height. Under the rows SHALL be the button that shares the tier list ("My Artists offers the tier list image"). The view SHALL scroll when its content is taller than the screen. The English locale SHALL show equivalent texts.
 
 #### Scenario: Rows follow the hype levels
 - **WHEN** a fan with Vaundy at Away, King Gnu at Nearby, sumika at Home and Ado at Watch opens the Tier view
@@ -166,6 +166,10 @@ Each artist SHALL be a card filled with the artist's colours and showing its nam
 - **WHEN** HOME holds only Ado
 - **THEN** Ado's card is as wide as its name needs and the rest of the line stays empty
 
+#### Scenario: A few artists fill the screen
+- **WHEN** a fan with three artists, all under NEARBY, opens the Tier view on a 375 × 812 px screen
+- **THEN** AWAY and HOME, which are empty, are of equal height and taller than their bands alone, and the share button is in the lower part of the screen, with no blank page under the rows
+
 #### Scenario: A row of 30 artists is shorter
 - **WHEN** a fan has 30 artists under NEARBY with names of 2 to 12 characters on a 360 px wide screen
 - **THEN** NEARBY is shorter than the 890 px that 30 cards in two columns needed
@@ -176,7 +180,7 @@ Each artist SHALL be a card filled with the artist's colours and showing its nam
 
 ### Requirement: Moving an artist in the Tier view
 
-In the Tier view's edit mode ("Edit mode in the Tier view"), the fan SHALL move an artist to another row by dragging it onto the row, or by tapping it and then tapping the row, so that no move needs a dragging movement (WCAG 2.5.7); while the artist is moved, the rows are drop targets ("Rows become drop targets while an artist is moved"). Outside edit mode no artist SHALL be moved. In edit mode a drag SHALL start as soon as the fan moves a card, with no long press: a swipe that starts on a card moves the card and does not scroll the view, and a swipe that starts elsewhere scrolls it. A tapped artist SHALL stay selected, visibly and for assistive technology, until it is moved, tapped again, another artist is tapped or edit mode ends. A move SHALL take effect as follows:
+In the Tier view's edit mode ("Edit mode in the Tier view"), the fan SHALL move an artist to another row by dragging it onto the row, or by tapping it and then tapping the row, so that no move needs a dragging movement (WCAG 2.5.7); while the artist is moved, the rows are drop targets ("Rows become drop targets while an artist is moved"). Outside edit mode no artist SHALL be moved. In edit mode a drag with a mouse or a pen SHALL start as soon as the card moves. A finger SHALL lift a card once it has rested on it for 200 ms and has moved less than a few pixels; from then on the card follows the finger and the view does not scroll. A swipe with a finger that moves before those 200 ms are over scrolls the view and lifts nothing, so that a view full of cards stays scrollable. After a move takes effect, and after a drag or selection ends with no move, the view SHALL be at the scroll position it had before the move began; it SHALL NOT scroll to the artist's new row. A tapped artist SHALL stay selected, visibly and for assistive technology, until it is moved, tapped again, another artist is tapped or edit mode ends. A move SHALL take effect as follows:
 
 | From | To | Effect |
 |---|---|---|
@@ -191,8 +195,20 @@ A move SHALL show no hype snack, because the row already says what the level doe
 - **THEN** Vaundy is under AWAY, its hype level is Away and set by the fan, and no snack appears
 
 #### Scenario: Move with no long press
-- **WHEN** a fan on a phone in edit mode puts a finger on a card under NEARBY and at once swipes it onto the AWAY row
-- **THEN** the card follows the finger without the view scrolling, and the artist is under AWAY when the finger is lifted
+- **WHEN** a fan on a phone in edit mode rests a finger on a card under NEARBY for 200 ms and then moves it onto the AWAY row
+- **THEN** the card is lifted when the 200 ms are over, follows the finger without the view scrolling, and the artist is under AWAY when the finger is lifted
+
+#### Scenario: Swiping over cards in edit mode scrolls
+- **WHEN** a fan on a phone in edit mode starts a swipe on a card at once, with 30 or more artists under NEARBY
+- **THEN** the view scrolls and no card is lifted
+
+#### Scenario: A move leaves the view where it was
+- **WHEN** a fan in edit mode scrolled to the middle of NEARBY moves an artist to AWAY
+- **THEN** the artist is under AWAY and the view is at the scroll position it had
+
+#### Scenario: An empty row names a drop only in edit mode
+- **WHEN** a fan opens the Tier view with no artist under 「画像に載せない」 and then chooses Edit
+- **THEN** the empty row shows only its band before Edit, and shows 「ここにドロップ」 once the Tier view is in edit mode
 
 #### Scenario: Keep an artist off the image
 - **WHEN** a signed-in fan in edit mode drags King Gnu from NEARBY onto 「画像に載せない」
