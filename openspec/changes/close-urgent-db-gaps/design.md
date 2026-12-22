@@ -78,6 +78,9 @@ Scheduled workflows of the worker are not CronJobs and are left out of the maint
 - 2026-12-22, task 1.1: with the default batch size the new test fails with `expected: 2, actual: 0` rows left, and only the first announcement is ever delivered. With one row at a time it passes.
 - 2026-12-22, task 2.2: with the previous window the test fails with `Expected: "Sunday 06:00"`, `Received: "Sunday 13:00"`. The production preview shows 22 deletions, the maintenance window as an in-place update of `postgres-osaka`, five GitHub providers with a new short-lived token (in every preview) and the inputs of the component `kubernetes-cluster`.
 - The rotation in the README had the same flaw as the runbook and now points to it.
+- 2026-12-22: backend#1112 merged and shipped in v1.190.1; every Deployment and CronJob in production runs it. The outbox was empty right after the rollout (1,209 rows recorded, 1,209 deleted), but no announcement had been recorded since, so task 1.3 waits for the next one.
+- 2026-12-22: cloud-provisioning#932 merged (c2c65e24). The production preview from `main` shows the same changes as in the pull request. The password rotation in the runbook covers production only, because dev is stopped.
+- 2026-12-22: the dev `pulumi up` after cloud-provisioning#932 failed as the risk above expected: Cloud SQL rejects a settings change of a stopped instance. cloud-provisioning#934 (6bb2eaea) ignores the window while `workloadEnabled` is false; the restart applies it. The dev update after it succeeded, and production was not affected.
 
 ## Risks / Trade-offs
 
