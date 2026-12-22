@@ -61,7 +61,7 @@ The `ci` sandbox gets a restricted key with exactly these permissions, and the n
 
 ### 4. The sandbox records are deleted, not converted
 
-Sandbox ids do not exist in the live account, and a settlement that is due would make the hourly release call Stripe with one. A data migration deletes the test purchases with everything that hangs on them, the payout account, the E2E Series with its sale, and every `follow_plans` row. An admin then deletes the E2E Organizer in the admin console, which refuses while purchases hang on it. A fan without a FollowPlan is on LIVE HOUSE and keeps the artists already followed (`components/entity/follow-plan`), so no follow is lost.
+Sandbox ids do not exist in the live account, and a settlement that is due would make the hourly release call Stripe with one. A data migration deletes the test purchases with everything that hangs on them, the payout account, and every `follow_plans` row. An admin then deactivates and deletes the E2E Organizer in the admin console; the deletion removes its Series with the open sale, and it is refused while the Organizer is active, a payout account exists or an Order is Paid (`components/entity/organizer/delete`), which is why the migration comes first. A fan without a FollowPlan is on LIVE HOUSE and keeps the artists already followed (`components/entity/follow-plan`), so no follow is lost.
 
 With no Organizer left, nobody can open a ticket sale, so no fan can reach a checkout that the restricted key would refuse. `payments-legal-compliance` creates the next Organizer only when its gate opens.
 
@@ -88,7 +88,7 @@ Needed: the change deals with payments and deletes production data. The owner's 
 ## Risks / Trade-offs
 
 - [The review of the live account takes longer than the launch] → the launch goes ahead with LIVE HOUSE only; sections 2 to 4 do not depend on the review. Stripe says 2 to 3 business days, up to 1 to 2 weeks.
-- [The key lacks a permission in live] → the `ci` E2E uses the same list, the backend does not start when it cannot read the Prices (`components/entity/follow-plan`, "A paid tier is charged only at its price in the tier table"), and the owner's purchase exercises the rest within minutes of the switch.
+- [The key lacks a permission in live] → the `ci` E2E uses the same list, the backend does not start when Stripe refuses to show it the Prices (`stripeUnreachable` in `stripe_follow_plan.go` treats only network failures, 429 and 5xx as an outage; this change writes that into `components/entity/follow-plan`), and the owner's purchase exercises the rest within minutes of the switch.
 - [Tickets cannot be tested in production after the switch] → accepted; no Organizer exists in production until the ticket gate opens (decision 4), and ticket flows are covered by the `ci` sandbox E2E until their gate opens.
 - [Pods restart with a live key while `STRIPE_MODE` is still `test`] → they refuse to start and the old Pods keep serving; the runbook merges the Kubernetes pull request right after `pulumi up`.
 

@@ -8,7 +8,7 @@
 ## 2. backend: paid plans off sale in test mode, restricted key
 
 - [ ] 2.1 Refuse Subscribe in production while `STRIPE_MODE` is `test` (design.md decision 2), wired from the config in `internal/di` for fan-api and its preview lane; verify unit tests annotated with "Production in test mode", "Production in live mode" and "Another environment in test mode"
-- [ ] 2.2 Refuse an unrestricted key in live mode in `validateStripeMode`; verify unit tests annotated with "Unrestricted live key", "Restricted live key" and "Unrestricted test key", and that the error holds no part of the key
+- [ ] 2.2 Refuse an unrestricted key in live mode in `validateStripeMode`; verify unit tests annotated with "Unrestricted live key", "Restricted live key" and "Unrestricted test key", and that the error holds no part of the key. Add a unit test that a refused read of a Price (403) stops the start, annotated "The key may not read the prices"
 - [ ] 2.3 Owner: in the `ci` sandbox create a restricted key with exactly the backend permissions of design.md decision 3, and store it in ESC `liverty-music/prod` as `pulumiConfig.stripeTestFollowPlanKey` from a file
 - [ ] 2.4 Add a sandbox test that runs every FollowPlan request of the production adapter with that key (`STRIPE_FOLLOW_PLAN_KEY`; the unrestricted `ci` key prepares and cleans up) and checks that creating a PaymentIntent, a Transfer and a Refund is refused for lack of permission; skip it when the key is absent; run it with the key read from ESC into the environment, correct the permission list in design.md from what Stripe answers, and stop for the owner if PaymentIntents write is needed
 - [ ] 2.5 Merge and release 2.1 and 2.2; verify read-only that every backend workload runs the release and started, and that no Subscribe has succeeded since
@@ -32,9 +32,9 @@
 
 - [ ] 5.1 Pass the Actions secret `STRIPE_TEST_FOLLOW_PLAN_KEY` (published by 4.5) as `STRIPE_FOLLOW_PLAN_KEY` in `stripe-sandbox-e2e.yml`, failing when it is missing, and correct the account table and the key section of `docs/stripe-sandbox-e2e.md`; verify that a dispatched Stripe Sandbox E2E runs the test of 2.4 and passes
 - [ ] 5.2 Owner: in the sandbox Dashboard cancel the two active subscriptions at once; verify read-only that no `follow_plans` row has a paid tier
-- [ ] 5.3 Write the data migration of design.md decision 4 after counting, read-only, every table that refers to the E2E Organizer's Series and orders; verify on a database filled with the same shape that it deletes all of them, leaves other Series and follows alone, and aborts when an order belongs to another Organizer
-- [ ] 5.4 Owner: approve the deletion in this session, from the counts by table; then merge, and verify read-only that AtlasMigration is ready, that no row holds a sandbox id (the query of the runbook's step 2 returns 0 for every table) and that no sale is open
-- [ ] 5.5 Owner: in the admin console delete the Organizer "E2E Test", after the session has checked that no scheduled test in production uses it; verify read-only that `organizers` is empty
+- [ ] 5.3 Write the data migration of design.md decision 4 after counting, read-only, every table that refers to the E2E Organizer's orders; verify on a database filled with the same shape that it deletes all of them, leaves other Series and follows alone, and aborts when an order belongs to another Organizer
+- [ ] 5.4 Owner: approve the deletion in this session, from the counts by table; then merge, and verify read-only that AtlasMigration is ready, that no row holds a sandbox id (the query of the runbook's step 2 returns 0 for every table)
+- [ ] 5.5 Owner: in the admin console deactivate, then delete the Organizer "E2E Test", after the session has checked that no scheduled test in production uses it; verify read-only that `organizers` is empty and that no sale is open
 
 ## 6. cloud-provisioning: switch to live (after 1.2 is approved and 2 to 5 are done)
 
