@@ -17,7 +17,7 @@ An audit of the database found three problems that can do harm in production tod
 
 ### New Capabilities
 - `components/infrastructure/backend/process/database-credentials`: a backend process reaches the database only as its own role, and none can read the database administrator's password.
-- `components/infrastructure/backend/process/database-maintenance`: planned database maintenance starts only on Sunday between 06:00 and 07:00 Japan time, an hour in which no daily job starts.
+- `components/infrastructure/backend/process/database-maintenance`: planned database maintenance starts only on Sunday between 06:00 and 07:00 Japan time, an hour in which no job that runs less often than every 15 minutes starts.
 
 ### Modified Capabilities
 - `components/infrastructure/backend/process/event-delivery`: an announcement that cannot be delivered does not remove another announcement.

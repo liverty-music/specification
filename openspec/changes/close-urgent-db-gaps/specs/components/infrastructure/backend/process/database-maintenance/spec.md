@@ -15,5 +15,5 @@ Planned maintenance that makes the database unreachable for backend processes SH
 
 #### Scenario: Job scheduled in the maintenance hour
 
-- **WHEN** a scheduled job that runs once a day is given a start time between 06:00 and 07:00 Japan time
+- **WHEN** a scheduled job that runs less often than every 15 minutes is given a start time between 06:00 and 07:00 Japan time
 - **THEN** the change is refused before it reaches production
