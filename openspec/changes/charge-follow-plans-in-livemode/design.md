@@ -67,7 +67,9 @@ Sandbox ids do not exist in the live account, and a settlement that is due would
 
 With no Organizer left, nobody can open a ticket sale, so no fan can reach a checkout that the restricted key would refuse. `payments-legal-compliance` creates the next Organizer only when its gate opens.
 
-Before the migration, the owner cancels the two sandbox subscriptions. Otherwise a renewal on 2027-01-11 would store them again. The migration names the rows by the E2E Organizer and aborts when it finds an order that belongs to another Organizer.
+The two sandbox subscriptions are cancelled only after the switch to live, once the sandbox's webhook endpoint is deleted. A cancellation that reaches the backend while the FollowPlan is stored moves the fan to LIVE HOUSE, and `FollowPlanUseCase.Sync` then unfollows every artist above its limit of 30: the two test fans follow 62 and 32 artists (read 2026-12-22). One that arrives after the migration unfollows nothing, but stores the sandbox customer id again. Until the switch the only notice these subscriptions send by themselves is the renewal on 2027-01-11, which would store both plans again. If the switch comes later than that, `follow_plans` is emptied once more the same way, before the switch; the runbook's step 2 shows whether it is needed.
+
+The migration names the rows by the E2E Organizer and aborts when it finds an order that belongs to another Organizer.
 
 Deleting production data needs the owner's approval, given in the backend session before the merge.
 
@@ -98,8 +100,8 @@ Needed: the change deals with payments and deletes production data. The owner's 
 
 1. backend and frontend releases: paid plans off sale in production. This is safe at any time and must be out before the public launch.
 2. First prod `pulumi up`: Pulumi's own key and the `ci` secret, still in the sandbox.
-3. The owner cancels the sandbox subscriptions; the data migration runs.
-4. When the review is done: live keys, second `pulumi up`, the Kubernetes pull request, a real purchase.
+3. The data migration runs; the owner deletes the E2E Organizer.
+4. When the review is done, best before 2027-01-11 (decision 4): live keys, second `pulumi up`, the Kubernetes pull request, a real purchase, and last the sandbox's webhook endpoint and subscriptions.
 
 Going back: put the sandbox keys and ids back as the runbook says. Paid plans then go off sale by themselves. Subscriptions already sold in live must be cancelled and refunded in the Dashboard first.
 

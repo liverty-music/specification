@@ -32,8 +32,8 @@
 ## 5. backend: nightly check of the key, removal of the sandbox records
 
 - [ ] 5.1 Pass the Actions secret `STRIPE_TEST_FOLLOW_PLAN_KEY` (published by 4.5) as `STRIPE_FOLLOW_PLAN_KEY` in `stripe-sandbox-e2e.yml`, failing when it is missing, and correct the account table and the key section of `docs/stripe-sandbox-e2e.md`; verify that a dispatched Stripe Sandbox E2E runs the test of 2.4 and passes
-- [ ] 5.2 Owner: in the sandbox Dashboard cancel the two active subscriptions at once; verify read-only that no `follow_plans` row has a paid tier
-- [ ] 5.3 Write the data migration of design.md decision 4 after counting, read-only, every table that refers to the E2E Organizer's orders; verify on a database filled with the same shape that it deletes all of them, leaves other Series and follows alone, and aborts when an order belongs to another Organizer
+- [x] 5.2 Check what cancelling the two sandbox subscriptions does to the fans' follows, and order it against the migration (design.md decision 4: cancelled in 6.7, after the switch, so no follow is lost)
+- [ ] 5.3 Write the data migration of design.md decision 4 after counting, read-only, every table that refers to the E2E Organizer's orders; verify on a database filled with the same shape that it deletes all of them, leaves other Series and the follows of a fan on a paid plan alone, and aborts when an order belongs to another Organizer
 - [ ] 5.4 Owner: approve the deletion in this session, from the counts by table; then merge, and verify read-only that AtlasMigration is ready, that no row holds a sandbox id (the query of the runbook's step 2 returns 0 for every table)
 - [ ] 5.5 Owner: in the admin console deactivate, then delete the Organizer "E2E Test", after the session has checked that no scheduled test in production uses it; verify read-only that `organizers` is empty and that no sale is open
 
@@ -45,7 +45,7 @@
 - [ ] 6.4 Owner: unprotect the webhook endpoint and run the prod `pulumi up` from a preview that shows exactly the seven replacements of the runbook
 - [ ] 6.5 Put the new Price and billing portal ids into the Kubernetes pull request and merge it at once; verify read-only that every backend Pod started with `STRIPE_MODE=live` and that the Plan screen offers HALL and ARENA
 - [ ] 6.6 Owner: buy HALL with a real card, open the billing page, change to ARENA, return to LIVE HOUSE, then refund and cancel in the Dashboard; verify that the fan's plan followed each step, that the webhook deliveries are all 2xx, that a receipt in Japanese arrived and that the card statement name is right
-- [ ] 6.7 Owner: delete the production webhook endpoint in the sandbox and rename the sandbox to `staging`; record the live settings and the date in the runbook's table
+- [ ] 6.7 Owner: delete the production webhook endpoint in the sandbox, then cancel the two subscriptions there at once, and rename the sandbox to `staging`; record the live settings and the date in the runbook's table
 
 ## 7. specification: the ticket gate
 
