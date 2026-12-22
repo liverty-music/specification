@@ -52,7 +52,7 @@ The transactional outbox is the only pattern that removes both the lost event an
    |  +------------------------------------------------------------------+
    v                     commit: both or neither
  forwarder (watermill components/forwarder, in workflow-worker)
-   |  reads committed rows in batches (queue schema, FOR UPDATE)
+   |  reads one committed row at a time (queue schema, FOR UPDATE)
    |  publishes each with its stored uuid  -->  Nats-Msg-Id (TrackMsgID)
    |  deletes the row once JetStream acknowledged it (DeleteOnAck)
    |  crash after publish, before delete  -->  publishes again, same uuid
@@ -163,7 +163,7 @@ A step that calls an entity behavior can run again after the behavior committed 
 | Step | Writes |
 |---|---|
 | Record the outcome and its 1,000,000 events | One transaction; the events go in multi-row `INSERT`s of a few thousand rows (PostgreSQL allows 65,535 parameters per statement) |
-| Relay | The forwarder reads in batches (`SubscribeBatchSize`, default 100) and deletes each row once delivered |
+| Relay | The forwarder reads one row at a time (`SubscribeBatchSize: 1`; a larger batch deletes rows it did not deliver, OpenSpec change `close-urgent-db-gaps`) and deletes it once delivered |
 | Charge and release | One workflow per entry, started by the consumer. This cost is inherent: each entry needs its own Stripe call |
 
 The parent workflow (`Draw`) writes no checkpoint per entry.
