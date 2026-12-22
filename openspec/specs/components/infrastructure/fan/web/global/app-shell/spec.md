@@ -32,31 +32,6 @@ The system SHALL display proper brand identity elements across the application.
 - **WHEN** the application is loaded
 - **THEN** the `theme-color` declared in the HTML `<head>` meta tag SHALL equal the `theme_color` declared in the web app manifest
 
-### Requirement: Page Shell Component
-The system SHALL provide a `<page-shell>` custom element that standardizes the page layout structure across route pages, eliminating duplicated page-layout and page-header CSS.
-
-#### Scenario: Standard page layout
-- **WHEN** `<page-shell title-key="nav.tickets">` wraps page content
-- **THEN** the component SHALL render a `<main>` element with page-layout styles
-- **AND** a `<header>` with an `<h1>` using the i18n key via `t.bind`
-- **AND** default slot content SHALL appear below the header
-
-#### Scenario: Header actions slot
-- **WHEN** a page provides content to the `header-actions` named slot
-- **THEN** the content SHALL appear in the header row beside the title
-- **AND** this SHALL support buttons, toggles, or count badges
-
-#### Scenario: Hidden header
-- **WHEN** `<page-shell show-header.bind="false">` is used
-- **THEN** the header SHALL NOT be rendered
-- **AND** the page content SHALL fill the entire layout area
-
-#### Scenario: Pages excluded from page-shell
-- **WHEN** a route page requires custom attributes on its `<main>` element (e.g., `data-search-mode.bind`)
-- **THEN** that page SHALL NOT use `<page-shell>` and SHALL manage its own layout structure
-
----
-
 ### Requirement: `/config.json` SHALL conform to the runtime configuration schema
 
 The runtime configuration document SHALL be a JSON object whose top-level shape exactly matches the app's runtime configuration schema. That schema SHALL be the single source of truth for the contract between the web app and any environment that serves `/config.json`. The schema fields SHALL include: `environment` (one of `dev | staging | prod`), `apiBaseUrl` (absolute https URL), `zitadelIssuer` (absolute https URL), `zitadelClientId` (non-empty string), `zitadelOrgId` (non-empty string), `vapidPublicKey` (non-empty string), `circuitBaseUrl` (string, MAY be empty when ZK circuits are unavailable in the environment), `previewArtistIds` (string array), `previewArtistNames` (string array, same length as `previewArtistIds`), and `logLevel` (one of `trace | debug | info | warn | error`). All fields except `circuitBaseUrl` (which MAY be empty) and the two `previewArtist*` arrays (which MAY be empty) are required-and-non-empty; the spec's "MAY be empty" carve-outs are exhaustive.
@@ -199,7 +174,7 @@ All overlay custom elements (`pwa-install-prompt`, `toast-notification`, `error-
 #### Scenario: Bottom nav stays at viewport bottom
 - **WHEN** the timetable page has enough events to require scrolling (20+ concerts across multiple dates)
 - **THEN** `bottom-nav-bar` SHALL remain visible and pinned at the bottom of the viewport at all times
-- **AND** the `timetable-route` CE SHALL constrain all descendants to viewport height via a 2-layer height chain: `timetable-route` (grid, `block-size: 100%`) → `<main>` (scroll container, `overflow-block: auto`)
+- **AND** the `timetable-route` CE SHALL constrain all descendants to viewport height via a 2-layer height chain: `timetable-route` (grid, `block-size: 100%`) → `.concert-scroll` (scroll container, `overflow-block: auto`)
 - **AND** no intermediate element between `au-viewport` and the scroll container SHALL have a rendered height exceeding the `au-viewport` height
 
 #### Scenario: Bottom nav and header stay pinned after a pull-to-refresh gesture
@@ -212,14 +187,14 @@ All overlay custom elements (`pwa-install-prompt`, `toast-notification`, `error-
 #### Scenario: Stage header stays fixed above scrollable content
 - **WHEN** the user scrolls the concert list downward
 - **THEN** the stage header (HOME STAGE / NEAR STAGE / AWAY STAGE) SHALL remain fixed above the scrollable content
-- **AND** the stage header SHALL be a `<header>` element that is a direct child of `timetable-route`, outside the `<main>` scroll container
+- **AND** the stage header SHALL be a `<header>` element that is a direct child of `timetable-route`, outside the `.concert-scroll` scroll container
 - **AND** `timetable-route` SHALL use CSS Grid with named areas via the `grid-template` shorthand: `"stage-home stage-near stage-away" auto` / `"lane-home lane-near lane-away" minmax(0, 1fr)` / `1fr 1fr 1fr`
 - **AND** the stage header SHALL use `grid-template-columns: subgrid` with `grid-column: stage-home / stage-away` (named area implicit lines)
 - **AND** the scroll container and all intermediate elements (`.concert-scroll`, `.date-group-list`, `li`, `.lane-grid`) SHALL use `grid-template-columns: subgrid` to propagate the 3-column layout from the root grid
 
 #### Scenario: Scroll container is properly constrained
 - **WHEN** concert data overflows the viewport
-- **THEN** the `<main .concert-scroll>` element's `scrollHeight` SHALL be greater than its `clientHeight`
+- **THEN** the `.concert-scroll` element's `scrollHeight` SHALL be greater than its `clientHeight`
 - **AND** the scroll container SHALL be the only element in the height chain whose content is taller than itself; the page around it fills the viewport exactly, so it has nothing to scroll
 - **AND** the scroll container SHALL declare `overscroll-behavior: contain` so a scroll-boundary bounce does not chain into the document root
 
@@ -228,7 +203,7 @@ All overlay custom elements (`pwa-install-prompt`, `toast-notification`, `error-
 - **THEN** the overlay SHALL render correctly via the browser top-layer API, unaffected by the flow removal
 
 ### Requirement: Document root is a non-scrolling frame
-The document root (`html` and `body`) SHALL be a non-scrolling frame so that it is never a scroll source and native overscroll gestures (pull-to-refresh) in a standalone PWA cannot shift the shell chrome. All scrolling SHALL be confined to inner scroll containers.
+The document root (`html` and `body`) SHALL be a non-scrolling frame so that it is never a scroll source and native overscroll gestures (pull-to-refresh) in a standalone PWA cannot shift the shell chrome. All scrolling SHALL be confined to inner scroll containers. The app shell SHALL stay where it is when something scrolls the document, whether the cause is a gesture, a script, or the scroll range the browser adds to the document while a screen change runs.
 
 #### Scenario: Root elements do not scroll
 - **WHEN** the application is loaded in any route
@@ -247,6 +222,15 @@ The document root (`html` and `body`) SHALL be a non-scrolling frame so that it 
 - **WHEN** the user scrolls the concert list to its top or bottom boundary
 - **THEN** the concert scroll container SHALL declare `overscroll-behavior: contain`
 - **AND** the scroll SHALL NOT chain into the document root
+
+#### Scenario: A screen change in a browser tab does not move the shell
+- **WHEN** the fan switches to a tab while the page is open in a browser tab whose address bar makes the area captured for the change taller than the visible viewport, and the new screen scrolls its own list to the place the fan left it
+- **THEN** the document's scroll position SHALL stay at 0 in every frame of the change
+- **AND** the top edge of the bottom navigation bar and the top edge of the page header SHALL stay at the same position in every frame of the change
+
+#### Scenario: A script scrolling the document does not move the shell
+- **WHEN** a script scrolls the document while the browser has given it extra scroll range, as it does during a screen change in a browser tab whose address bar makes the captured area taller than the visible viewport
+- **THEN** the top edge of the bottom navigation bar and the top edge of the page header SHALL stay at the same position in every frame
 
 ### Requirement: A request that gets no answer fails within a bounded time
 
@@ -496,3 +480,10 @@ A device that keeps no session SHALL call no operation that needs an account, on
 
 - **WHEN** a fan whose stored token has expired opens Tickets without a connection
 - **THEN** the tickets saved on the device are shown
+
+### Requirement: Every fan screen has one main landmark
+Each screen of the fan app SHALL expose exactly one main landmark, so that a screen reader can jump to the screen's content. The route component SHALL provide it: either a `<main>` element, or `role="main"` on the route's host element when its template has no single root element. The app shell SHALL NOT provide a second one around the route outlet.
+
+#### Scenario: A fan screen has exactly one main landmark
+- **WHEN** any route of the fan app is rendered, including the screens without the shell's chrome (`/welcome`, `/legal/*`)
+- **THEN** the document SHALL contain exactly one `<main>` element or element with `role="main"`

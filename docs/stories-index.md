@@ -17,7 +17,7 @@ Maps for people, built on these stories:
   organizer console, the source of its members' guide.
 
 To see a fan story's screens in order, run the frontend's
-`npm run e2e:flows && npx playwright show-report` (the tests tagged `@flow`).
+`bun run e2e:flows && bun run playwright show-report` (the tests tagged `@flow`).
 
 Keep this index in step: a change that adds, renames or removes a story
 updates its row. The Tests column was read from the `main` branches of
