@@ -1,0 +1,39 @@
+## Why
+
+Production still charges against a Stripe sandbox, so FollowPlan (HALL 300 JPY, ARENA 700 JPY a month) earns nothing, and after the public launch anyone could get ARENA with a published test card and drive the Gemini API cost that the follow limits exist to cap. Ticket sales wait for partner artists and their legal conditions, but Liverty Music sells FollowPlan itself, so FollowPlan can be charged for real first.
+
+## What Changes
+
+- Production switches to the live Stripe account `pannpers.dev` for FollowPlan only. One live account serves Liverty Music; no second account and no Stripe Organization is added.
+- Until the switch, production does not sell HALL and ARENA: the plan list says they are being prepared, and the server refuses to start a paid plan. The switch opens them without another setting.
+- The live keys are restricted keys. The backend's key can charge FollowPlan and cannot charge tickets, pay Organizers or refund. Pulumi gets a key of its own for the Stripe objects it manages. A backend process refuses to start in live mode with an unrestricted key.
+- The Privacy Policy names Stripe as the payment processor, and the Terms of Service no longer justify the limit of liability by the service being free.
+- The sandbox records in the production database (test purchases, the test sale, two test subscriptions) are removed before the switch.
+- The cutover runbook is rewritten for FollowPlan only, and the documents that disagree about which account production uses are corrected.
+- **BREAKING** for testing: after the switch, tickets can no longer be bought in production, not even as a test. Ticket sales are verified in the `ci` sandbox until `payments-legal-compliance` opens them.
+- `payments-legal-compliance` becomes the gate for ticket sales only; the obligations FollowPlan needs move here.
+
+No analytics event is added: `follow_limit.shown` and `follow_plan.chosen` already measure the demand and the choice, and a tier that is not on sale has no button to measure.
+
+## Capabilities
+
+### New Capabilities
+
+- `components/infrastructure/backend/process/payment-mode`: in live mode a backend process accepts only a restricted payment key. (`prepare-production-for-public-launch` adds the mode check to the same capability; the two sets of requirements do not overlap, so either change may archive first.)
+
+### Modified Capabilities
+
+- `components/usecase/follow-plan/subscribe`: no paid plan starts in production while its payment mode is test.
+- `components/infrastructure/fan/web/global/plan-list`: a paid tier that is not on sale has no button and says so.
+- `components/infrastructure/fan/web/global/legal-document`: the Privacy Policy names Stripe; the limit of liability covers paid plans.
+
+The FollowPlan entity and its behaviors do not change: whether the environment sells paid plans is not a property of a fan's plan. The other FollowPlan usecases serve fans who already pay, of whom there are none in production once the sandbox records are gone.
+
+## Impact
+
+- backend: `pkg/config` (key check), `FollowPlanUseCase.Subscribe`, one data migration, a sandbox test of the restricted key, `docs/stripe-sandbox-e2e.md`.
+- frontend: plan list, legal texts in ja and en.
+- cloud-provisioning: a second Stripe key in `src/stripe/resources.ts`, a GitHub Actions secret, prod overlay values, runbooks.
+- specification: `payments-legal-compliance` tasks, design and delta.
+- Owner: the live account's review and settings, the keys, two prod `pulumi up`, one real purchase.
+- No proto change.
