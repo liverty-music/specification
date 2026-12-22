@@ -23,22 +23,10 @@
   </structure>
 
   <workflow>
-    The procedure is README.md "Development workflow"; this is its outline.
-    1. Plan: /opsx:propose <change> in the change's specification worktree,
-       tasks split by repository. The change-workflow skill then makes the plan
-       PR and an HTML explanation, and asks the owner for OK.
-    2. On OK the plan merges and one session per repository starts in that
-       repository's directory. They work one at a time in task order and hand
-       over by message. The specification session closes the change out
-       (README step 5: /opsx:verify, every valid finding fixed, the owner's
-       approval when design.md asks for it, the archive PR merged).
-    3. Proto first when the contract changes: this repository's PR merges, a
-       GitHub Release triggers BSR generation, then backend and frontend
-       consume the types (their AGENTS.md "Cross-repo workflow").
-    Cloud (a Claude Project with all four repositories): the environment setup
-    script installs the OpenSpec CLI, each thread registers the store first
-    (README "Cloud"), and no repository hooks run, so run `make check` before
-    committing; CI is the gate.
+    README.md "Development workflow" is the procedure for a change, local and
+    cloud; the change-workflow skill runs its steps. Proto comes first when the
+    contract changes: this repository's PR merges, a GitHub Release triggers BSR
+    generation, then backend and frontend consume the types.
   </workflow>
 
   <release-process>
@@ -87,7 +75,7 @@ This repo is the OpenSpec **store** `openspec-store` (identity file: `.openspec-
 
 - **Inside this repo or one of its worktrees** commands resolve to that checkout's own `openspec/`. **Anywhere else**, or with `--store openspec-store`, they resolve to the registered checkout, and the `Using OpenSpec root: openspec-store` banner says so.
 - **Registration and setup** are in README "Local setup" and "Cloud"; `openspec doctor` reports a missing registration. Keep the registered checkout on `main`: OpenSpec never pulls.
-- **A change lives in its own worktree** (`.claude/worktrees/<change>`, branch `worktree-<change>`) from propose to archive. Run its `openspec` commands there without `--store`, and commit its progress (`tasks.md`, `design.md`) there. The registered checkout stays on `main` and only follows `origin/main` (`git fetch origin && git merge --ff-only origin/main`); write nothing in it (README "Lifecycle of a change"). This overrides the `openspec-*` skills and `/opsx` commands, which tell you to keep `--store` on every command.
+- **A change lives in its own worktree** (`.claude/worktrees/<change>`, branch `worktree-<change>`) from propose to archive. Run its `openspec` commands there without `--store`, and commit its progress (`tasks.md`, `design.md`) there. The registered checkout stays on `main` and only follows `origin/main` (`git fetch origin && git merge --ff-only origin/main`); write nothing in it (README "Lifecycle of a change"). This overrides the `/opsx` commands, which tell you to keep `--store` on every command.
 - **Sharing is plain git.** OpenSpec never pulls or pushes; commit and push planning like code, and review it via PRs on this repo.
 - **Plan PR bodies show real spec diffs**: see `openspec/AGENTS.md`.
 - **CI gate (the `openspec-checks` job of `.github/workflows/ci.yml`, part of the required `CI Success`)** runs on every PR, whatever it touches: `openspec validate --specs`, `scripts/check-spec-layout.py`, `openspec validate <change> --strict` for each change the PR touches (deferred with a notice while its delta specs are not written yet, so a proposal-only PR passes and an in-progress change on `main` never blocks unrelated PRs), and, for every change archived in the PR, that all tasks are checked and that `scripts/check-scenario-coverage.py` finds an `@spec`-annotated test for each ADDED/MODIFIED scenario on the implementing repositories' `main` (or an `@spec-manual` exemption). It is the only gate in cloud threads, where repository hooks do not run.

@@ -63,9 +63,10 @@ L=~/dev/src/github.com/liverty-music           # any layout works; siblings are 
 for r in specification backend frontend cloud-provisioning; do gh repo clone liverty-music/$r "$L/$r"; done
 openspec store register "$L/specification" --id openspec-store
 openspec config set defaultStore openspec-store  # optional: resolve to the store from anywhere
+openspec config set delivery commands           # `openspec update` then writes only the /opsx commands, not a skill copy of each
 ```
 
-Keep this checkout of `specification` on `main` and update it with `git fetch origin && git merge --ff-only origin/main` before planning: it is the store, and OpenSpec never pulls for you. To start one session per repository, Claude Desktop needs each of the four directories opened and trusted once (New session). `openspec doctor` from any repository reports whether the store resolves.
+Keep this checkout of `specification` on `main` and update it with `git fetch origin && git merge --ff-only origin/main` before planning: it is the store, and OpenSpec never pulls for you. To start one session per repository, Claude Desktop needs each of the four directories opened and trusted once (New session). `openspec doctor` from any repository reports whether the store resolves. After `openspec update` in this repository, run `git restore openspec/AGENTS.md`: the update deletes that file, which is ours.
 
 ### Local: parallel work with worktrees
 
