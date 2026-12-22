@@ -31,10 +31,10 @@
 
 ## 5. backend: nightly check of the key, removal of the sandbox records
 
-- [ ] 5.1 Pass the Actions secret `STRIPE_TEST_FOLLOW_PLAN_KEY` (published by 4.5) as `STRIPE_FOLLOW_PLAN_KEY` in `stripe-sandbox-e2e.yml`, failing when it is missing, and correct the account table and the key section of `docs/stripe-sandbox-e2e.md`; verify that a dispatched Stripe Sandbox E2E runs the test of 2.4 and passes
+- [x] 5.1 Pass the Actions secret `STRIPE_TEST_FOLLOW_PLAN_KEY` (published by 4.5) as `STRIPE_FOLLOW_PLAN_KEY` in `stripe-sandbox-e2e.yml`, failing when it is missing, and correct the account table and the key section of `docs/stripe-sandbox-e2e.md`; verify that a dispatched Stripe Sandbox E2E runs the test of 2.4 and passes
 - [x] 5.2 Check what cancelling the two sandbox subscriptions does to the fans' follows, and order it against the migration (design.md decision 4: cancelled in 6.7, after the switch, so no follow is lost)
-- [ ] 5.3 Write the data migration of design.md decision 4 after counting, read-only, every table that refers to the E2E Organizer's orders; verify on a database filled with the same shape that it deletes all of them, leaves other Series and the follows of a fan on a paid plan alone, and aborts when an order belongs to another Organizer
-- [ ] 5.4 Owner: approve the deletion in this session, from the counts by table; then merge, and verify read-only that AtlasMigration is ready, that no row holds a sandbox id (the query of the runbook's step 2 returns 0 for every table)
+- [x] 5.3 Write the data migration of design.md decision 4 after counting, read-only, every table that refers to the E2E Organizer's orders; verify on a database filled with the same shape that it deletes all of them, leaves other Series and the follows of a fan on a paid plan alone, and aborts when an order belongs to another Organizer
+- [x] 5.4 Owner: approve the deletion in this session, from the counts by table; then merge, and verify read-only that AtlasMigration is ready, that no row holds a sandbox id (the query of the runbook's step 2 returns 0 for every table)
 - [ ] 5.5 Owner: in the admin console deactivate, then delete the Organizer "E2E Test", after the session has checked that no scheduled test in production uses it; verify read-only that `organizers` is empty and that no sale is open
 
 ## 6. cloud-provisioning: switch to live (after 1.2 is approved and 2 to 5 are done)
