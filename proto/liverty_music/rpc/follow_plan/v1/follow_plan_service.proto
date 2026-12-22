@@ -1,12 +1,13 @@
 syntax = "proto3";
 
 // Package liverty_music.rpc.follow_plan.v1 provides the fan's FollowPlanService:
-// reading the follow plan, paying for a bigger one, changing tier, choosing
+// reading the follow plan, paying for a bigger one, pricing and changing tier, choosing
 // which artists to keep when the limit drops, and opening the payment
 // provider's billing page.
 package liverty_music.rpc.follow_plan.v1;
 
 import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
 import "liverty_music/entity/v1/artist.proto";
 import "liverty_music/entity/v1/entity.proto";
 import "liverty_music/entity/v1/follow_plan.proto";
@@ -40,6 +41,20 @@ service FollowPlanService {
   // - UNAVAILABLE: The payment provider could not be reached.
   rpc Subscribe(SubscribeRequest) returns (SubscribeResponse);
 
+  // PreviewTier returns what SetTier would charge now to move a paying fan to a
+  // bigger tier, so the fan can be shown the amount before confirming. It
+  // changes nothing. A move to a smaller tier charges nothing and has no
+  // preview.
+  //
+  // Possible errors:
+  // - INVALID_ARGUMENT: No tier, an undefined tier, or LIVE_HOUSE was given.
+  // - FAILED_PRECONDITION: The fan is on LIVE_HOUSE (use Subscribe), or the
+  //   tier is not bigger than the fan's.
+  // - NOT_FOUND: The paid subscription has already ended at the payment
+  //   provider and the plan has not caught up yet.
+  // - UNAVAILABLE: The payment provider could not be reached.
+  rpc PreviewTier(PreviewTierRequest) returns (PreviewTierResponse);
+
   // SetTier moves a paying fan to another tier: a bigger one at once, charging
   // the prorated difference to the saved card; a smaller one or LIVE_HOUSE when
   // the current period ends; the current tier to withdraw a scheduled change.
@@ -54,6 +69,9 @@ service FollowPlanService {
   // - INVALID_ARGUMENT: No tier or an undefined tier was given.
   // - FAILED_PRECONDITION: The fan is on LIVE_HOUSE (use Subscribe), or the
   //   charge for a bigger tier was declined or needs the fan to confirm it.
+  // - ABORTED: The change is an upgrade and its quote_time can no longer be
+  //   used: it is in the future, more than an hour old, or before the current
+  //   period began. Nothing is changed; call PreviewTier again.
   // - NOT_FOUND: The paid subscription has already ended at the payment
   //   provider and the plan has not caught up yet.
   // - UNAVAILABLE: The payment provider could not be reached.
@@ -105,6 +123,23 @@ message SubscribeResponse {
   entity.v1.PaymentConfirmationSecret payment_confirmation_secret = 1 [(buf.validate.field).required = true];
 }
 
+// PreviewTierRequest names the bigger tier to price.
+message PreviewTierRequest {
+  // Required. HALL or ARENA.
+  entity.v1.FollowPlanTier tier = 1 [(buf.validate.field).enum = {
+    in: [
+      2,
+      3
+    ]
+  }];
+}
+
+// PreviewTierResponse carries the price of the upgrade.
+message PreviewTierResponse {
+  // What the upgrade costs now.
+  entity.v1.FollowPlanQuote quote = 1 [(buf.validate.field).required = true];
+}
+
 // SetTierRequest names the tier to move to.
 message SetTierRequest {
   // Required. The tier to move to.
@@ -112,6 +147,11 @@ message SetTierRequest {
     defined_only: true
     not_in: [0]
   }];
+
+  // The quote_time of the PreviewTier quote the fan confirmed, so that an
+  // upgrade is charged exactly the amounts shown. Optional; without it the
+  // upgrade is charged as of now. Ignored for any change but an upgrade.
+  google.protobuf.Timestamp quote_time = 2;
 }
 
 // SetTierResponse carries the FollowPlan after the change.

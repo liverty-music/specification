@@ -269,7 +269,7 @@ Text SHALL take its size, line height, weight and tracking from one of the Mater
 
 ### Requirement: Text styles are not set per screen
 
-Body text SHALL use the body-large style unless a screen gives it another type style. A heading's look SHALL come from the type style it is given, independently of its heading level, and a screen SHALL NOT define a look of its own for text. The exceptions are an artist name on a timetable card, which is sized to its lane; the message of a bottom banner, which is sized to the banner's width between 12 px and 16 px so that it and its button fit one line (`pwa-install-banner`, `signup-prompt-banner`); and the labels of the navigation bar on a window narrower than 360 px, which take the label-small size without its tracking (`bottom-nav-bar`).
+Body text SHALL use the body-large style unless a screen gives it another type style. A heading's look SHALL come from the type style it is given, independently of its heading level, and a screen SHALL NOT define a look of its own for text. The exceptions are an artist name on a timetable card, which is sized to its lane; and the labels of the navigation bar on a window narrower than 360 px, which take the label-small size without its tracking (`bottom-nav-bar`).
 
 #### Scenario: Same role, same look
 

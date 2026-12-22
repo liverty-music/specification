@@ -111,7 +111,7 @@ Each search result item SHALL use the entire row as the interactive tap area, re
 ---
 
 ### Requirement: Physics-Based Bubble Animation
-The system SHALL implement smooth, natural bubble movement using physics simulation. With a field showing 50 bubbles on the frame reference setup, the bubble field SHALL keep a median frame interval of at most 17 ms and a 95th-percentile frame interval of at most 34 ms while the fan does not touch it, and in the 2.5 s after a tap on a bubble no frame SHALL take longer than 200 ms and at most 5 frames SHALL take longer than 50 ms, each as the median of about 5 runs. The frame reference setup is desktop Chrome with GPU rendering, device emulation at a 412 × 1,200 px viewport (where the bubble field is about 1,011 px tall and shows 50 bubbles), and 4x CPU throttling, on a guest's field of 50 artists. The bounds hold with motion enabled; decorative animations elsewhere on the screen count toward them.
+The system SHALL implement smooth, natural bubble movement using physics simulation. With a field showing 50 bubbles on the frame reference setup, the bubble field SHALL keep a median frame interval of at most 17 ms and a 95th-percentile frame interval of at most 34 ms while the fan does not touch it, and in the 2.5 s after a tap on a bubble no frame SHALL take longer than 200 ms and at most 5 frames SHALL take longer than 50 ms, each as the median of about 5 runs. The frame reference setup is a real Android phone running Chrome (the owner's own phone), connected for remote debugging, on a guest's field of 50 artists in a field that shows 50 bubbles, with no CPU throttling. The device, its Android version and its Chrome version are recorded with each measurement. The bounds hold with motion enabled; decorative animations elsewhere on the screen count toward them.
 
 #### Scenario: Realistic bubble physics
 - **WHEN** artist bubbles are displayed
@@ -608,13 +608,17 @@ When a user follows an artist from the search results, the system SHALL transiti
 - **AND** the search results SHALL remain visible and interactive
 
 ### Requirement: Snack announces an artist's upcoming live events
-The system SHALL provide instant feedback about available live events with a snack.
+The system SHALL provide instant feedback about available live events with a snack. A live event counts as upcoming when it is on or after today's date in Japan.
 
 #### Scenario: Live event notification on artist follow
 - **WHEN** a user follows an artist
 - **AND** the artist has upcoming live events in the catalog
 - **THEN** the system SHALL display a snack with the message 「{{name}}の開催予定のライブが見つかりました！」
 - **AND** the snack SHALL stay for the duration the snack-bar surface sets for its length, then fade out
+
+#### Scenario: No notification for an artist with only past events
+- **WHEN** a user follows an artist whose catalog lookup returns only concerts before today
+- **THEN** the system SHALL NOT display a snack
 
 #### Scenario: No notification for artists without events
 - **WHEN** a user taps an artist bubble
@@ -715,7 +719,7 @@ While the fan is a guest, each follow that takes effect SHALL send one usage ana
 
 ### Requirement: Following artists on Discovery
 
-The system SHALL provide an engaging, gamified interface for users to discover and follow artists from the catalog's artist listings. A guest's follows are kept on the device and not sent to the server; a signed-in fan's follows are sent to the server. After each follow the system SHALL look up the artist's concerts already in the catalog and count the followed artists that have upcoming concerts; it SHALL NOT start a concert search itself (a first follow starts one on the server, as the story stories/follow-an-artist describes). A follow SHALL show at once; following an artist that is already followed SHALL change nothing; when a signed-in fan's follow fails, it SHALL be undone, the artist's bubble returns and an error snack is shown. While the fan is onboarding, the onboarding progress in the page header SHALL show how close the timetable is to ready and SHALL turn into a link to the Timetable when ready. Navigation to the Timetable is never forced — the Timetable is always reachable from the Timetable tab of the bottom navigation at the fan's own pace.
+The system SHALL provide an engaging, gamified interface for users to discover and follow artists from the catalog's artist listings. A guest's follows are kept on the device and not sent to the server; a signed-in fan's follows are sent to the server. After each follow the system SHALL look up the artist's concerts already in the catalog and count the followed artists that have upcoming concerts; it SHALL NOT start a concert search itself (a first follow starts one on the server, as the story stories/follow-an-artist describes). A follow SHALL show at once; following an artist that is already followed SHALL change nothing; when a signed-in fan's follow fails, it SHALL be undone, the artist's bubble returns and an error snack is shown, except as follows. When the fan already follows as many artists as their plan allows (a guest: 30), the follow SHALL NOT be made and the follow-limit sheet SHALL open for the tapped artist instead; when the server refuses a follow because the fan is at the limit, the follow SHALL be undone, the bubble returns and the same sheet opens, with no error snack. When the server refuses it because the fan has newly followed 50 artists today, the follow SHALL be undone and a snack SHALL say 「今日フォローできるのは50組までです。明日またお試しください。」 This applies to a follow from a bubble and from a search result alike. While the fan is onboarding, the onboarding progress in the page header SHALL show how close the timetable is to ready and SHALL turn into a link to the Timetable when ready. Navigation to the Timetable is never forced. While the onboarding progress is below 100%, the Timetable tab of the bottom navigation keeps the fan on Discovery (story complete-onboarding, "Onboarding is one latched state"); from 100% on, the fan opens the Timetable at their own pace.
 
 #### Scenario: Guest user follows artist via bubble tap
 
@@ -734,8 +738,8 @@ The system SHALL provide an engaging, gamified interface for users to discover a
 
 - **WHEN** an onboarding fan's follows reach the ready value of the onboarding progress
 - **THEN** the header progress becomes the 「完成しました！」 link
-- **AND** no spotlight or coach mark is shown on the bottom navigation
-- **AND** the fan MAY open the Timetable from the Timetable tab at any time, ready or not
+- **AND** no guide is shown on the bottom navigation
+- **AND** the fan MAY open the Timetable from the Timetable tab whenever they choose
 
 #### Scenario: Pre-seeded follows on page reload
 
@@ -758,6 +762,27 @@ The system SHALL provide an engaging, gamified interface for users to discover a
 - **WHEN** a signed-in fan follows an artist and the follow fails
 - **THEN** the artist is no longer shown as followed and its bubble returns to the field
 - **AND** an error snack tells the fan that the follow failed
+
+#### Scenario: Signed-in fan at the limit taps a bubble
+
+- **WHEN** a LIVE HOUSE fan who follows 30 artists taps an artist bubble
+- **THEN** no follow is made, the bubble stays in the field, and the follow-limit sheet opens
+
+#### Scenario: Server refuses at the limit
+
+- **WHEN** a signed-in fan follows an artist and the server refuses it because the fan is at the limit
+- **THEN** the artist is no longer shown as followed, its bubble returns, the follow-limit sheet opens, and no error snack is shown
+
+#### Scenario: Guest at 30 taps a bubble
+
+- **WHEN** a guest who follows 30 artists taps an artist bubble
+- **THEN** no follow is kept on the device and the follow-limit sheet opens with the Sign Up invitation
+- **AND** the sheet stays open until the fan closes it, also when the bubble was tapped on a touch screen
+
+#### Scenario: Daily cap reached
+
+- **WHEN** a signed-in fan follows an artist and the server refuses it because the fan has newly followed 50 artists today
+- **THEN** the follow is undone and a snack says 今日フォローできるのは50組までです。明日またお試しください。
 
 ### Requirement: Swap tile switches between the Artists view and the Concerts view
 
@@ -796,7 +821,7 @@ A tap SHALL switch the view. The arrows SHALL make a half turn, always in the sa
 
 #### Scenario: A snack bar is open
 - **WHEN** a snack bar opens on Discovery, for example after a follow that finds concerts
-- **THEN** the snack bar sits above the swap tile, as "Snack bars sit above the bottom navigation and any banner" states, and the tile does not move
+- **THEN** the snack bar sits above the swap tile, as "Snack bars sit above the bottom navigation and any floating control" states, and the tile does not move
 - **AND** the tile stays tappable
 
 #### Scenario: Search mode
@@ -1134,11 +1159,11 @@ On each visit to Discovery, the fan app SHALL send one usage analytics event abo
 
 ### Requirement: The bubble field's guide moment
 
-While the artist bubbles are shown to a fan who follows no artist (on the device for a guest, on the account for a signed-in fan), Discovery SHALL show a guide moment once the first artist name has appeared in the bubble field: the inner edge of the bubble field glows, without singling out any bubble and without lighting the orb, with the line 「気になるアーティストをタップしてフォローしよう！」 (EN "Tap an artist you like to follow!"). The fan's first follow, from a bubble or from a search result, SHALL end it and count as using it. It SHALL NOT appear over bubbles that show no name yet, and SHALL NOT appear to a fan who follows at least one artist.
+While the artist bubbles are shown to a fan who follows no artist (on the device for a guest, on the account for a signed-in fan), Discovery SHALL show a guide moment once the first artist name has appeared in the bubble field: its target is the bubble field, so that the rest of the screen is dimmed and the field keeps the border and glow, without singling out any bubble and without lighting the orb, with the line 「気になるアーティストをタップしてフォローしよう！」 (EN "Tap an artist you like to follow!"). The fan's first follow, from a bubble or from a search result, SHALL end it and count as using it. It SHALL NOT appear over bubbles that show no name yet, and SHALL NOT appear to a fan who follows at least one artist.
 
 #### Scenario: A new guest opens Discovery
 - **WHEN** a guest who follows no artist opens Discovery and the first artist name appears
-- **THEN** the bubble field's edge glows and 「気になるアーティストをタップしてフォローしよう！」 is shown
+- **THEN** the screen is dimmed except the bubble field, and 「気になるアーティストをタップしてフォローしよう！」 is shown on the tutorial screen
 
 #### Scenario: Follow from search
 - **WHEN** that guest follows an artist from a search result
@@ -1154,7 +1179,7 @@ When a signed-in fan whose onboarding is complete and who follows at least one a
 
 #### Scenario: First visit after onboarding
 - **WHEN** a signed-in fan whose onboarding is complete opens Discovery on the artist bubbles for the first time on this device
-- **THEN** the swap tile glows and 「すぐに行けるライブも見てみよう！」 is shown
+- **THEN** the screen is dimmed except the swap tile, and 「すぐに行けるライブも見てみよう！」 is shown on the tutorial screen
 - **WHEN** the fan taps the swap tile
 - **THEN** Discovery shows the Concerts view and the moment does not appear again on this device
 
@@ -1178,7 +1203,7 @@ The first time the Concerts view shows its list, or its empty state, on a device
 
 #### Scenario: First visit to the Concerts view
 - **WHEN** a signed-in fan opens the Concerts view for the first time on this device and its list shows
-- **THEN** the action menu button glows and 「遠征するときはココを変更！」 is shown
+- **THEN** the screen is dimmed except the action menu button, and 「遠征するときはココを変更！」 is shown on the tutorial screen
 - **WHEN** the fan opens the action menu
 - **THEN** the moment ends and the menu offers 「エリアと期間を変える」
 
@@ -1401,7 +1426,7 @@ The Discovery search bar SHALL hold one control in its trailing slot at a time: 
 - **THEN** the Reset control takes the trailing slot again
 
 ### Requirement: Onboarding progress in the page header
-While the fan is onboarding, the Discovery screen SHALL show, at the trailing end of the page header, how close the fan's timetable is to ready, so that it takes no height from the bubble field. Its value SHALL be (followed artists without a found concert) / 5 + (followed artists with a found concert) / 3, capped at 1, where a concert is found for an artist when the catalog lookup after its follow returns at least one concert. Below 1 it SHALL show a ring filled to the value in the same gradient the onboarding progress bar used, the text 「完成まで」 and the value in percent; the ring SHALL move to a new value with a short animation (none with a reduced-motion preference). At 1 it SHALL become a link labelled 「完成しました！」 that opens the Timetable, with an icon of the finished timetable that invites the tap in place of an arrow; its accessible name also says where it leads (「タイムテーブルを見る」). It SHALL expose its value to assistive technology as a progress value from 0 to 100 percent, labelled 「タイムテーブル完成まで」. It SHALL be shown only on Discovery's artist bubbles: hidden in search mode and on the Concerts view, and not shown once onboarding is complete. When the notification bell also shows in the header, the progress SHALL sit before the bell.
+While the fan is onboarding, the Discovery screen SHALL show, at the trailing end of the page header, how close the fan's timetable is to ready, so that it takes no height from the bubble field. Its value SHALL be (followed artists without a found concert) / 5 + (followed artists with a found concert) / 3, capped at 1, where a concert is found for an artist when the catalog lookup after its follow returns at least one concert. Below 1 it SHALL show a ring filled to the value in the same gradient the onboarding progress bar used, the text 「完成まで」 and the value in percent; the ring SHALL move to a new value with a short animation (none with a reduced-motion preference). At 1 it SHALL become a link labelled 「完成しました！」 that opens the Timetable, with an icon of the finished timetable that invites the tap in place of an arrow; its accessible name also says where it leads (「タイムテーブルを見る」). For a fan whose onboarding story is the tier list (stories/recommend-liverty-music-to-a-friend "A friend from a tier list makes one first"), the link SHALL instead be labelled 「次へ」, open My Artists on the Tier view, carry the Tier view's glyph in place of the timetable icon, and its accessible name also says where it leads (「Tier 表を作る」). A concert is found only when it is on or after today's date in Japan; a lookup that returns only past concerts finds none. It SHALL expose its value to assistive technology as a progress value from 0 to 100 percent, labelled 「タイムテーブル完成まで」. It SHALL be shown only on Discovery's artist bubbles: hidden in search mode and on the Concerts view, and not shown once onboarding is complete. When the notification bell also shows in the header, the progress SHALL sit before the bell.
 
 #### Scenario: Follow without a found concert
 - **WHEN** an onboarding fan with no follows follows an artist whose catalog lookup returns no concert
@@ -1422,6 +1447,14 @@ While the fan is onboarding, the Discovery screen SHALL show, at the trailing en
 #### Scenario: Ready by found concerts
 - **WHEN** an onboarding fan follows 3 artists and each lookup finds at least one concert
 - **THEN** the header progress becomes the 「完成しました！」 link
+
+#### Scenario: Only past concerts
+- **WHEN** an onboarding fan with no follows follows an artist whose catalog lookup returns 4 concerts, all before today
+- **THEN** the header progress shows 20 percent, and no snack says that concerts were found
+
+#### Scenario: A friend from a tier list
+- **WHEN** an onboarding guest who arrived from a shared tier list reaches a value of 1
+- **THEN** the header progress becomes the 「次へ」 link, and tapping it opens My Artists on the Tier view
 
 #### Scenario: Button opens the Timetable
 - **WHEN** the fan taps the 「完成しました！」 link
@@ -1490,3 +1523,24 @@ The orb SHALL sit at the bottom centre of the field on one baseline at every scr
 #### Scenario: Bubble area top edge fades gracefully
 - **WHEN** artist bubbles are rendered near the top boundary of the Discovery canvas
 - **THEN** the bubble area SHALL apply a fade-out at its top edge so that bubbles dissolve toward the search bar rather than being hard-clipped at the boundary
+
+### Requirement: The first bubble field bleeds in
+
+When Discovery draws a field for the first time on a visit (the ghost bubbles of a cold load, or the artists when they arrive before any ghost is drawn), each bubble SHALL bleed into the field instead of appearing in one frame: a soft glow in the bubble's colour SHALL spread from its centre first, then the bubble's body SHALL fade in over 700 ms without overshoot while it rises about 10 px into place and grows from 82% to its full size with a slight overshoot, over 900 ms. Bubbles SHALL start in a scattered order, all within 650 ms of the first. The artist name keeps its own timing ("Revealed bubble names fade in on real time"). Re-entry that paints the cached field SHALL show the bubbles in place with no entrance, and bubbles that join a field already on screen (similar artists) keep their own entrance. The entrance SHALL hold the frame bounds of "Physics-Based Bubble Animation". Under reduced motion each bubble SHALL fade in over at most 100 ms without moving or growing.
+
+#### Scenario: Cold visit
+- **WHEN** a guest opens Discovery with no cached field
+- **THEN** each bubble's glow appears before its body, the bodies fade in and rise into place over about 700 to 900 ms, and the bubbles do not all start in the same frame
+- **AND** every bubble has started within 650 ms of the first
+
+#### Scenario: Re-entry
+- **WHEN** the fan returns to Discovery within the session and the cached field is painted
+- **THEN** the bubbles are shown in place with no entrance
+
+#### Scenario: Frame budget holds
+- **WHEN** a guest's field of 50 bubbles bleeds in about 5 times on the frame reference setup
+- **THEN** the median over those runs of the 95th-percentile frame interval during the entrance is at most 34 ms
+
+#### Scenario: Reduced motion
+- **WHEN** the fan has asked for reduced motion and opens Discovery with no cached field
+- **THEN** each bubble fades in over at most 100 ms, without moving or growing

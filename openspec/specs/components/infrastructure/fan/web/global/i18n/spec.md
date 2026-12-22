@@ -177,18 +177,29 @@ The system SHALL allow JA and EN entries under the same `entity.*` key to use di
 
 The system SHALL maintain a registry of colloquial Japanese terms whose use in user-facing copy is forbidden in favor of entity-grounded vocabulary, and SHALL provide the canonical replacement guidance for each.
 
-> **Enforcement model**: This requirement is normative (the `SHALL NOT` clauses below are binding on any change to JA user-facing copy). Until the `check-brand-vocabulary` lint script is extended to flag arbitrary banned tokens (currently it enforces `entity.*` JA/EN parity only), enforcement relies on (a) the registry below acting as the single source of truth and (b) reviewer attention during PR review. The follow-up to add automated token scanning is tracked separately and does not block any change that respects the rules.
+> **Enforcement model**: This requirement is normative (the `SHALL NOT` clauses below are binding on any change to JA user-facing copy). `make lint` SHALL fail when `推し` or `地元` appears in Japanese copy or in the web app manifest. For any other registered term, enforcement relies on the registry below as the single source of truth and on reviewer attention during PR review.
 
 #### Scenario: 推し is deprecated in favor of entity-grounded vocabulary
 
 - **WHEN** authoring or reviewing JA user-facing copy in `frontend/src/locales/ja/translation.json`
-- **THEN** the token `推し` SHALL NOT appear as a noun standing in for "artist a user follows"
-- **AND** the noun SHALL be expressed as `アーティスト` (mapping to the protobuf `Artist` entity)
+- **THEN** the token `推し` SHALL NOT appear, in the translation file or in the web app manifest
+- **AND** the noun for an artist a user follows SHALL be expressed as `アーティスト` (mapping to the protobuf `Artist` entity)
 - **AND** the act of marking an artist as followed SHALL be expressed with the verb `フォローする` (mapping to the `FollowService.Follow` RPC semantics)
 - **AND** typical surface forms SHALL follow these patterns:
   - CTA verb phrase: `アーティストをフォローする`
   - Outcome phrase: `フォローしたアーティストの<…>`
   - Possessive phrase: `好きなアーティストの<…>` (when the relationship has not yet been formalized as a follow)
+
+#### Scenario: 地元 is deprecated in favor of HOME
+
+- **WHEN** authoring or reviewing JA user-facing copy or the web app manifest
+- **THEN** the token `地元` SHALL NOT appear
+- **AND** the home area SHALL be named with `HOME`, as in 「HOMEエリア」
+
+#### Scenario: The lint rejects a deprecated term
+
+- **WHEN** a Japanese translation or the web app manifest contains `推し` or `地元` and `make lint` runs
+- **THEN** it fails
 
 #### Scenario: Registry of deprecated terms maintained in this spec
 
@@ -196,14 +207,13 @@ The system SHALL maintain a registry of colloquial Japanese terms whose use in u
 - **THEN** this spec SHALL list every deprecated colloquial JA term alongside its canonical replacement guidance
 - **AND** the initial registry SHALL contain at least:
   - `推し` → noun `アーティスト` (Layer A, entity-grounded) + verb `フォローする`
+  - `地元` → `HOME` (the home area, as in 「HOMEエリア」)
 
 #### Scenario: Adding a new deprecated term
 
 - **WHEN** the team agrees that a previously-used JA colloquial term is no longer acceptable in user-facing copy
 - **THEN** a row SHALL be added to this spec's deprecated-terms registry before or alongside the change that removes its remaining usages
 - **AND** the row SHALL state the deprecated token and its canonical replacement guidance
-
----
 
 ### Requirement: Brand Expression Registry
 The system SHALL maintain a single registry table in this spec listing every Layer B brand expression with its canonical JA and EN forms.
@@ -303,7 +313,7 @@ The system SHALL treat the four hype tier surface labels (`Watch`, `Home`, `Near
 
 ### Requirement: Display localized admin-area names
 
-The frontend SHALL convert ISO 3166-2 codes to human-readable names for display, using the browser's locale for language selection.
+The frontend SHALL convert ISO 3166-2 codes to human-readable names for display, using the browser's locale for language selection, and SHALL NOT show a raw code anywhere. A Japanese prefecture code SHALL show the prefecture's name. A code of another country SHALL show that country's name in the display language, taken from the code's two-letter country part, because the app has no names for other countries' subdivisions.
 
 #### Scenario: Display admin_area in venue detail
 
@@ -312,9 +322,15 @@ The frontend SHALL convert ISO 3166-2 codes to human-readable names for display,
 
 #### Scenario: Display home area in region setup
 
-- **WHEN** the region setup sheet presents area options to the user
+- **WHEN** the home-area selector presents area options to the user
 - **THEN** the options SHALL display localized names
 - **AND** the selected value sent to the backend SHALL be structured as a `Home` message with `country_code` and `level_1`
+
+#### Scenario: A venue outside Japan
+
+- **WHEN** a concert card or a concert's detail shows a venue whose `admin_area` is `KR-41`, and another whose `admin_area` is `TW-TPE`
+- **THEN** the first shows 「韓国」 and the second 「台湾」 in Japanese, and "South Korea" and "Taiwan" in English
+- **AND** neither shows `KR-41` or `TW-TPE`
 
 ### Requirement: Concert admin-area shown as localized label
 
@@ -557,3 +573,27 @@ The name of a time zone, whether a Venue's, a sale's or the browser's own, SHALL
 
 - **WHEN** a fan whose browser is set to Japan time was admitted at an event in London at 18:10 London time on 2027-02-20
 - **THEN** the admission time is shown as 2月21日(日) 03:10 with no zone
+
+### Requirement: Empty screens speak in the friend voice
+
+The empty states of the Timetable, My Artists, Notifications and Discovery's Concerts view SHALL use these texts, in the short friend voice the app uses for guides and celebrations. The buttons and links of these empty states keep their labels, and the texts follow "Deprecated Colloquial Terms": an artist the fan follows is an アーティスト, never 推し.
+
+| empty state | Japanese | English |
+|---|---|---|
+| Timetable, title | 新しいライブが見つかったら、すぐここに並べるね | New shows land here the moment we find them |
+| Timetable, subtitle | フォローを増やすと、タイムテーブルがもっとにぎやかになるよ | Follow more artists and your timetable fills up |
+| Timetable for a guest, title | タイムテーブル、準備中… | Your timetable is warming up… |
+| Timetable for a guest, subtitle | 好きなアーティストをフォローすると、ここにライブが集まってくるよ | Follow your favourites and their shows gather here |
+| My Artists, title | まだ誰もフォローしてないね | No one followed yet |
+| My Artists, subtitle | 好きなアーティストを探して、ここに並べよう！ | Find your favourites and line them up here! |
+| Notifications | まだ通知はないよ。新しいライブが見つかったらすぐ知らせるね | Nothing yet. We'll ping you the moment a new show turns up |
+| Concerts view, title | このエリア・期間には、ライブが見つからなかった… | No shows in this area and period… |
+| Concerts view, subtitle | 期間を広げるか、別のエリアで探してみて！ | Try a longer period or another area! |
+
+#### Scenario: Empty My Artists in Japanese
+- **WHEN** a fan who follows no artist opens My Artists in Japanese
+- **THEN** the empty state reads 「まだ誰もフォローしてないね」 and 「好きなアーティストを探して、ここに並べよう！」, with its button unchanged
+
+#### Scenario: Empty notifications in English
+- **WHEN** a fan with no notifications opens Notifications in English
+- **THEN** it reads "Nothing yet. We'll ping you the moment a new show turns up"

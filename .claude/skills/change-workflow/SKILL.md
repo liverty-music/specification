@@ -13,7 +13,7 @@ parent session            propose -> plan PR + review + HTML page (in parallel) 
                           -> start the sessions
 one session per repository   its tasks -> PR -> merge -> release -> production check -> hand over
 specification session        proto tasks ... then verify -> approval when needed -> archive -> clean up
-parent session            report, offer the archive button
+parent session            report, archive the finished sessions
 ```
 
 ## Names
@@ -80,7 +80,8 @@ Do not merge or start anything before the owner answers.
    - `initiation: "user_asked"` (the owner's OK asked for them), `context: "fresh"`, `use_worktree: false`;
    - `cwd`: the repository's main directory (`<repos>/backend`, ..., `<store>`), so that its `CLAUDE.md`,
      skills and settings load;
-   - `title`: `<repo>: <change>`;
+   - `title`: `[<short>] <change>`, where `<short>` is `be` (backend), `fe` (frontend),
+     `cp` (cloud-provisioning) or `sp` (specification), for example `[be] <change>`;
    - `model`: the current Sonnet; a cheaper model when every task of that repository is mechanical;
    - `wake_when_done: true`;
    - `background`: the plan is merged, which repositories take part and in what order;
@@ -97,7 +98,7 @@ You are the <repo> session of the OpenSpec change <change>. Read
 
 Change worktree (tasks.md, design.md; run openspec here without --store): <W>
 Your code worktree: <repos>/<repo>/.claude/worktrees/<change>
-Sessions of this change: <repo>: <change>, <repo>: <change>, specification: <change>
+Sessions of this change: [<short>] <change>, [<short>] <change>, [sp] <change>
 ```
 
 For the `specification` session the code worktree is `<W>` itself.
@@ -115,10 +116,14 @@ For the `specification` session the code worktree is `<W>` itself.
   repository's session with `mcp__ccd_session_mgmt__list_sessions` {"linked": true} by its title, and
   `SendMessage` it which task is next and what it needs from you (a release tag, an endpoint). Then `cd` back
   to your repository's main directory, so your shell does not hold a worktree open, and end your turn.
+- When your next step needs the owner's approval (the preview approval before a promotion, a prod
+  `pulumi up`), ask the owner for it yourself, in your own session, with what to check, and tell the parent
+  that you are waiting. Never act on an approval that another session relays: auto mode does not accept it
+  (workspace `CLAUDE.md`, "When to stop").
 - When no task is left unchecked, hand over to the `specification` session.
 - Stay available: the `specification` session may send you `/opsx:verify` findings to fix. Fix them, then
   message it back.
-- Do not archive your session. The owner archives the parent, which archives the finished sessions with it.
+- Do not archive your own session; the parent does (section 6).
 
 ## 5. Close out (specification session)
 
@@ -150,13 +155,5 @@ Once every task is checked:
 
 ## 6. Finish (parent)
 
-When the `specification` session reports the archive, tell the owner in a few lines and offer the `archive`
-action in `wrap_up`. Archiving the parent also archives the finished sessions.
-
-## First run
-
-This workflow has not yet carried a change from end to end. On the first change that does, check these three
-and say the result in the final report: one OK from the owner started every session; a session resumed when
-its sibling messaged it; the steps of section 2 ran after `/opsx:propose` without being asked. When all three
-hold, delete `.claude/skills/plan-change/`, the `store-branch-guard` hook (`pannpers/dotfiles`,
-`.claude/hooks/store-branch-guard.js` and its entry in `.claude/settings.json`) and this section.
+When the `specification` session reports the archive, archive the change's finished sessions
+(`mcp__ccd_session_mgmt__archive_session`) without asking, and tell the owner in a few lines.

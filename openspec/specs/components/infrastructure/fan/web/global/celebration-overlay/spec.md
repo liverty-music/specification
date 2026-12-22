@@ -18,7 +18,7 @@ The English locale SHALL show equivalent texts.
 #### Scenario: Celebration gated on timetable readiness
 
 - **WHEN** the Timetable is reached during onboarding or just after sign-up
-- **AND** the home area has not yet been chosen (the home-area sheet is open and the timetable is blurred)
+- **AND** the home area has not yet been chosen (the home-area prompt is open)
 - **THEN** the system SHALL NOT show the celebration overlay
 - **AND** the system SHALL decide whether to celebrate once the home area is chosen and the timetable data has loaded
 
@@ -36,7 +36,7 @@ The English locale SHALL show equivalent texts.
 - **WHEN** a fan in onboarding who follows at least 1 artist reaches the Timetable
 - **AND** the timetable holds no concert
 - **THEN** the system SHALL NOT display the light celebration
-- **AND** the Timetable empty state 「新しいライブが見つかり次第、ここに並びます」 SHALL guide the fan instead
+- **AND** the Timetable empty state (i18n "Empty screens speak in the friend voice") SHALL guide the fan instead
 
 #### Scenario: No follows
 
@@ -136,13 +136,13 @@ With a reduced-motion preference the overlay SHALL show no confetti, no scaling 
 
 ### Requirement: The celebration opens once no sheet is on screen
 
-The system SHALL open a celebration overlay only when no bottom sheet is on screen, so that its animation is seen. When the Timetable becomes real while a sheet is still open (the home-area sheet closes only after the fan's choice is saved, and the Timetable loads behind it), the system SHALL wait until the last sheet has closed and then decide whether to celebrate and whether the onboarding completion latch applies, in that order. When the fan leaves the Timetable first, the system SHALL decide nothing.
+The system SHALL open a celebration overlay only when no bottom sheet and no home-area prompt is on screen, so that its animation is seen. When the Timetable becomes real while one is still open (the home-area prompt closes only after the fan's choice is saved, and the Timetable loads behind it), the system SHALL wait until the last of them has closed and then decide whether to celebrate and whether the onboarding completion latch applies, in that order. When the fan leaves the Timetable first, the system SHALL decide nothing.
 
-#### Scenario: Celebration plays after the home-area sheet closes
+#### Scenario: Celebration plays after the home-area prompt closes
 
-- **WHEN** a guest in onboarding who follows 3 artists chooses a home area in the home-area sheet on arrival at the Timetable, and the Timetable's data loads while the sheet is still closing
-- **THEN** the celebration overlay is not active while the sheet is on screen
-- **AND** the overlay opens, with its entrance animation, once the sheet has closed
+- **WHEN** a guest in onboarding who follows 3 artists chooses a home area in the home-area prompt on arrival at the Timetable, and the Timetable's data loads while the prompt is still closing
+- **THEN** the celebration overlay is not active while the prompt is on screen
+- **AND** the overlay opens, with its entrance animation, once the prompt has closed
 
 ### Requirement: The scrim fades in with the celebration
 

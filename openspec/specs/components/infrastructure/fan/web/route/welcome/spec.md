@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Presents the guest-facing landing page that introduces the product, offers passkey sign-in, lets a visitor switch language, and previews a live interactive timetable demo before redirecting already-authenticated users and returning guests who have finished onboarding and follow an artist on to their timetable.
+Presents the guest-facing landing page that introduces the product, offers passkey sign-in, lets a visitor switch language, and previews a live interactive timetable demo before redirecting already-authenticated users on to their timetable.
 
 ## Requirements
 
@@ -82,17 +82,6 @@ The landing page Screen 1 SHALL provide a single, clearly labeled affordance tha
 - **THEN** the button label SHALL display the Japanese scroll-affordance label
 - **WHEN** the landing page is rendered in English
 - **THEN** the button label SHALL display the English scroll-affordance label
-
-### Requirement: Guest-Friendly Welcome Copy
-
-The Welcome page SHALL communicate that no account is required to try the product, and SHALL place this message where the primary CTA's intent is most clearly disambiguated.
-
-#### Scenario: Guest-friendly copy displayed near primary CTA
-
-- **WHEN** the Welcome page renders
-- **THEN** the page SHALL display copy equivalent to "アカウント不要でお試しいただけます" in immediate visual proximity to the primary CTA
-- **AND** the copy MAY be rendered as a caption directly below the CTA label, as a sub-line above the CTA group, or as inline microcopy adjacent to the button — whichever placement keeps the message visible without requiring the user to scroll past the CTA
-- **AND** the copy SHALL NOT be hidden inside an expandable affordance or relegated below other less-relevant text
 
 ### Requirement: Authenticated User Redirect
 
@@ -232,60 +221,14 @@ The landing page SHALL render an ambient background effect behind its content to
 
 ### Requirement: Landing Page Value Pillars Scope
 
-The landing page SHALL communicate only the product capabilities that currently exist: concert-information auto-collection, ticket and goods information, and new-concert push notifications. The landing page SHALL NOT advertise capabilities that are not currently offered, and SHALL NOT present device-frame chrome, usage statistics, social-proof material, or a promotional name marquee as value signals.
+The landing page SHALL communicate only the product capabilities that currently exist: concert-information auto-collection, ticket and goods information, new-concert push notifications and, to a visitor from a shared tier list, the tier list a fan can make. The landing page SHALL NOT advertise capabilities that are not currently offered, and SHALL NOT present device-frame chrome, usage statistics, social-proof material, or a promotional name marquee as value signals.
 
 #### Scenario: Only existing capabilities are advertised
 
 - **WHEN** the landing page renders its demo and value content
-- **THEN** the system SHALL present only concert-information auto-collection, ticket and goods information, and new-concert push notifications
+- **THEN** the system SHALL present only concert-information auto-collection, ticket and goods information, and new-concert push notifications, and the line of "A friend from a shared tier list reads what they can make" where that requirement shows it
 - **AND** the system SHALL NOT present any capability that is not currently offered
 - **AND** the system SHALL NOT present usage statistics, social-proof material, or a promotional name marquee as value signals
-
-### Requirement: Live Timetable Preview on Welcome Page
-
-The system SHALL display an interactive, read-only timetable preview on the Welcome page using live concert data from a curated popular-artist fallback list.
-
-#### Scenario: Preview loads with live data via ListWithProximity RPC
-
-- **WHEN** the Welcome page renders
-- **THEN** the system SHALL call the `ListWithProximity` RPC with the curated artist UUIDs and a fixed home location of Tokyo (JP, JP-13)
-- **AND** the system SHALL render the response using the `<timetable-grid>` custom element in readonly mode
-- **AND** concerts SHALL be correctly classified into home/nearby/away lanes by the backend's proximity calculation
-
-#### Scenario: Fallback when artist has no concerts
-
-- **WHEN** a curated artist has no upcoming concerts in the database
-- **THEN** that artist SHALL be excluded from the preview data
-- **AND** the system SHALL continue fetching from the remaining list until at least 5 artists with concerts are found
-
-#### Scenario: Preview is read-only
-
-- **WHEN** the user interacts with concert cards in the preview
-- **THEN** tapping a card SHALL NOT navigate or open a detail sheet
-- **AND** the preview SHALL serve as a visual demonstration only
-
-#### Scenario: Two-screen scroll-snap layout with hero-only Screen 1 and preview-with-CTA Screen 2
-
-- **WHEN** the Welcome page renders with preview data
-- **THEN** the page SHALL use a two-screen scroll-snap layout composed of:
-  - **Screen 1 (hero)**: brand, headline, subtitle, language selector, and a single `[See how it works ↓]` scroll-affordance button — with no `[Get Started]` or `[Log In]` buttons present
-  - **Screen 2 (preview + CTA)**: a contextual label, the `<timetable-grid>` preview (capped at approximately 30 concerts), a fade-out gradient mask at the bottom, and the `[Get Started]` + `[Log In]` CTAs
-- **AND** Screen 1 SHALL be sized so that the top edge of Screen 2 is faintly visible above the fold of the initial viewport (Screen 1 occupying approximately 95% of the small viewport height, revealing approximately 5% of Screen 2 as a peek)
-- **AND** the scroll container SHALL use `scroll-snap-type: y proximity` so the viewport snaps only when the user's scroll position is near a snap point, allowing mid-scroll reading of the peek
-- **AND** the user SHALL be able to scroll between screens via natural scroll gestures, with the proximity-snap providing soft alignment at the two snap points
-- **AND** the system SHALL NOT render a floating arrow or icon-only scroll-hint element at any position
-
-#### Scenario: Guest-friendly copy shown alongside preview
-
-- **WHEN** the Welcome page renders
-- **THEN** the page SHALL display the text "アカウント不要でお試しいただけます" near the CTA buttons on Screen 2
-
-#### Scenario: Artist list is environment-configurable
-
-- **WHEN** the application is built for a given environment
-- **THEN** the curated artist UUID list SHALL be sourced from the `VITE_PREVIEW_ARTIST_IDS` environment variable (comma-separated UUIDs)
-- **AND** the corresponding artist display names SHALL be sourced from the `VITE_PREVIEW_ARTIST_NAMES` environment variable (comma-separated, same order as IDs)
-- **AND** all IDs in the list SHALL be valid UUIDs accepted by the `ConcertService/List` RPC
 
 ### Requirement: Sign-in help link next to Log In
 
@@ -311,27 +254,87 @@ The landing page SHALL send one usage analytics event when a visitor taps `[Get 
 
 ### Requirement: The screen's address
 
-The welcome page SHALL be served at `/welcome`, and `/` SHALL lead to it, except that `/` leads a returning guest, as "Returning Guest Redirect" defines, to the Timetable.
+The welcome page SHALL be served at `/welcome`, and `/` SHALL lead to it for every guest, whether or not onboarding is complete and whatever the guest follows. No guest SHALL be sent from `/` on to the Timetable.
 
 #### Scenario: The page's address
-- **WHEN** a guest who is not a returning guest opens `/`
+- **WHEN** a guest opens `/`
 - **THEN** the app shows the welcome page at `/welcome`
-
-### Requirement: Returning Guest Redirect
-
-The system SHALL redirect an unauthenticated guest whose onboarding is complete and who follows at least one artist away from the landing page to the Timetable. A guest still in onboarding, and a guest who follows no artist, SHALL still be able to load the landing page. The redirect SHALL NOT discard any guest data.
 
 #### Scenario: Returning guest opens the app
 
-- **WHEN** an unauthenticated user whose onboarding is complete and who follows at least one artist navigates to `/`
-- **THEN** the system SHALL redirect to the Timetable
+- **WHEN** a guest whose onboarding is complete and who follows at least one artist opens `/`
+- **THEN** the app shows the welcome page, and the guest's data is kept
 
 #### Scenario: Guest in onboarding opens Welcome
 
-- **WHEN** an unauthenticated user still in onboarding navigates to `/`, whether or not they follow an artist
-- **THEN** the system SHALL load the landing page
+- **WHEN** a guest still in onboarding opens `/`, whether or not they follow an artist
+- **THEN** the app shows the welcome page
 
 #### Scenario: Guest with no follows opens Welcome
 
-- **WHEN** an unauthenticated user whose onboarding is complete but who follows no artist (a signed-out fan, for example) navigates to `/`
-- **THEN** the system SHALL load the landing page
+- **WHEN** a guest whose onboarding is complete but who follows no artist opens `/`
+- **THEN** the app shows the welcome page
+
+### Requirement: The demo's guide points to a concert card
+
+5 seconds after the demo timetable becomes interactive, Welcome SHALL show its guide on the first concert card of the demo timetable with the line 「カードをタップして、チケットや会場をチェック」 (the English locale SHALL show an equivalent line), unless the visitor has already tapped a card. The guide SHALL use the tutorial screen (global/guide-moment "Every guide is a tutorial screen that never blocks"). It SHALL wait up to 5 more seconds for a card that is not yet visible, and SHALL NOT be shown when none becomes visible. A tap on the card SHALL open that concert's detail, as without the guide, and close the guide; a tap on the dimmed area, Escape and leaving Welcome SHALL close it too. It SHALL never change the onboarding state, and SHALL NOT be remembered: it can appear again on a later visit.
+
+#### Scenario: The demo's guide appears after 5 seconds
+- **WHEN** the demo timetable has been interactive for 5 seconds and the visitor has not tapped a concert card
+- **THEN** the screen is dimmed except the first concert card, and the line is shown on the tutorial screen
+
+#### Scenario: A card tap before 5 seconds cancels the guide
+- **WHEN** the visitor taps a concert card before the 5 seconds pass
+- **THEN** the guide does not appear on that visit to the demo
+
+#### Scenario: Target tap performs the target's own action
+- **WHEN** the visitor taps the card the guide lights
+- **THEN** the concert sheet for that card opens and the guide closes
+
+#### Scenario: The demo's guide closes on a tap or on leaving
+- **WHEN** the visitor taps the dimmed area, or leaves Welcome, while the guide is shown
+- **THEN** the guide closes and nothing of it remains, and onboarding state is unchanged
+
+### Requirement: A friend from a shared tier list reads what they can make
+
+When Welcome is opened at an address whose campaign values name a shared tier list (`utm_source=share` and `utm_campaign=tier`), Welcome SHALL show, next to the primary CTA, the line 「あなただけの遠征 Tier 表を作ろう！」 (EN "Make your own tier list of how far you'd go!"). At any other address, a shared Timetable image's (`utm_campaign=timetable`) included, no such line SHALL be shown: the demo timetable keeps the room.
+
+#### Scenario: From a tier list on X
+- **WHEN** a visitor opens Welcome from an address with `utm_source=share` and `utm_campaign=tier`
+- **THEN** the line 「あなただけの遠征 Tier 表を作ろう！」 is shown next to [Get Started]
+
+#### Scenario: From a Timetable share
+- **WHEN** a visitor opens Welcome from an address with `utm_source=share` and `utm_campaign=timetable`
+- **THEN** no line about what the visitor can make is shown
+
+#### Scenario: Any other visitor
+- **WHEN** a visitor opens Welcome with no campaign values
+- **THEN** no line about what the visitor can make is shown
+
+### Requirement: The Welcome demo timetable shows live concerts of curated artists
+
+The demo timetable on the Welcome page ("Guided Product Demo Sequence") SHALL show live concerts of a curated list of popular artists, whose ids and display names come from the app's runtime configuration. It SHALL ask ConcertService for those artists' concerts as seen from a fixed home of Tokyo (JP, JP-13), so the concerts are sorted into the home, nearby and away lanes as for a fan living there. It SHALL show only concerts on or after today's date in Japan, because a sample dated in the past tells a visitor the service is stale. Concerts whose performer could not be resolved SHALL NOT be shown. Date rows SHALL be added in date order until the rows shown hold 30 concerts or more, and no row SHALL be added after that. When fewer than 5 of the curated artists have an upcoming concert, the demo SHALL NOT be shown and the hero offers its call to action instead. Tapping a concert card SHALL open the concert sheet, as "Interactive Timetable Detail" describes.
+
+#### Scenario: Live concerts from Tokyo
+- **WHEN** the Welcome page loads and at least 5 curated artists have upcoming concerts
+- **THEN** the demo timetable shows their concerts in the home, nearby and away lanes as seen from Tokyo
+
+#### Scenario: No past concert in the demo
+- **WHEN** the Welcome page renders on 2026-12-14 and a curated artist has concerts on 2026-07-14 and 2027-02-17
+- **THEN** the demo shows the concert on 2027-02-17 and not the one on 2026-07-14
+
+#### Scenario: The rows stop at 30 concerts
+- **WHEN** the first date rows hold 12, 14 and 9 concerts and more rows follow
+- **THEN** the demo shows those three rows (35 concerts) and no later row
+
+#### Scenario: Too few artists with concerts
+- **WHEN** fewer than 5 curated artists have an upcoming concert
+- **THEN** no demo is shown and the hero shows its call to action
+
+#### Scenario: Unresolved performers are left out
+- **WHEN** a concert's performer could not be resolved
+- **THEN** that concert's card is not shown
+
+#### Scenario: A card opens the concert sheet
+- **WHEN** a visitor taps a concert card in the demo timetable
+- **THEN** the concert sheet opens for that concert

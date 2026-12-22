@@ -184,7 +184,7 @@ Tapping a ticket row on the screen SHALL open its virtual ticket in a dialog ove
 - The front SHALL show the event's cover image, its performers and title, the date, the venue and its prefecture, the open and start times, the ticket's seat type's name and that no seat is assigned. It SHALL hold no personal details, no QR code and no ticket id.
 - The back SHALL show the same event and seat items, the eligible person's full name and phone number, a statement that the eligible person's name and contact details were confirmed at the sale, and a statement that paid transfer without the organizer's consent is prohibited.
 
-The text of both sides SHALL be selectable and SHALL be read by a screen reader; the side that is turned away SHALL NOT be reachable. The actions for that ticket (show the QR code, list for official resale, withdraw a listing, view its order) and sharing its image SHALL be placed outside the ticket, below it in the dialog; the list's rows offer none of them. The virtual ticket SHALL open without a connection from the last loaded list; when the cover image cannot be loaded, the front SHALL be shown without it. The art SHALL be drawn every time the ticket is opened, however many times the fan has closed and opened it before.
+The text of both sides SHALL be selectable and SHALL be read by a screen reader; the side that is turned away SHALL NOT be reachable. The actions for that ticket (show the QR code, list for official resale, withdraw a listing, view its order) and sharing its image SHALL be placed outside the ticket, below it in the dialog; the list's rows offer none of them. The virtual ticket SHALL open without a connection from the last loaded list; when the cover image cannot be loaded, the front SHALL be shown without it. The art SHALL be drawn every time the ticket is opened, however many times the fan has closed and opened it before. The dialog SHALL reach its full height every time: the drawing SHALL start after the dialog has finished rising. A swipe that starts on the ticket SHALL scroll the dialog, and close it from its top, as a swipe elsewhere in it does.
 
 #### Scenario: Fan taps a ticket
 
@@ -219,7 +219,12 @@ The text of both sides SHALL be selectable and SHALL be read by a screen reader;
 #### Scenario: Opened again after it was closed
 
 - **WHEN** the fan opens a virtual ticket, closes it, and opens a ticket again, more than once in a row
-- **THEN** each time the front is drawn with its art as the first time was, and the screen keeps responding to taps
+- **THEN** each time the dialog rises to its full height, the front is drawn with its art as the first time was, and the screen keeps responding to taps
+
+#### Scenario: Swipe on the ticket
+
+- **WHEN** the fan swipes up or down starting on the virtual ticket
+- **THEN** the dialog's content scrolls, or at its top the dialog closes, as it does for a swipe outside the ticket
 
 ### Requirement: The fan chooses the design of a virtual ticket
 
@@ -397,3 +402,19 @@ When the fan holds no tickets, the screen SHALL show Liverty Music でチケッ�
 #### Scenario: No tickets yet
 - **WHEN** a fan with no tickets opens the screen
 - **THEN** the invitation and a button to the timetable are shown, and tapping the button opens the timetable
+
+### Requirement: The saved list stays in place while the live list is read
+
+When the fan opens the screen on a device that has a saved list, the screen SHALL show that list at once, together with the notice for the result of the device's last entry-device check, if that result has one. While the live list is being read, the screen SHALL NOT say that there is no connection; it SHALL say so only after the read has failed. The live list and the result of the new entry-device check SHALL be shown together, so a list and a device state that did not change leave every event where it is on screen.
+
+#### Scenario: Back on the Tickets tab with a connection
+- **WHEN** a fan with a ticket opens the Tickets tab again on their entry device and the live list takes half a second to arrive
+- **THEN** the event shows from the first frame where it stays, and no notice about the connection shows at any time
+
+#### Scenario: Back on the Tickets tab on another device
+- **WHEN** a fan whose entry device is another phone opens the Tickets tab again
+- **THEN** the notice that the QR code is set to another device shows together with the event, and the event does not move when the live list arrives
+
+#### Scenario: The read fails
+- **WHEN** a fan opens the screen again without a connection
+- **THEN** the saved list shows, and once the read has failed the screen says that it shows the list loaded earlier

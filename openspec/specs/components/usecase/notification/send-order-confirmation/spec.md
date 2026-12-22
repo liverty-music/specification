@@ -12,15 +12,13 @@ participant User
 participant Concert
 participant Event
 participant Organizer
-Note over UC: runs for each Order announced as paid, a failure runs it again
+Note over UC: runs for each Order announced as paid; an Unavailable read runs it again, any other failure ends it and is reported for an admin; the email goes through EmailUseCase.Send
 UC->>Order: Get
 UC->>User: Get
 UC->>Concert: ListByIDs
 UC->>Event: GetOrganizerID
 UC->>Organizer: Get
-UC->>Order: ConfirmationEmailDue
 UC->>Order: SendConfirmationEmail "once per Order"
-UC->>Order: MarkConfirmationSent
 opt source is a LotteryEntry or a ResaleEntry
   UC->>UC: Deliver "lottery_win or resale_win, opens the Tickets screen, once"
 end
@@ -46,7 +44,15 @@ It SHALL send, with Order.SendConfirmationEmail to the user's email address and 
 - that tickets cannot be cancelled or refunded except when the concert is 中止 (cancelled);
 - how to show the tickets.
 
-When reading or sending fails, SendOrderConfirmation SHALL fail with that error and is run again; it SHALL send the email only while none has been sent for the Order (Order.ConfirmationEmailDue) and then record the send (Order.MarkConfirmationSent), so a run again after the email was sent sends no second email.
+When reading fails with Unavailable, it is run again; any other read failure ends with that failure, which is reported for an admin. It SHALL send through EmailUseCase.Send, so a repeated announcement or a run again after a stop sends no second email. When Send fails, it SHALL end with that failure, which is reported for an admin.
+
+#### Scenario: Read refused
+- **WHEN** reading fails with Internal
+- **THEN** SendOrderConfirmation ends with that failure, sends nothing and is reported for an admin
+
+#### Scenario: Mail service refuses
+- **WHEN** Order.SendConfirmationEmail fails with InvalidArgument
+- **THEN** SendOrderConfirmation ends with that failure and is reported for an admin
 
 #### Scenario: Checkout paid
 - **WHEN** a fan's Order for 2 tickets of 6000 yen is announced as paid
@@ -61,8 +67,8 @@ When reading or sending fails, SendOrderConfirmation SHALL fail with that error 
 - **THEN** the fan receives one email
 
 #### Scenario: Mail unavailable
-- **WHEN** Order.SendConfirmationEmail fails with Unavailable
-- **THEN** SendOrderConfirmation fails and the email is sent when it runs again
+- **WHEN** Order.SendConfirmationEmail fails with Unavailable and the mail service later answers
+- **THEN** the email is sent once
 
 ### Requirement: Push notification after the email
 

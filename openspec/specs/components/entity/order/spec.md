@@ -25,7 +25,6 @@ An Order is one fan account's application for tickets of one TicketStock and, on
 | refund amount | what the platform refunded to the user's card, in the currency's smallest unit: for a Cancellation, the price of the Tickets still Issued less what settled partial disputes already returned; for a Dispute, 0 after a chargeback and the amount of the platform's refund for an accepted inquiry; 0 when every Ticket was resold | present exactly when Refunded; at least 0 |
 | provider refund ID | the payment provider's ID for the refund issued to the user | present only for a refund the platform made (refund amount above 0): a Cancellation, or an accepted inquiry |
 | refund time | when the Order was refunded | present exactly when Refunded |
-| confirmation send time | when the purchase confirmation email was sent to the user | empty until sent; set once |
 
 Events announced about it:
 

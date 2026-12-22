@@ -1,0 +1,23 @@
+# Spec Delta
+
+## MODIFIED Requirements
+
+### Requirement: Empty discovered Series are removed daily
+
+Once a day, RemoveEmptyDiscoveredSeries SHALL remove every discovered Series created more than a day before the run that has no Event, no ConcertCandidate and no TicketSale (Series.DeleteOrphaned). A run SHALL NOT overlap a CreateFromDiscovered batch: it waits until the batch being processed has ended (see CreateFromDiscovered, "One batch at a time"), since a batch can empty an old Series with a Merge and then store more Events under it. A removal that fails with Unavailable or DeadlineExceeded SHALL be tried again for 1 hour. When it still fails, or fails otherwise, the run SHALL fail, and the next day's run SHALL remove them.
+
+#### Scenario: Series emptied by a rejection
+- **WHEN** the only ConcertCandidate of a discovered Series created two days ago was rejected
+- **THEN** the day's run removes that Series
+
+#### Scenario: Series of a merged event
+- **WHEN** a Merge removed the only Event of a discovered Series created two days ago that has no TicketSale
+- **THEN** the day's run removes that Series
+
+#### Scenario: Batch being processed
+- **WHEN** the day's run is due while a CreateFromDiscovered batch is being processed
+- **THEN** the run waits until that batch has ended
+
+#### Scenario: Removal fails
+- **WHEN** DeleteOrphaned fails with Unavailable for more than 1 hour
+- **THEN** the run fails and the next day's run removes the Series
