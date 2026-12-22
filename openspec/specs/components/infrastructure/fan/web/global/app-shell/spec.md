@@ -32,31 +32,6 @@ The system SHALL display proper brand identity elements across the application.
 - **WHEN** the application is loaded
 - **THEN** the `theme-color` declared in the HTML `<head>` meta tag SHALL equal the `theme_color` declared in the web app manifest
 
-### Requirement: Page Shell Component
-The system SHALL provide a `<page-shell>` custom element that standardizes the page layout structure across route pages, eliminating duplicated page-layout and page-header CSS.
-
-#### Scenario: Standard page layout
-- **WHEN** `<page-shell title-key="nav.tickets">` wraps page content
-- **THEN** the component SHALL render a `<main>` element with page-layout styles
-- **AND** a `<header>` with an `<h1>` using the i18n key via `t.bind`
-- **AND** default slot content SHALL appear below the header
-
-#### Scenario: Header actions slot
-- **WHEN** a page provides content to the `header-actions` named slot
-- **THEN** the content SHALL appear in the header row beside the title
-- **AND** this SHALL support buttons, toggles, or count badges
-
-#### Scenario: Hidden header
-- **WHEN** `<page-shell show-header.bind="false">` is used
-- **THEN** the header SHALL NOT be rendered
-- **AND** the page content SHALL fill the entire layout area
-
-#### Scenario: Pages excluded from page-shell
-- **WHEN** a route page requires custom attributes on its `<main>` element (e.g., `data-search-mode.bind`)
-- **THEN** that page SHALL NOT use `<page-shell>` and SHALL manage its own layout structure
-
----
-
 ### Requirement: `/config.json` SHALL conform to the runtime configuration schema
 
 The runtime configuration document SHALL be a JSON object whose top-level shape exactly matches the app's runtime configuration schema. That schema SHALL be the single source of truth for the contract between the web app and any environment that serves `/config.json`. The schema fields SHALL include: `environment` (one of `dev | staging | prod`), `apiBaseUrl` (absolute https URL), `zitadelIssuer` (absolute https URL), `zitadelClientId` (non-empty string), `zitadelOrgId` (non-empty string), `vapidPublicKey` (non-empty string), `circuitBaseUrl` (string, MAY be empty when ZK circuits are unavailable in the environment), `previewArtistIds` (string array), `previewArtistNames` (string array, same length as `previewArtistIds`), and `logLevel` (one of `trace | debug | info | warn | error`). All fields except `circuitBaseUrl` (which MAY be empty) and the two `previewArtist*` arrays (which MAY be empty) are required-and-non-empty; the spec's "MAY be empty" carve-outs are exhaustive.
