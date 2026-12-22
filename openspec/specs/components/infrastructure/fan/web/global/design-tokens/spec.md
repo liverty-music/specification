@@ -416,7 +416,7 @@ White text on an artist's card fill or lit card fill SHALL carry a dark halo in 
 
 #### Scenario: Readable on every hue
 - **WHEN** a white name with the halo is drawn on the card fill of each hue from 0 to 359 degrees
-- **THEN** the halo colour measures at least 4.5:1 against both ends of the fill, and the automated contrast check passes on each
+- **THEN** the halo colour measures at least 4.5:1 against both ends of the card fill, white text under the halo measures at least 4.5:1 on both ends of the lit card fill, and the automated contrast check passes on each
 
 #### Scenario: Images use the same colours
 - **WHEN** the tier list image draws Vaundy's card
