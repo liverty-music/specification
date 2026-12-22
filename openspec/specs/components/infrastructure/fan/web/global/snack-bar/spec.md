@@ -89,7 +89,7 @@ The system SHALL provide a `<snack-bar>` custom element (renamed from `<toast-no
 
 ### Requirement: The SPA shows a persistent update toast when a waiting SW is detected after user interaction
 
-When `vite-plugin-pwa` detects a waiting SW (`onNeedRefresh` callback) after the user has begun interacting with the page, the SPA SHALL publish a non-auto-dismissing `Snack` notification with an action button that, when tapped, sends `SKIP_WAITING` to the waiting SW, triggering a `controllerchange` event and a single-shot page reload.
+When the service worker registration reports a waiting SW (`onNeedRefresh` callback) after the user has begun interacting with the page, the SPA SHALL publish a non-auto-dismissing `Snack` notification with an action button that, when tapped, sends `SKIP_WAITING` to the waiting SW, triggering a `controllerchange` event and a single-shot page reload.
 
 #### Scenario: Update toast shown after user interaction
 

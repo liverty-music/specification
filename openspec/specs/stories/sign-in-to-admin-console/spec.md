@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The developer admin console frontend foundation: a dedicated Vite MPA entry in the `frontend` repo, bundle-isolated from the consumer SPA, authenticated via Zitadel OIDC (admin org + Google Workspace IDP), with an authenticated route guard and a post-login welcome page that links to the console's screens.
+The developer admin console frontend foundation: an entry HTML of its own in the `frontend` repo, bundle-isolated from the consumer SPA, authenticated via Zitadel OIDC (admin org + Google Workspace IDP), with an authenticated route guard and a post-login welcome page that links to the console's screens.
 
 ## Requirements
 
