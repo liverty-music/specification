@@ -15,5 +15,5 @@ Every backend process that serves requests, receives announcements, runs workflo
 
 #### Scenario: Database structure changed
 
-- **WHEN** a database migration is applied after the administrator's credential was replaced
-- **THEN** it signs in with the new credential and is applied
+- **WHEN** a database migration is applied
+- **THEN** it signs in with the administrator's credential, which no backend process can read, and is applied

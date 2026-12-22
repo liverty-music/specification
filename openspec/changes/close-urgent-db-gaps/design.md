@@ -45,13 +45,11 @@ The function that decides who may read a secret is exported and unit-tested: it 
 
 **Rejected:** moving only `postgres-admin-password` to `esoOnlySecrets`. It fixes the one secret and keeps the default that caused the problem.
 
-### 3. The password is replaced by Pulumi, and only this one
+### 3. The password is not replaced
 
-The new value goes into ESC as `pulumiConfig.gcp.postgresAdminPassword`. The same `pulumi up` sets it on the `postgres` user and stores it in Secret Manager. External Secrets refreshes every hour, so both copies are refreshed at once by annotating the two ExternalSecrets with `force-sync`. Until then a migration would fail to sign in and be tried again, so no backend change with a migration is merged between the `pulumi up` and the refresh.
+The owner decided on 2026-12-22 to keep the current `postgres` password. Data Access audit logs are off, so a past read by the two service accounts cannot be excluded, but nothing points to one: no process has code that reads Secret Manager, and the database can be reached only from inside the VPC. After Decision 2 neither identity can read it.
 
-The value is read from standard input (`pulumi env set --file -`), so it never appears in the shell history or a process list. The runbook today passes it as an argument, and has a separate `ALTER USER ... PASSWORD` step that can write it to the database log. Both are replaced with this procedure.
-
-The other ten secrets are not replaced. They are the ones the backend's processes are given to do their work, so read access through Secret Manager gave these identities little they do not have. The administrator's password is the only one that no backend process is meant to hold.
+Section 4 of `docs/runbooks/setup-prod-credentials.md` is corrected all the same, because it would leak the next password: it passes the value as a command argument, and its rotation runs `ALTER USER ... PASSWORD`, which can write the value to the database log. The value goes in through standard input (`pulumi env set --file -`), and one `pulumi up` sets it on the user and in Secret Manager.
 
 ### 4. Maintenance on Sunday at 06:00 Japan time
 
@@ -65,17 +63,17 @@ Nothing here changes what a fan sees, and the workflow worker and the Pulumi pro
 
 ### 6. Approval before archive: not needed
 
-The owner runs the production `pulumi up` after reading its preview, which is the approval that matters. Every step can be undone: the batch size and the bindings by a revert, the password by setting another one.
+The owner runs the production `pulumi up` after reading its preview, which is the approval that matters. Every step can be undone by a revert.
 
 ## Risks / Trade-offs
 
-- **[A process does read Secret Manager directly and loses access]** → The code and manifests show none. After the `pulumi up`, task 2.6 checks that every ExternalSecret is synced and that no backend process logs a permission error. Reverting restores the bindings.
-- **[The password and its copies differ for a while]** → Only migrations and the Zitadel grant job use it. Task 2.5 refreshes the copies right after the `pulumi up`.
+- **[A process does read Secret Manager directly and loses access]** → The code and manifests show none. After the `pulumi up`, task 2.5 checks that every ExternalSecret is synced and that no backend process logs a permission error. Reverting restores the bindings.
+- **[The password was read before]** → It cannot be excluded or shown. The owner accepted this (decision 3).
 - **[Development]** → Merging runs `pulumi up` for dev, whose database is stopped. If changing the maintenance window of a stopped instance fails there, production is not affected; the error is recorded and dealt with in the same pull request.
 
 ## Migration Plan
 
 1. backend: merge and release. It is independent of the rest.
 2. cloud-provisioning: merge, which changes dev only.
-3. The owner sets the new password in ESC, reads the production preview and runs `pulumi up` once.
-4. The `cp` session refreshes the two ExternalSecrets and checks the result.
+3. The owner reads the production preview and runs `pulumi up` once.
+4. The `cp` session checks the result.

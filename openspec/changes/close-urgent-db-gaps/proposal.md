@@ -10,7 +10,6 @@ An audit of the database found three problems that can do harm in production tod
 
 - An announcement that cannot be delivered never removes another one: the forwarder reads and deletes one announcement at a time. This is a stopgap until delivery moves to DBOS and the outbox is removed.
 - No workload service account can read any secret from Secret Manager. Only the External Secrets operator can, and it hands each process the secrets that process needs, as it does today.
-- The `postgres` password is replaced, because two identities could read it and no log shows whether they did.
 - Database maintenance starts on Sunday between 06:00 and 07:00 Japan time, when no scheduled job starts except the 15-minute sales reminders.
 
 ## Capabilities
@@ -28,4 +27,4 @@ No screen or fan action changes, so no analytics event is needed.
 
 - **backend:** `internal/infrastructure/messaging/outbox.go` and its integration test. Ships with a normal release of the workflow worker.
 - **cloud-provisioning:** the Pulumi program (`src/gcp/index.ts`, `src/gcp/components/kubernetes.ts`, `src/gcp/components/postgres.ts`) and the runbook `docs/runbooks/setup-prod-credentials.md`. Takes effect with the owner's production `pulumi up`.
-- **Owner:** sets the new password in Pulumi ESC and runs the production `pulumi up`.
+- **Owner:** runs the production `pulumi up`. The `postgres` password stays the same.
