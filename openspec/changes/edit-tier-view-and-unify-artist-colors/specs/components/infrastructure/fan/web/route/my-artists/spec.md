@@ -194,7 +194,7 @@ A move SHALL show no hype snack, because the row already says what the level doe
 - **WHEN** a guest in edit mode taps Vaundy under NEARBY and then taps the AWAY row
 - **THEN** Vaundy is under AWAY, its hype level is Away and set by the fan, and no snack appears
 
-#### Scenario: Move after a short hold
+#### Scenario: Move with no long press
 - **WHEN** a fan on a phone in edit mode rests a finger on a card under NEARBY for 200 ms and then moves it onto the AWAY row
 - **THEN** the card is lifted when the 200 ms are over, follows the finger without the view scrolling, and the artist is under AWAY when the finger is lifted
 
