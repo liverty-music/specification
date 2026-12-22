@@ -45,13 +45,13 @@ Consequence: a plan can no longer be bought in production as a test. The follow 
 
 | ESC `liverty-music/prod` `pulumiConfig.` | Used by | Permissions |
 |---|---|---|
-| `stripeSecretKey` | every backend workload | write: Customers, Subscriptions (with schedules), Invoices, Customer portal; read: Prices |
+| `stripeSecretKey` | every backend workload | write: Customers, Subscriptions (with schedules), Customer portal; read: Prices, Invoices |
 | `stripeResourcesKey` (new) | Pulumi, prod only | write: Products, Prices, Payment method domains, Payment method configurations, Customer portal |
 | `stripeWebhookAdminKey` | Pulumi | write: Webhook endpoints |
 
 Stripe recommends restricted keys over `sk_live_`, one for each service ([restricted keys](https://docs.stripe.com/keys/restricted-api-keys)), and its permissions reference has a write permission for each object above ([reference](https://docs.stripe.com/keys/permissions-reference)).
 
-The list for the backend comes from reading `stripe_follow_plan.go`, which never calls PaymentIntents: the fan's browser confirms the payment with the publishable key. Stripe does not document whether creating a subscription with `default_incomplete` also needs a PaymentIntents permission. Task 2.4 finds out with a real key. PaymentIntents **read** may be added. If **write** turns out to be required, the key can no longer refuse ticket charges; stop and bring the owner a new design for that guard, because this change promises it.
+The list for the backend comes from reading `stripe_follow_plan.go` and that reference: Subscription Schedules fall under Subscriptions, the only invoice request is a preview, which needs read, and refunds fall under Charges, which the key does not have. The code never calls PaymentIntents: the fan's browser confirms the payment with the publishable key. Stripe does not document whether creating a subscription with `default_incomplete` also needs a PaymentIntents permission. Task 2.4 finds out with a real key. PaymentIntents **read** may be added. If **write** turns out to be required, the key can no longer refuse ticket charges; stop and bring the owner a new design for that guard, because this change promises it.
 
 **The backend's key must not charge for tickets.** Until `payments-legal-compliance` opens ticket sales, the key carries no permission that charges for a ticket, pays an Organizer or refunds a payment, so Stripe refuses such a request whatever the backend does. This is a rule about a key the owner sets up, and it is temporary, so it stands here and not in a spec.
 
