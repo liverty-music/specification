@@ -27,6 +27,7 @@ No analytics event is added: `follow_limit.shown` and `follow_plan.chosen` alrea
 - `components/usecase/follow-plan/subscribe`: no paid plan starts in production while its payment mode is test.
 - `components/infrastructure/fan/web/global/plan-list`: a paid tier that is not on sale has no button and says so.
 - `components/infrastructure/fan/web/global/follow-limit-sheet`: while HALL and ARENA are not on sale, the sheet suggests neither to a fan nor to a guest.
+- `components/infrastructure/fan/web/route/plan`, `components/infrastructure/fan/web/route/my-artists`: the texts that lead to the plans hold before and after the sale opens.
 - `components/infrastructure/fan/web/global/legal-document`: the Privacy Policy names Stripe; the limit of liability covers paid plans.
 
 The FollowPlan's attributes and behaviors do not change: whether the environment sells paid plans is not a property of a fan's plan. The other FollowPlan usecases serve fans who already pay, of whom there are none in production once the sandbox records are gone.

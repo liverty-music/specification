@@ -16,7 +16,7 @@
 ## 3. frontend: plan list and legal texts
 
 - [ ] 3.1 Plan list: no このプランにする button and the 準備中 sentence in production unless the publishable key is a live key, in ja and en, with a story for the state; verify tests annotated with "Paid tiers not on sale yet" and "Paid tiers on sale"
-- [ ] 3.2 Follow-limit sheet, ja and en: while paid plans are not on sale, name only unfollowing to a fan and no plan to a guest; verify a test annotated with "Paid plans not on sale"
+- [ ] 3.2 Follow-limit sheet, ja and en: while paid plans are not on sale, name only unfollowing to a fan and no plan to a guest; verify a test annotated with "Paid plans not on sale" Reword the texts that lead to the plans (Plan screen, My Artists card, guest help on Discovery and My Artists) so that they are true before and after the sale opens
 - [ ] 3.3 Privacy Policy, ja and en: Stripe as a processor, the plan information collected and its purpose, the 越境移転, the plan payment among the screens that send data to Stripe, the retention of payment records; take the operating company and the country from Stripe's own privacy pages and the years from the National Tax Agency, and cite both in the pull request; verify a test for "Stripe disclosed before a plan is paid"
 - [ ] 3.4 Terms of Service, ja and en: remove the reference to a free service from the limit of liability and update the revision date; verify a test for "Limit of liability"
 - [ ] 3.5 Release; verify in production, signed in as a LIVE HOUSE fan, that the Plan screen shows the 準備中 sentence without buttons and that the three legal pages show the new texts
