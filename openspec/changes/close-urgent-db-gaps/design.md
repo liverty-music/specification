@@ -55,7 +55,9 @@ The other ten secrets are not replaced. They are the ones the backend's processe
 
 ### 4. Maintenance on Sunday at 06:00 Japan time
 
-`maintenanceWindow` becomes `{ day: 6, hour: 21 }`, Saturday 21:00 UTC. The report to the owner said 04:00. Two jobs start at 04:00 (official site refresh, venue coordinates) and one at 05:00 (artist refresh), and a restart would fail them. Nothing but the 15-minute sales reminders starts between 06:00 and 07:00. The hour is a named constant whose comment gives both time zones.
+`maintenanceWindow` becomes `{ day: 6, hour: 21 }`, Saturday 21:00 UTC. The report to the owner said 04:00. Two jobs start at 04:00 (official site refresh, venue coordinates) and one at 05:00 (artist refresh), and a restart would fail them. Nothing but the 15-minute sales reminders starts between 06:00 and 07:00. 
+
+The window is an exported constant, and two tests keep the requirement: one converts it to Japan time and expects Sunday 06:00, and one reads the CronJob manifests and fails when a job other than one that runs at least every 15 minutes starts in that hour.
 
 ### 5. Preview: no
 
