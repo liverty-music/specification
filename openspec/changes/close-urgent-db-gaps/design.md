@@ -81,6 +81,10 @@ Scheduled workflows of the worker are not CronJobs and are left out of the maint
 - 2026-12-22: backend#1112 merged and shipped in v1.190.1; every Deployment and CronJob in production runs it. The outbox was empty right after the rollout (1,209 rows recorded, 1,209 deleted), but no announcement had been recorded since, so task 1.3 waits for the next one.
 - 2026-12-22: cloud-provisioning#932 merged (c2c65e24). The production preview from `main` shows the same changes as in the pull request. The password rotation in the runbook covers production only, because dev is stopped.
 - 2026-12-22: the dev `pulumi up` after cloud-provisioning#932 failed as the risk above expected: Cloud SQL rejects a settings change of a stopped instance. cloud-provisioning#934 (6bb2eaea) ignores the window while `workloadEnabled` is false; the restart applies it. The dev update after it succeeded, and production was not affected.
+- 2026-12-22, task 2.4: the owner ran the production `pulumi up` at 05:26 UTC (22 deletions, 7 updates, succeeded). Right after it, each of the 24 secrets in Secret Manager names only `k8s-external-secrets`, except `zitadel-machine-key-for-pulumi-admin`, which Zitadel also writes; the maintenance window is day 6, hour 21; both AtlasMigrations are ready.
+- 2026-12-22, task 2.5: at 06:32 UTC all 16 ExternalSecrets had synced after the update, and no Secret Manager permission error was logged. The only two backend errors ("Error dequeuing workflows from queue", 06:11:58, context canceled) come from the old `workflow-worker` Pod shutting down during the rollout of v1.191.0, which contains the fix of task 1.
+- 2026-12-22, task 1.3: after the concert discovery of 09:00 UTC, 11 announcements had been recorded and removed since the rollout (1,209 to 1,220), the worker logged "Message acked by subscriber" 11 times for `events_outbox`, and the outbox was empty.
+- 2026-12-22, `/opsx:verify`: no findings. None of the service accounts of the backend processes has a project-level role that reads secrets either.
 
 ## Risks / Trade-offs
 
