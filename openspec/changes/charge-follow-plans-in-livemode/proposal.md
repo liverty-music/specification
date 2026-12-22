@@ -8,7 +8,7 @@ Production still charges against a Stripe sandbox, so FollowPlan (HALL 300 JPY, 
 - Until the switch, production does not sell HALL and ARENA: the plan list says they are being prepared, and the server refuses to start a paid plan. The switch opens them without another setting.
 - The live keys are restricted keys. The backend's key can charge FollowPlan and cannot charge tickets, pay Organizers or refund. Pulumi gets a key of its own for the Stripe objects it manages. A backend process refuses to start in live mode with an unrestricted key.
 - The Privacy Policy names Stripe as the payment processor, and the Terms of Service no longer justify the limit of liability by the service being free.
-- The sandbox records in the production database (test purchases, the test sale, two test subscriptions) are removed before the switch.
+- The sandbox records in the production database (test purchases, the test sale, two test subscriptions, the test Organizer) are removed before the switch.
 - The cutover runbook is rewritten for FollowPlan only, and the documents that disagree about which account production uses are corrected.
 - **BREAKING** for testing: after the switch, tickets can no longer be bought in production, not even as a test. Ticket sales are verified in the `ci` sandbox until `payments-legal-compliance` opens them.
 - `payments-legal-compliance` becomes the gate for ticket sales only; the obligations FollowPlan needs move here.

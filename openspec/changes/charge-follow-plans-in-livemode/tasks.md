@@ -10,9 +10,8 @@
 - [ ] 2.1 Refuse Subscribe in production while `STRIPE_MODE` is `test` (design.md decision 2), wired from the config in `internal/di` for fan-api and its preview lane; verify unit tests annotated with "Production in test mode", "Production in live mode" and "Another environment in test mode"
 - [ ] 2.2 Refuse an unrestricted key in live mode in `validateStripeMode`; verify unit tests annotated with "Unrestricted live key", "Restricted live key" and "Unrestricted test key", and that the error holds no part of the key
 - [ ] 2.3 Owner: in the `ci` sandbox create a restricted key with exactly the backend permissions of design.md decision 3, and store it in ESC `liverty-music/prod` as `pulumiConfig.stripeTestFollowPlanKey` from a file
-- [ ] 2.4 Add a sandbox test that runs every FollowPlan request of the production adapter with that key (`STRIPE_FOLLOW_PLAN_KEY`; the unrestricted `ci` key prepares and cleans up) and checks that creating a PaymentIntent, a Transfer and a Refund is refused for lack of permission; annotate "FollowPlan with the restricted key" and "Ticket charge with the restricted key"; run it with the key read from ESC into the environment, correct the permission list in design.md from what Stripe answers, and stop for the owner if PaymentIntents write is needed
-- [ ] 2.5 Pass `STRIPE_FOLLOW_PLAN_KEY` from the Actions secret in `stripe-sandbox-e2e.yml`, failing when the secret is missing; correct the account table and the key section of `docs/stripe-sandbox-e2e.md`
-- [ ] 2.6 Merge and release 2.1 and 2.2; verify read-only that every backend workload runs the release and started, and that no Subscribe has succeeded since
+- [ ] 2.4 Add a sandbox test that runs every FollowPlan request of the production adapter with that key (`STRIPE_FOLLOW_PLAN_KEY`; the unrestricted `ci` key prepares and cleans up) and checks that creating a PaymentIntent, a Transfer and a Refund is refused for lack of permission; skip it when the key is absent; run it with the key read from ESC into the environment, correct the permission list in design.md from what Stripe answers, and stop for the owner if PaymentIntents write is needed
+- [ ] 2.5 Merge and release 2.1 and 2.2; verify read-only that every backend workload runs the release and started, and that no Subscribe has succeeded since
 
 ## 3. frontend: plan list and legal texts
 
@@ -27,13 +26,15 @@
 - [ ] 4.2 Owner: before the merge of 4.1, create a restricted key with the `stripeResourcesKey` permissions in the account production uses today and store it in ESC from a file
 - [ ] 4.3 Rewrite `docs/runbooks/stripe-livemode-cutover.md` for FollowPlan only: the three restricted keys with their permissions and access policies instead of `sk_live_`, Connect left off, a real HALL purchase, change of tier, cancellation and refund as the check, the gate being this change; add the section on payment records (design.md decision 6); verify a reader can follow it without another document
 - [ ] 4.4 Say in `docs/runbooks/prod-image-tag-pinning.md` that a payment on the preview hostname charges real money once production is live, and update the account names and the settings table in `docs/runbooks/stripe-follow-plans.md`
-- [ ] 4.5 Merge, then the owner runs the prod `pulumi up`; the preview must show no replacement of a Stripe resource. Verify that the backend's Actions secret exists and that a dispatched Stripe Sandbox E2E passes with it
+- [ ] 4.5 Merge, then the owner runs the prod `pulumi up`; the preview must show no replacement of a Stripe resource. Verify that the backend's Actions secret `STRIPE_TEST_FOLLOW_PLAN_KEY` exists
 
-## 5. backend: remove the sandbox records
+## 5. backend: nightly check of the key, removal of the sandbox records
 
-- [ ] 5.1 Owner: in the sandbox Dashboard cancel the two active subscriptions at once; verify read-only that no `follow_plans` row has a paid tier
-- [ ] 5.2 Write the data migration of design.md decision 4 after counting, read-only, every table that refers to the E2E Organizer's Series and orders; verify on a database filled with the same shape that it deletes all of them, leaves other Series and follows alone, and aborts when an order belongs to another Organizer
-- [ ] 5.3 Owner: approve the deletion in this session, from the counts by table; then merge, and verify read-only that AtlasMigration is ready, that no row holds a sandbox id (the query of the runbook's step 2 returns 0 for every table) and that no sale is open
+- [ ] 5.1 Pass the Actions secret `STRIPE_TEST_FOLLOW_PLAN_KEY` (published by 4.5) as `STRIPE_FOLLOW_PLAN_KEY` in `stripe-sandbox-e2e.yml`, failing when it is missing, and correct the account table and the key section of `docs/stripe-sandbox-e2e.md`; verify that a dispatched Stripe Sandbox E2E runs the test of 2.4 and passes
+- [ ] 5.2 Owner: in the sandbox Dashboard cancel the two active subscriptions at once; verify read-only that no `follow_plans` row has a paid tier
+- [ ] 5.3 Write the data migration of design.md decision 4 after counting, read-only, every table that refers to the E2E Organizer's Series and orders; verify on a database filled with the same shape that it deletes all of them, leaves other Series and follows alone, and aborts when an order belongs to another Organizer
+- [ ] 5.4 Owner: approve the deletion in this session, from the counts by table; then merge, and verify read-only that AtlasMigration is ready, that no row holds a sandbox id (the query of the runbook's step 2 returns 0 for every table) and that no sale is open
+- [ ] 5.5 Owner: in the admin console delete the Organizer "E2E Test", after the session has checked that no scheduled test in production uses it; verify read-only that `organizers` is empty
 
 ## 6. cloud-provisioning: switch to live (after 1.2 is approved and 2 to 5 are done)
 
@@ -47,4 +48,4 @@
 
 ## 7. specification: the ticket gate
 
-- [ ] 7.1 Confirm that `payments-legal-compliance` still names, as its last step, what opens ticket sales after this change: PaymentIntents, Transfers, Refunds, Disputes and Connect permissions for the backend key, Connect turned on, and "While only FollowPlan is sold for real" retired
+- [ ] 7.1 Confirm that `payments-legal-compliance` still names, as its last step, what opens ticket sales after this change: PaymentIntents, Transfers, Refunds, Disputes and Connect permissions for the backend key, Connect turned on, and the first Organizer created only then

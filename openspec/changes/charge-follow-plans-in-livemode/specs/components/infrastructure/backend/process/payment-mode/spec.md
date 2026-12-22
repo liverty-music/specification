@@ -24,17 +24,3 @@ A backend process whose environment declares live mode SHALL start only when its
 
 - **WHEN** a backend process starts in an environment that declares test mode and its payment key is an unrestricted test key
 - **THEN** the process starts
-
-### Requirement: While only FollowPlan is sold for real, the payment key cannot charge for tickets
-
-Until ticket sales open in live mode, the live payment key of the backend SHALL carry the permissions that selling FollowPlan needs and none that charge for a ticket, pay an Organizer or refund a payment, so that the payment provider refuses such a request whatever the backend does.
-
-#### Scenario: FollowPlan with the restricted key
-
-- **WHEN** a paid plan is started, changed, quoted, ended or shown on the billing page with a key that has exactly these permissions
-- **THEN** the payment provider accepts every request
-
-#### Scenario: Ticket charge with the restricted key
-
-- **WHEN** a ticket charge, a payout to an Organizer or a refund is requested with that key
-- **THEN** the payment provider refuses it for lack of permission and no money moves

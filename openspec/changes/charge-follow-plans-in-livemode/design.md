@@ -4,6 +4,8 @@ Production runs against the sandbox `pannpers.dev sandbox` (`cloud-provisioning/
 
 Read-only counts in the production database (2026-12-22): `follow_plans` 2 with a subscription, `card_authorizations` 12, `orders` 16, `settlements` 9, `payout_accounts` 1, `organizers` 1 ("E2E Test"). The sale 「E2E Sale 1030b」 is open until 2027-03-16. All of them are tests against the sandbox.
 
+No gate stands between an Organizer and a ticket sale: a sale opens without a payout account. Only an admin creates an Organizer.
+
 ## Goals / Non-Goals
 
 **Goals:**
@@ -51,15 +53,19 @@ Stripe recommends restricted keys over `sk_live_`, one for each service ([restri
 
 The list for the backend comes from reading `stripe_follow_plan.go`, which never calls PaymentIntents: the fan's browser confirms the payment with the publishable key. Stripe does not document whether creating a subscription with `default_incomplete` also needs a PaymentIntents permission. Task 2.4 finds out with a real key. PaymentIntents **read** may be added. If **write** turns out to be required, the key can no longer refuse ticket charges; stop and bring the owner a new design for that guard, because this change promises it.
 
-The `ci` sandbox gets a restricted key with exactly these permissions, and the nightly E2E runs the FollowPlan requests with it, so a new Stripe call that needs another permission fails there and not in production.
+**The backend's key must not charge for tickets.** Until `payments-legal-compliance` opens ticket sales, the key carries no permission that charges for a ticket, pays an Organizer or refunds a payment, so Stripe refuses such a request whatever the backend does. This is a rule about a key the owner sets up, and it is temporary, so it stands here and not in a spec.
+
+The `ci` sandbox gets a restricted key with exactly these permissions, and the nightly E2E runs the FollowPlan requests with it, so a new Stripe call that needs another permission fails there and not in production. The same test checks that Stripe refuses a ticket charge, a payout and a refund.
 
 `pkg/config` refuses an `sk_live_` key where `STRIPE_MODE` is `live`. Stripe also asks for an access policy on every live key ([keys](https://docs.stripe.com/keys)). The policy is made by hand in the Dashboard: the pages read on 2026-12-22 document no API for it.
 
 ### 4. The sandbox records are deleted, not converted
 
-Sandbox ids do not exist in the live account, and a settlement that is due would make the hourly release call Stripe with one. A data migration deletes the test purchases with everything that hangs on them, the payout account, the E2E Series with its sale, and every `follow_plans` row. A fan without a FollowPlan is on LIVE HOUSE and keeps the artists already followed (`components/entity/follow-plan`), so no follow is lost.
+Sandbox ids do not exist in the live account, and a settlement that is due would make the hourly release call Stripe with one. A data migration deletes the test purchases with everything that hangs on them, the payout account, the E2E Series with its sale, and every `follow_plans` row. An admin then deletes the E2E Organizer in the admin console, which refuses while purchases hang on it. A fan without a FollowPlan is on LIVE HOUSE and keeps the artists already followed (`components/entity/follow-plan`), so no follow is lost.
 
-Before it, the owner cancels the two sandbox subscriptions. Otherwise a renewal on 2027-01-11 would store them again. The migration names the rows by the E2E Organizer and aborts when it finds an order that belongs to another Organizer.
+With no Organizer left, nobody can open a ticket sale, so no fan can reach a checkout that the restricted key would refuse. `payments-legal-compliance` creates the next Organizer only when its gate opens.
+
+Before the migration, the owner cancels the two sandbox subscriptions. Otherwise a renewal on 2027-01-11 would store them again. The migration names the rows by the E2E Organizer and aborts when it finds an order that belongs to another Organizer.
 
 Deleting production data needs the owner's approval, given in the backend session before the merge.
 
@@ -82,8 +88,8 @@ Needed: the change deals with payments and deletes production data. The owner's 
 ## Risks / Trade-offs
 
 - [The review of the live account takes longer than the launch] → the launch goes ahead with LIVE HOUSE only; sections 2 to 4 do not depend on the review. Stripe says 2 to 3 business days, up to 1 to 2 weeks.
-- [The key lacks a permission in live] → the `ci` E2E uses the same list, the backend reads the Prices at start-up, and the owner's purchase exercises the rest within minutes of the switch.
-- [Tickets cannot be tested in production after the switch] → accepted; ticket flows are covered by the `ci` sandbox E2E until their gate opens.
+- [The key lacks a permission in live] → the `ci` E2E uses the same list, the backend does not start when it cannot read the Prices (`components/entity/follow-plan`, "A paid tier is charged only at its price in the tier table"), and the owner's purchase exercises the rest within minutes of the switch.
+- [Tickets cannot be tested in production after the switch] → accepted; no Organizer exists in production until the ticket gate opens (decision 4), and ticket flows are covered by the `ci` sandbox E2E until their gate opens.
 - [Pods restart with a live key while `STRIPE_MODE` is still `test`] → they refuse to start and the old Pods keep serving; the runbook merges the Kubernetes pull request right after `pulumi up`.
 
 ## Migration Plan
