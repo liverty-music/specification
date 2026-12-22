@@ -47,13 +47,13 @@ Consequence: a plan can no longer be bought in production as a test. The follow 
 
 | ESC `liverty-music/prod` `pulumiConfig.` | Used by | Permissions |
 |---|---|---|
-| `stripeSecretKey` | every backend workload | write: Customers, Subscriptions (with schedules), Customer portal; read: Prices, Invoices |
+| `stripeSecretKey` | every backend workload | write: Customers, Subscriptions (with schedules), Customer portal; read: Prices, Invoices, PaymentIntents |
 | `stripeResourcesKey` (new) | Pulumi, prod only | write: Products, Prices, Payment method domains, Payment method configurations, Customer portal |
 | `stripeWebhookAdminKey` | Pulumi | write: Webhook endpoints |
 
 Stripe recommends restricted keys over `sk_live_`, one for each service ([restricted keys](https://docs.stripe.com/keys/restricted-api-keys)), and its permissions reference has a write permission for each object above ([reference](https://docs.stripe.com/keys/permissions-reference)).
 
-The list for the backend comes from reading `stripe_follow_plan.go` and that reference: Subscription Schedules fall under Subscriptions, the only invoice request is a preview, which needs read, and refunds fall under Charges, which the key does not have. The code never calls PaymentIntents: the fan's browser confirms the payment with the publishable key. Stripe does not document whether creating a subscription with `default_incomplete` also needs a PaymentIntents permission. Task 2.4 finds out with a real key. PaymentIntents **read** may be added. If **write** turns out to be required, the key can no longer refuse ticket charges; stop and bring the owner a new design for that guard, because this change promises it.
+The list for the backend comes from reading `stripe_follow_plan.go` and that reference: Subscription Schedules fall under Subscriptions, the only invoice request is a preview, which needs read, and refunds fall under Charges, which the key does not have. The code never calls PaymentIntents: the fan's browser confirms the payment with the publishable key. Creating a subscription with `default_incomplete` still needs PaymentIntents **read**, which Stripe does not document: without it the sandbox answered 403 `more_permissions_required`, naming `payment_intent_read` (2026-12-22, task 2.4). Read charges nothing. If **write** turns out to be required, the key can no longer refuse ticket charges; stop and bring the owner a new design for that guard, because this change promises it.
 
 **The backend's key must not charge for tickets.** Until `payments-legal-compliance` opens ticket sales, the key carries no permission that charges for a ticket, pays an Organizer or refunds a payment, so Stripe refuses such a request whatever the backend does. This is a rule about a key the owner sets up, and it is temporary, so it stands here and not in a spec.
 
@@ -106,4 +106,4 @@ Going back: put the sandbox keys and ids back as the runbook says. Paid plans th
 ## Open Questions
 
 - The live account's review status, business name, statement descriptor and Connect status (task 1.1).
-- Whether production's sandbox id suffix `LhlskSSXf` is the sandbox `pannpers.dev sandbox` or the live account's test mode; two documents disagree (task 1.1).
+- Whether production's sandbox id suffix `LhlskSSXf` is the sandbox `pannpers.dev sandbox` or the live account's test mode; two documents disagree (task 1.1). The key the owner created as the one of `pannpers.dev sandbox` on 2026-12-22 has this suffix.

@@ -9,7 +9,7 @@
 
 - [x] 2.1 Refuse Subscribe in production while `STRIPE_MODE` is `test` (design.md decision 2), wired from the config in `internal/di` for fan-api and its preview lane; verify unit tests annotated with "Production in test mode", "Production in live mode" and "Another environment in test mode"
 - [x] 2.2 Refuse an unrestricted key in live mode in `validateStripeMode`; verify unit tests annotated with "Unrestricted live key", "Restricted live key" and "Unrestricted test key", and that the error holds no part of the key. Add a unit test that a refused read of a Price (403) stops the start, annotated "The key may not read the prices", and one that the same refusal at the check before the first charge fails with Internal, annotated "The refusal shows only after the start"
-- [ ] 2.3 Owner: in the `ci` sandbox create a restricted key with exactly the backend permissions of design.md decision 3, and store it in ESC `liverty-music/prod` as `pulumiConfig.stripeTestFollowPlanKey` from a file
+- [x] 2.3 Owner: in the `ci` sandbox create a restricted key with exactly the backend permissions of design.md decision 3, and store it in ESC `liverty-music/prod` as `pulumiConfig.stripeTestFollowPlanKey` from a file
 - [ ] 2.4 Add a sandbox test that runs every FollowPlan request of the production adapter with that key (`STRIPE_FOLLOW_PLAN_KEY`; the unrestricted `ci` key prepares and cleans up) and checks that creating a PaymentIntent, a Transfer and a Refund is refused for lack of permission; skip it when the key is absent; run it with the key read from ESC into the environment, correct the permission list in design.md from what Stripe answers, and stop for the owner if PaymentIntents write is needed
 - [x] 2.5 Merge and release 2.1 and 2.2; verify read-only that every backend workload runs the release and started, and that no Subscribe has succeeded since
 
@@ -24,7 +24,7 @@
 ## 4. cloud-provisioning: Pulumi's own key and the runbooks
 
 - [x] 4.1 Read `stripeResourcesKey` for the account provider in `src/stripe/resources.ts` instead of `stripeSecretKey`, required in prod, and publish `stripeTestFollowPlanKey` as the backend repository's Actions secret `STRIPE_TEST_FOLLOW_PLAN_KEY`; verify unit tests that the seven resources use the right provider and that a missing key fails with its name
-- [ ] 4.2 Owner: before the merge of 4.1, create a restricted key with the `stripeResourcesKey` permissions in the account production uses today and store it in ESC from a file
+- [x] 4.2 Owner: before the merge of 4.1, create a restricted key with the `stripeResourcesKey` permissions in the account production uses today and store it in ESC from a file
 - [x] 4.3 Rewrite `docs/runbooks/stripe-livemode-cutover.md` for FollowPlan only: the three restricted keys with their permissions and access policies instead of `sk_live_`, Connect left off, a real HALL purchase, change of tier, cancellation and refund as the check, the gate being this change; add the section on payment records (design.md decision 6); verify a reader can follow it without another document
 - [x] 4.4 Say in `docs/runbooks/prod-image-tag-pinning.md` that a payment on the preview hostname charges real money once production is live, and update the account names and the settings table in `docs/runbooks/stripe-follow-plans.md`
 - [ ] 4.5 Merge, then the owner runs the prod `pulumi up`; the preview must show no replacement of a Stripe resource. Verify that the backend's Actions secret `STRIPE_TEST_FOLLOW_PLAN_KEY` exists
