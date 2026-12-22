@@ -176,7 +176,7 @@ Each artist SHALL be a card filled with the artist's colours and showing its nam
 
 ### Requirement: Moving an artist in the Tier view
 
-In the Tier view's edit mode ("Edit mode in the Tier view"), the fan SHALL move an artist to another row by dragging it onto the row, or by tapping it and then tapping the row, so that no move needs a dragging movement (WCAG 2.5.7); while the artist is moved, the rows are drop targets ("Rows become drop targets while an artist is moved"). Outside edit mode no artist SHALL be moved. In edit mode a drag SHALL start as soon as the fan moves a card, with no long press: a swipe that starts on a card moves the card and does not scroll the view, and a swipe that starts elsewhere scrolls it. A tapped artist SHALL stay selected, visibly and for assistive technology, until it is moved, tapped again, another artist is tapped or edit mode ends. A move SHALL take effect as follows:
+In the Tier view's edit mode ("Edit mode in the Tier view"), the fan SHALL move an artist to another row by dragging it onto the row, or by tapping it and then tapping the row, so that no move needs a dragging movement (WCAG 2.5.7); while the artist is moved, the rows are drop targets ("Rows become drop targets while an artist is moved"). Outside edit mode no artist SHALL be moved. In edit mode a drag with a mouse or a pen SHALL start as soon as the card moves. A finger SHALL lift a card once it has rested on it for 200 ms and has moved less than a few pixels; from then on the card follows the finger and the view does not scroll. A swipe with a finger that moves before those 200 ms are over scrolls the view and lifts nothing, so that a view full of cards stays scrollable. After a move takes effect, and after a drag or selection ends with no move, the view SHALL be at the scroll position it had before the move began; it SHALL NOT scroll to the artist's new row. A tapped artist SHALL stay selected, visibly and for assistive technology, until it is moved, tapped again, another artist is tapped or edit mode ends. A move SHALL take effect as follows:
 
 | From | To | Effect |
 |---|---|---|
@@ -190,9 +190,21 @@ A move SHALL show no hype snack, because the row already says what the level doe
 - **WHEN** a guest in edit mode taps Vaundy under NEARBY and then taps the AWAY row
 - **THEN** Vaundy is under AWAY, its hype level is Away and set by the fan, and no snack appears
 
-#### Scenario: Move with no long press
-- **WHEN** a fan on a phone in edit mode puts a finger on a card under NEARBY and at once swipes it onto the AWAY row
-- **THEN** the card follows the finger without the view scrolling, and the artist is under AWAY when the finger is lifted
+#### Scenario: Move after a short hold
+- **WHEN** a fan on a phone in edit mode rests a finger on a card under NEARBY for 200 ms and then moves it onto the AWAY row
+- **THEN** the card is lifted when the 200 ms are over, follows the finger without the view scrolling, and the artist is under AWAY when the finger is lifted
+
+#### Scenario: Swiping over cards in edit mode scrolls
+- **WHEN** a fan on a phone in edit mode starts a swipe on a card at once, with 30 or more artists under NEARBY
+- **THEN** the view scrolls and no card is lifted
+
+#### Scenario: A move leaves the view where it was
+- **WHEN** a fan in edit mode scrolled to the middle of NEARBY moves an artist to AWAY
+- **THEN** the artist is under AWAY and the view is at the scroll position it had
+
+#### Scenario: An empty row names a drop only in edit mode
+- **WHEN** a fan opens the Tier view with no artist under 「画像に載せない」 and then chooses Edit
+- **THEN** the empty row shows only its band before Edit, and shows 「ここにドロップ」 once the Tier view is in edit mode
 
 #### Scenario: Keep an artist off the image
 - **WHEN** a signed-in fan in edit mode drags King Gnu from NEARBY onto 「画像に載せない」
