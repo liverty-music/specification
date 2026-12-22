@@ -41,7 +41,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 REGENERABLE = re.compile(
     r"(^|/)(node_modules|dist(-(admin|organizer|reception))?|coverage|test-results|playwright-report|"
     r"storybook-static|\.vitest-attachments|\.vite|__pycache__)(/|$)"
-    r"|^(bin|sdks/posthog/bin)/"  # Go binaries and the compiled Pulumi SDK
+    r"|^(bin|sdks/[^/]+/bin)/"  # Go binaries and the compiled Pulumi SDKs
     r"|^k8s/.*/charts/$"  # Helm charts kustomize downloads
     r"|\.(pyc|tsbuildinfo)$")
 CHANGE_SUFFIX = re.compile(r"-(proto\d*|plan|archive)$")
