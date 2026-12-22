@@ -46,7 +46,7 @@ See proposal.md "Why" for the problems. The current implementation, read on fron
 - The Tier view arms the drag and the tap selection and hides the Share button.
 - The route hides the swap tile and the action menu, as it does today.
 
-Outside edit mode the card keeps the button role, but the Tier view ignores its pointer events and clicks. The CSS sets `touch-action: none` only under `[data-editing]` (the default `auto` elsewhere), so the browser scrolls normally.
+Outside edit mode the card keeps the button role, but the Tier view ignores its pointer events and clicks. The CSS sets `touch-action: pan-y` only under `[data-editing]` (the default `auto` elsewhere; see "Owner's changes after the first preview" in decision 2), so the browser scrolls normally.
 
 A separate flag per view was rejected. The flags would have to be kept exclusive, and nothing differs in their lifecycle: both end on Done, on navigation and on the last unfollow.
 
