@@ -168,7 +168,7 @@ Each artist SHALL be a card filled with the artist's colours and showing its nam
 
 #### Scenario: A few artists fill the screen
 - **WHEN** a fan with three artists, all under NEARBY, opens the Tier view on a 375 × 812 px screen
-- **THEN** AWAY and HOME, which are empty, are of equal height and taller than a band and one line of cards, and the share button is in the lower part of the screen, with no blank page under the rows
+- **THEN** AWAY and HOME, which are empty, are of equal height and taller than their bands alone, and the share button is in the lower part of the screen, with no blank page under the rows
 
 #### Scenario: A row of 30 artists is shorter
 - **WHEN** a fan has 30 artists under NEARBY with names of 2 to 12 characters on a 360 px wide screen
