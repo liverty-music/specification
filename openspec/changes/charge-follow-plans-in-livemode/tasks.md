@@ -11,7 +11,7 @@
 - [x] 2.2 Refuse an unrestricted key in live mode in `validateStripeMode`; verify unit tests annotated with "Unrestricted live key", "Restricted live key" and "Unrestricted test key", and that the error holds no part of the key. Add a unit test that a refused read of a Price (403) stops the start, annotated "The key may not read the prices", and one that the same refusal at the check before the first charge fails with Internal, annotated "The refusal shows only after the start"
 - [ ] 2.3 Owner: in the `ci` sandbox create a restricted key with exactly the backend permissions of design.md decision 3, and store it in ESC `liverty-music/prod` as `pulumiConfig.stripeTestFollowPlanKey` from a file
 - [ ] 2.4 Add a sandbox test that runs every FollowPlan request of the production adapter with that key (`STRIPE_FOLLOW_PLAN_KEY`; the unrestricted `ci` key prepares and cleans up) and checks that creating a PaymentIntent, a Transfer and a Refund is refused for lack of permission; skip it when the key is absent; run it with the key read from ESC into the environment, correct the permission list in design.md from what Stripe answers, and stop for the owner if PaymentIntents write is needed
-- [ ] 2.5 Merge and release 2.1 and 2.2; verify read-only that every backend workload runs the release and started, and that no Subscribe has succeeded since
+- [x] 2.5 Merge and release 2.1 and 2.2; verify read-only that every backend workload runs the release and started, and that no Subscribe has succeeded since
 
 ## 3. frontend: plan list and legal texts
 
