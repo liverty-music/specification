@@ -21,7 +21,9 @@ No gate stands between an Organizer and a ticket sale: a sale opens without a pa
 
 ### 1. One live account, sandboxes by purpose
 
-FollowPlan uses the live account `pannpers.dev`. Stripe asks for separate accounts for businesses that "operate independently from one another" ([multiple accounts](https://docs.stripe.com/get-started/account/multiple-accounts)); Liverty Music is one business. Ticket sales may join this account or start in one of their own, and that choice stays open because no live ticket data exists. This assumes that no other business takes payments through `pannpers.dev`, which the owner confirms in task 1.1.
+FollowPlan uses the live account `pannpers.dev`. Stripe asks for separate accounts for businesses that "operate independently from one another" ([multiple accounts](https://docs.stripe.com/get-started/account/multiple-accounts)); Liverty Music is one business. Ticket sales may join this account or start in one of their own, and that choice stays open because no live ticket data exists. No other business takes payments through `pannpers.dev`: its payments are paused. The launch uses this account as it is (owner, 2026-12-22). A Stripe organization, which manages several accounts together ([organizations](https://docs.stripe.com/get-started/account/orgs)), has no use for a single one.
+
+State of the live account, read in the Dashboard on 2026-12-22: payments and payouts are paused since 2026-09-14 because the security checklist every business in Japan must complete is not submitted, the only open task; website `liverty-music.app`, public business name `pannpers.dev`, statement descriptor `LIVERTY MUSIC`, no support email shown; Connect is started but not finished and has no live connected account, and stays that way.
 
 | Account | Use |
 |---|---|
@@ -107,5 +109,4 @@ Going back: put the sandbox keys and ids back as the runbook says. Paid plans th
 
 ## Open Questions
 
-- The live account's review status, business name, statement descriptor and Connect status (task 1.1).
-- Whether production's sandbox id suffix `LhlskSSXf` is the sandbox `pannpers.dev sandbox` or the live account's test mode; two documents disagree (task 1.1). The key the owner created as the one of `pannpers.dev sandbox` on 2026-12-22 has this suffix.
+- When Stripe finishes the review of the live account (task 1.2).
