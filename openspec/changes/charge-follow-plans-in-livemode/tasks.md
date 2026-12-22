@@ -15,18 +15,18 @@
 
 ## 3. frontend: plan list and legal texts
 
-- [ ] 3.1 Plan list: no このプランにする button and the 準備中 sentence in production unless the publishable key is a live key, in ja and en, with a story for the state; verify tests annotated with "Paid tiers not on sale yet" and "Paid tiers on sale"
-- [ ] 3.2 Follow-limit sheet, ja and en: while paid plans are not on sale, name only unfollowing to a fan and no plan to a guest; verify a test annotated with "Paid plans not on sale" Reword the texts that lead to the plans (Plan screen, My Artists card, guest help on Discovery and My Artists) so that they are true before and after the sale opens
-- [ ] 3.3 Privacy Policy, ja and en: Stripe as a processor, the plan information collected and its purpose, the 越境移転, the plan payment among the screens that send data to Stripe, the retention of payment records; take the operating company and the country from Stripe's own privacy pages and the years from the National Tax Agency, and cite both in the pull request; verify a test for "Stripe disclosed before a plan is paid"
-- [ ] 3.4 Terms of Service, ja and en: remove the reference to a free service from the limit of liability and update the revision date; verify a test for "Limit of liability"
+- [x] 3.1 Plan list: no このプランにする button and the 準備中 sentence in production unless the publishable key is a live key, in ja and en, with a story for the state; verify tests annotated with "Paid tiers not on sale yet" and "Paid tiers on sale"
+- [x] 3.2 Follow-limit sheet, ja and en: while paid plans are not on sale, name only unfollowing to a fan and no plan to a guest; verify a test annotated with "Paid plans not on sale" Reword the texts that lead to the plans (Plan screen, My Artists card, guest help on Discovery and My Artists) so that they are true before and after the sale opens
+- [x] 3.3 Privacy Policy, ja and en: Stripe as a processor, the plan information collected and its purpose, the 越境移転, the plan payment among the screens that send data to Stripe, the retention of payment records; take the operating company and the country from Stripe's own privacy pages and the years from the National Tax Agency, and cite both in the pull request; verify a test for "Stripe disclosed before a plan is paid"
+- [x] 3.4 Terms of Service, ja and en: remove the reference to a free service from the limit of liability and update the revision date; verify a test for "Limit of liability"
 - [ ] 3.5 Release; verify in production, signed in as a LIVE HOUSE fan, that the Plan screen shows the 準備中 sentence without buttons and that the three legal pages show the new texts
 
 ## 4. cloud-provisioning: Pulumi's own key and the runbooks
 
-- [ ] 4.1 Read `stripeResourcesKey` for the account provider in `src/stripe/resources.ts` instead of `stripeSecretKey`, required in prod, and publish `stripeTestFollowPlanKey` as the backend repository's Actions secret `STRIPE_TEST_FOLLOW_PLAN_KEY`; verify unit tests that the seven resources use the right provider and that a missing key fails with its name
+- [x] 4.1 Read `stripeResourcesKey` for the account provider in `src/stripe/resources.ts` instead of `stripeSecretKey`, required in prod, and publish `stripeTestFollowPlanKey` as the backend repository's Actions secret `STRIPE_TEST_FOLLOW_PLAN_KEY`; verify unit tests that the seven resources use the right provider and that a missing key fails with its name
 - [ ] 4.2 Owner: before the merge of 4.1, create a restricted key with the `stripeResourcesKey` permissions in the account production uses today and store it in ESC from a file
-- [ ] 4.3 Rewrite `docs/runbooks/stripe-livemode-cutover.md` for FollowPlan only: the three restricted keys with their permissions and access policies instead of `sk_live_`, Connect left off, a real HALL purchase, change of tier, cancellation and refund as the check, the gate being this change; add the section on payment records (design.md decision 6); verify a reader can follow it without another document
-- [ ] 4.4 Say in `docs/runbooks/prod-image-tag-pinning.md` that a payment on the preview hostname charges real money once production is live, and update the account names and the settings table in `docs/runbooks/stripe-follow-plans.md`
+- [x] 4.3 Rewrite `docs/runbooks/stripe-livemode-cutover.md` for FollowPlan only: the three restricted keys with their permissions and access policies instead of `sk_live_`, Connect left off, a real HALL purchase, change of tier, cancellation and refund as the check, the gate being this change; add the section on payment records (design.md decision 6); verify a reader can follow it without another document
+- [x] 4.4 Say in `docs/runbooks/prod-image-tag-pinning.md` that a payment on the preview hostname charges real money once production is live, and update the account names and the settings table in `docs/runbooks/stripe-follow-plans.md`
 - [ ] 4.5 Merge, then the owner runs the prod `pulumi up`; the preview must show no replacement of a Stripe resource. Verify that the backend's Actions secret `STRIPE_TEST_FOLLOW_PLAN_KEY` exists
 
 ## 5. backend: nightly check of the key, removal of the sandbox records
