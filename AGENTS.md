@@ -1,46 +1,21 @@
 <poly-repo-workspace>
   <description>
-    Liverty Music poly-repo workspace: four GitHub repositories worked on side by
-    side, locally or in Claude Code on the web. Each repo's AGENTS.md contains
-    detailed coding conventions. Read the target repo's AGENTS.md before making changes.
-    All planning (OpenSpec specs and changes) lives in this repository, which is
-    registered as the OpenSpec store `openspec-store`. backend, frontend and
-    cloud-provisioning carry no planning of their own: their `openspec/config.yaml`
-    declares `store: openspec-store`, so every `openspec` command run there resolves here.
+    Four GitHub repositories worked on side by side under `liverty-music/`, locally or in
+    Claude Code on the web: `specification` (proto schema and all planning), `backend` (Go,
+    Connect-RPC), `frontend` (Aurelia 2 PWA) and `cloud-provisioning` (Pulumi, Kubernetes
+    manifests). Read the target repo's AGENTS.md before making changes.
   </description>
-
-  <structure>
-    liverty-music/
-    ├── specification/         ← OpenSpec store "openspec-store" (.openspec-store/store.yaml)
-    │   ├── openspec/changes/ ← Ongoing changes (proposals, designs, specs, tasks)
-    │   ├── openspec/specs/   ← The latest specs: stories/ + components/{entity,usecase,adapter,infrastructure}/
-    │   └── proto/            ← Protobuf entity / RPC schema
-    ├── backend/               ← Go implementation (Connect-RPC services)
-    ├── frontend/              ← Aurelia 2 PWA
-    └── cloud-provisioning/
-        ├── src/               ← Pulumi code (GCP, Cloudflare, GitHub resources)
-        └── k8s/               ← Kubernetes manifests (Kustomize base/overlays)
-  </structure>
 
   <workflow>
     README.md "Development workflow" is the procedure for a change, local and
-    cloud; the change-workflow skill runs its steps. Proto comes first when the
-    contract changes: this repository's PR merges, a GitHub Release triggers BSR
-    generation, then backend and frontend consume the types.
+    cloud; the change-workflow skill runs its steps. When the contract changes, proto
+    comes first: this repository's PR merges, a GitHub Release (tag vX.Y.Z) runs
+    buf-release.yml, BSR generates the code, then backend and frontend upgrade to it.
   </workflow>
 
-  <release-process>
-    1. Create PR to specification/main → ci.yml validates
-    2. Merge PR to main
-    3. Create GitHub Release (tag: vX.Y.Z) → buf-release.yml pushes to BSR
-    4. BSR publishes generated code for downstream consumers
-    5. Backend/frontend update deps to consume new types
-  </release-process>
-
   <constraints>
-    <forbidden repo="specification">buf push — CI-only via buf-release.yml on Release publish</forbidden>
-    <forbidden repo="specification">buf generate — BSR handles remote generation</forbidden>
-    <forbidden repo="backend">Local protobuf code generation — use BSR remote gen via go get</forbidden>
+    <forbidden>buf push and buf generate, and a committed gen/ directory: only
+    buf-release.yml pushes, and BSR generates the code (buf.build/liverty-music/schema)</forbidden>
   </constraints>
 </poly-repo-workspace>
 
@@ -56,19 +31,6 @@
 
 If a breaking change is intentional, add the `buf skip breaking` label to the PR.
 
-## Architecture
-
-- **Entity layer** (`entity/v1/`): Pure data types. No service logic. Every domain concept gets a wrapper message (e.g., `UserId` wraps `string` with UUID validation) — never use raw primitives for domain types.
-- **RPC layer** (`rpc/*/v1/`): Service definitions that import entity types. Follow Google AIP resource-oriented patterns.
-
-### Key Design Conventions
-
-- **Validation**: Uses `buf.validate` (protovalidate) for field-level constraints. All required fields are annotated.
-
-### Code Generation
-
-Generated code is hosted on BSR at `buf.build/liverty-music/schema`. Do not commit a `gen/` directory. Consumers install generated packages via `go get` or `npm install` from BSR.
-
 ## OpenSpec Workflow
 
 This repo is the OpenSpec **store** `openspec-store` (identity file: `.openspec-store/store.yaml`). Every change and spec for backend, frontend, cloud-provisioning and this repo lives under `openspec/` here; the other repos only carry a pointer (`openspec/config.yaml` with `store: openspec-store`). Changes follow the artifact workflow (proposal → design → specs → tasks) via the `/opsx:*` commands.
@@ -78,7 +40,7 @@ This repo is the OpenSpec **store** `openspec-store` (identity file: `.openspec-
 - **A change lives in its own worktree** (`.claude/worktrees/<change>`, branch `worktree-<change>`) from propose to archive. Run its `openspec` commands there without `--store`, and commit its progress (`tasks.md`, `design.md`) there. The registered checkout stays on `main` and only follows `origin/main` (`git fetch origin && git merge --ff-only origin/main`); write nothing in it (README "Lifecycle of a change"). This overrides the `/opsx` commands, which tell you to keep `--store` on every command.
 - **Sharing is plain git.** OpenSpec never pulls or pushes; commit and push planning like code, and review it via PRs on this repo.
 - **Plan PR bodies show real spec diffs**: see `openspec/AGENTS.md`.
-- **CI gate (the `openspec-checks` job of `.github/workflows/ci.yml`, part of the required `CI Success`)** runs on every PR, whatever it touches: `openspec validate --specs`, `scripts/check-spec-layout.py`, `openspec validate <change> --strict` for each change the PR touches (deferred with a notice while its delta specs are not written yet, so a proposal-only PR passes and an in-progress change on `main` never blocks unrelated PRs), and, for every change archived in the PR, that all tasks are checked and that `scripts/check-scenario-coverage.py` finds an `@spec`-annotated test for each ADDED/MODIFIED scenario on the implementing repositories' `main` (or an `@spec-manual` exemption). It is the only gate in cloud threads, where repository hooks do not run.
+- **CI gate**: the `openspec-checks` job of `.github/workflows/ci.yml`, part of the required `CI Success`; in cloud threads it is the only gate. A change can be archived only when every task is checked and each ADDED or MODIFIED scenario has an `@spec`-annotated test on the implementing repositories' `main` (or an `@spec-manual` exemption).
 
 ### Spec tree
 
