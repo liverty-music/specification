@@ -1,6 +1,7 @@
 ---
 name: change-workflow
-description: The steps of a liverty-music OpenSpec change around /opsx:propose, /opsx:apply and the archive - the change's worktree, the plan PR with its HTML explanation, one implementation session per repository, handing work between them, and the close-out. Use it whenever you are about to run openspec-propose or /opsx:propose for a liverty-music change (before it writes any file), right after it has written the artifacts, and when your task says you are one of the sessions of a change.
+description: >-
+  The steps of a liverty-music OpenSpec change around /opsx:propose, /opsx:apply and the archive: worktree, plan PR, one session per repository, handover, close-out. Use it before /opsx:propose writes any file, right after it has written the artifacts, and when your task says you are one of the sessions of a change.
 ---
 
 # Change workflow
@@ -30,7 +31,7 @@ Write these as literal values in every command; shell variables and `cd` do not 
 
 **Run every `openspec` command of a change inside `<W>`, without `--store`** (`cd "<W>" && openspec ...`).
 From a code repository, or with `--store`, OpenSpec reads and writes `<store>` instead, and what is written
-there is not part of the change. This overrides the `openspec-*` skills and `/opsx` commands, which tell you
+there is not part of the change. This overrides the `/opsx` commands, which tell you
 to keep `--store` on every command.
 
 ## 1. Before propose writes anything (parent)
@@ -40,7 +41,7 @@ git -C "<store>" fetch origin && git -C "<store>" merge --ff-only origin/main
 bash "<store>/.claude/skills/change-workflow/scripts/add-worktree.sh" "<store>" "<W>" worktree-<change>
 ```
 
-Then run `openspec-propose` with `<W>` as the OpenSpec root. Split `tasks.md` by repository, in the order the
+Then run `/opsx:propose` with `<W>` as the OpenSpec root. Split `tasks.md` by repository, in the order the
 sections must happen, and name the repository in each section heading. `design.md` states two decisions so
 the owner approves them with the plan:
 
@@ -54,7 +55,7 @@ logs for a week) is not a task: file it as an issue.
 
 ## 2. Publish the plan (parent, right after propose)
 
-`openspec-propose` ends by waiting for the owner. These steps are not implementation, so do them first:
+`/opsx:propose` ends by waiting for the owner. These steps are not implementation, so do them first:
 
 1. `openspec validate <change> --strict` in `<W>`; fix every error. Commit `openspec/changes/<change>`
    (`docs(openspec): plan <change>`).

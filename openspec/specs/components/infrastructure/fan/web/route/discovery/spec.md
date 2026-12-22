@@ -17,7 +17,7 @@ The system SHALL provide a gamified artist discovery interface using a "DNA Extr
 
 #### Scenario: Per-artist bubble color differentiation
 - **WHEN** artist bubbles are rendered
-- **THEN** each bubble SHALL have a unique gradient color derived from the artist's name using a deterministic HSL-based algorithm
+- **THEN** each bubble SHALL have a unique gradient in the artist's bubble colours (global/design-tokens "Artist colours"), derived from the artist's name alone
 - **AND** the colors SHALL provide visual variety across the bubble field (not uniform purple)
 
 #### Scenario: Onboarding guidance overlay

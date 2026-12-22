@@ -1,0 +1,51 @@
+# Tasks
+
+## 1. Owner: the live account
+
+- [ ] 1.1 Owner: log in to the Stripe Dashboard and read, or let a session read: whether `pannpers.dev` is activated for live payments, its public business name, statement descriptor, support address and Connect status, which account the key `pk_test_51UAmbzLhlskSSXf…` belongs to, and whether another business takes payments there; record the answers in design.md
+- [ ] 1.2 Owner: if the account is not activated, submit it for review today (business: a concert notification service with monthly plans; site: `https://liverty-music.app`, seller disclosure: `/legal/commercial-transactions`). The sections below do not wait for the result, except 6
+
+## 2. backend: paid plans off sale in test mode, restricted key
+
+- [ ] 2.1 Refuse Subscribe in production while `STRIPE_MODE` is `test` (design.md decision 2), wired from the config in `internal/di` for fan-api and its preview lane; verify unit tests annotated with "Production in test mode", "Production in live mode" and "Another environment in test mode"
+- [ ] 2.2 Refuse an unrestricted key in live mode in `validateStripeMode`; verify unit tests annotated with "Unrestricted live key", "Restricted live key" and "Unrestricted test key", and that the error holds no part of the key. Add a unit test that a refused read of a Price (403) stops the start, annotated "The key may not read the prices", and one that the same refusal at the check before the first charge fails with Internal, annotated "The refusal shows only after the start"
+- [ ] 2.3 Owner: in the `ci` sandbox create a restricted key with exactly the backend permissions of design.md decision 3, and store it in ESC `liverty-music/prod` as `pulumiConfig.stripeTestFollowPlanKey` from a file
+- [ ] 2.4 Add a sandbox test that runs every FollowPlan request of the production adapter with that key (`STRIPE_FOLLOW_PLAN_KEY`; the unrestricted `ci` key prepares and cleans up) and checks that creating a PaymentIntent, a Transfer and a Refund is refused for lack of permission; skip it when the key is absent; run it with the key read from ESC into the environment, correct the permission list in design.md from what Stripe answers, and stop for the owner if PaymentIntents write is needed
+- [ ] 2.5 Merge and release 2.1 and 2.2; verify read-only that every backend workload runs the release and started, and that no Subscribe has succeeded since
+
+## 3. frontend: plan list and legal texts
+
+- [ ] 3.1 Plan list: no このプランにする button and the 準備中 sentence in production while the publishable key is a test key, in ja and en, with a story for the state; verify tests annotated with "Paid tiers not on sale yet" and "Paid tiers on sale"
+- [ ] 3.2 Privacy Policy, ja and en: Stripe as a processor, the 越境移転, the plan payment among the screens that send data to Stripe, the retention of payment records; take the operating company and the country from Stripe's own privacy pages and the years from the National Tax Agency, and cite both in the pull request; verify a test for "Stripe disclosed before a plan is paid"
+- [ ] 3.3 Terms of Service, ja and en: remove the reference to a free service from the limit of liability and update the revision date; verify a test for "Limit of liability"
+- [ ] 3.4 Release; verify in production, signed in as a LIVE HOUSE fan, that the Plan screen shows the 準備中 sentence without buttons and that the three legal pages show the new texts
+
+## 4. cloud-provisioning: Pulumi's own key and the runbooks
+
+- [ ] 4.1 Read `stripeResourcesKey` for the account provider in `src/stripe/resources.ts` instead of `stripeSecretKey`, required in prod, and publish `stripeTestFollowPlanKey` as the backend repository's Actions secret `STRIPE_TEST_FOLLOW_PLAN_KEY`; verify unit tests that the seven resources use the right provider and that a missing key fails with its name
+- [ ] 4.2 Owner: before the merge of 4.1, create a restricted key with the `stripeResourcesKey` permissions in the account production uses today and store it in ESC from a file
+- [ ] 4.3 Rewrite `docs/runbooks/stripe-livemode-cutover.md` for FollowPlan only: the three restricted keys with their permissions and access policies instead of `sk_live_`, Connect left off, a real HALL purchase, change of tier, cancellation and refund as the check, the gate being this change; add the section on payment records (design.md decision 6); verify a reader can follow it without another document
+- [ ] 4.4 Say in `docs/runbooks/prod-image-tag-pinning.md` that a payment on the preview hostname charges real money once production is live, and update the account names and the settings table in `docs/runbooks/stripe-follow-plans.md`
+- [ ] 4.5 Merge, then the owner runs the prod `pulumi up`; the preview must show no replacement of a Stripe resource. Verify that the backend's Actions secret `STRIPE_TEST_FOLLOW_PLAN_KEY` exists
+
+## 5. backend: nightly check of the key, removal of the sandbox records
+
+- [ ] 5.1 Pass the Actions secret `STRIPE_TEST_FOLLOW_PLAN_KEY` (published by 4.5) as `STRIPE_FOLLOW_PLAN_KEY` in `stripe-sandbox-e2e.yml`, failing when it is missing, and correct the account table and the key section of `docs/stripe-sandbox-e2e.md`; verify that a dispatched Stripe Sandbox E2E runs the test of 2.4 and passes
+- [ ] 5.2 Owner: in the sandbox Dashboard cancel the two active subscriptions at once; verify read-only that no `follow_plans` row has a paid tier
+- [ ] 5.3 Write the data migration of design.md decision 4 after counting, read-only, every table that refers to the E2E Organizer's orders; verify on a database filled with the same shape that it deletes all of them, leaves other Series and follows alone, and aborts when an order belongs to another Organizer
+- [ ] 5.4 Owner: approve the deletion in this session, from the counts by table; then merge, and verify read-only that AtlasMigration is ready, that no row holds a sandbox id (the query of the runbook's step 2 returns 0 for every table)
+- [ ] 5.5 Owner: in the admin console deactivate, then delete the Organizer "E2E Test", after the session has checked that no scheduled test in production uses it; verify read-only that `organizers` is empty and that no sale is open
+
+## 6. cloud-provisioning: switch to live (after 1.2 is approved and 2 to 5 are done)
+
+- [ ] 6.1 Owner: set the live account's business name, statement descriptor, support address, customer emails in Japanese with receipts, and check the failed-payment settings, as the runbook's step 1 says; leave Connect off; complete the PCI form if the Dashboard asks for one, and accept or confirm the data processing agreement
+- [ ] 6.2 Owner: create the three live restricted keys with access policies and store them in ESC from files
+- [ ] 6.3 Prepare the Kubernetes pull request (`STRIPE_MODE=live`, `pk_live_…`) and merge the pull request with the live `stripeDefaultPaymentMethodConfigurationId`
+- [ ] 6.4 Owner: unprotect the webhook endpoint and run the prod `pulumi up` from a preview that shows exactly the seven replacements of the runbook
+- [ ] 6.5 Put the new Price and billing portal ids into the Kubernetes pull request and merge it at once; verify read-only that every backend Pod started with `STRIPE_MODE=live` and that the Plan screen offers HALL and ARENA
+- [ ] 6.6 Owner: buy HALL with a real card, open the billing page, change to ARENA, return to LIVE HOUSE, then refund and cancel in the Dashboard; verify that the fan's plan followed each step, that the webhook deliveries are all 2xx, that a receipt in Japanese arrived and that the card statement name is right
+- [ ] 6.7 Owner: delete the production webhook endpoint in the sandbox and rename the sandbox to `staging`; record the live settings and the date in the runbook's table
+
+## 7. specification: the ticket gate
+
+- [ ] 7.1 Confirm that `payments-legal-compliance` still names, as its last step, what opens ticket sales after this change: PaymentIntents, Transfers, Refunds, Disputes and Connect permissions for the backend key, Connect turned on, and the first Organizer created only then
