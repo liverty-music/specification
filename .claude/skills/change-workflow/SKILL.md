@@ -1,6 +1,7 @@
 ---
 name: change-workflow
-description: The steps of a liverty-music OpenSpec change around /opsx:propose, /opsx:apply and the archive - the change's worktree, the plan PR with its HTML explanation, one implementation session per repository, handing work between them, and the close-out. Use it whenever you are about to run /opsx:propose for a liverty-music change (before it writes any file), right after it has written the artifacts, and when your task says you are one of the sessions of a change.
+description: >-
+  The steps of a liverty-music OpenSpec change around /opsx:propose, /opsx:apply and the archive: worktree, plan PR, one session per repository, handover, close-out. Use it before /opsx:propose writes any file, right after it has written the artifacts, and when your task says you are one of the sessions of a change.
 ---
 
 # Change workflow

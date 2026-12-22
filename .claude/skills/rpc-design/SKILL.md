@@ -1,6 +1,7 @@
 ---
 name: rpc-design
-description: Naming rules for RPC services, methods and request messages in this repository's proto (rpc/**/v1) and adapter specs. Use when adding, renaming or reviewing a service or an rpc, choosing between Get/List/ListBy/Set/Update or a custom verb, deciding which service a method belongs to, or writing an adapter spec that names RPCs. Where it differs from the proto-api-design skill of the protobuf plugin (Google AIP-132/136), this skill wins.
+description: >-
+  Naming rules for RPC services, methods, request messages and ID fields in this repository (proto rpc/**/v1 and adapter specs). Use it when you add, rename or review a service or an rpc, or decide which service a method belongs to. It wins over the proto-api-design skill (Google AIP) where they differ.
 ---
 
 # RPC design rules (liverty-music)
@@ -55,13 +56,10 @@ AIP-132 narrows a `List` with `parent` plus `filter`, and AIP-136 forbids standa
 
 - Bare "identity" means the account at the identity provider (Zitadel). The result of a fan's 本人確認 is the entity `IdentityVerification`; the payment provider's check of an Organizer's account is "payout account verification". "KYC" is only the legal term "AML-KYC".
 - The amount reserved on a fan's card is a "card authorization", never bare "authorization" (access control) or "hold" (which names only the Checkout's tickets held for the fan and Settlement's Held status). Stripe's "client secret" is the `card_authorization_secret`.
-- "holder", "buyer", "applicant" and "seller" are not entities. A ticketing record's User is `user`; the Organizer's 販売業者 business details are plain Organizer fields.
+- "holder" is not an entity: a ticketing record's User is `user`. The Organizer's 販売業者 business details are plain Organizer fields.
 - "Organizer" is the business, in any letter case; the audience name `organizer` (spec paths, `rpc.organizer.v1`, the organizer console) is the Organizer's. A person who uses the organizer console for an Organizer is a **member** of that Organizer, and **owner** is a member's role (the only one today). A member's account is an **identity** in the Organizer's **Organization**. Liverty Music staff are **admins**.
 - "tenant", "operator", "seller", "buyer" and "applicant" are not entities: use the Organizer's Organization, member, owner, identity, admin, the Organizer, the User or the fan who entered. `scripts/check-forbidden-words.py` rejects them in `proto/`, `docs/`, `openspec/specs/` and `openspec/schemas/` (`make words`, `CI Success`).
 
 ## Before you finish
 
-- Each method name passes the table; each service name is an entity name.
-- No fan request has a `user_id`; no `Get` takes another entity's id.
-- Every ID field is `<entity>_id` or `provider_<concept>_id`.
-- The adapter spec under `openspec/specs/components/adapter/<audience>/api/rpc/<handler>/` uses the same method names as the proto.
+The adapter spec under `openspec/specs/components/adapter/<audience>/api/rpc/<handler>/` uses the same method names as the proto.
