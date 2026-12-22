@@ -39,6 +39,8 @@ Production in test mode refuses Subscribe, and the plan list shows HALL and AREN
 
 Alternative rejected: a separate on/off setting. It could be forgotten in either direction, and one direction gives paid plans away.
 
+The plan list and the follow-limit sheet read the same rule, so the sheet never recommends a plan the list does not sell. A production app without a publishable key counts as not on sale.
+
 Consequence: a plan can no longer be bought in production as a test. The follow plan story in the `ci` sandbox covers it.
 
 ### 3. Three restricted keys
