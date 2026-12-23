@@ -21,7 +21,7 @@ end
 UC->>Organizer: SetProviderOrganizerID
 UC->>Organization: Provision
 UC->>Organizer: CompareAndSetStatus "provisioning to active"
-opt the Organizer was deactivated meanwhile
+opt the Organizer was deactivated meanwhile, whether the steps above succeeded or failed
   UC->>Organization: DeactivateIdentities
 end
 opt recording or completing fails with AlreadyExists, InvalidArgument or FailedPrecondition

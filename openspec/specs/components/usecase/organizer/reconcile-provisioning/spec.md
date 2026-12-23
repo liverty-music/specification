@@ -25,7 +25,7 @@ loop each Organizer left provisioning
   end
   UC->>Organization: Provision
   UC->>Organizer: CompareAndSetStatus "provisioning to active"
-  opt the Organizer was deactivated meanwhile
+  opt the Organizer was deactivated meanwhile, whether the steps above succeeded or failed
     UC->>Organization: DeactivateIdentities
   end
   opt failure with AlreadyExists, InvalidArgument or FailedPrecondition
