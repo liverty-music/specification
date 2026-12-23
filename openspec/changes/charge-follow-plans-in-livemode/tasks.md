@@ -3,7 +3,7 @@
 ## 1. Owner: the live account
 
 - [x] 1.1 Owner: log in to the Stripe Dashboard and read, or let a session read: whether `pannpers.dev` is activated for live payments, its public business name, statement descriptor, support address and Connect status, which account the key `pk_test_51UAmbzLhlskSSXf…` belongs to, and whether another business takes payments there; record the answers in design.md
-- [ ] 1.2 Owner: if the account is not activated, submit it for review today (business: a concert notification service with monthly plans; site: `https://liverty-music.app`, seller disclosure: `/legal/commercial-transactions`). The sections below do not wait for the result, except 6
+- [x] 1.2 Owner: if the account is not activated, submit it for review today (business: a concert notification service with monthly plans; site: `https://liverty-music.app`, seller disclosure: `/legal/commercial-transactions`). The sections below do not wait for the result, except 6
 
 ## 2. backend: paid plans off sale in test mode, restricted key
 

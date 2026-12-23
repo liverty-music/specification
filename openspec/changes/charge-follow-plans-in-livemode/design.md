@@ -23,7 +23,7 @@ No gate stands between an Organizer and a ticket sale: a sale opens without a pa
 
 FollowPlan uses the live account `pannpers.dev`. Stripe asks for separate accounts for businesses that "operate independently from one another" ([multiple accounts](https://docs.stripe.com/get-started/account/multiple-accounts)); Liverty Music is one business. Ticket sales may join this account or start in one of their own, and that choice stays open because no live ticket data exists. No other business takes payments through `pannpers.dev`: its payments are paused. The launch uses this account as it is (owner, 2026-12-22). A Stripe organization, which manages several accounts together ([organizations](https://docs.stripe.com/get-started/account/orgs)), has no use for a single one.
 
-State of the live account, read in the Dashboard on 2026-12-22: payments and payouts are paused since 2026-09-14 because the security checklist every business in Japan must complete is not submitted, the only open task; website `liverty-music.app`, public business name `pannpers.dev`, statement descriptor `LIVERTY MUSIC`, no support email shown; Connect is started but not finished and has no live connected account, and stays that way.
+State of the live account, read in the Dashboard on 2026-12-23, after the owner submitted the security checklist every business in Japan must complete: payments, payouts and JCB payments are active, and no task is open (Cartes Bancaires payments, a French card network, stay paused); the PCI page says "No action needed"; website `liverty-music.app`, public business name `pannpers.dev`, statement descriptor `LIVERTY MUSIC`; a subscription is cancelled when all retries of a payment fail. Still to set in task 6.1: the support email, the customer emails' language (English) and the receipts for payments and refunds (off). Connect is started but not finished and has no live connected account, and stays that way.
 
 | Account | Use |
 |---|---|
@@ -109,4 +109,4 @@ Going back: put the sandbox keys and ids back as the runbook says. Paid plans th
 
 ## Open Questions
 
-- When Stripe finishes the review of the live account (task 1.2).
+None.
