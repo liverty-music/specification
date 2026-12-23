@@ -80,7 +80,8 @@ A receiver that starts a further workflow keeps the business key as that workflo
 |---|---|
 | starts a workflow (18) or records in PostHog (14) | that one call |
 | writes only PostgreSQL (4) | one transaction step |
-| asks another service, then stores the answer: `refresh-artist`, `resolve-artist-image`, `discover-ticket-sales-on-tracking` | one step asks and records the answer, one transaction step stores it; `discover-ticket-sales-on-tracking` has these two steps for each performer of the concert. A Gemini search that was answered is not paid a second time when the worker stops before the answer is stored |
+| asks another service, then stores the answer: `refresh-artist`, `resolve-artist-image` | one step asks and records the answer, one transaction step stores it |
+| `discover-ticket-sales-on-tracking` | one step reads the performers of the concert, then the receiver starts `discover-ticket-sales` for each performer and ends. That workflow asks Gemini in one step and stores the answer in a transaction step, so an answered search is not paid a second time when the worker stops in between. The runs for one Artist run one after the other: when several fans start tracking at the same time, the later runs find the first one's search recorded. Gemini bills a search that times out, so a search that fails for the moment is tried 3 times and then left to the daily run, as today |
 | `process-series-image` | decision 5 |
 
 A repository method called in a transaction step joins that transaction; the ones that open their own today (`SeriesImage.ReplaceCover`) change. The methods the old consumers call stay until step 7 of the migration, because those consumers still drain.
@@ -106,7 +107,7 @@ One Go table replaces the behavior tables, the 16 Stream manifests and the 41 Co
 | `deliveries` | the receivers that start a workflow or write PostgreSQL | 5 a second (measured below) |
 | `analytics` | the 14 `track-*` | 10 a second |
 | `artist-lookup` | `refresh-artist`, `resolve-artist-image` (Wikidata, fanart.tv) | 1 a second |
-| `ticket-sale-search` | `discover-ticket-sales-on-tracking` (Gemini) | 8 a minute, as `concert-search` |
+| `ticket-sale-search` | `discover-ticket-sales` (Gemini), one at a time for each Artist | 8 a minute, as `concert-search` |
 | `series-image` | `process-series-image` | 12 a minute |
 
 All of them limit starts, not running workflows, as `AGENTS.md` "Durable workflows" requires: a run waiting an hour for its next try must not hold a place. Today NATS hands a receiver one message at a time, which is what paced the external calls. `announcements` has its own queue so that a backlog of receivers does not keep new announcements from being handed out.
