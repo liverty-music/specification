@@ -102,8 +102,8 @@ One Go table replaces the behavior tables, the 16 Stream manifests and the 41 Co
 
 | Queue | Workflows | Starts |
 |---|---|---|
-| `announcements` | `deliver-announcement` | 20 a second (task 5.5 measures it) |
-| `deliveries` | the receivers that start a workflow or write PostgreSQL | 20 a second (task 5.5 measures it) |
+| `announcements` | `deliver-announcement` | 5 a second (measured below) |
+| `deliveries` | the receivers that start a workflow or write PostgreSQL | 5 a second (measured below) |
 | `analytics` | the 14 `track-*` | 10 a second |
 | `artist-lookup` | `refresh-artist`, `resolve-artist-image` (Wikidata, fanart.tv) | 1 a second |
 | `ticket-sale-search` | `discover-ticket-sales-on-tracking` (Gemini) | 8 a minute, as `concert-search` |
@@ -112,6 +112,20 @@ One Go table replaces the behavior tables, the 16 Stream manifests and the 41 Co
 All of them limit starts, not running workflows, as `AGENTS.md` "Durable workflows" requires: a run waiting an hour for its next try must not hold a place. Today NATS hands a receiver one message at a time, which is what paced the external calls. `announcements` has its own queue so that a backlog of receivers does not keep new announcements from being handed out.
 
 A draw that announces 20,000 results at once must not make the confirmation of the next paid Order wait behind it. DBOS starts the lowest `priority` first, then the oldest (`system_database.go`, `ORDER BY priority ASC, created_at ASC`), on every queue. The priority of both workflows is the position of the announcement in the list it was recorded with: an announcement made alone has position 1 and starts before all but the first of a large list (experiment 5). A queue per receiver, as the durables are today, would give the same result with 40 queues to poll.
+
+**How the two limits of 5 were chosen** (task 5.5). The worker also runs payments, so the limits are the greatest at which a payment workflow is not slowed by more than 1 second. The measurement ran the worker with production's 0.2 CPU, 256 MiB and pool of 5 connections against PostgreSQL 18 with 0.5 CPU and 600 MiB, about a `db-f1-micro`. It recorded a draw of 20,000 entries with 4 receivers each, two of which start a further workflow, and then ran 40 payment workflows of 3 external calls and 3 transactions, one after another, while the draw was handed out:
+
+| Starts a second, on each of the two queues | CPU limit of the worker | Payment workflow, median | slowest |
+|---|---|---|---|
+| none, no draw waiting | 0.2 | 1.7 s | 1.8 to 2.1 s |
+| 3 | 0.2 | 1.8 s | 3.2 s |
+| **5** | 0.2 | 1.9 s | 2.7 s |
+| 10 | 0.2 | 9.3 s | 10.8 s |
+| 20 | 0.2 | 6.8 s | 10.5 s |
+| 10 | 1 | 1.8 s | 3.1 s |
+| 20 | 1 | 3.4 s | 13.8 s |
+
+The worker's CPU limit is what a higher start limit runs into first: with 1 CPU, 10 a second slow the median by 0.1 seconds. Recording the 20,000 announcements in one transaction took 2 to 5 seconds.
 
 Order between deliveries is not promised, as today (a redelivered message already came later). The receivers that write state guard it in SQL (`UpsertIfReplaceable`).
 
@@ -213,10 +227,10 @@ Database connections: 21 of 37 always on until step 6, then 18 (`event-consumer`
 
 ## Risks / Trade-offs
 
-- [A very large draw takes long to deliver: 20,000 entries with 4 receivers each take over an hour at 20 starts a second, so the undelivered alert opens for a backlog that is draining] → Accepted: production has had no lottery entry yet (the stream `LOTTERY_ENTRY` is at 0). Other announcements do not wait (decision 4). Record the production numbers in task 5.5. A sale of 100,000 entries or more needs a new measurement first.
+- [A very large draw takes long to deliver: at 5 starts a second, 20,000 entries are handed out in 67 minutes and their 3 receivers on `deliveries` run in 3 hours and 20 minutes, so the undelivered alert opens for a backlog that is draining] → Accepted: production has had no lottery entry yet (the stream `LOTTERY_ENTRY` is at 0). Other announcements do not wait (decision 4). Before the first large sale, raise the CPU limit of `workflow-worker` to 1 and both start limits to 10, which halves these times, and measure again for 100,000 entries or more.
 - [`enqueue_workflow` is a function of a library, and an upgrade may change it] → Its parameters are passed by name, and the integration tests of decision 2 run against the schema of the pinned version.
 - [A release rolls every workload at once, and each holds two pools for minutes] → As today; the API servers retry. The change makes three releases, and the margin grows by 3 connections after step 6.
-- [Deliveries take connections of the worker, which also runs payments] → The start limits of `announcements` and `deliveries` are set by measurement with payments running (task 5.5).
-- [The worker holds an original of up to 10 MiB and its variants in memory; its limit is 256 MiB] → The worker works on one image at a time (decision 5), and task 5.4 measures the peak with several images waiting and other workflows running.
+- [Deliveries take connections of the worker, which also runs payments] → The start limits of `announcements` and `deliveries` were set by measurement with payments running (decision 4).
+- [The worker holds an original of up to 10 MiB and its variants in memory; its limit is 256 MiB] → The worker works on one image at a time (decision 5), and task 5.4 measured the peak: five originals of 10 MiB waiting at once, processed through the client, add 56 MiB. With the 73 MiB of 600 other runs that is about 130 MiB, so the limit stays.
 - [Whoever takes over `series-image-processor` can still look up names in the cluster's DNS, which also resolves internet names, and could pass data out inside such lookups] → Accepted: the process holds no credential, so there is nothing to pass out but the images sent to it. Task 4.3 found every connection closed except the telemetry collector and DNS, including those to the cluster's nodes and the metadata server.
 - [A product analytics outage leaves runs waiting for up to an hour between tries] → They have their own queue, which limits starts only.
