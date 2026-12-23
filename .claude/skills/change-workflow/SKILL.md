@@ -36,7 +36,8 @@ to keep `--store` on every command.
 
 ## 1. Before propose writes anything (parent)
 
-Look for `mcp__ccd_session__start_session` with ToolSearch: section 3 needs it. A local session created before
+In a local session, look for `mcp__ccd_session__start_session` with ToolSearch: section 3 needs it (a cloud
+thread never has it and follows the fallback in section 3). A local session created before
 2026-12-09 does not have it, even after the app is updated (checked on 2026-12-23: none of the sessions
 created up to 2026-12-08 were offered it, all later ones were). When it is missing, tell the owner now and ask
 them to open a new session for the change, with a prompt that names the change and what was decided.
@@ -71,11 +72,13 @@ logs for a week) is not a task: file it as an issue.
    - build the page that explains the plan with the `plannotator-effective-html:html` skill, in Japanese,
      with large diagrams and little text: what changes for whom, the order of work by repository, what the
      owner has to do by hand, the preview and approval decisions. **Show it to the owner as soon as it is
-     built**, so they read while the reviews run, and name the reviews that are still running.
+     built**, so they read while the reviews run. Say which reviews are still running, and that OK merges the
+     plan and starts the implementation sessions once those are answered.
 3. Fix the findings. When a fix changes what the page says, update the page, mark what changed and show it
    again.
-4. Ask for OK, saying that OK merges the plan and starts the implementation sessions. An OK given while a
-   review runs holds unless a finding then changes what the owner agreed to; ask again only about that.
+4. Ask for OK unless the owner already gave it. An early OK holds unless a finding then changes what the
+   owner agreed to; ask again only about that. Whenever the OK came, merge only after CI is green and every
+   finding of the reviews is fixed or answered.
 
 Do not merge or start anything before the owner answers.
 
