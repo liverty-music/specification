@@ -47,7 +47,8 @@ Experiments, on the local PostgreSQL 2026-12-23 (a laptop; production's `db-f1-m
 
 - workflow name `receive:<receiver>`, workflow id `receive:<receiver>:<announcement id>`;
 - input: the announcement's id, subject, time, `about`, trace context, and the payload in binary protobuf (base64 in JSON). The trace travels in the input because the SQL function has no parameter for workflow attributes;
-- deadline 7 days.
+- deadline 7 days;
+- priority: the position of the announcement in the list it was recorded with (decision 4).
 
 It handles one and many announcements with one statement, and works the same inside and outside a workflow step.
 
@@ -67,7 +68,7 @@ A test checks the grants by role (`migration_grants_integration_test.go`) and th
 
 ### 3. One table of receivers
 
-One Go table replaces the behavior tables, the 16 Stream manifests and the 41 Consumer manifests. A row has: receiver name, subjects, queue, application (decision 5). The announcers read it to know what to register. The process that runs the receivers compares it with its handlers when it starts, and stops with the name of the receiver when one is missing on either side.
+One Go table replaces the behavior tables, the 16 Stream manifests and the 41 Consumer manifests. A row has: receiver name, subjects, queue, application (decision 5). The announcers read it to know what to register. The process that runs the receivers checks, when it starts, that it has a handler for each of its rows, and stops with the name of the receiver when one is missing. A handler without a row is allowed: a receiver that is being removed needs it (below).
 
 Adding a receiver is one row and one handler. While a release rolls out, an API server may register a receiver that the old worker does not know. The old worker logs an error and leaves the run `PENDING`; the new worker takes it up at its start, because the executor id is fixed (`queue.go` `startDequeuedWorkflows`, recovery at launch). **Removing** a receiver takes two releases: first its row, then, when no run of it is left, its handler. The table's doc comment says so.
 
@@ -83,6 +84,8 @@ Adding a receiver is one row and one handler. While a release rolls out, an API 
 
 All of them limit starts, not running workflows, as `AGENTS.md` "Durable workflows" requires: a run waiting an hour for its next try must not hold a place. Today NATS hands a receiver one message at a time, which is what paced the external calls. One image can need most of the memory of the series image process, so that process also handles one image at a time with a lock held only while an attempt runs, not while a run waits for its next try.
 
+Receivers share queues, so a draw that announces 20,000 results at once must not make the confirmation of the next paid Order wait behind it. DBOS starts the lowest `priority` first, then the oldest (`system_database.go`, `ORDER BY priority ASC, created_at ASC`), on every queue. The priority of a delivery is therefore the position of its announcement in the list it was recorded with: an announcement made alone has position 1 and starts before all but the first of a large list. A queue per receiver, as the durables are today, would give the same result with 40 queues to poll.
+
 Order between deliveries is not promised, as today (a redelivered message already came later). The receivers that write state guard it in SQL (`UpsertIfReplaceable`).
 
 ### 5. The series image process is its own DBOS application
@@ -92,6 +95,8 @@ It keeps its name, `series-image-consumer`, its image, its database role and its
 It is always on with 1 replica. Its pool grows from 1 to 3 connections (experiment 5), and its role gets the rights a DBOS application needs on schema `dbos`. This is no wider than today in effect: the role already reads and writes every product table.
 
 The scheduled jobs of the worker (`report-workflows-needing-admin`, `delete-old-workflows`) list only the worker's application by default. They must name both applications (`WithFilterApplicationName`), so a failed image reaches the same alert and old records are deleted by the same job.
+
+`Client.Fork` gives every fork the worker's `ApplicationVersion` today. A fork of an image run would then wait forever, because a process starts only the runs of its own version. It must keep the version of the run it forks. `Resume` keeps the version already.
 
 Alternatives: run it in the worker (loses the isolation the owner decided to keep); a second `dbos` schema for it (real isolation of rights, but every DBOS upgrade would migrate two schemas; it belongs to the least-privilege change if wanted).
 
@@ -107,7 +112,8 @@ A repeated send has the same `uuid` and time, which PostHog uses to keep one eve
 
 ### 7. What an admin sees
 
-- The gauge `event_delivery.oldest_undelivered_age_seconds` keeps its name and its alert (above 600 seconds). It now measures the oldest `receive:*` workflow still `ENQUEUED`, in both applications. While both paths run (step 2 below) it is the larger of this and the outbox's.
+- The gauge `event_delivery.oldest_undelivered_age_seconds` keeps its name and its alert (above 600 seconds). It now measures the oldest `receive:*` workflow that has not started, in both applications: one that is `ENQUEUED`, or one that is `PENDING` for a receiver that is not in the table of the worker that reports (an old worker took it, decision 3). While both paths run (step 2 below) it is the larger of this and the outbox's.
+- The worker both runs receivers and reports the gauge, so a worker that does not run at all reports nothing, and the alert, which only compares a value, stays silent. The forwarder has the same gap today. The alert gets a second condition: the gauge is absent for 10 minutes.
 - A delivery that failed appears in **Workflow Needs Admin** with the receiver in its name, and the existing runbook resumes it.
 - The alerts on the poison queue, the JetStream backlog and the event consumer's errors go.
 
@@ -119,6 +125,10 @@ A workflow record is kept 30 days, or until an admin resolves it. The input of a
 
 - **Preview: no.** Nothing on a screen changes, and the preview lane writes to the production database, so it cannot show a delivery separately.
 - **Approval before archive: yes.** The change carries the payment and ticket flows and removes infrastructure.
+
+## Scenarios without a test of their own
+
+@spec-manual components/infrastructure/backend/process/event-delivery "Workflow worker stopped" -- the absence condition of the alert policy on `event_delivery.oldest_undelivered_age_seconds`, read in production after task 5.5
 
 ## Migration Plan
 
@@ -135,7 +145,7 @@ Database connections: 21 of 37 always on today, 23 during steps 1 to 3, 21 after
 
 ## Risks / Trade-offs
 
-- [A very large draw registers its deliveries in one transaction: 80,000 took 13 s locally, and running them at 20 a second takes over an hour] → Accepted: production has had no lottery entry yet (the stream `LOTTERY_ENTRY` is at 0), and the draw is a workflow, not a request. Record the production numbers in task 2.8. A sale of 100,000 entries or more needs a new measurement first.
+- [A very large draw registers its deliveries in one transaction: 80,000 took 13 s locally, and running them at 20 a second takes over an hour, so the undelivered alert opens for a backlog that is draining] → Accepted: production has had no lottery entry yet (the stream `LOTTERY_ENTRY` is at 0), and the draw is a workflow, not a request. Record the production numbers in task 2.8. A sale of 100,000 entries or more needs a new measurement first.
 - [`enqueue_workflow` is a function of a library, and an upgrade may change it] → Its parameters are passed by name, and the integration tests of decision 2 run against the schema of the pinned version.
 - [A release rolls every workload at once, and each holds two pools for minutes; the margin is 2 connections smaller in steps 1 to 3] → The API servers retry; the period lasts one release.
 - [Deliveries take connections of the worker, which also runs payments] → The start limit of `announcements` is set by measurement with payments running (task 2.8).

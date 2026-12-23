@@ -31,6 +31,6 @@ None.
 ## Impact
 
 - **backend**: `internal/infrastructure/messaging`, `internal/adapter/event`, `internal/infrastructure/workflow`, the PostHog client, `internal/di`, `cmd/worker`, `cmd/consumer`, one migration that adds a function and one that drops `watermill_events_outbox`. The watermill and NATS modules go.
-- **cloud-provisioning**: `event-consumer`, both ScaledObjects, the namespaces `nats` and `keda`, the settings and connection budget of `series-image-consumer`, four alert policies, the runbooks.
+- **cloud-provisioning**: `event-consumer`, both ScaledObjects, the namespaces `nats` and `keda`, the settings and connection budget of `series-image-consumer`, the alert policies on NATS and the event consumer, the runbooks.
 - **specification**: `docs/event-delivery-design.md` is rewritten.
 - **Out of scope**, each a change of its own: resale and admission timing, one Event row per concert, least-privilege database roles, optimistic locking.

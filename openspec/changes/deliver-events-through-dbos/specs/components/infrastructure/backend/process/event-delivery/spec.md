@@ -16,7 +16,7 @@ A receiver that records an event in product analytics SHALL end as successful on
 
 ### Requirement: Every receiver of an announcement can be run
 
-A process that handles announcements SHALL NOT start when one of the receivers it is responsible for has no code to run, or when it has code for a receiver that no announcement names. The failure SHALL name the receiver.
+A process that handles announcements SHALL NOT start when one of the receivers it is responsible for has no code to run. The failure SHALL name the receiver.
 
 #### Scenario: Receiver without code
 
@@ -25,7 +25,7 @@ A process that handles announcements SHALL NOT start when one of the receivers i
 
 ### Requirement: An announcement reaches each of its receivers at least once under one id
 
-Every recorded announcement SHALL be delivered to each of its receivers, also when a backend process stops between recording and delivery. The deliveries to different receivers SHALL be independent: a receiver that fails or waits SHALL NOT keep the announcement from another receiver, and SHALL NOT keep later announcements from any receiver. The id an announcement gets when it is recorded SHALL be the id of every delivery of it. Receivers SHALL treat deliveries with the same id as one announcement.
+Every recorded announcement SHALL be delivered to each of its receivers, also when a backend process stops between recording and delivery. The deliveries to different receivers SHALL be independent: a receiver that fails or waits SHALL NOT keep the announcement from another receiver, and SHALL NOT keep later announcements from any receiver. An announcement recorded alone SHALL NOT wait for the many announcements that one operation recorded together before it. The id an announcement gets when it is recorded SHALL be the id of every delivery of it. Receivers SHALL treat deliveries with the same id as one announcement.
 
 #### Scenario: Process stops before delivery
 
@@ -37,6 +37,11 @@ Every recorded announcement SHALL be delivered to each of its receivers, also wh
 - **WHEN** an announcement has two receivers, one of them keeps failing, and a second announcement of the same event is recorded
 - **THEN** the other receiver handles both announcements without waiting for the failing one
 
+#### Scenario: Paid Order after a large draw
+
+- **WHEN** a draw records the results of 20,000 LotteryEntries, and an Order is paid while their deliveries are still waiting
+- **THEN** the receivers of the paid Order start before the waiting results have all been delivered
+
 #### Scenario: Delivered twice
 
 - **WHEN** a receiver's process stops after the receiver acted on an announcement and before that was recorded, and the announcement is delivered to it again with the same id
@@ -44,12 +49,17 @@ Every recorded announcement SHALL be delivered to each of its receivers, also wh
 
 ### Requirement: A delivery that does not start is reported
 
-A delivery whose receiver has not started 10 minutes after the announcement was recorded SHALL be reported for an admin, with the receiver, the event and the time it was recorded. This SHALL hold for the receivers of every process that handles announcements.
+A delivery whose receiver has not started 10 minutes after the announcement was recorded SHALL be reported for an admin, with the receiver, the event and the time it was recorded. This SHALL hold for the receivers of every process that handles announcements, also when the process that runs them does not run at all.
 
 #### Scenario: Series image process stopped
 
 - **WHEN** the series image process is stopped for 10 minutes after a SeriesImage was attached to a Series
 - **THEN** an admin is alerted, and the image is processed once the process runs again
+
+#### Scenario: Workflow worker stopped
+
+- **WHEN** no workflow worker runs for longer than 10 minutes
+- **THEN** an admin is alerted
 
 ## MODIFIED Requirements
 
