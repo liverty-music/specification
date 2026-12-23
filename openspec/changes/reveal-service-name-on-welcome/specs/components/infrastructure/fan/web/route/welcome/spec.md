@@ -83,11 +83,11 @@ Each tab SHALL be at least 48px high, SHALL state its name and whether it is sel
 
 ### Requirement: The visitor can pause the opening film
 
-The opening SHALL offer a pause control of at least 48×48px with a localized name. Pausing SHALL hold the picture as it is, and activating the control again SHALL continue from that picture. Selecting a tab SHALL end the pause. The control SHALL NOT be shown while no film moves.
+The opening SHALL offer a pause control of at least 48×48px with a localized name. Pausing SHALL hold the picture as it is, and activating the control again SHALL continue from that picture. Selecting a tab SHALL end the pause. The control SHALL stay shown while the film is paused, and SHALL NOT be shown when no film plays: under reduced motion, or while the name is shown as text.
 
 #### Scenario: Pause and continue
 - **WHEN** the visitor pauses the film and activates the control again 10 seconds later
-- **THEN** the picture did not change in those 10 seconds and continues from where it stood
+- **THEN** the control stayed on the screen, the picture did not change in those 10 seconds, and it continues from where it stood
 
 #### Scenario: A tab ends the pause
 - **WHEN** the film is paused and the visitor selects another tab
