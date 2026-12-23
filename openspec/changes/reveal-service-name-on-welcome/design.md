@@ -61,7 +61,7 @@ The letters of the film are drawn from the same Righteous face (`document.fonts.
 - **Scroll** uses `scrollIntoView` without a behaviour, like `scrollToPreview`; the scroller's CSS decides between smooth and instant.
 - The controls keep clear of the device's safe area.
 
-**Found while implementing (2026-12-23).** In the prototype a tap only strengthened the bleed; no approved film used the tapped point. The spec asks for a burst from that point, so for the half second of a tap the bleed runs along the rays from it.
+**Found while implementing (2026-12-23).** In the prototype a tap only strengthened the bleed; no approved film used the tapped point. The spec asks for a burst from that point, so for the half second of a tap the bleed runs along the rays from it, also when the film bleeds by itself meanwhile.
 
 ### 5. The film's clock
 
@@ -73,11 +73,19 @@ Leaving the route stops the loop and frees the context (`WEBGL_lose_context`), s
 
 ### 6. Resolution follows the drawing time, not the display's rate
 
-The buffers start at the device's pixel ratio, at most 1.75 and at most 2.1 million pixels. After every 24 pictures, or fewer when they take longer than 0.6 seconds, the renderer looks at the median interval. When it is above 21 ms, the resolution goes down by a factor of 0.82, to about 0.4 of the start at the lowest. When three steps bring no gain of 15%, the display itself is slow: the resolution goes back to where it was, and the display's interval becomes the new normal. On such a display the picture is softer while the rule finds this out: four windows of 24 pictures, 2.4 seconds at 40 Hz.
+The buffers start at the device's pixel ratio, at most 1.75 and at most 2.1 million pixels. After every 24 pictures, or fewer when they take longer than 0.6 seconds, the renderer looks at the median interval, and moves the resolution by a factor of 0.82, to about 0.4 of the start at the lowest.
 
-The last rule comes from a defect seen on 2026-12-23: a laptop on battery refreshed at 41 Hz, and the prototype dropped to 37% resolution for nothing. The rule is a pure function of the intervals and is unit-tested with simulated devices.
+- **Late.** Above 21 ms the resolution goes one step down.
+- **In time.** After two windows in time it goes one step up. When the pictures are late again before that step has lasted 16 windows, it goes back down, and the next try waits four times longer.
+- **No gain.** When three steps bring no gain of 15%, or at the lowest resolution, the full resolution is tried for one window. If it is as fast, the display itself is slow: the full resolution stays. If it is slower, the device goes back. Either way 1.25 times the pace it can keep becomes the new limit, until it is seen to do better.
 
-After two windows in time the resolution goes back up by one step. When the pictures are late again before that step has lasted 16 windows, it goes back down, and the next try waits four times longer. This and the median come from v1.210.0 in production: the scripts of the starting app held up single pictures for 100 to 800 ms, the mean took that for a slow device, and the picture stayed at 45% of its resolution.
+On a slow display the picture is softer while the rule finds this out: five windows of 24 pictures, 3 seconds at 40 Hz.
+
+The rule is a pure function of the intervals and is unit-tested with simulated devices. Three findings shaped it:
+
+- A laptop on battery refreshed at 41 Hz, and the prototype dropped to 37% resolution for nothing (2026-12-23).
+- In v1.210.0 in production, the scripts of the starting app held up single pictures for 100 to 800 ms. The rule took the mean and only ever lowered the resolution, so the picture stayed at 45%.
+- In v1.210.1, a slow display whose first pictures the starting app held up stayed at 37%: the end of the busy start looked like a gain of the smaller picture. A gain now begins the count of the three steps anew. In a simulation of 48 kinds of busy starts with 300 runs each, the full resolution was back 3.9 seconds after the start was over at the latest.
 
 ### 7. The flash limit is measured in CI
 
