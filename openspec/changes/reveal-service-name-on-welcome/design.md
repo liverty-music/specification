@@ -113,7 +113,18 @@ Both events are sent by **frontend** and are added to `docs/analytics/event-cata
 ### 10. How it ships
 
 - **Preview: no.** The release goes straight to production. A reworked main screen would normally go to the preview hostname first; the owner decided against it on 2026-12-23, because the product has no users yet.
-- **Approval before archive: needed.** The change alters the UI, and CI cannot judge the picture or a real phone's speed. The owner looks at `https://liverty-music.app/welcome` on a PC and an Android phone: the six films, how smoothly they run on the phone, and the way down to the demo.
+- **Approval before archive: needed.** The change alters the UI, and CI cannot judge the picture or a real phone's speed. The owner looks at `https://liverty-music.app/welcome` on a PC and an Android phone: the six films, how smoothly they run on the phone, the way down to the demo, and a first visit on a slow network (decision 11).
+
+### 11. A first visit on a slow network starts
+
+The owner found it in the check of v1.210.2, and it was reproduced on production (Slow 4G, empty cache): the page shows "config.json: timeout". Two causes, both older than the opening:
+
+- **The limit ran past the answer.** `config-prefetch.js` starts the request with `AbortSignal.timeout(5000)`, but the answer is read by the app's entry script, after it has loaded. The signal also aborts reading the body, so an answer that arrived in 0.6 s was thrown away when the script took more than 5 s. The limit must end when the whole answer has arrived.
+- **The stylesheet carries the ticket fonts.** Since the Bun build (v1.206.6) the entry stylesheet embeds them as data: URLs: 872 kB with brotli, of which 32 kB is left without them (measured on production v1.210.2, 2026-12-24). The fonts become files of their own, loaded only when something draws with them. The budget of 50 kB is checked in the build, like the JavaScript budget.
+
+The embedded fonts were also what made a virtual ticket keep its typefaces without a connection: the service worker precaches scripts, stylesheets and pages, not font files. The precache therefore takes the ticket fonts too. The service worker downloads them after the first screen, so they do not delay it.
+
+*Alternative: only raise the 5 seconds.* A first visit on a slow network would still download 872 kB before the first screen, and a slower network would fail the same way.
 
 ## Risks / Trade-offs
 
