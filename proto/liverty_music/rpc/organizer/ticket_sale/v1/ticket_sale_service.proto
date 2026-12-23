@@ -107,10 +107,9 @@ service TicketSaleService {
 
   // SetVerificationRequirement changes whether fans taking part in one of the
   // caller's sales must hold an Active IdentityVerification: none, VERIFIED_ANY
-  // (admits the driver's-licence fallback) or JPKI_ONLY. It may be changed at
-  // any time, whether or not the window is open and whether or not the sale is
-  // drawn; entries and checkouts already made are not re-checked. The updated
-  // sale is returned naming its events.
+  // (admits the driver's-licence fallback) or JPKI_ONLY. It may be changed
+  // until the sale's start time. The updated sale is returned naming its
+  // events.
   //
   // Possible errors:
   // - INVALID_ARGUMENT: The ticket_sale_id is missing or malformed, or the
@@ -118,7 +117,8 @@ service TicketSaleService {
   // - NOT_FOUND: The sale does not exist.
   // - PERMISSION_DENIED: The sale's Series is owned by another Organizer, or
   //   any organizer-console authorization failure.
-  // - FAILED_PRECONDITION: The caller's own Organizer has been deactivated.
+  // - FAILED_PRECONDITION: The sale has opened, or the caller's own Organizer
+  //   has been deactivated.
   // - UNAUTHENTICATED: The request lacks valid authentication credentials.
   rpc SetVerificationRequirement(SetVerificationRequirementRequest) returns (SetVerificationRequirementResponse);
 }

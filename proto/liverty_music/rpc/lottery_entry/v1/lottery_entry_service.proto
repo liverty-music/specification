@@ -95,7 +95,9 @@ service LotteryEntryService {
   //   already has another entry in the sale for the stock's event, the
   //   application no longer fits the event, the sale's end time has passed,
   //   or the TicketStock no longer exists.
-  // - UNAVAILABLE: Card payments are temporarily unavailable.
+  // - UNAVAILABLE: Card payments are temporarily unavailable, or the entry is
+  //   still being completed. Confirm the same card authorization again to get
+  //   the outcome.
   rpc Confirm(ConfirmRequest) returns (ConfirmResponse);
 
   // ListByTicketSale returns the caller's entries in a LOTTERY sale, at most

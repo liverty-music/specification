@@ -134,9 +134,9 @@ service CheckoutService {
   //   the concert is not published (for example cancelled), the Checkout has
   //   no card authorization, the card was not authenticated, or the card could no
   //   longer be charged (the tickets were given back). Nothing was charged.
-  // - UNAVAILABLE: Card payments or issuance were temporarily unavailable. A
-  //   committed Checkout is finished in the background; Get reports it once
-  //   its Order is issued.
+  // - UNAVAILABLE: Card payments or issuance were temporarily unavailable, or
+  //   the purchase is still being completed. A committed Checkout is finished
+  //   in the background; Get reports it once its Order is issued.
   rpc Confirm(ConfirmRequest) returns (ConfirmResponse);
 }
 

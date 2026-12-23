@@ -58,12 +58,16 @@ service OrderService {
   //
   // Possible errors:
   // - FAILED_PRECONDITION: The Order is not refundable in its current state
-  //   (e.g. not paid), or the reason is CANCELLATION and the Order's Event is
-  //   not CANCELLED. No money moves in either case.
+  //   (e.g. not paid), the reason is CANCELLATION and the Order's Event is
+  //   not CANCELLED, or a resale of the Order's Tickets is being completed. No
+  //   money moves in any of these cases.
   // - INVALID_ARGUMENT: The order_id is missing/malformed or the reason is
   //   UNSPECIFIED.
   // - NOT_FOUND: No such Order.
   // - UNAUTHENTICATED: The request lacks valid admin credentials.
+  // - UNAVAILABLE: The payment provider could not be reached, or the refund is
+  //   still being completed. A refund that was started is finished in the
+  //   background; asking again never refunds twice.
   rpc Refund(RefundRequest) returns (RefundResponse);
 }
 
