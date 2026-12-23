@@ -30,9 +30,9 @@ Every backend task that closes a gap ships a test that fails before the fix and 
 - [x] 4.5 Dispute settles on `in-order` by Order (usecase/dispute/settle). Verify two partial Disputes settled at once.
 - [x] 4.6 Measure confirms per second at 200 waiting Confirms with a Stripe double that takes 500 ms; set the limits of the payment queues and the worker's connections from the result, and record both in design.md (decision 11).
 - [x] 4.7 Update backend `AGENTS.md`: the two rules, `Transactor`, the lock table, the queue `in-order`. Extend the Stripe Sandbox E2E to a lottery Confirm, a refund and a tier change through the workflows.
-- [ ] 4.8 Merge, run the Stripe Sandbox E2E, release, and verify read-only in production: the migration is applied, all backend images run the release, the new queue is registered, and no workflow needs an admin.
-- [ ] 4.9 Read in production, read-only, whether a cancelled run without a queue is left. Resolve each one with the runbook `workflow-needs-admin.md` first (resume and delete are the owner's to approve), then remove `QueueOfWorkflow` and the comments and test that say DBOS clears the queue (design decision 6). Verify that a cancelled run an admin resumes or forks keeps its queue and its partition key.
-  - 2026-12-23: production holds no workflow in any status but SUCCESS, so `QueueOfWorkflow` was removed in the first PR already (backend#1119). Read once more after the release.
+- [x] 4.8 Merge, run the Stripe Sandbox E2E, release, and verify read-only in production: the migration is applied, all backend images run the release, the new queue is registered, and no workflow needs an admin.
+- [x] 4.9 Read in production, read-only, whether a cancelled run without a queue is left. Resolve each one with the runbook `workflow-needs-admin.md` first (resume and delete are the owner's to approve), then remove `QueueOfWorkflow` and the comments and test that say DBOS clears the queue (design decision 6). Verify that a cancelled run an admin resumes or forks keeps its queue and its partition key.
+  - 2026-12-23: production holds no workflow in any status but SUCCESS, so `QueueOfWorkflow` was removed in the first PR already (backend#1119). Read again after the release of v1.192.0 the same day: 106,677 runs, all SUCCESS, none without a queue.
 
 ## 5. frontend: the new blocker and the Sales tab (stories/delete-my-account, components/infrastructure/organizer/web/route/event)
 
