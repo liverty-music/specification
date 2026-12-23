@@ -16,11 +16,9 @@
 - [ ] 3.4 Update the E2E tests, the smoke test and the scripts that expect the headline or the buttons on the first screen (`git grep -l "welcome-see-preview\|welcome-get-started\|welcome-login" e2e scripts`), and add an E2E test that runs under the production Content-Security-Policy: Welcome opens, `data-drawn` becomes true, another tab is selected, the scroll control leads to the headline, and the demo is reached; verify it covers "First sight of Welcome", "The scroll control leads to Screen 1", "Scrolling before the name is complete", "Reduced motion jumps" and, with WebGL2 switched off, "The browser cannot draw the film"
 - [ ] 3.5 Look at the built app in a browser at 412×860 and 1920×1080, from the opening to the demo, with and without preview data and with reduced motion; verify no console error, no sideways scroll, the controls clear of the picture's letters, and at most 16.7 ms per picture for Horizon at 1920×1080 on the development PC, and attach screenshots to the PR
 
-## 4. frontend: preview and release
+## 4. frontend: release
 
-- [ ] 4.1 Merge, wait for the image of the merge commit, and publish a pre-release; verify that the candidate is rolled out, the smoke test passes against `https://preview.liverty-music.app`, and the opening reports `data-drawn="true"` there
-- [ ] 4.2 (Owner) Look at `https://preview.liverty-music.app/welcome` on a PC and an Android phone: the six films, how smoothly they run on the phone, the way down to the demo; approve the promotion or say what to change
-- [ ] 4.3 Promote the release; verify on `https://liverty-music.app/welcome` that the opening plays Horizon, the tabs switch the film, and PostHog receives `welcome.film.selected` and `welcome.hero.viewed`
+- [ ] 4.1 Merge, wait for the image of the merge commit, and publish a release; verify on `https://liverty-music.app/welcome` that the opening reports `data-drawn="true"`, plays Horizon and switches the film with the tabs, and that PostHog receives `welcome.film.selected` and `welcome.hero.viewed`
 
 ## 5. specification: the spec's Purpose
 

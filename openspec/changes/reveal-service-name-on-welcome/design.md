@@ -96,20 +96,19 @@ Both events are sent by **frontend** and are added to `docs/analytics/event-cata
 
 ### 10. How it ships
 
-- **Preview: yes.** It is a reworked main screen, and CI cannot judge the picture or a real phone's speed. The release is published as a pre-release, the owner looks at `https://preview.liverty-music.app` on a PC and an Android phone, and approves the promotion in the frontend session.
-- **Approval before archive: covered by the preview approval.** The change alters the UI, and the owner approves exactly that on the preview hostname, so no second approval is asked.
+- **Preview: no.** The release goes straight to production. A reworked main screen would normally go to the preview hostname first; the owner decided against it on 2026-12-23, because the product has no users yet.
+- **Approval before archive: needed.** The change alters the UI, and CI cannot judge the picture or a real phone's speed. The owner looks at `https://liverty-music.app/welcome` on a PC and an Android phone: the six films, how smoothly they run on the phone, and the way down to the demo.
 
 ## Risks / Trade-offs
 
 - **The text and the buttons move one screen further down.** A visitor who does not scroll never reads what the service does, and a returning fan scrolls past two screens to `[Log In]` → a scroll control, a snap to the next screen, and `welcome.hero.viewed` to see it in numbers. This follows from the owner's decision to give the first screen to the name.
-- **An old phone may be too slow even at the lowest resolution** → the film keeps its duration and skips pictures; the owner checks a real Android phone on the preview.
+- **An old phone may be too slow even at the lowest resolution** → the film keeps its duration and skips pictures; the owner checks a real Android phone in production before the archive.
 - **Every visitor sees the names of the films** → decided by the owner; the tabs can later be removed without touching the films.
 - **Battery** → the loop runs only while the opening is in view, and the pause control stops it.
 - **Software WebGL is slow in CI** → E2E tests wait for `data-drawn`, never for a time, and tests that are not about the opening scroll past it at once.
-- **While the pre-release waits on the preview, no other fan-web release can go out** → ask for the approval as soon as the candidate is rolled out.
 
 ## Migration Plan
 
 1. Merge the catalogue entries (specification), then the frontend change.
-2. Publish a frontend pre-release and check it on the preview hostname; the owner approves; promote it.
-3. To go back: abort the candidate before the promotion, or revert the pin bump after it (cloud-provisioning `docs/runbooks/prod-image-tag-pinning.md`). No data is involved.
+2. Publish a frontend release and check it in production.
+3. To go back: revert the pin bump (cloud-provisioning `docs/runbooks/prod-image-tag-pinning.md`). No data is involved.
