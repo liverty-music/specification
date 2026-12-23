@@ -6,9 +6,9 @@ A backend task that replaces a mechanism moves the tests of the scenarios it tak
 
 ## 2. cloud-provisioning: a service account for the workflow worker
 
-- [ ] 2.1 Pulumi: service account `workflow-worker` with the project roles the worker uses today through `fan-api`, its database user, and `objectAdmin` on both buckets. `fan-api` gets nothing new. Verify with `pulumi preview` that resources are only added.
+- [x] 2.1 Pulumi: service account `workflow-worker` with the project roles the worker uses today through `fan-api`, its database user, and `objectAdmin` on both buckets. `fan-api` gets nothing new. Verify with `pulumi preview` that resources are only added.
 - [ ] 2.2 **Owner:** run the production `pulumi up` for 2.1. Verify that the database user exists.
-- [ ] 2.3 Move `POSTHOG_API_HOST` and `POSTHOG_PROJECT_API_KEY` of `workflow-worker` out of `event-consumer-config`, in base and every overlay. Verify that the rendered prod manifest gives the worker the same two values and names `event-consumer-config` nowhere in its Deployment.
+- [x] 2.3 Move `POSTHOG_API_HOST` and `POSTHOG_PROJECT_API_KEY` of `workflow-worker` out of `event-consumer-config`, in base and every overlay. Verify that the rendered prod manifest gives the worker the same two values and names `event-consumer-config` nowhere in its Deployment.
 
 ## 3. backend: first release, the image process (components/infrastructure/backend/process/series-image-isolation)
 
