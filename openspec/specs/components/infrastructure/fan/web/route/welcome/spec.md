@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Presents the guest-facing landing page that introduces the product, offers passkey sign-in, lets a visitor switch language, and previews a live interactive timetable demo before redirecting already-authenticated users on to their timetable.
+Presents the guest-facing landing page that opens with the service name on a screen of its own, introduces the product, offers passkey sign-in, lets a visitor switch language, and previews a live interactive timetable demo before redirecting already-authenticated users on to their timetable.
 
 ## Requirements
 
