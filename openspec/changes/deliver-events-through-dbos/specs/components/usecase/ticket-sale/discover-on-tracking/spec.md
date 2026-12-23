@@ -30,11 +30,11 @@ DiscoverOnTracking SHALL read the journey's event as a concert (Concert.ListByID
 
 ### Requirement: A failure is retried without affecting the journey
 
-When the concert cannot be read because the database is unavailable, DiscoverOnTracking SHALL fail with Unavailable, so the announced status change is processed again. A search that fails with Unavailable or DeadlineExceeded SHALL be made again after a minute and then after two more, at most 3 times in all, because the external service bills a search that times out; when the third fails, the discovery for that artist SHALL fail with Internal and the text of that failure, and the daily run searches the series again. On a retry DiscoverForArtist does not search again a series whose search was already recorded. The journey has already been stored and answered, and no failure here SHALL change it.
+When the concert cannot be read because the database is unavailable, DiscoverOnTracking SHALL fail with Unavailable, so the announced status change is processed again. A search that fails with Unavailable or DeadlineExceeded SHALL be made again after a minute and then after two more, at most 3 times in all, because the external service bills a search that times out; when the third fails, or a search fails for another reason, the discovery for that artist SHALL end with the text of that failure as its result and SHALL NOT be reported for an admin, who could do nothing about it: the daily run searches the series again. On a retry DiscoverForArtist does not search again a series whose search was already recorded. The journey has already been stored and answered, and no failure here SHALL change it.
 
 #### Scenario: Search fails
 - **WHEN** the search for the tracked event's artist fails with Unavailable three times
-- **THEN** the discovery for that artist fails with Internal and the text of the failure, the fan's journey stays Tracking, and the search is not made a fourth time
+- **THEN** the discovery for that artist ends with the text of the failure, no admin is told, the fan's journey stays Tracking, and the search is not made a fourth time
 
 #### Scenario: Search fails for the moment
 - **WHEN** the search for the tracked event's artist fails with Unavailable and succeeds a minute later
