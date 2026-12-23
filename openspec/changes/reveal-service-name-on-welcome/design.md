@@ -52,12 +52,16 @@ The opening holds the name as real text in Righteous, sized to the width of the 
 
 The letters of the film are drawn from the same Righteous face (`document.fonts.load`). When the face does not arrive within 3 seconds, WebGL2 is missing, a shader fails or the context is lost and not restored within 3 seconds, the text stays or returns, the tabs and the pause control are not rendered, and the cause is logged through `ILogger` as a warning. There is no silent `catch`.
 
+**Found while implementing (2026-12-23).** A browser without a graphics processor still offers WebGL2, drawn in software. At a phone's size a picture then takes about a second, and the page answers no tap meanwhile: eight existing E2E tests of Welcome timed out. The renderer therefore refuses such a context (`failIfMajorPerformanceCaveat`, and the renderer's name, because browsers do not refuse every one), and the visitor reads the name as text. The tests of the film lift this refusal, as no CI machine has a graphics processor.
+
 ### 4. The controls
 
 - **Tabs.** A radio group in the shape of Material 3 tabs, like `welcome-language-picker`: native radio inputs give the single choice, the arrow keys and the selected state. ARIA tabs are not used because no tab panel exists: the picture is hidden from assistive technology. A radio that is already checked fires no `change`, so replaying listens to the label's click. The implementer looks up the sizes and colours of M3 tabs in the `m3-design` skill.
 - **Pause** toggles its label between pause and play.
 - **Scroll** uses `scrollIntoView` without a behaviour, like `scrollToPreview`; the scroller's CSS decides between smooth and instant.
 - The controls keep clear of the device's safe area.
+
+**Found while implementing (2026-12-23).** In the prototype a tap only strengthened the bleed; no approved film used the tapped point. The spec asks for a burst from that point, so for the half second of a tap the bleed runs along the rays from it.
 
 ### 5. The film's clock
 
@@ -69,9 +73,11 @@ Leaving the route stops the loop and frees the context (`WEBGL_lose_context`), s
 
 ### 6. Resolution follows the drawing time, not the display's rate
 
-The buffers start at the device's pixel ratio, at most 1.75 and at most 2.1 million pixels. After every 24 pictures the renderer looks at the mean interval. When it is above 21 ms, the resolution goes down by a factor of 0.82, to about 0.4 of the start at the lowest. When three steps bring no gain of 15%, the display itself is slow: the resolution goes back to where it was, and the display's interval becomes the new normal. On such a display the picture is softer while the rule finds this out: four windows of 24 pictures, 2.4 seconds at 40 Hz.
+The buffers start at the device's pixel ratio, at most 1.75 and at most 2.1 million pixels. After every 24 pictures, or fewer when they take longer than 0.6 seconds, the renderer looks at the median interval. When it is above 21 ms, the resolution goes down by a factor of 0.82, to about 0.4 of the start at the lowest. When three steps bring no gain of 15%, the display itself is slow: the resolution goes back to where it was, and the display's interval becomes the new normal. On such a display the picture is softer while the rule finds this out: four windows of 24 pictures, 2.4 seconds at 40 Hz.
 
 The last rule comes from a defect seen on 2026-12-23: a laptop on battery refreshed at 41 Hz, and the prototype dropped to 37% resolution for nothing. The rule is a pure function of the intervals and is unit-tested with simulated devices.
+
+After two windows in time the resolution goes back up by one step. When the pictures are late again before that step has lasted 16 windows, it goes back down, and the next try waits four times longer. This and the median come from v1.210.0 in production: the scripts of the starting app held up single pictures for 100 to 800 ms, the mean took that for a slow device, and the picture stayed at 45% of its resolution.
 
 ### 7. The flash limit is measured in CI
 
@@ -79,9 +85,11 @@ The test renders each film at a fixed step of 1/30 s, reduces each picture to a 
 
 It runs in the Vitest browser project, in Chromium with software WebGL, on small buffers (320×180 and 180×390), one test per film.
 
+**Found while implementing (2026-12-23).** The prototype's check did not tap the name. With a tap every 0.6 seconds, the soonest the spec allows, Signal flashed over 35% of the picture on a PC-shaped screen and 32% on a phone-shaped one. The opening therefore counts a tap at most once a second, for every film: that leaves 10%, and "at most once per 0.6 seconds" still holds. The test draws the pictures at half a pixel per CSS pixel, because software WebGL needs 60 to 110 ms for one at full size and about 25 ms at half.
+
 ### 8. Colours come from the tokens
 
-The renderer reads `--color-brand-primary` and `--color-brand-accent` once at the start, converts them to linear light, and passes them to the shaders. Magenta and lime light add up to white. The prototype has the numbers written into its shaders, close to the tokens; where a film brightens them, the port keeps the factor and not the number.
+The renderer reads `--color-brand-primary` and `--color-brand-accent` once at the start, converts them to linear light, and passes them to the shaders. Cross also lights its stage in the brand's blue (`--color-brand-secondary`), read the same way. Magenta and lime light add up to white. The prototype has the numbers written into its shaders, close to the tokens; where a film brightens them, the port keeps the factor and not the number.
 
 ### 9. Analytics
 
