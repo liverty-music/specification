@@ -10,4 +10,4 @@ Recheck SHALL mark an IdentityVerification as needing a new verification only wh
 
 #### Scenario: Renewed during the check
 - **WHEN** the provider answers that the certificate of a fan's earlier IdentityVerification was revoked, and the fan has verified with a new certificate meanwhile
-- **THEN** both IdentityVerifications keep their status
+- **THEN** the earlier one stays NeedsReverification, as the renewal left it, the new one stays Active, and Recheck returns the new one

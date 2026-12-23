@@ -27,7 +27,7 @@ Every backend task that closes a gap ships a test that fails before the fix and 
 - [ ] 4.3 Refund workflow and the check for a resale being completed (usecase/order/refund). Verify a database failure after the refund, a retry after a won Dispute, and a cancellation during a resale.
 - [ ] 4.4 Queue `in-order`; `change-follow-plan` and `sync-follow-plan`; no Stripe write under a lock except in Subscribe (usecase/follow-plan/set-tier, sync). Verify that the charge equals the confirmed quote, that a stop after the charge charges once, and that two runs of one subscription never overlap while two subscriptions do.
 - [ ] 4.5 Dispute settles on `in-order` by Order (usecase/dispute/settle). Verify two partial Disputes settled at once.
-- [ ] 4.6 Measure confirms per second at 200 waiting Confirms with a Stripe double that takes 500 ms; set the concurrency of `CheckoutQueue` and the worker's connections from the result, and record both in design.md.
+- [ ] 4.6 Measure confirms per second at 200 waiting Confirms with a Stripe double that takes 500 ms; set the concurrency of `CheckoutQueue` and `in-order` and the worker's connections from the result, and record both in design.md.
 - [ ] 4.7 Update backend `AGENTS.md`: the two rules, `Transactor`, the lock table, the queue `in-order`. Extend the Stripe Sandbox E2E to a lottery Confirm, a refund and a tier change through the workflows.
 - [ ] 4.8 Merge, run the Stripe Sandbox E2E, release, and verify read-only in production: the migration is applied, all backend images run the release, the new queue is registered, and no workflow needs an admin.
 

@@ -7,14 +7,14 @@ Confirm SHALL take a card authorization and, when the fan calls it, the calling 
 - return the entry whose Order holds the card authorization, when one exists (LotteryEntry.GetByCardAuthorizationID), so a repeated Confirm changes nothing;
 - fail with FailedPrecondition when the card authorization is Pending, Captured or Released, releasing nothing and deciding nothing, so a Confirm after the fan completes card authentication is still decided.
 
-It SHALL then decide the card authorization once. However many Confirms run for one card authorization, at the same time or one after the other, they SHALL share one decision and each get its outcome. The decision SHALL:
+It SHALL then decide the card authorization once. However many Confirms reach this point for one card authorization, they SHALL share one decision and each get its outcome. A Confirm that begins after the decision ended is answered by the checks above: with the entry when one was made, and with FailedPrecondition when the card authorization was released. The decision SHALL:
 1. read the card authorization again with CardAuthorization.Get and its TicketStock with TicketStock.Get, and check that the card authorization confirms the purchase for the stock's SeatType amount for its ticket count;
 2. make the Entered entry and its Pending Order with LotteryEntry.Create from the card authorization's sale, TicketStock, user, ticket count and referral code, which returns the existing entry when an Order already holds the card authorization;
 3. when it made no entry, release the card authorization with CardAuthorization.Release, and only then end as rejected.
 
 It SHALL reject the card authorization only when its TicketStock no longer exists, when it does not confirm the purchase, or when LotteryEntry.Create fails with AlreadyExists (another entry of the fan in the sale for the event) or FailedPrecondition (the event is not PUBLISHED, as for a 中止 (cancelled) concert, the application no longer fits the event, or the sale's end time passed). Confirm then fails with InvalidArgument when the amount differs, and with FailedPrecondition otherwise. A card authorization that an Order holds SHALL never be released by Confirm. No money is captured at entry.
 
-A decision that started SHALL run to its end when the caller is gone, and a step that fails temporarily SHALL be tried again. When the decision has not ended 8 seconds after a fan's Confirm began to wait for it, that Confirm SHALL fail with Unavailable while the decision goes on; a later Confirm gets its outcome.
+A decision that started SHALL run to its end when the caller is gone, and a step that fails temporarily SHALL be tried again. When the decision has not ended 8 seconds after a fan's Confirm began to wait for it, that Confirm SHALL fail with Unavailable while the decision goes on; a Confirm called again joins it or, after its end, gets the answer of the checks above.
 
 #### Scenario: Fan confirms
 - **WHEN** a fan confirms their Authorized 16000 yen card authorization for 2 S席 tickets at 8000 yen

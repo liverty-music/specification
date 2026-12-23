@@ -36,7 +36,7 @@ Run(ctx context.Context, lock Lock, fn func(ctx context.Context) error) error
 | Lock | Calls |
 |---|---|
 | Series | `TicketSale` Create, SetWindow; `Series` Update, Publish, Cancel, RegenerateShareURL; `TicketStock` Create, Delete; `Scanner` Create |
-| User | `User` Update; `IdentityVerification` Create, Recheck; `FollowPlan` Subscribe and the store steps of decision 6 |
+| User | `User` Update; `IdentityVerification` Create, Recheck; `FollowPlan` Subscribe, SetKeptArtists and the store steps of decision 6 |
 | Organizer | `Organizer` Deactivate, SetBusinessDetails, SetPlatformFeeRate, AssociateArtist, DisassociateArtist |
 | Artist | `OfficialSite` Create, Update, and the store of RefreshOfficialSite |
 | ConcertCandidate | Approve, Reject, and discovery's update of a ConcertCandidate |
@@ -97,7 +97,7 @@ The check also refuses while a listing of the Order is allocated to a Won `Resal
 
 ### 6. Tier change, Sync and dispute settles run in order
 
-A new queue `in-order` has partition concurrency 1: workflows with the same partition key run one after the other.
+A new queue `in-order` has partition concurrency 1, so workflows with the same partition key run one after the other, and global concurrency 2, so at most 2 run at once over all keys.
 
 | Workflow | Id | Partition key |
 |---|---|---|
