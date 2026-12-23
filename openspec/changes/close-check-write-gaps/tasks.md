@@ -2,7 +2,7 @@ Every backend task that closes a gap ships a test that fails before the fix and 
 
 ## 1. specification: new blocker kind (components/usecase/user/list-deletion-blockers)
 
-- [ ] 1.1 Add `KIND_PENDING_RESALE_ENTRY` to `DeletionBlocker.Kind`, name ResaleEntry in the comment of `KIND_PAYMENT_IN_PROGRESS`, and state in the comments of Place, Confirm, SetTier and Refund that UNAVAILABLE can mean "still being completed", and in SetVerificationRequirement that it fails with FAILED_PRECONDITION once the sale has opened. Merge, release, and confirm that BSR generation finished.
+- [x] 1.1 Add `KIND_PENDING_RESALE_ENTRY` to `DeletionBlocker.Kind`, name ResaleEntry in the comment of `KIND_PAYMENT_IN_PROGRESS`, and state in the comments of Place, Confirm, SetTier and Refund that UNAVAILABLE can mean "still being completed", and in SetVerificationRequirement that it fails with FAILED_PRECONDITION once the sale has opened. Merge, release, and confirm that BSR generation finished.
 
 ## 2. cloud-provisioning: settings of the worker (components/usecase/follow-plan/sync)
 
@@ -10,8 +10,8 @@ Every backend task that closes a gap ships a test that fails before the fix and 
 
 ## 3. backend: check and write in one transaction
 
-- [ ] 3.1 Add `usecase.Transactor` (design decision 1) and replace `FollowPlanRepository.Serialize` where no Stripe write is inside. Verify with an integration test that a failure of the second write leaves none, that a second caller waits for the first, and that a missing row is NotFound.
-- [ ] 3.2 Series lock (usecase/ticket-sale/create, set-window, set-verification-requirement, usecase/series/update, publish, and Cancel, RegenerateShareURL, TicketStock and Scanner). Verify with concurrent integration tests: two overlapping sales, a sale against a start time change, UNLISTED against publish.
+- [x] 3.1 Add `usecase.Transactor` (design decision 1) and replace `FollowPlanRepository.Serialize` where no Stripe write is inside. Verify with an integration test that a failure of the second write leaves none, that a second caller waits for the first, and that a missing row is NotFound.
+- [x] 3.2 Series lock (usecase/ticket-sale/create, set-window, set-verification-requirement, usecase/series/update, publish, and Cancel, RegenerateShareURL, TicketStock and Scanner). Verify with concurrent integration tests: two overlapping sales, a sale against a start time change, UNLISTED against publish.
 - [ ] 3.3 User lock (usecase/user/update, usecase/identity-verification/create, recheck, and `FollowPlan` SetKeptArtists, whose behavior stays the same). Verify the scenarios of the three specs, and that the existing concurrency tests of SetKeptArtists pass on `Transactor`.
 - [ ] 3.4 Organizer lock and provisioning (usecase/organizer/deactivate, create, reconcile-provisioning, SetBusinessDetails, SetPlatformFeeRate, AssociateArtist, DisassociateArtist). Verify that a deactivation during provisioning leaves no enabled identity.
 - [ ] 3.5 ConcertCandidate lock and guarded event updates (usecase/concert-candidate/approve, reject). Verify approve against reject, a double reject, and that an Organizer's event is not filled.
@@ -19,7 +19,7 @@ Every backend task that closes a gap ships a test that fails before the fix and 
 - [ ] 3.7 Migration for `url_decided_by`, and RefreshOfficialSite, OfficialSite Create and Update under the Artist lock (entity/official-site, usecase/artist/refresh-official-site, usecase/official-site/create, update). Verify the scenarios and that existing rows are `catalog`.
 - [ ] 3.8 Refuse a not PUBLISHED event in `LotteryEntry.Create` and `Checkout.Commit` (entity/lottery-entry/create, entity/checkout/commit). Verify each against a concurrent cancellation, and run cancellation, removal of the concert, entry, commit and stock changes together without a deadlock.
 - [ ] 3.9 Count pending resale entries and wins with a Pending Order as blockers (usecase/user/list-deletion-blockers, usecase/user/delete).
-- [ ] 3.10 Refuse a change of the verification requirement once the sale has opened, checking and writing under the Series lock (usecase/ticket-sale/set-verification-requirement). Verify both sides of the start time by the database clock, and a change that runs at the same time as a SetWindow that moves the start time earlier.
+- [x] 3.10 Refuse a change of the verification requirement once the sale has opened, checking and writing under the Series lock (usecase/ticket-sale/set-verification-requirement). Verify both sides of the start time by the database clock, and a change that runs at the same time as a SetWindow that moves the start time earlier.
 
 ## 4. backend: Stripe writes as workflow steps
 
