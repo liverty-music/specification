@@ -130,16 +130,27 @@ libvips, a C library, decodes files that people upload. That is why it runs outs
 
   An unusable original goes from step 1 to step 5. The original is read and decoded twice, because its bytes may not be kept between steps.
 - **An older image never replaces a newer cover.** Images of one Series are processed side by side, so the first of two can finish last, after a retry. Today `ReplaceCover` would then make the older one the cover and delete the newer one. It now locks the Series and compares the ids. They are UUIDv7, which start with the time the upload was requested, in milliseconds. Two API Pods whose clocks differ could swap two uploads requested within that difference; a member who picks one image after another is slower than that. An image that lost is deleted with its files, and so is one whose Series is gone, whose variants stay in the bucket today.
-- `SeriesImageProcessor`, the port the usecase already has, gets an implementation that calls the new process over Connect: `rpc.backend.series_image.v1.SeriesImageService.RenderVariant` takes the original and which variant to make, and returns that variant. InvalidArgument still means an unusable image; a process that does not answer is Unavailable and is tried again.
+- The port `SeriesImageRenderer` (one original and one variant in, that variant out) gets an implementation that calls the new process over Connect. It replaces `SeriesImageProcessor`, which returns both variants at once and stays until the old consumer is removed (step 7 of the migration): `rpc.backend.series_image.v1.SeriesImageService.RenderVariant` takes the original and which variant to make, and returns that variant. InvalidArgument still means an unusable image; a process that does not answer is Unavailable and is tried again.
 - The new process, `series-image-processor`, does only that. It has no database role, no storage role, no secret, and no service account token. A NetworkPolicy lets in only the worker and the kubelet's probes, and lets out only the telemetry collector and DNS. It follows the identity service, the existing process that is reached only inside the cluster.
 - The proto released as `v0.134.0` caps `SeriesImageOriginal` at 10,485,760 bytes. A `RenderVariantRequest` that carries an original of that size is a few bytes larger, so the "request limit of 10 MiB" of task 3.2 has to leave room for the message around the original (for example 10 MiB plus 64 KiB); a limit of exactly 10,485,760 bytes would refuse the largest allowed original.
-- It decodes one image at a time, because one image can need most of its memory (512 MiB limit). A request that waits longer than the caller allows fails and is tried again.
+- It decodes one image at a time, because one image can need most of its memory. A request that waits longer than the caller allows fails and is tried again.
+- Its memory limit is 1 GiB, as for `series-image-consumer`. The plan said 512 MiB; task 3.2 measured the largest accepted originals (8000×6250 px, 4 requests in a row, 1 CPU, no memory limit in the way), and an interlaced PNG stopped the process at 512 MiB:
+
+  | Original | Peak memory | Time for one variant |
+  |---|---|---|
+  | baseline JPEG | under 281 MiB | 0.8 s |
+  | PNG, 16 bits a channel | 363 MiB | 5 to 7 s |
+  | progressive JPEG | 414 MiB | 2 to 3 s |
+  | lossless WebP | 464 MiB | 5 to 7 s |
+  | interlaced PNG, 16 bits a channel | 707 MiB | 6 to 8 s |
+
+  Between requests it holds 40 to 155 MiB. A 0.25 CPU limit makes a request about 4 times slower. These numbers need libvips without its operation cache, which kept a decoded image while the next one was decoded.
 - The worker, too, works on one image at a time: a try of step 1 or 2 takes the only place before it reads the original and gives it back when the try ends, also when it failed. So at most one original (10 MiB) and one variant are in the worker's memory. A run that waits for its next try holds no place. This is a lock in the worker, not a queue limit, because a queue limit would count waiting runs.
 - It runs 1 fixed replica. Without a queue length to scale on, nothing would start it.
 
 `process-series-image` has a deadline of 1 hour, not 7 days: a member waits for the cover, and an image process that is down would otherwise be reported only after 7 days. The tries come at doubling intervals, the last two about 34 minutes after the first and then past the hour. So an image process that is back within 30 minutes still gets the image; after that an admin runs it again.
 
-**The worker gets its own service account.** The worker now needs both buckets. It runs as `fan-api` today, so the grant would also reach the API that faces the internet. The worker therefore runs as `workflow-worker`, with its own service account and database role. The role gets the rights the worker has today; narrowing them stays in the least-privilege change.
+**The worker gets its own service account.** The worker now needs both buckets. It runs as `fan-api` today, so the grant would also reach the API that faces the internet. The worker therefore runs as `workflow-worker`, with its own service account and database role. The role gets the rights the worker has today, which include reading the copy of the MusicBrainz catalog (schema `musicbrainz`); narrowing them stays in the least-privilege change.
 
 Alternatives:
 
