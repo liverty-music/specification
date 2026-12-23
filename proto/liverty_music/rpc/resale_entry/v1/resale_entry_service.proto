@@ -96,7 +96,9 @@ service ResaleEntryService {
   //   application no longer fits the event.
   // - ALREADY_EXISTS: The caller already has another ENTERED resale entry for
   //   the event; the card authorization is released.
-  // - UNAVAILABLE: Card payments are temporarily unavailable.
+  // - UNAVAILABLE: Card payments are temporarily unavailable, or the entry is
+  //   still being completed. Confirm the same card authorization again to get
+  //   the outcome.
   rpc Confirm(ConfirmRequest) returns (ConfirmResponse);
 
   // List returns all of the caller's resale entries, in any state, newest

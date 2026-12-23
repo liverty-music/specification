@@ -53,6 +53,6 @@ No analytics event is needed: no fan action is added, and the results of the exi
 
 - **specification:** one new `DeletionBlocker.Kind` and comments; one proto Release.
 - **backend:** the usecases above, one transaction port, four workflows, one queue, one migration (a column on `artist_official_site`), `AGENTS.md`.
-- **cloud-provisioning:** the three follow plan settings of `fan-api` also go to `workflow-worker`, before the backend release that needs them.
+- **cloud-provisioning:** no change; `workflow-worker` already gets the follow plan settings.
 - **frontend:** the new line on the withdrawal screen and in the admin console; the Sales tab of the organizer console.
 - **Owner:** approves the plan and, after the production check, the archive. No `pulumi up`.

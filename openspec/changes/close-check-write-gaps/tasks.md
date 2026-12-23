@@ -6,7 +6,7 @@ Every backend task that closes a gap ships a test that fails before the fix and 
 
 ## 2. cloud-provisioning: settings of the worker (components/usecase/follow-plan/sync)
 
-- [ ] 2.1 Give `workflow-worker` the three `STRIPE_FOLLOW_PLAN_*` settings of `fan-api` from one shared source, in every overlay. Verify with `kubectl kustomize` that both Deployments get the same values, and in production that the running worker has them.
+- [x] 2.1 Check that `workflow-worker` gets the three `STRIPE_FOLLOW_PLAN_*` settings of `fan-api`. It does: both Deployments read the same ConfigMap `fan-api-config`, in production too, so no change is needed.
 
 ## 3. backend: check and write in one transaction
 
@@ -26,7 +26,7 @@ Every backend task that closes a gap ships a test that fails before the fix and 
 - [ ] 4.1 One wait of 8 seconds for Place, Confirm, Refund and SetTier (usecase/order/place, design decision 7).
 - [ ] 4.2 Confirm workflows for both entry kinds, and the webhook that only starts them (usecase/lottery-entry/confirm, usecase/resale-entry/confirm, adapter/fan/api/webhook/payment-events). Verify with the audit's race test (1 failure in 600 runs before, none in 6,000 after) and with a stop between refusal and release.
 - [ ] 4.3 Refund workflow and the check for a resale being completed (usecase/order/refund). Verify a database failure after the refund, a retry after a won Dispute, and a cancellation during a resale.
-- [ ] 4.4 Queue `in-order` with its partition key on every start, (design decision 6); `change-follow-plan` and `sync-follow-plan`; no Stripe write under a lock except in Subscribe (usecase/follow-plan/set-tier, sync, subscribe). Verify that the charge equals the confirmed quote, that a stop after the charge charges once, that two runs of one subscription never overlap while two subscriptions do, that a start without a partition key is refused, and that a cancelled run an admin resumes or forks waits for the other runs of its subscription.
+- [ ] 4.4 `WorkerConfig` reads the three `STRIPE_FOLLOW_PLAN_*` settings and requires them as the API servers do. Queue `in-order` with its partition key on every start, (design decision 6); `change-follow-plan` and `sync-follow-plan`; no Stripe write under a lock except in Subscribe (usecase/follow-plan/set-tier, sync, subscribe). Verify that the charge equals the confirmed quote, that a stop after the charge charges once, that two runs of one subscription never overlap while two subscriptions do, that a start without a partition key is refused, and that a cancelled run an admin resumes or forks waits for the other runs of its subscription.
 - [ ] 4.5 Dispute settles on `in-order` by Order (usecase/dispute/settle). Verify two partial Disputes settled at once.
 - [ ] 4.6 Measure confirms per second at 200 waiting Confirms with a Stripe double that takes 500 ms; set the concurrency of `CheckoutQueue` and `in-order` and the worker's connections from the result, and record both in design.md.
 - [ ] 4.7 Update backend `AGENTS.md`: the two rules, `Transactor`, the lock table, the queue `in-order`. Extend the Stripe Sandbox E2E to a lottery Confirm, a refund and a tier change through the workflows.

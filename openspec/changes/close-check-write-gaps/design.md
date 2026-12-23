@@ -7,7 +7,7 @@ See proposal.md for why. Read at backend `82d23f5d`.
 - **Stripe under a lock.** `SetTier`, `Sync` and `Subscribe` call Stripe inside `Serialize`.
 - **Workers.** `workflow-worker` has 5 database connections. `PaymentQueue` and `CheckoutQueue` run 2 workflows each.
 - **Time limits.** The apps give up on a call after 10 seconds (`frontend/shared/config/app-config.ts`), the server after 30.
-- **Settings.** `workflow-worker` has the Stripe key but not the three `STRIPE_FOLLOW_PLAN_*` settings; `fan-api` has them.
+- **Settings.** `workflow-worker` already gets the Stripe key and the three `STRIPE_FOLLOW_PLAN_*` settings: it reads the whole `fan-api-config` of `fan-api` (checked in production on 2026-12-23). Only the backend's `WorkerConfig` does not read the three.
 - **DBOS v1.11.0** can limit a queue per partition key (`WithPartitionConcurrency`).
 - **Stripe** keeps the answer of an idempotency key, errors included, for at least 24 hours ([Idempotent requests](https://docs.stripe.com/api/idempotent_requests)).
 
