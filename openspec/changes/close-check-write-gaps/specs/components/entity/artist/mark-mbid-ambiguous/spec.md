@@ -1,0 +1,20 @@
+## MODIFIED Requirements
+
+### Requirement: MarkMBIDAmbiguous sets the status and records the candidates
+MarkMBIDAmbiguous SHALL take an artist id, the MBID the check looked up and the CatalogArtists that were compared. While the artist is Unverified and its mbid is the one looked up, it SHALL set the artist's mbid_status to Ambiguous and its mbid_candidates to the CatalogArtists, in the given order, in one change, change nothing else, and report that it did. Otherwise it SHALL change nothing, succeed and report that it stored nothing. It SHALL fail with NotFound when no artist has the id. It SHALL announce nothing.
+
+#### Scenario: Unverified artist
+- **WHEN** MarkMBIDAmbiguous is called for an Unverified artist with three candidates
+- **THEN** its mbid_status is Ambiguous, its mbid_candidates are the three, in the given order, and its mbid, listening_mbid and name are unchanged
+
+#### Scenario: Decided meanwhile
+- **WHEN** MarkMBIDAmbiguous is called for an artist that an admin made Verified after the lookup
+- **THEN** the artist stays Verified without mbid_candidates, and MarkMBIDAmbiguous succeeds and reports that it stored nothing
+
+#### Scenario: Already ambiguous
+- **WHEN** MarkMBIDAmbiguous is called for an artist whose mbid_status is Ambiguous, with other candidates
+- **THEN** it succeeds, reports that it stored nothing, and the artist keeps its mbid_candidates
+
+#### Scenario: Unknown artist
+- **WHEN** MarkMBIDAmbiguous is called with an id no artist has
+- **THEN** it fails with NotFound

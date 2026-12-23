@@ -17,3 +17,7 @@ OfficialSiteUseCase.Update SHALL take an artist id and a URL, replace the URL of
 #### Scenario: Refresh after a correction
 - **WHEN** Update replaced a wrong URL and OfficialSiteRefreshUseCase.RefreshOfficialSite runs a week later, with the catalog still giving the wrong URL
 - **THEN** the official site keeps the URL given to Update
+
+#### Scenario: Update during a refresh
+- **WHEN** Update and OfficialSiteRefreshUseCase.RefreshOfficialSite run at the same time, with the catalog giving another URL
+- **THEN** the official site has the URL given to Update

@@ -27,3 +27,11 @@ Releasing the roster and setting the status SHALL take effect together or not at
 #### Scenario: Status cannot be stored
 - **WHEN** Organizer.SetStatus fails after the Artists were released
 - **THEN** Deactivate fails, and the Organizer keeps its Artists and its status
+
+### Requirement: A provisioning that ends meanwhile leaves no identity on
+
+When a provisioning made the Organizer active after Deactivate turned off the identities and before it set the status, Deactivate SHALL turn off the identities of the Organization again after setting the status. When that fails, Deactivate SHALL fail with that error, and calling it again turns them off.
+
+#### Scenario: Activated while the identities are turned off
+- **WHEN** a provisioning creates the owner's identity and makes the Organizer active after Deactivate turned off the identities
+- **THEN** the Organizer is deactivated and the owner's identity is turned off
