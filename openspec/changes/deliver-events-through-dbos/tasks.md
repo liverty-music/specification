@@ -2,7 +2,7 @@ A backend task that replaces a mechanism moves the tests of the scenarios it tak
 
 ## 1. specification: the call that decodes an image
 
-- [ ] 1.1 Add `rpc.backend.series_image.v1.SeriesImageService.RenderVariant` (design decision 5), following `proto/AGENTS.md` and the `rpc-design` skill. The request holds the original, at most 10 MiB, and which variant to make (thumb or large); the response holds that variant. Verify with `buf lint` and `buf breaking`, merge, release, and see that BSR generated the Go code.
+- [x] 1.1 Add `rpc.backend.series_image.v1.SeriesImageService.RenderVariant` (design decision 5), following `proto/AGENTS.md` and the `rpc-design` skill. The request holds the original, at most 10 MiB, and which variant to make (thumb or large); the response holds that variant. Verify with `buf lint` and `buf breaking`, merge, release, and see that BSR generated the Go code.
 
 ## 2. cloud-provisioning: a service account for the workflow worker
 
