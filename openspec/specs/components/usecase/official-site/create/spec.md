@@ -7,7 +7,7 @@ OfficialSiteUseCase.Create records the official website of an artist, so concert
 ## Requirements
 
 ### Requirement: Create stores a new official site for the artist
-OfficialSiteUseCase.Create SHALL take an artist id and a URL, store them as a new OfficialSite with a fresh id through Artist.CreateOfficialSite, and return the error of Artist.CreateOfficialSite unchanged.
+OfficialSiteUseCase.Create SHALL take an artist id and a URL, store them as a new OfficialSite with a fresh id, its url decided by Admin, through Artist.CreateOfficialSite, and return the error of Artist.CreateOfficialSite unchanged.
 
 #### Scenario: Artist without a site
 - **WHEN** Create is called for an artist that has no official site

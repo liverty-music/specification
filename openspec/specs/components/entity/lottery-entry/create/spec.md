@@ -10,9 +10,10 @@ LotteryEntry.Create stores a fan's new Entered entry with its card authorization
 Create SHALL take a Lottery TicketSale, a TicketStock of an event the sale names, a user, a ticket count, a card authorization and an optional ReferralCode, store a new Entered entry together with its Pending Order for the TicketStock, the user, the count, the card authorization and the ReferralCode, and return them. It SHALL fail, storing nothing:
 - when the entry is not one the fan may make (LotteryEntry, "An entry the fan may make"), judged with the tickets the user holds for the event as Order.GetHeldForEvent counts them, with that rule's error: AlreadyExists when the user already has an entry for the sale for the TicketStock's event, of any TicketStock of that event, and FailedPrecondition when the application does not fit the stock's event for the user;
 - with InvalidArgument when the Order would not hold its card authorization (Order, "An entry's Order holds its card authorization");
+- with FailedPrecondition when the TicketStock's event is not PUBLISHED, as for a 中止 (cancelled) concert;
 - with FailedPrecondition when the sale or the TicketStock does not exist, or the sale's end time has passed at the moment the entry is stored.
 
-When an Order already holds the given card authorization, Create SHALL return that Order and its entry and store nothing, also after the end time. Checking and storing SHALL be one indivisible step with every other creation of an Order by the same user, so two concurrent calls for the same user, sale and event, or for the same card authorization, store one entry, the user never holds more than the event allows, and no entry is stored after the end time.
+When an Order already holds the given card authorization, Create SHALL return that Order and its entry and store nothing, also after the end time. Checking and storing SHALL be one indivisible step with every other creation of an Order by the same user, so two concurrent calls for the same user, sale and event, or for the same card authorization, store one entry, the user never holds more than the event allows, and no entry is stored after the end time. A cancellation of the event SHALL take effect either before the check, which then refuses the entry, or after the entry is stored, so that LotteryEntry.EndEnteredByEvent finds it.
 
 #### Scenario: Entry stored
 - **WHEN** Create is called for a user with no entry for the sale for the event, 2 tickets, a card authorization and the code `member-a`
@@ -53,6 +54,10 @@ When an Order already holds the given card authorization, Create SHALL return th
 #### Scenario: Unknown ticket stock
 - **WHEN** the TicketStock does not exist
 - **THEN** Create fails with FailedPrecondition and stores nothing
+
+#### Scenario: Concert cancelled at the same moment
+- **WHEN** the event is cancelled while Create runs for a stock of it
+- **THEN** either Create fails with FailedPrecondition, or the entry is stored and the cancellation makes it Lost; no Entered entry of the CANCELLED event is left
 
 ### Requirement: A new entry is announced with it
 

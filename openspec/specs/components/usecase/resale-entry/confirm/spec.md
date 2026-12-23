@@ -7,7 +7,11 @@ ResaleEntryUseCase.Confirm makes a fan's ResaleEntry from their authorized card 
 
 ### Requirement: An entry is made from an authorized card authorization
 
-Confirm SHALL take a CardAuthorization that carries a TicketStock. It SHALL read it with CardAuthorization.Get and, when it is authorized for the seat type's amount for its count, store the entry with ResaleEntry.Create and return it. When ResaleEntry.Create refuses the entry (resale no longer open, the application no longer fits, or another Entered entry for the event exists), Confirm SHALL release the card authorization and fail with the same error. When the card authorization is not yet authorized, it SHALL fail with FailedPrecondition and change nothing. A second Confirm for the same card authorization SHALL return the existing entry.
+Confirm SHALL take a CardAuthorization that carries a TicketStock and, when the fan calls it, the calling fan. It SHALL read it with CardAuthorization.Get and fail with PermissionDenied, without revealing whether it exists, when it does not exist, is not for a resale entry, or is not the calling fan's. It SHALL return the existing entry when one was made from the card authorization, and fail with FailedPrecondition, changing and deciding nothing, when the card authorization is not Authorized.
+
+It SHALL then decide the card authorization once, as LotteryEntryUseCase.Confirm does: every Confirm that reaches this point for one card authorization shares one decision and gets its outcome, and a Confirm that begins after the decision ended is answered by the checks above. The decision SHALL check that the card authorization is authorized for the seat type's amount for its count and store the entry with ResaleEntry.Create. When the check fails or ResaleEntry.Create refuses the entry (resale no longer open, the application no longer fits, or another Entered entry for the event exists), it SHALL release the card authorization with CardAuthorization.Release and Confirm SHALL fail with the refusal's error. A card authorization that an Order holds SHALL never be released by Confirm.
+
+A decision that started SHALL run to its end when the caller is gone, and a step that fails temporarily SHALL be tried again. When the decision has not ended 8 seconds after a fan's Confirm began to wait for it, that Confirm SHALL fail with Unavailable while the decision goes on; a Confirm called again joins it or, after its end, gets the answer of the checks above.
 
 #### Scenario: Entry made
 - **WHEN** the fan confirms with a card authorization authorized for 10000 yen for 2 tickets
@@ -24,3 +28,7 @@ Confirm SHALL take a CardAuthorization that carries a TicketStock. It SHALL read
 #### Scenario: Card authentication not finished
 - **WHEN** the card authorization is still waiting for card authentication
 - **THEN** Confirm fails with FailedPrecondition and nothing is stored
+
+#### Scenario: Decision still running
+- **WHEN** the payment provider does not answer the release of a refused card authorization for 20 seconds
+- **THEN** the fan's Confirm fails with Unavailable after 8 seconds, and a Confirm after the release fails with FailedPrecondition

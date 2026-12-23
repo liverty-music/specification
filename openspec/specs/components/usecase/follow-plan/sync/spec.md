@@ -10,6 +10,7 @@ participant UC as FollowPlanUseCase.Sync
 participant FollowPlan
 participant User
 participant Follow
+Note over UC: Syncs and tier changes of one subscription run one after the other
 UC->>FollowPlan: GetSubscription
 break Pending
   Note over UC: succeed, change nothing
@@ -18,7 +19,7 @@ UC->>User: Get
 break fan no longer exists
   UC->>FollowPlan: EndSubscriptions
 end
-Note over UC: one Sync per fan at a time, the subscription read again inside
+Note over UC: from here to the end, one change of the fan's FollowPlan at a time
 UC->>FollowPlan: GetByUserID
 break another paid subscription is stored
   Note over UC: succeed, change nothing, report a second paid one for manual review
@@ -37,7 +38,7 @@ UC->>FollowPlan: Upsert
 
 ### Requirement: Sync stores the subscription's current state
 
-Sync SHALL read the subscription (FollowPlan.GetSubscription) instead of trusting a notice's content. For a Pending subscription it SHALL change nothing. Otherwise it SHALL read the fan it names (User.Get). When the fan no longer exists, Sync SHALL end every subscription of the customer (FollowPlan.EndSubscriptions), so a payment made around the account's deletion is never renewed, and change nothing else. It SHALL then read the fan's FollowPlan (FollowPlan.GetByUserID; none means a new one) and store (FollowPlan.Upsert): for Active or PaymentFailed, the subscription's tier, status, next tier, period end time and ids; for Ended, tier LiveHouse, status Active, no next tier, no period end time and no provider subscription id, keeping the provider customer id. When the stored FollowPlan holds a different provider subscription id at Hall or Arena, Sync SHALL change nothing, and when this subscription is Active or PaymentFailed it SHALL also report the second paid subscription for manual review. A failure of any step SHALL be returned with its own code, so the notice is delivered again.
+Sync SHALL read the subscription (FollowPlan.GetSubscription) instead of trusting a notice's content. For a Pending subscription it SHALL change nothing. Otherwise it SHALL read the fan it names (User.Get). When the fan no longer exists, Sync SHALL end every subscription of the customer (FollowPlan.EndSubscriptions), so a payment made around the account's deletion is never renewed, and change nothing else. It SHALL then read the fan's FollowPlan (FollowPlan.GetByUserID; none means a new one) and store (FollowPlan.Upsert): for Active or PaymentFailed, the subscription's tier, status, next tier, period end time and ids; for Ended, tier LiveHouse, status Active, no next tier, no period end time and no provider subscription id, keeping the provider customer id. When the stored FollowPlan holds a different provider subscription id at Hall or Arena, Sync SHALL change nothing, and when this subscription is Active or PaymentFailed it SHALL also report the second paid subscription for manual review. A subscription that is not a plan subscription SHALL change nothing. A Sync that started SHALL run to its end, and a step that fails temporarily SHALL be tried again.
 
 #### Scenario: First payment completed
 
@@ -81,12 +82,16 @@ Sync SHALL read the subscription (FollowPlan.GetSubscription) instead of trustin
 
 ### Requirement: Syncs for one fan run one at a time on the latest state
 
-Syncs for the same fan SHALL run one after the other, and each SHALL read the subscription after the Sync before it has finished, so the state stored last is the payment provider's latest, whatever order two notices are handled in.
+Syncs and tier changes of the same subscription SHALL run one after the other, and each Sync SHALL read the subscription after the one before it has finished, so the state stored last is the payment provider's latest, whatever order two notices are handled in. Syncs of two subscriptions of one fan SHALL store their results one after the other, each judged against the FollowPlan the other stored.
 
 #### Scenario: Scheduled end and its withdrawal handled at once
 
 - **WHEN** a notice that the Hall subscription will end and a notice that the end was withdrawn are handled at the same moment
 - **THEN** the FollowPlan ends at Hall with no next tier
+
+#### Scenario: Two subscriptions of one fan become paid at once
+- **WHEN** notices that two subscriptions of one fan were paid are handled at the same moment
+- **THEN** the FollowPlan holds one of them and the other is reported for manual review
 
 ### Requirement: A lower limit removes the follows not kept
 
