@@ -47,7 +47,7 @@ opt Checkout is Held
   end
 end
 UC->>UC: Issue "one run shared by every Place for the Checkout"
-Note over UC: fail with Unavailable when Issue has not ended 30 seconds after Place started it
+Note over UC: fail with Unavailable when Issue has not ended 8 seconds after Place began to wait for it
 alt Issue ends with the Order Paid
   Note over UC: return the Order
 else Issue ends without a Paid Order
@@ -69,7 +69,7 @@ Place SHALL take a Checkout, the calling fan and the current time, and proceed a
    - the Order's card authorization, read with CardAuthorization.Get, is not Authorized; it SHALL fail with InvalidArgument instead when the card authorization's amount differs from the Order's;
    - the Checkout's sale, read with TicketSale.Get, requires verification and the user has no IdentityVerification (IdentityVerification.GetByUserID), failing with that error.
    A failure of a read SHALL be returned unchanged. In each of these cases the Checkout stays Held and its Order Pending, so the fan can fix it and place the order again.
-4. It SHALL then run OrderUseCase.Issue for the Checkout and return its Order. Every Place for the same Checkout SHALL share one run of Issue and get its outcome. When Issue ends without a Paid Order, Place SHALL fail with FailedPrecondition. When Issue has not ended 30 seconds after Place started it, Place SHALL fail with Unavailable while Issue goes on.
+4. It SHALL then run OrderUseCase.Issue for the Checkout and return its Order. Every Place for the same Checkout SHALL share one run of Issue and get its outcome. When Issue ends without a Paid Order, Place SHALL fail with FailedPrecondition. When Issue has not ended 8 seconds after Place began to wait for it, before the 10 seconds after which the apps give up on a call, Place SHALL fail with Unavailable while Issue goes on.
 
 The card authorization of a Checkout that is never committed is given back by OrderUseCase.ReleaseCardAuthorization once the Checkout ends. The fan learns which case applied from the failure Place returns and, once the Checkout is no longer Held, from CheckoutUseCase.Get.
 
@@ -110,5 +110,5 @@ The card authorization of a Checkout that is never committed is given back by Or
 - **THEN** Place fails with FailedPrecondition
 
 #### Scenario: Charge still completing
-- **WHEN** the payment provider cannot be reached and Issue has not ended 30 seconds after it started
+- **WHEN** the payment provider cannot be reached and Issue has not ended 8 seconds after it started
 - **THEN** Place fails with Unavailable, and the Order becomes Paid once the provider answers

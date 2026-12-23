@@ -14,6 +14,7 @@ UC->>TicketSale: Get
 break sale does not exist
   Note over UC: fail with NotFound
 end
+Note over UC: one change of the Series, its Events and its sales by an Organizer at a time
 UC->>Series: GetAuthored
 break another Organizer owns the Series
   Note over UC: fail with PermissionDenied
@@ -96,3 +97,11 @@ SetWindow SHALL fail with InvalidArgument when the window or the time zone break
 #### Scenario: Time zone of no event's Venue
 - **WHEN** a sale names only events at Venues in Asia/Tokyo and its window is moved in the time zone Europe/London
 - **THEN** SetWindow fails with InvalidArgument and nothing changes
+
+### Requirement: The checks and the change take effect together
+
+What SetWindow checked about the sale, its Events and their other sales SHALL still hold when the window is stored: SetWindow runs one after the other with every other change of the same Series, of its Events and of its sales by an Organizer.
+
+#### Scenario: Moved while another sale is created
+- **WHEN** a sale's window is moved to 1 to 10 December while a new sale from 5 to 15 December is created for the same event
+- **THEN** one of the two is stored and the other fails with FailedPrecondition

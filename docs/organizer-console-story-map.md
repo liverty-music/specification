@@ -216,10 +216,10 @@ journey
       Read why a sale cannot start yet: 3: Member
       Press 抽選で販売する or 先着で販売する: 5: Member
       Fill in the name and the window: 5: Member
+      Change the verification requirement before the opening: 3: Member
     section Run
       Watch 受付開始前, 受付中, 抽選待ち, 抽選済み: 4: Member
       Wait for the automatic draw: 3: Member, Fan
-      Change the verification requirement: 3: Member
 ```
 
 - A lottery window is 1 to 14 days (10 by default) and closes before the show.
@@ -339,7 +339,7 @@ at the screen's chapter (not drawn).
 | Concert | Title, type, visibility, cover, performers; dates with state and sale state; 席種 with price | 編集; 公開する; 公演を中止; 席種を追加; 削除 a seat type no stock uses | `publish`, `sell` |
 | Concert editor | 公演名, 説明, 種類, 公開範囲, 出演者, カバー画像; dates with 会場 (a new venue also 会場名, 国, 地域, タイムゾーン), 日付, 開場, 開演, 1アカウントの上限 | 公演日を追加; save; キャンセル | `publish`, `sell` |
 | Event | Date, start time, venue, state; ファンページ address | 公開する; 中止する; 公演を編集; tabs 販売 and 受付 | `sell` |
-| 販売 tab | Prerequisite notices; 席種と枚数 with 販売済み, 購入手続き中 and state; sales with state, window, per-stock lottery entries; 本人確認; 紹介コード別の購入 | 席種を追加 (a stock); 削除 a stock; 抽選で販売する; 先着で販売する; 編集; change 本人確認 | `sell` |
+| 販売 tab | Prerequisite notices; 席種と枚数 with 販売済み, 購入手続き中 and state; sales with state, window, per-stock lottery entries; 本人確認; 紹介コード別の購入 | 席種を追加 (a stock); 削除 a stock; 抽選で販売する; 先着で販売する; 編集; change 本人確認 (until the sale opens) | `sell` |
 | Lottery sale editor | Event and its stocks; 販売名, 受付期間 | 抽選販売を始める or save; キャンセル | `sell` |
 | First-come sale editor | Event and its stocks; 販売名, 販売期間 | 先着販売を始める or save; キャンセル | `sell` |
 | 受付 tab | Reception window; links 受付1… with 未使用, 使用中, 取り消し済み | 受付リンクを発行; コピー; 共有; 取り消す; 取り消して再発行; staff guide | `reception` |

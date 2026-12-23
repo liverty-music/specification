@@ -7,7 +7,7 @@ OfficialSiteUseCase.Update corrects the URL of an artist's official site, so con
 
 ### Requirement: Update replaces the URL of the artist's official site
 
-OfficialSiteUseCase.Update SHALL take an artist id and a URL, replace the URL of the artist's stored official site through Artist.UpdateOfficialSiteURL, and return the error of Artist.UpdateOfficialSiteURL unchanged.
+OfficialSiteUseCase.Update SHALL take an artist id and a URL, replace the URL of the artist's stored official site through Artist.UpdateOfficialSiteURL as decided by Admin, so the daily refresh keeps it, and return the error of Artist.UpdateOfficialSiteURL unchanged.
 
 #### Scenario: Artist with a site
 
@@ -18,3 +18,11 @@ OfficialSiteUseCase.Update SHALL take an artist id and a URL, replace the URL of
 
 - **WHEN** Update is called for an artist that has no official site
 - **THEN** Update fails with NotFound and nothing is stored
+
+#### Scenario: Refresh after a correction
+- **WHEN** Update replaced a wrong URL and OfficialSiteRefreshUseCase.RefreshOfficialSite runs a week later, with the catalog still giving the wrong URL
+- **THEN** the official site keeps the URL given to Update
+
+#### Scenario: Update during a refresh
+- **WHEN** Update and OfficialSiteRefreshUseCase.RefreshOfficialSite run at the same time, with the catalog giving another URL
+- **THEN** the official site has the URL given to Update

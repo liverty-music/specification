@@ -20,9 +20,10 @@ end
 UC->>Artist: GetArtist "the canonical form of its MBID"
 UC->>Artist: ListNamesakes "the artist's name"
 UC->>Artist: DescribeNamesakes "the artist's canonical form and every other namesake"
+Note over UC: a decision is stored only while the artist is Unverified and has the same mbid
 alt no candidate is well known, or exactly one is
   UC->>Artist: GetArtist "name and activity status of the MBID to verify"
-  UC->>Artist: UpdateMBID "that MBID, name, activity status, Verified"
+  UC->>Artist: VerifyMBID "that MBID, name, activity status, known names"
   opt the catalog does not know the MBID, or another registered artist holds it
     UC->>Artist: MarkMBIDAmbiguous "with the well-known candidates: none, or the artist holding the MBID"
     opt no candidate is recorded
@@ -37,7 +38,7 @@ end
 ## Requirements
 
 ### Requirement: VerifyMBID reports failures
-ArtistUseCase.VerifyMBID SHALL fail with NotFound when no artist has the id, and with the error of Artist.ListNamesakes, Artist.DescribeNamesakes, Artist.GetArtist or Artist.UpdateMBID, leaving the artist Unverified and unchanged, so a retry or the next daily run verifies it again, except in these cases. Artist.GetArtist failing with NotFound for the first read of the artist's mbid is not a failure (the mbid is its own canonical form). The catalog not knowing the MBID to verify (Artist.GetArtist fails with NotFound for it) makes the MBID ambiguous, recorded with the well-known candidates (possibly none). Artist.UpdateMBID failing with AlreadyExists because another registered artist R holds the MBID to verify makes the MBID ambiguous, recorded with that one candidate, so a fan who follows the artist is led to R.
+ArtistUseCase.VerifyMBID SHALL fail with NotFound when no artist has the id, and with the error of Artist.ListNamesakes, Artist.DescribeNamesakes, Artist.GetArtist or Artist.VerifyMBID, leaving the artist Unverified and unchanged, so a retry or the next daily run verifies it again, except in these cases. Artist.GetArtist failing with NotFound for the first read of the artist's mbid is not a failure (the mbid is its own canonical form). The catalog not knowing the MBID to verify (Artist.GetArtist fails with NotFound for it) makes the MBID ambiguous, recorded with the well-known candidates (possibly none). Artist.VerifyMBID failing with AlreadyExists because another registered artist R holds the MBID to verify makes the MBID ambiguous, recorded with that one candidate, so a fan who follows the artist is led to R.
 
 #### Scenario: Catalog unavailable
 - **WHEN** Artist.ListNamesakes fails with Unavailable
@@ -61,7 +62,7 @@ ArtistUseCase.VerifyMBID SHALL fail with NotFound when no artist has the id, and
 
 #### Scenario: Corrected MBID already registered
 - **WHEN** the one well-known candidate is the mbid or listening_mbid of another registered artist R
-- **THEN** Artist.UpdateMBID fails with AlreadyExists, VerifyMBID marks the artist Ambiguous with that one candidate recorded and succeeds
+- **THEN** Artist.VerifyMBID fails with AlreadyExists, VerifyMBID marks the artist Ambiguous with that one candidate recorded and succeeds
 
 ### Requirement: VerifyMBID runs when an artist is registered and daily for unverified artists
 When an artist is announced as created (Artist.Created), VerifyMBID SHALL run for it; when the run fails, it SHALL be retried up to 3 more times. An ambiguous result is not a failure and is not retried. Once a day at 05:00 Japan time, after the daily refresh of ArtistUseCase.Refresh, VerifyMBID SHALL run, one artist at a time, for every artist that Artist.ListByMBIDStatus returns as Unverified, oldest first; the run SHALL stop after 3 consecutive failed artists, and an artist that failed stays Unverified for the next day. When the run is asked to shut down while it verifies, it SHALL stop there and end without an error; the artists it did not reach stay Unverified for the next day.
@@ -91,7 +92,7 @@ When an artist is announced as created (Artist.Created), VerifyMBID SHALL run fo
 - **THEN** the daily run stops verifying and those artists stay Unverified
 
 ### Requirement: VerifyMBID stores the verified artist's names
-For a verified MBID, ArtistUseCase.VerifyMBID SHALL give Artist.UpdateMBID the known names Artist.GetArtist returned for that MBID. An ambiguous result changes no known name.
+For a verified MBID, ArtistUseCase.VerifyMBID SHALL give Artist.VerifyMBID the known names Artist.GetArtist returned for that MBID. An ambiguous result changes no known name.
 
 #### Scenario: Namesake chosen
 - **WHEN** the artist is verified with a namesake's MBID
@@ -106,7 +107,7 @@ ArtistUseCase.VerifyMBID SHALL take an artist id, get the artist with Artist.Get
 - when no candidate is well known, the artist's own canonical form is verified;
 - when exactly one candidate is well known, that one's MBID is verified (it may be the artist's own canonical form);
 - when several candidates are well known, the MBID is ambiguous.
-For a verified MBID it SHALL take the catalog's name and activity status from Artist.GetArtist for it (the first read, when it is the artist's own) and then store the MBID Artist.GetArtist returned, that name (when not empty; otherwise the current name) and that status with one Artist.UpdateMBID, which marks the artist Verified; nothing is stored before every read has succeeded. An ambiguous MBID SHALL be recorded with Artist.MarkMBIDAmbiguous, leaving the artist's mbid, together with the well-known candidates as CatalogArtists: the artist's own first when it is well known (under its mbid as stored, with the details Artist.ListNamesakes returned for its mbid or canonical form, or with the catalog's name and activity status when the search did not return it), then the other well-known namesakes in the order Artist.ListNamesakes returned them, each with the local_name and description Artist.DescribeNamesakes returned for it. VerifyMBID SHALL log nothing at error level for an ambiguous MBID with at least one recorded namesake: a fan chooses among them. With none recorded, no fan can choose, so it SHALL log an error naming the artist's id, its name and its MBID, which alerts an admin to set the MBID on the admin console.
+For a verified MBID it SHALL take the catalog's name and activity status from Artist.GetArtist for it (the first read, when it is the artist's own) and then store the MBID Artist.GetArtist returned, that name (when not empty; otherwise the current name) and that status with one Artist.VerifyMBID, which marks the artist Verified; nothing is stored before every read has succeeded. An ambiguous MBID SHALL be recorded with Artist.MarkMBIDAmbiguous, leaving the artist's mbid, together with the well-known candidates as CatalogArtists: the artist's own first when it is well known (under its mbid as stored, with the details Artist.ListNamesakes returned for its mbid or canonical form, or with the catalog's name and activity status when the search did not return it), then the other well-known namesakes in the order Artist.ListNamesakes returned them, each with the local_name and description Artist.DescribeNamesakes returned for it. VerifyMBID SHALL log nothing at error level for an ambiguous MBID with at least one recorded namesake: a fan chooses among them. With none recorded, no fan can choose, so it SHALL log an error naming the artist's id, its name and its MBID, which alerts an admin to set the MBID on the admin console.
 
 #### Scenario: Merged MBID
 - **WHEN** an Unverified artist's mbid M was merged in the catalog into X, and the catalog's only artist of its name is X
@@ -147,3 +148,11 @@ For a verified MBID it SHALL take the catalog's name and activity status from Ar
 #### Scenario: Already verified
 - **WHEN** VerifyMBID is called for an artist whose mbid_status is Verified or Ambiguous
 - **THEN** it looks nothing up and changes nothing
+
+### Requirement: VerifyMBID stores a decision only for the artist it looked up
+
+VerifyMBID SHALL store its decision only while the artist is still Unverified and still has the mbid the decision was made for. When either changed during the lookups, as after ArtistUseCase.CorrectMBID, VerifyMBID SHALL change nothing and succeed.
+
+#### Scenario: MBID corrected during the lookups
+- **WHEN** an admin sets the artist's MBID to X while VerifyMBID is looking the artist up and decides for Y
+- **THEN** the artist stays Verified with mbid X, and VerifyMBID succeeds

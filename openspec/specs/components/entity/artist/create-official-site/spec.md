@@ -7,7 +7,7 @@ Stores the official site of an artist, at most one site for each artist.
 ## Requirements
 
 ### Requirement: CreateOfficialSite stores one site per artist
-CreateOfficialSite SHALL store the given official site with its id, artist_id and url. It SHALL fail with AlreadyExists when the artist already has an official site, with FailedPrecondition when no artist has the artist_id, and with InvalidArgument when the site's id is missing or malformed; in every failure nothing is stored.
+CreateOfficialSite SHALL store the given official site with its id, artist_id, url and who decided the url. It SHALL fail with AlreadyExists when the artist already has an official site, with FailedPrecondition when no artist has the artist_id, and with InvalidArgument when the site's id is missing or malformed; in every failure nothing is stored.
 
 #### Scenario: First site for an artist
 - **WHEN** CreateOfficialSite is called for an artist without an official site

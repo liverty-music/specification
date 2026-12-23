@@ -11,6 +11,7 @@ participant Dispute
 participant Order
 participant Event
 participant Settlement
+Note over UC: Settles of Disputes of one Order run one after the other
 opt outcome Won, a refunded inquiry
   UC->>Dispute: ListByOrder
   UC->>Order: GetProviderRefund
@@ -156,3 +157,11 @@ For a partial Dispute, the Order and its Tickets stay as they are and only the O
 #### Scenario: Second lost dispute
 - **WHEN** Settle runs with Lost for a second whole-order Dispute on an Order already Refunded with the reason Dispute
 - **THEN** nothing more is clawed back, the first refund is kept and the second Dispute is settled
+
+### Requirement: Settles of one Order run one at a time
+
+Settles of Disputes of the same Order SHALL run one after the other, each counting what the one before it settled, so the Organizer never gives back more than its share of the Order.
+
+#### Scenario: Two partial disputes closed at once
+- **WHEN** two partial Disputes of one Order, whose Settlement is Released, are Lost at the same moment
+- **THEN** the second Settle takes back a share computed after the first one is settled
