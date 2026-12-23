@@ -36,10 +36,10 @@ to keep `--store` on every command.
 
 ## 1. Before propose writes anything (parent)
 
-Look for `mcp__ccd_session__start_session` with ToolSearch: section 3 needs it. The desktop app offers it to
-new sessions, but a session created before 2026-12-09 never gets it, whatever version it runs. When a local
-session lacks it, tell the owner now and ask them to open a new session for the change, with a prompt that
-names the change and what was decided.
+Look for `mcp__ccd_session__start_session` with ToolSearch: section 3 needs it. A local session created before
+2026-12-09 does not have it, even after the app is updated (checked on 2026-12-23: none of the sessions
+created up to 2026-12-08 were offered it, all later ones were). When it is missing, tell the owner now and ask
+them to open a new session for the change, with a prompt that names the change and what was decided.
 
 ```bash
 git -C "<store>" fetch origin && git -C "<store>" merge --ff-only origin/main
