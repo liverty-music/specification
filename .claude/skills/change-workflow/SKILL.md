@@ -36,6 +36,11 @@ to keep `--store` on every command.
 
 ## 1. Before propose writes anything (parent)
 
+Look for `mcp__ccd_session__start_session` with ToolSearch: section 3 needs it. The desktop app offers it to
+new sessions, but a session created before 2026-12-09 never gets it, whatever version it runs. When a local
+session lacks it, tell the owner now and ask them to open a new session for the change, with a prompt that
+names the change and what was decided.
+
 ```bash
 git -C "<store>" fetch origin && git -C "<store>" merge --ff-only origin/main
 bash "<store>/.claude/skills/change-workflow/scripts/add-worktree.sh" "<store>" "<W>" worktree-<change>
@@ -65,9 +70,12 @@ logs for a week) is not a task: file it as an issue.
    - `gemini-review` in the background;
    - build the page that explains the plan with the `plannotator-effective-html:html` skill, in Japanese,
      with large diagrams and little text: what changes for whom, the order of work by repository, what the
-     owner has to do by hand, the preview and approval decisions.
-3. Fix the findings, update the page and mark what changed, show it to the owner, and ask for OK. Say that
-   OK merges the plan and starts the implementation sessions.
+     owner has to do by hand, the preview and approval decisions. **Show it to the owner as soon as it is
+     built**, so they read while the reviews run, and name the reviews that are still running.
+3. Fix the findings. When a fix changes what the page says, update the page, mark what changed and show it
+   again.
+4. Ask for OK, saying that OK merges the plan and starts the implementation sessions. An OK given while a
+   review runs holds unless a finding then changes what the owner agreed to; ask again only about that.
 
 Do not merge or start anything before the owner answers.
 
@@ -90,7 +98,8 @@ Do not merge or start anything before the owner answers.
 
    If the app refuses a folder because it was never opened, ask the owner to open it once from New session,
    then start that session. Where `start_session` does not exist (a cloud thread), do every repository's
-   tasks yourself, in task order.
+   tasks yourself, in task order. In a local session do not fall back silently: tell the owner, who opens the
+   sessions by hand or agrees to one session doing everything.
 
 ```text
 You are the <repo> session of the OpenSpec change <change>. Read
