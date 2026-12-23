@@ -1,6 +1,6 @@
 ## 1. specification: analytics catalogue
 
-- [ ] 1.1 Add `welcome.film.selected` and `welcome.hero.viewed` with the properties of design.md decision 9 to `docs/analytics/event-catalog.md` and merge it; verify that both rows are on `main`, where frontend CI reads them
+- [x] 1.1 Add `welcome.film.selected` and `welcome.hero.viewed` with the properties of design.md decision 9 to `docs/analytics/event-catalog.md` and merge it; verify that both rows are on `main`, where frontend CI reads them
 
 ## 2. frontend: the renderer and the six films
 
