@@ -1,0 +1,115 @@
+## Context
+
+Motivation and scope: proposal.md. The state this design starts from:
+
+- `src/routes/welcome/welcome-route.html` stacks two snap points in one scroller (`scroll-snap-type: y mandatory`): `<welcome-hero>` (the spec's Screen 1) and `.welcome-demo` (Screen 2, only with preview data). Behind both, a fixed canvas with the `ambient-glow` attribute draws drifting motes in 2D.
+- `welcome-wordmark` shows "Liverty Music" as a small line with a moving gradient at the top of the hero.
+- `index.html` already loads Righteous from Google Fonts. `Caddyfile` sends a Content-Security-Policy without `unsafe-eval`; the dev and preview servers send the same one.
+- The app already draws with WebGL on the virtual ticket (PixiJS, `src/routes/tickets/virtual-ticket/`), with `data-drawn` as the signal its E2E tests wait for.
+- `IAnimationPreference.reducedMotion` is the app's one observable reader of the device's reduced-motion setting.
+- `prototype/index.html` in this change is the picture the owner approved on 2026-12-23. It is one HTML file: raw WebGL2, no library, about 80 kB of source. It also holds the code of ten films that were not chosen; they are not ported.
+
+No value on this screen comes from an RPC, and nothing is written.
+
+## Goals / Non-Goals
+
+**Goals:**
+
+- The six films in the app look like the prototype, picture by picture.
+- The first text of the page does not wait for the renderer.
+- The film's timing, the resolution rule and the flash limit are tested without a person watching.
+
+**Non-Goals:**
+
+- A new layout for Screen 1. The prototype's second view was a stand-in to show where the text goes; Screen 1 keeps its current layout without the wordmark.
+- The prototype's "hide" button and its address hash. They were there for the review.
+- A choice of film from the outside (configuration, campaign, A/B test). The tabs are the only switch (owner, 2026-12-23).
+- Sound.
+
+## Decisions
+
+### 1. The opening is a component of its own before the hero
+
+`<welcome-opening>` is the first child of the route's scroller and a snap point of `100svh`. The hero and the demo stay where they are, so every requirement that speaks of Screen 1 and Screen 2 holds as written, and `prepare-fan-web-for-public-launch`, which modifies two of them, does not collide with this change.
+
+*Alternative: make the hero itself the opening and move its text to a new screen.* It renumbers the screens in six requirements, two of them modified by the other change, for the same picture.
+
+### 2. Raw WebGL2, loaded after the text
+
+The renderer is a module without a framework: `opening-renderer.ts` (context, buffers, passes), `opening-films.ts` (the six films) and one `.glsl` file per shader, imported as text. The component imports it with `import()` after the first render, so the route chunk does not grow by it.
+
+Each picture takes three passes: the words as distance fields into one buffer, one channel per word; the film's scene; and the post pass (bloom, bleed, tone). A film is two pure functions of time: where the letters stand, and what the scene's uniforms are. `render(film, t)` therefore gives the same picture for the same `t`, which decisions 5 to 7 rely on.
+
+Only the selected film's shader is compiled when the opening starts. The other five compile one by one while the browser is idle, and at once when their tab is selected.
+
+*Alternative: PixiJS, which the virtual ticket uses.* The films have no scene graph: each is one full-screen shader. PixiJS would add its download to the first page a visitor sees and nothing to the picture.
+
+*Alternative: six videos.* They cannot fit both a phone and a wide screen, cannot react to a tap, and weigh megabytes.
+
+### 3. The name is text first
+
+The opening holds the name as real text in Righteous, sized to the width of the screen. The canvas is `aria-hidden`. When the first picture is drawn, the component sets `data-drawn="true"` on its host and the text becomes visually hidden, still read by assistive technology. The headline of Screen 1 stays the page's `h1`; the name is a paragraph, as the wordmark was.
+
+The letters of the film are drawn from the same Righteous face (`document.fonts.load`). When the face does not arrive within 3 seconds, WebGL2 is missing, a shader fails or the context is lost and not restored within 3 seconds, the text stays or returns, the tabs and the pause control are not rendered, and the cause is logged through `ILogger` as a warning. There is no silent `catch`.
+
+### 4. The controls
+
+- **Tabs.** A radio group in the shape of Material 3 tabs, like `welcome-language-picker`: native radio inputs give the single choice, the arrow keys and the selected state. ARIA tabs are not used because no tab panel exists: the picture is hidden from assistive technology. A radio that is already checked fires no `change`, so replaying listens to the label's click. The implementer looks up the sizes and colours of M3 tabs in the `m3-design` skill.
+- **Pause** toggles its label between pause and play.
+- **Scroll** uses `scrollIntoView` without a behaviour, like `scrollToPreview`; the scroller's CSS decides between smooth and instant.
+- The controls keep clear of the device's safe area.
+
+### 5. The film's clock
+
+The clock is wall time minus the time spent paused, in the background or out of view. An `IntersectionObserver` on the opening and `visibilitychange` start and stop the loop. While the visitor scrolls towards Screen 1 the picture recedes (it grows, blurs and dims with the scroll position), as in the prototype.
+
+`ambient-glow` gets a bindable that stops its loop, bound to "the opening fills the viewport", so two canvases never draw at the same time. Its cyan sprite (`oklch(… 200deg)`) becomes two, in the brand's magenta and lime.
+
+Leaving the route stops the loop and frees the context (`WEBGL_lose_context`), so repeated visits do not use up the browser's contexts.
+
+### 6. Resolution follows the drawing time, not the display's rate
+
+The buffers start at the device's pixel ratio, at most 1.75 and at most 2.1 million pixels. After every 24 pictures the renderer looks at the mean interval. When it is above 21 ms, the resolution goes down by a factor of 0.82, to about 0.4 of the start at the lowest. When three steps bring no gain of 15%, the display itself is slow: the resolution goes back to where it was, and the display's interval becomes the new normal.
+
+The last rule comes from a defect seen on 2026-12-23: a laptop on battery refreshed at 41 Hz, and the prototype dropped to 37% resolution for nothing. The rule is a pure function of the intervals and is unit-tested with simulated devices.
+
+### 7. The flash limit is measured in CI
+
+The test renders each film at a fixed step of 1/30 s, reduces each picture to a 16×12 grid of relative luminance, counts pairs of opposing changes per cell in every 1-second window, and fails when more than 25% of the cells flash more than 3 times. This is the prototype's own check; its highest result on the approved films was 19% (Scratch; Horizon 4%). Because pictures depend only on `t`, the result does not depend on the speed of the machine.
+
+It runs in the Vitest browser project, in Chromium with software WebGL, on small buffers (320×180 and 180×390), one test per film.
+
+### 8. Colours come from the tokens
+
+The renderer reads `--color-brand-primary` and `--color-brand-accent` once at the start, converts them to linear light, and passes them to the shaders. Magenta and lime light add up to white. The prototype has the numbers written into its shaders, close to the tokens; where a film brightens them, the port keeps the factor and not the number.
+
+### 9. Analytics
+
+Both events are sent by **frontend** and are added to `docs/analytics/event-catalog.md` first.
+
+| event | when | properties |
+|---|---|---|
+| `welcome.film.selected` | the visitor selects another film | `film`, `trace_id?` |
+| `welcome.hero.viewed` | Screen 1 first comes into view on a visit to the page | `film`, `trace_id?` |
+
+`film` is `horizon`, `scratch`, `beam`, `signal`, `cross` or `warp`. The share of `/welcome` page views that lead to `welcome.hero.viewed` shows how many visitors never get past the opening, which is this change's main risk; `onboarding.started` shows whether the page still starts as many onboardings.
+
+### 10. How it ships
+
+- **Preview: yes.** It is a reworked main screen, and CI cannot judge the picture or a real phone's speed. The release is published as a pre-release, the owner looks at `https://preview.liverty-music.app` on a PC and an Android phone, and approves the promotion in the frontend session.
+- **Approval before archive: covered by the preview approval.** The change alters the UI, and the owner approves exactly that on the preview hostname, so no second approval is asked.
+
+## Risks / Trade-offs
+
+- **The text and the buttons move one screen further down.** A visitor who does not scroll never reads what the service does, and a returning fan scrolls past two screens to `[Log In]` → a scroll control, a snap to the next screen, and `welcome.hero.viewed` to see it in numbers. This follows from the owner's decision to give the first screen to the name.
+- **An old phone may be too slow even at the lowest resolution** → the film keeps its duration and skips pictures; the owner checks a real Android phone on the preview.
+- **Every visitor sees the names of the films** → decided by the owner; the tabs can later be removed without touching the films.
+- **Battery** → the loop runs only while the opening is in view, and the pause control stops it.
+- **Software WebGL is slow in CI** → E2E tests wait for `data-drawn`, never for a time, and tests that are not about the opening scroll past it at once.
+- **While the pre-release waits on the preview, no other fan-web release can go out** → ask for the approval as soon as the candidate is rolled out.
+
+## Migration Plan
+
+1. Merge the catalogue entries (specification), then the frontend change.
+2. Publish a frontend pre-release and check it on the preview hostname; the owner approves; promote it.
+3. To go back: abort the candidate before the promotion, or revert the pin bump after it (cloud-provisioning `docs/runbooks/prod-image-tag-pinning.md`). No data is involved.
