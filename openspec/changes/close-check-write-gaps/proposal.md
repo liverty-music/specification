@@ -19,6 +19,7 @@ The backend already has what is needed inside workflows (recorded steps, one tra
 - **Refund refuses while a resale of the Order is being completed**; the admin tries again after it.
 - **An RPC waits at most 8 seconds for a workflow.** Place waits 30 seconds today, but the apps give up after 10, so the fan never sees its answer.
 - **An official site URL set by an admin is never replaced by the daily refresh.**
+- **The verification requirement of a sale is fixed when the sale opens.** A requirement added later left a winner without an IdentityVerification waiting for a Ticket that could not be issued.
 - **Pending wins and resale entries block the deletion of an account.** The withdrawal screen gets one new line, for resale entries awaiting their draw.
 
 ## Capabilities
@@ -36,9 +37,11 @@ The backend already has what is needed inside workflows (recorded steps, one tra
 - `components/usecase/order/refund`: runs to its end; refused while a resale is being completed.
 - `components/usecase/dispute/settle`: settles of one Order run one at a time.
 - `components/usecase/follow-plan/set-tier`, `components/usecase/follow-plan/sync`: run to their end, one after the other per subscription.
+- `components/usecase/follow-plan/subscribe`: runs one after the other with every change of the fan's FollowPlan.
 - `components/usecase/ticket-sale/create`, `components/usecase/ticket-sale/set-window`, `components/usecase/series/update`, `components/usecase/series/publish`: checks hold when the write is made.
 - `components/usecase/concert-candidate/approve`, `components/usecase/concert-candidate/reject`: one decision per ConcertCandidate.
-- `components/usecase/organizer/deactivate`: Artists and status together; wins over a running provisioning.
+- `components/usecase/ticket-sale/set-verification-requirement`, `components/infrastructure/organizer/web/route/event`: the requirement can change only until the sale opens.
+- `components/usecase/organizer/deactivate`, `components/usecase/organizer/create`, `components/usecase/organizer/reconcile-provisioning`: Artists and status together; a deactivation wins over a running provisioning, identities included.
 - `components/usecase/artist/verify-mbid`, `components/usecase/artist/refresh-official-site`: a late answer never overwrites an admin's change.
 - `components/entity/official-site`, `components/entity/artist/create-official-site`, `components/entity/artist/update-official-site-url`, `components/usecase/official-site/create`, `components/usecase/official-site/update`: who decided the URL.
 - `components/usecase/user/update`: concurrent updates keep each other's value.
@@ -51,5 +54,5 @@ No analytics event is needed: no fan action is added, and the results of the exi
 - **specification:** one new `DeletionBlocker.Kind` and comments; one proto Release.
 - **backend:** the usecases above, one transaction port, four workflows, one queue, one migration (a column on `artist_official_site`), `AGENTS.md`.
 - **cloud-provisioning:** the three follow plan settings of `fan-api` also go to `workflow-worker`, before the backend release that needs them.
-- **frontend:** the new line on the withdrawal screen and in the admin console.
+- **frontend:** the new line on the withdrawal screen and in the admin console; the Sales tab of the organizer console.
 - **Owner:** approves the plan and, after the production check, the archive. No `pulumi up`.

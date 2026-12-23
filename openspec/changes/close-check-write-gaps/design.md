@@ -20,7 +20,7 @@ See proposal.md for why. Read at backend `82d23f5d`.
 **Non-Goals:**
 - Delivery of announcements, resale and admission deadlines, one Event row per concert and database roles. Each is a later change.
 - `Organizer.Delete`: it removes images and the Organization between its check and its removal. It needs a status of its own; the change that makes one Event row per concert, which comes before a real Organizer starts, takes it.
-- A Series edit that removes a DRAFT date another member just added. No lock helps: the request has to name the dates it removes. See Open Questions.
+- A Series edit that removes a DRAFT date another member just added. No lock helps, because the request says nothing about the version it was edited from. The owner decided on optimistic locking in a change of its own: liverty-music/specification#1659.
 - Gaps without a lasting effect: a cover image or an artist's hero image stored by two jobs at once, a repeated sales reminder, a duplicate concert search.
 
 ## Decisions
@@ -31,12 +31,12 @@ See proposal.md for why. Read at backend `82d23f5d`.
 Run(ctx context.Context, lock Lock, fn func(ctx context.Context) error) error
 ```
 
-`Run` opens one transaction, locks the row that `lock` names `FOR UPDATE` (NotFound when it is gone), and runs `fn` with `WithStepTx`, so every repository call inside joins. `fn` must not call another service. It replaces `FollowPlanRepository.Serialize`. A database conflict is Unavailable, as today.
+`Run` opens one transaction, locks the row that `lock` names `FOR UPDATE` (NotFound when it is gone), and runs `fn` with `WithStepTx`, so every repository call inside joins. `fn` must not call another service; the one exception is `Subscribe` (decision 6). It replaces `FollowPlanRepository.Serialize`. A database conflict is Unavailable, as today.
 
 | Lock | Calls |
 |---|---|
-| Series | `TicketSale` Create, SetWindow; `Series` Update, Publish, Cancel, RegenerateShareURL; `TicketStock` Create, Delete; `Scanner` Create |
-| User | `User` Update; `IdentityVerification` Create, Recheck; `FollowPlan` Subscribe, SetKeptArtists and the store steps of decision 6 |
+| Series | `TicketSale` Create, SetWindow, SetVerificationRequirement; `Series` Update, Publish, Cancel, RegenerateShareURL; `TicketStock` Create, Delete; `Scanner` Create |
+| User | `User` Update; `IdentityVerification` Create, Recheck; `FollowPlan` Subscribe, SetKeptArtists (both use `Serialize` today) and the store steps of decision 6 |
 | Organizer | `Organizer` Deactivate, SetBusinessDetails, SetPlatformFeeRate, AssociateArtist, DisassociateArtist |
 | Artist | `OfficialSite` Create, Update, and the store of RefreshOfficialSite |
 | ConcertCandidate | Approve, Reject, and discovery's update of a ConcertCandidate |
@@ -51,7 +51,7 @@ What needs another service is done before `Run`: the venues of Series.Update and
 
 - `VerifyMBID`: `UpdateMBID` takes an advisory lock and then the artist, so locking the artist first could deadlock. The write runs only while the artist is Unverified with the MBID that was looked up.
 - `FillEventStartTimes` and `UpdateEventListedVenueName` run only while the event has no publish state, for Approve and for discovery.
-- Organizer provisioning: when the change to active is refused because the Organizer was deactivated, provisioning turns off the identities it created.
+- Organizer provisioning: when the change to active is refused because the Organizer was deactivated, provisioning (Create and ReconcileProvisioning) turns off the identities of the Organization. A Deactivate of an already deactivated Organizer turns them off too, so an admin can repeat it when that step failed.
 
 ### 3. A cancelled concert
 
@@ -97,7 +97,7 @@ The check also refuses while a listing of the Order is allocated to a Won `Resal
 
 ### 6. Tier change, Sync and dispute settles run in order
 
-A new queue `in-order` has partition concurrency 1, so workflows with the same partition key run one after the other, and global concurrency 2, so at most 2 run at once over all keys.
+A new queue `in-order` has partition concurrency 1, so workflows with the same partition key run one after the other, and global concurrency 10, so at most 10 run at once over all keys. A run that waits for Stripe or for its next try keeps its place but no database connection; 10 places keep one failing subscription from holding up the others. When all of Stripe is down, every tier change waits, whatever the number.
 
 | Workflow | Id | Partition key |
 |---|---|---|
@@ -107,7 +107,7 @@ A new queue `in-order` has partition concurrency 1, so workflows with the same p
 
 - `change-follow-plan`: one step reads the tier Stripe holds and changes it as of the quote time the fan confirmed, so the charge equals the quote, with an idempotency key per run on the charge; a repeat of the step finds the new tier and charges nothing. Then it does what `sync-follow-plan` does.
 - `sync-follow-plan`: read the subscription; store it in a transaction under the User lock; cancel the subscription in its own step when the User is gone.
-- Queue order replaces the lock held during Stripe calls. `Subscribe` stays in the RPC under the User lock: its answer is a payment secret. It is the one exception to rule 2.
+- Queue order replaces the lock held during Stripe calls. A Sync that stores while `Subscribe` runs waits for the User lock and judges the FollowPlan as `Subscribe` left it. `Subscribe` stays in the RPC under the User lock: its answer is a payment secret. It is the one exception to rule 2.
 - Runs of the settle workflow started before the release finish on `PaymentQueue`.
 
 **Rejected:** one queue with concurrency 1: while Stripe fails for one fan, every other fan would wait.
@@ -124,22 +124,19 @@ A new column `url_decided_by` on `artist_official_site`, with the values `catalo
 
 A new kind `KIND_PENDING_RESALE_ENTRY`. A win blocks while its Order is Pending, for both kinds of entry. An app that does not know the new kind shows its existing line for other kinds.
 
+### 10. The verification requirement is fixed when the sale opens
+
+Decided by the owner on 2026-12-23. Today it can change at any time, and a winner without an `IdentityVerification` is then never issued a Ticket: the issue fails and an admin is paged. `SetVerificationRequirement` writes only while the database clock is before the sale's start time, under the Series lock. The organizer console shows the requirement without a choice from then on.
+
 ## Preview and approval
 
-- **Preview: no.** The screens gain one line of text. The rest is payment behavior, which the preview hostname cannot verify because it receives no Stripe notice. The Stripe Sandbox E2E verifies it instead.
+- **Preview: no.** The withdrawal screen gains one line, and the Sales tab of the organizer console, which has no preview, loses a choice once a sale opens. The rest is payment behavior, which the preview hostname cannot verify because it receives no Stripe notice. The Stripe Sandbox E2E verifies it instead.
 - **Approval before archive: yes.** The change alters payments.
 
 ## Risks / Trade-offs
 
 - **Confirm becomes slower and queues at a rush.** `CheckoutQueue` runs 2 workflows at once. The sale's end time is judged when the entry is stored, so an entry confirmed in the last seconds of a rush could be refused. → Task 4.6 measures confirms per second and sets the queue's concurrency and the worker's connections before the release.
-- **Three queues of 2 against 5 connections.** A step holds at most one connection, so a sixth waits and nothing deadlocks. → Measured in the same task.
+- **More runs than the worker's 5 connections.** A step holds at most one connection, and only for its own statements, so another waits briefly and nothing deadlocks. → Measured in the same task, with 10 runs of `in-order` beside the Confirms.
 - **Series edits of one Series wait for each other.** They hold the lock for a few statements and never during a call to another service.
 - **New lock orders.** → A test runs cancellation, removal of the concert, entry, commit and stock changes at once and accepts no deadlock.
 - **Rollback.** Workflows of the new names stay pending under an older worker and continue when the new one returns. The new column has a default, so the older backend keeps working.
-
-## Open Questions
-
-Neither blocks this change; the owner decides:
-
-1. **An Organizer can require identity verification after entries were made.** A winner without an `IdentityVerification` is then never issued a ticket: the issue fails and an admin is paged. Recommended: the requirement can no longer change once the sale has opened. If agreed, it joins section 3 of the tasks.
-2. **A Series edit removes DRAFT dates it never saw.** Recommended: Update names the dates to remove. It changes the API and the organizer console, so it is a change of its own.
