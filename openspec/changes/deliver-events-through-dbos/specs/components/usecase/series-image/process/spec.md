@@ -2,7 +2,7 @@
 
 ### Requirement: Cover switched only after variants exist
 
-After both variants are stored, Process SHALL make the SeriesImage the Series' cover (SeriesImage.ReplaceCover); until then the previous cover SHALL keep being served. Only after the switch SHALL the previous cover's variants be deleted; a failure to delete them SHALL NOT fail processing. When the Series no longer exists, or its cover is a SeriesImage whose upload was started later, the cover SHALL be left as is, and the processed SeriesImage SHALL be deleted with its variants and its original.
+After both variants are stored, Process SHALL make the SeriesImage the Series' cover (SeriesImage.ReplaceCover); until then the previous cover SHALL keep being served. Only after the switch SHALL the previous cover's variants be deleted; a failure to delete them SHALL leave the new cover in place, SHALL be tried again, and SHALL be reported for an admin when it lasts. When the Series no longer exists, or its cover is a newer SeriesImage, the cover SHALL be left as is, and the processed SeriesImage SHALL be deleted with its variants and its original.
 
 #### Scenario: Replacing a published cover
 - **WHEN** a new image is processed for a Series with a cover

@@ -80,7 +80,7 @@ A receiver that starts a further workflow keeps the business key as that workflo
 |---|---|
 | starts a workflow (18) or records in PostHog (14) | that one call |
 | writes only PostgreSQL (4) | one transaction step |
-| asks another service, then stores the answer: `refresh-artist`, `resolve-artist-image`, `discover-ticket-sales-on-tracking` | one step asks and records the answer, one transaction step stores it. A Gemini search that was answered is not paid a second time when the worker stops before the answer is stored |
+| asks another service, then stores the answer: `refresh-artist`, `resolve-artist-image`, `discover-ticket-sales-on-tracking` | one step asks and records the answer, one transaction step stores it; `discover-ticket-sales-on-tracking` has these two steps for each performer of the concert. A Gemini search that was answered is not paid a second time when the worker stops before the answer is stored |
 | `process-series-image` | decision 5 |
 
 A repository method called in a transaction step joins that transaction; the ones that open their own today (`SeriesImage.ReplaceCover`) change. The methods the old consumers call stay until step 7 of the migration, because those consumers still drain.
@@ -122,12 +122,14 @@ libvips, a C library, decodes files that people upload. That is why it runs outs
 - `process-series-image` is a receiver in the worker like the other 39. `SeriesImageUseCase.Process` becomes a workflow method with one effect in each step, and no step records image bytes:
   1. make and store the thumb: read the original, have it rendered, write the object;
   2. the same for the large variant;
-  3. switch the cover, in a transaction step, which records the SeriesImage it replaced;
-  4. delete the variants of the replaced SeriesImage; after 5 failed tries the workflow logs it and goes on, because a file left over must not fail the processing;
+  3. switch the cover, in a transaction step that locks the Series first. It records which SeriesImage has to go: the replaced cover, or the processed image itself when its Series is gone or has a newer cover. In that second case, which is an outcome and not an error, the same transaction deletes the row of the processed image;
+  4. delete the variants of the SeriesImage that has to go, if there is one;
   5. delete the original.
 
+  Steps 4 and 5 are tried again like any step. If the storage still refuses at the deadline, an admin hears of the files left over; the new cover has been served since step 3.
+
   An unusable original goes from step 1 to step 5. The original is read and decoded twice, because its bytes may not be kept between steps.
-- **An older image never replaces a newer cover.** Images of one Series are processed side by side, so the first of two can finish last, after a retry. Today `ReplaceCover` would then make the older one the cover and delete the newer one. It now locks the Series and compares the ids, which are UUIDv7 and so in the order the uploads were started; an image that lost is deleted with its files, and so is one whose Series is gone, whose variants stay in the bucket today.
+- **An older image never replaces a newer cover.** Images of one Series are processed side by side, so the first of two can finish last, after a retry. Today `ReplaceCover` would then make the older one the cover and delete the newer one. It now locks the Series and compares the ids. They are UUIDv7, which start with the time the upload was requested, in milliseconds. Two API Pods whose clocks differ could swap two uploads requested within that difference; a member who picks one image after another is slower than that. An image that lost is deleted with its files, and so is one whose Series is gone, whose variants stay in the bucket today.
 - `SeriesImageProcessor`, the port the usecase already has, gets an implementation that calls the new process over Connect: `rpc.backend.series_image.v1.SeriesImageService.RenderVariant` takes the original and which variant to make, and returns that variant. InvalidArgument still means an unusable image; a process that does not answer is Unavailable and is tried again.
 - The new process, `series-image-processor`, does only that. It has no database role, no storage role, no secret, and no service account token. A NetworkPolicy lets in only the worker and the kubelet's probes, and lets out only the telemetry collector and DNS. It follows the identity service, the existing process that is reached only inside the cluster.
 - It decodes one image at a time, because one image can need most of its memory (512 MiB limit). A request that waits longer than the caller allows fails and is tried again.
