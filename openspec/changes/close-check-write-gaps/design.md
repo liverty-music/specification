@@ -1,0 +1,143 @@
+## Context
+
+See proposal.md for why. Read at backend `82d23f5d`.
+
+- **Transactions.** `Flow.Transaction` runs a workflow step in one transaction, and repositories join it through `rdb.WithStepTx`. Outside a workflow there are only two special cases, `FollowPlanRepository.Serialize` and `UserRepository.SerializeDeletion`. Under the first, a repository's own `Begin` still takes a second connection.
+- **Confirm.** Both entry kinds read, store and release in separate calls. The fan's screen and the webhook run the same code at the same time.
+- **Stripe under a lock.** `SetTier`, `Sync` and `Subscribe` call Stripe inside `Serialize`.
+- **Workers.** `workflow-worker` has 5 database connections. `PaymentQueue` and `CheckoutQueue` run 2 workflows each.
+- **Time limits.** The apps give up on a call after 10 seconds (`frontend/shared/config/app-config.ts`), the server after 30.
+- **Settings.** `workflow-worker` has the Stripe key but not the three `STRIPE_FOLLOW_PLAN_*` settings; `fan-api` has them.
+- **DBOS v1.11.0** can limit a queue per partition key (`WithPartitionConcurrency`).
+- **Stripe** keeps the answer of an idempotency key, errors included, for at least 24 hours ([Idempotent requests](https://docs.stripe.com/api/idempotent_requests)).
+
+## Goals / Non-Goals
+
+**Goals:** close every check-then-write gap found, with two rules instead of one fix per case:
+1. no Stripe write: lock the shared record, check and write in one transaction;
+2. a Stripe write: a workflow, with the Stripe call and the transaction in separate steps.
+
+**Non-Goals:**
+- Delivery of announcements, resale and admission deadlines, one Event row per concert and database roles. Each is a later change.
+- `Organizer.Delete`: it removes images and the Organization between its check and its removal. It needs a status of its own; the change that makes one Event row per concert, which comes before a real Organizer starts, takes it.
+- A Series edit that removes a DRAFT date another member just added. No lock helps: the request has to name the dates it removes. See Open Questions.
+- Gaps without a lasting effect: a cover image or an artist's hero image stored by two jobs at once, a repeated sales reminder, a duplicate concert search.
+
+## Decisions
+
+### 1. `usecase.Transactor`: lock one record, then check and write
+
+```go
+Run(ctx context.Context, lock Lock, fn func(ctx context.Context) error) error
+```
+
+`Run` opens one transaction, locks the row that `lock` names `FOR UPDATE` (NotFound when it is gone), and runs `fn` with `WithStepTx`, so every repository call inside joins. `fn` must not call another service. It replaces `FollowPlanRepository.Serialize`. A database conflict is Unavailable, as today.
+
+| Lock | Calls |
+|---|---|
+| Series | `TicketSale` Create, SetWindow; `Series` Update, Publish, Cancel, RegenerateShareURL; `TicketStock` Create, Delete; `Scanner` Create |
+| User | `User` Update; `IdentityVerification` Create, Recheck; `FollowPlan` Subscribe and the store steps of decision 6 |
+| Organizer | `Organizer` Deactivate, SetBusinessDetails, SetPlatformFeeRate, AssociateArtist, DisassociateArtist |
+| Artist | `OfficialSite` Create, Update, and the store of RefreshOfficialSite |
+| ConcertCandidate | Approve, Reject, and discovery's update of a ConcertCandidate |
+
+So "every change by an Organizer to a Series, its Events or its sales locks the Series" is one rule. The lock comes first in the documented order: Series, then its Events, then stocks.
+
+What needs another service is done before `Run`: the venues of Series.Update and Approve, the verification provider, the music catalog, the identities of an Organizer. `fn` reads again and checks again.
+
+**Rejected:** serializable isolation: every write path would need retries, and the calls to other services would still have to move out. A version column per entity: it finds the conflict but gives the user an error where waiting a few milliseconds gives a result.
+
+### 2. Where a lock would be taken in the wrong order, the write carries the condition
+
+- `VerifyMBID`: `UpdateMBID` takes an advisory lock and then the artist, so locking the artist first could deadlock. The write runs only while the artist is Unverified with the MBID that was looked up.
+- `FillEventStartTimes` and `UpdateEventListedVenueName` run only while the event has no publish state, for Approve and for discovery.
+- Organizer provisioning: when the change to active is refused because the Organizer was deactivated, provisioning turns off the identities it created.
+
+### 3. A cancelled concert
+
+`LotteryEntry.Create` and `Checkout.Commit` read the event's publish state `FOR SHARE`. A cancellation locks the same row for update, so it either waits for the entry or is seen by it. An entry stored first is then ended by `EndEnteredByEvent`. Order of locks: user, event, stock. `CancelEvents` takes no stock lock while it holds the event.
+
+A capture that was already sent to Stripe when the cancellation commits cannot be undone. Its Order becomes Paid and the admin refunds it with the others.
+
+### 4. Confirm is one workflow per card authorization
+
+```mermaid
+sequenceDiagram
+    actor Fan
+    participant API as fan-api
+    participant WF as Confirm workflow
+    participant DB as Database
+    participant Stripe
+    Fan->>API: Confirm
+    API->>WF: start confirm:(card authorization id)
+    Stripe->>API: notice "authorized"
+    API->>WF: start the same id (already running)
+    API-->>Stripe: acknowledged
+    WF->>Stripe: read the card authorization
+    WF->>DB: check and store the entry (one transaction)
+    alt refused
+        WF->>Stripe: release the card authorization
+    end
+    WF-->>API: entry or refusal
+    API-->>Fan: result
+```
+
+- Workflow names `confirm-lottery-entry` and `confirm-resale-entry`, on `CheckoutQueue` (workflows a person waits for), deadline 24 hours as for the issue of a Checkout.
+- The RPC first checks the caller, returns an existing entry, and refuses a card authorization that is not Authorized **without starting the workflow**. Otherwise a result recorded too early would be returned to every later Confirm.
+- A refusal is a result (`code`, `message`), not an error, so no admin is paged. The release step runs only after a recorded refusal.
+- The webhook only starts the workflow. The agreed outline had both sides wait; the notice has no use for the result, and waiting would make Stripe deliver again when the workflow is slow. Disputes already work this way.
+
+### 5. Refund is one workflow per request
+
+`refund-order:<order id>:<new id>`, on `CheckoutQueue`. Steps: check, refund at Stripe (look for a refund already made, then create one with the existing key `order-refund:<order id>`), commit in a transaction. The id is per request because a recorded refusal, for example an open Dispute, must not block a later try. Two runs at once stay safe through the lookup, the key and the condition in `CommitRefund`.
+
+The check also refuses while a listing of the Order is allocated to a Won `ResaleEntry` whose Order is Pending. Refund requires a CANCELLED event, and no resale of such an event is charged for the first time, so once this check passes no sale of these tickets can be completed.
+
+### 6. Tier change, Sync and dispute settles run in order
+
+A new queue `in-order` has partition concurrency 1: workflows with the same partition key run one after the other.
+
+| Workflow | Id | Partition key |
+|---|---|---|
+| `change-follow-plan` | per request | provider subscription id |
+| `sync-follow-plan` | Stripe event id | provider subscription id |
+| settle of a Dispute | unchanged | Order id |
+
+- `change-follow-plan`: one step reads the tier Stripe holds and changes it, with an idempotency key per run on the charge; a repeat of the step finds the new tier and charges nothing. Then it does what `sync-follow-plan` does.
+- `sync-follow-plan`: read the subscription; store it in a transaction under the User lock; cancel the subscription in its own step when the User is gone.
+- Queue order replaces the lock held during Stripe calls. `Subscribe` stays in the RPC under the User lock: its answer is a payment secret. It is the one exception to rule 2.
+- Runs of the settle workflow started before the release finish on `PaymentQueue`.
+
+**Rejected:** one queue with concurrency 1: while Stripe fails for one fan, every other fan would wait.
+
+### 7. One wait of 8 seconds
+
+Place, Confirm, Refund and SetTier wait 8 seconds and then fail with Unavailable, before the apps' limit of 10. The screens already treat this as "try again", and trying again gives the outcome of the same run, except for Refund and SetTier, where a new run finds the work done.
+
+### 8. Who decided the URL of an OfficialSite
+
+A new column `url_decided_by` on `artist_official_site`, with the values `catalog` and `admin`; existing rows become `catalog`, since the data does not say. It is not in the API.
+
+### 9. Deletion of an account
+
+A new kind `KIND_PENDING_RESALE_ENTRY`. A win blocks while its Order is Pending, for both kinds of entry. An app that does not know the new kind shows its existing line for other kinds.
+
+## Preview and approval
+
+- **Preview: no.** The screens gain one line of text. The rest is payment behavior, which the preview hostname cannot verify because it receives no Stripe notice. The Stripe Sandbox E2E verifies it instead.
+- **Approval before archive: yes.** The change alters payments.
+
+## Risks / Trade-offs
+
+- **Confirm becomes slower and queues at a rush.** `CheckoutQueue` runs 2 workflows at once. The sale's end time is judged when the entry is stored, so an entry confirmed in the last seconds of a rush could be refused. → Task 4.6 measures confirms per second and sets the queue's concurrency and the worker's connections before the release.
+- **Three queues of 2 against 5 connections.** A step holds at most one connection, so a sixth waits and nothing deadlocks. → Measured in the same task.
+- **Series edits of one Series wait for each other.** They hold the lock for a few statements and never during a call to another service.
+- **New lock orders.** → A test runs cancellation, entry, commit and stock changes at once and accepts no deadlock.
+- **Rollback.** Workflows of the new names stay pending under an older worker and continue when the new one returns. The new column has a default, so the older backend keeps working.
+
+## Open Questions
+
+Neither blocks this change; the owner decides:
+
+1. **An Organizer can require identity verification after entries were made.** A winner without an `IdentityVerification` is then never issued a ticket: the issue fails and an admin is paged. Recommended: the requirement can no longer change once the sale has opened. If agreed, it joins section 3 of the tasks.
+2. **A Series edit removes DRAFT dates it never saw.** Recommended: Update names the dates to remove. It changes the API and the organizer console, so it is a change of its own.

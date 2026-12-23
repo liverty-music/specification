@@ -1,0 +1,42 @@
+Every backend task that closes a gap ships a test that fails before the fix and passes after it; quote both results in the pull request.
+
+## 1. specification: new blocker kind (components/usecase/user/list-deletion-blockers)
+
+- [ ] 1.1 Add `KIND_PENDING_RESALE_ENTRY` to `DeletionBlocker.Kind`, name ResaleEntry in the comment of `KIND_PAYMENT_IN_PROGRESS`, and state in the comments of Place, Confirm, SetTier and Refund that UNAVAILABLE can mean "still being completed". Merge, release, and confirm that BSR generation finished.
+
+## 2. cloud-provisioning: settings of the worker (components/usecase/follow-plan/sync)
+
+- [ ] 2.1 Give `workflow-worker` the three `STRIPE_FOLLOW_PLAN_*` settings of `fan-api` from one shared source, in every overlay. Verify with `kubectl kustomize` that both Deployments get the same values, and in production that the running worker has them.
+
+## 3. backend: check and write in one transaction
+
+- [ ] 3.1 Add `usecase.Transactor` (design decision 1) and replace `FollowPlanRepository.Serialize` where no Stripe write is inside. Verify with an integration test that a failure of the second write leaves none, that a second caller waits for the first, and that a missing row is NotFound.
+- [ ] 3.2 Series lock (usecase/ticket-sale/create, set-window, usecase/series/update, publish, and Cancel, RegenerateShareURL, TicketStock and Scanner). Verify with concurrent integration tests: two overlapping sales, a sale against a start time change, UNLISTED against publish.
+- [ ] 3.3 User lock (usecase/user/update, usecase/identity-verification/create, recheck). Verify the scenarios of the three specs.
+- [ ] 3.4 Organizer lock and provisioning (usecase/organizer/deactivate, SetBusinessDetails, SetPlatformFeeRate, AssociateArtist, DisassociateArtist). Verify that a deactivation during provisioning leaves no enabled identity.
+- [ ] 3.5 ConcertCandidate lock and guarded event updates (usecase/concert-candidate/approve, reject). Verify approve against reject, a double reject, and that an Organizer's event is not filled.
+- [ ] 3.6 Guarded MBID writes (usecase/artist/verify-mbid). Verify with a catalog double that corrects the MBID during the lookup.
+- [ ] 3.7 Migration for `url_decided_by`, and RefreshOfficialSite, OfficialSite Create and Update under the Artist lock (entity/official-site, usecase/artist/refresh-official-site, usecase/official-site/create, update). Verify the scenarios and that existing rows are `catalog`.
+- [ ] 3.8 Refuse a not PUBLISHED event in `LotteryEntry.Create` and `Checkout.Commit` (entity/lottery-entry/create, entity/checkout/commit). Verify each against a concurrent cancellation, and run cancellation, entry, commit and stock changes together without a deadlock.
+- [ ] 3.9 Count pending resale entries and wins with a Pending Order as blockers (usecase/user/list-deletion-blockers, usecase/user/delete).
+
+## 4. backend: Stripe writes as workflow steps
+
+- [ ] 4.1 One wait of 8 seconds for Place, Confirm, Refund and SetTier (usecase/order/place, design decision 7).
+- [ ] 4.2 Confirm workflows for both entry kinds, and the webhook that only starts them (usecase/lottery-entry/confirm, usecase/resale-entry/confirm, adapter/fan/api/webhook/payment-events). Verify with the audit's race test (1 failure in 600 runs before, none in 6,000 after) and with a stop between refusal and release.
+- [ ] 4.3 Refund workflow and the check for a resale being completed (usecase/order/refund). Verify a database failure after the refund, a retry after a won Dispute, and a cancellation during a resale.
+- [ ] 4.4 Queue `in-order`; `change-follow-plan` and `sync-follow-plan`; no Stripe write under a lock except in Subscribe (usecase/follow-plan/set-tier, sync). Verify that a stop after the charge charges once, and that two runs of one subscription never overlap while two subscriptions do.
+- [ ] 4.5 Dispute settles on `in-order` by Order (usecase/dispute/settle). Verify two partial Disputes settled at once.
+- [ ] 4.6 Measure confirms per second at 200 waiting Confirms with a Stripe double that takes 500 ms; set the concurrency of `CheckoutQueue` and the worker's connections from the result, and record both in design.md.
+- [ ] 4.7 Update backend `AGENTS.md`: the two rules, `Transactor`, the lock table, the queue `in-order`. Extend the Stripe Sandbox E2E to a lottery Confirm, a refund and a tier change through the workflows.
+- [ ] 4.8 Merge, run the Stripe Sandbox E2E, release, and verify read-only in production: the migration is applied, all backend images run the release, the new queue is registered, and no workflow needs an admin.
+
+## 5. frontend: the new blocker (stories/delete-my-account)
+
+- [ ] 5.1 Show `KIND_PENDING_RESALE_ENTRY` on the withdrawal screen (Japanese and English) and in the admin console's user screen. Verify with the mapper and route tests.
+- [ ] 5.2 Merge, release, and verify that production serves the release.
+
+## 6. specification: close out
+
+- [ ] 6.1 Update the sequence diagrams in the Purpose of the changed usecase specs: lottery-entry/confirm, resale-entry/confirm, order/refund, follow-plan/set-tier and follow-plan/sync.
+- [ ] 6.2 **Owner:** approve the archive after reading the page of what shipped.
