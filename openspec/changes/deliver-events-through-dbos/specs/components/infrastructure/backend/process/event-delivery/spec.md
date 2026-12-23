@@ -14,18 +14,9 @@ A receiver that records an event in product analytics SHALL end as successful on
 - **WHEN** product analytics answers that it refuses the event of one announcement
 - **THEN** that delivery is reported for an admin within 5 minutes and is not recorded as successful
 
-### Requirement: Every receiver of an announcement can be run
-
-A process that handles announcements SHALL NOT start when one of the receivers it is responsible for has no code to run. The failure SHALL name the receiver.
-
-#### Scenario: Receiver without code
-
-- **WHEN** a receiver is declared for Follow.Created and the process responsible for it has no code for it
-- **THEN** the process does not start and names the receiver
-
 ### Requirement: An announcement reaches each of its receivers at least once under one id
 
-Every recorded announcement SHALL be delivered to each of its receivers, also when a backend process stops between recording and delivery. The deliveries to different receivers SHALL be independent: a receiver that fails or waits SHALL NOT keep the announcement from another receiver, and SHALL NOT keep later announcements from any receiver. An announcement recorded alone SHALL NOT wait for the many announcements that one operation recorded together before it. The id an announcement gets when it is recorded SHALL be the id of every delivery of it. Receivers SHALL treat deliveries with the same id as one announcement.
+Every recorded announcement SHALL be delivered to each of its receivers, also when a backend process stops between recording and delivery. The deliveries to different receivers SHALL be independent: a receiver that fails or waits SHALL NOT keep the announcement from another receiver, and SHALL NOT keep later announcements from any receiver. An announcement recorded alone SHALL NOT wait for the many announcements that one operation recorded together before it. An announcement of an event that the running workflow worker does not know SHALL wait until a worker that knows it runs, and SHALL NOT count as delivered before that. The id an announcement gets when it is recorded SHALL be the id of every delivery of it. Receivers SHALL treat deliveries with the same id as one announcement.
 
 #### Scenario: Process stops before delivery
 
@@ -36,6 +27,16 @@ Every recorded announcement SHALL be delivered to each of its receivers, also wh
 
 - **WHEN** an announcement has two receivers, one of them keeps failing, and a second announcement of the same event is recorded
 - **THEN** the other receiver handles both announcements without waiting for the failing one
+
+#### Scenario: Worker stops between two receivers
+
+- **WHEN** the workflow worker stops after it started the first of two receivers of an announcement, and starts again
+- **THEN** both receivers handle the announcement, and the effect of each exists once
+
+#### Scenario: Event newer than the worker
+
+- **WHEN** an API server of a new release announces an event that the workflow worker, still of the previous release, does not know
+- **THEN** the announcement is delivered to the receivers of that event once the new worker runs
 
 #### Scenario: Paid Order after a large draw
 
@@ -49,12 +50,12 @@ Every recorded announcement SHALL be delivered to each of its receivers, also wh
 
 ### Requirement: A delivery that does not start is reported
 
-A delivery whose receiver has not started 10 minutes after the announcement was recorded SHALL be reported for an admin, with the receiver, the event and the time it was recorded. This SHALL hold for the receivers of every process that handles announcements, also when the process that runs them does not run at all. While no workflow worker runs, the report SHALL say so instead of naming the deliveries.
+An announcement that has not been handed to its receivers, or a receiver that has not started, 10 minutes after the announcement was recorded SHALL be reported for an admin, with the event, the time it was recorded and, in the second case, the receiver. While no workflow worker runs, the report SHALL say so instead of naming what waits.
 
-#### Scenario: Series image process stopped
+#### Scenario: Event unknown for 10 minutes
 
-- **WHEN** the series image process is stopped for 10 minutes after a SeriesImage was attached to a Series
-- **THEN** an admin is alerted with the receiver, the event and the time it was recorded, and the image is processed once the process runs again
+- **WHEN** an announcement waits for 10 minutes because the running workflow worker does not know its event
+- **THEN** an admin is alerted with the event and the time it was recorded
 
 #### Scenario: Workflow worker stopped
 
@@ -65,12 +66,12 @@ A delivery whose receiver has not started 10 minutes after the announcement was 
 
 ### Requirement: An announcement is recorded with its fact
 
-An entity behavior that announces SHALL record, together with the change it announces, one delivery of the announcement for each of its receivers: the change and all the deliveries are stored, or none is. A behavior that finds its change already made SHALL change nothing and announce nothing. No announcement SHALL be made without a stored change.
+An entity behavior that announces SHALL record the announcement together with the change it announces: both are stored or neither is. A behavior that finds its change already made SHALL change nothing and announce nothing. No announcement SHALL be made without a stored change.
 
 #### Scenario: Change and announcement together
 
 - **WHEN** an operation stores a change and records its announcement
-- **THEN** the change is stored and its announcement is delivered to each of its receivers
+- **THEN** the change is stored and its announcement is delivered
 
 #### Scenario: Announcement cannot be recorded
 
@@ -84,12 +85,26 @@ An entity behavior that announces SHALL record, together with the change it anno
 
 #### Scenario: Change already made
 
-- **WHEN** a retried call, a repeated delivery or a workflow step that runs again calls an operation whose change is already stored
+- **WHEN** a retried call, a redelivered announcement or a workflow step that runs again calls an operation whose change is already stored
 - **THEN** nothing is changed and nothing is announced
+
+### Requirement: Work for one receiver is started as a workflow
+
+A request for one receiver to do work, with no stored change behind it, SHALL start that receiver's workflow instead of being announced. The workflow SHALL be named after the business key of the request, so a repeated request with the same key starts nothing new. Work that follows a stored change runs from that change's announcement. The request to process a SeriesImage follows a stored change, so it SHALL be announced with that change.
+
+#### Scenario: Same request twice
+
+- **WHEN** the same request, with the same business key, is made twice
+- **THEN** the receiver's workflow runs once
+
+#### Scenario: Request for a dedicated process
+
+- **WHEN** a SeriesImage is attached to a Series
+- **THEN** the request to process it, naming the Series, is recorded with the SeriesImage and delivered at least once to series image processing
 
 ### Requirement: A delivery that fails for the moment is delivered again
 
-When a receiver's handling of an announcement fails with Unavailable or DeadlineExceeded, it SHALL be tried again, first after 1 second and then at doubling intervals of at most 1 hour, until it succeeds or fails with something else, for at most 7 days. A handling that fails with anything else, or still fails after 7 days, SHALL be reported for an admin within 5 minutes and SHALL stay recorded until an admin runs it again or deletes it. Starting a workflow while the database cannot be reached SHALL fail with Unavailable.
+When a receiver's handling of an announcement fails with Unavailable or DeadlineExceeded, it SHALL be tried again, first after 1 second and then at doubling intervals of at most 1 hour, until it succeeds or fails with something else, for at most 7 days, or 1 hour for the processing of a SeriesImage, whose cover a member waits for. A handling that fails with anything else, or still fails after that time, SHALL be reported for an admin within 5 minutes and SHALL stay recorded until an admin runs it again or deletes it. Starting a workflow while the database cannot be reached SHALL fail with Unavailable.
 
 #### Scenario: Database unreachable for an hour
 
@@ -116,6 +131,6 @@ When a receiver's handling of an announcement fails with Unavailable or Deadline
 
 ### Requirement: An announcement that cannot be delivered is reported
 
-**Reason**: There is no message broker that can be unreachable; a delivery waits only for the process that runs its receiver.
+**Reason**: There is no message broker that can be unreachable; an announcement waits only for the workflow worker.
 
 **Migration**: replaced by "A delivery that does not start is reported".
