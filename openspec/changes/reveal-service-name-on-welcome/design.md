@@ -85,7 +85,7 @@ The renderer reads `--color-brand-primary` and `--color-brand-accent` once at th
 
 ### 9. Analytics
 
-Both events are sent by **frontend** and are added to `docs/analytics/event-catalog.md` first.
+Both events are sent by **frontend** and are added to `docs/analytics/event-catalog.md` first, as `dormant`. They turn `active` once the frontend release that sends them is in production, so that the weekly drift check does not report them before then.
 
 | event | when | properties |
 |---|---|---|

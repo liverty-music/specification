@@ -20,6 +20,7 @@
 
 - [ ] 4.1 Merge, wait for the image of the merge commit, and publish a release; verify on `https://liverty-music.app/welcome` that the opening reports `data-drawn="true"`, plays Horizon and switches the film with the tabs, and that PostHog receives `welcome.film.selected` and `welcome.hero.viewed`
 
-## 5. specification: the spec's Purpose
+## 5. specification: after the release
 
 - [ ] 5.1 Name the opening in the Purpose of `openspec/specs/components/infrastructure/fan/web/route/welcome/spec.md` ("opens with the service name on a screen of its own, introduces the product, ..."); verify `openspec validate --specs --strict` passes
+- [ ] 5.2 Mark `welcome.film.selected` and `welcome.hero.viewed` `active` in `docs/analytics/event-catalog.md`, after task 4.1 saw PostHog receive both; verify that both rows read `active` on `main`
