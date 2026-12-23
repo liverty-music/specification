@@ -17,8 +17,8 @@ Every backend task that closes a gap ships a test that fails before the fix and 
 - [x] 3.5 ConcertCandidate lock and guarded event updates (usecase/concert-candidate/approve, reject). Verify approve against reject, a double reject, and that an Organizer's event is not filled.
 - [x] 3.6 Guarded MBID writes (usecase/artist/verify-mbid). Verify with a catalog double that corrects the MBID during the lookup.
 - [x] 3.7 Migration for `url_decided_by`, and RefreshOfficialSite, OfficialSite Create and Update under the Artist lock (entity/official-site, usecase/artist/refresh-official-site, usecase/official-site/create, update). Verify the scenarios and that existing rows are `catalog`.
-- [ ] 3.8 Refuse a not PUBLISHED event in `LotteryEntry.Create` and `Checkout.Commit` (entity/lottery-entry/create, entity/checkout/commit). Verify each against a concurrent cancellation, and run cancellation, removal of the concert, entry, commit and stock changes together without a deadlock.
-- [ ] 3.9 Count pending resale entries and wins with a Pending Order as blockers (usecase/user/list-deletion-blockers, usecase/user/delete).
+- [x] 3.8 Refuse a not PUBLISHED event in `LotteryEntry.Create` and `Checkout.Commit` (entity/lottery-entry/create, entity/checkout/commit). Verify each against a concurrent cancellation, and run cancellation, removal of the concert, entry, commit and stock changes together without a deadlock.
+- [x] 3.9 Count pending resale entries and wins with a Pending Order as blockers (usecase/user/list-deletion-blockers, usecase/user/delete).
 - [x] 3.10 Refuse a change of the verification requirement once the sale has opened, checking and writing under the Series lock (usecase/ticket-sale/set-verification-requirement). Verify both sides of the start time by the database clock, and a change that runs at the same time as a SetWindow that moves the start time earlier.
 
 ## 4. backend: Stripe writes as workflow steps

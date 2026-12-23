@@ -57,7 +57,7 @@ What needs another service is done before `Run`: the venues of Series.Update and
 
 `LotteryEntry.Create` and `Checkout.Commit` read the event's publish state `FOR SHARE`. A cancellation locks the same row for update, so it either waits for the entry or is seen by it. An entry stored first is then ended by `EndEnteredByEvent`.
 
-Both take the stock before the event, because removing a concert or an Organizer (`eventRemovalLockQueries`) does: user, stock, event. `Commit` already locks the stock; `Create` takes it `FOR KEY SHARE`, which its insert of the Order needs anyway. `CancelEvents` takes no stock lock while it holds a PUBLISHED event.
+Both take the stock before the event, because removing a concert or an Organizer (`eventRemovalLockQueries`) does: user, stock, event. `Commit` already locks the stock; `Create` takes it `FOR KEY SHARE`, which its insert of the Order needs anyway. `CancelEvents` takes no stock lock while it holds a PUBLISHED event. The removal also locks the events' Series, before everything else it takes: `CancelEvents` holds the Series and waits for the events, so a removal that reached the Series last deadlocked with it (5 times in 200 rounds of the mixed test, none in 320 after). A transaction that locks an event and then inserts a row of its Series (`TicketSale.UpsertDiscovered`, `Concert.Create`) takes the Series first too, `FOR KEY SHARE`.
 
 A capture that was already sent to Stripe when the cancellation commits cannot be undone. Its Order becomes Paid and the admin refunds it with the others.
 
