@@ -150,6 +150,13 @@ A limit on the runs under way has a fault that no number removes: a step that fa
 - **Preview: no.** The withdrawal screen gains one line, and the Sales tab of the organizer console, which has no preview, loses a choice once a sale opens. The rest is payment behavior, which the preview hostname cannot verify because it receives no Stripe notice. The Stripe Sandbox E2E verifies it instead.
 - **Approval before archive: yes.** The change alters payments.
 
+## Scenarios without a test of their own
+
+Both need a throwaway account that holds a Ticket, which would stay behind for a week after every run (frontend `docs/ci-coverage-gaps.md`). Automated tests cover each part.
+
+@spec-manual stories/delete-my-account "Ticket for next week" -- not run end to end; frontend `delete-account-route.fixture.spec.ts` "Fan with an upcoming ticket" covers the screen and backend `user_uc_test.go` "Ticket for a concert next week" the refusal
+@spec-manual stories/delete-my-account "After the concert" -- not run end to end; backend `user_uc_test.go` covers "Ticket for today's concert" and "Ticket for a past concert"
+
 ## Risks / Trade-offs
 
 - **Confirm becomes slower and queues at a rush.** The sale's end time is judged when the entry is stored, so an entry confirmed in the last seconds of a rush could be refused. → `CheckoutQueue` answers 200 waiting Confirms in 5.5 seconds (decision 11).
