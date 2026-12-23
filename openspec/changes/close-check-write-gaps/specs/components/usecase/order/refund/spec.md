@@ -42,7 +42,7 @@ The refund SHALL run to its end once it started, also when the admin's call is g
 
 ### Requirement: No refund while a resale of the Order is being completed
 
-Refund SHALL fail with FailedPrecondition, moving no money, while a ResaleListing of one of the Order's Tickets is allocated to a Won ResaleEntry whose Order is Pending: the buyer may already be charged, and the sale refunds the seller itself. Refund called after that Order is Paid or Void SHALL refund what the sale left.
+Refund SHALL fail with FailedPrecondition, moving no money, while a ResaleListing of one of the Order's Tickets (ResaleListing.ListByOrder) is allocated to a Won ResaleEntry whose Order is Pending: the buyer may already be charged, and the sale refunds the seller itself. Refund called after that Order is Paid or Void SHALL refund what the sale left.
 
 #### Scenario: Concert cancelled while a resale is being completed
 - **WHEN** a buyer was charged for one of the Order's 2 tickets, the concert is cancelled before the tickets are handed over, and an admin refunds the Order
