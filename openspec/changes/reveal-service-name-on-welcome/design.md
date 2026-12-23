@@ -69,7 +69,7 @@ Leaving the route stops the loop and frees the context (`WEBGL_lose_context`), s
 
 ### 6. Resolution follows the drawing time, not the display's rate
 
-The buffers start at the device's pixel ratio, at most 1.75 and at most 2.1 million pixels. After every 24 pictures the renderer looks at the mean interval. When it is above 21 ms, the resolution goes down by a factor of 0.82, to about 0.4 of the start at the lowest. When three steps bring no gain of 15%, the display itself is slow: the resolution goes back to where it was, and the display's interval becomes the new normal.
+The buffers start at the device's pixel ratio, at most 1.75 and at most 2.1 million pixels. After every 24 pictures the renderer looks at the mean interval. When it is above 21 ms, the resolution goes down by a factor of 0.82, to about 0.4 of the start at the lowest. When three steps bring no gain of 15%, the display itself is slow: the resolution goes back to where it was, and the display's interval becomes the new normal. On such a display the picture is softer while the rule finds this out: four windows of 24 pictures, 2.4 seconds at 40 Hz.
 
 The last rule comes from a defect seen on 2026-12-23: a laptop on battery refreshed at 41 Hz, and the prototype dropped to 37% resolution for nothing. The rule is a pure function of the intervals and is unit-tested with simulated devices.
 

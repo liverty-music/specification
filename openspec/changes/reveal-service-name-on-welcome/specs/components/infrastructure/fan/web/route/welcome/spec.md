@@ -131,7 +131,7 @@ No opening film SHALL flash more than 3 times within any 1 second over more than
 
 ### Requirement: The opening film keeps time and rests out of sight
 
-An opening film SHALL take the same time on every device. On a device that draws late, the picture SHALL lose resolution instead of slowing down. On a display that refreshes slowly by itself, the picture SHALL keep its full resolution. The film SHALL stand still while the opening is outside the viewport or the page is in the background, and SHALL continue from the same picture when it is seen again.
+An opening film SHALL take the same time on every device. On a device that draws late, the picture SHALL lose resolution instead of slowing down. On a display that refreshes slowly by itself, where a lower resolution gains nothing, the picture SHALL be back at its full resolution within 5 seconds of the start and SHALL stay there. The film SHALL stand still while the opening is outside the viewport or the page is in the background, and SHALL continue from the same picture when it is seen again.
 
 #### Scenario: A slow device
 - **WHEN** a device needs 30 milliseconds to draw a picture at full resolution on a 60 Hz display
@@ -139,7 +139,7 @@ An opening film SHALL take the same time on every device. On a device that draws
 
 #### Scenario: A slow display
 - **WHEN** the display refreshes 40 times a second and the device draws each picture in 10 milliseconds
-- **THEN** the picture keeps its full resolution
+- **THEN** the picture has its full resolution 5 seconds after the start and keeps it
 
 #### Scenario: Out of sight
 - **WHEN** the visitor scrolls to Screen 2 and returns to the opening 30 seconds later
