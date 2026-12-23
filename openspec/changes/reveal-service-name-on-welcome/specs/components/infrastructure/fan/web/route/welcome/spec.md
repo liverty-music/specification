@@ -31,7 +31,7 @@ An opening film SHALL build the service name in one order: the words LIVE and LI
 
 | film | how the name comes together | direction of the bleed |
 |---|---|---|
-| Horizon | the words ride the edge of a turning record; light rises behind LIVERTY, and MUSIC rises from the record | along the record's edge; vertical while MUSIC rises |
+| Horizon | the words ride the edge of a turning record; light rises behind LIVERTY, and MUSIC rises from the record | along the record's edge; vertical while MUSIC rises and, while the name rests, in every second of three bursts |
 | Scratch | the words lie on a record that is scratched back and forth | around the record, reversing with the scratch |
 | Beam | two lamps turn over a record until they meet | around the record, following the light |
 | Signal | a broken picture signal settles on the name | horizontal |
@@ -131,11 +131,15 @@ No opening film SHALL flash more than 3 times within any 1 second over more than
 
 ### Requirement: The opening film keeps time and rests out of sight
 
-An opening film SHALL take the same time on every device. On a device that draws late, the picture SHALL lose resolution instead of slowing down. On a display that refreshes slowly by itself, where a lower resolution gains nothing, the picture SHALL be back at its full resolution within 5 seconds of the start and SHALL stay there. The film SHALL stand still while the opening is outside the viewport or the page is in the background, and SHALL continue from the same picture when it is seen again.
+An opening film SHALL take the same time on every device. On a device that draws late, the picture SHALL lose resolution instead of slowing down. A picture that lost resolution because the starting app held it up SHALL be back at its full resolution within 5 seconds after its pictures come in time again. On a display that refreshes slowly by itself, where a lower resolution gains nothing, the picture SHALL be back at its full resolution within 5 seconds of the start and SHALL stay there. The film SHALL stand still while the opening is outside the viewport or the page is in the background, and SHALL continue from the same picture when it is seen again.
 
 #### Scenario: A slow device
 - **WHEN** a device needs 30 milliseconds to draw a picture at full resolution on a 60 Hz display
 - **THEN** the picture's resolution is lowered, and LIVERTY MUSIC still stands complete within 4 seconds
+
+#### Scenario: A busy start
+- **WHEN** a 60 Hz display shows the pictures late for the first 2 seconds, while the app starts, and in time afterwards
+- **THEN** the picture has its full resolution again 5 seconds later
 
 #### Scenario: A slow display
 - **WHEN** the display refreshes 40 times a second and the device draws each picture in 10 milliseconds
