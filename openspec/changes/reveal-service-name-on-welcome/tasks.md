@@ -18,7 +18,7 @@
 
 ## 4. frontend: release
 
-- [ ] 4.1 Merge, wait for the image of the merge commit, and publish a release; verify on `https://liverty-music.app/welcome` that the opening reports `data-drawn="true"`, plays Horizon and switches the film with the tabs, and that PostHog receives `welcome.film.selected` and `welcome.hero.viewed`
+- [x] 4.1 Merge, wait for the image of the merge commit, and publish a release; verify on `https://liverty-music.app/welcome` that the opening reports `data-drawn="true"`, plays Horizon and switches the film with the tabs, and that PostHog receives `welcome.film.selected` and `welcome.hero.viewed`
 
 ## 5. specification: after the release
 

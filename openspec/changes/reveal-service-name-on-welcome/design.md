@@ -73,9 +73,11 @@ Leaving the route stops the loop and frees the context (`WEBGL_lose_context`), s
 
 ### 6. Resolution follows the drawing time, not the display's rate
 
-The buffers start at the device's pixel ratio, at most 1.75 and at most 2.1 million pixels. After every 24 pictures, or fewer when they take longer than 0.6 seconds, the renderer looks at the mean interval. When it is above 21 ms, the resolution goes down by a factor of 0.82, to about 0.4 of the start at the lowest. When three steps bring no gain of 15%, the display itself is slow: the resolution goes back to where it was, and the display's interval becomes the new normal. On such a display the picture is softer while the rule finds this out: four windows of 24 pictures, 2.4 seconds at 40 Hz.
+The buffers start at the device's pixel ratio, at most 1.75 and at most 2.1 million pixels. After every 24 pictures, or fewer when they take longer than 0.6 seconds, the renderer looks at the median interval. When it is above 21 ms, the resolution goes down by a factor of 0.82, to about 0.4 of the start at the lowest. When three steps bring no gain of 15%, the display itself is slow: the resolution goes back to where it was, and the display's interval becomes the new normal. On such a display the picture is softer while the rule finds this out: four windows of 24 pictures, 2.4 seconds at 40 Hz.
 
 The last rule comes from a defect seen on 2026-12-23: a laptop on battery refreshed at 41 Hz, and the prototype dropped to 37% resolution for nothing. The rule is a pure function of the intervals and is unit-tested with simulated devices.
+
+After two windows in time the resolution goes back up by one step. When the pictures are late again before that step has lasted 16 windows, it goes back down, and the next try waits four times longer. This and the median come from v1.210.0 in production: the scripts of the starting app held up single pictures for 100 to 800 ms, the mean took that for a slow device, and the picture stayed at 45% of its resolution.
 
 ### 7. The flash limit is measured in CI
 
