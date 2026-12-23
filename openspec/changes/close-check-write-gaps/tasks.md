@@ -42,5 +42,5 @@ Every backend task that closes a gap ships a test that fails before the fix and 
 
 ## 6. specification: close out
 
-- [ ] 6.1 Update the sequence diagram in the Purpose of every changed usecase spec that no longer matches, among them lottery-entry/confirm, resale-entry/confirm, order/refund, order/place (8 seconds), user/list-deletion-blockers (Pending Order, ResaleEntry), follow-plan/set-tier, follow-plan/sync, follow-plan/subscribe, organizer/create and organizer/reconcile-provisioning.
-- [ ] 6.2 **Owner:** approve the archive after reading the page of what shipped.
+- [x] 6.1 Update the sequence diagram in the Purpose of every changed usecase spec that no longer matches, among them lottery-entry/confirm, resale-entry/confirm, order/refund, order/place (8 seconds), user/list-deletion-blockers (Pending Order, ResaleEntry), follow-plan/set-tier, follow-plan/sync, follow-plan/subscribe, organizer/create and organizer/reconcile-provisioning.
+- [x] 6.2 **Owner:** approve the archive after reading the page of what shipped.
