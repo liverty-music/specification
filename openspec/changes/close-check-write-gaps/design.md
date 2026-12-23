@@ -108,7 +108,9 @@ A new queue `in-order` has partition concurrency 1, so workflows with the same p
 - `change-follow-plan`: one step reads the tier Stripe holds and changes it as of the quote time the fan confirmed, so the charge equals the quote, with an idempotency key per run on the charge; a repeat of the step finds the new tier and charges nothing. Then it does what `sync-follow-plan` does.
 - `sync-follow-plan`: read the subscription; store it in a transaction under the User lock; cancel the subscription in its own step when the User is gone.
 - Queue order replaces the lock held during Stripe calls. A Sync that stores while `Subscribe` runs waits for the User lock and judges the FollowPlan as `Subscribe` left it. `Subscribe` stays in the RPC under the User lock: its answer is a payment secret. It is the one exception to rule 2.
-- Runs of the settle workflow started before the release finish on `PaymentQueue`.
+- Runs of the settle workflow started before the release finish on the default queue, where they run today.
+- **Every start names its partition key.** A workflow enqueued on a partitioned queue without one stays `ENQUEUED` and never runs. `dbos.RunWorkflow` refuses such a start, but the backend starts workflows by name with `dbos.Enqueue`, which does not. `Workflows.Start` and `Flow.Start` therefore refuse `in-order` without a key, and a key on any other queue.
+- **An admin's resume and fork keep the order.** DBOS clears the queue of a run it cancels, so `usecase.QueueOfWorkflow` names the queue to run it on again. It gains the workflows of decisions 4 to 6, and for `in-order` the partition key, read from the input of the run.
 
 **Rejected:** one queue with concurrency 1: while Stripe fails for one fan, every other fan would wait.
 
