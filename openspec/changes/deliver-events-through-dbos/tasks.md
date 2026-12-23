@@ -18,9 +18,9 @@ A backend task that replaces a mechanism moves the tests of the scenarios it tak
 
 ## 4. cloud-provisioning: deploy the image process, switch the worker's service account
 
-- [ ] 4.1 Deploy `series-image-processor`: 1 replica, 1 GiB memory limit (design decision 5 has the measurement), no service account token, no secret, the NetworkPolicy of design decision 5, its pin in `bump-prod-pin.yml`, its ERROR alert entry. Verify that it is Ready.
-- [ ] 4.2 Run `workflow-worker` as service account and database user `workflow-worker`, with both bucket names and `SERIES_IMAGE_SERVICE_URL`. Verify in production that the worker is Ready, that its scheduled workflows succeed and that no workflow needs an admin.
-- [ ] 4.3 From a shell in the production Pod of `series-image-processor`, or a debug container in it, verify that the database, the storage, the metadata server, the identity service and the internet cannot be reached, and from another Pod that the processor cannot be reached.
+- [x] 4.1 Deploy `series-image-processor`: 1 replica, 1 GiB memory limit (design decision 5 has the measurement), no service account token, no secret, the NetworkPolicy of design decision 5, its pin in `bump-prod-pin.yml`, its ERROR alert entry. Verify that it is Ready.
+- [x] 4.2 Run `workflow-worker` as service account and database user `workflow-worker`, with both bucket names and `SERIES_IMAGE_SERVICE_URL`. Verify in production that the worker is Ready, that its scheduled workflows succeed and that no workflow needs an admin.
+- [x] 4.3 From a shell in the production Pod of `series-image-processor`, or a debug container in it, verify that the database, the storage, the metadata server, the identity service and the internet cannot be reached, and from another Pod that the processor cannot be reached.
 
 ## 5. backend: second release, deliveries as workflows (components/infrastructure/backend/process/event-delivery, durable-workflows)
 
