@@ -92,13 +92,13 @@ Order between deliveries is not promised, as today (a redelivered message alread
 
 It keeps its name, `series-image-consumer`, its image, its database role and its place outside the worker, because libvips decodes files that people upload. It runs an application `liverty-music-series-image` with its own `ExecutorID` and its own `ApplicationVersion` (`series-image-1`, experiment 5). DBOS gives a workflow only to the application that owns it, so neither process can take the other's work.
 
-It is always on with 1 replica. Its pool grows from 1 to 3 connections (experiment 5), and its role gets the rights a DBOS application needs on schema `dbos`. This is no wider than today in effect: the role already reads and writes every product table.
+It is always on with 1 replica. Its pool grows from 1 to 3 connections (experiment 5), and its role gets the rights a DBOS application needs on schema `dbos`. This is wider than today. The role already reads and writes every product table, Orders included, but it cannot reach schema `dbos`; after this change, code that takes over the image process could also change or start any workflow, payments included, because DBOS separates applications in its queries, not by database rights. The owner accepts this with the plan until the least-privilege change, which narrows the same right of `organizer-console-api`.
 
 The scheduled jobs of the worker (`report-workflows-needing-admin`, `delete-old-workflows`) list only the worker's application by default. They must name both applications (`WithFilterApplicationName`), so a failed image reaches the same alert and old records are deleted by the same job.
 
 `Client.Fork` gives every fork the worker's `ApplicationVersion` today. A fork of an image run would then wait forever, because a process starts only the runs of its own version. It must keep the version of the run it forks. `Resume` keeps the version already.
 
-Alternatives: run it in the worker (loses the isolation the owner decided to keep); a second `dbos` schema for it (real isolation of rights, but every DBOS upgrade would migrate two schemas; it belongs to the least-privilege change if wanted).
+Alternatives: run it in the worker (loses the isolation the owner decided to keep); a second `dbos` schema for it (rights would be separated at once, but every DBOS upgrade would migrate two schemas and the reports would read both; the least-privilege change decides on it together with the API roles).
 
 ### 6. PostHog receivers wait for PostHog's answer
 
@@ -113,6 +113,7 @@ A repeated send has the same `uuid` and time, which PostHog uses to keep one eve
 ### 7. What an admin sees
 
 - The gauge `event_delivery.oldest_undelivered_age_seconds` keeps its name and its alert (above 600 seconds). It now measures the oldest `receive:*` workflow that has not started, in both applications: one that is `ENQUEUED`, or one that is `PENDING` for a receiver that is not in the table of the worker that reports (an old worker took it, decision 3). While both paths run (step 2 below) it is the larger of this and the outbox's.
+- The report also logs, as today, one line for the oldest such delivery: the receiver, the event and the time it was recorded. The alert's text points to that line.
 - The worker both runs receivers and reports the gauge, so a worker that does not run at all reports nothing, and the alert, which only compares a value, stays silent. The forwarder has the same gap today. The alert gets a second condition: the gauge is absent for 10 minutes.
 - A delivery that failed appears in **Workflow Needs Admin** with the receiver in its name, and the existing runbook resumes it.
 - The alerts on the poison queue, the JetStream backlog and the event consumer's errors go.
@@ -135,9 +136,9 @@ A workflow record is kept 30 days, or until an admin resolves it. The input of a
 Each step can be undone until the next one starts.
 
 1. **cloud-provisioning** prepares: `series-image-consumer` runs 1 fixed replica with 3 connections and no `ScaledObject`; the PostHog settings of `workflow-worker` leave `event-consumer-config`. The running code is not affected.
-2. **backend, first release**: the migration adds the function and the grants. Announcers register workflows; both processes run the receivers. The forwarder and the consumers stay, to drain what the old Pods still announce. An announcement takes exactly one path, chosen by the Pod that makes it. A workflow registered before the new worker runs waits: the old worker does not poll the new queues.
-   - Undo: go back to the previous release. New announcements take the old path. Workflows already registered wait on queues the old worker does not poll, and run when the release returns.
-3. **Drained**: every Pod and CronJob, `fan-api-candidate` included, runs the first release and no Job of an older one is running; the outbox has 0 rows; every durable has 0 pending and 0 unacknowledged messages. Then **cloud-provisioning** removes `event-consumer`.
+2. **backend, first release**: the migration adds the function and the grants. Announcers register workflows; both processes run the receivers. The forwarder and the consumers stay, to drain what the old Pods still announce. An announcement takes exactly one path, chosen by the Pod that makes it. A workflow registered before the new worker first runs waits, because the new queues are not stored yet.
+   - Undo: go back to the previous release. New announcements take the old path. The first release has stored its queues in the database, and a DBOS process reads every stored queue of its application (`queue.go` `queuesToListen`), so the old worker takes the workflows already registered, logs an error for each and leaves them `PENDING`. None is lost: the worker of the returning release takes them up when it starts. Until then their receivers do not run and the old gauge does not show them, so return to the release soon, and compare the number of `receive:*` workflows that are `PENDING` before and after.
+3. **Drained**: every Pod and CronJob, `fan-api-candidate` included, runs the first release and no Job of an older one is running; the outbox has 0 rows; every durable has 0 pending and 0 unacknowledged messages; and every message in the stream `POISON` is resolved. A message goes there when its receiver failed for good, and is then acknowledged, so the durables show 0 although the work was not done. `POISON` was empty on 2026-12-23. Then **cloud-provisioning** removes `event-consumer`.
 4. **backend, second release**: removes the forwarder, the consumers, watermill, NATS and `NATS_URL`. Once it runs everywhere, a migration drops `watermill_events_outbox`.
 5. **cloud-provisioning** removes `NATS_URL`, then the Stream and Consumer resources while their controller still runs (it clears their finalizers), then NATS, the controller and KEDA, then the alerts.
 

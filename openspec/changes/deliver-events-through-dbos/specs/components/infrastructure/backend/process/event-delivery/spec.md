@@ -49,17 +49,17 @@ Every recorded announcement SHALL be delivered to each of its receivers, also wh
 
 ### Requirement: A delivery that does not start is reported
 
-A delivery whose receiver has not started 10 minutes after the announcement was recorded SHALL be reported for an admin, with the receiver, the event and the time it was recorded. This SHALL hold for the receivers of every process that handles announcements, also when the process that runs them does not run at all.
+A delivery whose receiver has not started 10 minutes after the announcement was recorded SHALL be reported for an admin, with the receiver, the event and the time it was recorded. This SHALL hold for the receivers of every process that handles announcements, also when the process that runs them does not run at all. While no workflow worker runs, the report SHALL say so instead of naming the deliveries.
 
 #### Scenario: Series image process stopped
 
 - **WHEN** the series image process is stopped for 10 minutes after a SeriesImage was attached to a Series
-- **THEN** an admin is alerted, and the image is processed once the process runs again
+- **THEN** an admin is alerted with the receiver, the event and the time it was recorded, and the image is processed once the process runs again
 
 #### Scenario: Workflow worker stopped
 
 - **WHEN** no workflow worker runs for longer than 10 minutes
-- **THEN** an admin is alerted
+- **THEN** an admin is alerted that no workflow worker reports
 
 ## MODIFIED Requirements
 

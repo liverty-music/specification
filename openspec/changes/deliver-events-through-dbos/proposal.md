@@ -1,6 +1,6 @@
 ## Why
 
-An announcement (the record that something happened to an entity, such as Order.Paid) goes through three systems before a receiver acts on it: an outbox table in PostgreSQL, NATS JetStream, and, for the receivers that start a workflow, DBOS. The database audit of 2026-12-22 found that each of the three fails in its own way. The outbox can lose rows without a trace, a receiver that fails for good only leaves a log line in NATS, and only DBOS keeps the failure, alerts an admin and lets the admin run it again. Production handles about 63 announcements a day, so nothing needs a separate broker.
+An announcement (the record that something happened to an entity, such as Order.Paid) goes through three systems before a receiver acts on it: an outbox table in PostgreSQL, NATS JetStream, and, for the receivers that start a workflow, DBOS. The database audit of 2026-12-22 found that each of the three fails in its own way, and that only DBOS keeps a failure, alerts an admin and lets the admin run it again. A receiver that fails for good in NATS leaves a log line and a message that nothing processes again. An event for product analytics counts as delivered before it is sent. The outbox lost rows without a trace when NATS was unreachable; that defect is fixed since `close-urgent-db-gaps`, but it came from joining two delivery systems, and the joint stays as long as both do. Production handles about 63 announcements a day, so nothing needs a separate broker.
 
 ## What Changes
 
