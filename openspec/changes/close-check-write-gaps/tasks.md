@@ -29,15 +29,15 @@ Every backend task that closes a gap ships a test that fails before the fix and 
 - [x] 4.4 `WorkerConfig` reads the three `STRIPE_FOLLOW_PLAN_*` settings and requires them as the API servers do. Queue `in-order` with its partition key on every start, (design decision 6); `change-follow-plan` and `sync-follow-plan`; no Stripe write under a lock except in Subscribe (usecase/follow-plan/set-tier, sync, subscribe). Verify that the charge equals the confirmed quote, that a stop after the charge charges once, that two runs of one subscription never overlap while two subscriptions do, that a start without a partition key is refused, and that a cancelled run an admin resumes or forks waits for the other runs of its subscription.
 - [x] 4.5 Dispute settles on `in-order` by Order (usecase/dispute/settle). Verify two partial Disputes settled at once.
 - [x] 4.6 Measure confirms per second at 200 waiting Confirms with a Stripe double that takes 500 ms; set the limits of the payment queues and the worker's connections from the result, and record both in design.md (decision 11).
-- [ ] 4.7 Update backend `AGENTS.md`: the two rules, `Transactor`, the lock table, the queue `in-order`. Extend the Stripe Sandbox E2E to a lottery Confirm, a refund and a tier change through the workflows.
+- [x] 4.7 Update backend `AGENTS.md`: the two rules, `Transactor`, the lock table, the queue `in-order`. Extend the Stripe Sandbox E2E to a lottery Confirm, a refund and a tier change through the workflows.
 - [ ] 4.8 Merge, run the Stripe Sandbox E2E, release, and verify read-only in production: the migration is applied, all backend images run the release, the new queue is registered, and no workflow needs an admin.
 - [ ] 4.9 Read in production, read-only, whether a cancelled run without a queue is left. Resolve each one with the runbook `workflow-needs-admin.md` first (resume and delete are the owner's to approve), then remove `QueueOfWorkflow` and the comments and test that say DBOS clears the queue (design decision 6). Verify that a cancelled run an admin resumes or forks keeps its queue and its partition key.
   - 2026-12-23: production holds no workflow in any status but SUCCESS, so `QueueOfWorkflow` was removed in the first PR already (backend#1119). Read once more after the release.
 
 ## 5. frontend: the new blocker and the Sales tab (stories/delete-my-account, components/infrastructure/organizer/web/route/event)
 
-- [ ] 5.1 Show `KIND_PENDING_RESALE_ENTRY` on the withdrawal screen (Japanese and English) and in the admin console's user screen. Verify with the mapper and route tests.
-- [ ] 5.2 Offer the verification requirement on the Sales tab only until the sale opens (infrastructure/organizer/web/route/event). Verify every scenario of the delta with screen tests.
+- [x] 5.1 Show `KIND_PENDING_RESALE_ENTRY` on the withdrawal screen (Japanese and English) and in the admin console's user screen. Verify with the mapper and route tests.
+- [x] 5.2 Offer the verification requirement on the Sales tab only until the sale opens (infrastructure/organizer/web/route/event). Verify every scenario of the delta with screen tests.
 - [ ] 5.3 Merge, release, and verify that production serves the release.
 
 ## 6. specification: close out
