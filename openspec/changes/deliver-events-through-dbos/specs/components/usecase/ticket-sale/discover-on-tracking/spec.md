@@ -2,7 +2,7 @@
 
 ### Requirement: Discovery runs for each artist of the concert under the daily rules
 
-DiscoverOnTracking SHALL read the journey's event as a concert (Concert.ListByIDs) and run DiscoverForArtist, with the trigger tracking, for each of the concert's performing artists, each on its own, so a failure for one artist SHALL NOT keep another from being searched. The runs that tracking starts for one artist SHALL run one after the other, so a run that waited for another finds its search recorded. DiscoverForArtist decides which series qualify by its own rules, so a series searched within the last 10 days, a series with a sale not yet over and a series with an Organizer are not searched again. When the event is not a concert, DiscoverOnTracking SHALL succeed without running discovery.
+DiscoverOnTracking SHALL read the journey's event as a concert (Concert.ListByIDs) and run DiscoverForArtist, with the trigger tracking, for each of the concert's performing artists, one at a time, so a series two of them share is searched once. A search that fails for one artist SHALL NOT keep the next from being searched. The runs that tracking starts for one artist SHALL run one after the other, so a run that waited for another finds its search recorded. DiscoverForArtist decides which series qualify by its own rules, so a series searched within the last 10 days, a series with a sale not yet over and a series with an Organizer are not searched again. When the event is not a concert, DiscoverOnTracking SHALL succeed without running discovery.
 
 #### Scenario: Series never searched
 - **WHEN** a fan starts tracking an event of a series that was never searched and has no sale
@@ -14,14 +14,14 @@ DiscoverOnTracking SHALL read the journey's event as a concert (Concert.ListByID
 
 #### Scenario: Two performers
 - **WHEN** a fan starts tracking a concert performed by artists A and B
-- **THEN** DiscoverForArtist runs for A and for B
+- **THEN** DiscoverForArtist runs for A and then for B, and a series of both is searched only with A
 
 #### Scenario: One performer's search fails
 - **WHEN** a fan starts tracking a concert performed by artists A and B, and the search for A fails
 - **THEN** B is searched and its sales are stored
 
 #### Scenario: Two fans at the same time
-- **WHEN** two fans start tracking events of the same series, which was never searched, at the same time
+- **WHEN** two fans start tracking the same event, whose series was never searched, at the same time
 - **THEN** the series is searched once
 
 #### Scenario: Event that is not a concert
