@@ -17,7 +17,7 @@ Every backend task that closes a gap ships a test that fails before the fix and 
 - [ ] 3.5 ConcertCandidate lock and guarded event updates (usecase/concert-candidate/approve, reject). Verify approve against reject, a double reject, and that an Organizer's event is not filled.
 - [ ] 3.6 Guarded MBID writes (usecase/artist/verify-mbid). Verify with a catalog double that corrects the MBID during the lookup.
 - [ ] 3.7 Migration for `url_decided_by`, and RefreshOfficialSite, OfficialSite Create and Update under the Artist lock (entity/official-site, usecase/artist/refresh-official-site, usecase/official-site/create, update). Verify the scenarios and that existing rows are `catalog`.
-- [ ] 3.8 Refuse a not PUBLISHED event in `LotteryEntry.Create` and `Checkout.Commit` (entity/lottery-entry/create, entity/checkout/commit). Verify each against a concurrent cancellation, and run cancellation, entry, commit and stock changes together without a deadlock.
+- [ ] 3.8 Refuse a not PUBLISHED event in `LotteryEntry.Create` and `Checkout.Commit` (entity/lottery-entry/create, entity/checkout/commit). Verify each against a concurrent cancellation, and run cancellation, removal of the concert, entry, commit and stock changes together without a deadlock.
 - [ ] 3.9 Count pending resale entries and wins with a Pending Order as blockers (usecase/user/list-deletion-blockers, usecase/user/delete).
 
 ## 4. backend: Stripe writes as workflow steps
@@ -25,7 +25,7 @@ Every backend task that closes a gap ships a test that fails before the fix and 
 - [ ] 4.1 One wait of 8 seconds for Place, Confirm, Refund and SetTier (usecase/order/place, design decision 7).
 - [ ] 4.2 Confirm workflows for both entry kinds, and the webhook that only starts them (usecase/lottery-entry/confirm, usecase/resale-entry/confirm, adapter/fan/api/webhook/payment-events). Verify with the audit's race test (1 failure in 600 runs before, none in 6,000 after) and with a stop between refusal and release.
 - [ ] 4.3 Refund workflow and the check for a resale being completed (usecase/order/refund). Verify a database failure after the refund, a retry after a won Dispute, and a cancellation during a resale.
-- [ ] 4.4 Queue `in-order`; `change-follow-plan` and `sync-follow-plan`; no Stripe write under a lock except in Subscribe (usecase/follow-plan/set-tier, sync). Verify that a stop after the charge charges once, and that two runs of one subscription never overlap while two subscriptions do.
+- [ ] 4.4 Queue `in-order`; `change-follow-plan` and `sync-follow-plan`; no Stripe write under a lock except in Subscribe (usecase/follow-plan/set-tier, sync). Verify that the charge equals the confirmed quote, that a stop after the charge charges once, and that two runs of one subscription never overlap while two subscriptions do.
 - [ ] 4.5 Dispute settles on `in-order` by Order (usecase/dispute/settle). Verify two partial Disputes settled at once.
 - [ ] 4.6 Measure confirms per second at 200 waiting Confirms with a Stripe double that takes 500 ms; set the concurrency of `CheckoutQueue` and the worker's connections from the result, and record both in design.md.
 - [ ] 4.7 Update backend `AGENTS.md`: the two rules, `Transactor`, the lock table, the queue `in-order`. Extend the Stripe Sandbox E2E to a lottery Confirm, a refund and a tier change through the workflows.

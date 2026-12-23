@@ -41,7 +41,7 @@ Run(ctx context.Context, lock Lock, fn func(ctx context.Context) error) error
 | Artist | `OfficialSite` Create, Update, and the store of RefreshOfficialSite |
 | ConcertCandidate | Approve, Reject, and discovery's update of a ConcertCandidate |
 
-So "every change by an Organizer to a Series, its Events or its sales locks the Series" is one rule. The lock comes first in the documented order: Series, then its Events, then stocks.
+So "every change by an Organizer to a Series, its Events or its sales locks the Series" is one rule. This lock is always the first one a transaction takes. The order after it stays as documented: stock, the stock's checkouts, entries and Orders, then the event.
 
 What needs another service is done before `Run`: the venues of Series.Update and Approve, the verification provider, the music catalog, the identities of an Organizer. `fn` reads again and checks again.
 
@@ -55,7 +55,9 @@ What needs another service is done before `Run`: the venues of Series.Update and
 
 ### 3. A cancelled concert
 
-`LotteryEntry.Create` and `Checkout.Commit` read the event's publish state `FOR SHARE`. A cancellation locks the same row for update, so it either waits for the entry or is seen by it. An entry stored first is then ended by `EndEnteredByEvent`. Order of locks: user, event, stock. `CancelEvents` takes no stock lock while it holds the event.
+`LotteryEntry.Create` and `Checkout.Commit` read the event's publish state `FOR SHARE`. A cancellation locks the same row for update, so it either waits for the entry or is seen by it. An entry stored first is then ended by `EndEnteredByEvent`.
+
+Both take the stock before the event, because removing a concert or an Organizer (`eventRemovalLockQueries`) does: user, stock, event. `Commit` already locks the stock; `Create` takes it `FOR KEY SHARE`, which its insert of the Order needs anyway. `CancelEvents` takes no stock lock while it holds a PUBLISHED event.
 
 A capture that was already sent to Stripe when the cancellation commits cannot be undone. Its Order becomes Paid and the admin refunds it with the others.
 
@@ -103,7 +105,7 @@ A new queue `in-order` has partition concurrency 1: workflows with the same part
 | `sync-follow-plan` | Stripe event id | provider subscription id |
 | settle of a Dispute | unchanged | Order id |
 
-- `change-follow-plan`: one step reads the tier Stripe holds and changes it, with an idempotency key per run on the charge; a repeat of the step finds the new tier and charges nothing. Then it does what `sync-follow-plan` does.
+- `change-follow-plan`: one step reads the tier Stripe holds and changes it as of the quote time the fan confirmed, so the charge equals the quote, with an idempotency key per run on the charge; a repeat of the step finds the new tier and charges nothing. Then it does what `sync-follow-plan` does.
 - `sync-follow-plan`: read the subscription; store it in a transaction under the User lock; cancel the subscription in its own step when the User is gone.
 - Queue order replaces the lock held during Stripe calls. `Subscribe` stays in the RPC under the User lock: its answer is a payment secret. It is the one exception to rule 2.
 - Runs of the settle workflow started before the release finish on `PaymentQueue`.
@@ -132,7 +134,7 @@ A new kind `KIND_PENDING_RESALE_ENTRY`. A win blocks while its Order is Pending,
 - **Confirm becomes slower and queues at a rush.** `CheckoutQueue` runs 2 workflows at once. The sale's end time is judged when the entry is stored, so an entry confirmed in the last seconds of a rush could be refused. → Task 4.6 measures confirms per second and sets the queue's concurrency and the worker's connections before the release.
 - **Three queues of 2 against 5 connections.** A step holds at most one connection, so a sixth waits and nothing deadlocks. → Measured in the same task.
 - **Series edits of one Series wait for each other.** They hold the lock for a few statements and never during a call to another service.
-- **New lock orders.** → A test runs cancellation, entry, commit and stock changes at once and accepts no deadlock.
+- **New lock orders.** → A test runs cancellation, removal of the concert, entry, commit and stock changes at once and accepts no deadlock.
 - **Rollback.** Workflows of the new names stay pending under an older worker and continue when the new one returns. The new column has a default, so the older backend keeps working.
 
 ## Open Questions
