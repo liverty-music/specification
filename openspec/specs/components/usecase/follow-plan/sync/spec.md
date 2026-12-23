@@ -115,4 +115,4 @@ When the follow limit of the tier Sync is about to store is lower than the limit
 #### Scenario: Failure while removing
 
 - **WHEN** storing the new tier fails after the Follows to remove were chosen
-- **THEN** no Follow is removed, the FollowPlan is unchanged, and a redelivered notice removes them and stores the tier
+- **THEN** no Follow is removed and the FollowPlan is unchanged until Sync tries the step again, which removes them and stores the tier; when Sync fails for good, the payment provider's next notice about the subscription runs it again
