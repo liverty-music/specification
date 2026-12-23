@@ -37,6 +37,7 @@ The backend already has what is needed inside workflows (recorded steps, one tra
 - `components/usecase/order/refund`: runs to its end; refused while a resale is being completed.
 - `components/usecase/dispute/settle`: settles of one Order run one at a time.
 - `components/usecase/follow-plan/set-tier`, `components/usecase/follow-plan/sync`: run to their end, one after the other per subscription.
+- `components/entity/follow-plan/change-subscription`: the change id, with which a repeated change is charged once.
 - `components/usecase/follow-plan/subscribe`: runs one after the other with every change of the fan's FollowPlan.
 - `components/usecase/ticket-sale/create`, `components/usecase/ticket-sale/set-window`, `components/usecase/series/update`, `components/usecase/series/publish`: checks hold when the write is made.
 - `components/usecase/concert-candidate/approve`, `components/usecase/concert-candidate/reject`: one decision per ConcertCandidate.
