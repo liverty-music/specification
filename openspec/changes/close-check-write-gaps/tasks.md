@@ -38,7 +38,7 @@ Every backend task that closes a gap ships a test that fails before the fix and 
 
 - [x] 5.1 Show `KIND_PENDING_RESALE_ENTRY` on the withdrawal screen (Japanese and English) and in the admin console's user screen. Verify with the mapper and route tests.
 - [x] 5.2 Offer the verification requirement on the Sales tab only until the sale opens (infrastructure/organizer/web/route/event). Verify every scenario of the delta with screen tests.
-- [ ] 5.3 Merge, release, and verify that production serves the release.
+- [x] 5.3 Merge, release, and verify that production serves the release.
 
 ## 6. specification: close out
 
