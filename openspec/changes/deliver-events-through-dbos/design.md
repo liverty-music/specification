@@ -74,6 +74,17 @@ DBOS documents this form: inside the transaction that stores the change, call `d
 
 A receiver that starts a further workflow keeps the business key as that workflow's id (`issue:<order>`), because RPCs wait on those ids and other paths start the same workflows.
 
+**The steps of a receiver** follow the rule every workflow has (`durable-workflows`, "A failure is never recorded as a success"): a step that writes the database calls no other service. Today a receiver is one method that may do both, so three kinds change shape, not behaviour:
+
+| Receiver | Steps |
+|---|---|
+| starts a workflow (18) or records in PostHog (14) | that one call |
+| writes only PostgreSQL (4) | one transaction step |
+| asks another service, then stores the answer: `refresh-artist`, `resolve-artist-image`, `discover-ticket-sales-on-tracking` | one step asks and records the answer, one transaction step stores it. A Gemini search that was answered is not paid a second time when the worker stops before the answer is stored |
+| `process-series-image` | decision 5 |
+
+A repository method called in a transaction step joins that transaction; the ones that open their own today (`SeriesImage.ReplaceCover`) change. The methods the old consumers call stay until step 7 of the migration, because those consumers still drain.
+
 ### 2. The SQL function is the only door
 
 `app.record_announcements` is written by hand in a migration, `SECURITY DEFINER`, with a fixed `search_path`. The workflow name, the queue, the id prefix and the application are fixed in it, so a caller can record announcements and nothing else. `EXECUTE` is revoked from `PUBLIC` and granted to the roles that announce. `reception-api`, which today may only insert into the outbox, gets only this right.
@@ -108,13 +119,22 @@ Order between deliveries is not promised, as today (a redelivered message alread
 
 libvips, a C library, decodes files that people upload. That is why it runs outside the other processes. But the process it runs in can change every product table and both buckets, so whoever takes it over gets nearly everything. The boundary moves to the one call that decodes:
 
-- `process-series-image` is a receiver in the worker like the other 39. It reads the original, asks for the variants, stores them and switches the cover, with the existing `SeriesImageUseCase.Process`. It runs that method in one step, whose record holds no image.
-- `SeriesImageProcessor`, the port the usecase already has, gets an implementation that calls the new process over Connect: `rpc.backend.series_image.v1.SeriesImageService.RenderVariants` takes the original and returns the thumb and the large variant. InvalidArgument still means an unusable image; a process that does not answer is Unavailable and is tried again.
+- `process-series-image` is a receiver in the worker like the other 39. `SeriesImageUseCase.Process` becomes a workflow method with one effect in each step, and no step records image bytes:
+  1. make and store the thumb: read the original, have it rendered, write the object;
+  2. the same for the large variant;
+  3. switch the cover, in a transaction step, which records the SeriesImage it replaced;
+  4. delete the variants of the replaced SeriesImage; after 5 failed tries the workflow logs it and goes on, because a file left over must not fail the processing;
+  5. delete the original.
+
+  An unusable original goes from step 1 to step 5. The original is read and decoded twice, because its bytes may not be kept between steps.
+- **An older image never replaces a newer cover.** Images of one Series are processed side by side, so the first of two can finish last, after a retry. Today `ReplaceCover` would then make the older one the cover and delete the newer one. It now locks the Series and compares the ids, which are UUIDv7 and so in the order the uploads were started; an image that lost is deleted with its files, and so is one whose Series is gone, whose variants stay in the bucket today.
+- `SeriesImageProcessor`, the port the usecase already has, gets an implementation that calls the new process over Connect: `rpc.backend.series_image.v1.SeriesImageService.RenderVariant` takes the original and which variant to make, and returns that variant. InvalidArgument still means an unusable image; a process that does not answer is Unavailable and is tried again.
 - The new process, `series-image-processor`, does only that. It has no database role, no storage role, no secret, and no service account token. A NetworkPolicy lets in only the worker and the kubelet's probes, and lets out only the telemetry collector and DNS. It follows the identity service, the existing process that is reached only inside the cluster.
 - It decodes one image at a time, because one image can need most of its memory (512 MiB limit). A request that waits longer than the caller allows fails and is tried again.
+- The worker, too, works on one image at a time: a try of step 1 or 2 takes the only place before it reads the original and gives it back when the try ends, also when it failed. So at most one original (10 MiB) and one variant are in the worker's memory. A run that waits for its next try holds no place. This is a lock in the worker, not a queue limit, because a queue limit would count waiting runs.
 - It runs 1 fixed replica. Without a queue length to scale on, nothing would start it.
 
-`process-series-image` has a deadline of 1 hour, not 7 days: a member waits for the cover, and an image process that is down would otherwise be reported only after 7 days.
+`process-series-image` has a deadline of 1 hour, not 7 days: a member waits for the cover, and an image process that is down would otherwise be reported only after 7 days. The tries come at doubling intervals, the last two about 34 minutes after the first and then past the hour. So an image process that is back within 30 minutes still gets the image; after that an admin runs it again.
 
 **The worker gets its own service account.** The worker now needs both buckets. It runs as `fan-api` today, so the grant would also reach the API that faces the internet. The worker therefore runs as `workflow-worker`, with its own service account and database role. The role gets the rights the worker has today; narrowing them stays in the least-privilege change.
 
@@ -125,7 +145,7 @@ Alternatives:
 - **Cloud Run, scaled to zero**: saves the 256 MiB the Pod reserves, but adds a second platform to deploy to and to give access, for one call.
 - **Give the image process the two buckets instead of the worker**: no new service account, but whoever takes it over could replace every served image.
 
-`artist-hero-mirror`, a daily CronJob, has the same weakness: it decodes images from fanart.tv while it can write the database and the served bucket. No announcement reaches it, so it is not part of this change; `RenderVariants` gives it a place to move to.
+`artist-hero-mirror`, a daily CronJob, has the same weakness: it decodes images from fanart.tv while it can write the database and the served bucket. No announcement reaches it, so it is not part of this change; `RenderVariant` gives it a place to move to.
 
 ### 6. PostHog receivers wait for PostHog's answer
 
@@ -164,7 +184,7 @@ A workflow record is kept 30 days, or until an admin resolves it. The input hold
 
 Each step can be undone until the next one starts. Steps 1 to 4 move the decoding, 5 and 6 switch the delivery, 7 and 8 remove what is left. The numbers are the sections of tasks.md.
 
-1. **specification**: the proto of `RenderVariants` and its release.
+1. **specification**: the proto of `RenderVariant` and its release.
 2. **cloud-provisioning**: the service account, database user and bucket rights of `workflow-worker` (Pulumi). Nothing uses them yet.
 3. **backend, first release**: the migration that gives the database role `workflow-worker` the rights `fan-api` has, and the image `series-image-processor`. Nothing calls it yet.
 4. **cloud-provisioning**: deploys `series-image-processor`, and runs the worker as `workflow-worker`. The old path still processes images.
@@ -183,5 +203,5 @@ Database connections: 21 of 37 always on until step 6, then 18 (`event-consumer`
 - [`enqueue_workflow` is a function of a library, and an upgrade may change it] → Its parameters are passed by name, and the integration tests of decision 2 run against the schema of the pinned version.
 - [A release rolls every workload at once, and each holds two pools for minutes] → As today; the API servers retry. The change makes three releases, and the margin grows by 3 connections after step 6.
 - [Deliveries take connections of the worker, which also runs payments] → The start limits of `announcements` and `deliveries` are set by measurement with payments running (task 5.5).
-- [The worker holds an original of up to 10 MiB and its variants in memory; its limit is 256 MiB] → One image at a time is sent, and task 5.4 measures the peak with other workflows running.
+- [The worker holds an original of up to 10 MiB and its variants in memory; its limit is 256 MiB] → The worker works on one image at a time (decision 5), and task 5.4 measures the peak with several images waiting and other workflows running.
 - [A product analytics outage leaves runs waiting for up to an hour between tries] → They have their own queue, which limits starts only.

@@ -8,6 +8,7 @@ An announcement (the record that something happened to an entity, such as Order.
 - Every receiver gets the same guarantees as a workflow: it is tried again after a passing failure, and a failure for good is kept, reported to an admin and can be run again.
 - A receiver that records in product analytics ends only when product analytics has accepted the event. Today it ends when the event is in the memory of the process.
 - Only the decoding of an uploaded image stays in a process of its own. That process gets no access to the database, the storage or any credential; today it can change every product table. The rest of the image processing runs in the workflow worker like every other receiver.
+- When two images are uploaded for one Series, the older one no longer replaces the newer one when its processing ends later.
 - The workflow worker runs under a service account of its own, no longer that of the fan API.
 - The records of announcements, including the email address in User.Created, are kept 30 days like every workflow record, instead of 7 days.
 - The event consumer process, the outbox table and its forwarder, NATS JetStream with its controller, and KEDA are removed. KEDA is removed because its only two uses scale on NATS queues.
@@ -22,6 +23,7 @@ No screen, fan action or RPC of an app changes, so no analytics event is added. 
 
 ### Modified Capabilities
 
+- `components/entity/series-image/replace-cover`, `components/usecase/series-image/process`: an older image never replaces a newer cover, and an image that does not become the cover is deleted with its files.
 - `components/infrastructure/backend/process/event-delivery`: one receiver's failure does not hold up another; an event the running worker does not know waits for one that does; retries and reports follow the workflow rules; product analytics must accept an event before its receiver ends.
 - `components/infrastructure/backend/process/durable-workflows`: there are no event consumers that start workflows.
 - `components/infrastructure/backend/process/startup-dependencies`: the message broker is no longer a dependency.

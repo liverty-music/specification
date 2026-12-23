@@ -16,7 +16,7 @@ An image that a person uploaded SHALL be decoded only in the series image proces
 
 ### Requirement: One image is decoded at a time
 
-The series image process SHALL decode at most one image at a time. An image that cannot be decoded because the process is busy or does not answer SHALL be processed again later, and SHALL NOT delay any other receiver.
+The series image process SHALL decode at most one image at a time. An image that cannot be decoded because the process is busy or does not answer SHALL be processed again later, and SHALL NOT delay any other receiver. However many images wait, the workflow worker SHALL hold at most one original in memory.
 
 #### Scenario: Two images at once
 
@@ -25,7 +25,7 @@ The series image process SHALL decode at most one image at a time. An image that
 
 #### Scenario: Image process stopped
 
-- **WHEN** a SeriesImage is attached to a Series while the series image process is stopped, and the process runs again within 1 hour
+- **WHEN** a SeriesImage is attached to a Series while the series image process is stopped, and the process runs again within 30 minutes
 - **THEN** the image is processed and becomes the cover, and the other receivers handled their announcements in the meantime
 
 #### Scenario: Image process stopped for more than an hour
