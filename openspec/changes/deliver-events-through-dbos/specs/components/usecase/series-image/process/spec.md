@@ -17,5 +17,5 @@ After both variants are stored, Process SHALL make the SeriesImage the Series' c
 - **THEN** M2 stays the cover, and M1, its variants and its original are deleted
 
 #### Scenario: Old variants cannot be deleted
-- **WHEN** the new image is the cover and the storage refuses to delete the previous cover's variants until 1 hour after the processing started
-- **THEN** the new cover is served all that time, and the files left over are reported for an admin within 5 minutes
+- **WHEN** the new image is the cover and the storage still refuses to delete the previous cover's variants 1 hour after the processing started
+- **THEN** the new cover has been served since the switch, and the failed deletion is reported for an admin
