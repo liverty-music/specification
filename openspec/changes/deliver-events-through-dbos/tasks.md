@@ -12,9 +12,9 @@ A backend task that replaces a mechanism moves the tests of the scenarios it tak
 
 ## 3. backend: first release, the image process (components/infrastructure/backend/process/series-image-isolation)
 
-- [ ] 3.1 Migration that gives the database role `workflow-worker` the rights the role `fan-api` has on schemas `app`, `dbos` and `musicbrainz`. Merge only after 2.2, because the grants skip a role that does not exist. Verify the grants by role, and that the two roles have the same ones.
-- [ ] 3.2 The process and image `series-image-processor`: a Connect server with `RenderVariant` over the existing libvips code, health probes, one decoding at a time, a request limit of 10 MiB. Its configuration reads no database, storage or secret setting. Verify the scenarios "Two images at once" and those of `components/usecase/series-image/process` "Only safe images become variants" against the running server in the libvips test image.
-- [ ] 3.3 Add the image to `deploy.yml` and the release, merge and release. Verify that the image of the release exists.
+- [x] 3.1 Migration that gives the database role `workflow-worker` the rights the role `fan-api` has on schemas `app`, `dbos` and `musicbrainz`. Merge only after 2.2, because the grants skip a role that does not exist. Verify the grants by role, and that the two roles have the same ones.
+- [x] 3.2 The process and image `series-image-processor`: a Connect server with `RenderVariant` over the existing libvips code, health probes, one decoding at a time, a request limit of 10 MiB. Its configuration reads no database, storage or secret setting. Verify the scenarios "Two images at once" and those of `components/usecase/series-image/process` "Only safe images become variants" against the running server in the libvips test image.
+- [x] 3.3 Add the image to `deploy.yml` and the release, merge and release. Verify that the image of the release exists.
 
 ## 4. cloud-provisioning: deploy the image process, switch the worker's service account
 
