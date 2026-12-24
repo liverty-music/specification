@@ -140,7 +140,11 @@ Found while testing decision 11: the route table of `app-shell.ts` imports the f
 
 Found in the production check of decision 12: when the entry script itself cannot be loaded, the page stays blank, with no reload and no message, and an app opened from the home screen has no reload button. The entry script cannot report its own failure.
 
-This is required already: "Bootstrap failures SHALL surface a static error page" covers any failure between the page load and the start, and `prepare-production-for-public-launch` "The app reloads itself when a screen's files are gone" covers a file the app needs to start. So it is fixed here, with the same rules: reload once while online, at most once in 1 minute, then the error page. What watches the entry script must not be part of it, and must obey the page's Content Security Policy (no inline script).
+This is required already: "Bootstrap failures SHALL surface a static error page" covers any failure between the page load and the start, and `prepare-production-for-public-launch` "The app reloads itself when a screen's files are gone" covers a file the app needs to start. So it is fixed here, with the same rules: reload once while online, at most once in 1 minute, then the error page. What watches the entry script must not be part of it: it is a script file of its own (`start-guard.js`), loaded before the entry script and the stylesheets, because the page's Content Security Policy allows no inline script.
+
+The admin console, the organizer console and the venue scanner stayed on their loading text in the same way, so all four pages load the guard and their specs gain the same scenario.
+
+**Limit:** when the guard cannot be loaded either, the page stays blank. That takes both files failing together, which in practice is the connection dropping right after the page arrived on a first visit in a browser tab; an installed app has both in its service worker. *Alternative: the guard inline in each page, allowed by a hash in the Content Security Policy.* It has no file of its own to fail, but adds a hash that each of the four Caddy configurations must keep equal to the script.
 
 ## Risks / Trade-offs
 
