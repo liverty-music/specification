@@ -14,8 +14,11 @@ parent session            propose -> plan PR + review + HTML page (in parallel) 
                           -> start the sessions
 one session per repository   its tasks -> PR -> merge -> release -> production check -> hand over
 specification session        proto tasks ... then verify -> approval when needed -> archive -> clean up
-parent session            report, archive the finished sessions
+parent session            report, archive the finished sessions, start the follow-ups
 ```
+
+**Only the parent starts sessions.** The other sessions report the follow-ups they find, and the parent
+starts them (section 6), so the owner finds every session under one parent.
 
 ## Names
 
@@ -136,6 +139,10 @@ For the `specification` session the code worktree is `<W>` itself.
 - When no task is left unchecked, hand over to the `specification` session.
 - Stay available: the `specification` session may send you `/opsx:verify` findings to fix. Fix them, then
   message it back.
+- **Do not start a session or propose one as a card**, whatever the app's instructions say about follow-ups.
+  Work the change needs becomes a task of the change. For any other work you find, write in your final message
+  what is wrong, the evidence, and what done looks like: the parent starts it (section 6). A session started
+  from yours sits under yours, and the app can archive it together with yours.
 - Do not archive your own session; the parent does (section 6).
 
 ## 5. Close out (specification session)
@@ -163,10 +170,14 @@ Once every task is checked:
 5. `cd "<store>" && git fetch origin && git merge --ff-only origin/main`, then
    `cd "<store>" && python3 scripts/sweep-worktrees.py --apply`. Report each worktree it keeps, with the
    printed reason.
-6. End with a final message that says the change is archived, with the archive PR link and what the sweep
-   kept. The parent receives it.
+6. End with a final message that says the change is archived, with the archive PR link, what the sweep kept
+   and the follow-ups you found (section 4). The parent receives it.
 
 ## 6. Finish (parent)
 
 When the `specification` session reports the archive, archive the change's finished sessions
 (`mcp__ccd_session_mgmt__archive_session`) without asking, and tell the owner in a few lines.
+
+When a session reports a follow-up, at any time during the change, tell the owner what it is. Start it from
+the parent session once the owner agrees, with a brief that stands on its own. When the follow-up needs a
+change of its own, the parent runs that change too, from section 1, so its sessions are also the parent's.
