@@ -149,7 +149,8 @@ For the `specification` session the code worktree is `<W>` itself.
 
 Once every task is checked:
 
-1. Every PR that cites the change is in a release checked in production.
+1. Every PR of the change that changes what production runs is in a release checked in production (README
+   "Lifecycle of a change", step 5, says which PRs need no release).
 2. Run `/opsx:verify <change>` in `<W>`. Fix every valid finding, whatever its severity; send a finding in a
    code repository to that repository's session. Answer an invalid one with the evidence.
 3. When `design.md` says approval is needed and the owner has not already approved the change on the preview
