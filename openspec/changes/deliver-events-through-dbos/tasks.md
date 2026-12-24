@@ -43,8 +43,8 @@ A backend task that replaces a mechanism moves the tests of the scenarios it tak
 
 ## 7. backend: third release, without the outbox and NATS
 
-- [ ] 7.1 Remove the forwarder, the usecase methods only the old consumers called, `cmd/consumer/main.go`, `cmd/consumer/series-image-consumer`, `internal/infrastructure/messaging`'s watermill and NATS parts, `pkg/eventmsg`, `NATSConfig`, the `consumer` and `series-image-consumer` images and the modules. Verify that `go.mod` names neither watermill nor NATS, that no `NATS_URL` is read, and the scenarios of `startup-dependencies` and `health-probes` that changed.
-- [ ] 7.2 Merge, release, and verify in production that every workload and CronJob runs it and that the outbox still has 0 rows.
+- [x] 7.1 Remove the forwarder, the usecase methods only the old consumers called, `cmd/consumer/main.go`, `cmd/consumer/series-image-consumer`, `internal/infrastructure/messaging`'s watermill and NATS parts, `pkg/eventmsg`, `NATSConfig`, the `consumer` and `series-image-consumer` images and the modules. Verify that `go.mod` names neither watermill nor NATS, that no `NATS_URL` is read, and the scenarios of `startup-dependencies` and `health-probes` that changed.
+- [x] 7.2 Merge, release, and verify in production that every workload and CronJob runs it and that the outbox still has 0 rows.
 - [ ] 7.3 Migration that drops `watermill_events_outbox` and its grants, removes it from `schema.sql`, and revokes every right of the role `series-image-consumer`, so that the role can be deleted. Merge only after 7.2, because a merge applies it at once. Verify that it is applied and that announcements keep being delivered.
 
 ## 8. cloud-provisioning: remove NATS and KEDA
