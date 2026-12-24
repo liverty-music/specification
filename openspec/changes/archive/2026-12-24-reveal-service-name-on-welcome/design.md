@@ -61,7 +61,7 @@ The letters of the film are drawn from the same Righteous face (`document.fonts.
 - **Scroll** uses `scrollIntoView` without a behaviour, like `scrollToPreview`; the scroller's CSS decides between smooth and instant.
 - The controls keep clear of the device's safe area.
 
-**Found while implementing (2026-12-23).** In the prototype a tap only strengthened the bleed; no approved film used the tapped point. The spec asks for a burst from that point, so for the half second of a tap the bleed runs along the rays from it.
+**Found while implementing (2026-12-23).** In the prototype a tap only strengthened the bleed; no approved film used the tapped point. The spec asks for a burst from that point, so for the half second of a tap the bleed runs along the rays from it, also when the film bleeds by itself meanwhile.
 
 ### 5. The film's clock
 
@@ -73,11 +73,19 @@ Leaving the route stops the loop and frees the context (`WEBGL_lose_context`), s
 
 ### 6. Resolution follows the drawing time, not the display's rate
 
-The buffers start at the device's pixel ratio, at most 1.75 and at most 2.1 million pixels. After every 24 pictures, or fewer when they take longer than 0.6 seconds, the renderer looks at the median interval. When it is above 21 ms, the resolution goes down by a factor of 0.82, to about 0.4 of the start at the lowest. When three steps bring no gain of 15%, the display itself is slow: the resolution goes back to where it was, and the display's interval becomes the new normal. On such a display the picture is softer while the rule finds this out: four windows of 24 pictures, 2.4 seconds at 40 Hz.
+The buffers start at the device's pixel ratio, at most 1.75 and at most 2.1 million pixels. After every 24 pictures, or fewer when they take longer than 0.6 seconds, the renderer looks at the median interval, and moves the resolution by a factor of 0.82, to about 0.4 of the start at the lowest.
 
-The last rule comes from a defect seen on 2026-12-23: a laptop on battery refreshed at 41 Hz, and the prototype dropped to 37% resolution for nothing. The rule is a pure function of the intervals and is unit-tested with simulated devices.
+- **Late.** Above 21 ms the resolution goes one step down.
+- **In time.** After two windows in time it goes one step up. When the pictures are late again before that step has lasted 16 windows, it goes back down, and the next try waits four times longer.
+- **No gain.** When three steps bring no gain of 15%, or at the lowest resolution, the full resolution is tried for one window. If it is as fast, the display itself is slow: the full resolution stays. If it is slower, the device goes back. Either way 1.25 times the pace it can keep becomes the new limit, until it is seen to do better.
 
-After two windows in time the resolution goes back up by one step. When the pictures are late again before that step has lasted 16 windows, it goes back down, and the next try waits four times longer. This and the median come from v1.210.0 in production: the scripts of the starting app held up single pictures for 100 to 800 ms, the mean took that for a slow device, and the picture stayed at 45% of its resolution.
+On a slow display the picture is softer while the rule finds this out: five windows of 24 pictures, 3 seconds at 40 Hz.
+
+The rule is a pure function of the intervals and is unit-tested with simulated devices. Three findings shaped it:
+
+- A laptop on battery refreshed at 41 Hz, and the prototype dropped to 37% resolution for nothing (2026-12-23).
+- In v1.210.0 in production, the scripts of the starting app held up single pictures for 100 to 800 ms. The rule took the mean and only ever lowered the resolution, so the picture stayed at 45%.
+- In v1.210.1, a slow display whose first pictures the starting app held up stayed at 37%: the end of the busy start looked like a gain of the smaller picture. A gain now begins the count of the three steps anew. In a simulation of 48 kinds of busy starts with 300 runs each, the full resolution was back 3.9 seconds after the start was over at the latest.
 
 ### 7. The flash limit is measured in CI
 
@@ -105,7 +113,38 @@ Both events are sent by **frontend** and are added to `docs/analytics/event-cata
 ### 10. How it ships
 
 - **Preview: no.** The release goes straight to production. A reworked main screen would normally go to the preview hostname first; the owner decided against it on 2026-12-23, because the product has no users yet.
-- **Approval before archive: needed.** The change alters the UI, and CI cannot judge the picture or a real phone's speed. The owner looks at `https://liverty-music.app/welcome` on a PC and an Android phone: the six films, how smoothly they run on the phone, and the way down to the demo.
+- **Approval before archive: needed.** The change alters the UI, and CI cannot judge the picture or a real phone's speed. The owner looks at `https://liverty-music.app/welcome` on a PC and an Android phone: the six films, how smoothly they run on the phone, the way down to the demo, and a first visit on a slow network (decision 11).
+
+### 11. A first visit on a slow network starts
+
+The owner found it in the check of v1.210.2, and it was reproduced on production (Slow 4G, empty cache): the page shows "config.json: timeout". Two causes, both older than the opening:
+
+- **The limit ran past the answer.** `config-prefetch.js` starts the request with `AbortSignal.timeout(5000)`, but the answer was read by the app's entry script, after it had loaded. The signal also aborts reading the body, so an answer that arrived in 0.6 s was thrown away when the script took more than 5 s. `config-prefetch.js` now reads the body as soon as it arrives and hands the whole answer over. The file has no hash in its name, so the service worker of the previous release serves its old copy to the new app; the answer therefore has a new name, and an app that does not find the name it knows sends the request itself.
+- **The stylesheet carries the ticket fonts.** Since the Bun build (v1.206.6) the entry stylesheet embeds them as data: URLs: 872 kB with brotli, of which 32 kB is left without them (measured on production v1.210.2, 2026-12-24). Bun embeds every file under 128 KiB that a stylesheet names, unless its type has the `copy` loader. The build gives fonts that loader, so they become files of their own, loaded only when something draws with them. The budget of 50 kB is checked in the build, like the JavaScript budget.
+
+The embedded fonts were also what made a virtual ticket keep its typefaces without a connection: the service worker precaches scripts, stylesheets and pages, not font files. The precache therefore takes the ticket fonts too. The service worker downloads them after the first screen, so they do not delay it.
+
+**One stylesheet for every screen stays.** Bun loads no CSS at run time, so it puts the CSS of the lazily loaded screens into the entry stylesheet too: that is most of the 32 kB. It also writes a stylesheet for each lazily loaded chunk, which nothing loads, but which every service worker downloaded (each copy with the embedded fonts, 9.6 MB of precache in all). The build deletes these; with the fonts as files, the precache is 4.7 MB. *Alternative: load a screen's CSS with the screen, as Vite did.* It would save about 15 kB on the first visit and needs a loader of our own around every `import()` of the build.
+
+*Alternative: only raise the 5 seconds.* A first visit on a slow network would still download 872 kB before the first screen, and a slower network would fail the same way.
+
+### 12. The start needs the files of the opened screen only
+
+Found while testing decision 11: the route table of `app-shell.ts` imports the four tab screens and the router waits for them before its first navigation, so one file that fails to load stops the app on every address, `/welcome` included, with the error page "TypeError". The owner asked for the fix on 2026-12-24. It is older than the opening.
+
+- **Every screen is imported when it is first opened**, and the others ahead of need once the first screen is shown, as the screens off the navigation bar already are.
+- **The bar's tabs come from the app's route table.** The published Aurelia router (2.0.0-rc.2) leaves a route that is imported on demand out of its navigation model. `bottom-nav-bar` "Active tab reflects the displayed route" already asks for the app's route configuration, so that spec does not change. *Alternative: wait for an Aurelia release with on-demand routes (aurelia/aurelia#2556, merged, not published).* The app would keep stopping until then.
+- **The reload during start-up works again.** It listened for `vite:preloadError`, which nothing sends since the Bun build, so a file that a release removed stopped the start instead of reloading. The opened screen's import now reloads the app itself, at the start as later, and the listener is gone. The change `prepare-production-for-public-launch` states this behaviour ("The app reloads itself when a screen's files are gone": to start or to open a screen, at most once in 1 minute, not while offline) and is not archived yet. The new requirement here says the same for the start and adds no other rule.
+
+### 13. A start-up script that cannot be loaded is reported
+
+Found in the production check of decision 12: when the entry script itself cannot be loaded, the page stays blank, with no reload and no message, and an app opened from the home screen has no reload button. The entry script cannot report its own failure.
+
+This is required already: "Bootstrap failures SHALL surface a static error page" covers any failure between the page load and the start, and `prepare-production-for-public-launch` "The app reloads itself when a screen's files are gone" covers a file the app needs to start. So it is fixed here, with the same rules: reload once while online, at most once in 1 minute, then the error page. What watches the entry script must not be part of it: it is a script file of its own (`start-guard.js`), loaded before the entry script and the stylesheets, because the page's Content Security Policy allows no inline script.
+
+The admin console, the organizer console and the venue scanner stayed on their loading text in the same way, so all four pages load the guard and their specs gain the same scenario.
+
+**Limit:** when the guard cannot be loaded either, the page stays blank. That takes both files failing together, which in practice is the connection dropping right after the page arrived on a first visit in a browser tab; an installed app has both in its service worker. *Alternative: the guard inline in each page, allowed by a hash in the Content Security Policy.* It has no file of its own to fail, but adds a hash that each of the four Caddy configurations must keep equal to the script.
 
 ## Risks / Trade-offs
 
