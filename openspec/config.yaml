@@ -42,7 +42,7 @@ operations:
       - Work in the change's specification worktree (<specification>/.claude/worktrees/<change>, branch worktree-<change>) and run openspec there without --store. Check off tasks.md and update design.md there, and commit and push after each section. Write nothing in the registered checkout.
       - When the change has one session per repository, do only your repository's tasks, and only when the first unchecked task is yours. Hand over as the change-workflow skill (section 4) says.
       - Before editing in a repository whose AGENTS.md did not load when the session started, read that file.
-      - Checking the last task does not end the change. The specification session closes it out (README "Lifecycle of a change", step 5) - every PR of the change in a release checked in production, `/opsx:verify` with every valid finding fixed, the owner's approval when design.md asks for it, then the archive.
+      - Checking the last task does not end the change. The specification session closes it out (README "Lifecycle of a change", step 5) - every PR that changes what production runs in a release checked in production, `/opsx:verify` with every valid finding fixed, the owner's approval when design.md asks for it, then the archive.
   archive:
     guidance:
       - Confirm every implementing PR is merged and cite them before archiving.
