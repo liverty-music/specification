@@ -50,7 +50,7 @@ An admin SHALL be alerted in the alert chat when the fan API cannot be reached f
 
 #### Scenario: Responses slow down
 
-- **WHEN** the 95th percentile of the fan API's response time at the load balancer stays above 3 seconds for 10 minutes
+- **WHEN** the 95th percentile of the fan API's response time at the load balancer is above 3 seconds over 10 minutes, with at least 20 calls in that time, not counting health checks, CORS preflights and the calls that wait for an external API (`ArtistService/Search`, `ArtistService/ListSimilar`)
 - **THEN** an admin is alerted
 
 #### Scenario: Below its instance count

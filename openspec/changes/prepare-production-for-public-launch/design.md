@@ -75,7 +75,9 @@ Two gaps found on 2026-12-10 are closed with this change. Files with unchanging 
 
 Uptime checks (`gcp.monitoring.UptimeCheckConfig`, 1-minute period, all regions, SSL expiry check on): `https://liverty-music.app/`, the fan API's health path on `https://api.liverty-music.app`, and the hosted login's page on the auth host. Each has an alert policy that fires when 2 or more regions fail for 5 minutes, and one policy on `monitoring.googleapis.com/uptime_check/time_until_ssl_cert_expires` below 14 days.
 
-Load balancer: `loadbalancing.googleapis.com/https/request_count` by `response_code_class` for the fan API's backend, as a ratio of 5xx over all above 5% for 5 minutes (with a minimum of 20 requests, through an MQL/PromQL condition), and `total_latencies` p95 above 3 s for 10 minutes.
+Load balancer: `loadbalancing.googleapis.com/https/request_count` by `response_code_class` for the fan API's backend, as a ratio of 5xx over all above 5% for 5 minutes (with a minimum of 20 requests, through an MQL/PromQL condition).
+
+Latency: p95 above 3 s over 10 minutes with at least 20 calls, from two log-based metrics on the load balancer's access log: all calls, and the calls over 3 s (more than 5% of them is a p95 above 3 s). `total_latencies` cannot be used, because it labels every request with the path `/`, so the fast health checks hide slow calls. `ArtistService/Search` and `ArtistService/ListSimilar` are left out because they wait for another company's API on a cache miss. The first version read `total_latencies` and stayed silent while production was slow for 11 hours on 2026-12-23 and 12-24 (cloud-provisioning#945, #946).
 
 Workloads: GKE exposes no OOM signal that names the workload. Its system metrics have a restart count with no termination reason, its managed kube state metrics report no termination reason either (GKE "Kube state metrics", checked 2026-12-10), and the node's `OOMKilling` event names only the process. So a kube-state-metrics Deployment of our own watches the `backend` namespace only (`k8s/namespaces/kube-state-metrics`), keeping five series: `kube_pod_container_status_last_terminated_reason` and `..._terminated_reason` with `reason="OOMKilled"` for the kill, and `kube_deployment_status_replicas_available` versus `kube_deployment_spec_replicas` for a workload short of replicas. A third policy fires when those metrics stop, so the other two cannot go silent. Container Crash Loop already exists and keeps its definition (more than 3 restarts in 30 minutes); it now has a spec (failure-alerts).
 
@@ -89,7 +91,8 @@ These concern the platform, not one audience or every backend process, so the sp
 
 | alert | condition |
 |---|---|
-| Cloud SQL CPU | `database/cpu/utilization` above 80% for 15 minutes |
+| Cloud SQL slow statements | more than 3 statements over 1 s in 15 minutes, for 30 minutes, from the statements PostgreSQL logs (`log_min_duration_statement`). It is the alert that tells that the database is slow, also while nobody uses the app |
+| Cloud SQL CPU | `database/cpu/utilization` above the share the tier can sustain for 30 minutes: 20% on `db-f1-micro`, 50% on `db-g1-small`. It tells that the tier is used up. The first version, 80%, could not fire on a shared-core tier |
 | Cloud SQL memory | `database/memory/components` usage above 85% for 15 minutes |
 | Cloud SQL disk | `database/disk/utilization` above 80% |
 | Budget forecast | forecast spend above 100% of the monthly budget |
