@@ -48,6 +48,6 @@
 
 ## 9. frontend: a start-up script that cannot be loaded (design.md decision 13)
 
-- [ ] 9.1 Reload once, then show the static error page, when a script the app needs to start cannot be loaded; verify on a production build tests of "A script needed to start fails once" and "A script needed to start keeps failing" that fail without the fix and pass with it
-- [ ] 9.2 Check the admin, organizer and reception pages for the same blank page; fix each one or list it in the PR with the reason
-- [ ] 9.3 Merge, publish a release and check on `https://liverty-music.app/welcome` that refusing the entry script once reloads the app and draws the opening, and that refusing it every time shows the error page
+- [x] 9.1 Reload once, then show the static error page, when a script the app needs to start cannot be loaded; verify on a production build tests of "A script needed to start fails once" and "A script needed to start keeps failing" that fail without the fix and pass with it
+- [x] 9.2 Check the admin, organizer and reception pages for the same blank page; fix each one or list it in the PR with the reason
+- [x] 9.3 Merge, publish a release and check on `https://liverty-music.app/welcome` that refusing the entry script once reloads the app and draws the opening, and that refusing it every time shows the error page
