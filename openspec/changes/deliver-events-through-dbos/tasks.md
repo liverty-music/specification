@@ -37,7 +37,7 @@ A backend task that replaces a mechanism moves the tests of the scenarios it tak
 
 ## 6. cloud-provisioning: remove the consumers
 
-- [ ] 6.1 Check, read-only in production, that everything is drained as design.md "Migration Plan" step 6 lists. For each message in `POISON`, do the work it stands for by hand, or record why it is not needed. Record the readings in design.md.
+- [x] 6.1 Check, read-only in production, that everything is drained as design.md "Migration Plan" step 6 lists. For each message in `POISON`, do the work it stands for by hand, or record why it is not needed. Record the readings in design.md.
 - [ ] 6.2 Remove `event-consumer` and `series-image-consumer` (base, overlays, both `ScaledObject`s, `consumer` and `series-image-consumer` in `bump-prod-pin.yml`, their image entries) and update the connection table. Verify that both Deployments are gone and that new announcements still get their runs.
 
 ## 7. backend: third release, without the outbox and NATS
