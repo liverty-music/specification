@@ -56,6 +56,8 @@ The tests name no screen file, so they also fail when a later change splits any 
 
 A module that no screen needs in order to be shown, such as the QR decoder worker of the venue scanner, may stay in its own file: the test passes because the app asks for it only when it is used.
 
+**Measured while implementing (2026-12-24).** Against the unchanged route tables all 17 "No other script can be loaded" tests failed and the 2 "A release replaces the files" tests passed, so the latter guard behaviour that already holds. With the static imports the 19 tests pass, `dist/assets/admin/` and `dist/assets/organizer/` each hold one script, and the only other script of the venue scanner's build is the QR decoder worker. One unit test (`scanner-route.spec.ts`) read the route table's source text and now expects `component: ScannerRoute`.
+
 ### 3. How it ships
 
 - **Preview: no.** Only `fan-web` and `fan-api` have a preview, and this change alters neither.
