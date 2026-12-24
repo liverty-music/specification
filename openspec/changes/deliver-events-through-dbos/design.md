@@ -123,6 +123,8 @@ Production's database before and after v1.194.1, which reads the two queues once
 | Pages swapped in, each second | 13 to 20 | 24 to 87 | 10 to 21 |
 | CPU | 0.15 | 0.17 to 0.20 | 0.16 to 0.17 |
 | Rollbacks a second | 9.8 | 17 to 22 | 14.9 |
+| `NotificationService/List` | median 0.83 s, slowest 2.1 s (188 requests) | median 5.2 s, slowest 9.9 s (14) | 1.1 s and 0.5 s (2, at 08:06 UTC) |
+| `ConcertService/ListFollowed` | median 0.64 s, slowest 1.6 s (134) | median 2.4 s, slowest 7.9 s (13) | 1.0 s (1, at 08:06 UTC) |
 
 The rollbacks stay above 9.8 because this change also added `analytics`, `artist-lookup`, `ticket-sale-search` and `series-image`, each read once a second.
 
