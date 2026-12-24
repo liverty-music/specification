@@ -24,11 +24,11 @@ Facts the design rests on, checked on 2026-12-23 against backend `efce341e`, clo
 
 Experiments, on the local PostgreSQL 2026-12-23 (a laptop; production's `db-f1-micro` is slower). Experiments 2 and 6 ran with the first version of the function, which registered one workflow for each receiver; the insert and the queue they test are the same:
 
-1. Registering one workflow for each announcement as a restricted role: the role cannot read schema `dbos`, a rollback leaves nothing, and the receiver gets the id and the trace unchanged. From the insert to the start of the receiver, through both workflows, 20 samples: 0.29 s to 0.33 s, median 0.31 s.
+1. Registering one workflow for each announcement as a restricted role: the role cannot read schema `dbos`, a rollback leaves nothing, and the receiver gets the id and the trace unchanged. From the insert to the start of the receiver, through both workflows, 20 samples: 0.29 s to 0.33 s, median 0.31 s. This was with queues read every 0.2 seconds; read once a second, as decision 4 now says, 40 samples took 0.05 s to 1.95 s, median 1.4 s.
 2. Registering inside a `usecase.Transaction` step, with the worker stopped right after the write: after the restart the write and the registered workflows existed once.
 3. Stopping the worker after it had started the first of two receivers: after the restart each of the two ran once.
 4. Registering in bulk: 1 announcement 10 ms, 1,000 in 0.07 s, 20,000 in 1.2 s. With one workflow for each of 4 receivers instead, 20,000 took 12.9 s.
-5. One announcement made alone 10 s after a list of 1,000, with 20 starts a second: its receiver ran after 0.6 s, when 220 of the list's 2,000 deliveries were done.
+5. One announcement made alone 10 s after a list of 1,000, with 20 starts a second and queues read every 0.2 seconds: its receiver ran after 0.6 s, when 220 of the list's 2,000 deliveries were done.
 6. Running 3,000 deliveries that each write one row, with 5 connections: 41 s, about 75 a second.
 
 ## Goals / Non-Goals
@@ -112,6 +112,8 @@ One Go table replaces the behavior tables, the 16 Stream manifests and the 41 Co
 
 All of them limit starts, not running workflows, as `AGENTS.md` "Durable workflows" requires: a run waiting an hour for its next try must not hold a place. Today NATS hands a receiver one message at a time, which is what paced the external calls. `announcements` has its own queue so that a backlog of receivers does not keep new announcements from being handed out.
 
+The worker reads each of these queues about once a second, DBOS's default. Only `checkout` and `in-order` are read every 0.2 seconds, because a person waits for their workflows. A read is a transaction that rolls back when the queue is empty, so its cost does not depend on how much is announced. v1.194.0 read `announcements` and `deliveries` every 0.2 seconds, and production's `db-f1-micro` went from 9.8 to about 19 rollbacks a second and from 0.15 to between 0.17 and 0.20 CPU (task 5.11). The limit of these two queues is counted over 0.9 seconds: DBOS varies the interval by 5%, and a limit counted over a whole second leaves about every other read without a start. Measured with a limit of 5: 3.5 starts a second with a period of 1 second, 4.9 with 0.9 seconds, 4.8 with the 0.2 second interval.
+
 A draw that announces 20,000 results at once must not make the confirmation of the next paid Order wait behind it. DBOS starts the lowest `priority` first, then the oldest (`system_database.go`, `ORDER BY priority ASC, created_at ASC`), on every queue. The priority of both workflows is the position of the announcement in the list it was recorded with: an announcement made alone has position 1 and starts before all but the first of a large list (experiment 5). A queue per receiver, as the durables are today, would give the same result with 40 queues to poll.
 
 **How the two limits of 5 were chosen** (task 5.5). The worker also runs payments, so the limits are the greatest at which a payment workflow is not slowed by more than 1 second. The measurement ran the worker with production's 0.2 CPU, 256 MiB and pool of 5 connections against PostgreSQL 18 with 0.5 CPU and 600 MiB, about a `db-f1-micro`. It recorded a draw of 20,000 entries with 4 receivers each, two of which start a further workflow, and then ran 40 payment workflows of 3 external calls and 3 transactions, one after another, while the draw was handed out:
@@ -126,7 +128,7 @@ A draw that announces 20,000 results at once must not make the confirmation of t
 | 10 | 1 | 1.8 s | 3.1 s |
 | 20 | 1 | 3.4 s | 13.8 s |
 
-The worker's CPU limit is what a higher start limit runs into first: with 1 CPU, 10 a second slow the median by 0.1 seconds. Recording the 20,000 announcements in one transaction took 2 to 5 seconds.
+The worker's CPU limit is what a higher start limit runs into first: with 1 CPU, 10 a second slow the median by 0.1 seconds. Recording the 20,000 announcements in one transaction took 2 to 5 seconds. The two queues were read every 0.2 seconds in this measurement; read once a second they start as many workflows with fewer reads, so the limits stay.
 
 Order between deliveries is not promised, as today (a redelivered message already came later). The receivers that write state guard it in SQL (`UpsertIfReplaceable`).
 
@@ -189,6 +191,7 @@ A repeated send has the same `uuid` and time, which PostHog uses to keep one eve
 ### 7. What an admin sees
 
 - The gauge `event_delivery.oldest_undelivered_age_seconds` keeps its name and its alert (above 600 seconds). It now measures how long the `deliver-announcement` or `receive:*` workflow held up the longest has waited to start: one that is `ENQUEUED`, or one that is `PENDING` under a name the reporting worker does not have (an old worker took it, or a receiver was removed too early). A `deliver-announcement` that waits for a worker that knows its event counts too. The time does not count from the record of the announcement: the queues limit starts, so the last of 20,000 entries waits more than an hour while everything works. An `ENQUEUED` one is held up since its queue last started a workflow, a `PENDING` one since a worker took it, and neither since before it was recorded. While both paths run (step 5 below) it is the larger of this and the outbox's.
+- The report finds what has not started through DBOS's two partial indexes, one for `ENQUEUED` and `PENDING` and one for `DELAYED`. The query of v1.194.0 named the three states in one list, which fits neither index, so it read all 107,000 stored workflows every 5 minutes and took 2 to 7 seconds in production (task 5.11).
 - The report also logs, as today, one line for that workflow: the event, the time it was recorded and, when its receivers were started, the receiver. The alert's text points to that line.
 - The worker both runs receivers and reports the gauge, so a worker that does not run at all reports nothing, and the alert, which only compares a value, stays silent. The forwarder has the same gap today. The alert gets a second condition: the gauge is absent for 10 minutes.
 - A delivery that failed appears in **Workflow Needs Admin** with the receiver in its name, and the existing runbook resumes it.
