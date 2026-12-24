@@ -24,7 +24,7 @@ None. The opening is a part of the Welcome screen.
 
 ### Modified Capabilities
 
-- `components/infrastructure/fan/web/global/app-shell`: the time limit of `/config.json` counts only the time its answer takes.
+- `components/infrastructure/fan/web/global/app-shell`: the time limit of `/config.json` counts only the time its answer takes, and a start-up script that cannot be loaded is reported.
 - `components/infrastructure/admin/web/global/app-shell`, `components/infrastructure/organizer/web/global/organizer-shell`, `components/infrastructure/organizer/web/route/scanner`: a start-up script that cannot be loaded is reported.
 - `components/infrastructure/fan/web/global/page-delivery`: adds a size budget for the start-up stylesheets, and that the start needs the files of the opened screen only.
 - `components/infrastructure/fan/web/route/tickets`: a virtual ticket keeps its design's typefaces without a connection, which the fix of the stylesheet must not lose.
