@@ -45,3 +45,9 @@
 - [x] 8.1 Import every screen when it is first opened and take the bar's tabs from the app's route table; verify a test of "Another screen's file cannot be loaded" that fails without the fix and passes with it, that the tests of `bottom-nav-bar` "Active tab reflects the displayed route" still pass, and that the cold-load times of Discovery and Timetable (`scripts/measure-cold-load.ts`) are no worse
 - [x] 8.2 Make the reload during start-up work in the Bun build; verify on a production build a test of "The opened screen's file cannot be loaded at the start" that fails without the fix and passes with it, and that a failed fetch ahead of need still causes no reload
 - [x] 8.3 Merge, publish a release and check on `https://liverty-music.app/welcome` that the opening is shown with the file of Timetable blocked, and that blocking a file of Welcome at the start reloads the app once
+
+## 9. frontend: a start-up script that cannot be loaded (design.md decision 13)
+
+- [ ] 9.1 Reload once, then show the static error page, when a script the app needs to start cannot be loaded; verify on a production build tests of "A script needed to start fails once" and "A script needed to start keeps failing" that fail without the fix and pass with it
+- [ ] 9.2 Check the admin, organizer and reception pages for the same blank page; fix each one or list it in the PR with the reason
+- [ ] 9.3 Merge, publish a release and check on `https://liverty-music.app/welcome` that refusing the entry script once reloads the app and draws the opening, and that refusing it every time shows the error page

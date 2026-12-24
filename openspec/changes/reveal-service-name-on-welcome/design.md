@@ -136,6 +136,12 @@ Found while testing decision 11: the route table of `app-shell.ts` imports the f
 - **The bar's tabs come from the app's route table.** The published Aurelia router (2.0.0-rc.2) leaves a route that is imported on demand out of its navigation model. `bottom-nav-bar` "Active tab reflects the displayed route" already asks for the app's route configuration, so that spec does not change. *Alternative: wait for an Aurelia release with on-demand routes (aurelia/aurelia#2556, merged, not published).* The app would keep stopping until then.
 - **The reload during start-up works again.** It listened for `vite:preloadError`, which nothing sends since the Bun build, so a file that a release removed stopped the start instead of reloading. The opened screen's import now reloads the app itself, at the start as later, and the listener is gone. The change `prepare-production-for-public-launch` states this behaviour ("The app reloads itself when a screen's files are gone": to start or to open a screen, at most once in 1 minute, not while offline) and is not archived yet. The new requirement here says the same for the start and adds no other rule.
 
+### 13. A start-up script that cannot be loaded is reported
+
+Found in the production check of decision 12: when the entry script itself cannot be loaded, the page stays blank, with no reload and no message, and an app opened from the home screen has no reload button. The entry script cannot report its own failure.
+
+This is required already: "Bootstrap failures SHALL surface a static error page" covers any failure between the page load and the start, and `prepare-production-for-public-launch` "The app reloads itself when a screen's files are gone" covers a file the app needs to start. So it is fixed here, with the same rules: reload once while online, at most once in 1 minute, then the error page. What watches the entry script must not be part of it, and must obey the page's Content Security Policy (no inline script).
+
 ## Risks / Trade-offs
 
 - **The text and the buttons move one screen further down.** A visitor who does not scroll never reads what the service does, and a returning fan scrolls past two screens to `[Log In]` → a scroll control, a snap to the next screen, and `welcome.hero.viewed` to see it in numbers. This follows from the owner's decision to give the first screen to the name.
