@@ -5,8 +5,9 @@
 The organizer frontend shell: a dedicated `organizer.html` entry,
 bundle-isolated from the consumer SPA and admin console, authenticated
 against the member's own Zitadel Organization via org-pinned entry, with a
-role-claim route guard and a post-login placeholder. Business screens land
-in later changes.
+role-claim route guard. It frames every screen of the console with the
+navigation, the breadcrumb, the account menu and the help action, and opens
+the Home of the member's own Organizer after sign-in.
 
 ## Requirements
 
