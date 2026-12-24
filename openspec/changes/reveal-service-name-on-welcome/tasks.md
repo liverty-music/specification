@@ -34,8 +34,8 @@
 
 ## 7. frontend: a first visit on a slow network (design.md decision 11)
 
-- [ ] 7.1 The 5-second limit of `/config.json` ends when the whole answer has arrived (`public/config-prefetch.js`, `shared/config/app-config.ts`); verify a test of "The app's files load slowly" that fails without the fix and passes with it, and that "Configuration request times out" still holds
-- [ ] 7.2 Take the fonts out of the start-up stylesheet and add the 50 kB budget to the build's size check; verify "The start-up stylesheets of a build", and that the check fails on the build without the fix
-- [ ] 7.3 Precache the fonts of the virtual ticket in the service worker; verify a test of "A design never shown, without a connection" that fails when the fonts are left out of the precache
-- [ ] 7.4 Search the four apps for the same two kinds of fault: a time limit that keeps running until code loaded later reads the answer, and a file that the build embeds into a start-up script or stylesheet; fix each one and list the result in the PR
-- [ ] 7.5 Merge, publish a release and check on `https://liverty-music.app/welcome` on Slow 4G with an empty cache that the app starts and the opening reports `data-drawn="true"`; verify the start-up stylesheets' compressed size on production, and that a virtual ticket's designs keep their typefaces offline
+- [x] 7.1 The 5-second limit of `/config.json` ends when the whole answer has arrived (`public/config-prefetch.js`, `shared/config/app-config.ts`); verify a test of "The app's files load slowly" that fails without the fix and passes with it, and that "Configuration request times out" still holds
+- [x] 7.2 Take the fonts out of the start-up stylesheet and add the 50 kB budget to the build's size check; verify "The start-up stylesheets of a build", and that the check fails on the build without the fix
+- [x] 7.3 Precache the fonts of the virtual ticket in the service worker; verify a test of "A design never shown, without a connection" that fails when the fonts are left out of the precache
+- [x] 7.4 Search the four apps for the same two kinds of fault: a time limit that keeps running until code loaded later reads the answer, and a file that the build embeds into a start-up script or stylesheet; fix each one and list the result in the PR
+- [x] 7.5 Merge, publish a release and check on `https://liverty-music.app/welcome` on Slow 4G with an empty cache that the app starts and the opening reports `data-drawn="true"`; verify the start-up stylesheets' compressed size on production, and that a virtual ticket's designs keep their typefaces offline
