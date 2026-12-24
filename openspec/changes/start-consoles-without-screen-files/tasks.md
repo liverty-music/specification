@@ -5,5 +5,5 @@
 
 ## 2. Release and production check (frontend)
 
-- [ ] 2.1 Before the release, open `admin.liverty-music.app`, `organizer.liverty-music.app` and `reception.liverty-music.app` in a browser that refuses every script but the start-up script, and record that each shows "アプリを起動できませんでした" on the released version.
+- [x] 2.1 Before the release, open `admin.liverty-music.app`, `organizer.liverty-music.app` and `reception.liverty-music.app` in a browser that refuses every script but the start-up script, and record that each shows "アプリを起動できませんでした" on the released version.
 - [ ] 2.2 Publish a frontend release and, once `admin-console-web`, `organizer-console-web` and `reception-web` run it in production, repeat the check of 2.1: the admin console reaches the sign-in page, the organizer console shows find-organizer, the venue scanner shows its screen, and none shows the error screen.

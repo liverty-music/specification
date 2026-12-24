@@ -58,6 +58,8 @@ A module that no screen needs in order to be shown, such as the QR decoder worke
 
 **Measured while implementing (2026-12-24).** Against the unchanged route tables all 17 "No other script can be loaded" tests failed and the 2 "A release replaces the files" tests passed, so the latter guard behaviour that already holds. With the static imports the 19 tests pass, `dist/assets/admin/` and `dist/assets/organizer/` each hold one script, and the only other script of the venue scanner's build is the QR decoder worker. One unit test (`scanner-route.spec.ts`) read the route table's source text and now expects `component: ScannerRoute`.
 
+**Production before the release (2026-12-24, v1.210.5).** With every script under `/assets/` but the start-up script answered 404, all three hosts showed "アプリを起動できませんでした" on the first load, without a reload (16 scripts refused on the admin console, 19 on the organizer console, 1 on the venue scanner).
+
 ### 3. How it ships
 
 - **Preview: no.** Only `fan-web` and `fan-api` have a preview, and this change alters neither.
