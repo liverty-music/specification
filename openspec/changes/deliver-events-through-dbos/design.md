@@ -112,7 +112,19 @@ One Go table replaces the behavior tables, the 16 Stream manifests and the 41 Co
 
 All of them limit starts, not running workflows, as `AGENTS.md` "Durable workflows" requires: a run waiting an hour for its next try must not hold a place. Today NATS hands a receiver one message at a time, which is what paced the external calls. `announcements` has its own queue so that a backlog of receivers does not keep new announcements from being handed out.
 
-The worker reads each of these queues about once a second, DBOS's default. Only `checkout` and `in-order` are read every 0.2 seconds, because a person waits for their workflows. A read is a transaction that rolls back when the queue is empty, so its cost does not depend on how much is announced. v1.194.0 read `announcements` and `deliveries` every 0.2 seconds, and production's `db-f1-micro` went from 9.8 to about 19 rollbacks a second and from 0.15 to between 0.17 and 0.20 CPU (task 5.11). The limit of these two queues is counted over 0.9 seconds: DBOS varies the interval by 5%, and a limit counted over a whole second leaves about every other read without a start. Measured with a limit of 5: 3.5 starts a second with a period of 1 second, 4.9 with 0.9 seconds, 4.8 with the 0.2 second interval.
+The worker reads each of these queues about once a second, DBOS's default. Only `checkout` and `in-order` are read every 0.2 seconds, because a person waits for their workflows. A read is a transaction that rolls back when the queue is empty, so its cost does not depend on how much is announced. v1.194.0 read `announcements` and `deliveries` every 0.2 seconds, and production's `db-f1-micro` went from 9.8 to about 19 rollbacks a second and from 0.15 to between 0.17 and 0.20 CPU (task 5.11, readings below). The limit of these two queues is counted over 0.9 seconds: DBOS varies the interval by 5%, and a limit counted over a whole second leaves about every other read without a start. Measured with a limit of 5: 3.5 starts a second with a period of 1 second, 4.9 with 0.9 seconds, 4.8 with the 0.2 second interval.
+
+Production's database before and after v1.194.1, which reads the two queues once a second and holds the faster report of decision 7:
+
+| | Before v1.194.0 | v1.194.0 | v1.194.1, 2026-12-24 05:50 to 07:40 UTC |
+|---|---|---|---|
+| Statements over 1 second | 0 to 4 a day | 33 to 119 an hour | 0 from 06:00 UTC |
+| Execution time of the worker's queries, each second | about 2 ms | 33 to 110 ms | 3 ms |
+| Pages swapped in, each second | 13 to 20 | 24 to 87 | 10 to 21 |
+| CPU | 0.15 | 0.17 to 0.20 | 0.16 to 0.17 |
+| Rollbacks a second | 9.8 | 17 to 22 | 14.9 |
+
+The rollbacks stay above 9.8 because this change also added `analytics`, `artist-lookup`, `ticket-sale-search` and `series-image`, each read once a second.
 
 A draw that announces 20,000 results at once must not make the confirmation of the next paid Order wait behind it. DBOS starts the lowest `priority` first, then the oldest (`system_database.go`, `ORDER BY priority ASC, created_at ASC`), on every queue. The priority of both workflows is the position of the announcement in the list it was recorded with: an announcement made alone has position 1 and starts before all but the first of a large list (experiment 5). A queue per receiver, as the durables are today, would give the same result with 40 queues to poll.
 
