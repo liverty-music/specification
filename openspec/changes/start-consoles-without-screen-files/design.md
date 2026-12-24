@@ -60,6 +60,8 @@ A module that no screen needs in order to be shown, such as the QR decoder worke
 
 **Production before the release (2026-12-24, v1.210.5).** With every script under `/assets/` but the start-up script answered 404, all three hosts showed "アプリを起動できませんでした" on the first load, without a reload (16 scripts refused on the admin console, 19 on the organizer console, 1 on the venue scanner).
 
+**Production after the release (2026-12-24, v1.210.6, frontend pull request 1375 at `3d9fb892`).** `admin-console-web`, `organizer-console-web` and `reception-web` ran v1.210.6, and the same check asked for no other script under `/assets/` on any host: the admin console reached the sign-in page, the organizer console showed find-organizer, the venue scanner showed its screen (the message for an unusable link, as the address carried no link token), and none showed the error screen.
+
 ### 3. How it ships
 
 - **Preview: no.** Only `fan-web` and `fan-api` have a preview, and this change alters neither.
