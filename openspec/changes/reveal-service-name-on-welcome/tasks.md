@@ -39,3 +39,9 @@
 - [x] 7.3 Precache the fonts of the virtual ticket in the service worker; verify a test of "A design never shown, without a connection" that fails when the fonts are left out of the precache
 - [x] 7.4 Search the four apps for the same two kinds of fault: a time limit that keeps running until code loaded later reads the answer, and a file that the build embeds into a start-up script or stylesheet; fix each one and list the result in the PR
 - [x] 7.5 Merge, publish a release and check on `https://liverty-music.app/welcome` on Slow 4G with an empty cache that the app starts and the opening reports `data-drawn="true"`; verify the start-up stylesheets' compressed size on production, and that a virtual ticket's designs keep their typefaces offline
+
+## 8. frontend: a file of one screen does not stop the app (design.md decision 12)
+
+- [ ] 8.1 Import every screen when it is first opened and take the bar's tabs from the app's route table; verify a test of "Another screen's file cannot be loaded" that fails without the fix and passes with it, that the tests of `bottom-nav-bar` "Active tab reflects the displayed route" still pass, and that the cold-load times of Discovery and Timetable (`scripts/measure-cold-load.ts`) are no worse
+- [ ] 8.2 Make the reload during start-up work in the Bun build; verify on a production build a test of "The opened screen's file cannot be loaded at the start" that fails without the fix and passes with it, and that a failed fetch ahead of need still causes no reload
+- [ ] 8.3 Merge, publish a release and check on `https://liverty-music.app/welcome` that the opening is shown with the file of Timetable blocked, and that blocking a file of Welcome at the start reloads the app once

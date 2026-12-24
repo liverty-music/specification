@@ -11,6 +11,7 @@ A first-time visitor to Welcome sees a small wordmark, a headline and body text 
 - **Screen 1 loses its small wordmark**, because the opening has just shown the name. Its other content and its layout stay.
 - **The ambient background takes the brand's magenta and lime** instead of cyan, and rests while the opening fills the screen.
 - **A first visit on a slow network starts.** Found in the production check of v1.210.2: on Slow 4G with an empty cache the app shows "config.json: timeout" and no opening. The time limit of `/config.json` also ran while the app's own files loaded, and the stylesheet every visit loads had grown to 872 kB with brotli because it carries the fonts of the virtual ticket. Neither cause comes from the opening; they are fixed here because the change cannot be checked without them.
+- **One screen's file that fails to load no longer stops the app.** Found in the same check: the start waited for the files of all four tabs. It now needs the opened screen's files only, and it reloads once when one of those cannot be loaded.
 
 The approved prototype is kept in this change as `prototype/index.html` (open it in a browser).
 
@@ -23,7 +24,7 @@ None. The opening is a part of the Welcome screen.
 ### Modified Capabilities
 
 - `components/infrastructure/fan/web/global/app-shell`: the time limit of `/config.json` counts only the time its answer takes.
-- `components/infrastructure/fan/web/global/page-delivery`: adds a size budget for the start-up stylesheets.
+- `components/infrastructure/fan/web/global/page-delivery`: adds a size budget for the start-up stylesheets, and that the start needs the files of the opened screen only.
 - `components/infrastructure/fan/web/route/tickets`: a virtual ticket keeps its design's typefaces without a connection, which the fix of the stylesheet must not lose.
 - `components/infrastructure/fan/web/route/welcome`: adds the opening, its films, tabs, pause, still picture, text fallback, flash limit and analytics; changes the ambient background; removes the kinetic wordmark of Screen 1. (Purpose) names the opening.
 

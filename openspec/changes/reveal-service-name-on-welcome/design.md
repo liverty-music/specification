@@ -128,6 +128,14 @@ The embedded fonts were also what made a virtual ticket keep its typefaces witho
 
 *Alternative: only raise the 5 seconds.* A first visit on a slow network would still download 872 kB before the first screen, and a slower network would fail the same way.
 
+### 12. The start needs the files of the opened screen only
+
+Found while testing decision 11: the route table of `app-shell.ts` imports the four tab screens and the router waits for them before its first navigation, so one file that fails to load stops the app on every address, `/welcome` included, with the error page "TypeError". The owner asked for the fix on 2026-12-24. It is older than the opening.
+
+- **Every screen is imported when it is first opened**, and the others ahead of need once the first screen is shown, as the screens off the navigation bar already are.
+- **The bar's tabs come from the app's route table.** The published Aurelia router (2.0.0-rc.2) leaves a route that is imported on demand out of its navigation model. `bottom-nav-bar` "Active tab reflects the displayed route" already asks for the app's route configuration, so that spec does not change. *Alternative: wait for an Aurelia release with on-demand routes (aurelia/aurelia#2556, merged, not published).* The app would keep stopping until then.
+- **The reload during start-up works again.** It listens for `vite:preloadError`, which nothing sends since the Bun build, so a file that a release removed stops the start instead of reloading. The change `prepare-production-for-public-launch` states this behaviour ("The app reloads itself when a screen's files are gone": to start or to open a screen, at most once in 1 minute, not while offline) and is not archived yet. The new requirement here says the same for the start and adds no other rule.
+
 ## Risks / Trade-offs
 
 - **The text and the buttons move one screen further down.** A visitor who does not scroll never reads what the service does, and a returning fan scrolls past two screens to `[Log In]` → a scroll control, a snap to the next screen, and `welcome.hero.viewed` to see it in numbers. This follows from the owner's decision to give the first screen to the name.
