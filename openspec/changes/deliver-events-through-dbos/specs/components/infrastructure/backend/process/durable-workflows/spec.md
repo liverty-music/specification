@@ -2,7 +2,7 @@
 
 ### Requirement: Waiting for work costs the database little
 
-The workflow worker SHALL look for new work in a queue more often than about once a second only when a person waits for the workflows of that queue. The periodic report of what an admin must look at SHALL NOT read the records of workflows that have ended successfully, however many are kept.
+The workflow worker SHALL look for new work in a queue more often than about once a second only when a person waits for the workflows of that queue. What the periodic report of what an admin must look at reads SHALL NOT grow with the number of workflows that have ended successfully.
 
 #### Scenario: No announcement waits
 - **WHEN** no announcement waits for its delivery
@@ -10,7 +10,7 @@ The workflow worker SHALL look for new work in a queue more often than about onc
 
 #### Scenario: Report beside 30 days of ended workflows
 - **WHEN** the periodic report looks for deliveries that have not started, beside the records of 30 days of ended workflows
-- **THEN** it reads only the workflows that have not ended
+- **THEN** it reads the workflows that have not ended, and no more of the ended ones than the last that each queue started
 
 ## MODIFIED Requirements
 
