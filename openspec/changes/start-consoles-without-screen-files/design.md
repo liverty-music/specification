@@ -45,9 +45,14 @@ The fan app needs this because its start-up code has a budget of 430 kB and its 
 
 *Alternative: keep a file per screen and only stop the router from waiting.* Aurelia 2.0.0-rc.2 has no option for that, so it needs the same route loader as the alternative above.
 
-### 2. The test refuses every script but the start-up script
+### 2. The tests refuse script files
 
-`e2e/prod-build/missing-console-chunk.spec.ts` reads the start-up script's address from the page's HTML, answers 404 for every other script under `/assets/`, and opens each screen's address. It names no screen file, so it also fails when a later change splits any screen or module the start needs into another file. It runs on the production build, the only build with these files (CI job `prod-build`).
+`e2e/prod-build/missing-console-chunk.spec.ts` runs on the production build, the only build with these files (CI job `prod-build`). It has one kind of test per scenario:
+
+- **No other script can be loaded.** The test reads the start-up script's address from the page's HTML, answers 404 for every other script under `/assets/`, and opens each screen's address.
+- **A release replaces the files while the console is open.** The test opens one screen, then answers 404 for every script under `/assets/`, opens another screen through a link of the open console, and asserts that the screen is shown and the page was not loaded again. This holds today and would stop holding if a screen were fetched only when first opened.
+
+The tests name no screen file, so they also fail when a later change splits any screen or module the start needs into another file.
 
 A module that no screen needs in order to be shown, such as the QR decoder worker of the venue scanner, may stay in its own file: the test passes because the app asks for it only when it is used.
 
