@@ -60,7 +60,7 @@ A backend task that replaces a mechanism moves the tests of the scenarios it tak
 
 The consumers reported goroutine leaks and the processes that took over their work do not: in production the gauge of `liverty-music-consumer` ends on 2026-12-24, and only the API processes still report.
 
-- [ ] 8b.1 backend: start the goroutine leak detection in `workflow-worker`, `series-image-processor` and `identity`, as in the API processes, in every environment and without a setting that turns it off. State it in a new spec `components/infrastructure/backend/process/goroutine-leak-detection` of this change. Verify with a test of each process that fails without the call, and in production, after the release, that each of the workloads reports `backend_goroutine_leak_count` and that the count is 0.
+- [x] 8b.1 backend: start the goroutine leak detection in `workflow-worker`, `series-image-processor` and `identity`, as in the API processes, in every environment and without a setting that turns it off. State it in a new spec `components/infrastructure/backend/process/goroutine-leak-detection` of this change. Verify with a test of each process that fails without the call, and in production, after the release, that each of the workloads reports `backend_goroutine_leak_count` and that the count is 0.
 - [ ] 8b.2 cloud-provisioning, once 8b.1 is live: remove `GOROUTINE_LEAK_DETECTION_ENABLED` from `fan-api/configmap.env`, and correct the list of processes and the link to the spec in `docs/runbooks/goroutine-leak.md`. Verify that the API processes still report the gauge without the setting.
 
 ## 9. specification: documents and close out
