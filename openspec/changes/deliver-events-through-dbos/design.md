@@ -223,6 +223,9 @@ A workflow record is kept 30 days, or until an admin resolves it. The input hold
 
 ## Scenarios without a test of their own
 
+@spec-manual components/infrastructure/backend/process/database-credentials "Database structure changed" -- the migration of task 7.3 was applied in production on 2026-12-25 at 00:31:48 UTC (Migration Plan step 7); the change does not alter how a migration signs in
+@spec-manual components/infrastructure/backend/process/identity-provider-credentials "Process with no access" -- production NetworkPolicy `identity-ingress` admits only workflow-worker (9100), admin-console-api (9101) and fan-api and its candidate (9102), besides the health port (read 2026-12-25); series-image-processor cannot open a connection to identity (task 4.3)
+@spec-manual components/infrastructure/backend/process/identity-provider-credentials "Request from outside the cluster" -- production Service `identity` is ClusterIP and no HTTPRoute in namespace backend names it (read 2026-12-25)
 @spec-manual components/infrastructure/backend/process/event-delivery "Workflow worker stopped" -- the absence condition of the alert policy on `event_delivery.oldest_undelivered_age_seconds`, read in production after task 8.5
 @spec-manual components/infrastructure/backend/process/goroutine-leak-detection "Another Pod asks for the profile" -- the listener binds to the Pod's loopback address, read in production after the release of task 8b.1
 @spec-manual components/infrastructure/backend/process/goroutine-leak-detection "Leak that stays" -- the alert policy `Backend Goroutine Leak` and the series of the metric, read in production after the release of task 8b.1
