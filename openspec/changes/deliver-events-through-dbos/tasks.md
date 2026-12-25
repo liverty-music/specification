@@ -56,6 +56,13 @@ A backend task that replaces a mechanism moves the tests of the scenarios it tak
 - [ ] 8.5 **Owner:** run the production `pulumi up` for 8.3. Verify that the four policies are gone, that `Workflow Worker Not Reporting` exists, and that the text of `Fan API Slow Responses` is the one of `main` (it stayed old when the update of 2026-12-24 failed halfway).
 - [ ] 8.6 **Owner:** approve the deletion of what ArgoCD leaves: the volume `nats-js-nats-0` (10 GiB: copies of announcements at most 7 days old, and of failed ones at most 30 days old, all resolved in 6.1) and the namespaces `nats` and `keda` (merge the PR that removes both entries of `k8s/init/namespaces.yaml`; the volume goes with its namespace), and the 12 custom resource definitions of KEDA and NACK, which no object uses. Verify that all of them are gone.
 
+## 8b. backend, then cloud-provisioning: goroutine leak detection in every long-running process
+
+The consumers reported goroutine leaks and the processes that took over their work do not: in production the gauge of `liverty-music-consumer` ends on 2026-12-24, and only the API processes still report.
+
+- [ ] 8b.1 backend: start the goroutine leak detection in `workflow-worker`, `series-image-processor` and `identity`, as in the API processes, in every environment but local and without a setting that turns it off. State it in a new spec `components/infrastructure/backend/process/goroutine-leak-detection` of this change. Verify with a test of each process that fails without the call, and in production, after the release, that each of the workloads reports `backend_goroutine_leak_count` and that the count is 0.
+- [ ] 8b.2 cloud-provisioning, once 8b.1 is live: remove `GOROUTINE_LEAK_DETECTION_ENABLED` from `fan-api/configmap.env`, and correct the list of processes and the link to the spec in `docs/runbooks/goroutine-leak.md`. Verify that the API processes still report the gauge without the setting.
+
 ## 9. specification: documents and close out
 
 - [ ] 9.1 Rewrite `docs/event-delivery-design.md` for this design, and correct `docs/organizer-platform-design.md`, `docs/ticketing-platform-roadmap.md`, `docs/analytics/event-catalog.md` and the comment on event consumers in `openspec/config.yaml` and the schema. Verify that a search for outbox, NATS and event consumer finds only records of the past.
