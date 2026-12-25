@@ -14,7 +14,7 @@ Clean-Architecture paths the liverty-clean-arch schema defines:
   components/infrastructure/backend/process/<component>/spec.md
 
 with audience in {fan, admin, organizer}. backend/process is the one shared
-slot: rules that bind every backend process (API servers, event consumers,
+slot: rules that bind every backend process (API servers, the workflow worker,
 jobs), which serve no single audience. Flat depth-1 specs and a root
 specs/spec.md are rejected so the pre-migration layout cannot come back.
 Archived changes are left as history and not checked."""

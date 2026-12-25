@@ -16,9 +16,9 @@ import "liverty_music/entity/v1/event.proto";
 service NotificationService {
   // NotifyNewConcerts triggers the push notification delivery pipeline for a
   // specific set of newly created concerts belonging to an artist. This RPC
-  // invokes the same code path as the CONCERT.created event consumer, but
-  // bypasses the NATS event bus for deterministic integration testing and
-  // admin-initiated re-delivery. It returns once the delivery pipeline
+  // runs the same code path as the receiver of the CONCERT.created
+  // announcement, without an announcement, for deterministic integration
+  // testing and admin-initiated re-delivery. It returns once the delivery pipeline
   // completes.
   //
   // This RPC is restricted to non-production environments. In production the

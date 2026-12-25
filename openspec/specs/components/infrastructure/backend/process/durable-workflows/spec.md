@@ -1,7 +1,7 @@
 # components/infrastructure/backend/process/durable-workflows Specification
 
 ## Purpose
-How a backend workflow, a business process written as ordered steps, survives a stopped process, which process runs it and when that process is ready, how its failures are retried and reported, how the events it announces keep one id, and how long its records are kept.
+How a backend workflow, a business process written as ordered steps, survives a stopped process, which process runs it and when that process is ready, how its failures are retried and reported, how long its records are kept, and how little waiting for work costs the database.
 
 ## Requirements
 

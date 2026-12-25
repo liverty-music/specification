@@ -1,3 +1,6 @@
+## Purpose
+How the decoding of images that people upload is kept apart from everything else the platform holds: it runs in a process of its own, one image at a time, that can reach nothing.
+
 ## ADDED Requirements
 
 ### Requirement: The process that decodes uploaded images can reach nothing else

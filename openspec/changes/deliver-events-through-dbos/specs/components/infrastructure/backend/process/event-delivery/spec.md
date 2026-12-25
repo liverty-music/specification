@@ -50,12 +50,17 @@ Every recorded announcement SHALL be delivered to each of its receivers, also wh
 
 ### Requirement: A delivery that does not start is reported
 
-An announcement that has not been handed to its receivers, or a receiver that has not started, 10 minutes after the announcement was recorded SHALL be reported for an admin, with the event, the time it was recorded and, in the second case, the receiver. While no workflow worker runs, the report SHALL say so instead of naming what waits.
+An announcement that has not been handed to its receivers, or a receiver that has not started, SHALL be reported for an admin when it has been held up for 10 minutes: nothing that waits in the same queue has started in that time, or a workflow worker took it that long ago and does not go on with it. A long list of announcements that is being delivered at the pace of its queue SHALL NOT be reported, however long its last announcement waits. The report SHALL hold the event, the time it was recorded and, in the second case, the receiver. While no workflow worker runs, the report SHALL say so instead of naming what waits.
 
 #### Scenario: Event unknown for 10 minutes
 
 - **WHEN** an announcement waits for 10 minutes because the running workflow worker does not know its event
 - **THEN** an admin is alerted with the event and the time it was recorded
+
+#### Scenario: Large draw that is being delivered
+
+- **WHEN** the result of a draw of 20,000 entries is announced, and its last announcement is handed to its receivers more than an hour later at the pace of the queue
+- **THEN** no admin is alerted
 
 #### Scenario: Workflow worker stopped
 

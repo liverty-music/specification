@@ -1,7 +1,7 @@
 # components/infrastructure/backend/process/startup-dependencies Specification
 
 ## Purpose
-How every backend process — an API server, an event consumer or a job — treats the message broker, the sign-in service and the database while it starts, so that a dependency that is briefly unreachable never stops the process.
+How every backend process (an API server, the workflow worker or a job) treats the sign-in service and the database while it starts, so that a dependency that is briefly unreachable never stops the process.
 
 ## Requirements
 
