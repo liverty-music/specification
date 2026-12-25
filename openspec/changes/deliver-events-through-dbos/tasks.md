@@ -67,6 +67,8 @@ The consumers reported goroutine leaks and the processes that took over their wo
 
 - [x] 8c.1 A paid ticket sale search that a fan's tracking started logs its failure below ERROR, so the `Workflow Worker ERROR Log` alert does not open for it: the requirement "A failure is retried without affecting the journey" says no admin is told, but each failed try is logged at ERROR today, also one whose next try succeeds. The daily run keeps logging at ERROR. Verify with a test of the scenarios "Search fails" and "Search fails for the moment" that no ERROR entry is written, then merge and release.
 
+- [ ] 8c.2 No ERROR entry for what is not a failure (`structured-logging`, "A normal stop or a retry is not logged as an error"): DBOS's "Error dequeuing workflows from queue" when the worker stops normally, DBOS's database connection retries, and every place where a workflow step logs a failure at ERROR before the step is tried again (`storeFound`, `notification_delivery.go`, and the others a search finds). Annotate the test of the scenario "Workflow step tried again", verify "Normal shutdown" and "Waiting for the database" with what DBOS itself logs, then merge and release.
+
 ## 9. specification: documents and close out
 
 - [x] 9.1 Rewrite `docs/event-delivery-design.md` for this design, and correct `docs/organizer-platform-design.md`, `docs/ticketing-platform-roadmap.md`, `docs/analytics/event-catalog.md` and the comment on event consumers in `openspec/config.yaml` and the schema. Verify that a search for outbox, NATS and event consumer finds only records of the past.

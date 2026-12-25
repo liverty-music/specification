@@ -2,7 +2,7 @@
 
 ### Requirement: A normal stop or a retry is not logged as an error
 
-A backend process SHALL NOT log at ERROR when it stops normally, when its health endpoint stops as part of shutdown, or when it cleans up after a start that failed. A retry while waiting for a dependency SHALL be logged at WARNING. When a start fails, the failure itself SHALL be the only ERROR entry for that start.
+A backend process SHALL NOT log at ERROR when it stops normally, when its health endpoint stops as part of shutdown, or when it cleans up after a start that failed. A retry while waiting for a dependency SHALL be logged at WARNING. A failed try of a workflow step that is tried again SHALL be logged at WARNING or below, also by the workflow engine. When a start fails, the failure itself SHALL be the only ERROR entry for that start.
 
 #### Scenario: Normal shutdown
 
@@ -13,6 +13,11 @@ A backend process SHALL NOT log at ERROR when it stops normally, when its health
 
 - **WHEN** the workflow worker retries reaching the database during startup
 - **THEN** each retry is recorded at WARNING
+
+#### Scenario: Workflow step tried again
+
+- **WHEN** a step of a workflow fails with Unavailable and succeeds on its next try
+- **THEN** no entry is recorded at ERROR for the failed try
 
 #### Scenario: Failed start
 
