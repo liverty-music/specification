@@ -63,6 +63,10 @@ The consumers reported goroutine leaks and the processes that took over their wo
 - [x] 8b.1 backend: start the goroutine leak detection in `workflow-worker`, `series-image-processor` and `identity`, as in the API processes, in every environment and without a setting that turns it off. State it in a new spec `components/infrastructure/backend/process/goroutine-leak-detection` of this change. Verify with a test of each process that fails without the call, and in production, after the release, that each of the workloads reports `backend_goroutine_leak_count` and that the count is 0.
 - [x] 8b.2 cloud-provisioning, once 8b.1 is live: remove `GOROUTINE_LEAK_DETECTION_ENABLED` from `fan-api/configmap.env`, and correct the list of processes and the link to the spec in `docs/runbooks/goroutine-leak.md`. Verify that the API processes still report the gauge without the setting.
 
+## 8c. backend: a failed search started by tracking raises no alert
+
+- [ ] 8c.1 A paid ticket sale search that a fan's tracking started logs its failure below ERROR, so the `Workflow Worker ERROR Log` alert does not open for it: the requirement "A failure is retried without affecting the journey" says no admin is told, but each failed try is logged at ERROR today, also one whose next try succeeds. The daily run keeps logging at ERROR. Verify with a test of the scenarios "Search fails" and "Search fails for the moment" that no ERROR entry is written, then merge and release.
+
 ## 9. specification: documents and close out
 
 - [ ] 9.1 Rewrite `docs/event-delivery-design.md` for this design, and correct `docs/organizer-platform-design.md`, `docs/ticketing-platform-roadmap.md`, `docs/analytics/event-catalog.md` and the comment on event consumers in `openspec/config.yaml` and the schema. Verify that a search for outbox, NATS and event consumer finds only records of the past.

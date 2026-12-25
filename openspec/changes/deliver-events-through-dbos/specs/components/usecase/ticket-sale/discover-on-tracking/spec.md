@@ -42,7 +42,7 @@ When the concert cannot be read because the database is unavailable, DiscoverOnT
 
 #### Scenario: Concert cannot be read
 - **WHEN** the tracked event's concert cannot be read because the database is unavailable
-- **THEN** DiscoverOnTracking fails with Unavailable, so the status change is delivered again after a minute
+- **THEN** DiscoverOnTracking fails with Unavailable, so the status change is delivered again
 
 #### Scenario: Retry after a recorded search
 - **WHEN** a status change is processed again after the series' search was recorded
