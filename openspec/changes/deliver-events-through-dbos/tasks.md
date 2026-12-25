@@ -72,6 +72,11 @@ The consumers reported goroutine leaks and the processes that took over their wo
 - [x] 8c.3 Remove `Deliver` of the notification usecase and `DeliverReminder` of the ticket sale reminder delivery usecase with what only they use: only tests have called them since the consumers were removed (task 7.1 missed them). The tests of the scenarios they carry move to the workflow methods. Then merge and release.
 - [x] 8c.4 cloud-provisioning: remove the exclusion of "Error dequeuing workflows from queue" with "context canceled" from the ERROR-log alerts in `src/gcp/components/monitoring.ts`, which task 8c.2 made unnecessary. It applies with the next production `pulumi up`, which the owner runs; until then the exclusion stays in production and hides only an entry the worker no longer writes at ERROR.
 
+## 8d. backend: findings of the verification before the archive
+
+- [ ] 8d.1 A worker that stops while a receiver waits for product analytics logs no ERROR (`structured-logging`, "A normal stop or a retry is not logged as an error"): a cancelled context is not a refused event. Verify with a test, then merge and release.
+- [ ] 8d.2 Make the annotated tests check their scenarios (`event-delivery` "Product analytics unreachable for an hour", "Product analytics refuses an event", "Delivered twice", "Database unreachable for an hour"; `identity-provider-credentials` "API server deployment" also rejects the management credential), drop the comments that name a router, annotate the tests of `sync-artist-image` "Artist announced", "Run fails" and "Run fails for another reason", and start the search of the next performer also when reading or storing for one performer fails. Verify with `scripts/check-scenario-coverage.py`, then merge and release.
+
 ## 9. specification: documents and close out
 
 - [x] 9.1 Rewrite `docs/event-delivery-design.md` for this design, and correct `docs/organizer-platform-design.md`, `docs/ticketing-platform-roadmap.md`, `docs/analytics/event-catalog.md` and the comment on event consumers in `openspec/config.yaml` and the schema. Verify that a search for outbox, NATS and event consumer finds only records of the past.
