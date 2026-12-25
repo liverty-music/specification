@@ -81,4 +81,4 @@ The consumers reported goroutine leaks and the processes that took over their wo
 
 - [x] 9.1 Rewrite `docs/event-delivery-design.md` for this design, and correct `docs/organizer-platform-design.md`, `docs/ticketing-platform-roadmap.md`, `docs/analytics/event-catalog.md` and the comment on event consumers in `openspec/config.yaml` and the schema. Verify that a search for outbox, NATS and event consumer finds only records of the past.
 - [x] 9.2 Correct the Purpose of `event-delivery`, `durable-workflows`, `startup-dependencies`, `health-probes`, `trace-propagation`, `database-decisions` and `database-conflicts`, which name the broker or the event consumer. Verify with the same search.
-- [ ] 9.3 **Owner:** approve the archive after reading the page of what shipped.
+- [x] 9.3 **Owner:** approve the archive after reading the page of what shipped.

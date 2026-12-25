@@ -7,11 +7,11 @@ Keeps the credential of the database administrator away from every backend proce
 
 ### Requirement: No backend process can read the database administrator's credential
 
-Every backend process that serves requests, receives announcements, runs workflows or runs as a scheduled job SHALL sign in to the database only as its own role. None of them SHALL have the database administrator's credential mounted, or be able to read it from the platform's secret store. The credential SHALL be available only to what changes the database's structure and grants its privileges.
+Every backend process that serves requests, runs workflows or runs as a scheduled job SHALL sign in to the database only as its own role. None of them SHALL have the database administrator's credential mounted, or be able to read it from the platform's secret store. The credential SHALL be available only to what changes the database's structure and grants its privileges.
 
 #### Scenario: Process deployed
 
-- **WHEN** the fan, organizer, reception or admin console API, an event consumer, the workflow worker or a scheduled job is deployed
+- **WHEN** the fan, organizer, reception or admin console API, the workflow worker or a scheduled job is deployed
 - **THEN** the database administrator's credential is not mounted in it, and the identity it runs under is refused when it asks the secret store for the credential
 
 #### Scenario: Database structure changed
