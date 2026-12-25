@@ -69,6 +69,9 @@ The consumers reported goroutine leaks and the processes that took over their wo
 
 - [x] 8c.2 No ERROR entry for what is not a failure (`structured-logging`, "A normal stop or a retry is not logged as an error"): DBOS's "Error dequeuing workflows from queue" when the worker stops normally, DBOS's database connection retries, and every place where a workflow step logs a failure at ERROR before the step is tried again (`storeFound`, `notification_delivery.go`, and the others a search finds). Annotate the test of the scenario "Workflow step tried again", verify "Normal shutdown" and "Waiting for the database" with what DBOS itself logs, then merge and release.
 
+- [ ] 8c.3 Remove `Deliver` of the notification usecase and `DeliverReminder` of the ticket sale reminder delivery usecase with what only they use: only tests have called them since the consumers were removed (task 7.1 missed them). The tests of the scenarios they carry move to the workflow methods. Then merge and release.
+- [ ] 8c.4 cloud-provisioning: remove the exclusion of "Error dequeuing workflows from queue" with "context canceled" from the ERROR-log alerts in `src/gcp/components/monitoring.ts`, which task 8c.2 made unnecessary. It applies with the next production `pulumi up`.
+
 ## 9. specification: documents and close out
 
 - [x] 9.1 Rewrite `docs/event-delivery-design.md` for this design, and correct `docs/organizer-platform-design.md`, `docs/ticketing-platform-roadmap.md`, `docs/analytics/event-catalog.md` and the comment on event consumers in `openspec/config.yaml` and the schema. Verify that a search for outbox, NATS and event consumer finds only records of the past.
