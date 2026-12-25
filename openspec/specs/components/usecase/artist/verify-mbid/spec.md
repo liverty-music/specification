@@ -65,7 +65,7 @@ ArtistUseCase.VerifyMBID SHALL fail with NotFound when no artist has the id, and
 - **THEN** Artist.VerifyMBID fails with AlreadyExists, VerifyMBID marks the artist Ambiguous with that one candidate recorded and succeeds
 
 ### Requirement: VerifyMBID runs when an artist is registered and daily for unverified artists
-When an artist is announced as created (Artist.Created), VerifyMBID SHALL run for it; when the run fails, it SHALL be retried up to 3 more times. An ambiguous result is not a failure and is not retried. Once a day at 05:00 Japan time, after the daily refresh of ArtistUseCase.Refresh, VerifyMBID SHALL run, one artist at a time, for every artist that Artist.ListByMBIDStatus returns as Unverified, oldest first; the run SHALL stop after 3 consecutive failed artists, and an artist that failed stays Unverified for the next day. When the run is asked to shut down while it verifies, it SHALL stop there and end without an error; the artists it did not reach stay Unverified for the next day.
+When an artist is announced as created (Artist.Created), VerifyMBID SHALL run for it; a run that fails is tried again, or reported for an admin, as event-delivery "A delivery that fails for the moment is delivered again" says. An ambiguous result is not a failure and is not retried. Once a day at 05:00 Japan time, after the daily refresh of ArtistUseCase.Refresh, VerifyMBID SHALL run, one artist at a time, for every artist that Artist.ListByMBIDStatus returns as Unverified, oldest first; the run SHALL stop after 3 consecutive failed artists, and an artist that failed stays Unverified for the next day. When the run is asked to shut down while it verifies, it SHALL stop there and end without an error; the artists it did not reach stay Unverified for the next day.
 
 #### Scenario: Artist announced
 - **WHEN** an artist is announced as created with mbid_status Unverified
@@ -76,7 +76,7 @@ When an artist is announced as created (Artist.Created), VerifyMBID SHALL run fo
 - **THEN** VerifyMBID runs for it and changes nothing
 
 #### Scenario: Announcement retries exhausted
-- **WHEN** VerifyMBID failed for an announced artist on every retry
+- **WHEN** VerifyMBID failed for an announced artist on every try
 - **THEN** the artist stays Unverified and the next daily run verifies it
 
 #### Scenario: Refresh slot first

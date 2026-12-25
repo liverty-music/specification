@@ -26,6 +26,7 @@ No screen, fan action or RPC of an app changes, so no analytics event is added. 
 
 - `components/entity/series-image/replace-cover`, `components/usecase/series-image/process`: an older image never replaces a newer cover, and an image that does not become the cover is deleted with its files.
 - `components/usecase/ticket-sale/discover-on-tracking`: a failed search for one performer no longer stops the search for the others, fans who start tracking at the same time pay one search, and a search that fails for the moment is tried 3 times.
+- `components/usecase/artist/sync-artist-image`, `verify-mbid`: a failed run for an announced artist is tried again or reported as every delivery is, not 3 more times.
 - `components/infrastructure/backend/process/event-delivery`: one receiver's failure does not hold up another; an event the running worker does not know waits for one that does; retries and reports follow the workflow rules; product analytics must accept an event before its receiver ends.
 - `components/infrastructure/backend/process/durable-workflows`: there are no event consumers that start workflows.
 - `components/infrastructure/backend/process/startup-dependencies`: the message broker is no longer a dependency.

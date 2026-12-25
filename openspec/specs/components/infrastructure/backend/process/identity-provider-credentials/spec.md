@@ -7,7 +7,7 @@ Keeps every credential that can change identities at the identity provider in on
 
 ### Requirement: Only the identity service holds an identity-provider credential
 
-The identity service SHALL be the only backend process that holds a credential for the identity provider's management API. No other process SHALL have such a credential mounted or readable, including through a shared secret; this includes the fan, organizer, reception and admin console API servers, the event consumer and the workflow worker.
+The identity service SHALL be the only backend process that holds a credential for the identity provider's management API. No other process SHALL have such a credential mounted or readable, including through a shared secret; this includes the fan, organizer, reception and admin console API servers, the series image process and the workflow worker.
 
 Every change the platform makes to an identity at the identity provider SHALL be made by the identity service, on a request from another process:
 - from the workflow worker: verification codes, passkey registration links, and deleting the identity of a fan whose account is being removed;
@@ -18,7 +18,7 @@ The identity service SHALL take no requests from outside the cluster. Each calli
 
 #### Scenario: API server deployment
 
-- **WHEN** the fan, organizer, reception or admin console API, the event consumer or the workflow worker is deployed
+- **WHEN** the fan, organizer, reception or admin console API, the series image process or the workflow worker is deployed
 - **THEN** no identity-provider management credential is mounted in it or readable by it
 
 #### Scenario: Fan requests a verification resend

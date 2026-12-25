@@ -19,38 +19,15 @@ An entity behavior that announces SHALL record the announcement together with th
 - **WHEN** the announcement of a change cannot be recorded
 - **THEN** the operation fails and the change is not stored
 
+#### Scenario: Change undone
+
+- **WHEN** an operation records an announcement and its change is then undone
+- **THEN** no receiver acts on the announcement
+
 #### Scenario: Change already made
 
 - **WHEN** a retried call, a redelivered announcement or a workflow step that runs again calls an operation whose change is already stored
 - **THEN** nothing is changed and nothing is announced
-
-### Requirement: An announcement is delivered at least once under one id
-
-Every recorded announcement SHALL be delivered to its receivers, also when a backend process stops between recording and delivery. An announcement SHALL stay recorded until it was delivered itself: a failed delivery of one announcement SHALL NOT remove another. The id an announcement gets when it is recorded SHALL be the id of every delivery of it. Receivers SHALL treat deliveries with the same id as one announcement.
-
-#### Scenario: Process stops before delivery
-
-- **WHEN** a process stops after a change and its announcement were recorded and before the announcement was delivered
-- **THEN** the announcement is delivered after the process starts again
-
-#### Scenario: Delivery fails between two announcements
-
-- **WHEN** three announcements are recorded, the first is delivered, and the delivery of the second keeps failing for longer than 30 seconds
-- **THEN** the second and the third stay recorded, and both are delivered once delivery works again
-
-#### Scenario: Delivered twice
-
-- **WHEN** an announcement is delivered, and delivered again with the same id because the delivery was not confirmed
-- **THEN** each receiver acts on it once and product analytics records it once
-
-### Requirement: An announcement that cannot be delivered is reported
-
-An announcement still not delivered 10 minutes after it was recorded SHALL be reported for an admin, with the subject and the time it was recorded.
-
-#### Scenario: Broker unreachable
-
-- **WHEN** announcements cannot be delivered for 10 minutes
-- **THEN** an admin is alerted, and the announcements are delivered once delivery works again
 
 ### Requirement: An announcement never carries the ticket-face identity details or push credentials
 
@@ -68,7 +45,7 @@ An announcement SHALL NOT carry a User's full name, phone number or the display 
 
 ### Requirement: Work for one receiver is started as a workflow
 
-A request for one receiver to do work, with no stored change behind it, SHALL start that receiver's workflow instead of being announced. The workflow SHALL be named after the business key of the request, so a repeated request with the same key starts nothing new. Work that follows a stored change runs from that change's announcement. A request whose receiver runs only in a dedicated process (series image processing) SHALL instead be recorded together with the stored change it follows and delivered like an announcement.
+A request for one receiver to do work, with no stored change behind it, SHALL start that receiver's workflow instead of being announced. The workflow SHALL be named after the business key of the request, so a repeated request with the same key starts nothing new. Work that follows a stored change runs from that change's announcement. The request to process a SeriesImage follows a stored change, so it SHALL be announced with that change.
 
 #### Scenario: Same request twice
 
@@ -82,7 +59,7 @@ A request for one receiver to do work, with no stored change behind it, SHALL st
 
 ### Requirement: A delivery that fails for the moment is delivered again
 
-When a receiver's handling of an announcement fails with Unavailable or DeadlineExceeded, the announcement SHALL be delivered to that receiver again 1 minute later, until the handling succeeds or fails with something else, for as long as the announcement is kept (7 days). Such a failure SHALL NOT set the announcement aside. An announcement whose handling keeps failing with something else SHALL be set aside and reported for an admin. Starting a workflow while the database cannot be reached SHALL fail with Unavailable.
+When a receiver's handling of an announcement fails with Unavailable or DeadlineExceeded, it SHALL be tried again, first after 1 second and then at doubling intervals of at most 1 hour, until it succeeds or fails with something else, for at most 7 days, or 1 hour for the processing of a SeriesImage, whose cover a member waits for. A handling that fails with anything else, or still fails after that time, SHALL be reported for an admin within 5 minutes and SHALL stay recorded until an admin runs it again or deletes it. Starting a workflow while the database cannot be reached SHALL fail with Unavailable.
 
 #### Scenario: Database unreachable for an hour
 
@@ -92,9 +69,76 @@ When a receiver's handling of an announcement fails with Unavailable or Deadline
 #### Scenario: Handling times out
 
 - **WHEN** a receiver's handling of an announcement fails with DeadlineExceeded
-- **THEN** the announcement is delivered to that receiver again 1 minute later and is not set aside
+- **THEN** the announcement is delivered to that receiver again and is not reported
 
 #### Scenario: Announcement that cannot be read
 
 - **WHEN** an announcement that names no record is delivered
-- **THEN** it is set aside and an admin is alerted
+- **THEN** the delivery is reported for an admin within 5 minutes, and an admin can run it again
+
+### Requirement: A receiver that records in product analytics ends only when the event was accepted
+
+A receiver that records an event in product analytics SHALL end as successful only after product analytics has accepted that event. An event that product analytics refuses SHALL be reported for an admin as a failed delivery. A delay or failure of product analytics SHALL NOT delay any other receiver.
+
+#### Scenario: Product analytics unreachable for an hour
+
+- **WHEN** an Order is paid while product analytics cannot be reached for 1 hour
+- **THEN** the confirmation email is sent without waiting, and product analytics records the paid Order once, with the time it was paid, after it can be reached again
+
+#### Scenario: Product analytics refuses an event
+
+- **WHEN** product analytics answers that it refuses the event of one announcement
+- **THEN** that delivery is reported for an admin within 5 minutes and is not recorded as successful
+
+### Requirement: An announcement reaches each of its receivers at least once under one id
+
+Every recorded announcement SHALL be delivered to each of its receivers, also when a backend process stops between recording and delivery. The deliveries to different receivers SHALL be independent: a receiver that fails or waits SHALL NOT keep the announcement from another receiver, and SHALL NOT keep later announcements from any receiver. An announcement recorded alone SHALL NOT wait for the many announcements that one operation recorded together before it. An announcement of an event that the running workflow worker does not know SHALL wait until a worker that knows it runs, and SHALL NOT count as delivered before that. The id an announcement gets when it is recorded SHALL be the id of every delivery of it. Receivers SHALL treat deliveries with the same id as one announcement.
+
+#### Scenario: Process stops before delivery
+
+- **WHEN** a process stops after a change and its announcement were recorded and before the announcement was delivered
+- **THEN** the announcement is delivered after the process starts again
+
+#### Scenario: One receiver keeps failing
+
+- **WHEN** an announcement has two receivers, one of them keeps failing, and a second announcement of the same event is recorded
+- **THEN** the other receiver handles both announcements without waiting for the failing one
+
+#### Scenario: Worker stops between two receivers
+
+- **WHEN** the workflow worker stops after it started the first of two receivers of an announcement, and starts again
+- **THEN** both receivers handle the announcement, and the effect of each exists once
+
+#### Scenario: Event newer than the worker
+
+- **WHEN** an API server of a new release announces an event that the workflow worker, still of the previous release, does not know
+- **THEN** the announcement is delivered to the receivers of that event once the new worker runs
+
+#### Scenario: Paid Order after a large draw
+
+- **WHEN** a draw records the results of 20,000 LotteryEntries, and an Order is paid while their deliveries are still waiting
+- **THEN** the receivers of the paid Order start before the waiting results have all been delivered
+
+#### Scenario: Delivered twice
+
+- **WHEN** a receiver's process stops after the receiver acted on an announcement and before that was recorded, and the announcement is delivered to it again with the same id
+- **THEN** the receiver's effect exists once, and product analytics records the announcement once
+
+### Requirement: A delivery that does not start is reported
+
+An announcement that has not been handed to its receivers, or a receiver that has not started, SHALL be reported for an admin when it has been held up for 10 minutes: nothing that waits in the same queue has started in that time, or a workflow worker took it that long ago and does not go on with it. A long list of announcements that is being delivered at the pace of its queue SHALL NOT be reported, however long its last announcement waits. The report SHALL hold the event, the time it was recorded and, in the second case, the receiver. While no workflow worker runs, the report SHALL say so instead of naming what waits.
+
+#### Scenario: Event unknown for 10 minutes
+
+- **WHEN** an announcement waits for 10 minutes because the running workflow worker does not know its event
+- **THEN** an admin is alerted with the event and the time it was recorded
+
+#### Scenario: Large draw that is being delivered
+
+- **WHEN** the result of a draw of 20,000 entries is announced, and its last announcement is handed to its receivers more than an hour later at the pace of the queue
+- **THEN** no admin is alerted
+
+#### Scenario: Workflow worker stopped
+
+- **WHEN** no workflow worker runs for longer than 10 minutes
+- **THEN** an admin is alerted that no workflow worker reports
