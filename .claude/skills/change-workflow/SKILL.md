@@ -125,8 +125,9 @@ For the `specification` session the code worktree is `<W>` itself.
 - **It is your turn when the first unchecked task in `tasks.md` belongs to your repository.** Otherwise end
   your turn at once; the session before you will message you. Only the session whose turn it is writes in
   `<W>`.
-- Do your tasks through PR, merge, release and the read-only production check. Check each task off as it is
-  done, record findings in `design.md`, and commit and push `<W>` after each section
+- Do your tasks through PR and merge, and through the release and the read-only production check when the PR
+  needs a release (README "Lifecycle of a change", step 5). Check each task off as it is done, record findings
+  in `design.md`, and commit and push `<W>` after each section
   (`git -C "<W>" add openspec/changes/<change>`).
 - **Hand over** when the first unchecked task is no longer yours: commit and push `<W>`, find the next
   repository's session with `mcp__ccd_session_mgmt__list_sessions` {"linked": true} by its title, and
