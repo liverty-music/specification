@@ -1,7 +1,7 @@
 # components/infrastructure/backend/process/health-probes Specification
 
 ## Purpose
-What the liveness and readiness checks of backend API servers and event consumers report. The platform should restart only a process that cannot recover by itself, and should route traffic only to a process that can serve it, without the checks adding load to the database.
+What the liveness and readiness checks of the backend's API servers and of the identity service report. The platform should restart only a process that cannot recover by itself, and should route traffic only to a process that can serve it, without the checks adding load to the database.
 
 ## Requirements
 

@@ -189,7 +189,7 @@ sub-changes (see its row and `organizer-platform-design.md`).
 |---|--------|--------------------------------|------------|--------------------|
 | ① | **organizer platform** (4 sub-changes) | The vetted-Organizer foundation, split to keep each change reviewable: **`organizer-tenancy`** (identity-management topology delta + Zitadel platform IaC: `organizer-console` project/roles/apps + provisioner machine user + per-org passkey login), **`organizer-accounts`** (Organizer entity + admin vetting RPCs + runtime Organization-provisioning saga + owner bootstrap + `deactivated` hook + analytics), **`organizer-console`** (`organizer.html` entry + hosting `organizer.{base}` + runtime-config delta), **`organizer-rpc-server`** (dedicated `api.organizer.{base}` server + CORS + `OrganizerService.Get` + org-scoped authz). Full design + resolved gap-audit: [`organizer-platform-design.md`](./organizer-platform-design.md). | existing admin only | A completeness audit showed a single change hid ~33 gaps (a dedicated API server, dedicated hosting, provisioning saga, offboarding). Splitting by surface (identity/accounts/console/rpc-server) mirrors the admin precedent and keeps each spec complete. |
 | ② | `organizer-event-authoring` | Organizer-authored Event/Series/Venue, publish flow, **private visibility via signed tokenized URL**, first-party supersedes scraped concerts, **organizer-represented artists excluded from scraping** | ① | Turns the existing `Series/Event/Venue/event_performers` model from a scrape-reconstruction target into a first-party authoring target. |
-| ③ | `follower-event-publish-notification` — **largely absorbed by ②** | ② `Publish` emits `CONCERT.created`, which the **existing `notify-concert` consumer already turns into follower push** (verified in code). So ③ is mostly delivered for free by ②. **Re-scoped to at most a thin change** (organizer-specific message copy / deeplink; UNLISTED/DRAFT never notify is handled in ②) and may be dropped. | ② | Confirmed during ② design: `CONCERT.created` → `NotifyNewConcerts` already notifies artist followers, so a separate publish→notify build is redundant. |
+| ③ | `follower-event-publish-notification` — **largely absorbed by ②** | ② `Publish` emits `CONCERT.created`, which the **existing `notify-concert` receiver already turns into follower push** (verified in code). So ③ is mostly delivered for free by ②. **Re-scoped to at most a thin change** (organizer-specific message copy / deeplink; UNLISTED/DRAFT never notify is handled in ②) and may be dropped. | ② | Confirmed during ② design: `CONCERT.created` → `NotifyNewConcerts` already notifies artist followers, so a separate publish→notify build is redundant. |
 | ④ | `lottery-application` | lottery TicketSale/TicketType (**first-party; distinct from the scraped `sales_phase`, no merge**), per-account limit, LotteryEntry, **card authorization at entry → capture winners / release losers at draw** (Stripe manual-capture, JPY-only), automatic draw, win/loss, **本人確認 identity + 1 account / 1 entry** | ② | Draw logic is substantial and stands alone. Couples to payment via authorize-at-entry/capture-at-draw (no payment deadline / 繰上げ). 本人確認 also makes tickets legally "covered". Organizer sets the TicketType quantity (no venue-capacity field exists upstream). |
 | ⑤ | `ticket-purchase-and-issuance` | Order (provider/method-agnostic, opaque payment refs), platform-intermediated Stripe payment (card/wallet/**konbini async**), **Web2 account-bound Ticket issuance** (N per order), event-cancellation refund, `ticket-journey` sync to PAID | ④ | Stripe integration is heavy on its own: post-win payment → order → issuance is a single pipeline. |
 | ⑥ | `ticket-wallet-and-checkin` | Ticket wallet UI (renders the **covered-ticket face**), **in-app dynamic QR = server-signed short-TTL token**, **signature+freshness then online atomic duplicate-check** at admit, **same-time group entry**, **reception PWA (web-camera, no NFC)**, entry status | ⑤ | Requires an issued ticket. App-first credential (cross-platform, not OS-shareable). **No gate-time passkey step-up** (rejected). **OS Wallet passes, NFC tap, offline scanning, per-event 顔認証 are deferred (future).** PWA honors No-Native-App. |
@@ -240,8 +240,8 @@ change when picked up:
   **lane, not mandatory** (card penetration ~81% + drop-off → non-card fallback
   required). Feeds the tiered anti-scalp model.
 - `organizer-rbac-subowners` — full 4-role model (editor / viewer /
-  reception staff), sub-owner invites, **audit log** (add audit subjects
-  to the existing JetStream analytics pipeline).
+  reception staff), sub-owner invites, **audit log** (add audit events and
+  their receivers).
 - `first-come-inventory-pool` — FCFS + common inventory pool with
   oversell prevention (row locks / Checkout hold TTL). Only after lottery
   validates demand.
@@ -343,7 +343,7 @@ long lead times — start them on a separate track before ⑤ begins.
 
 - **Rides on existing assets:** follow + push + notification pipeline
   (③), `Series/Event/Venue/event_performers` model (②), Zitadel org
-  scoping and admin approval queue (①), JetStream analytics pipeline
+  scoping and admin approval queue (①), announcements and their receivers
   (audit log, Phase 2), `sales_phase` and `ticket-journey` models (④⑤),
   PWA infrastructure (⑥).
 - **Net new:** organizer accounts, tokenized private URLs,

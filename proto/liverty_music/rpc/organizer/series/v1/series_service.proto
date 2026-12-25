@@ -156,12 +156,12 @@ service SeriesService {
   rpc Cancel(CancelRequest) returns (CancelResponse);
 
   // SetCoverImage sets a previously uploaded SeriesImage as the cover image
-  // of a series the caller owns and enqueues asynchronous processing. It
-  // records the image and publishes an event carrying { series_image_id,
-  // series_id }; an off-service consumer then validates and processes the
-  // original into the served variants, atomically re-points the series to the
-  // new cover once the variants exist, and reclaims any previous image.
-  // Because the consumer owns that cut-over, SetCoverImage does not itself
+  // of a series the caller owns and requests asynchronous processing. It
+  // records the image and announces it with the series it is for; the
+  // processing then validates the original, makes the served variants,
+  // atomically re-points the series to the new cover once the variants exist,
+  // and reclaims any previous image.
+  // Because the processing owns that cut-over, SetCoverImage does not itself
   // re-point the series or return the image, and the image is not yet
   // servable when it returns. It is idempotent per series_image_id; a later
   // SetCoverImage for the same series replaces the cover without a serving

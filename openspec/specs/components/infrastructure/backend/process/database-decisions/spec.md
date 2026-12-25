@@ -1,7 +1,7 @@
 # components/infrastructure/backend/process/database-decisions Specification
 
 ## Purpose
-How every backend process (an API server, an event consumer, the workflow worker or a job) keeps what it decided from the stored data true when it writes, and keeps the database free while it waits for another service.
+How every backend process (an API server, the workflow worker or a job) keeps what it decided from the stored data true when it writes, and keeps the database free while it waits for another service.
 
 ## Requirements
 

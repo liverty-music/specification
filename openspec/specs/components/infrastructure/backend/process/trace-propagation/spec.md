@@ -1,7 +1,7 @@
 # components/infrastructure/backend/process/trace-propagation Specification
 
 ## Purpose
-How a unit of work keeps one trace while it passes through backend processes: an API request, a scheduled job and the event consumers that the work triggers through the message broker all record their part under the same trace, so one discovery, delivery or order can be followed from start to end in the traces and the logs.
+How a unit of work keeps one trace while it passes through backend processes: an API request, a scheduled job and the receivers of the events that the work announces all record their part under the same trace, so one discovery, delivery or order can be followed from start to end in the traces and the logs.
 
 ## Requirements
 
