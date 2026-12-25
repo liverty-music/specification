@@ -74,8 +74,8 @@ The consumers reported goroutine leaks and the processes that took over their wo
 
 ## 8d. backend: findings of the verification before the archive
 
-- [ ] 8d.1 A worker that stops while a receiver waits for product analytics logs no ERROR (`structured-logging`, "A normal stop or a retry is not logged as an error"): a cancelled context is not a refused event. Verify with a test, then merge and release.
-- [ ] 8d.2 Make the annotated tests check their scenarios (`event-delivery` "Product analytics unreachable for an hour", "Product analytics refuses an event", "Delivered twice", "Database unreachable for an hour"; `identity-provider-credentials` "API server deployment" also rejects the management credential), drop the comments that name a router, annotate the tests of `sync-artist-image` "Artist announced", "Run fails" and "Run fails for another reason", and start the search of the next performer also when reading or storing for one performer fails. Verify with `scripts/check-scenario-coverage.py`, then merge and release.
+- [x] 8d.1 A worker that stops while a receiver waits for product analytics logs no ERROR (`structured-logging`, "A normal stop or a retry is not logged as an error"): a cancelled context is not a refused event. Verify with a test, then merge and release.
+- [x] 8d.2 Make the annotated tests check their scenarios (`event-delivery` "Product analytics unreachable for an hour", "Product analytics refuses an event", "Delivered twice", "Database unreachable for an hour"; `identity-provider-credentials` "API server deployment" also rejects the management credential), drop the comments that name a router, annotate the tests of `sync-artist-image` "Artist announced", "Run fails" and "Run fails for another reason", and start the search of the next performer also when reading or storing for one performer fails. Verify with `scripts/check-scenario-coverage.py`, then merge and release.
 
 ## 9. specification: documents and close out
 
