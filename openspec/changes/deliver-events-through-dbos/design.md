@@ -210,6 +210,7 @@ A repeated send has the same `uuid` and time, which PostHog uses to keep one eve
 - The worker both runs receivers and reports the gauge, so a worker that does not run at all reports nothing, and the alert, which only compares a value, stays silent. The forwarder has the same gap today. A second alert, **Workflow Worker Not Reporting**, opens when the gauge is absent for 10 minutes. It is a policy of its own because the Monitoring API accepts a PromQL condition only as the single condition of a policy; an absence condition of the other kind closes after an hour while the worker is still down.
 - A delivery that failed appears in **Workflow Needs Admin** with the receiver in its name, and the existing runbook resumes it.
 - The alerts on the poison queue, the JetStream backlog and the event consumer's errors go.
+- **Backend Goroutine Leak** covers every long-running process. `event-consumer` and `series-image-consumer` sampled the goroutine leak profile; `workflow-worker` and `series-image-processor` took over their work without it, and nothing reported the gap, because the sampling was off by default and a process that does not sample looks like one without leaks. So `workflow-worker`, `series-image-processor` and `identity` start it too, and the setting that turned it on, `GOROUTINE_LEAK_DETECTION_ENABLED`, goes. The alert groups by the metric label `workload`, the process's `TELEMETRY_SERVICE_NAME`: each of the three has its own, and the API servers share `liverty-music-backend`, where the resource label `task_id` tells the Pod.
 
 ### 8. Personal data
 
@@ -223,6 +224,8 @@ A workflow record is kept 30 days, or until an admin resolves it. The input hold
 ## Scenarios without a test of their own
 
 @spec-manual components/infrastructure/backend/process/event-delivery "Workflow worker stopped" -- the absence condition of the alert policy on `event_delivery.oldest_undelivered_age_seconds`, read in production after task 8.5
+@spec-manual components/infrastructure/backend/process/goroutine-leak-detection "Another Pod asks for the profile" -- the listener binds to the Pod's loopback address, read in production after the release of task 8b.1
+@spec-manual components/infrastructure/backend/process/goroutine-leak-detection "Leak that stays" -- the alert policy `Backend Goroutine Leak` and the series of the metric, read in production after the release of task 8b.1
 @spec-manual components/infrastructure/backend/process/series-image-isolation "Image process taken over" -- the NetworkPolicy and the empty set of roles, tried from a shell in the production Pod in task 4.3
 @spec-manual components/infrastructure/backend/process/series-image-isolation "Request from another process" -- the NetworkPolicy, tried from another production Pod in task 4.3
 

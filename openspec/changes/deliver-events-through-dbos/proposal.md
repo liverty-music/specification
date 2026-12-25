@@ -20,6 +20,7 @@ No screen, fan action or RPC of an app changes, so no analytics event is added. 
 ### New Capabilities
 
 - `components/infrastructure/backend/process/series-image-isolation`: what the process that decodes uploaded images can reach, and who can reach it.
+- `components/infrastructure/backend/process/goroutine-leak-detection`: every long-running process counts its goroutines that are blocked for good, and admins are alerted when some stay. The consumers did this without a requirement, and the processes that replace them did not.
 
 ### Modified Capabilities
 
