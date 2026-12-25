@@ -41,7 +41,7 @@
 
 - [ ] 6.1 Owner: set the live account's business name, statement descriptor, support address, customer emails in Japanese with receipts, and check the failed-payment settings, as the runbook's step 1 says; leave Connect off; complete the PCI form if the Dashboard asks for one, and accept or confirm the data processing agreement
 - [ ] 6.2 Owner: create the three live restricted keys with access policies and store them in ESC from files
-- [ ] 6.3 Prepare the Kubernetes pull request (`STRIPE_MODE=live`, `pk_live_…`) and merge the pull request with the live `stripeDefaultPaymentMethodConfigurationId`
+- [ ] 6.3 Prepare the Kubernetes pull request (`STRIPE_MODE=live`, `pk_live_…`; liverty-music/cloud-provisioning#948) and the pull request with the live `stripeDefaultPaymentMethodConfigurationId` (liverty-music/cloud-provisioning#947); merge the latter only once the live keys are in ESC and its preview passes, right before 6.4. A test keeps the former from merging with the sandbox's plan ids (liverty-music/cloud-provisioning#949)
 - [ ] 6.4 Owner: unprotect the webhook endpoint and run the prod `pulumi up` from a preview that shows exactly the seven replacements of the runbook
 - [ ] 6.5 Put the new Price and billing portal ids into the Kubernetes pull request and merge it at once; verify read-only that every backend Pod started with `STRIPE_MODE=live` and that the Plan screen offers HALL and ARENA
 - [ ] 6.6 Owner: buy HALL with a real card, open the billing page, change to ARENA, return to LIVE HOUSE, then refund and cancel in the Dashboard; verify that the fan's plan followed each step, that the webhook deliveries are all 2xx, that a receipt in Japanese arrived and that the card statement name is right
