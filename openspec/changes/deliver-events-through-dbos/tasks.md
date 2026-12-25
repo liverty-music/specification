@@ -65,7 +65,7 @@ The consumers reported goroutine leaks and the processes that took over their wo
 
 ## 8c. backend: a failed search started by tracking raises no alert
 
-- [ ] 8c.1 A paid ticket sale search that a fan's tracking started logs its failure below ERROR, so the `Workflow Worker ERROR Log` alert does not open for it: the requirement "A failure is retried without affecting the journey" says no admin is told, but each failed try is logged at ERROR today, also one whose next try succeeds. The daily run keeps logging at ERROR. Verify with a test of the scenarios "Search fails" and "Search fails for the moment" that no ERROR entry is written, then merge and release.
+- [x] 8c.1 A paid ticket sale search that a fan's tracking started logs its failure below ERROR, so the `Workflow Worker ERROR Log` alert does not open for it: the requirement "A failure is retried without affecting the journey" says no admin is told, but each failed try is logged at ERROR today, also one whose next try succeeds. The daily run keeps logging at ERROR. Verify with a test of the scenarios "Search fails" and "Search fails for the moment" that no ERROR entry is written, then merge and release.
 
 ## 9. specification: documents and close out
 
