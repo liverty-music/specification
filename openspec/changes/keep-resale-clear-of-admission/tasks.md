@@ -3,7 +3,7 @@ A backend or frontend task that fixes a defect ships a test that fails before th
 ## 1. specification: rejection reason and API comments (components/entity/rejected-scan)
 
 - [x] 1.1 Add `REJECTED_SCAN_REASON_BEING_SOLD = 7` to `rejected_scan.proto` and accept it as the reason of a `RejectedTicket` in `scanner_service.proto`. Update the comments that state the old times: `ticket_stock.proto`, `resale_listing.proto`, `resale_entry.proto` (entity) and the services for resale listings and resale entries. Verify with the repository's proto checks in CI (lint and breaking).
-- [ ] 1.2 Merge, release, and confirm that BSR generation finished for the new version.
+- [x] 1.2 Merge, release, and confirm that BSR generation finished for the new version. Released as v0.135.0 (BSR commit 9f5c53bf05d2).
 
 ## 2. backend: one seat admits one person (components/entity/ticket/admit, components/entity/resale-entry/persist-draw-outcome, components/entity/order/issue)
 
