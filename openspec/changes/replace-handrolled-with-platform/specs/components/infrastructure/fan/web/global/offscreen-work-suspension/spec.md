@@ -6,15 +6,7 @@ Ensures continuous per-frame work such as animation or simulation runs only whil
 
 ### Requirement: Continuous work suspends when its surface is not rendered
 
-A surface that performs continuous per-frame work SHALL suspend that work
-whenever the browser is not rendering it, and SHALL resume it before the content
-is seen again.
-
-This SHALL hold for every reason the surface stops being rendered. The reasons
-are a property of the surface's layout and the page's state, not a fixed list —
-a surface hidden by its own route, one scrolled out of a scrolling container, and
-one in a background tab are all the same condition for this purpose, and a
-surface SHALL be suspended under whichever of them can occur to it.
+A surface that performs continuous per-frame work SHALL suspend that work whenever the browser is not rendering it, for whatever reason, and SHALL resume it before the content is seen again. The reasons follow from the surface's layout and the page's state, not from a fixed list: a surface hidden by its own route, one scrolled out of a scrolling container and one in a background tab are the same condition, and a surface SHALL be suspended under whichever of them can occur to it.
 
 #### Scenario: Work stops while the surface is not rendered
 
