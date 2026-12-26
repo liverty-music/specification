@@ -1,0 +1,110 @@
+## Context
+
+See proposal.md for the problem. The facts below were checked in the code of `backend` main (`ca6db82c`).
+
+| Fact | Where |
+|---|---|
+| A resale draw never looks at the Ticket's status or admit time and does not lock the Ticket. | `rdb/resale_entry_repo.go` `resaleEntryFreeListingsQuery`, `resaleEntryAllocateQuery` |
+| Ticket.Admit accepts every Issued Ticket without an admit time, allocated or not. | `rdb/ticket_repo.go` `ticketAdmitQuery` |
+| Order.Issue voids the listed Ticket whether or not it was admitted. | `rdb/issuance_repo.go` `issuanceVoidTicketsQuery` |
+| The resale deadline reuses the constant of the admission window. | `entity/resale_listing.go` `ResaleDeadlineLead = admissionWindowLead` |
+| A won entry is charged until the start time. | `entity/resale_entry.go` `ResaleChargeGateAt` |
+| A failing step waits twice as long after each try, up to 1 hour. | `infrastructure/workflow/workflow.go` `stepMaxInterval` |
+
+Reproduction: a throwaway integration test seeded one listing and one applying fan, then ran the draw, the admission of the listing fan, the issue and the admission of the winning fan. It counted 2 Admissions for the one seat, both when the listing fan was admitted after the draw and when they were admitted before it. Task 2.2 turns it into the regression test.
+
+## Goals / Non-Goals
+
+**Goals:**
+- One seat admits one person, also when a process stops, the payment provider is down, or a scan and a draw happen at the same moment.
+- One rule for the resale deadline.
+- The time rule makes a conflict rare; the lock makes it impossible.
+
+**Non-Goals:**
+- Changing the admission window, the 12:00 draws before the event's day, the resale fee or the refund to the listing fan.
+- Letting the Organizer choose the deadline.
+- Telling the listing fan in the app that their sale is being completed. The ticket stays shown as 出品中.
+
+## Decisions
+
+### 1. Three times, two of them fixed by the start time
+
+| Time | Example: start 19:00 | What ends or begins |
+|---|---|---|
+| Resale deadline = start time − 4 hours | 15:00 | Listing, applying and withdrawing end; the last draw runs |
+| Admission opens = start time − 3 hours (unchanged) | 16:00 | Allocation and charging end; scanning begins |
+| Start time | 19:00 | Nothing for resale any more |
+
+`ResaleDeadlineLead` becomes its own 4-hour constant. The time after which nothing is charged is derived from the admission window, so the two can never drift apart. A test asserts that the deadline is before the opening of admission.
+
+*Alternative:* keep 12:00 as an earlier limit. The owner rejected it: one rule only. For an evening show this moves the deadline later (19:00 start: 12:00 to 15:00), for a matinee earlier (14:00 start: 11:00 to 10:00).
+
+*Alternative:* open admission later. It would change what every Organizer and venue is told, to solve a problem of resale.
+
+The hour in between is long enough: a charge normally takes seconds, and with decision 5 a provider outage of up to about 58 minutes after the last draw still ends in a completed sale.
+
+### 2. Being sold is a name for an existing state, not a new status
+
+A listing is being sold when it is Listed and allocated to a Won ResaleEntry. `ResaleListing.IsBeingSold` already computes this for refunds; the spec now defines it, and admission and expiry use it. No column is added and no stored row changes. A Ticket is admissible only when none of its listings is being sold.
+
+*Alternative:* a new listing status. It would repeat what the entry's state already says, and both would have to change together.
+
+### 3. The Ticket row lock is the backstop
+
+Whoever decides about a Ticket locks its row first and reads the state afterwards:
+
+- **Draw:** under the TicketStock lock it takes today, it first locks the Entered entries and their Orders, then the Tickets of the free listings, each in id order, and keeps only the listings whose Ticket is Issued and without an admit time. Today it locks an entry and its Order only when it records the outcome; locking the Tickets before them would break the lock order in the backend `AGENTS.md` (TicketStock, entries, Orders, Tickets) and could deadlock with a refund.
+- **Admit:** one transaction with two statements. The first locks the Ticket row. The second checks the Scanner, the Ticket and "being sold", and updates. Two statements are needed: under READ COMMITTED an `UPDATE` that waited for the lock re-checks only its own row, and a `NOT EXISTS` over `resale_listings` would still answer from the older snapshot.
+- **Issue:** already locks the Tickets. Voiding now also requires that the Ticket has no admit time. With the two rules above this cannot happen; if it does, Issue fails with FailedPrecondition, the workflow stops and an admin is told, instead of a second person being admitted.
+
+Admit reports, in this order, AlreadyAdmitted, Voided, BeingSold. `reception-api` needs `SELECT` on `resale_entries (id, state)` and `resale_listings (ticket_id, status, resale_entry_id)`, granted by migration with the role pattern the existing grants use. It already has `UPDATE (admit_time)` on `tickets`, which is what `FOR UPDATE` requires.
+
+*Alternative:* only the time rule, without a lock. A stopped worker or a slow draw would open the gap again.
+
+*Alternative:* the draw writes a mark on the Ticket. Every path that ends a sale would have to clear it, and a missed one would lock a fan out.
+
+### 4. A late last draw runs until admission opens
+
+The schedule does not catch up on minutes that passed while the worker was stopped. Until now a stock that missed its last draw ended every entry as Lost. Now there is an hour before admission, so the first run after the deadline is the last draw and allocates as usual. Whether it may allocate is decided by the clock inside the step, not by the scheduled time, because a draw started for 15:00 can be executed after 16:00. The clock is read inside the recorded step, so a replay does not read it again.
+
+### 5. Charging stops when admission opens and is retried every minute
+
+`ResaleChargeGateAt` compares with the opening of admission, computed from the start time the plan already records, so workflows that are running during the release need no change of their recorded data. The step names stay as they are, although "release at the start time" no longer describes the moment: the engine finds recorded steps by name and order. A comment says so.
+
+The steps "capture" and "release at the start time" get a maximum wait of 1 minute through a new `StepOption`. With the present doubling up to 1 hour, a failure from 15:00 is tried at about 15:34 and then only at 16:08, so the listing fan could be refused at the door long after the provider recovered. All other steps keep the present limit. DBOS supports the setting per step (`WithStepMaxInterval`, v1.11.0, the version in `go.mod`).
+
+### 6. When the outcome of a charge is unknown at the opening, nobody is admitted for that seat yet
+
+The payment provider may have charged the card and failed to answer. Admitting the listing fan would then admit two people or leave a charged fan without a ticket. The entry therefore stays Won and the listed Ticket is refused as BeingSold until the provider answers, which is at most 1 minute after it recovers. This is the only case in which a fan who did nothing wrong waits at the door. It needs an outage of the provider that lasts from the draw until after admission opened.
+
+### 7. Texts
+
+- The reception screen shows for BeingSold: 公式リセールの決済処理中です. The staff guide gets a card for it: 通さない, ask the guest to wait, and scan again after a few minutes; call the Organizer when it stays.
+- Fan screens and the Terms of Service say 開演の4時間前.
+- The lost reason keeps its name `PAYMENT_NOT_COMPLETED_BEFORE_SHOW`. The email says 入場開始までに instead of 開演までに.
+
+### 8. The admission window shown in the organizer console
+
+`admissionWindowOf` in `organizer/event/reception-tab/admission-window.ts` subtracts 3 hours from the open time, and its test asserts that. The entity spec says "the open time does not affect it". The function, its test, the organizer guide and the reception guide are corrected, and the page's spec now states the time with an example. It ships here because the opening of admission is now also what ends resale, so all screens must agree on it.
+
+### Preview
+
+**No.** The changes to `fan-web` are sentences and one time calculation, both covered by tests. What is risky is the payment and the lock, and the preview receives no payment webhook. The organizer console and the reception screen have no preview.
+
+### Approval before archive
+
+**Yes.** The change touches payments and texts that fans, Organizers and staff read. The `specification` session shows the screens and the production checks before it archives.
+
+## Risks / Trade-offs
+
+- [Issue stops 24 hours after it started and leaves the entry Won, for example when the user's IdentityVerification was deleted or an unexpected error occurred. The listed Ticket then stays refused at the door.] → An admin is already told when the workflow stops. A draw is at least 1 hour before admission, and for all but the last draw a day or more. The runbook gets an entry that says this case is urgent before the event and how to resolve it.
+- [Fans of evening shows learn the result at 15:00 instead of 12:00 on the day, which is short for those who travel.] → Accepted by the owner with the single rule. The deadline is shown on the application and at the final confirmation.
+- [A reception screen opened before the release does not know the new reason.] → It shows its general refusal, 入場できません, and asks staff to call the Organizer; nobody is let in by mistake. Reloading the page brings the new text.
+- [Between the backend release and the frontend release the fan app shows the old deadline.] → The frontend release follows directly. The product has no users yet.
+- [The least-privilege change may remove the read access that decision 3 adds.] → A test runs Admit with the rights of `reception-api`; the other change's session is told about it.
+
+## Migration Plan
+
+1. The proto Release comes first; backend and frontend use the new enum value.
+2. The migration widens a check, adds grants and changes comments. It works with the running version, so it can be applied when the pull request merges, before the release.
+3. Listings and entries that exist at the release follow the new deadline at once. Rollback is the previous image. RejectedScans already stored with the new reason stay valid, because the check is not narrowed again.
