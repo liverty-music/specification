@@ -57,7 +57,7 @@ The system SHALL enforce per-IP rate limiting on public (unauthenticated) Connec
 
 ### Requirement: An edge limit per client address protects the fan API
 
-Before a request reaches a fan API instance, the load balancer SHALL count requests per client address to the fan API's public address. While the limit is in observation mode, a request over the limit SHALL be served and counted; once enforced, a request over the limit SHALL be refused with HTTP 429 and never reach an instance. The limit SHALL be TODO(threshold) requests per minute per address, set from the observed traffic before the limit is enforced. Health checks of the load balancer SHALL NOT count.
+Before a request reaches a fan API instance, the load balancer SHALL count requests per client address to the fan API's public address, leaving out its own health checks. While the limit is in observation mode, a request over the limit SHALL be served and counted; once enforced, it SHALL be refused with HTTP 429 and never reach an instance. The limit SHALL be TODO(threshold) requests per minute per address, set from the observed traffic before the limit is enforced.
 
 #### Scenario: Over the limit while observing
 
