@@ -29,12 +29,12 @@ import "liverty_music/entity/v1/user.proto";
 //
 // Once the fan completes authentication, the platform also makes the entry by
 // itself, so an entry is made even when the browser closes before Confirm.
-// Draws run at 12:00 at the event's Venue on every day before the event's day and on
-// the event's day at its resale deadline, 12:00 or 3 hours before the start
-// time if that is earlier, which is the last draw. A draw allocates each entry
-// all its tickets or none; an entry not allocated stays ENTERED for the next
-// draw until the last. The card is charged only when the entry wins. A fan has
-// at most one ENTERED resale entry per event and may withdraw it while it
+// Draws run at 12:00 at the event's Venue on every day before the event's day
+// that is before the event's resale deadline, and once at the resale deadline,
+// 4 hours before the start time, which is the last draw. A draw allocates each
+// entry all its tickets or none; an entry not allocated stays ENTERED for the
+// next draw until the last. The card is charged only when the entry wins. A
+// fan has at most one ENTERED resale entry per event and may withdraw it while it
 // waits for a draw. List reads the fan's entries and their results. Every call
 // requires a signed-in fan, who is always the caller; the fan is resolved from
 // the token to their stored account and is never named in a request. A

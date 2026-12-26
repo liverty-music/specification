@@ -32,8 +32,9 @@ enum ResaleListingStatus {
   // a concrete status.
   RESALE_LISTING_STATUS_UNSPECIFIED = 0;
 
-  // Offered for resale and open: before its close time and not yet sold. A daily
-  // resale draw may allocate it to a ResaleEntry. The fan may withdraw it while
+  // Offered for resale and not yet sold, either open (before its close time) or
+  // being sold, which can last past the close time. A daily resale draw may
+  // allocate it to a ResaleEntry. The fan may withdraw it while it is open and
   // no draw has allocated it, or the entry it was allocated to is LOST.
   RESALE_LISTING_STATUS_LISTED = 1;
 
@@ -49,10 +50,11 @@ enum ResaleListingStatus {
   // concert. The fan is refunded through that Order.
   RESALE_LISTING_STATUS_CANCELLED = 4;
 
-  // Still listed at its close time, the event's last draw, so it can no longer be
-  // bought or withdrawn.
-  // The Ticket stays the fan's and works at the door. Returned by the server
-  // for a LISTED listing read at or after its close time; never stored.
+  // Still listed at its close time, the event's last draw, and not being sold,
+  // so it can no longer be withdrawn. The Ticket stays the fan's and works at
+  // the door, unless that last draw, run late, still allocates the listing
+  // before admission opens. Returned by the server for such a listing read at
+  // or after its close time; never stored.
   RESALE_LISTING_STATUS_EXPIRED = 5;
 }
 
@@ -60,10 +62,11 @@ enum ResaleListingStatus {
 // (公式リセール) at face value, after the Ticket's TicketStock sold out,
 // whether the Ticket was bought first come or won in a lottery. Another fan
 // buys it through a daily resale draw, which allocates it to that fan's
-// ResaleEntry: when the entry's Order is paid, the listing's Ticket is Voided,
-// the other fan receives a new Ticket, and the listing's fan is refunded the
-// price minus the resale fee. A Ticket has at most one LISTED listing at a
-// time.
+// ResaleEntry: from then until that Order is paid or the entry is LOST, the
+// listing is being sold and its Ticket admits no one. When the Order is paid,
+// the listing's Ticket is Voided, the other fan receives a new Ticket, and
+// the listing's fan is refunded the price minus the resale fee. A Ticket has
+// at most one LISTED listing at a time.
 //
 // A returned listing shows only the fan's own side: it never carries anything
 // about the fan who bought it.
@@ -122,12 +125,11 @@ message ResaleListing {
     (buf.validate.field).required = true
   ];
 
-  // The close time: when the listing can no longer be bought or withdrawn,
-  // its event's last resale draw, 12:00 at its Venue on the event's day, or 3
-  // hours before the event's start time, when admission opens, if that is
-  // earlier. The start time is required for a sale and fixed once a
-  // TicketSale names the event.
-  // Server-owned.
+  // The close time: when the listing can no longer be withdrawn and nothing
+  // more is listed or applied for, 4 hours before the event's start time. It
+  // is the event's resale deadline, at which the last resale draw runs;
+  // admission opens an hour later. The start time is required for a sale and
+  // fixed once a TicketSale names the event. Server-owned.
   google.protobuf.Timestamp close_time = 8 [
     (google.api.field_behavior) = OUTPUT_ONLY,
     (buf.validate.field).required = true
