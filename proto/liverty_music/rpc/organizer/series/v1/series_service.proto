@@ -80,7 +80,9 @@ service SeriesService {
   //     an Organizer already prepares it;
   //   - another Event, not named, leaves no room at an event's venue, date and
   //     start time. The error does not say who prepares it.
-  // - UNAVAILABLE: The map catalog could not be reached to read a new place.
+  // - UNAVAILABLE: The map catalog could not be reached to read a new place, or
+  //   another change was writing the records of a named discovered Event.
+  //   Nothing is stored, so the call can be repeated.
   // - UNAUTHENTICATED: The request lacks valid authentication credentials.
   rpc Create(CreateRequest) returns (CreateResponse);
 
@@ -130,7 +132,9 @@ service SeriesService {
   //     an Organizer already prepares it;
   //   - another Event, not named, leaves no room at an event's venue, date and
   //     start time. The error does not say who prepares it.
-  // - UNAVAILABLE: The map catalog could not be reached to read a new place.
+  // - UNAVAILABLE: The map catalog could not be reached to read a new place, or
+  //   another change was writing the records of a named discovered Event.
+  //   Nothing is stored, so the call can be repeated.
   // - UNAUTHENTICATED: The request lacks valid authentication credentials.
   rpc Update(UpdateRequest) returns (UpdateResponse);
 
