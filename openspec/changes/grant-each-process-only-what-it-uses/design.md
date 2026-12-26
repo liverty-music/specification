@@ -186,3 +186,9 @@ Old and new privileges exist side by side until every process runs on its new ro
 - The test's two files are built without the race detector, which made them several times slower; `make test-integration` runs them in a second command.
 - Until task 5.1, a change that adds a database use grants it to the process role and also to the process's IAM user, which the running release still signs in with (backend `db-migration-workflow` skill).
 - Group 1 shipped in liverty-music/backend#1142; migration `20261226094609` applied in production on 2026-12-26. Read-only check: the 14 roles exist, cannot log in and have no members; the direct table privileges of the existing users are those recorded in "Context". No ACL snapshot was taken before the merge; the migration grants only to the new roles.
+
+### cloud-provisioning group 2 (2026-12-26)
+
+- No job calls Vertex AI: `concert-discovery` only starts workflows, and `sales-phase-discovery` calls the Gemini API with an API key. So none of the 8 new service accounts gets `aiplatform.user`. Each gets `cloudsql.client` and `cloudsql.instanceUser`; `venue-coordinates-refresh` also `serviceusage.serviceUsageConsumer`, because it names the project for the Places API quota. Images are pulled by the node service account, logs come from stdout and telemetry goes over OTLP, so no further role is needed.
+- The alert is `alert-cloudsql-permission-denied` (**Cloud SQL Statement Refused**). Its filter was run against production logs with another user domain and matches real refusals. No `.iam` user was refused in the 30 days before it.
+- Shipped in liverty-music/cloud-provisioning#960. The production preview showed 42 to create and 7 to update (`databaseRoles` of `artist-hero-mirror`, the component inputs and the tokens of the five GitHub providers), nothing replaced or deleted.
