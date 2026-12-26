@@ -9,10 +9,10 @@ Each code task lands its tests, marked with the requirement and scenario of `com
 
 ## 2. cloud-provisioning: identities and roles
 
-- [ ] 2.1 Pulumi: a service account, workload identity binding and database user for each of the 8 jobs, with the Google Cloud roles each one's code uses (design decision 8), `databaseRoles` for them and for `artist-hero-mirror`, and the alert of design decision 7. A unit test checks that every backend database user has exactly the role of its own name, except `backend-app`, which has no role here and exactly the two of 2.4 until 6.1. Verify with `pulumi preview` that nothing is replaced or deleted.
+- [ ] 2.1 Pulumi: a service account, workload identity binding and database user for each of the 8 jobs, with the Google Cloud roles each one's code uses (design decision 8), `databaseRoles` for them and for `artist-hero-mirror`, and the alert of design decision 7. A unit test checks that each of these 9 users has exactly the role of its own name. Verify with `pulumi preview` that nothing is replaced or deleted.
 - [ ] 2.2 **Owner:** run the production `pulumi up` for 2.1.
 - [ ] 2.3 Read `pg_auth_members` in production: the 9 users have their role and are still in `cloudsqliamserviceaccount`. Start `artist-hero-mirror` once by hand and see it succeed. If the login membership is gone, assign the roles in a migration instead (design "Risks") and record it in design.md.
-- [ ] 2.4 Pulumi: `databaseRoles` for `fan-api`, `admin-console-api`, `organizer-console-api`, `reception-api` and `workflow-worker`, and `concert_discovery` and `sales_reminders` for `backend-app`, whose two jobs start workflows until 4.1. Verify with `pulumi preview` that these 6 users are updated in place.
+- [ ] 2.4 Pulumi: `databaseRoles` for `fan-api`, `admin-console-api`, `organizer-console-api`, `reception-api` and `workflow-worker`, and `concert_discovery` and `sales_reminders` for `backend-app`, whose two jobs start workflows until 4.1. Extend the unit test of 2.1 to all 14 processes, and to `backend-app` with exactly those two roles until 6.1 removes it. Verify with `pulumi preview` that these 6 users are updated in place.
 - [ ] 2.5 **Owner:** run the production `pulumi up` for 2.4.
 - [ ] 2.6 Read `pg_auth_members` again for the 6 users, and see in the logs that each process opens new connections without an error.
 
