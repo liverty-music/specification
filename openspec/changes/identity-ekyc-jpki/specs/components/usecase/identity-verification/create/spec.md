@@ -24,7 +24,7 @@ On success the system SHALL create an Active IdentityVerification for the User. 
 
 ### Requirement: Verification uses only JPKI data
 
-The system SHALL use only JPKI verification data, never the 個人番号 (My Number), and SHALL delete the raw certificate and response promptly after the provider's verification call, keeping only the result. The verification provider is a 公的個人認証法 認定プラットフォーム事業者, so the platform integrates as a 加盟事業者 without its own 主務大臣認定. It SHALL use neither a verification SDK embedded in the app nor the government's デジタル認証アプリ.
+The system SHALL use only JPKI verification data, never the 個人番号 (My Number), and SHALL delete the raw certificate and response promptly after the provider's verification call, keeping only the result. The verification provider is a 公的個人認証法 認定プラットフォーム事業者, so the platform integrates as a 加盟事業者 without its own 主務大臣認定.
 
 #### Scenario: My Number is never used and raw cert data is deleted
 
