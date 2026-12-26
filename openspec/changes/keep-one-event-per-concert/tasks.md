@@ -6,10 +6,10 @@ Every task that implements a spec ships one test for each of its added or change
 
 ## 2. backend: one Event row (entity/event, entity/event-draft)
 
-- [ ] 2.1 Migration 1 (design "Migration Plan" step 1), `schema.sql`, grants of `organizer-console-api`, and `btree_gist` in `scripts/atlas-dev.sh`. Verify with the grant integration test, the drift check, and the former backend's repository tests on the new schema.
-- [ ] 2.2 Entities Event and EventDraft with their rules (entity/event, entity/event-draft, entity/series, entity/concert). Verify one unit test per scenario.
-- [ ] 2.3 Concert.Merge as the only merge, SetEventVenueAndTimes, Create, Delete, FillEventStartTimes and both FindEvents (entity/concert/*). Verify the contract tests on both schemas, and the test that every foreign key to `events` is handled.
-- [ ] 2.4 Series CreateDraft, Update, PublishEvents, CancelEvents and GetAuthored on EventDrafts (entity/series/*); organizer reads and writes of TicketStocks, Scanners and publish state use the EventDraft's Series. Remove `publishDraft`, `takeNewSlot`, `checkSlot`, `ClaimSlotPlan` and `SlotHolder`. Verify that TicketStocks and TicketJourneys survive a publish: the test fails on the former code; quote both results in the pull request.
+- [x] 2.1 Migration 1 (design "Migration Plan" step 1), `schema.sql`, grants of `organizer-console-api`, and `btree_gist` in `scripts/atlas-dev.sh`. Verify with the grant integration test, the drift check, and the former backend's repository tests on the new schema.
+- [x] 2.2 Entities Event and EventDraft with their rules (entity/event, entity/event-draft, entity/series, entity/concert). Verify one unit test per scenario.
+- [x] 2.3 Concert.Merge as the only merge, SetEventVenueAndTimes, Create, Delete, FillEventStartTimes and both FindEvents (entity/concert/*). Verify the contract tests on both schemas, and the test that every foreign key to `events` is handled.
+- [x] 2.4 Series CreateDraft, Update, PublishEvents, CancelEvents and GetAuthored on EventDrafts (entity/series/*); organizer reads and writes of TicketStocks, Scanners and publish state use the EventDraft's Series. Remove `publishDraft`, `takeNewSlot`, `checkSlot`, `ClaimSlotPlan` and `SlotHolder`. Verify that TicketStocks and TicketJourneys survive a publish: the test fails on the former code; quote both results in the pull request.
 
 ## 3. backend: use cases
 

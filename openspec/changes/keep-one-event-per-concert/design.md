@@ -56,6 +56,8 @@ EXCLUDE USING gist (
 
 An unknown start time overlaps every start time of the day. A unique index cannot say that. The constraint also covers CANCELLED rows; without them, discovery would store a cancelled concert again. It needs the extension `btree_gist`, created by the migration as `pg_trgm` was, and by `scripts/atlas-dev.sh`.
 
+The constraint is `DEFERRABLE INITIALLY IMMEDIATE`: `Series.Update` defers it to the end of its transaction, so that two dates of one day can trade their start times; every other write is checked at once.
+
 A violation (SQLSTATE 23P01) becomes FailedPrecondition in Series.CreateDraft, Series.Update and Concert.SetEventVenueAndTimes, and Unavailable in Concert.Create, whose workflow then decides again.
 
 **The cost:** while a discovered Event has no start time, nobody can store another concert at that Venue and date. A member whose concert really is another one has to wait until the start time is known, or an admin deletes the discovered Event, which takes it from the fans who track it. This occurred in 0 of the 28 pairs. The alternative, letting the member override, brings back the two rows.
