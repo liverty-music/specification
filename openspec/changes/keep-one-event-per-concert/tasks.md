@@ -2,7 +2,7 @@ Every task that implements a spec ships one test for each of its added or change
 
 ## 1. specification: proto
 
-- [ ] 1.1 Add, with comments that follow the specs: `Event.in_catalog`; `EventDraft.discovered_event_id` in the organizer SeriesService; `rpc.organizer.concert.v1.ConcertService.ListByPlace`; `ListMergeTargets` and `Merge` in the admin ConcertService; `RESOLUTION_PUBLISH_SEPARATELY` and `DuplicateConflict.separate_show_possible` in the admin ConcertCandidateService. Update the comments that describe claiming a slot and Delete's Unavailable. Verify that `buf breaking` reports nothing, merge, release, and confirm that the BSR generation finished.
+- [x] 1.1 Add, with comments that follow the specs: `Event.in_catalog`; `EventDraft.discovered_event_id` in the organizer SeriesService; `rpc.organizer.concert.v1.ConcertService.ListByPlace`; `ListMergeTargets` and `Merge` in the admin ConcertService; `RESOLUTION_PUBLISH_SEPARATELY` and `DuplicateConflict.separate_show_possible` in the admin ConcertCandidateService. Update the comments that describe claiming a slot and Delete's Unavailable. Verify that `buf breaking` reports nothing, merge, release, and confirm that the BSR generation finished.
 
 ## 2. backend: one Event row (entity/event, entity/event-draft)
 

@@ -127,6 +127,16 @@ The Organizer row goes last because a new Organizer adopts an Organization that 
 
 The lock order in backend `AGENTS.md` stays. The sibling change `keep-resale-clear-of-admission` keeps it too.
 
+## Released schema
+
+v0.136.0 (specification#1680): `protocolbuffers/go v1.36.12-20261226094346-cae44dee4c27.2`, `connectrpc/go v2.2.0-20261226094346-cae44dee4c27.1`, `bufbuild/es 2.17.0-20261226094346-cae44dee4c27.1`. It also holds v0.135.0 of `keep-resale-clear-of-admission` (`REJECTED_SCAN_REASON_BEING_SOLD`), so a repository that upgrades compiles against that addition too.
+
+What the proto comments ask of the implementation beyond the specs' wording:
+
+- `Event.in_catalog` is a plain bool, so every response that carries an Event sets it, the fan and admin APIs too (always true there).
+- In the organizer API's responses an Event with an EventDraft is DRAFT, with the EventDraft's `series_id`, times, listed venue name and per-account limit; elsewhere a discovered Event keeps `PUBLISH_STATE_UNSPECIFIED`.
+- `SeriesService.Create` and `Update` answer UNAVAILABLE when another change was writing the records of a named discovered Event.
+
 ## Preview and approval
 
 - **Preview: no.** The organizer and admin consoles have no preview hostname. The fan app does not change. Playwright runs both consoles against fixtures.
