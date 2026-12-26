@@ -180,8 +180,7 @@ Otherwise Venues and start times play no part: one concert may be listed at two 
 - **THEN** the merge is refused with FailedPrecondition
 
 #### Scenario: Last event of a series with a ticket sale
-
-- **WHEN** the source is the last Event of its Series and that Series has a TicketSale
+- **WHEN** the source is the last Event of its Series, that Series has a TicketSale, and the target is a discovered Event
 - **THEN** the merge is refused with FailedPrecondition
 
 #### Scenario: Discovered event into a published one

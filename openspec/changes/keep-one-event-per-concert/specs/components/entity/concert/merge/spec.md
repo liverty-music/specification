@@ -55,8 +55,7 @@ It SHALL keep the target's id and Venue. It SHALL announce nothing (no Concert.C
 - **THEN** those fans track the CANCELLED Event, whose times, performers and state are unchanged, and the source is gone
 
 #### Scenario: Last event of a series with a ticket sale
-
-- **WHEN** the source is the only Event of its Series and that Series has a discovered TicketSale
+- **WHEN** the source is the only Event of its Series, that Series has a discovered TicketSale, and the target is a discovered Event
 - **THEN** Merge fails with FailedPrecondition and nothing changes
 
 #### Scenario: Discovered sale of another series
