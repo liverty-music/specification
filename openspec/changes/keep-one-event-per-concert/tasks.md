@@ -1,0 +1,44 @@
+Every task that implements a spec ships one test for each of its added or changed scenarios, marked `@spec`. Tests marked with a removed scenario are deleted or moved.
+
+## 1. specification: proto
+
+- [ ] 1.1 Add, with comments that follow the specs: `Event.in_catalog`; `EventDraft.discovered_event_id` in the organizer SeriesService; `rpc.organizer.concert.v1.ConcertService.ListByPlace`; `ListMergeTargets` and `Merge` in the admin ConcertService; `RESOLUTION_PUBLISH_SEPARATELY` and `DuplicateConflict.separate_show_possible` in the admin ConcertCandidateService. Update the comments that describe claiming a slot and Delete's Unavailable. Verify that `buf breaking` reports nothing, merge, release, and confirm that the BSR generation finished.
+
+## 2. backend: one Event row (entity/event, entity/event-draft)
+
+- [ ] 2.1 Migration 1 (design "Migration Plan" step 1), `schema.sql`, grants of `organizer-console-api`, and `btree_gist` in `scripts/atlas-dev.sh`. Verify with the grant integration test, the drift check, and the former backend's repository tests on the new schema.
+- [ ] 2.2 Entities Event and EventDraft with their rules (entity/event, entity/event-draft, entity/series, entity/concert). Verify one unit test per scenario.
+- [ ] 2.3 Concert.Merge as the only merge, SetEventVenueAndTimes, Create, Delete, FillEventStartTimes and both FindEvents (entity/concert/*). Verify the contract tests on both schemas, and the test that every foreign key to `events` is handled.
+- [ ] 2.4 Series CreateDraft, Update, PublishEvents, CancelEvents and GetAuthored on EventDrafts (entity/series/*); organizer reads and writes of TicketStocks, Scanners and publish state use the EventDraft's Series. Remove `publishDraft`, `takeNewSlot`, `checkSlot`, `ClaimSlotPlan` and `SlotHolder`. Verify that TicketStocks and TicketJourneys survive a publish: the test fails on the former code; quote both results in the pull request.
+
+## 3. backend: use cases
+
+- [ ] 3.1 Series Create, Update and Publish, and ConcertUseCase.ListByPlace with its handler and authorization (usecase/series/*, usecase/concert/list-by-place, adapter/organizer/api/rpc/concert). Verify two Organizers naming one discovered Event at the same time: one succeeds.
+- [ ] 3.2 Discovery with the questions of design decision 5 (entity/discovered-series/filter-new-series, usecase/concert/search-new-concerts, usecase/concert/create-from-discovered). Verify the scenarios, and replay the 7 and 25 production pairs of design "Context" as test cases: none may be stored as a second Event except the real two-show days.
+- [ ] 3.3 Approve with three answers (usecase/concert-candidate/approve).
+- [ ] 3.4 ListMergeTargets and Merge with their handlers (usecase/concert/list-merge-targets, usecase/concert/merge, adapter/admin/api/rpc/concert).
+- [ ] 3.5 Organizer.RemoveSeries and the workflow `delete-organizer` (entity/organizer/remove-series, usecase/organizer/delete). Verify a purchase during the removal, a stop after each step, a second call, and a refusal that alerts nobody. The test of the purchase during the removal fails on the former code; quote both results.
+- [ ] 3.6 Run concurrently, without a deadlock and without a second Event: discovery, save, publish, merge, TicketStock changes, cancellation and removal.
+- [ ] 3.7 Update backend `AGENTS.md` and `docs` that describe drafts, slots and Organizer deletion. Merge, release, and verify read-only in production: migration 1 is applied, every backend image runs the release, `delete-organizer` is registered, and the next daily discovery ends without a failed batch.
+
+## 4. frontend: consoles
+
+- [ ] 4.1 Concert editor: the question, the fixed venue and date, and a failed save (infrastructure/organizer/web/route/concert-editor), Japanese and English. Verify in a browser with Playwright: choose a venue with a discovered concert, confirm it, save, reopen.
+- [ ] 4.2 Event route: publish refusal and cancel text (infrastructure/organizer/web/route/event). Verify with screen tests and the Playwright flow publish.
+- [ ] 4.3 Admin console: three answers in the approval queue, Merge on Artist concerts, and a deletion still running on Organizers (infrastructure/admin/web/route/approval-queue, artist-concerts, organizers). Verify in a browser with Playwright: approve as another show, merge two concerts.
+- [ ] 4.4 Merge, release, and verify that production serves the release.
+
+## 5. backend: the constraint
+
+- [ ] 5.1 Collect the duplicates in production again, read-only, and check each pair against the concert's official page. List each pair with its page and decision in the pull request; name no user.
+- [ ] 5.2 Migration 2 (design "Migration Plan" step 3). Verify on a copy of the production Events: the merges keep every TicketJourney, the constraint is added, and storing a second Event for one performance fails.
+- [ ] 5.3 Merge and verify read-only in production: migration 2 is applied, the constraint is valid, no two Events break it, the number of TicketJourneys is unchanged except for fans who tracked both, and the next daily discovery ends without a failed batch.
+
+## 6. backend: stories
+
+- [ ] 6.1 Story tests for publish-an-organizer-concert, review-concert-candidates, discover-new-concerts and retire-an-organizer, one per changed scenario, each through the RPC handlers against a real database.
+
+## 7. specification: close out
+
+- [ ] 7.1 Update the Purpose of every spec marked (Purpose) in the proposal: attribute tables, diagrams and sequence diagrams.
+- [ ] 7.2 **Owner:** approve the archive after reading the page of what shipped.
