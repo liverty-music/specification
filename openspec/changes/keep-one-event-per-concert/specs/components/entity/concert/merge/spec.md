@@ -10,7 +10,7 @@ Merge SHALL be the only way two Events become one. It SHALL take a source Event 
 - move the source's EventDraft with its TicketStocks and Scanners to the target;
 - add to the target's other listed venue names the source's names that the Event rule "Venue names a merge adds" gives;
 - fill the target's unknown start and open time from the source, unless the target has a publish state;
-- put the target in the catalog when only the source was;
+- when only the source is in the catalog, put the target in it with the source's Series, listed venue name and times;
 - remove the source, leaving its Series in place when that Series is discovered.
 
 It SHALL keep the target's id and Venue. It SHALL announce nothing (no Concert.Created). It SHALL fail with NotFound when either Event does not exist, and SHALL refuse a source that is not mergeable into the target (Event, "Mergeable into another event") with that rule's error. Whether the source is the last Event of a Series with a TicketSale SHALL be judged on what is stored when the merge is made. It SHALL fail with Unavailable, changing nothing, rather than wait for another change that is writing the source's Series.
@@ -76,6 +76,10 @@ It SHALL keep the target's id and Venue. It SHALL announce nothing (no Concert.C
 #### Scenario: Organizer's preparation kept
 - **WHEN** an Event with an EventDraft, a TicketStock and a Scanner is merged into a discovered Event
 - **THEN** the target has the EventDraft, the TicketStock and the Scanner, each with its id unchanged
+
+#### Scenario: Target only its Organizer knows
+- **WHEN** a discovered Event listed "Zepp Haneda" is merged into an Event that is not in the catalog
+- **THEN** the target is in the catalog under the source's Series, listed "Zepp Haneda", with its EventDraft unchanged
 
 #### Scenario: Who set the status is kept
 - **WHEN** a fan's TicketJourney of the source is Applied, set by the platform, and the fan has none for the target

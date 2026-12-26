@@ -14,11 +14,15 @@ When the ConcertCandidate collides and the resolution is publish as another show
 
 ### Requirement: Resolving against an event only an Organizer prepares
 
-When the ConcertCandidate collides with an Event that is not in the catalog, keep existing and adopt the candidate SHALL both store the ConcertCandidate in that Event (Concert.Create naming the Event), leaving its EventDraft unchanged, and remove the ConcertCandidate; no RejectedConcert is recorded, because fans see the ConcertCandidate's details.
+When the ConcertCandidate collides with an Event that is not in the catalog, keep existing and adopt the candidate SHALL both store the ConcertCandidate in that Event at the Event's Venue (Concert.Create naming the Event), leaving its EventDraft unchanged, and remove the ConcertCandidate; no RejectedConcert is recorded, because fans see the ConcertCandidate's details. This replaces "Keep existing" and "Adopt the candidate" for such an Event, except that adopt the candidate SHALL fail with FailedPrecondition and change nothing when the ConcertCandidate's Venue is another one, because the EventDraft fixes the Venue.
 
 #### Scenario: Same concert as a prepared one
 - **WHEN** an admin chooses keep existing for a ConcertCandidate at 17:00 that collides with an Event only its Organizer knows at 18:00
 - **THEN** fans see the Concert at 17:00, the EventDraft still starts at 18:00, and no second Event exists
+
+#### Scenario: Prepared at another venue
+- **WHEN** an admin chooses adopt the candidate for a ConcertCandidate at Venue W that collides with an Event of the Artist at Venue V only its Organizer knows
+- **THEN** Approve fails with FailedPrecondition and nothing changes
 
 ### Requirement: The Artist joins the Event as a performer
 
@@ -107,7 +111,7 @@ When the ConcertCandidate collides and the resolution is adopt the candidate, Ap
 - **THEN** the Event is at the ConcertCandidate's Venue, is still listed under its former name, and fans who track it still do
 
 #### Scenario: Hall of an event being prepared
-- **WHEN** the Event has an EventDraft and the ConcertCandidate's Venue is another
+- **WHEN** the Event is in the catalog and has an EventDraft and the ConcertCandidate's Venue is another
 - **THEN** Approve fails with FailedPrecondition and nothing changes
 
 ### Requirement: Publish a non-colliding concert candidate

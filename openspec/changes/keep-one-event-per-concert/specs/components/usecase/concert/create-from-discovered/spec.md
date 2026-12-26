@@ -36,6 +36,10 @@ Every requirement here compares an event with an Event's identifying start time.
 - **WHEN** the EventDraft starts at 18:00 and names the Artist, and the Artist's event is found without a start time
 - **THEN** fans see the Concert without a start time
 
+#### Scenario: Start time only the Organizer knew is announced
+- **WHEN** a discovered Event of the Artist has no start time, its EventDraft starts at 18:00, and the Artist's event is found at 18:00
+- **THEN** fans see the Event start at 18:00 and nothing else is stored
+
 #### Scenario: Different start time
 - **WHEN** the EventDraft starts at 18:00 and names the Artist, and only 17:00 is found
 - **THEN** the event is staged and fans see nothing yet
@@ -46,7 +50,7 @@ Every requirement here compares an event with an Event's identifying start time.
 
 When the Artist has an Event on an event's date listed under the event's listed venue name (see Event, "Listed under a name"), CreateFromDiscovered SHALL NOT look up the venue and SHALL use that Event's Venue; otherwise the event's Venue comes from "Venue resolution". Once the Venue is known, CreateFromDiscovered SHALL compare the event with the Artist's Events at that Venue and date, whatever names they are listed under:
 
-- when one of them has the same start time (or both have none) and is listed under the event's name, nothing SHALL be stored;
+- when one of them has the same start time (or both have none) and is listed under the event's name, nothing SHALL be stored, except that an Event in the catalog whose start time only its EventDraft knows SHALL be filled with the found times (Concert.FillEventStartTimes);
 - when the event has no start time and one of them, listed under the event's name, has one, nothing SHALL be stored, since the event adds nothing;
 - when the event has no start time and one of them, not listed under the event's name, has one, the event SHALL be staged (ConcertCandidate.Upsert) and not published;
 - when one of them has the same start time (or both have none) and is not listed under the event's name, the event SHALL be staged (ConcertCandidate.Upsert) and not published;
