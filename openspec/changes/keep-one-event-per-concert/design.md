@@ -167,3 +167,9 @@ What the proto comments ask of the implementation beyond the specs' wording:
 The migration stops when a row it does not know breaks the constraint; the pair is then checked and added.
 
 **Rollback:** before step 3, release the former backend. After it, the former backend fails when it stores an Event without a start time beside another; it is not a rollback target, and errors are fixed forward.
+
+## Findings while implementing the backend
+
+- `SeriesRepository.Update` locks the TicketStocks of every Event of the Series before the events. A save that moves a PUBLISHED Event onto a discovered one deadlocked with a purchase when it locked only the stocks of the drafts.
+- Until migration 2 runs, the former unique index also refuses two Events only their Organizer knows at one Venue on one date without a start time.
+- backend v1.197.0 (backend#1145) is in production; `atlasmigration/backend-migration` reports `20261226150000` applied.
