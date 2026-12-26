@@ -5,7 +5,7 @@
 The identity service SHALL be the only backend process that holds a credential for the identity provider's management API. No other process SHALL have such a credential mounted or readable, including through a shared secret; this includes the fan, organizer, reception and admin console API servers, the series image process and the workflow worker.
 
 Every change the platform makes to an identity at the identity provider SHALL be made by the identity service, on a request from another process:
-- from the workflow worker: verification codes, passkey registration links, deleting the identity of a fan whose account is being removed, and finding and deleting the Organization of an Organizer that is being deleted;
+- from the workflow worker: verification codes, passkey registration links, and deleting the identity of a fan whose account is being removed;
 - from the fan API: confirming an email address with the code from a verification email, and nothing else;
 - from the admin console API: creating, provisioning and deactivating an Organizer's Organization.
 
@@ -36,16 +36,6 @@ The identity service SHALL take no requests from outside the cluster. Each calli
 - **WHEN** an admin deletes a fan through the admin console API
 - **THEN** the workflow worker asks the identity service to delete the fan's identity
 
-#### Scenario: Admin deletes an Organizer
-
-- **WHEN** an admin deletes a deactivated Organizer through the admin console API
-- **THEN** the workflow worker asks the identity service to delete its Organization
-
-#### Scenario: Admin console API asks to delete an Organization
-
-- **WHEN** the admin console API asks the identity service to delete an Organization
-- **THEN** the request is refused and the Organization remains
-
 #### Scenario: Operation outside the caller's set
 
 - **WHEN** the fan API or the admin console API asks the identity service to delete a fan identity
@@ -70,3 +60,19 @@ The identity service SHALL take no requests from outside the cluster. Each calli
 
 - **WHEN** a caller calls a signed-in procedure of the fan, organizer or admin console API with a valid token
 - **THEN** the server checks the token with its own token-checking credential, without any management credential
+
+## ADDED Requirements
+
+### Requirement: Only the workflow worker has an Organizer's Organization deleted
+
+The identity service SHALL find and delete the Organization of an Organizer that is being deleted on a request from the workflow worker, and SHALL refuse that request from every other process.
+
+#### Scenario: Admin deletes an Organizer
+
+- **WHEN** an admin deletes a deactivated Organizer through the admin console API
+- **THEN** the workflow worker asks the identity service to delete its Organization
+
+#### Scenario: Admin console API asks to delete an Organization
+
+- **WHEN** the admin console API asks the identity service to delete an Organization
+- **THEN** the request is refused and the Organization remains
