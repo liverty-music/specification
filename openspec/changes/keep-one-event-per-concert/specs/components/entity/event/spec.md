@@ -152,7 +152,7 @@ An Event (the source) SHALL be mergeable into another Event (the target), given 
 2. The two have the same local date; otherwise the merge is refused with InvalidArgument.
 3. The source is neither PUBLISHED nor CANCELLED; otherwise the merge is refused with FailedPrecondition.
 4. When the source has an EventDraft, the target has none, is neither PUBLISHED nor CANCELLED, and is at the same Venue; otherwise the merge is refused with FailedPrecondition.
-5. The source is not the last Event of a discovered Series that has a TicketSale, whose sales would otherwise be left on a Series without Events; otherwise the merge is refused with FailedPrecondition.
+5. The target is PUBLISHED or CANCELLED, or the source is not the last Event of a discovered Series that has a TicketSale, whose sales would otherwise be left on a Series without Events (an Organizer's Event has its Organizer's sales, so nothing is missed there); otherwise the merge is refused with FailedPrecondition.
 
 Otherwise Venues and start times play no part: one concert may be listed at two Venues, and an Event without a start time is mergeable into one with a start time.
 
