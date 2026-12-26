@@ -13,8 +13,8 @@ Each code task lands its tests, marked with the requirement and scenario of `com
 - [x] 2.2 **Owner:** run the production `pulumi up` for 2.1.
 - [x] 2.3 Read `pg_auth_members` in production: the 9 users have their role and are still in `cloudsqliamserviceaccount`. Start `artist-hero-mirror` once by hand and see it succeed. If the login membership is gone, assign the roles in a migration instead (design "Risks") and record it in design.md.
 - [x] 2.4 Pulumi: `databaseRoles` for `fan-api`, `admin-console-api`, `organizer-console-api`, `reception-api` and `workflow-worker`, and `concert_discovery` and `sales_reminders` for `backend-app`, whose two jobs start workflows until 4.1. Extend the unit test of 2.1 to all 14 processes, and to `backend-app` with exactly those two roles until 6.1 removes it. Verify with `pulumi preview` that these 6 users are updated in place.
-- [ ] 2.5 **Owner:** run the production `pulumi up` for 2.4.
-- [ ] 2.6 Read `pg_auth_members` again for the 6 users, and see in the logs that each process opens new connections without an error.
+- [x] 2.5 **Owner:** run the production `pulumi up` for 2.4.
+- [x] 2.6 Read `pg_auth_members` again for the 6 users, and see in the logs that each process opens new connections without an error.
 
 ## 3. backend: release on the new roles
 
