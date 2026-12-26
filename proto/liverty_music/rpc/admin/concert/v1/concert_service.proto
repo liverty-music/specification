@@ -77,10 +77,9 @@ service ConcertService {
   //
   // When no Organizer is preparing the event, nothing records its venue, date
   // and start time: a later discovery or publish there creates a new event. A
-  // DRAFT event that is kept still holds them, taking the removed start time
-  // when it has none of its own, so what discovery finds there later is stored
-  // in it. The operation is idempotent: deleting an event that no longer exists
-  // succeeds and changes nothing.
+  // DRAFT event that is kept still holds its venue and date, with its own start
+  // time or, when it has none, the removed one. The operation is idempotent:
+  // deleting an event that no longer exists succeeds and changes nothing.
   //
   // Possible errors:
   // - UNAUTHENTICATED: The request carries no valid sign-in.
