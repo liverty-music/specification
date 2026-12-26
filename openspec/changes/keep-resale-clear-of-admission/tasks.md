@@ -24,14 +24,14 @@ A backend or frontend task that fixes a defect ships a test that fails before th
 
 ## 4. frontend: fan app (components/infrastructure/fan/web)
 
-- [ ] 4.1 `resaleDeadline` returns 4 hours before the start time. Update the application screen, the final confirmation and the tickets screen in Japanese and English. Verify the scenarios of `route/new-resale-entry` and `route/tickets`, in a browser with Playwright too: a 14:00 event shows the deadline 10:00.
-- [ ] 4.2 Terms of Service: the official resale article in Japanese and English and its last updated date. Verify the scenarios of `global/legal-document`.
+- [x] 4.1 `resaleDeadline` returns 4 hours before the start time. Update the application screen, the final confirmation and the tickets screen in Japanese and English. Verify the scenarios of `route/new-resale-entry` and `route/tickets`, in a browser with Playwright too: a 14:00 event shows the deadline 10:00.
+- [x] 4.2 Terms of Service: the official resale article in Japanese and English and its last updated date. Verify the scenarios of `global/legal-document`.
 
 ## 5. frontend: reception and organizer console (components/infrastructure/organizer/web)
 
-- [ ] 5.1 The reception screen explains BeingSold, and the reception guide gets a card for it. Verify the scenario "Ticket being resold" in a component test and in a browser at phone size.
-- [ ] 5.2 `admissionWindowOf` uses the start time; correct its test, which asserts the open time, and the two guides. Verify the scenario "Admission window of an event with an open time": failing before, passing after.
-- [ ] 5.3 Merge, release, and check in production that the Terms of Service, the organizer guide and the reception guide show the new texts.
+- [x] 5.1 The reception screen explains BeingSold, and the reception guide gets a card for it. Verify the scenario "Ticket being resold" in a component test and in a browser at phone size.
+- [x] 5.2 `admissionWindowOf` uses the start time; correct its test, which asserts the open time, and the two guides. Verify the scenario "Admission window of an event with an open time": failing before, passing after.
+- [x] 5.3 Merge, release, and check in production that the Terms of Service, the organizer guide and the reception guide show the new texts.
 
 ## 6. cloud-provisioning: runbook (components/usecase/order/issue)
 

@@ -100,6 +100,12 @@ The payment provider may have charged the card and failed to answer. Admitting t
 - `grant-each-process-only-what-it-uses` merged first and gave each process a role of its own. A role holds `SELECT` by table, so the migration grants `reception_api` `SELECT` on `resale_entries` and `resale_listings`, and keeps the column grants of decision 3 for the database user that is not yet a member of the role.
 - The backend is built against specification v0.135.0, which BSR serves only as `v1.36.12-00000000000000-9f5c53bf05d2.2`. v0.136.0 holds the contract of `keep-one-event-per-concert`, which adds RPCs that change implements.
 
+### Frontend implementation notes
+
+- liverty-music/frontend#1390, released as v1.211.0. The frontend is built against specification v0.135.0.
+- Checked in production after the release: the Terms of Service in Japanese and English (dated 2026-12-26) state the 4-hour deadline, and both staff guides state that admission opens 3 hours before the start time; the reception guide has the card for a ticket being resold.
+- The verdict for a ticket being resold was checked in a browser against the built venue scanner with a mocked API, not at a venue.
+
 ## Risks / Trade-offs
 
 - [Issue stops 24 hours after it started and leaves the entry Won, for example when the user's IdentityVerification was deleted or an unexpected error occurred. The listed Ticket then stays refused at the door.] → An admin is already told when the workflow stops. A draw is at least 1 hour before admission, and for all but the last draw a day or more. The runbook gets an entry that says this case is urgent before the event and how to resolve it.
