@@ -39,4 +39,4 @@ A backend or frontend task that fixes a defect ships a test that fails before th
 
 ## 7. specification: documents
 
-- [ ] 7.1 Correct the times in `docs/topics/ticket-lifecycle.html` (figure, caption and source table), `docs/organizer-console-story-map.md` and `docs/resale-design.md`. Verify that a search of `docs/` finds no other text that states the old resale deadline or an admission window counted from the open time.
+- [x] 7.1 Correct the times in `docs/topics/ticket-lifecycle.html` (figure, caption and source table), `docs/organizer-console-story-map.md` and `docs/resale-design.md`. Verify that a search of `docs/` finds no other text that states the old resale deadline or an admission window counted from the open time.
