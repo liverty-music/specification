@@ -93,6 +93,8 @@ Discovery no longer merges: an Event without a start time is alone at its Venue 
 2. Is there another Event here, or of the Artist on this date? Then publish it only when the same search listed both, and stage it otherwise.
 3. Publish it.
 
+Found while implementing: "the same search listed both" is evidence only for two different start times, because an Artist plays once at a time, and an Event takes one start time of a batch. Without these two conditions one search that names a hall twice would publish two Events, and a second show found beside a prepared Event without a start time would be dropped.
+
 For question 2, `FilterNewSeries` keeps a known event when a new one shares its date. SearchNewConcerts therefore drops events under review and rejected listings first; otherwise a listing under review would start a batch every day.
 
 More ConcertCandidates reach the admin: about 8 a month more, estimated from the 7 and 25 pairs above, beside the 7 to 20 of today.

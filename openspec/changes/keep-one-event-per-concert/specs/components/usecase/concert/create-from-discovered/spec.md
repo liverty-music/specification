@@ -2,7 +2,7 @@
 
 ### Requirement: A second concert of the day needs evidence
 
-An event found on a date where another Event is at its Venue, or where its Artist already performs at any Venue, SHALL be published as a further Event only when the same search listed that other Event too, as one of the batch's events for the Artist on that date with that Event's start time under a name that Event is listed under, and both events have a start time. Otherwise the event SHALL be staged (ConcertCandidate.Upsert) and not published, because it is more often the same concert with a corrected start time or hall than a second one. An Event already stored, one this series publishes, and one filled or merged into earlier in the batch all count as other Events. This requirement applies to an event the requirements above have not settled as the same concert.
+An event found on a date where another Event is at its Venue, or where its Artist already performs at any Venue, SHALL be published as a further Event only when the same search listed that other Event too, as one of the batch's events for the Artist on that date with that Event's start time under a name that Event is listed under, both events have a start time, and the two start times differ, because an Artist plays only once at a time. Otherwise the event SHALL be staged (ConcertCandidate.Upsert) and not published, because it is more often the same concert with a corrected start time or hall than a second one. An Event already stored, one this series publishes, and one filled or merged into earlier in the batch all count as other Events. This requirement applies to an event the requirements above have not settled as the same concert.
 
 #### Scenario: Matinee and evening listed together
 - **WHEN** the Artist's Event at Venue V starts at 13:00 and one search lists the Artist at V on that date at 13:00 and at 18:00
@@ -20,13 +20,21 @@ An event found on a date where another Event is at its Venue, or where its Artis
 - **WHEN** one search lists the Artist on 2026-12-06 at 13:00 at one Venue and at 19:00 at another, and the first is already stored
 - **THEN** the 19:00 event is published
 
+#### Scenario: Same time at two halls listed together
+- **WHEN** one search lists the Artist on 2026-12-06 at 19:00 at two Venues
+- **THEN** one is published and the other is staged
+
 #### Scenario: Another Artist's show at another time
 - **WHEN** another Artist's Event at Venue V starts at 13:00 and the event starts at 18:00 at V on that date
 - **THEN** the event is staged
 
 ### Requirement: An event an Organizer prepares is found, not duplicated
 
-Every requirement here compares an event with an Event's identifying start time. When the event is the same concert as an Event that is not in the catalog, CreateFromDiscovered SHALL store it in that Event (Concert.Create naming the Event), which brings the Event into the catalog with what discovery found and tells the Artist's followers. The same SHALL be done for an Event in the catalog at which only the EventDraft names the Artist, and an Event whose own start time is unknown SHALL be filled with a start time equal to its EventDraft's. It is the same concert when the Artist performs there according to the EventDraft and the start times are equal or either is unknown, or when another Artist does and the start times are equal and known and the listed venue names the same. Any other event beside such an Event SHALL be staged under the rules for any other Event.
+Every requirement here compares an event with an Event's identifying start time. When the event is the same concert as an Event that is not in the catalog, CreateFromDiscovered SHALL store it in that Event (Concert.Create naming the Event), which brings the Event into the catalog with what discovery found and tells the Artist's followers. The same SHALL be done for an Event in the catalog at which only the EventDraft names the Artist, and an Event whose own start time is unknown SHALL be filled with a start time equal to its EventDraft's. It is the same concert when the Artist performs there according to the EventDraft and the start times are equal or either is unknown, or when another Artist does and the start times are equal and known and the listed venue names the same. An Event SHALL take one start time of a batch: a further event of the batch that is the same concert by the rule above but brings another start time SHALL be staged. Any other event beside such an Event SHALL be staged under the rules for any other Event.
+
+#### Scenario: Two shows beside a prepared event without a start time
+- **WHEN** the EventDraft has no start time and names the Artist, and one search lists the Artist there at 13:00 and at 18:00
+- **THEN** the 13:00 event is stored in that Event and the 18:00 one is staged
 
 #### Scenario: Co-performer's search finds it
 - **WHEN** an Organizer prepares an Event at Venue V on 2027-03-01 at 18:00 listed "Zepp Haneda", and the search of another Artist lists "Zepp Haneda" at 18:00 on that date
