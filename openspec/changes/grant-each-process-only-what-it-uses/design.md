@@ -127,7 +127,9 @@ Experiment 1 becomes a test of the backend repository. For each process it colle
 - a missing privilege, printing the `GRANT` to add and the function that needs it;
 - a surplus privilege, printing the `REVOKE`;
 - a statement whose text it cannot work out. The few that exist today (`COPY` targets, statements read from a list, a status update built from parts) are rewritten so that it can;
-- any privilege for PUBLIC, any default privilege for a process, and any process other than `workflow_worker` on schema `dbos`.
+- any privilege for PUBLIC, any default privilege for a process, any privilege granted directly to a service account's user, and any process other than `workflow_worker` on schema `dbos`. These exist today, so this check lands with the revocation (migration plan, step 7). Until then the test compares only the new roles.
+
+Its own cases, on small example programs: code that uses a table without the privilege fails and names the process, the table and the privilege; code that stops using a table fails and names the surplus; a statement whose text cannot be worked out fails and names the statement.
 
 **Functions.** The plan's privileges cover tables, not functions. The test therefore also takes the functions of schema `app` that a plan calls, and needs `EXECUTE` on each. A workflow is started through one method, `Workflows.Start(ctx, workflow, ...)`, so its SQL does not tell which function a process needs. The test reads the name at each reachable call instead, which has to be a constant, and needs `EXECUTE` on the `app.start_` function of that name. The one call that takes its name from a field (`entryConfirmation.start`) is changed. The throwaway program worked out the table of decision 3 this way, except for that call.
 
@@ -167,7 +169,7 @@ Old and new privileges exist side by side until every process runs on its new ro
 
 1. backend: the migration creates the roles and their grants. Nobody has the roles yet, so nothing changes. The test lands with it. No release yet.
 2. cloud-provisioning, owner's `pulumi up`: the 8 new identities with their roles, `artist_hero_mirror` for its existing user, and the alert. Check the memberships and the next login of `artist-hero-mirror`.
-3. cloud-provisioning, owner's `pulumi up`: the roles for the users of the four APIs and the worker.
+3. cloud-provisioning, owner's `pulumi up`: the roles for the users of the four APIs and the worker. `backend-app` gets the roles `concert_discovery` and `sales_reminders`: those two jobs start workflows and run as `backend-app` until step 5, so after the release of step 4 they need `EXECUTE` through it. The assignment goes with the user in step 8.
 4. backend: the functions `app.start_<workflow>` with their `EXECUTE`, the code that starts workflows through them, and one server for each API process; then the release. The code is merged only after step 3, because any release that holds it needs the roles assigned.
 5. cloud-provisioning: the CronJobs switch to their own identities. Run each job once by hand.
 6. Check in production that every user has its role and that nobody signs in as `backend-app` any more.

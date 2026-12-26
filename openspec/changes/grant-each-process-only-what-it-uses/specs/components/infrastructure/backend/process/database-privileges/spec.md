@@ -72,25 +72,6 @@ The process of one API (fan, admin console, organizer console, reception) SHALL 
 - **WHEN** a call for the admin console API reaches the process of the reception API from inside the cluster
 - **THEN** nothing answers it, because the process does not serve the admin console API
 
-### Requirement: A difference between use and privilege is caught before it reaches production
-
-A change in which a process uses a privilege it does not hold, or holds one it does not use, SHALL fail the checks before it is merged, and the failure SHALL name the process and the privilege. A privilege that only the running release still uses MAY stay until the next release, when the change lists it as such.
-
-#### Scenario: Code uses a new table
-
-- **WHEN** a change makes the fan API read a table it does not read today, without giving it the privilege
-- **THEN** the check fails and names the fan API, the table and the missing privilege
-
-#### Scenario: Code stops using a table
-
-- **WHEN** a change removes the last use of a table by the fan API and neither takes the privilege away nor lists it
-- **THEN** the check fails and names the surplus privilege
-
-#### Scenario: Use that cannot be determined
-
-- **WHEN** a change adds a database statement whose text the check cannot determine
-- **THEN** the check fails and names the statement
-
 ### Requirement: A refused statement is reported
 
 An admin SHALL be alerted within 10 minutes when the database refuses a statement of a backend process because it lacks the privilege. Such a refusal means a missing privilege or a process that does something outside its work.

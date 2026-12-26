@@ -18,7 +18,7 @@ No screen, fan action or RPC changes, so no analytics event is added. The passwo
 
 ### New Capabilities
 
-- `components/infrastructure/backend/process/database-privileges`: what each backend process can do in the database, which workflows it can start, and how a difference between use and privilege is caught.
+- `components/infrastructure/backend/process/database-privileges`: what each backend process can do in the database, which workflows it can start, and that a refused statement is reported.
 
 ### Modified Capabilities
 
