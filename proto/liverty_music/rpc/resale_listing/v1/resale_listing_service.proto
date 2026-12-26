@@ -40,9 +40,8 @@ service ResaleListingService {
 
   // Withdraw takes back the caller's listing so its Ticket is no longer for
   // sale, and returns it WITHDRAWN. A listing can be withdrawn while it is
-  // free for a draw: LISTED, before its close time, and allocated to no
-  // ResaleEntry or to one that is LOST. Withdrawing a WITHDRAWN listing again
-  // changes nothing.
+  // LISTED, before its close time, and allocated to no ResaleEntry or to one
+  // that is LOST. Withdrawing a WITHDRAWN listing again changes nothing.
   //
   // Possible errors:
   // - UNAUTHENTICATED: The request lacks valid authentication credentials.
