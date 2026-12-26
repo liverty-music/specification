@@ -1,12 +1,11 @@
 Each code task lands its tests, marked with the requirement and scenario of `components/infrastructure/backend/process/database-privileges` unless another spec is named.
 
-## 1. backend: roles, grants, functions and the test
+## 1. backend: roles, grants and the test
 
 - [ ] 1.1 Make every SQL statement one the analysis can work out: the `COPY` targets and the listed `DELETE` statements of `musicbrainz-import`, and the statements built from parts (`applyTransition`, the settlement claim, the resale queries). Behaviour stays. Remove `Workflows.Send` and `Workflows.Cancel`, which nothing calls (design decision 3). Verified by 1.2 reporting no statement without a known text.
 - [ ] 1.2 Add the test of design decision 6: the statements each of the 14 processes reaches, the privileges PostgreSQL's plan names, the comparison with the grants in both directions, and the list of privileges that wait for a release. Verify the scenarios "Code uses a new table", "Code stops using a table" and "Use that cannot be determined" with small example programs, and that the test runs in under 60 seconds in CI.
 - [ ] 1.3 Migration: the 14 roles and their grants by the rule of design decision 2, with no change to any existing grant. Verified by 1.2 passing for every role. Replace the hand-written lists of `migration_grants_integration_test.go` that 1.2 covers; keep its checks of the owner's personal login and `app_writer`.
-- [ ] 1.4 Migration: the functions `app.start_<workflow>`, their helper and `app.read_workflow_result` of design decision 3, with `EXECUTE` by process. Verify the scenarios "Workflow of another process", "Result of another process's workflow" and "Process writes the records of the workflow engine" as the roles themselves.
-- [ ] 1.5 Merge. Read-only in production, verify that the migration is applied, that the 14 roles exist without members, and that the ACLs of the existing users are the ones from before.
+- [ ] 1.4 Merge. Read-only in production, verify that the migration is applied, that the 14 roles exist without members, and that the ACLs of the existing users are the ones from before.
 
 ## 2. cloud-provisioning: identities and roles
 
@@ -19,10 +18,13 @@ Each code task lands its tests, marked with the requirement and scenario of `com
 
 ## 3. backend: release on the new roles
 
-- [ ] 3.1 Replace the DBOS client outside the worker by the functions of 1.4, including both formats of a result and the code of a failure (design decision 4). Verify "Workflow of its duties" for a success, a refusal with its code and a repeated start, the continued trace, and the scenarios of `durable-workflows` "Only the workflow worker runs workflows".
-- [ ] 3.2 Start only the server of `API_WORKLOAD`, and the webhook server only for `fan` (design decision 5). Verify "Call for another audience" for each of the four, and that all start when it is empty in local development.
-- [ ] 3.3 Bring the grants in line with what 3.1 and 3.2 leave in use, with the waiting privileges listed. Rewrite the rules on database roles, new tables and starting a workflow in `AGENTS.md` and the `db-migration-workflow` skill.
-- [ ] 3.4 Merge and release. Verify in production that the four APIs and the worker are Ready, that each API answers on its hostname, and that a workflow started by `fan-api` or `admin-console-api` ran to its end with its trace. Run the Stripe Sandbox E2E.
+Merge nothing of this group before 2.6 is done: a release that holds it needs the roles assigned.
+
+- [ ] 3.1 Migration: the functions `app.start_<workflow>`, their helper and `app.read_workflow_result` of design decision 3, with `EXECUTE` by process. Verify the scenarios "Workflow of another process", "Result of another process's workflow" and "Process writes the records of the workflow engine" as the roles themselves. Extend the test of 1.2 to functions and to the workflow names at each start, and make every name a constant (design decision 6).
+- [ ] 3.2 Replace the DBOS client outside the worker by the functions of 3.1, including both formats of a result and the code of a failure (design decision 4). Verify "Workflow of its duties" for a success, a refusal with its code and a repeated start, the continued trace, and the scenarios of `durable-workflows` "Only the workflow worker runs workflows".
+- [ ] 3.3 Start only the server of `API_WORKLOAD`, and the webhook server only for `fan` (design decision 5). Verify "Call for another audience" for each of the four, and that all start when it is empty in local development.
+- [ ] 3.4 Bring the grants in line with what 3.1 to 3.3 leave in use, with the waiting privileges listed. Rewrite the rules on database roles, new tables and starting a workflow in `AGENTS.md` and the `db-migration-workflow` skill.
+- [ ] 3.5 Merge and release. Verify in production that the four APIs and the worker are Ready, that each API answers on its hostname, and that a workflow started by `fan-api` or `admin-console-api` ran to its end with its trace. Run the Stripe Sandbox E2E.
 
 ## 4. cloud-provisioning: the jobs on their own identities
 
@@ -38,7 +40,7 @@ Each code task lands its tests, marked with the requirement and scenario of `com
 
 ## 6. cloud-provisioning: remove backend-app
 
-- [ ] 6.1 Pulumi and manifests: remove the service account, bindings, database user and Kubernetes service account `backend-app`, and its mentions in alert texts and runbooks. Describe in `cloud-sql-access.md` how a new process gets its role and user. Verify with `pulumi preview` that only these are deleted.
+- [ ] 6.1 Pulumi and manifests: remove the service account, bindings, database user and Kubernetes service account `backend-app`, and its mentions in alert texts and runbooks. Describe in `cloud-sql-access.md` how a new process gets its role and user, and in `dev-shutdown-restart.md` the second `pulumi up` after the migrations (design decision 1). Verify with `pulumi preview` that only these are deleted.
 - [ ] 6.2 **Owner:** run the production `pulumi up` for 6.1.
 - [ ] 6.3 Verify in production that the database user is gone and every workload is Ready.
 

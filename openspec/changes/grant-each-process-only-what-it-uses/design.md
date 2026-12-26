@@ -27,7 +27,7 @@ Facts the design rests on, checked on 2026-12-26 against backend `ca6db82c`, clo
 
 | Process | Reads or writes | Of these, writes or locks |
 |---|---|---|
-| `workflow-worker` | 56 | 36 |
+| `workflow-worker` | 54, and schema `dbos` | 36 |
 | `fan-api` | 47 | 20 |
 | `admin-console-api` | 45 | 27 |
 | `organizer-console-api` | 26 | 14 |
@@ -38,7 +38,7 @@ Facts the design rests on, checked on 2026-12-26 against backend `ca6db82c`, clo
 | `concert-discovery` | 6 | 1 |
 | `artist-image-sync` | 3 | 1 |
 | `artist-hero-mirror`, `venue-coordinates-refresh` | 1 each | 1 each |
-| `musicbrainz-import` | incomplete, see above | |
+| `musicbrainz-import` | 7, completed by hand | 7 |
 
 **Experiment 2: starting a workflow through a function.** On the local PostgreSQL, with this repository's worker and roles that hold only `EXECUTE`: the allowed role starts a workflow and reads its result; a second start of the same id runs nothing; the other role is refused with SQLSTATE 42501 for the function, for the shared helper and for schema `dbos`, and gets no row for the result. The trace continues when the function writes it to `workflow_status.attributes`. The error code survives when `runFailure` offers DBOS its portable form (decision 4).
 
@@ -63,6 +63,8 @@ Facts the design rests on, checked on 2026-12-26 against backend `ca6db82c`, clo
 A migration creates 14 roles named after the processes (`fan_api`, `venue_coordinates_refresh`, ...), without login, and grants the privileges to them. Pulumi creates the database users and assigns each its role with `databaseRoles`.
 
 So a grant is one plain statement, `GRANT SELECT, INSERT ON app.orders TO fan_api`, which works the same in production, CI and on a laptop. A new process needs its role in a migration first, and Pulumi fails when the role does not exist, instead of leaving a user without privileges.
+
+The price is an environment that starts again after the roles were added, as the stopped dev environment would: its users are created by the same `pulumi up` that creates the cluster in which Atlas adds the roles. That run fails for the users, and a second one after the migrations succeeds. The runbook for the restart gets this step.
 
 Alternatives:
 
@@ -127,6 +129,8 @@ Experiment 1 becomes a test of the backend repository. For each process it colle
 - a statement whose text it cannot work out. The few that exist today (`COPY` targets, statements read from a list, a status update built from parts) are rewritten so that it can;
 - any privilege for PUBLIC, any default privilege for a process, and any process other than `workflow_worker` on schema `dbos`.
 
+**Functions.** The plan's privileges cover tables, not functions. The test therefore also takes the functions of schema `app` that a plan calls, and needs `EXECUTE` on each. A workflow is started through one method, `Workflows.Start(ctx, workflow, ...)`, so its SQL does not tell which function a process needs. The test reads the name at each reachable call instead, which has to be a constant, and needs `EXECUTE` on the `app.start_` function of that name. The one call that takes its name from a field (`entryConfirmation.start`) is changed. The throwaway program worked out the table of decision 3 this way, except for that call.
+
 **One list for the time between migration and release.** A migration runs on merge, before the images change. A privilege that only the running release still uses therefore stays until the next release. Such privileges are listed in the test with the reason; an entry that is no longer surplus fails the test, so the list empties itself.
 
 The analysis can count code a process reaches only in theory. That grants slightly more than needed, never less. If a call goes through reflection or an interface it does not follow, a needed privilege would be missed; the alert of decision 7 covers that.
@@ -159,12 +163,12 @@ Yes. The change alters authorization in the production database for every proces
 
 ## Migration Plan
 
-Old and new privileges exist side by side until every process runs on its new role. Until step 7 every step can be undone by going back to the previous image or manifest.
+Old and new privileges exist side by side until every process runs on its new role. Until step 7 every step can be undone by going back to the previous image or manifest, in reverse order: once the jobs have switched (step 5), their manifests go back to `backend-app` before the backend image goes back, because the previous image uses schema `dbos`, on which the new users hold nothing.
 
-1. backend: the migration creates the roles, their grants and the functions. Nobody has the roles yet, so nothing changes. The test lands with it. No release yet.
+1. backend: the migration creates the roles and their grants. Nobody has the roles yet, so nothing changes. The test lands with it. No release yet.
 2. cloud-provisioning, owner's `pulumi up`: the 8 new identities with their roles, `artist_hero_mirror` for its existing user, and the alert. Check the memberships and the next login of `artist-hero-mirror`.
 3. cloud-provisioning, owner's `pulumi up`: the roles for the users of the four APIs and the worker.
-4. backend: release the code that starts workflows through the functions and one server for each API process. It needs step 3.
+4. backend: the functions `app.start_<workflow>` with their `EXECUTE`, the code that starts workflows through them, and one server for each API process; then the release. The code is merged only after step 3, because any release that holds it needs the roles assigned.
 5. cloud-provisioning: the CronJobs switch to their own identities. Run each job once by hand.
 6. Check in production that every user has its role and that nobody signs in as `backend-app` any more.
 7. backend: a migration revokes every privilege granted directly to a service account's user in the three schemas, the default privileges and what PUBLIC holds. Run each job again and use each API. Rollback: a migration that grants what is missing.
