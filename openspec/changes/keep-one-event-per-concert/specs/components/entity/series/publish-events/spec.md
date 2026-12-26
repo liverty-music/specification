@@ -5,18 +5,22 @@
 PublishEvents SHALL take a Series and one or more of its DRAFT Events, and SHALL publish the EventDraft of each (EventDraft, "Publishing applies the EventDraft"): the Event itself becomes PUBLISHED in the Series, and no Event is added, merged or removed. It SHALL return the ids of the Events that were not in the catalog before; an Event discovery had already found SHALL NOT be returned. Together with the Events, it SHALL remove the ConcertCandidates that belong to the Series.
 
 #### Scenario: Event only the Organizer knew
+
 - **WHEN** a given DRAFT Event is not in the catalog
 - **THEN** it becomes PUBLISHED and its id is returned
 
 #### Scenario: Other drafts stay drafts
+
 - **WHEN** a Series has two DRAFT Events and only one is given
 - **THEN** only the given one is published and the other stays DRAFT
 
 #### Scenario: Discovered event published
+
 - **WHEN** a given DRAFT Event with a TicketStock was found by discovery and fans track it
 - **THEN** the Event is PUBLISHED in the Series with its id, TicketStock and TicketJourneys unchanged, and its id is not returned
 
 #### Scenario: Concert candidates of the series
+
 - **WHEN** a ConcertCandidate belongs to the Series being published
 - **THEN** it is removed together with the publish
 
@@ -24,7 +28,7 @@ PublishEvents SHALL take a Series and one or more of its DRAFT Events, and SHALL
 
 ### Requirement: New concerts of a public series are announced with the publish
 
-When PublishEvents publishes at least one Event that was not in the catalog and the Series' visibility is PUBLIC, it SHALL announce the new concerts as created (Concert.Created) once for each performing Artist of those Events: one announcement per Artist, carrying the Concerts this call brought into the catalog at which that Artist performs, together with the publish: both are stored or neither is. Events discovery had already found, whose followers were told then, Events published before, and every Event of an UNLISTED Series SHALL NOT be announced. When PublishEvents fails it SHALL announce nothing. When an announcement cannot be recorded, PublishEvents SHALL fail with Unavailable and every given Event SHALL stay DRAFT.
+When PublishEvents publishes at least one Event that was not in the catalog and the Series' visibility is PUBLIC, it SHALL announce the new concerts as created (Concert.Created) once for each performing Artist of those Events: carrying the Concerts this call brought into the catalog at which that Artist performs, together with the publish: both are stored or neither is. Events discovery had already found, whose followers were told then, Events published before, and every Event of an UNLISTED Series SHALL NOT be announced. When it fails it SHALL announce nothing. When one cannot be recorded, it SHALL fail with Unavailable and every given Event SHALL stay DRAFT.
 
 #### Scenario: Two performers
 

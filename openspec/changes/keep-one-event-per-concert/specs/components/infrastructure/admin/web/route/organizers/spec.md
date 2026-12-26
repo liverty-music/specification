@@ -2,7 +2,7 @@
 
 ### Requirement: Delete's outcome is shown
 
-When Delete succeeds, the screen SHALL close the dialog, remove the Organizer from the list and return the detail to its no-selection state. When Delete fails with FailedPrecondition, the screen SHALL close the dialog, keep the Organizer listed and selected, and show `This organizer cannot be deleted while it has a paid order, a settlement that is not reversed, a purchase in progress, or a payout account.`, whatever reason the server gives. When it fails with Unavailable, because the deletion is still running, the screen SHALL keep the Organizer listed and say so. Any other failure SHALL be shown as an error with the Organizer kept.
+When Delete succeeds, the screen SHALL close the dialog, remove the Organizer from the list and return the detail to its no-selection state. When Delete fails with FailedPrecondition, the screen SHALL close the dialog, keep the Organizer listed and selected, and show `This organizer cannot be deleted while it has a paid order, a settlement that is not reversed, a purchase in progress, or a payout account.`, whatever reason the server gives. Any other failure SHALL be shown as an error with the Organizer kept.
 
 #### Scenario: Delete succeeds
 
@@ -18,6 +18,12 @@ When Delete succeeds, the screen SHALL close the dialog, remove the Organizer fr
 
 - **WHEN** Delete fails with Internal
 - **THEN** the Organizer stays listed and selected, and the detail shows `Failed to delete the organizer.`
+
+## ADDED Requirements
+
+### Requirement: A deletion that is still running is shown as such
+
+When Delete fails with Unavailable, because the deletion is still running, the screen SHALL keep the Organizer listed and say so.
 
 #### Scenario: Delete still running
 
