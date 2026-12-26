@@ -2,7 +2,7 @@
 
 ### Requirement: Create merges into an existing slot
 
-For each Concert, Create SHALL store it in the Event the Concert names, when it names one, or else in the Event at its Venue and date with the same identifying start time (Event, "The start time that counts for identity"; two unknown start times being the same); when there is none, Create SHALL store a new Event. Storing a Concert in an existing Event SHALL keep that Event's id and EventDraft and add the Concert's performers. When that Event is in the catalog, only its unknown start and open time SHALL be filled, a known time never overwritten. Concerts in one call that share a slot SHALL be stored once.
+Create SHALL store each Concert in the Event it names, or else in the Event at its Venue and date with the same identifying start time (Event, "The start time that counts for identity"; two unknown ones are the same), or else in a new Event. An existing Event SHALL keep its id and EventDraft and gain the Concert's performers; in the catalog, only its unknown start and open time SHALL be filled, a known time never overwritten. When that Event is PUBLISHED or CANCELLED, Create SHALL instead fail with Unavailable and store nothing. Concerts in one call that share a slot SHALL be stored once.
 
 #### Scenario: New slot
 
@@ -95,7 +95,7 @@ When Create stores a Concert in an existing Event that is not in the catalog, th
 
 ### Requirement: Create stores nothing where a new Event cannot be
 
-Create SHALL fail with Unavailable and store nothing, so that a caller that looks the Events up again decides anew, when an Event that is PUBLISHED or CANCELLED holds the slot of one of the Concerts, or when storing a new Event would break the identity rule (Event, "Event identity is venue, date and start time").
+Create SHALL fail with Unavailable and store nothing, so that a caller that looks the Events up again decides anew, when storing a new Event would break the identity rule (Event, "Event identity is venue, date and start time").
 
 #### Scenario: Known start beside an unknown start
 

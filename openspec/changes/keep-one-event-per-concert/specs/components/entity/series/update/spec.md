@@ -43,9 +43,9 @@ When a date would break the identity rule (Event, "Event identity is venue, date
 - **WHEN** a date has the Venue, date and start time of an Event another Organizer prepares
 - **THEN** it fails with FailedPrecondition and stores nothing
 
-### Requirement: A DRAFT Event left out of the edit loses its EventDraft
+### Requirement: A discovered event left out of the edit stays in the catalog
 
-Update SHALL discard the EventDraft of each DRAFT Event of the Series that is not given (EventDraft, "Discarding keeps what discovery found"), together with the rest of the edit.
+When Update discards the EventDraft of a DRAFT Event that is not given and that Event is in the catalog, the Event SHALL stay there with what discovery found (EventDraft, "Discarding keeps what discovery found").
 
 #### Scenario: Discovered event dropped from the series
 
@@ -69,6 +69,7 @@ Update SHALL take a Series, its title, type, source page, description and visibi
 - set the Series' title, type, source page, description and visibility, leaving its Organizer and cover image unchanged;
 - add each event given without an id as a new DRAFT Event with the given performers and the given per-account limit or 4;
 - set the Venue, date, times, per-account limit and performers of each given DRAFT Event in its EventDraft;
+- discard the EventDraft of each DRAFT Event of the Series that is not given;
 - set the open time and start time of each given PUBLISHED Event and the performers of its Concert, leaving its Venue, date and per-account limit unchanged.
 
 It SHALL fail with InvalidArgument, changing nothing, when a per-account limit breaks the Event rules, and with FailedPrecondition, changing nothing, when the Series does not exist or is not first-party, or when a given id is not an Event of the Series.
