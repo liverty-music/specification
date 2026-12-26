@@ -73,6 +73,10 @@ It SHALL keep the target's id and Venue. It SHALL announce nothing (no Concert.C
 - **WHEN** a series-wide discovered TicketSale belongs to the source's Series, and the target belongs to another Series
 - **THEN** the merge succeeds and the TicketSale is still series-wide for its own Series
 
+#### Scenario: Last event of a discovered series with a sale into a published event
+- **WHEN** the source is the only Event of a discovered Series with a TicketSale and the target is PUBLISHED
+- **THEN** the source's fans track the target, the source is gone, and the TicketSale stays with its Series without naming the target
+
 #### Scenario: Organizer's preparation kept
 - **WHEN** an Event with an EventDraft, a TicketStock and a Scanner is merged into a discovered Event
 - **THEN** the target has the EventDraft, the TicketStock and the Scanner, each with its id unchanged

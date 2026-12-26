@@ -14,7 +14,7 @@ When the ConcertCandidate collides and the resolution is publish as another show
 
 ### Requirement: Resolving against an event only an Organizer prepares
 
-When the ConcertCandidate collides with an Event that is not in the catalog, keep existing and adopt the candidate SHALL both store the ConcertCandidate in that Event at the Event's Venue (Concert.Create naming the Event), leaving its EventDraft unchanged, and remove the ConcertCandidate; no RejectedConcert is recorded, because fans see the ConcertCandidate's details. This replaces "Keep existing" and "Adopt the candidate" for such an Event, except that adopt the candidate SHALL fail with FailedPrecondition and change nothing when the ConcertCandidate's Venue is another one, because the EventDraft fixes the Venue.
+When the ConcertCandidate collides with an Event that is not in the catalog, keep existing and adopt the candidate SHALL both store the ConcertCandidate in that Event at the Event's Venue (Concert.Create naming the Event), leaving its EventDraft unchanged, and remove the ConcertCandidate; no RejectedConcert is recorded, because fans see the ConcertCandidate's details. This replaces "Keep existing", "Adopt the candidate" and "The Artist joins the Event as a performer" for such an Event, except that adopt the candidate SHALL fail with FailedPrecondition and change nothing when the ConcertCandidate's Venue is another one, because the EventDraft fixes the Venue.
 
 #### Scenario: Same concert as a prepared one
 - **WHEN** an admin chooses keep existing for a ConcertCandidate at 17:00 that collides with an Event only its Organizer knows at 18:00
