@@ -88,7 +88,7 @@ else a Won ResaleEntry
   UC->>CardAuthorization: Capture
   alt capture fails with FailedPrecondition
     UC->>ResaleEntry: RevertWin "card could not be charged"
-  else not charged by the event's start time
+  else not charged when admission opens
     UC->>CardAuthorization: Release
     alt release succeeds
       UC->>ResaleEntry: RevertWin "payment not completed before the show"

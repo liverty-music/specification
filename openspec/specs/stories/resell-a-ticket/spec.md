@@ -1,7 +1,7 @@
 # stories/resell-a-ticket Specification
 
 ## Purpose
-A fan who holds tickets of a seat type and cannot attend lists one through official resale (公式リセール) after that seat type sold out for the event, whether the tickets were bought first come or won in a lottery. Another fan applies for resale tickets of the seat type; a daily draw at 12:00 allocates the listed tickets to applications, the winning fan is charged face value and receives new tickets in their own name, and the listing fan is refunded the face value minus the 10% resale fee, while the Organizer is paid once per seat.
+A fan who holds tickets of a seat type and cannot attend lists one through official resale (公式リセール) after that seat type sold out for the event, whether the tickets were bought first come or won in a lottery. Another fan applies for resale tickets of the seat type; a daily draw at 12:00, and a last one 4 hours before the start time, allocates the listed tickets to applications, the winning fan is charged face value and receives new tickets in their own name, and the listing fan is refunded the face value minus the 10% resale fee, while the Organizer is paid once per seat.
 
 ```mermaid
 eventmodeling
