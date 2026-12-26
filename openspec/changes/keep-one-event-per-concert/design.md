@@ -77,7 +77,7 @@ The event's name in the request is an id the member chose from a list the server
 
 `Concert.Merge` is used by Series.Update and by the admin. It moves performers, TicketJourneys with `status_set_by`, TicketSale links, the EventDraft, TicketStocks and Scanners. A test reads every foreign key to `events` from the database catalog and fails when Merge neither moves nor refuses the table, so a table added later cannot be forgotten. `publishDraft`, `takeNewSlot`, `checkSlot`, `ClaimSlotPlan` and `SlotHolder` are deleted.
 
-A discovered Series may be left with a TicketSale and no Event when its last Event is merged into an Organizer's Event. That is allowed: the discovered sale describes a concert the Organizer now sells, and refusing would keep the member from correcting a start time. Concert.Delete leaves the same state.
+A discovered Series may be left with a TicketSale and no Event when its last Event is merged into a PUBLISHED or CANCELLED Event. That is allowed: the discovered sale describes a concert the Organizer now sells, and refusing would keep the member from correcting a start time. Concert.Delete leaves the same state. A target that is not in the catalog joins the source's Series instead, so that Series keeps an Event and its sales.
 
 Discarding an EventDraft never merges. When the Event without it would overlap another one, the Event takes the EventDraft's start time. **Rejected:** merging it into the other Event. The merge can be refused, which would block Organizer.Delete, and a cancelled or removed target would take the discovered concert with it.
 

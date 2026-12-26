@@ -9,8 +9,8 @@ Merge SHALL be the only way two Events become one. It SHALL take a source Event 
 - move the source's links to TicketSales to the target, except that a discovered TicketSale whose Series is not the target's loses its link to the source instead, and a sale's series-wide attribute never changes;
 - move the source's EventDraft with its TicketStocks and Scanners to the target;
 - add to the target's other listed venue names the source's names that the Event rule "Venue names a merge adds" gives;
-- fill the target's unknown start and open time from the source, unless the target has a publish state;
-- when only the source is in the catalog, put the target in it with the source's Series, listed venue name and times;
+- when both are in the catalog, fill the target's unknown start and open time from the source, unless the target has a publish state;
+- when only the source is in the catalog, put the target in it: the source's Series, listed venue name, start time and open time become the target Event's own, and the target's EventDraft stays as it is;
 - remove the source, leaving its Series in place when that Series is discovered.
 
 It SHALL keep the target's id and Venue. It SHALL announce nothing (no Concert.Created). It SHALL fail with NotFound when either Event does not exist, and SHALL refuse a source that is not mergeable into the target (Event, "Mergeable into another event") with that rule's error. Whether the source is the last Event of a Series with a TicketSale SHALL be judged on what is stored when the merge is made. It SHALL fail with Unavailable, changing nothing, rather than wait for another change that is writing the source's Series.
@@ -84,6 +84,11 @@ It SHALL keep the target's id and Venue. It SHALL announce nothing (no Concert.C
 #### Scenario: Target only its Organizer knows
 - **WHEN** a discovered Event listed "Zepp Haneda" is merged into an Event that is not in the catalog
 - **THEN** the target is in the catalog under the source's Series, listed "Zepp Haneda", with its EventDraft unchanged
+- **AND** fans see the source's start time, or none when the source has none, whatever the EventDraft's start time is
+
+#### Scenario: Target only its Organizer knows and a discovered sale
+- **WHEN** the source is the only Event of a discovered Series with a TicketSale that names it, and the target is not in the catalog
+- **THEN** the merge succeeds, the target is the Event of that Series, and the TicketSale names the target
 
 #### Scenario: Who set the status is kept
 - **WHEN** a fan's TicketJourney of the source is Applied, set by the platform, and the fan has none for the target
