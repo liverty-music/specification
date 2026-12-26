@@ -32,8 +32,9 @@ enum ResaleListingStatus {
   // a concrete status.
   RESALE_LISTING_STATUS_UNSPECIFIED = 0;
 
-  // Offered for resale and open: before its close time and not yet sold. A daily
-  // resale draw may allocate it to a ResaleEntry. The fan may withdraw it while
+  // Offered for resale and not yet sold, either open (before its close time) or
+  // being sold, which can last past the close time. A daily resale draw may
+  // allocate it to a ResaleEntry. The fan may withdraw it while it is open and
   // no draw has allocated it, or the entry it was allocated to is LOST.
   RESALE_LISTING_STATUS_LISTED = 1;
 
