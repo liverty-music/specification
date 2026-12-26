@@ -118,6 +118,8 @@ RemoveSeries checks and deletes under the locks that Checkout.Commit, LotteryEnt
 
 **No new Organizer status**, although `close-check-write-gaps` expected one. A status "deleting" would keep purchases out between the check and the removal. With both in one transaction there is no "between". A deactivated Organizer without Series is the state a deletion leaves when it stops, and Delete is offered for it already.
 
+**The workflow worker may find and delete an Organization.** Only the worker runs workflows, so Organization.Delete, which the admin console API called until now, is its step. The identity service's allowlist for the worker gains `OrganizationService/Get` and `Delete` (`components/infrastructure/backend/process/identity-provider-credentials`); it still refuses Create, Provision and DeactivateIdentities. The cost: a worker that is taken over could delete any Organization. The NetworkPolicy already lets the worker reach the identity service.
+
 The Organizer row goes last because a new Organizer adopts an Organization that has its short name; if the name were free earlier, the new Organizer could adopt the Organization that is about to be removed.
 
 ### 8. Writes that check first

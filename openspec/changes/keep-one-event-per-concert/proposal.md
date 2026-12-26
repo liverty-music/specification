@@ -39,6 +39,7 @@ Production has no Organizer yet, so the change is made before the first one star
 - `components/entity/discovered-series/filter-new-series`, `components/usecase/concert/search-new-concerts` (Purpose), `components/usecase/concert/create-from-discovered` (Purpose): evidence for a second concert of the day.
 - `components/usecase/concert-candidate/approve` (Purpose): the third answer, and what adopting takes.
 - `components/usecase/organizer/delete` (Purpose), `components/infrastructure/admin/web/route/organizers`: the order of the deletion, and a deletion still running.
+- `components/infrastructure/backend/process/identity-provider-credentials`: the workflow worker finds and deletes the Organization of an Organizer being deleted.
 - `components/adapter/admin/api/rpc/concert`, `components/infrastructure/admin/web/route/artist-concerts`, `components/infrastructure/admin/web/route/approval-queue`: merge and the third answer.
 - `components/infrastructure/organizer/web/route/concert-editor`, `components/infrastructure/organizer/web/route/event`: the question, and the end of the conflict at publish.
 - `stories/publish-an-organizer-concert`, `stories/review-concert-candidates`, `stories/discover-new-concerts`, `stories/retire-an-organizer`.
