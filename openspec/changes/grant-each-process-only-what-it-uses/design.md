@@ -1,0 +1,171 @@
+## Context
+
+See proposal.md, "Why". Terms used throughout:
+
+- **Process**: one program deployed as an API server, the workflow worker or a CronJob. There are 14 that use PostgreSQL. `official-page-check` is a second CronJob of the program `concert-discovery` and shares its identity; the candidate of the fan API shares the identity of `fan-api`.
+- **Database user**: the login Cloud SQL creates for a Google service account (`fan-api@liverty-music-prod.iam`).
+- **Database role**: a role without login that holds privileges (`fan_api`). New in this change.
+
+Facts the design rests on, checked on 2026-12-26 against backend `ca6db82c`, cloud-provisioning `0f1c8888`, the source of DBOS Transact Go v1.11.0 (the version in `go.mod`) and production (read-only):
+
+| Fact | Evidence |
+|---|---|
+| `fan-api`, `admin-console-api`, `workflow-worker` and `backend-app` read 58 tables of schema `app` and write 57 | ACLs in production |
+| Those four and `organizer-console-api` hold every privilege, `TRUNCATE` included, on all 15 tables of schema `dbos`, and default privileges give them the same on future tables | ACLs and default ACLs in production |
+| Every service account, `zitadel` included, reads schema `musicbrainz` | ACLs in production |
+| `reception-api` and `artist-hero-mirror` already hold only what they use | ACLs compared with the need worked out below |
+| 9 CronJobs run as `backend-app`: 8 programs, one of them twice | `serviceAccountName` in the CronJob manifests |
+| Grants name roles by pattern (`LIKE 'fan-api@%.iam'`), so a role created after the migration gets nothing and no error | migrations `20260817010000` and later |
+| Every API process starts the servers of all four APIs and the webhook server | `cmd/api/main.go` `startServers` |
+| Each API's probes, health checks and Services use only its own port | manifests under `k8s/namespaces/backend/base` |
+| Outside the worker, the code only starts workflows and waits for results; nothing calls `Workflows.Send` or `Workflows.Cancel` | `internal/usecase` |
+| A database role with only `EXECUTE` on a `SECURITY DEFINER` function can start a workflow | `app.record_announcements`, in production since `deliver-events-through-dbos` |
+| Cloud SQL assigns custom database roles to service account users, on creation and later; the role has to exist first | [Cloud SQL docs](https://cloud.google.com/sql/docs/postgres/add-manage-iam-users); `databaseRoles` of `gcp.sql.User` in the installed `@pulumi/gcp` 10.6.0 |
+| PUBLIC holds no privilege on any object in the database `zitadel` | ACLs in production |
+
+**Experiment 1: can the need be worked out from the code?** A throwaway program followed the calls from the start of each process (Go SSA form), collected the SQL constants it reaches, and had PostgreSQL plan each statement. The plan lists for every table the privileges PostgreSQL will check, by column for `UPDATE`. It takes about 5 seconds for the 14 processes. For `reception-api` the result equals the grants in production, which were written by hand. What it could not resolve: the table names of `COPY` in `musicbrainz-import` and the `DELETE` statements the same job reads from a list. Number of tables each process needs:
+
+| Process | Reads or writes | Of these, writes or locks |
+|---|---|---|
+| `workflow-worker` | 56 | 36 |
+| `fan-api` | 47 | 20 |
+| `admin-console-api` | 45 | 27 |
+| `organizer-console-api` | 26 | 14 |
+| `sales-phase-discovery` | 14 | 5 |
+| `sales-reminders` | 9 | 0 |
+| `artist-refresh`, `official-site-refresh` | 8 each | 2 each |
+| `reception-api` | 7 | 4 |
+| `concert-discovery` | 6 | 1 |
+| `artist-image-sync` | 3 | 1 |
+| `artist-hero-mirror`, `venue-coordinates-refresh` | 1 each | 1 each |
+| `musicbrainz-import` | incomplete, see above | |
+
+**Experiment 2: starting a workflow through a function.** On the local PostgreSQL, with this repository's worker and roles that hold only `EXECUTE`: the allowed role starts a workflow and reads its result; a second start of the same id runs nothing; the other role is refused with SQLSTATE 42501 for the function, for the shared helper and for schema `dbos`, and gets no row for the result. The trace continues when the function writes it to `workflow_status.attributes`. The error code survives when `runFailure` offers DBOS its portable form (decision 4).
+
+## Goals / Non-Goals
+
+**Goals**
+
+- The grants in PostgreSQL are the only list of who may do what. No second list in Go, no allow-list table, no role check written by hand.
+- What a process holds is derived from its code and cannot drift from it.
+
+**Non-Goals**
+
+- Limiting `SELECT` by column, or rows by owner (row-level security). A process that serves all fans reads all fans.
+- Limiting which announcements a process may record. `app.record_announcements` fixes the workflow; its subject is the caller's.
+- Revoking `CONNECT` from PUBLIC. After this change a foreign user finds no object it may use in either database.
+- The role of the owner's personal login (`app_writer` and read access), which stays as it is.
+
+## Decisions
+
+### 1. Migrations define a role for each process; Pulumi says who has it
+
+A migration creates 14 roles named after the processes (`fan_api`, `venue_coordinates_refresh`, ...), without login, and grants the privileges to them. Pulumi creates the database users and assigns each its role with `databaseRoles`.
+
+So a grant is one plain statement, `GRANT SELECT, INSERT ON app.orders TO fan_api`, which works the same in production, CI and on a laptop. A new process needs its role in a migration first, and Pulumi fails when the role does not exist, instead of leaving a user without privileges.
+
+Alternatives:
+
+- **Keep granting to the database users by name pattern.** A user created after the migration silently gets nothing, and each grant needs a loop.
+- **Assign the roles in a migration as well**, as `app_writer` is for the owner. It keeps the pattern, and with it the silent miss.
+
+Not verified: whether Cloud SQL, when it replaces the roles of an existing user, keeps the membership in `cloudsqliamserviceaccount`, which that user has today. Losing it could break the login. The provider sends `revokeExistingRoles: true` on such an update. So the first `pulumi up` changes only one existing user, `artist-hero-mirror` (one run a day), beside the new users, and the others follow after it is checked.
+
+### 2. The rule for a grant
+
+| Use in the code | Grant |
+|---|---|
+| reads a table | `SELECT` on the table |
+| inserts, deletes | `INSERT`, `DELETE` on the table |
+| updates | `UPDATE` on the columns it sets |
+| only locks rows (`FOR UPDATE`, `FOR SHARE`) | `UPDATE` on the key column, the least PostgreSQL accepts |
+| calls a function | `EXECUTE` on it |
+
+No default privileges for any process, and nothing for PUBLIC in the schemas `app`, `dbos` and `musicbrainz`, functions included.
+
+One exception: the SQL on schema `dbos` belongs to a library. `workflow_worker` gets `SELECT`, `INSERT`, `UPDATE` and `DELETE` on all its tables, and the test checks that no other process has any. The admin subcommands of the worker (`workflow list`, `resume`, `fork`, `delete`) need no more.
+
+### 3. A process starts a workflow through a function of that workflow
+
+For each workflow that is started outside the worker, a migration creates `app.start_<workflow>` (`app.start_refund_order`). It is `SECURITY DEFINER` with a fixed `search_path`, fixes the workflow's name, its application and its version, and calls the documented `dbos.enqueue_workflow`. The id, the input, the queue, the deadline, the delay, the priority, the partition key and the trace are arguments. The functions share one helper that no process may execute. `app.read_workflow_result(id)` returns the state, output and error of a workflow only when the caller may execute its start function.
+
+| Process | Workflows it starts |
+|---|---|
+| `fan-api` | `change-follow-plan`, `confirm-lottery-entry`, `confirm-resale-entry`, `delete-user`, `issue`, `record-passkey-change`, `reissue-email-verification`, `respond-dispute`, `send-passkey-recovery-link`, `settle-dispute`, `sync-follow-plan` |
+| `admin-console-api` | `delete-user`, `deliver-notification`, `refund-order` |
+| `organizer-console-api` | `send-sign-in-links` |
+| `concert-discovery` | `search-concerts` |
+| `sales-reminders` | `deliver-reminder` |
+| `reception-api`, the other jobs | none |
+
+The implementation confirms this list with the test of decision 6.
+
+Outside the worker, `usecase.Workflows` gets an implementation on these functions, and the DBOS client goes. That also frees the connection each client holds for `LISTEN`, three in total. `Send` and `Cancel` have no caller and are removed from the interface.
+
+Alternatives:
+
+- **One function with a table of who may start what.** A second list of rights beside the grants, checked by code of our own.
+- **Row-level security on the DBOS tables.** Policies on tables a library owns and changes; the client's insert also needs `SELECT` and `UPDATE`, and the inputs lie in a second table.
+- **Taking only `DELETE` and `TRUNCATE` away.** The process could still start any workflow, which is the danger.
+
+### 4. A failure keeps its code in both formats of DBOS
+
+`dbos.enqueue_workflow` records a run in the portable JSON format, in which DBOS keeps only the message of an error it does not know. `runFailure` therefore implements `As(**dbos.PortableWorkflowError)` and passes its code and message in that form. Reading turns them back into the same `apperr` error, also when a resumed run reads a recorded step.
+
+Runs started by the worker, and those from before this change, are in the Go format. The reader of results handles both, because an API can wait for a run of either kind: a repeated refund request finds the run of the first one.
+
+### 5. Each API process starts one server
+
+`API_WORKLOAD` already names the API of the process. `startServers` starts the server of that API, and the webhook server only for `fan`. On a laptop, where it is empty, all of them start as today. Without this, the need of every API process would be the sum of all four.
+
+### 6. The test compares need and grant in both directions
+
+Experiment 1 becomes a test of the backend repository. For each process it collects the statements the process can reach, reads the needed privileges from PostgreSQL's plan on a freshly migrated database, and compares them with the privileges of its role. It fails for
+
+- a missing privilege, printing the `GRANT` to add and the function that needs it;
+- a surplus privilege, printing the `REVOKE`;
+- a statement whose text it cannot work out. The few that exist today (`COPY` targets, statements read from a list, a status update built from parts) are rewritten so that it can;
+- any privilege for PUBLIC, any default privilege for a process, and any process other than `workflow_worker` on schema `dbos`.
+
+**One list for the time between migration and release.** A migration runs on merge, before the images change. A privilege that only the running release still uses therefore stays until the next release. Such privileges are listed in the test with the reason; an entry that is no longer surplus fails the test, so the list empties itself.
+
+The analysis can count code a process reaches only in theory. That grants slightly more than needed, never less. If a call goes through reflection or an interface it does not follow, a needed privilege would be missed; the alert of decision 7 covers that.
+
+Alternative: run the existing integration tests under each process's role. It finds a missing privilege only where a test covers the statement, and a surplus one never.
+
+### 7. An alert for a refused statement
+
+The test cannot see production: which role a user has is set by Pulumi. PostgreSQL logs every refusal (`permission denied for ...`) with the user name in Cloud Logging. A log-based alert on these entries, for users that end in `.iam`, tells an admin within 10 minutes. It is the check on the revocation, and later the sign that a process tries something outside its work.
+
+### 8. One identity for each job
+
+Each of the 8 programs that run as `backend-app` gets a service account, a Kubernetes service account and a database user of the same name. Google Cloud roles are given by use too: only the jobs that call Vertex AI get `aiplatform.user`. `backend-app` goes last.
+
+### Preview
+
+No. The preview hostname shows the fan app, and nothing in it changes. It has no jobs, no worker and no other API, which is where a mistake would show. CI (decision 6), the Stripe Sandbox E2E and the checks of the migration plan cover the change.
+
+### Approval before archive
+
+Yes. The change alters authorization in the production database for every process.
+
+## Risks / Trade-offs
+
+- [A privilege is missing and a process fails after the revocation] → the test before the merge, the alert after it, and a run of each job by hand. The repair is one `GRANT` migration, applied on merge in minutes. The product has no users yet.
+- [Replacing the roles of an existing user breaks its login] → one daily job goes first (decision 1). The repair is to assign the role with `GRANT` in a migration.
+- [An `app.start_` function is `SECURITY DEFINER`] → fixed `search_path`, qualified names, no dynamic SQL, `EXECUTE` revoked from PUBLIC, checked by the test.
+- [An upgrade of DBOS changes `enqueue_workflow` or the attributes column] → the workflow tests run the functions against the migrated schema of the module's version.
+- [Every new use of a table needs a grant in a migration] → that is the purpose. The test prints the statement to paste.
+
+## Migration Plan
+
+Old and new privileges exist side by side until every process runs on its new role. Until step 7 every step can be undone by going back to the previous image or manifest.
+
+1. backend: the migration creates the roles, their grants and the functions. Nobody has the roles yet, so nothing changes. The test lands with it. No release yet.
+2. cloud-provisioning, owner's `pulumi up`: the 8 new identities with their roles, `artist_hero_mirror` for its existing user, and the alert. Check the memberships and the next login of `artist-hero-mirror`.
+3. cloud-provisioning, owner's `pulumi up`: the roles for the users of the four APIs and the worker.
+4. backend: release the code that starts workflows through the functions and one server for each API process. It needs step 3.
+5. cloud-provisioning: the CronJobs switch to their own identities. Run each job once by hand.
+6. Check in production that every user has its role and that nobody signs in as `backend-app` any more.
+7. backend: a migration revokes every privilege granted directly to a service account's user in the three schemas, the default privileges and what PUBLIC holds. Run each job again and use each API. Rollback: a migration that grants what is missing.
+8. cloud-provisioning, owner's `pulumi up`: remove `backend-app`.
