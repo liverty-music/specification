@@ -173,3 +173,10 @@ The migration stops when a row it does not know breaks the constraint; the pair 
 - `SeriesRepository.Update` locks the TicketStocks of every Event of the Series before the events. A save that moves a PUBLISHED Event onto a discovered one deadlocked with a purchase when it locked only the stocks of the drafts.
 - Until migration 2 runs, the former unique index also refuses two Events only their Organizer knows at one Venue on one date without a start time.
 - backend v1.197.0 (backend#1145) is in production; `atlasmigration/backend-migration` reports `20261226150000` applied.
+
+## Findings while implementing the frontend
+
+- A new concert's first date starts with 開場 17:00 and 開演 19:00, which the member did not enter. Kept as they are, a discovered concert's start time could never fill the date, and 別の公演です would be offered against 19:00. The editor therefore empties these untouched prefills when it first shows the question, and fills the date's empty times after この公演です.
+- A FailedPrecondition from Create or Update does not say why. The editor reads the discovered concerts again; with no question to answer it says that the venue and date already have a concert, unless a published start time changed, where the message names both causes.
+- The concert page had the same publish message about a used slot (`route/concert`), so its requirement is in this change too.
+
