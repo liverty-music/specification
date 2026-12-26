@@ -43,7 +43,7 @@
 - [x] 6.2 Owner: create the three live restricted keys with access policies and store them in ESC from files
 - [x] 6.3 Prepare the Kubernetes pull request (`STRIPE_MODE=live`, `pk_live_…`; liverty-music/cloud-provisioning#948) and the pull request with the live `stripeDefaultPaymentMethodConfigurationId` (liverty-music/cloud-provisioning#947); merge the latter only once the live keys are in ESC and its preview passes, right before 6.4. A test keeps the former from merging with the sandbox's plan ids (liverty-music/cloud-provisioning#949)
 - [x] 6.4 Owner: unprotect the webhook endpoint and run the prod `pulumi up` from a preview that shows exactly the seven replacements of the runbook
-- [x] 6.5 Put the new Price and billing portal ids into the Kubernetes pull request and merge it at once; verify read-only that every backend Pod started with `STRIPE_MODE=live` and that the Plan screen offers HALL and ARENA
+- [ ] 6.5 Put the new Price and billing portal ids into the Kubernetes pull request and merge it at once; verify read-only that every backend Pod started with `STRIPE_MODE=live` and that the Plan screen offers HALL and ARENA
 - [ ] 6.6 Owner: buy HALL with a real card, open the billing page, change to ARENA, return to LIVE HOUSE, then refund and cancel in the Dashboard; verify that the fan's plan followed each step, that the webhook deliveries are all 2xx, that a receipt in Japanese arrived and that the card statement name is right
 - [ ] 6.7 Owner: delete the production webhook endpoint in the sandbox, then cancel the two subscriptions there at once, and rename the sandbox to `staging`; record the live settings and the date in the runbook's table
 
