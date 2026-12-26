@@ -21,7 +21,8 @@ import "liverty_music/entity/v1/series.proto";
 // admin audience, so the service name carries no role qualifier and the two
 // ConcertService definitions are distinguished by package alone.
 //
-// A published concert can be listed and, if it was approved in error, deleted.
+// A published concert can be listed, merged with another that turned out to be
+// the same, and, if it was approved in error, deleted.
 // The review of discovered concerts before publication is on
 // liverty_music.rpc.admin.concert_candidate.v1.ConcertCandidateService.
 //
@@ -42,10 +43,10 @@ service ConcertService {
 
   // ListByArtist returns every concert one Artist performs in, oldest first,
   // so an admin can refund and delete them. It includes past concerts,
-  // CANCELLED ones and those of an UNLISTED Series, and leaves out DRAFT
-  // events. The response carries each referenced Series and Artist once, as
-  // on List. An Artist who performs in no concert, or an id no Artist has,
-  // yields an empty list.
+  // CANCELLED ones and those of an UNLISTED Series, and leaves out events that
+  // are not in the catalog, which only their Organizer knows. The response
+  // carries each referenced Series and Artist once, as on List. An Artist who
+  // performs in no concert, or an id no Artist has, yields an empty list.
   //
   // Possible errors:
   // - UNAUTHENTICATED: The request carries no valid sign-in.
@@ -69,8 +70,13 @@ service ConcertService {
   // are removed too; a discovered Series and its discovered sales stay.
   // Everything is removed together or not at all.
   //
+  // An event that an Organizer is preparing is taken out of the catalog instead:
+  // what fans saw, their ticket journeys and its links to ticket sales are
+  // removed, and the Organizer keeps the DRAFT event with its ticket stocks and
+  // scanners.
+  //
   // Nothing records the event's venue, date and start time: a later discovery
-  // or publish at that slot creates a new event. The operation is idempotent:
+  // or publish there creates a new event. The operation is idempotent:
   // deleting an event that no longer exists succeeds and changes nothing.
   //
   // Possible errors:
@@ -80,6 +86,40 @@ service ConcertService {
   // - FAILED_PRECONDITION: A purchase of the event is still live; nothing is
   //   removed.
   rpc Delete(DeleteRequest) returns (DeleteResponse);
+
+  // ListMergeTargets returns the concerts one concert may be the same as: the
+  // other concerts on its local date that are at its venue or at which one of
+  // its artists performs, once each, earliest first. The response carries each
+  // referenced Series and Artist once, as on List.
+  //
+  // Possible errors:
+  // - UNAUTHENTICATED: The request carries no valid sign-in.
+  // - PERMISSION_DENIED: The caller is not a member of the admin organization.
+  // - INVALID_ARGUMENT: The event_id is missing or malformed.
+  // - NOT_FOUND: No concert has the id.
+  rpc ListMergeTargets(ListMergeTargetsRequest) returns (ListMergeTargetsResponse);
+
+  // Merge makes one concert of two: it removes the source and keeps the target
+  // with the target's id and venue. Everything that refers to the source moves
+  // to the target: performers, fans' ticket journeys (a fan who tracks both
+  // keeps the target's), ticket sale links, and what an Organizer is preparing
+  // with its ticket stocks and scanners. Nothing is announced. Venues and start
+  // times may differ; the local date may not.
+  //
+  // Possible errors:
+  // - UNAUTHENTICATED: The request carries no valid sign-in.
+  // - PERMISSION_DENIED: The caller is not a member of the admin organization.
+  // - INVALID_ARGUMENT: An event id is missing or malformed, the two are the
+  //   same event, or they are on different local dates.
+  // - NOT_FOUND: One of the two events does not exist.
+  // - FAILED_PRECONDITION: Nothing changes when the source is PUBLISHED or
+  //   CANCELLED; when an Organizer is preparing the source and the target is
+  //   also being prepared, is PUBLISHED or CANCELLED, or is at another venue;
+  //   or when a discovered target would leave the ticket sales of the source's
+  //   discovered Series with no event.
+  // - UNAVAILABLE: Another change was writing the same records; nothing
+  //   changes, so the call can be repeated.
+  rpc Merge(MergeRequest) returns (MergeResponse);
 }
 
 // ListRequest is the request for retrieving all published concerts. It takes no
@@ -125,6 +165,37 @@ message ListResponse {
   // first refer to them.
   repeated entity.v1.Artist artists = 3;
 }
+
+// ListMergeTargetsRequest names the concert to find merge targets for.
+message ListMergeTargetsRequest {
+  // Required. The concert's event id.
+  entity.v1.EventId event_id = 1 [(buf.validate.field).required = true];
+}
+
+// ListMergeTargetsResponse contains the concerts the named one may be the same
+// as, with the Series and Artists they refer to.
+message ListMergeTargetsResponse {
+  // The candidate concerts, earliest first.
+  repeated entity.v1.Concert concerts = 1;
+
+  // Every Series the concerts refer to, as on ListResponse.
+  repeated entity.v1.Series series = 2;
+
+  // Every Artist the concerts refer to, as on ListResponse.
+  repeated entity.v1.Artist artists = 3;
+}
+
+// MergeRequest names the concert to remove and the concert to keep.
+message MergeRequest {
+  // Required. The concert to remove, merged into the target.
+  entity.v1.EventId source_event_id = 1 [(buf.validate.field).required = true];
+
+  // Required. The concert to keep.
+  entity.v1.EventId target_event_id = 2 [(buf.validate.field).required = true];
+}
+
+// MergeResponse is empty: the caller reads the list again.
+message MergeResponse {}
 
 // DeleteRequest identifies the published concert to delete by its event id.
 message DeleteRequest {

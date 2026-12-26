@@ -1,0 +1,61 @@
+syntax = "proto3";
+
+// Package liverty_music.rpc.organizer.concert.v1 provides the organizer-facing
+// ConcertService, with which a member preparing a concert looks up what fans
+// already see at a place on a date. Authoring is on
+// liverty_music.rpc.organizer.series.v1.SeriesService.
+package liverty_music.rpc.organizer.concert.v1;
+
+import "buf/validate/validate.proto";
+import "liverty_music/entity/v1/artist.proto";
+import "liverty_music/entity/v1/concert.proto";
+import "liverty_music/entity/v1/entity.proto";
+import "liverty_music/entity/v1/series.proto";
+import "liverty_music/entity/v1/venue.proto";
+
+// ConcertService reads the discovered Concerts for the caller's own Organizer.
+// The caller's Organizer is resolved from the token, with the same
+// organizer-console sign-in checks as the organizer VenueService; failures
+// that would concern another org never reveal whether such an Organizer exists.
+service ConcertService {
+  // ListByPlace returns the discovered concerts at a map place on a local date,
+  // so the member can say whether the date being prepared is one of them; the
+  // answer goes into
+  // liverty_music.rpc.organizer.series.v1.EventDraft.discovered_event_id.
+  // Concerts an Organizer is already preparing, and PUBLISHED or CANCELLED
+  // ones, are left out. Concerts are ordered by start time, those without one
+  // last. A place no Venue holds yields an empty list. A Series never carries
+  // its share token.
+  //
+  // Possible errors:
+  // - INVALID_ARGUMENT: The place id or the date is missing or malformed.
+  // - PERMISSION_DENIED: The caller lacks the organizer-console role, or no
+  //   Organizer is linked to the caller's Organization or it is provisioning.
+  //   Non-revealing.
+  // - FAILED_PRECONDITION: The caller's own Organizer has been deactivated.
+  // - UNAUTHENTICATED: The request lacks valid authentication credentials.
+  rpc ListByPlace(ListByPlaceRequest) returns (ListByPlaceResponse);
+}
+
+// ListByPlaceRequest names the place and date the member is preparing.
+message ListByPlaceRequest {
+  // Required. The place id of the candidate the member picked from
+  // liverty_music.rpc.organizer.venue.v1.VenueService.Search.
+  entity.v1.PlaceId place_id = 1 [(buf.validate.field).required = true];
+
+  // Required. The calendar date in the venue's local timezone.
+  entity.v1.LocalDate local_date = 2 [(buf.validate.field).required = true];
+}
+
+// ListByPlaceResponse contains the discovered concerts there with the Series and
+// Artists they refer to.
+message ListByPlaceResponse {
+  // The discovered concerts, earliest first.
+  repeated entity.v1.Concert concerts = 1;
+
+  // Every Series the concerts refer to, once each.
+  repeated entity.v1.Series series = 2;
+
+  // Every Artist the concerts refer to, once each.
+  repeated entity.v1.Artist artists = 3;
+}

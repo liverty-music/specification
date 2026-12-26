@@ -49,22 +49,27 @@ service ConcertCandidateService {
   // no longer exists succeeds without creating a duplicate.
   //
   // Approve is two-phase for duplicate events. The ConcertCandidate collides
-  // with an existing event at its resolved venue and date that has the same
-  // start time (or both have none), with any event there that has a start time
-  // when the ConcertCandidate has none, and, when it has a start time, with an
-  // event of its own artist on that date with the same start time at another
-  // venue, and, when it has a start time, with an Organizer's event of its
-  // artist at the venue and date that has none. When it collides and the request's `resolution` is unset, the
-  // response carries a `DuplicateConflict` (the existing event's display fields
-  // plus the ConcertCandidate) and NO state is mutated; the reviewer then
-  // re-invokes Approve with a `resolution` of `RESOLUTION_KEEP_EXISTING` or
-  // `RESOLUTION_ADOPT_CANDIDATE`. Both resolutions keep the one existing event
-  // and make the ConcertCandidate's artist one of its performers, unless the
-  // event belongs to an Organizer, whose performers stay as they are; the
-  // listed venue name that the event does not show is kept as one of its other
-  // listed venue names. An Organizer's event keeps its listed venue name and
-  // times, so only RESOLUTION_KEEP_EXISTING (or Reject) applies to it. A non-duplicate approval publishes normally regardless
-  // of the `resolution` value.
+  // with every event at its resolved venue and date and every event of its
+  // artist on that date, including one only an Organizer is preparing, because
+  // only the reviewer can tell a second concert of the day from the same
+  // concert listed differently. The one exception: a discovered event of its
+  // own artist at the venue that has no start time, with no other event at the
+  // venue and date or of the artist on the date, takes the ConcertCandidate's
+  // start time.
+  //
+  // When it collides and the request's `resolution` is unset, the response
+  // carries a `DuplicateConflict` (the existing event's display fields, whether
+  // a second event could exist beside it, and the ConcertCandidate) and NO state
+  // is mutated; the reviewer then re-invokes Approve with a `resolution`.
+  // `RESOLUTION_KEEP_EXISTING` and `RESOLUTION_ADOPT_CANDIDATE` keep the one
+  // existing event and make the ConcertCandidate's artist one of its
+  // performers, unless the event belongs to an Organizer, whose performers stay
+  // as they are. `RESOLUTION_PUBLISH_SEPARATELY` adds a second event. An
+  // Organizer's published event keeps its listed venue name and times, so
+  // RESOLUTION_ADOPT_CANDIDATE does not apply to it. Against an event only an
+  // Organizer is preparing, both keeping and adopting publish the
+  // ConcertCandidate in that event. A non-duplicate approval publishes normally
+  // regardless of the `resolution` value.
   //
   // Approve also settles the venue's area and time zone: the request's
   // admin_area and time_zone take precedence over the candidate's, and both
@@ -79,9 +84,16 @@ service ConcertCandidateService {
   //   time zone (given or discovered) is not one of the area's country's zones
   //   or differs from the Area's own zone, or the area or the time zone is
   //   still unknown.
-  // - FAILED_PRECONDITION: The resolution is RESOLUTION_ADOPT_CANDIDATE and
-  //   the existing event is an Organizer's, whose listed venue name and
-  //   times are not changed.
+  // - FAILED_PRECONDITION: Nothing changes and the ConcertCandidate is kept
+  //   when
+  //   - the resolution is RESOLUTION_ADOPT_CANDIDATE and the existing event is
+  //     an Organizer's published or cancelled one, whose listed venue name and
+  //     times are not changed; an Organizer is preparing it and the
+  //     ConcertCandidate's venue is another one; or another event is in the
+  //     way of its new venue or start time;
+  //   - the resolution is RESOLUTION_PUBLISH_SEPARATELY and no second event can
+  //     exist: the two are at one venue and have the same start time, or one of
+  //     them has none.
   // - UNAVAILABLE: The concert could not be stored just now, for example
   //   because another change was writing the same records. The
   //   ConcertCandidate is kept, so it can be approved again.
@@ -182,7 +194,7 @@ enum Resolution {
   // DuplicateConflict without mutating state; otherwise it publishes normally.
   RESOLUTION_UNSPECIFIED = 0;
 
-  // Keep the existing event's listed venue name and times: record the
+  // Keep the existing event's venue, listed venue name and times: record the
   // ConcertCandidate as a RejectedConcert with a duplicate reason (attributed to
   // the calling reviewer), keep the ConcertCandidate's listed venue name as one
   // of the event's other listed venue names, make the ConcertCandidate's artist
@@ -190,22 +202,26 @@ enum Resolution {
   // ConcertCandidate.
   RESOLUTION_KEEP_EXISTING = 1;
 
-  // Adopt the ConcertCandidate's display representation: show its listed venue
-  // name on the existing event, keeping the replaced name as one of the event's
-  // other listed venue names, and fill the event's start and open time only
-  // where unknown, leaving venue identity (venue_id, place_id) and the shared
-  // series title untouched; make the ConcertCandidate's artist a performer of
-  // the event, then remove the ConcertCandidate. Refused for an Organizer's
-  // event, which keeps its listed venue name and times.
+  // Adopt the ConcertCandidate: give the existing event its venue, its listed
+  // venue name (keeping the replaced name as one of the event's other listed
+  // venue names) and the start and open time it has, leaving the event's id and
+  // the shared series title untouched; make the ConcertCandidate's artist a
+  // performer of the event, then remove the ConcertCandidate. A replaced start
+  // time is recorded so that a source still showing it stages nothing. Refused
+  // for an Organizer's published or cancelled event.
   RESOLUTION_ADOPT_CANDIDATE = 2;
+
+  // Publish the ConcertCandidate as another show: add it as a second concert
+  // and leave the existing event unchanged. Possible only when
+  // DuplicateConflict.separate_show_possible is true.
+  RESOLUTION_PUBLISH_SEPARATELY = 3;
 }
 
-// ExistingEvent is the display-field preview of an already-published event that
-// a ConcertCandidate collides with. It carries only what the reviewer needs to
-// choose a resolution; venue identity is intentionally omitted because
-// reconciliation never changes it.
+// ExistingEvent is the display-field preview of the event a ConcertCandidate
+// collides with, in the catalog or being prepared by an Organizer. It carries
+// only what the reviewer needs to choose a resolution.
 message ExistingEvent {
-  // The unique identifier of the already-published event.
+  // The unique identifier of the existing event.
   entity.v1.EventId event_id = 1 [(buf.validate.field).required = true];
 
   // The descriptive title of the existing event (from its shared series).
@@ -228,11 +244,11 @@ message ExistingEvent {
   entity.v1.OpenTime open_time = 6;
 }
 
-// DuplicateConflict describes a ConcertCandidate that maps onto an
-// already-published event, offering the reviewer both records so they can
+// DuplicateConflict describes a ConcertCandidate that collides with an existing
+// event, offering the reviewer both records so they can
 // choose a resolution.
 message DuplicateConflict {
-  // The already-published event the ConcertCandidate collides with.
+  // The existing event the ConcertCandidate collides with.
   ExistingEvent existing = 1 [(buf.validate.field).required = true];
 
   // The ConcertCandidate the reviewer proposed to publish.
@@ -242,6 +258,11 @@ message DuplicateConflict {
   // concert_candidate.
   reserved 2;
   reserved "staged";
+
+  // Whether a second event could exist beside the existing one: they are at
+  // different venues, or both start times are known and differ. When false,
+  // RESOLUTION_PUBLISH_SEPARATELY is refused.
+  bool separate_show_possible = 4;
 }
 
 // ApproveRequest identifies the ConcertCandidate to publish and, on a second
