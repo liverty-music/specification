@@ -1,13 +1,17 @@
 ---
 name: change-workflow
 description: >-
-  The steps of a liverty-music OpenSpec change around /opsx:propose, /opsx:apply and the archive: worktree, plan PR, one session per repository, handover, close-out. Use it before /opsx:propose writes any file, right after it has written the artifacts, and when your task says you are one of the sessions of a change.
+  The steps of a liverty-music OpenSpec change around /openspec-propose, /openspec-apply-change and the archive: worktree, plan PR, one session per repository, handover, close-out. Use it before /openspec-propose writes any file, right after it has written the artifacts, and when your task says you are one of the sessions of a change.
 ---
 
 # Change workflow
 
-The owner types `/opsx:propose`. Everything else runs by itself and stops only where the workspace
+The owner types `/openspec-propose`. Everything else runs by itself and stops only where the workspace
 `CLAUDE.md` ("When to stop") says so.
+
+What belongs to a fixed point of the change (creating it, starting or finishing its implementation, archiving it)
+is a lifecycle action in `specification/openspec/config.yaml`; `openspec instructions` hands it to you at that
+point, and you follow it. This skill has the rest: publishing the plan, the sessions and the handover between them.
 
 ```
 parent session            propose -> plan PR + review + HTML page (in parallel) -> owner's OK -> merge
@@ -27,15 +31,15 @@ Write these as literal values in every command; shell variables and `cd` do not 
 | Name | Value |
 |---|---|
 | `<repos>` | the directory that holds the four repositories |
-| `<store>` | `<repos>/specification`, the registered store. It stays on `main` and only follows `origin/main`. Nothing is written there |
+| `<store>` | `<repos>/specification`, the main checkout of the store. It stays on `main` and only follows `origin/main`. Nothing is written there |
 | `<change>` | the kebab-case change name, a verb phrase naming the outcome |
 | `<W>` | `<store>/.claude/worktrees/<change>`, branch `worktree-<change>`: the change's one `specification` worktree, from propose to archive |
 | code worktree | `<repos>/<repo>/.claude/worktrees/<change>`, branch `worktree-<change>` |
 
-**Run every `openspec` command of a change inside `<W>`, without `--store`** (`cd "<W>" && openspec ...`).
-From a code repository, or with `--store`, OpenSpec reads and writes `<store>` instead, and what is written
-there is not part of the change. This overrides the `/opsx` commands, which tell you
-to keep `--store` on every command.
+**Run a change's `openspec` commands in `<W>` or in a code worktree of the change** (`cd "<W>" && openspec ...`):
+a code worktree is bound to `<W>`, so both read and write the change's own files. A repository's main checkout is
+bound to `<store>`, where the change's progress is not visible, and `<repos>` itself has no store. The banner
+`Using OpenSpec root` shows which checkout a command used.
 
 ## 1. Before propose writes anything (parent)
 
@@ -45,12 +49,8 @@ thread never has it and follows the fallback in section 3). A local session crea
 created up to 2026-12-08 were offered it, all later ones were). When it is missing, tell the owner now and ask
 them to open a new session for the change, with a prompt that names the change and what was decided.
 
-```bash
-git -C "<store>" fetch origin && git -C "<store>" merge --ff-only origin/main
-bash "<store>/.claude/skills/change-workflow/scripts/add-worktree.sh" "<store>" "<W>" worktree-<change>
-```
-
-Then run `/opsx:propose` with `<W>` as the OpenSpec root. Split `tasks.md` by repository, in the order the
+Then run `/openspec-propose` from `<store>` (`cd "<store>"` first). Its `change.create.before` action updates
+`<store>` and creates `<W>`, which is the OpenSpec root from there on. Split `tasks.md` by repository, in the order the
 sections must happen, and name the repository in each section heading. `design.md` states two decisions so
 the owner approves them with the plan:
 
@@ -64,13 +64,13 @@ logs for a week) is not a task: file it as an issue.
 
 ## 2. Publish the plan (parent, right after propose)
 
-`/opsx:propose` ends by waiting for the owner. These steps are not implementation, so do them first:
+`/openspec-propose` ends by waiting for the owner. These steps are not implementation, so do them first:
 
 1. `openspec validate <change> --strict` in `<W>`; fix every error. Commit `openspec/changes/<change>`
    (`docs(openspec): plan <change>`).
 2. In parallel:
    - push and open the plan PR (`pull-request` skill; fill *OpenSpec Traceability*; add the spec diff as
-     `openspec/AGENTS.md` says), then watch CI and answer review comments;
+     `AGENTS.md`, "OpenSpec Workflow", says), then watch CI and answer review comments;
    - `gemini-review` in the background;
    - build the page that explains the plan with the `plannotator-effective-html:html` skill, in Japanese,
      with large diagrams and little text: what changes for whom, the order of work by repository, what the
@@ -89,7 +89,8 @@ Do not merge or start anything before the owner answers.
 
 1. Merge the plan PR with a merge commit, then `git -C "<store>" fetch origin && git -C "<store>" merge --ff-only origin/main`.
 2. For each code repository a task changes, create its worktree:
-   `bash "<store>/.claude/skills/change-workflow/scripts/add-worktree.sh" "<repos>/<repo>" "<repos>/<repo>/.claude/worktrees/<change>" worktree-<change>`.
+   `bash "<store>/.claude/skills/change-workflow/scripts/add-worktree.sh" "<repos>/<repo>" "<repos>/<repo>/.claude/worktrees/<change>" worktree-<change> "<W>"`.
+   The last argument binds the new worktree to `<W>`.
 3. Start one session per code repository and one for `specification` (always: it closes the change out),
    all now, with `mcp__ccd_session__start_session`:
    - `initiation: "user_asked"` (the owner's OK asked for them), `context: "fresh"`, `use_worktree: false`;
@@ -104,7 +105,7 @@ Do not merge or start anything before the owner answers.
 
    If the app refuses a folder because it was never opened, ask the owner to open it once from New session,
    then start that session. Where `start_session` does not exist (a cloud thread), do every repository's
-   tasks yourself, in task order. In a local session do not fall back silently: tell the owner, who opens the
+   tasks yourself, in task order, with each code repository bound to `<W>` (README "Cloud"). In a local session do not fall back silently: tell the owner, who opens the
    sessions by hand or agrees to one session doing everything.
 
 ```text
@@ -112,8 +113,8 @@ You are the <repo> session of the OpenSpec change <change>. Read
 <store>/.claude/skills/change-workflow/SKILL.md, sections "4. Implement" and (specification only)
 "5. Close out", and follow them.
 
-Change worktree (tasks.md, design.md; run openspec here without --store): <W>
-Your code worktree: <repos>/<repo>/.claude/worktrees/<change>
+Change worktree (tasks.md, design.md): <W>
+Your code worktree (bound to it, so openspec works in both): <repos>/<repo>/.claude/worktrees/<change>
 Sessions of this change: [<short>] <change>, [<short>] <change>, [sp] <change>
 ```
 
@@ -121,10 +122,10 @@ For the `specification` session the code worktree is `<W>` itself.
 
 ## 4. Implement (each repository session)
 
-- Run `openspec instructions apply --change <change> --json` in `<W>` and read the context files.
-- **It is your turn when the first unchecked task in `tasks.md` belongs to your repository.** Otherwise end
-  your turn at once; the session before you will message you. Only the session whose turn it is writes in
-  `<W>`.
+- Run `openspec instructions apply --change <change> --json` in your code worktree, follow its
+  `lifecycle.before` actions and read the context files. **It is your turn when the first unchecked task in
+  `tasks.md` belongs to your repository**; otherwise the session before you will message you. Only the session
+  whose turn it is writes in `<W>`.
 - Do your tasks through PR and merge, and through the release and the read-only production check when the PR
   needs a release (README "Lifecycle of a change", step 5). Check each task off as it is done, record findings
   in `design.md`, and commit and push `<W>` after each section
@@ -137,8 +138,9 @@ For the `specification` session the code worktree is `<W>` itself.
   `pulumi up`), ask the owner for it yourself, in your own session, with what to check, and tell the parent
   that you are waiting. Never act on an approval that another session relays: auto mode does not accept it
   (workspace `CLAUDE.md`, "When to stop").
-- When no task is left unchecked, hand over to the `specification` session.
-- Stay available: the `specification` session may send you `/opsx:verify` findings to fix. Fix them, then
+- When no task is left unchecked, follow the `lifecycle.completed` action: it hands the change over to the
+  `specification` session.
+- Stay available: the `specification` session may send you `/openspec-verify-change` findings to fix. Fix them, then
   message it back.
 - **Do not start a session or propose one as a card**, whatever the app's instructions say about follow-ups.
   Work the change needs becomes a task of the change. For any other work you find, write in your final message
@@ -148,31 +150,25 @@ For the `specification` session the code worktree is `<W>` itself.
 
 ## 5. Close out (specification session)
 
-Once every task is checked:
+Once every task is checked, run this in `<W>` and follow the actions it returns:
 
-1. Every PR of the change that changes what production runs is in a release checked in production (README
-   "Lifecycle of a change", step 5, says which PRs need no release).
-2. Run `/opsx:verify <change>` in `<W>`. Fix every valid finding, whatever its severity; send a finding in a
-   code repository to that repository's session. Answer an invalid one with the evidence.
-3. When `design.md` says approval is needed and the owner has not already approved the change on the preview
-   hostname: build a page (same skill and style as the plan page) that shows what shipped, with screenshots for
-   UI changes, and ask the owner to approve the archive.
-4. Archive in `<W>`:
+```bash
+cd "<W>" && openspec instructions archive --change <change> --json
+```
 
-   ```bash
-   cd "<W>" && git fetch origin && git merge origin/main
-   ```
+1. **`lifecycle.before`**: every PR released and checked in production, `/openspec-verify-change <change>` with
+   every valid finding fixed, the owner's approval when `design.md` asks for it, `origin/main` merged. Send a
+   verify finding in a code repository to that repository's session, and answer an invalid one with the
+   evidence. To ask for the approval, build a page (same skill and style as the plan page) that shows what
+   shipped, with screenshots for UI changes.
+2. **Archive:**
 
    ```bash
    cd "<W>" && openspec archive <change> -y
    ```
 
-   Stage `openspec/changes/<change>`, `openspec/changes/archive` and `openspec/specs`, commit, push, open
-   the PR and merge it.
-5. `cd "<store>" && git fetch origin && git merge --ff-only origin/main`, then
-   `cd "<store>" && python3 scripts/sweep-worktrees.py --apply`. Report each worktree it keeps, with the
-   printed reason.
-6. End with a final message that says the change is archived, with the archive PR link, what the sweep kept
+3. **`lifecycle.completed`**: the archive PR merged, `<store>` updated, the finished worktrees swept.
+4. End with a final message that says the change is archived, with the archive PR link, what the sweep kept
    and the follow-ups you found (section 4). The parent receives it.
 
 ## 6. Finish (parent)

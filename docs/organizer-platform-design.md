@@ -204,7 +204,7 @@ organizer-tenancy ──▶ organizer-accounts ──┬──▶ organizer-cons
 ```
 
 Downstream roadmap changes (②–⑥) depend on this cluster as a whole. Each
-sub-change is created with `/opsx:propose` when its work starts.
+sub-change is created with `/openspec-propose` when its work starts.
 
 ## Open decisions (recommended defaults recorded above; confirm before build)
 
