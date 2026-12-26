@@ -9,7 +9,7 @@ Each code task lands its tests, marked with the requirement and scenario of `com
 
 ## 2. cloud-provisioning: identities and roles
 
-- [ ] 2.1 Pulumi: a service account, workload identity binding and database user for each of the 8 jobs, with the Google Cloud roles each one's code uses (design decision 8), `databaseRoles` for them and for `artist-hero-mirror`, and the alert of design decision 7. A unit test checks that every backend database user has the role of its own name. Verify with `pulumi preview` that nothing is replaced or deleted.
+- [ ] 2.1 Pulumi: a service account, workload identity binding and database user for each of the 8 jobs, with the Google Cloud roles each one's code uses (design decision 8), `databaseRoles` for them and for `artist-hero-mirror`, and the alert of design decision 7. A unit test checks that every backend database user has exactly the role of its own name, except `backend-app`, which has no role here and exactly the two of 2.4 until 6.1. Verify with `pulumi preview` that nothing is replaced or deleted.
 - [ ] 2.2 **Owner:** run the production `pulumi up` for 2.1.
 - [ ] 2.3 Read `pg_auth_members` in production: the 9 users have their role and are still in `cloudsqliamserviceaccount`. Start `artist-hero-mirror` once by hand and see it succeed. If the login membership is gone, assign the roles in a migration instead (design "Risks") and record it in design.md.
 - [ ] 2.4 Pulumi: `databaseRoles` for `fan-api`, `admin-console-api`, `organizer-console-api`, `reception-api` and `workflow-worker`, and `concert_discovery` and `sales_reminders` for `backend-app`, whose two jobs start workflows until 4.1. Verify with `pulumi preview` that these 6 users are updated in place.
@@ -23,7 +23,7 @@ Merge nothing of this group before 2.6 is done: a release that holds it needs th
 - [ ] 3.1 Migration: the functions `app.start_<workflow>`, their helper and `app.read_workflow_result` of design decision 3, with `EXECUTE` by process. Verify the scenarios "Workflow of another process", "Result of another process's workflow" and "Process writes the records of the workflow engine" as the roles themselves. Extend the test of 1.2 to functions and to the workflow names at each start, and make every name a constant (design decision 6).
 - [ ] 3.2 Replace the DBOS client outside the worker by the functions of 3.1, including both formats of a result and the code of a failure (design decision 4). Verify "Workflow of its duties" for a success, a refusal with its code and a repeated start, the continued trace, and the scenarios of `durable-workflows` "Only the workflow worker runs workflows".
 - [ ] 3.3 Start only the server of `API_WORKLOAD`, and the webhook server only for `fan` (design decision 5). Verify "Call for another audience" for each of the four, and that all start when it is empty in local development.
-- [ ] 3.4 Bring the grants in line with what 3.1 to 3.3 leave in use, with the waiting privileges listed. Rewrite the rules on database roles, new tables and starting a workflow in `AGENTS.md` and the `db-migration-workflow` skill, and in `docs/event-delivery-design.md` of the `specification` repository the paragraph on who may write schema `dbos`.
+- [ ] 3.4 Bring the grants in line with what 3.1 to 3.3 leave in use, with the waiting privileges listed. Rewrite the rules on database roles, new tables and starting a workflow in `AGENTS.md` and the `db-migration-workflow` skill.
 - [ ] 3.5 Merge and release. Verify in production that the four APIs and the worker are Ready, that each API answers on its hostname, and that a workflow started by `fan-api` or `admin-console-api` ran to its end with its trace. Start `sales-reminders` and `concert-discovery` once by hand, still as `backend-app`, and see them succeed. Run the Stripe Sandbox E2E.
 
 ## 4. cloud-provisioning: the jobs on their own identities
@@ -40,6 +40,10 @@ Merge nothing of this group before 2.6 is done: a release that holds it needs th
 
 ## 6. cloud-provisioning: remove backend-app
 
-- [ ] 6.1 Pulumi and manifests: remove the service account, bindings, database user and Kubernetes service account `backend-app`, and its mentions in alert texts, runbooks and `docs/organizer-platform-design.md` of the `specification` repository. Describe in `cloud-sql-access.md` how a new process gets its role and user, and in `dev-shutdown-restart.md` the second `pulumi up` after the migrations (design decision 1). Verify with `pulumi preview` that only these are deleted.
+- [ ] 6.1 Pulumi and manifests: remove the service account, bindings, database user and Kubernetes service account `backend-app`, and its mentions in alert texts and runbooks (the Zitadel machine user of the same name stays). Describe in `cloud-sql-access.md` how a new process gets its role and user, and in `dev-shutdown-restart.md` the second `pulumi up` after the migrations (design decision 1). Verify with `pulumi preview` that only these are deleted.
 - [ ] 6.2 **Owner:** run the production `pulumi up` for 6.1.
 - [ ] 6.3 Verify in production that the database user is gone and every workload is Ready.
+
+## 7. specification: the design document of event delivery
+
+- [ ] 7.1 In `docs/event-delivery-design.md`, rewrite the paragraph on who holds rights on schema `dbos` to the state after 6.3: the workflow worker alone, and every other process starts its workflows through `app.start_<workflow>`. Verify that a search for `backend-app` over `docs/` finds only the Zitadel machine user in `docs/organizer-platform-design.md`.
