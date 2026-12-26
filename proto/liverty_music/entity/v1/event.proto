@@ -90,8 +90,12 @@ message Event {
 
   // publish_state is where this event is in the organizer publish lifecycle:
   // DRAFT, PUBLISHED or CANCELLED. Set by the server for an Event of a
-  // first-party series only; an Event of a discovered series leaves it
-  // PUBLISH_STATE_UNSPECIFIED. A Concert carries it through its event.
+  // first-party series, and, in the Organizer's responses, for an Event the
+  // Organizer is preparing: that one is DRAFT, its series_id, times, listed
+  // venue name and per_account_limit being what the Organizer has prepared.
+  // Elsewhere an Event of a discovered series leaves it
+  // PUBLISH_STATE_UNSPECIFIED, whether or not an Organizer is preparing it. A
+  // Concert carries it through its event.
   PublishState publish_state = 11 [(google.api.field_behavior) = OUTPUT_ONLY];
 
   // per_account_limit is the most tickets one account may hold for this event,
@@ -107,4 +111,12 @@ message Event {
       lte: 10
     }
   ];
+
+  // in_catalog says whether the Event is in the catalog: it belongs to a
+  // discovered series, or it is PUBLISHED or CANCELLED. Fans see only Events in
+  // the catalog, so every Event a fan or admin response carries has it true. In
+  // the Organizer's responses a DRAFT Event has it true when fans already see
+  // that concert: its Venue and local date cannot change, and what the
+  // Organizer enters stays hidden until it is published.
+  bool in_catalog = 13 [(google.api.field_behavior) = OUTPUT_ONLY];
 }
