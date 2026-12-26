@@ -2,10 +2,10 @@ Each code task lands its tests, marked with the requirement and scenario of `com
 
 ## 1. backend: roles, grants and the test
 
-- [ ] 1.1 Make every SQL statement one the analysis can work out: the `COPY` targets and the listed `DELETE` statements of `musicbrainz-import`, and the statements built from parts (`applyTransition`, the settlement claim, the resale queries). Behaviour stays. Remove `Workflows.Send` and `Workflows.Cancel`, which nothing calls (design decision 3). Verified by 1.2 reporting no statement without a known text.
-- [ ] 1.2 Add the test of design decision 6: the statements each of the 14 processes reaches, the privileges PostgreSQL's plan names, the comparison with the grants in both directions, and the list of privileges that wait for a release. Verify it with the cases design decision 6 lists, and that the test runs in under 60 seconds in CI.
-- [ ] 1.3 Migration: the 14 roles and their grants by the rule of design decision 2, with no change to any existing grant. Verified by 1.2 passing for every role. Replace the hand-written lists of `migration_grants_integration_test.go` that 1.2 covers; keep its checks of the owner's personal login and `app_writer`.
-- [ ] 1.4 Merge. Read-only in production, verify that the migration is applied, that the 14 roles exist without members, and that the ACLs of the existing users are the ones from before.
+- [x] 1.1 Make every SQL statement one the analysis can work out: the `COPY` targets and the listed `DELETE` statements of `musicbrainz-import`, and the statements built from parts (`applyTransition`, the settlement claim, the resale queries). Behaviour stays. Remove `Workflows.Send` and `Workflows.Cancel`, which nothing calls (design decision 3). Verified by 1.2 reporting no statement without a known text.
+- [x] 1.2 Add the test of design decision 6: the statements each of the 14 processes reaches, the privileges PostgreSQL's plan names, the comparison with the grants in both directions, and the list of privileges that wait for a release. Verify it with the cases design decision 6 lists, and that the test runs in under 60 seconds in CI.
+- [x] 1.3 Migration: the 14 roles and their grants by the rule of design decision 2, with no change to any existing grant. Verified by 1.2 passing for every role. Replace the hand-written lists of `migration_grants_integration_test.go` that 1.2 covers; keep its checks of the owner's personal login and `app_writer`.
+- [x] 1.4 Merge. Read-only in production, verify that the migration is applied, that the 14 roles exist without members, and that the ACLs of the existing users are the ones from before.
 
 ## 2. cloud-provisioning: identities and roles
 

@@ -175,3 +175,14 @@ Old and new privileges exist side by side until every process runs on its new ro
 6. Check in production that every user has its role and that nobody signs in as `backend-app` any more.
 7. backend: a migration revokes every privilege granted directly to a service account's user in the three schemas, the default privileges and what PUBLIC holds. Run each job again and use each API. Rollback: a migration that grants what is missing.
 8. cloud-provisioning, owner's `pulumi up`: remove `backend-app`.
+
+## Implementation Findings
+
+### Backend group 1 (2026-12-26)
+
+- The test is `internal/testutil/dbprivilege`. It already compares `EXECUTE` on functions, which tasks 3.1 planned to add: without it, task 1.3 could not be verified. Task 3.1 still adds the workflow names at each start.
+- A lock chosen by a value at run time cannot be attributed to a process: `usecase.Transactor.Run(ctx, lock, fn)` gave every process that locks anything all five locks, `official-site-refresh` the User lock among them. The interface now has one method for each record (`LockSeries`, `LockUser`, `LockOrganizer`, `LockArtist`, `LockConcertCandidate`).
+- The worked-out need of `reception-api` and `artist-hero-mirror` equals the grants written by hand for their users.
+- The test's two files are built without the race detector, which made them several times slower; `make test-integration` runs them in a second command.
+- Until task 5.1, a change that adds a database use grants it to the process role and also to the process's IAM user, which the running release still signs in with (backend `db-migration-workflow` skill).
+- Group 1 shipped in liverty-music/backend#1142; migration `20261226094609` applied in production on 2026-12-26. Read-only check: the 14 roles exist, cannot log in and have no members; the direct table privileges of the existing users are those recorded in "Context". No ACL snapshot was taken before the merge; the migration grants only to the new roles.
