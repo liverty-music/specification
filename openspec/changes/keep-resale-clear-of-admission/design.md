@@ -106,6 +106,11 @@ The payment provider may have charged the card and failed to answer. Admitting t
 - Checked in production after the release: the Terms of Service in Japanese and English (dated 2026-12-26) state the 4-hour deadline, and both staff guides state that admission opens 3 hours before the start time; the reception guide has the card for a ticket being resold.
 - The verdict for a ticket being resold was checked in a browser against the built venue scanner with a mocked API, not at a venue.
 
+### Runbook notes
+
+- liverty-music/cloud-provisioning#962 adds the section "The issue of a won ResaleEntry" to `docs/runbooks/workflow-needs-admin.md`.
+- For `/opsx:verify`: the scenario "Outcome unknown at the show" says an admin is told while the release is retried, but no alert was found that fires then. Stripe errors are logged at WARNING, `engine_log.go` lowers DBOS's "step failed, retrying" to WARNING, and Workflow Needs Admin fires only once the workflow is CANCELLED, 24 hours after it started, which for the last draw is after the concert. The runbook says to find the entry by query when the Organizer calls.
+
 ## Risks / Trade-offs
 
 - [Issue stops 24 hours after it started and leaves the entry Won, for example when the user's IdentityVerification was deleted or an unexpected error occurred. The listed Ticket then stays refused at the door.] → An admin is already told when the workflow stops. A draw is at least 1 hour before admission, and for all but the last draw a day or more. The runbook gets an entry that says this case is urgent before the event and how to resolve it.
