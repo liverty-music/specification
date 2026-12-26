@@ -35,7 +35,7 @@ A backend or frontend task that fixes a defect ships a test that fails before th
 
 ## 6. cloud-provisioning: runbook (components/usecase/order/issue)
 
-- [ ] 6.1 Add to `docs/runbooks/workflow-needs-admin.md` the case of an issue workflow that stopped with its ResaleEntry still Won: the listed Ticket is refused at the venue, so resolve it before admission opens, and how (`resume` or `fork`, or cancel the win once the provider confirms that nothing was charged). Verify the commands against the subcommands the worker has.
+- [ ] 6.1 Add to `docs/runbooks/workflow-needs-admin.md` the case of an issue workflow that stopped with its ResaleEntry still Won: the listed Ticket is refused at the venue, so resolve it before admission opens, and how (`resume` or `fork`, or cancel the win once the provider confirms that nothing was charged). Include the case of the scenario "Listed ticket already admitted": the winning fan was charged and has no Ticket, so the charge is refunded. Verify the commands against the subcommands the worker has.
 
 ## 7. specification: documents
 

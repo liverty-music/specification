@@ -4,7 +4,7 @@ Today one seat can admit two people. A fan who listed a Ticket for official resa
 
 ## What Changes
 
-- **BREAKING** for fans: resale closes **4 hours before the start time**, the only rule. The rule "12:00 on the event's day, if that is earlier" goes away. The last draw runs at that time, on the event's day in place of the 12:00 draw. The draws at 12:00 on the earlier days stay.
+- **BREAKING** for fans: resale closes **4 hours before the start time**, the only rule. The rule "12:00 on the event's day, if that is earlier" goes away. The last draw runs at that time, and no 12:00 draw runs after it or on the event's day. The draws at 12:00 on the earlier days stay.
 - Admission still opens 3 hours before the start time. Winners are charged in the hour between the two. From the opening of admission on, no listing is allocated and no charge is started.
 - A win that is not charged when admission opens is cancelled: the winning fan is told and not charged, and the listing fan's Ticket admits them as before.
 - A Ticket that a draw gave to another fan admits no one until that fan is charged or the win is cancelled, so the winning fan has priority. Staff see that the ticket is being resold and scan it again after a while.
