@@ -58,7 +58,7 @@ An unknown start time overlaps every start time of the day. A unique index canno
 
 A violation (SQLSTATE 23P01) becomes FailedPrecondition in Series.CreateDraft, Series.Update and Concert.SetEventVenueAndTimes, and Unavailable in Concert.Create, whose workflow then decides again.
 
-**The cost:** while a discovered Event has no start time, nobody can store another concert at that Venue and date. A member whose concert really is another one has to wait until the start time is known, or ask an admin. This occurred in 0 of the 28 pairs. The alternative, letting the member override, brings back the two rows.
+**The cost:** while a discovered Event has no start time, nobody can store another concert at that Venue and date. A member whose concert really is another one has to wait until the start time is known, or an admin deletes the discovered Event, which takes it from the fans who track it. This occurred in 0 of the 28 pairs. The alternative, letting the member override, brings back the two rows.
 
 ### 3. The member says which concert it is
 
@@ -75,7 +75,9 @@ The event's name in the request is an id the member chose from a list the server
 
 ### 4. One merge
 
-`Concert.Merge` is used by discarding an EventDraft, by Series.Update, and by the admin. It moves performers, TicketJourneys with `status_set_by`, TicketSale links, the EventDraft, TicketStocks and Scanners. A test reads every foreign key to `events` from the database catalog and fails when Merge neither moves nor refuses the table, so a table added later cannot be forgotten. `publishDraft`, `takeNewSlot`, `checkSlot`, `ClaimSlotPlan` and `SlotHolder` are deleted.
+`Concert.Merge` is used by Series.Update and by the admin. It moves performers, TicketJourneys with `status_set_by`, TicketSale links, the EventDraft, TicketStocks and Scanners. A test reads every foreign key to `events` from the database catalog and fails when Merge neither moves nor refuses the table, so a table added later cannot be forgotten. `publishDraft`, `takeNewSlot`, `checkSlot`, `ClaimSlotPlan` and `SlotHolder` are deleted.
+
+Discarding an EventDraft never merges. When the Event without it would overlap another one, the Event takes the EventDraft's start time. **Rejected:** merging it into the other Event. The merge can be refused, which would block Organizer.Delete, and a cancelled or removed target would take the discovered concert with it.
 
 Discovery no longer merges: an Event without a start time is alone at its Venue on its date, so there is nothing to merge it with.
 

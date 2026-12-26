@@ -2,7 +2,7 @@
 
 ### Requirement: The editor asks whether a date is a concert fans already see
 
-Once a new or draft date has a picked venue and a date, the editor SHALL read the discovered concerts there with ConcertService.ListByPlace, and again when either changes. When there is one, the date row SHALL ask この公演ですか？ (is it this concert?) and show each concert's title, performers and start time, 開演時間未定 when it is unknown, with the choices この公演です and 別の公演です.
+Once a new or draft date has a picked venue and a date, the editor SHALL read the discovered concerts there with ConcertService.ListByPlace, and again when either changes. For a published date it SHALL read them when the member changes its start time. When there is one, the date row SHALL ask この公演ですか？ (is it this concert?) and show each concert's title, performers and start time, 開演時間未定 when it is unknown, with the choices この公演です and 別の公演です.
 
 - After この公演です the editor SHALL fill the date's empty times from the concert, say that fans already see this concert and that what the member enters stays hidden until it is published, and save the date as that concert.
 - 別の公演です SHALL be available only when the date and the concert both have a start time and the two differ; otherwise the row SHALL say that a second concert on the day needs its own start time.
@@ -29,6 +29,10 @@ A date already saved as a concert fans see SHALL show its venue and date as fixe
 #### Scenario: Concert found while editing
 - **WHEN** discovery stores a concert at the venue and date after the row was filled in, and the member saves
 - **THEN** the save fails, the entered values stay, and the row asks この公演ですか？
+
+#### Scenario: Start time of a published date corrected
+- **WHEN** a member changes a published date from 17:00 to 18:00 where a discovered concert starts at 18:00, and chooses この公演です
+- **THEN** the save succeeds, the date starts at 18:00, and the discovered concert is no longer a second one
 
 #### Scenario: Nothing there
 - **WHEN** no discovered concert is at the venue on the date

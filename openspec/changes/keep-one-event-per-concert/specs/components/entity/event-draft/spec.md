@@ -35,7 +35,7 @@ An Event SHALL have at most one EventDraft, and SHALL have none once it is PUBLI
 
 ### Requirement: Fans never see an EventDraft
 
-What an EventDraft holds SHALL be visible only to its Organizer and to admins. An Event that is in the catalog SHALL be shown to fans with its own Series, listed venue name, times and performers, whatever its EventDraft holds.
+What an EventDraft holds SHALL be visible only to its Organizer and to admins until it is published, with one exception for its start time when it is discarded ("Discarding keeps what discovery found"). An Event that is in the catalog SHALL be shown to fans with its own Series, listed venue name, times and performers, whatever its EventDraft holds.
 
 #### Scenario: Organizer knows a start time fans do not
 - **WHEN** a discovered Event has no start time and its EventDraft starts at 18:00
@@ -59,7 +59,7 @@ When an EventDraft is published, the Event SHALL take its Series, listed venue n
 
 ### Requirement: Discarding keeps what discovery found
 
-When an EventDraft is discarded, the Event SHALL be removed when it is not in the catalog. When it is in the catalog, the Event SHALL stay with its id, its details and its TicketJourneys, and the EventDraft SHALL go together with the Event's TicketStocks and Scanners. When the Event without its EventDraft would break the identity rule beside another Event (Event, "Event identity is venue, date and start time"), the two are the same performance as far as anyone knows, and the Event SHALL be merged into that other one, the earliest when there are several (Concert.Merge).
+When an EventDraft is discarded, the Event SHALL be removed when it is not in the catalog. When it is in the catalog, the Event SHALL stay with its id, its details and its TicketJourneys, and the EventDraft SHALL go together with the Event's TicketStocks and Scanners. When the Event without its EventDraft would break the identity rule beside another Event (Event, "Event identity is venue, date and start time"), judged after everything else the same call changes, the Event SHALL take the EventDraft's start time, so that discarding never fails and never removes a concert fans see.
 
 #### Scenario: Discovered event no longer prepared
 - **WHEN** the EventDraft of a discovered Event that fans track and that has a TicketStock is discarded
@@ -67,7 +67,7 @@ When an EventDraft is discarded, the Event SHALL be removed when it is not in th
 
 #### Scenario: Another show prepared beside it
 - **WHEN** a discovered Event without a start time has an EventDraft at 18:00, another Event at the same Venue and date starts at 13:00, and the EventDraft is discarded
-- **THEN** the discovered Event is merged into the one at 13:00, and the fans who tracked it track that one
+- **THEN** the discovered Event stays, starts at 18:00 and keeps its TicketJourneys
 
 #### Scenario: Event only the Organizer knew
 - **WHEN** the EventDraft of an Event that is not in the catalog is discarded

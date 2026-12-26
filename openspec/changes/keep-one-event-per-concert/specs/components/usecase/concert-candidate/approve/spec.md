@@ -22,7 +22,7 @@ When the ConcertCandidate collides with an Event that is not in the catalog, kee
 
 ### Requirement: The Artist joins the Event as a performer
 
-When a ConcertCandidate is resolved by keep existing or adopt the candidate against an Event its Artist does not perform at and that has no publish state, Approve SHALL make the Artist a performer of that Event by storing the Artist's concert in it (Concert.Create naming the Event), which tells the Artist's followers (Concert.Created). An Event the Artist already performs at, and an Event with a publish state, SHALL be left with their performers.
+When a ConcertCandidate is resolved by keep existing or adopt the candidate against an Event its Artist does not perform at and that has no publish state, Approve SHALL make the Artist a performer of that Event by storing the Artist's concert in it (Concert.Create naming the Event) without start and open time, so that the Event's times stay as the resolution leaves them, which tells the Artist's followers (Concert.Created). An Event the Artist already performs at, and an Event with a publish state, SHALL be left with their performers.
 
 #### Scenario: Shared bill approved
 - **WHEN** an admin approves a ConcertCandidate of SiM that collides with マキシマム ザ ホルモン's Event, choosing keep existing
@@ -31,6 +31,10 @@ When a ConcertCandidate is resolved by keep existing or adopt the candidate agai
 #### Scenario: Organizer's event kept as it is
 - **WHEN** an admin approves a ConcertCandidate that collides with an Organizer's PUBLISHED Event, choosing keep existing
 - **THEN** that Event's performers are unchanged and the ConcertCandidate is removed
+
+#### Scenario: Unknown start time kept
+- **WHEN** an admin chooses keep existing for a ConcertCandidate at 19:00 that collides with another Artist's Event without a start time
+- **THEN** that Event lists both Artists and still has no start time
 
 ## MODIFIED Requirements
 
