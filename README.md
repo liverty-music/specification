@@ -115,7 +115,7 @@ Use a **Claude Project** that contains all four repositories: each thread clones
   cd <path-to-the-code-repository-clone> && openspec store bind "$S/.claude/worktrees/<change>"
   ```
 
-  A thread that works on no change binds the clone itself (`openspec store bind "$S"`). In a single-repository session without a `specification` clone, clone it anywhere first (`git clone https://github.com/liverty-music/specification.git /tmp/openspec-store`).
+  A clone that is bound already refuses another checkout: run `openspec store unbind` in it first, which deletes nothing but the binding. A thread that works on no change binds the clone itself (`openspec store bind "$S"`). In a single-repository session without a `specification` clone, clone it anywhere first (`git clone https://github.com/liverty-music/specification.git /tmp/openspec-store`).
 - **One thread per change**: a thread cannot start sessions per repository, so it holds all four repositories, does every repository's tasks in order, and reads a repository's `AGENTS.md` before working there. It records progress in the change's `specification` worktree and pushes only its own branches.
 - **No repository hooks run** in multi-repository threads (Claude Code reads no repository's `.claude/settings.json` there), so the pre-commit gate does not fire: run `make check` in the repository before committing. CI remains the gate on every PR.
 - Plan in a thread whose working repository is `specification`; the implementing thread also does the close-out.
