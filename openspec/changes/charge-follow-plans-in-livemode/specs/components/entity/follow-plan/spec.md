@@ -4,7 +4,7 @@
 
 ### Requirement: A paid tier is charged only at its price in the tier table
 
-The prices set up at the payment provider for Hall and Arena SHALL each charge the tier's monthly price in JPY, every month, tax included. The service SHALL NOT start when one of them is missing, unknown to the provider or different, or when the provider refuses to show it to the service's key. When the provider cannot be reached at startup, the service SHALL start and check them before the first charge: until the check passes, nothing is charged or scheduled, failing with Unavailable while the provider cannot be reached and with Internal when a price differs or the provider refuses to show it to the key.
+The prices set up at the payment provider for Hall and Arena SHALL each charge the tier's monthly price in JPY, every month, tax included. The service SHALL NOT start when one of them is missing, unknown to the provider or different, or when the provider refuses to show it to the service's key. When the provider cannot be reached at startup, the service SHALL start and check the prices before the first charge.
 
 #### Scenario: A price differs from the table
 
@@ -20,6 +20,12 @@ The prices set up at the payment provider for Hall and Arena SHALL each charge t
 
 - **WHEN** the service starts with a key that the provider does not allow to read prices
 - **THEN** the service does not start
+
+## ADDED Requirements
+
+### Requirement: Nothing is charged before the prices are checked
+
+While the service runs without having checked the prices at startup, nothing SHALL be charged or scheduled until the check passes: the attempt SHALL fail with Unavailable while the provider cannot be reached, and with Internal when a price differs or the provider refuses to show it to the service's key.
 
 #### Scenario: The refusal shows only after the start
 

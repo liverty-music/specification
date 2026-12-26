@@ -4,7 +4,7 @@
 
 ### Requirement: Buttons depend on where the list is shown
 
-Shown in the follow-limit sheet, the list SHALL give a 「このプランにする」 button only to tiers bigger than the current one: filled for the next bigger tier, outlined for the rest. Shown on the Plan screen, it SHALL also give smaller tiers a 「このプランに戻す」 button, except a tier already scheduled, whose card has no button, and, while a smaller tier is scheduled, give the current tier a 「このプランを続ける」 button that withdraws the scheduled change. The current tier otherwise has no button. Each tier's card on the Plan screen SHALL say from when a scheduled tier applies. In production, while the app's payment mode is test, HALL and ARENA are not on sale: wherever the list is shown, neither SHALL have a 「このプランにする」 button, and below the tiers the list SHALL say 「有料プランは準備中です。もうしばらくお待ちください。」.
+In the follow-limit sheet, the list SHALL give a 「このプランにする」 button only to tiers on sale that are bigger than the current one: filled for the next bigger tier, outlined for the rest. On the Plan screen it SHALL also give smaller tiers a 「このプランに戻す」 button, except a tier already scheduled, whose card SHALL say from when it applies and have no button. The current tier SHALL have no button, except 「このプランを続ける」 while a smaller tier is scheduled, which withdraws the scheduled change.
 
 #### Scenario: Limit sheet at LIVE HOUSE
 
@@ -30,6 +30,12 @@ Shown in the follow-limit sheet, the list SHALL give a 「このプランにす�
 
 - **WHEN** a HALL fan whose plan returns to LIVE HOUSE at the end of the period taps このプランを続ける on HALL
 - **THEN** the scheduled change is withdrawn and HALL no longer shows an end date
+
+## ADDED Requirements
+
+### Requirement: Paid tiers have no button before they are on sale
+
+In production, while the app's payment mode is test, HALL and ARENA are not on sale: wherever the list is shown, neither SHALL have a 「このプランにする」 button, and below the tiers the list SHALL say 「有料プランは準備中です。もうしばらくお待ちください。」.
 
 #### Scenario: Paid tiers not on sale yet
 

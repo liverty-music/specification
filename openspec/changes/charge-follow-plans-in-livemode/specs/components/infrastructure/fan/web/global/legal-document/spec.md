@@ -4,7 +4,7 @@
 
 ### Requirement: The Privacy Policy names Stripe as the payment processor
 
-The Privacy Policy SHALL name Stripe among the processors entrusted with personal data, with its operating company, for payment processing and the prevention of fraudulent use. It SHALL disclose the 越境移転 (cross-border transfer) that this entails: the recipient, its country (the United States), the categories of data (the payment details the fan enters, the user id, and the billing history) and the purpose. The list of screens that send data to Stripe SHALL include the plan payment (プランのお支払い). It SHALL state for how many years payment records are kept. Whether the wording legally suffices is a matter for the policy owner / legal counsel to confirm and is out of scope for this spec.
+The Privacy Policy SHALL name Stripe, with its operating company, among the processors entrusted with personal data, for payment processing and fraud prevention. It SHALL disclose the resulting 越境移転 (cross-border transfer): the recipient, its country (the United States), the data (payment details the fan enters, user id, billing history) and the purpose. Its list of screens that send data to Stripe SHALL include プランのお支払い (plan payment). It SHALL state for how many years payment records are kept.
 
 #### Scenario: Stripe disclosed before a plan is paid
 
