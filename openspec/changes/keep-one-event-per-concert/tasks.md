@@ -13,10 +13,10 @@ Every task that implements a spec ships one test for each of its added or change
 
 ## 3. backend: use cases
 
-- [ ] 3.1 Series Create, Update and Publish, and ConcertUseCase.ListByPlace with its handler and authorization (usecase/series/*, usecase/concert/list-by-place, adapter/organizer/api/rpc/concert). Verify two Organizers naming one discovered Event at the same time: one succeeds.
+- [x] 3.1 Series Create, Update and Publish, and ConcertUseCase.ListByPlace with its handler and authorization (usecase/series/*, usecase/concert/list-by-place, adapter/organizer/api/rpc/concert). Verify two Organizers naming one discovered Event at the same time: one succeeds.
 - [ ] 3.2 Discovery with the questions of design decision 5 (entity/discovered-series/filter-new-series, usecase/concert/search-new-concerts, usecase/concert/create-from-discovered). Verify the scenarios, and replay the 7 and 25 production pairs of design "Context" as test cases: none may be stored as a second Event except the real two-show days.
 - [ ] 3.3 Approve with three answers (usecase/concert-candidate/approve).
-- [ ] 3.4 ListMergeTargets and Merge with their handlers (usecase/concert/list-merge-targets, usecase/concert/merge, adapter/admin/api/rpc/concert).
+- [x] 3.4 ListMergeTargets and Merge with their handlers (usecase/concert/list-merge-targets, usecase/concert/merge, adapter/admin/api/rpc/concert).
 - [ ] 3.5 Organizer.RemoveSeries and the workflow `delete-organizer` (entity/organizer/remove-series, usecase/organizer/delete). Verify a purchase during the removal, a stop after each step, a second call, and a refusal that alerts nobody. The test of the purchase during the removal fails on the former code; quote both results.
 - [ ] 3.6 Run concurrently, without a deadlock and without a second Event: discovery, save, publish, merge, TicketStock changes, cancellation and removal.
 - [ ] 3.7 Update backend `AGENTS.md` and `docs` that describe drafts, slots and Organizer deletion. Merge, release, and verify read-only in production: migration 1 is applied, every backend image runs the release, `delete-organizer` is registered, and the next daily discovery ends without a failed batch.
