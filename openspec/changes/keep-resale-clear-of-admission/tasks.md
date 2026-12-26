@@ -40,3 +40,19 @@ A backend or frontend task that fixes a defect ships a test that fails before th
 ## 7. specification: documents
 
 - [x] 7.1 Correct the times in `docs/topics/ticket-lifecycle.html` (figure, caption and source table), `docs/organizer-console-story-map.md` and `docs/resale-design.md`. Verify that a search of `docs/` finds no other text that states the old resale deadline or an admission window counted from the open time.
+
+## 8. backend: verify findings (components/usecase/order/issue, components/entity/resale-entry/persist-draw-outcome)
+
+- [ ] 8.1 Once admission has opened, a release of the card authorization that fails because the payment provider cannot be reached is logged at ERROR, which the Workflow Worker error-log alert reports, so an admin is told while the release is retried. Verify the scenario "Outcome unknown at the show" asserts the ERROR log: failing before, passing after.
+- [ ] 8.2 Add the test for the scenario "Resale ticket of an event that requires verification".
+- [ ] 8.3 Replace the assertion-only test of the 1-minute limit with one that runs a real DBOS step and fails when the limit is ignored (scenarios "Provider reachable again before admission opens" and "Provider unreachable right after the charge").
+- [ ] 8.4 Add a deterministic test of the Ticket row lock in Admit: a transaction locks the Ticket and allocates its listing to a Won entry, Admit waits, and after the commit reports BeingSold. Verify that it fails without `FOR UPDATE` and with the check folded into one statement.
+- [ ] 8.5 Merge, release, and check in production, read-only, that `workflow-worker` runs the new image and logs no error.
+
+## 9. frontend: verify findings (components/infrastructure/fan/web/route/tickets)
+
+- [ ] 9.1 Add the tests for the scenarios "Resale closed" and "Sale being completed"; fix the screen if one of them fails.
+
+## 10. cloud-provisioning: verify findings (components/usecase/order/issue)
+
+- [ ] 10.1 `docs/runbooks/workflow-needs-admin.md`: say that the Workflow Worker error-log alert now reports a release that cannot reach the payment provider after admission opened, and what to do then.

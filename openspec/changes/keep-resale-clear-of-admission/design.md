@@ -109,12 +109,13 @@ The payment provider may have charged the card and failed to answer. Admitting t
 ### Runbook notes
 
 - liverty-music/cloud-provisioning#962 adds the section "The issue of a won ResaleEntry" to `docs/runbooks/workflow-needs-admin.md`.
-- For `/opsx:verify`: the scenario "Outcome unknown at the show" says an admin is told while the release is retried, but no alert was found that fires then. Stripe errors are logged at WARNING, `engine_log.go` lowers DBOS's "step failed, retrying" to WARNING, and Workflow Needs Admin fires only once the workflow is CANCELLED, 24 hours after it started, which for the last draw is after the concert. The runbook says to find the entry by query when the Organizer calls.
+- Found by `/opsx:verify`: no alert fired while the release of a card authorization was retried, because the failures were logged at WARNING and Workflow Needs Admin fires only after 24 hours. Task 8.1 logs that failure at ERROR, which the Workflow Worker error-log alert reports.
 
 ## Risks / Trade-offs
 
 - [Issue stops 24 hours after it started and leaves the entry Won, for example when the user's IdentityVerification was deleted or an unexpected error occurred. The listed Ticket then stays refused at the door.] → An admin is already told when the workflow stops. A draw is at least 1 hour before admission, and for all but the last draw a day or more. The runbook gets an entry that says this case is urgent before the event and how to resolve it.
 - [Fans of evening shows learn the result at 15:00 instead of 12:00 on the day, which is short for those who travel.] → Accepted by the owner with the single rule. The deadline is shown on the application and at the final confirmation.
+- [The last draw runs late, seconds before admission opens, because the worker was stopped for almost an hour. A winner's charge may not finish in time: nothing is charged, but the email names a problem at the payment provider.] → Accepted: it takes an outage of the worker that ends in the last seconds before the opening, and nobody is charged or admitted wrongly.
 - [A reception screen opened before the release does not know the new reason.] → It shows its general refusal, 入場できません, and asks staff to call the Organizer; nobody is let in by mistake. Reloading the page brings the new text.
 - [Between the backend release and the frontend release the fan app shows the old deadline.] → The frontend release follows directly. The product has no users yet.
 - [The least-privilege change may remove the read access that decision 3 adds.] → A test runs Admit with the rights of `reception-api`; the other change's session is told about it.
