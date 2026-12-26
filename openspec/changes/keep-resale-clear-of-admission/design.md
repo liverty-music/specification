@@ -67,11 +67,11 @@ Admit reports, in this order, AlreadyAdmitted, Voided, BeingSold. `reception-api
 
 The schedule does not catch up on minutes that passed while the worker was stopped. Until now a stock that missed its last draw ended every entry as Lost. Now there is an hour before admission, so the first run after the deadline is the last draw and allocates as usual. Whether it may allocate is decided by the clock inside the step, not by the scheduled time, because a draw started for 15:00 can be executed after 16:00. The clock is read inside the recorded step, so a replay does not read it again.
 
-### 5. Charging stops when admission opens and is retried every minute
+### 5. Charging stops when admission opens, and every step is retried within a minute
 
 `ResaleChargeGateAt` compares with the opening of admission, computed from the start time the plan already records, so workflows that are running during the release need no change of their recorded data. The step names stay as they are, although "release at the start time" no longer describes the moment: the engine finds recorded steps by name and order. A comment says so.
 
-The steps "capture" and "release at the start time" get a maximum wait of 1 minute through a new `StepOption`. With the present doubling up to 1 hour, a failure from 15:00 is tried at about 15:34 and then only at 16:08, so the listing fan could be refused at the door long after the provider recovered. All other steps keep the present limit. DBOS supports the setting per step (`WithStepMaxInterval`, v1.11.0, the version in `go.mod`).
+Every step of the issue of a won ResaleEntry gets a maximum wait of 1 minute through a new `StepOption`: not only "capture" and "release at the start time", but also the reads before the charge and, after it, "read captured payment", "issue", the refund and the reversal of the win. The listed Ticket is refused until the last of them is done. The steps after the charge are shared with the lottery and the checkout (`issueCaptured`), so the option is passed in by the resale issue. With the present doubling up to 1 hour, a failure from 15:00 is tried at about 15:34 and then only at 16:08, so the listing fan could be refused at the door long after the provider recovered. The issues of a lottery entry and of a checkout keep the present limit, since no other Ticket waits for them. DBOS supports the setting per step (`WithStepMaxInterval`, v1.11.0, the version in `go.mod`).
 
 ### 6. When the outcome of a charge is unknown at the opening, nobody is admitted for that seat yet
 
