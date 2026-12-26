@@ -53,7 +53,7 @@ A listing is being sold when it is Listed and allocated to a Won ResaleEntry. `R
 
 Whoever decides about a Ticket locks its row first and reads the state afterwards:
 
-- **Draw:** under the TicketStock lock it takes today, it first locks the Entered entries and their Orders, then the Tickets of the free listings, each in id order, and keeps only the listings whose Ticket is Issued and without an admit time. Today it locks an entry and its Order only when it records the outcome; locking the Tickets before them would break the lock order in the backend `AGENTS.md` (TicketStock, entries, Orders, Tickets) and could deadlock with a refund.
+- **Draw:** under the TicketStock lock it takes today, it first locks the Entered entries and their Orders, then the Tickets of the free listings, each in id order, and keeps only the listings whose Ticket is Issued and without an admit time. The Tickets it locks are those of every Listed listing that is allocated to no entry or to a Lost one, those of a disputed Order included, so that a Dispute closed between the lock and the read leaves no listing unlocked. Today it locks an entry and its Order only when it records the outcome; locking the Tickets before them would break the lock order in the backend `AGENTS.md` (TicketStock, entries, Orders, Tickets) and could deadlock with a refund.
 - **Admit:** one transaction with two statements. The first locks the Ticket row. The second checks the Scanner, the Ticket and "being sold", and updates. Two statements are needed: under READ COMMITTED an `UPDATE` that waited for the lock re-checks only its own row, and a `NOT EXISTS` over `resale_listings` would still answer from the older snapshot.
 - **Issue:** already locks the Tickets. Voiding now also requires that the Ticket has no admit time. With the two rules above this cannot happen; if it does, Issue fails with FailedPrecondition, the workflow ends without a retry, the entry stays Won and an admin is told, who refunds the charge, instead of a second person being admitted. The refund is not automated: the case shows a broken rule, which a person has to look at.
 
@@ -94,6 +94,11 @@ The payment provider may have charged the card and failed to answer. Admitting t
 ### Approval before archive
 
 **Yes.** The change touches payments and texts that fans, Organizers and staff read. The `specification` session shows the screens and the production checks before it archives.
+
+### Backend implementation notes
+
+- `grant-each-process-only-what-it-uses` merged first and gave each process a role of its own. A role holds `SELECT` by table, so the migration grants `reception_api` `SELECT` on `resale_entries` and `resale_listings`, and keeps the column grants of decision 3 for the database user that is not yet a member of the role.
+- The backend is built against specification v0.135.0, which BSR serves only as `v1.36.12-00000000000000-9f5c53bf05d2.2`. v0.136.0 holds the contract of `keep-one-event-per-concert`, which adds RPCs that change implements.
 
 ## Risks / Trade-offs
 
