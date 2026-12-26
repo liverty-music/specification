@@ -41,6 +41,11 @@ enum RejectedScanReason {
   // The presented ticket was already let in earlier.
   REJECTED_SCAN_REASON_ALREADY_ADMITTED = 6;
 
+  // The presented ticket's ResaleListing is being sold: a draw gave it to
+  // another fan, whose payment is not completed yet. The ticket is admissible
+  // again if that fan cannot be charged.
+  REJECTED_SCAN_REASON_BEING_SOLD = 7;
+
   // Value 4 was never used: a code presenting a ticket the user does not have
   // for the event is refused as a whole with FORGED.
   reserved 4;
