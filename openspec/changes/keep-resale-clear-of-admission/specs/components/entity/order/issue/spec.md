@@ -2,7 +2,7 @@
 
 ### Requirement: Issue a won resale entry's Order with its listings
 
-When the Order's source is a Won ResaleEntry, Issue SHALL also, in the same indivisible step as making the Order Paid with its Tickets and Settlement: make each ResaleListing allocated to the entry Sold with the time of issuance, make the Ticket of each Voided, and have the Settlement of each Order those Tickets came from give up the share of its resold tickets. It SHALL announce each listing it makes Sold as sold (ResaleListing.Sold), carrying the listing as Sold, together with the rest of the change.
+When the Order's source is a Won ResaleEntry, Issue SHALL also, in the same indivisible step as making the Order Paid with its Tickets and Settlement: make each ResaleListing allocated to the entry Sold with the time of issuance, make the Ticket of each Voided, and have the Settlement of each Order those Tickets came from give up the share of its resold tickets. It SHALL announce each listing it makes Sold as sold (ResaleListing.Sold), carrying the listing as Sold, together with the rest of the change. For a source ResaleEntry that is not Won, Issue SHALL fail with FailedPrecondition and change nothing.
 
 #### Scenario: Order issued from a won resale entry
 
@@ -16,9 +16,9 @@ When the Order's source is a Won ResaleEntry, Issue SHALL also, in the same indi
 
 ## ADDED Requirements
 
-### Requirement: Issue refuses a resale that is no longer valid
+### Requirement: Issue refuses a listing that is no longer valid
 
-For an Order whose source is a ResaleEntry, Issue SHALL fail with FailedPrecondition, changing nothing, when the entry is not Won, one of its listings is not allocated to it, or the Ticket of one of its listings has an admit time, so a seat whose Ticket was admitted is never issued to another fan.
+For an Order whose source is a Won ResaleEntry, Issue SHALL fail with FailedPrecondition, changing nothing, when one of the entry's listings is not allocated to it or the Ticket of one of them has an admit time, so a seat whose Ticket was admitted is never issued to another fan.
 
 #### Scenario: Listed ticket already admitted
 
