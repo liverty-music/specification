@@ -31,13 +31,13 @@ Every task that implements a spec ships one test for each of its added or change
 ## 5. backend: the constraint
 
 - [ ] 5.1 Collect the duplicates in production again, read-only, and check each pair against the concert's official page. List each pair with its page and decision in the pull request; name no user.
-- [ ] 5.2 Migration 2 (design "Migration Plan" step 3). Verify on a copy of the production Events: the merges keep every TicketJourney, the constraint is added, and storing a second Event for one performance fails.
+- [x] 5.2 Migration 2 (design "Migration Plan" step 3). Verify on a copy of the production Events: the merges keep every TicketJourney, the constraint is added, and storing a second Event for one performance fails.
 - [ ] 5.3 Merge and verify read-only in production: migration 2 is applied, the constraint is valid, no two Events break it, the number of TicketJourneys is unchanged except for fans who tracked both, and the next daily discovery ends without a failed batch.
 - [ ] 5.4 Check the pairs of one Artist on one date at two Venues (design "Context", 25 pairs) against each concert's official page, past ones included where a page exists, and merge the confirmed ones with a further migration, choosing as the target the Event at the Venue the page names; when neither Venue is right, say so in the pull request instead. Keep real different shows, and keep and list what cannot be confirmed. List each pair with its page and decision in the pull request. Verify on a copy of the production Events, and read-only in production that no confirmed pair is left and the TicketJourneys are unchanged except for fans who tracked both.
 
 ## 6. backend: stories
 
-- [ ] 6.1 Story tests for publish-an-organizer-concert, review-concert-candidates, discover-new-concerts and retire-an-organizer, one per changed scenario, each through the RPC handlers against a real database.
+- [x] 6.1 Story tests for publish-an-organizer-concert, review-concert-candidates, discover-new-concerts and retire-an-organizer, one per changed scenario, each through the RPC handlers against a real database.
 
 ## 7. specification: close out
 
