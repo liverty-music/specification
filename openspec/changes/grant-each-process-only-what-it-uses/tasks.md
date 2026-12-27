@@ -40,7 +40,7 @@ Merge nothing of this group before 2.6 is done: a release that holds it needs th
 
 ## 6. cloud-provisioning: remove backend-app
 
-- [ ] 6.1 Pulumi and manifests: remove the service account, bindings, database user and Kubernetes service account `backend-app`, and its mentions in alert texts and runbooks (the Zitadel machine user of the same name stays). Describe in `cloud-sql-access.md` how a new process gets its role and user, and in `dev-shutdown-restart.md` the second `pulumi up` after the migrations (design decision 1). Verify with `pulumi preview` that only these are deleted.
+- [x] 6.1 Pulumi and manifests: remove the service account, bindings, database user and Kubernetes service account `backend-app`, and its mentions in alert texts and runbooks (the Zitadel machine user of the same name stays). Describe in `cloud-sql-access.md` how a new process gets its role and user, and in `dev-shutdown-restart.md` the second `pulumi up` after the migrations (design decision 1). Verify with `pulumi preview` that only these are deleted.
 - [ ] 6.2 **Owner:** run the production `pulumi up` for 6.1.
 - [ ] 6.3 Verify in production that the database user is gone and every workload is Ready.
 

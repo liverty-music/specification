@@ -225,3 +225,10 @@ Old and new privileges exist side by side until every process runs on its new ro
 - Task 5.3: an `UPDATE` of `app.venues` as `venue-coordinates-refresh`, from a one-off Pod, was refused at 07:18:15 UTC. **Cloud SQL Statement Refused** opened 61 seconds later with the user and the table, to the Slack and Google Chat channels of the backend alerts.
 
 @spec-manual components/infrastructure/backend/process/database-privileges "Statement refused in production" -- a refused statement run in production under a job's identity, and the alert it opens (task 5.3).
+
+### cloud-provisioning group 6 (2026-12-27)
+
+- Task 6.1 shipped in liverty-music/cloud-provisioning#968. The production preview of the merged `main` shows 11 deletions, all of `backend-app` (the service account, its two Artifact Registry, seven project and one Workload Identity bindings, and the Cloud SQL user), and 8 updates: the description of the `fan-api` service account, the text of **Cloud SQL Connection Slots Exhausted**, the component inputs and the tokens of the five GitHub providers.
+- Before the deletion, `pg_shdepend` held no row for `backend-app` in any database, so PostgreSQL has nothing to refuse the drop for. Its memberships were `concert_discovery`, `sales_reminders` and `cloudsqliamserviceaccount`.
+- `GATEWAY_OPERATIONS.md` told a rollback to use an ArgoCD application and a Deployment that do not exist; it now points to the image pin runbook.
+
