@@ -60,8 +60,9 @@ An API server or a scheduled job SHALL be able to start only the workflows its w
 
 #### Scenario: Result of another process's workflow
 
-- **WHEN** the organizer console API asks for the result of a refund by its id
+- **WHEN** the fan API, which reads the results of its own workflows, asks for the result of a refund by its id
 - **THEN** it gets nothing, as if no such workflow existed
+- **AND** the organizer console API, which reads no results, is refused by the database, whether or not the refund exists
 
 ### Requirement: An API process serves only its own audience
 

@@ -89,7 +89,7 @@ One exception: the SQL on schema `dbos` belongs to a library. `workflow_worker` 
 
 ### 3. A process starts a workflow through a function of that workflow
 
-For each workflow that is started outside the worker, a migration creates `app.start_<workflow>` (`app.start_refund_order`). It is `SECURITY DEFINER` with a fixed `search_path`, fixes the workflow's name, its application and its version, and calls the documented `dbos.enqueue_workflow`. The id, the input, the queue, the deadline, the delay, the priority, the partition key and the trace are arguments. The functions share one helper that no process may execute. `app.read_workflow_result(id)` returns the state, output and error of a workflow only when the caller may execute its start function.
+For each workflow that is started outside the worker, a migration creates `app.start_<workflow>` (`app.start_refund_order`). It is `SECURITY DEFINER` with a fixed `search_path`, fixes the workflow's name, its application and its version, and calls the documented `dbos.enqueue_workflow`. The id, the input, the queue, the deadline, the delay, the priority, the partition key and the trace are arguments. The functions share one helper that no process may execute. Only the processes that wait for results, `fan-api` and `admin-console-api`, may execute `app.read_workflow_result(id)`; the database refuses every other process, whatever the id. For those two it returns the state, output and error of a workflow only when the caller may execute its start function.
 
 | Process | Workflows it starts |
 |---|---|
