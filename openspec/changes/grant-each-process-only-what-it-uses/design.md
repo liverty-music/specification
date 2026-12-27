@@ -213,3 +213,15 @@ Old and new privileges exist side by side until every process runs on its new ro
 - Each of the 9 CronJobs was started once by hand and completed, and the Cloud SQL connection log shows each one signing in as its own user. No statement was refused.
 - `musicbrainz-import` found that the copy already holds the newest dump, so its run did not write to `musicbrainz`. Task 5.2 cannot verify the write path by starting it: the first run that imports a new dump after the revoke does, and a refusal raises the alert.
 - The last login as `backend-app` was at 05:00:02 UTC, the scheduled `sales-reminders` run before the sync. None followed, including after the 05:15 run.
+
+### Backend group 5 (2026-12-27)
+
+- Shipped in liverty-music/backend#1157, merged at 06:32 UTC; migration `20261227120000` applied in production. No release was needed: the processes ran v1.199.0 and the migration only takes privileges away.
+- Before the revoke, `PUBLIC` also held `EXECUTE` on the functions of the `btree_gist` and `pg_trgm` extensions. It is revoked with the rest; indexes and exclusion constraints use an extension's support functions without the privilege, which a test covers. In production `postgres` owns these functions, so the revoke applies.
+- The check for `PUBLIC` and default privileges is in `internal/testutil/dbprivilege`; direct grants to service accounts' users are checked by the migration grants test, which applies every migration with the users present.
+- Production privileges, before and after, were read from the catalogs. After the migration no service account's user and not `PUBLIC` holds anything in the three schemas, the grants of the process roles equal those of a locally migrated database line for line, and the people's users and `app_writer` still hold theirs.
+- Each of the 10 CronJobs completed when started by hand. The first run of `official-page-check` was stopped by a node scale-down; the second completed. No refused statement and no ERROR log of the backend followed the merge. `musicbrainz-import` had no new dump, so its write path is not exercised yet.
+- Screens opened after the revoke: the fan app read the timetable and settings and changed the language and back; the admin console listed the approved concerts. No write was made from the admin console, which has no screen that saves without changing published data, and the organizer console and reception apps were not opened: production has no Organizer to sign in as.
+- Task 5.3: an `UPDATE` of `app.venues` as `venue-coordinates-refresh`, from a one-off Pod, was refused at 07:18:15 UTC. **Cloud SQL Statement Refused** opened 61 seconds later with the user and the table, to the Slack and Google Chat channels of the backend alerts.
+
+@spec-manual components/infrastructure/backend/process/database-privileges "Statement refused in production" -- a refused statement run in production under a job's identity, and the alert it opens (task 5.3).
