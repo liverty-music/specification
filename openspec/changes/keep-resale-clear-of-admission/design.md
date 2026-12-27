@@ -114,6 +114,7 @@ The payment provider may have charged the card and failed to answer. Admitting t
 
 - liverty-music/cloud-provisioning#962 adds the section "The issue of a won ResaleEntry" to `docs/runbooks/workflow-needs-admin.md`.
 - Found by `/opsx:verify`: no alert fired while the release of a card authorization was retried, because the failures were logged at WARNING and Workflow Needs Admin fires only after 24 hours. Task 8.1 records that condition at ERROR in a line of its own, which an alert of its own reports (task 10.2: the Workflow Worker error-log alert notifies at most once per 12 hours for all errors, so it could hide this one), while the failed try stays at WARNING (`structured-logging` gains a requirement for it).
+- liverty-music/cloud-provisioning#965 adds the alert policy Resale Win Unresolved. Checked through the Monitoring API after the prod update of 2026-12-27: the policy is enabled with a `notificationRateLimit` of 300s, and the Workflow Worker error-log policy excludes the line. The alert has not been seen to fire.
 
 ## Risks / Trade-offs
 
