@@ -46,4 +46,4 @@ Merge nothing of this group before 2.6 is done: a release that holds it needs th
 
 ## 7. specification: the design document of event delivery
 
-- [ ] 7.1 In `docs/event-delivery-design.md`, rewrite the paragraph on who holds rights on schema `dbos` to the state after 6.3: the workflow worker alone, and every other process starts its workflows through `app.start_<workflow>`. Verify that a search for `backend-app` over `docs/` finds only the Zitadel machine user in `docs/organizer-platform-design.md`.
+- [x] 7.1 In `docs/event-delivery-design.md`, rewrite the paragraph on who holds rights on schema `dbos` to the state after 6.3: the workflow worker alone, and every other process starts its workflows through `app.start_<workflow>`. Verify that a search for `backend-app` over `docs/` finds only the Zitadel machine user in `docs/organizer-platform-design.md`.
