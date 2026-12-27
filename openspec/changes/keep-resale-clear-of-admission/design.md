@@ -108,6 +108,7 @@ The payment provider may have charged the card and failed to answer. Admitting t
 - liverty-music/frontend#1390, released as v1.211.0. The frontend is built against specification v0.135.0.
 - Checked in production after the release: the Terms of Service in Japanese and English (dated 2026-12-26) state the 4-hour deadline, and both staff guides state that admission opens 3 hours before the start time; the reception guide has the card for a ticket being resold.
 - The verdict for a ticket being resold was checked in a browser against the built venue scanner with a mocked API, not at a venue.
+- The verify findings of the frontend are liverty-music/frontend#1394, tests only, so no release: the tickets screen already behaved as specified.
 
 ### Runbook notes
 

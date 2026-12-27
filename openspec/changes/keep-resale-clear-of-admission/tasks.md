@@ -51,7 +51,7 @@ A backend or frontend task that fixes a defect ships a test that fails before th
 
 ## 9. frontend: verify findings (components/infrastructure/fan/web/route/tickets)
 
-- [ ] 9.1 Add the tests for the scenarios "Resale closed" and "Sale being completed"; fix the screen if one of them fails.
+- [x] 9.1 Add the tests for the scenarios "Resale closed" and "Sale being completed"; fix the screen if one of them fails.
 
 ## 10. cloud-provisioning: verify findings (components/usecase/order/issue)
 
