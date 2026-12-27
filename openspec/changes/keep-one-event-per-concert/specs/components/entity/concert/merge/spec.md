@@ -14,7 +14,7 @@ It SHALL keep the target's id and Venue. It SHALL announce nothing (no Concert.C
 
 #### Scenario: Unknown-start event joins a shared bill
 
-- **WHEN** Artist A's Event without a start time is merged into Artist B's Event at 18:00 at the same Venue and date
+- **WHEN** Artist A's Event without a start time is merged into Artist B's Event at 18:00 on the same date at another Venue
 - **THEN** the 18:00 Event lists A and B as performers, the Event without a start time is gone, and nothing is announced
 
 #### Scenario: Series kept
