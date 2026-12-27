@@ -534,7 +534,7 @@ footer { padding: 28px 0 48px; color: var(--muted); font-size: 13px; }
     </figure>
 
     <h3>公式リセール: 出品 (<code>ResaleListing</code>) と申込み (<code>ResaleEntry</code>)</h3>
-    <p>在庫が SoldOut になると、その SeatType の Ticket を持つ fan は 1 枚ずつ券面価格で出品でき、別の fan は枚数を指定して申し込めます。毎日 12:00 の抽選が、出品をランダム順の申込みに「全員分か 0 枚か」で割り当てます。出品者には券面価格から手数料 10% (円未満切り捨て) を引いた額が返金されます (5000 円なら 4500 円)。</p>
+    <p>在庫が SoldOut になると、その SeatType の Ticket を持つ fan は 1 枚ずつ券面価格で出品でき、別の fan は枚数を指定して申し込めます。抽選は前日まで毎日 12:00 と、当日のリセール締切 (開演の 4 時間前) に行い、出品をランダム順の申込みに「全員分か 0 枚か」で割り当てます。割り当てられた出品は、当選者の発券が終わるか ResaleEntry が Lost になるまで being sold で、その Ticket では入場できません。出品者には券面価格から手数料 10% (円未満切り捨て) を引いた額が返金されます (5000 円なら 4500 円)。</p>
     <figure>
       <div class="frame" tabindex="0" role="region" aria-label="ResaleEntry と ResaleListing の状態遷移図">
         <svg width="720" height="520" viewBox="0 0 720 520" role="img" aria-labelledby="re-t">
@@ -558,7 +558,7 @@ footer { padding: 28px 0 48px; color: var(--muted); font-size: 13px; }
           <text class="s2" x="400" y="54">全員分の出品がそろった。請求に成功すると</text>
           <text class="s2" x="400" y="72">Order Paid・新しい Ticket を発行</text>
           <text class="s2" x="400" y="124">最終抽選でも割当なし / 公演中止 /</text>
-          <text class="s2" x="400" y="142">当選後に請求できない・開演まで請求できない</text>
+          <text class="s2" x="400" y="142">当選後に請求できない・入場開始まで請求できない</text>
           <text class="s2" x="400" y="194">仮押さえの期限が抽選の 24 時間後より前。</text>
           <text class="s2" x="400" y="212">メールと push で再申込みを案内</text>
           <text class="s2" x="400" y="274">fan が抽選前に取り下げた (通知なし)</text>
@@ -567,7 +567,7 @@ footer { padding: 28px 0 48px; color: var(--muted); font-size: 13px; }
           <line class="grid" x1="20" y1="338" x2="700" y2="338"/>
           <text class="lane" x="20" y="366">出品 ResaleListing (売る側)</text>
           <rect class="box wait" x="20" y="420" width="140" height="52" rx="8"/>
-          <text class="tm" x="34" y="442">Listed</text><text class="s" x="34" y="462">Ticket はまだ有効</text>
+          <text class="tm" x="34" y="442">Listed</text><text class="s" x="34" y="462">割当前は入場可</text>
           <rect class="box ok" x="250" y="380" width="130" height="40" rx="8"/><text class="tm" x="264" y="405">Sold</text>
           <rect class="box neu" x="250" y="432" width="130" height="40" rx="8"/><text class="tm" x="264" y="457">Withdrawn</text>
           <rect class="box end" x="250" y="484" width="130" height="34" rx="8"/><text class="tm" x="264" y="506">Cancelled</text>
@@ -580,7 +580,7 @@ footer { padding: 28px 0 48px; color: var(--muted); font-size: 13px; }
           <text class="s2" x="400" y="506">出品者の Order が返金された (中止・Dispute)</text>
         </svg>
       </div>
-      <figcaption>買う側の請求に失敗して Lost になると、その出品は次の抽選で再び割り当て可能になります (抽選の LotteryEntry と違い、出品は無駄にならない)。リセール締切までに売れなかった出品は Listed のまま期限切れになり、その Ticket で入場できます。</figcaption>
+      <figcaption>買う側の請求に失敗して Lost になると、その出品は次の抽選で再び割り当て可能になります (抽選の LotteryEntry と違い、出品は無駄にならない)。Won の ResaleEntry に割り当てられた出品は being sold になり、その Ticket は入場を BeingSold で断られます。リセール締切を過ぎて being sold でない出品は期限切れ (Expired) になり、その Ticket で入場できます。締切の抽選が遅れた場合だけは、入場開始まで割り当てられます。</figcaption>
     </figure>
     <p class="note">リセールで買われた枚数は在庫の sold に数えません。売れた後も在庫は SoldOut のままです。Organizer への支払いは 1 席につき 1 回分で、リセールの前後で変わりません (端数は 1 枚あたり 1 円以内)。</p>
   </section>
@@ -667,7 +667,7 @@ footer { padding: 28px 0 48px; color: var(--muted); font-size: 13px; }
       </div>
       <div role="row" style="display:contents">
         <div class="rh" role="rowheader">Issued</div>
-        <div class="tcell ok" role="cell"><b>入場できる</b>ここで初めて Admission を記録する</div>
+        <div class="tcell ok" role="cell"><b>入場できる</b>ここで初めて Admission を記録する。出品が being sold の間は BeingSold で断る</div>
         <div class="tcell" role="cell"><b>入場済み</b>再スキャンは AlreadyAdmitted。前回の時刻と受付番号を表示</div>
       </div>
       <div role="row" style="display:contents">
@@ -683,7 +683,7 @@ footer { padding: 28px 0 48px; color: var(--muted); font-size: 13px; }
     <figure>
       <div class="frame" tabindex="0" role="region" aria-label="入場の判定フロー">
         <svg width="700" height="590" viewBox="0 0 700 590" role="img" aria-labelledby="ad-t">
-          <title id="ad-t">入場の判定。上から順に、Scanner、入場時間帯、署名、鮮度、公演、本人の Ticket かを確認し、通れば Ticket ごとに Admitted、AlreadyAdmitted、Voided を判定する。</title>
+          <title id="ad-t">入場の判定。上から順に、Scanner、入場時間帯、署名、鮮度、公演、本人の Ticket かを確認し、通れば Ticket ごとに Admitted、AlreadyAdmitted、Voided、BeingSold を判定する。</title>
           <defs><marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
           <g>
             <rect class="box q" x="20" y="16" width="360" height="54" rx="8"/>
@@ -740,16 +740,19 @@ footer { padding: 28px 0 48px; color: var(--muted); font-size: 13px; }
           </g>
           <path class="edge" d="M200,420 L200,446"/>
           <text class="lbl" x="210" y="440">Ticket ごとに判定 (一部だけ入場もある)</text>
-          <path class="edge" d="M110,446 L570,446"/>
-          <path class="edge" d="M110,446 L110,468" marker-end="url(#a6)"/>
-          <path class="edge" d="M340,446 L340,468" marker-end="url(#a6)"/>
-          <path class="edge" d="M570,446 L570,468" marker-end="url(#a6)"/>
-          <rect class="box ok" x="20" y="468" width="190" height="62" rx="8"/>
-          <text class="tm" x="34" y="490">Admitted</text><text class="s" x="34" y="510">admit time と Admission</text><text class="s" x="34" y="524">を同時に記録</text>
-          <rect class="box end" x="245" y="468" width="190" height="62" rx="8"/>
-          <text class="tm" x="259" y="490">AlreadyAdmitted</text><text class="s" x="259" y="510">前回の時刻と受付番号</text><text class="s" x="259" y="524">(例: 18:32 受付1)</text>
-          <rect class="box end" x="470" y="468" width="210" height="62" rx="8"/>
-          <text class="tm" x="484" y="490">Voided</text><text class="s" x="484" y="510">返金・リセールで</text><text class="s" x="484" y="524">無効になった Ticket</text>
+          <path class="edge" d="M95,446 L608,446"/>
+          <path class="edge" d="M95,446 L95,468" marker-end="url(#a6)"/>
+          <path class="edge" d="M265,446 L265,468" marker-end="url(#a6)"/>
+          <path class="edge" d="M437,446 L437,468" marker-end="url(#a6)"/>
+          <path class="edge" d="M608,446 L608,468" marker-end="url(#a6)"/>
+          <rect class="box ok" x="12" y="468" width="166" height="62" rx="8"/>
+          <text class="tm" x="22" y="490">Admitted</text><text class="s" x="22" y="510">admit time と Admission</text><text class="s" x="22" y="524">を同時に記録</text>
+          <rect class="box end" x="184" y="468" width="166" height="62" rx="8"/>
+          <text class="tm" x="194" y="490">AlreadyAdmitted</text><text class="s" x="194" y="510">前回の時刻と受付番号</text><text class="s" x="194" y="524">(例: 18:32 受付1)</text>
+          <rect class="box end" x="356" y="468" width="162" height="62" rx="8"/>
+          <text class="tm" x="366" y="490">Voided</text><text class="s" x="366" y="510">返金・リセールで</text><text class="s" x="366" y="524">無効になった Ticket</text>
+          <rect class="box end" x="524" y="468" width="168" height="62" rx="8"/>
+          <text class="tm" x="534" y="490">BeingSold</text><text class="s" x="534" y="510">公式リセールの</text><text class="s" x="534" y="524">決済処理中の Ticket</text>
           <text class="s2" x="20" y="562">スタッフに返すのは入場人数と拒否理由 (入場済みなら前回の時刻と受付番号) だけ。氏名・電話番号は出さない。</text>
           <text class="s" x="20" y="582">拒否はすべて RejectedScan に残す (失われても許容)。入場の記録は Ticket と一緒に必ず残す。</text>
         </svg>
@@ -800,14 +803,14 @@ footer { padding: 28px 0 48px; color: var(--muted); font-size: 13px; }
           <text class="s" x="560" y="298">前日まで</text>
           <path class="axis" d="M712,270 l6,12 M720,270 l6,12" />
           <text class="s" x="740" y="298">当日</text>
-          <text class="s" x="740" y="316">12:00</text>
+          <text class="s" x="740" y="316">15:00</text>
           <text class="s" x="796" y="316">16:00</text>
           <text class="s" x="846" y="298">19:00</text>
           <text class="s" x="846" y="316">開演</text>
           <text class="s" x="900" y="316">翌 04:00</text>
         </svg>
       </div>
-      <figcaption>リセール締切は「当日 12:00」と「開演 3 時間前 (= 入場時間帯の開始)」の早い方です。14:00 開演なら締切は 11:00 で、その日は 12:00 の抽選はありません。締切を過ぎると出品も申込みも割り当てもできず、売れ残った出品の Ticket はそのまま入場に使えます。</figcaption>
+      <figcaption>リセール締切は開演の 4 時間前です。19:00 開演なら 15:00 が最後の抽選で、当日の 12:00 には抽選しません。締切を過ぎると出品も申込みもできません。入場時間帯は開演の 3 時間前 (16:00) に始まるので、最後の抽選の当選者への請求はその 1 時間の間に行います。売れ残った出品の Ticket はそのまま入場に使えます。</figcaption>
     </figure>
     <p class="small">一般の先着販売は、先行抽選の締切と同時に始まっても、その抽選の申込みが Entered で残っている間は開始できません。当選分を在庫から引く前に売ってしまわないためです。</p>
   </section>
@@ -904,7 +907,7 @@ footer { padding: 28px 0 48px; color: var(--muted); font-size: 13px; }
           <tr><td>3</td><td>LotteryEntry の状態と Lost の理由、繰上げなし</td><td>components/entity/lottery-entry/spec.md, components/entity/lottery-entry/revert-win/spec.md, components/usecase/order/issue/spec.md</td></tr>
           <tr><td>3</td><td>締切後 1 分以内に抽選、ランダム順、入らない申込みは飛ばす、同じ順で再開、抽選は請求しない</td><td>components/usecase/lottery-entry/draw-due-sales/spec.md, components/usecase/lottery-entry/draw/spec.md, components/entity/lottery-entry/persist-draw-outcome/spec.md</td></tr>
           <tr><td>3</td><td>ResaleEntry の状態、全員分か 0 枚か、24 時間の条件で Lapsed、取り下げは Entered の間だけ</td><td>components/entity/resale-entry/spec.md, components/usecase/resale-entry/draw/spec.md, components/usecase/resale-entry/withdraw/spec.md</td></tr>
-          <tr><td>3</td><td>当選後の Lost の理由 (請求不可・開演まで請求できず・中止・出品が Cancelled)</td><td>components/entity/resale-entry/revert-win/spec.md, components/usecase/order/issue/spec.md</td></tr>
+          <tr><td>3</td><td>当選後の Lost の理由 (請求不可・入場開始まで請求できず・中止・出品が Cancelled)</td><td>components/entity/resale-entry/revert-win/spec.md, components/usecase/order/issue/spec.md</td></tr>
           <tr><td>3</td><td>ResaleListing の状態、手数料 10% 切り捨て、取り下げは割り当て前だけ、2 分以内に返金</td><td>components/entity/resale-listing/spec.md, components/entity/resale-listing/withdraw/spec.md, components/usecase/resale-listing/refund-sold/spec.md, stories/resell-a-ticket/spec.md</td></tr>
           <tr><td>3</td><td>リセールで買われた枚数は sold に入らない、Organizer への支払いは 1 席 1 回</td><td>components/entity/ticket-stock/spec.md, stories/resell-a-ticket/spec.md, components/entity/order/issue/spec.md</td></tr>
           <tr><td>3</td><td>per-account limit (1〜10、既定 4、全合算)、SeatType は 1 種類</td><td>components/entity/event/spec.md (Per-account limit, An account's application fits the event)</td></tr>
@@ -920,7 +923,7 @@ footer { padding: 28px 0 48px; color: var(--muted); font-size: 13px; }
           <tr><td>5</td><td>QR は通信なしで作り 15 秒ごとに更新、1〜10 枚、30 秒以内・15 秒の時計ずれまで</td><td>components/entity/admission-code/spec.md, stories/enter-a-venue-with-a-ticket/spec.md</td></tr>
           <tr><td>5</td><td>Scanner は最初に開いた端末だけ、入場時間帯</td><td>components/entity/scanner/spec.md, components/entity/scanner/bind-device/spec.md</td></tr>
           <tr><td>5</td><td>判定の順番・理由・記録・個人情報を返さない</td><td>components/usecase/ticket/admit/spec.md, components/entity/ticket/admit/spec.md, components/entity/rejected-scan/spec.md</td></tr>
-          <tr><td>6</td><td>リセール締切、毎日 12:00 の抽選、14:00 開演の例</td><td>stories/resell-a-ticket/spec.md, components/entity/resale-listing/spec.md (Close time), components/entity/resale-entry/spec.md (Draw times of an event)</td></tr>
+          <tr><td>6</td><td>リセール締切、抽選の時刻、being sold の間は入場できないこと</td><td>stories/resell-a-ticket/spec.md, components/entity/resale-listing/spec.md (Close time), components/entity/resale-entry/spec.md (Draw times of an event)</td></tr>
           <tr><td>6</td><td>抽選の Entered が残る間は先着を開始できない</td><td>components/usecase/checkout/start/spec.md</td></tr>
           <tr><td>7</td><td>CANCELLED は終端</td><td>components/entity/event/spec.md (Publish state of an event)</td></tr>
           <tr><td>7</td><td>中止時の LotteryEntry・Checkout・ResaleEntry</td><td>stories/win-tickets-in-a-lottery/spec.md, components/usecase/lottery-entry/end-for-cancelled-event/spec.md, components/usecase/order/place/spec.md, components/usecase/resale-entry/draw/spec.md, stories/resell-a-ticket/spec.md</td></tr>

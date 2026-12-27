@@ -68,10 +68,12 @@ enum PublishState {
   // series, which does not pass through the organizer authoring lifecycle;
   // must not be persisted for an Event of a first-party series.
   PUBLISH_STATE_UNSPECIFIED = 0;
-  // The event is being authored. It holds no slot of the catalog, is not a
-  // Concert, and is not visible on any fan surface. A new event of a
-  // first-party series starts here. A draft that will not happen is removed,
-  // never cancelled.
+  // The event is being authored, and nothing the Organizer has prepared for it
+  // is visible on any fan surface. A new event of a first-party series starts
+  // here. When discovery has found the same concert, the two are one Event:
+  // fans go on seeing what discovery found. No second Event can be stored for
+  // the same performance beside it. A draft that will not happen is discarded,
+  // never cancelled: the Event is removed unless discovery found it.
   PUBLISH_STATE_DRAFT = 1;
   // The event has been published. It is publicly visible when its series'
   // visibility is PUBLIC, and followers of a PUBLIC series are told about it.

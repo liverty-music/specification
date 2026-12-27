@@ -8,6 +8,11 @@ research so it is not lost. Companion to [`payments-design.md`](./payments-desig
 ("Cannot-attend → official face-value resale"). **Not legal advice — the
 counsel brief must be confirmed before launch.**
 
+This document predates the implementation. Where it differs from the specs (for
+example the `OFFERED` state and the priority queue below, which were not built),
+[`openspec/specs/stories/resell-a-ticket`](../openspec/specs/stories/resell-a-ticket/spec.md)
+and the resale entity specs are authoritative.
+
 Feeds the future `official-resale` OpenSpec change. **Depends on ④
 `lottery-application` (the loser demand pool), ⑤ `ticket-purchase-and-issuance`
 (Order/Payment/Ticket + issuance + 本人確認 + covered-ticket face + 収納代行 +
@@ -185,10 +190,10 @@ primary platform running **its own official resale on its own issuance base**
 
 - **Eligibility to list:** the ticket's **owner** (the account that holds it),
   for a **PAID, unused** ticket, for a **future event**, **before the resale
-  deadline** — **`start_time − 1h`** (matching stops one hour before 開演; D3).
-  The Organizer may set an **earlier** cutoff, never a later one. **Precondition:
+  deadline** — **`start_time − 4h`** (one hour before admission opens; D3).
+  **Precondition:
   ticket sales (and therefore resale) require the event's mandatory info —
-  including `start_time` — to be set**; the `start_time − 1h` deadline is
+  including `start_time` — to be set**; the `start_time − 4h` deadline is
   otherwise uncomputable (the shipped Event entity leaves `start_time` optional,
   so sales acceptance must gate on required-info-complete).
 - **`OFFERED` (in-flight) state.** Between LISTED and SOLD a seat is `OFFERED` to
@@ -254,7 +259,7 @@ RPCs (org-scoped / fan-facing), to be defined when ④⑤⑥ are specced:
 - **Reselling fan:** `ListForResale(ticket_id)`, `WithdrawListing`.
 - **Purchasing fan:** join the resale demand queue (or reuse the lottery-loser pool);
   `Buy`/match issues the fresh face-value Order → new ticket.
-- **Organizer/admin:** set an earlier resale cutoff; admin structural/exception
+- **Organizer/admin:** admin structural/exception
   exclusion (resale is mandatory-by-default — there is no per-event enable toggle).
 - **Backend:** the match → (settle the purchasing fan's payment) → (void original + issue new
   + re-bind 本人確認) → (refund the reselling fan −fee) transaction; reserve/dispute ops.
@@ -278,8 +283,9 @@ RPCs (org-scoped / fan-facing), to be defined when ④⑤⑥ are specced:
   automatic structural exclusions (free/¥0, comp, goods-bundled, name-locked)
   or a rare admin-approved exception. Maximizes consumer protection + anti-scalp
   coverage and is simpler for MVP (no per-event toggle to build).
-- **D3 — Resale deadline: `start_time − 1h`** (matching stops one hour before
-  開演), organizer may set an earlier cutoff.
+- **D3 — Resale deadline: `start_time − 4h`** for every event, with no
+  Organizer setting. Admission opens at `start_time − 3h`, so the winners of the
+  last draw are charged before anyone is admitted.
 - **D4 — Fee: the reselling fan bears a single clean ~10% of face value** (tunable 8-12%);
   the purchasing fan pays exactly face value, no purchasing-side markup. Covers ~7.2% round-trip
   card processing (refund + fresh sale) plus margin; market-aligned with

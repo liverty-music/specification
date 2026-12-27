@@ -112,10 +112,13 @@ service OrganizerService {
   //
   // Nothing is removed when the Organizer is not deactivated, when any of its
   // Events has a PAID Order, a settlement that is not reversed or a purchase
-  // in progress (a PENDING Order), or when the Organizer has a payout account. Files and the
-  // Organization are removed before the database records and an already
-  // removed file or Organization counts as removed, so a call that failed
-  // partway is completed by calling Delete again.
+  // in progress (a PENDING Order), or when the Organizer has a payout account.
+  //
+  // The check and the removal of its Series and Events happen together, so no
+  // purchase can appear afterwards. The image files, the Organization and, last,
+  // the Organizer itself are removed next. That goes on in the background until
+  // it is complete; the call waits up to 8 seconds for the end. A concert that
+  // discovery had found and the Organizer was only preparing stays.
   //
   // Possible errors:
   // - UNAUTHENTICATED: The request carries no valid sign-in.
@@ -125,6 +128,9 @@ service OrganizerService {
   // - FAILED_PRECONDITION: The Organizer is not deactivated, or a PAID order,
   //   a purchase in progress, an unreversed settlement or a payout account
   //   blocks deletion.
+  // - UNAVAILABLE: The deletion is still going on and continues by itself; the
+  //   Organizer is shown as deactivated until it is gone. When a step fails for
+  //   good the deletion stops, and calling Delete again completes it.
   rpc Delete(DeleteRequest) returns (DeleteResponse);
 
   // SetBusinessDetails records an Organizer's 特商法 (Specified Commercial

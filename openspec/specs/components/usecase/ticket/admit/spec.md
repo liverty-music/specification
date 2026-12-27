@@ -48,6 +48,8 @@ else decoded
           UC->>RejectedScan: Append "AlreadyAdmitted"
         else Voided
           UC->>RejectedScan: Append "Voided"
+        else BeingSold
+          UC->>RejectedScan: Append "BeingSold"
         end
       end
     end

@@ -31,6 +31,13 @@ import "liverty_music/entity/v1/venue.proto";
 // The Series stores no state of its own; its publish_state is derived from
 // its Events.
 //
+// One performance is one Event. Two Events exist at one venue on one local
+// date only when both start times are known and differ. A date that is a
+// concert discovery has already found prepares that Event instead of adding
+// one (EventDraft.discovered_event_id, read from
+// liverty_music.rpc.organizer.concert.v1.ConcertService.ListByPlace); such an
+// Event has in_catalog true while it is DRAFT.
+//
 // Create, Update, Publish and List return each Series together with every
 // one of its dates, DRAFT ones included, as Concerts and, once each, every
 // Artist those Concerts refer to. A Concert carries only the id of its Series
@@ -56,7 +63,8 @@ service SeriesService {
   // times). Nothing is announced to fans — a draft is visible only in the
   // organizer console until Publish. The venue of each event is the Venue
   // holding the event's picked place id, or a new Venue created from the map
-  // catalog's place.
+  // catalog's place. An event that names a discovered Event adds none: that
+  // Event is prepared, and fans go on seeing it as before.
   //
   // Possible errors:
   // - INVALID_ARGUMENT: A required field is missing or malformed (including an
@@ -66,23 +74,36 @@ service SeriesService {
   // - PERMISSION_DENIED: The caller lacks the organizer-console role, or a
   //   requested performer is not among the artists the caller's Organizer
   //   represents. Non-revealing.
-  // - FAILED_PRECONDITION: The caller's own Organizer has been deactivated.
-  // - UNAVAILABLE: The map catalog could not be reached to read a new place.
+  // - FAILED_PRECONDITION: Nothing is stored when
+  //   - the caller's own Organizer has been deactivated;
+  //   - a named discovered Event is not at the event's venue and local date, or
+  //     an Organizer already prepares it;
+  //   - another Event, not named, leaves no room at an event's venue, date and
+  //     start time. The error does not say who prepares it.
+  // - UNAVAILABLE: The map catalog could not be reached to read a new place, or
+  //   another change was writing the records of a named discovered Event.
+  //   Nothing is stored, so the call can be repeated.
   // - UNAUTHENTICATED: The request lacks valid authentication credentials.
   rpc Create(CreateRequest) returns (CreateResponse);
 
   // Update edits an existing series. The whole authoring payload is supplied
   // and replaces the prior content, together or not at all. Each EventDraft
   // with an event_id edits that Event of the series; one without it adds a new
-  // DRAFT Event; a DRAFT Event that is left out is removed. Nothing is
-  // announced, whether the series is a draft or has PUBLISHED Events.
+  // DRAFT Event; a DRAFT Event that is left out is no longer prepared, and is
+  // removed unless discovery found it. Nothing is announced, whether the series
+  // is a draft or has PUBLISHED Events.
   //
   // While every Event is DRAFT, any authored field may change. Once the series
   // has a PUBLISHED or CANCELLED Event, Update is a correction: the title,
   // description, performers and each PUBLISHED Event's open time may change,
   // and a PUBLISHED Event's start time may be set or changed while no
-  // TicketSale offers it. A new start time takes its slot again: a discovered
-  // Event at that slot is merged into the PUBLISHED Event, which keeps its id.
+  // TicketSale offers it.
+  //
+  // A new or DRAFT event may name the discovered Event it is. A date that was
+  // already a DRAFT Event is then merged into the named one, keeping its ticket
+  // stocks. A PUBLISHED Event given a new start time may name the discovered
+  // Event that is the same concert; that one is merged into the PUBLISHED
+  // Event, which keeps its id.
   //
   // Each new or DRAFT event's venue is found or created from its picked place
   // id exactly as in Create. The date of a PUBLISHED or CANCELLED Event is not
@@ -106,9 +127,14 @@ service SeriesService {
   //   - the series has a PUBLISHED or CANCELLED Event and the type, source page
   //     or visibility differs from the stored one;
   //   - a PUBLISHED Event's start time changes while a TicketSale offers it;
-  //   - a PUBLISHED Event's new start time lands on an Event of another
-  //     first-party series.
-  // - UNAVAILABLE: The map catalog could not be reached to read a new place.
+  //   - the venue or date of a DRAFT Event that is in the catalog changes;
+  //   - a named discovered Event is not at the event's venue and local date, or
+  //     an Organizer already prepares it;
+  //   - another Event, not named, leaves no room at an event's venue, date and
+  //     start time. The error does not say who prepares it.
+  // - UNAVAILABLE: The map catalog could not be reached to read a new place, or
+  //   another change was writing the records of a named discovered Event.
+  //   Nothing is stored, so the call can be repeated.
   // - UNAUTHENTICATED: The request lacks valid authentication credentials.
   rpc Update(UpdateRequest) returns (UpdateResponse);
 
@@ -119,11 +145,11 @@ service SeriesService {
   // UNLISTED series announce nothing. An UNLISTED series gets a signed share
   // token on its first publish and keeps it afterwards.
   //
-  // At each Event's venue, date and start time, a discovered Event is
-  // claimed: it joins this series as PUBLISHED, kept by id with the fans
-  // tracking it, the DRAFT Event is removed, and the claimed Event is not
-  // announced. An Event of any other first-party series is never claimed. A
-  // pending ConcertCandidate of the series is dropped.
+  // Publishing makes what was prepared the Event's own details. No Event is
+  // added, merged or removed: each keeps its id, ticket stocks and fans'
+  // tracking. An Event that discovery had found is not announced, because its
+  // followers were told then. A pending ConcertCandidate of the series is
+  // dropped.
   //
   // Possible errors:
   // - PERMISSION_DENIED: The series does not exist or is not owned by the
@@ -132,17 +158,16 @@ service SeriesService {
   //   - the title is blank, there is no performer, or an Event to publish has
   //     no venue or no date;
   //   - a named Event is not a DRAFT Event of the series;
-  //   - no Event is named and the series has no DRAFT Event;
-  //   - an Event's slot is held by another Organizer's or another of this
-  //     Organizer's series' Event, or by a CANCELLED Event.
+  //   - no Event is named and the series has no DRAFT Event.
   // - UNAUTHENTICATED: The request lacks valid authentication credentials.
   rpc Publish(PublishRequest) returns (PublishResponse);
 
   // Cancel cancels the named Events of a series, or every PUBLISHED and DRAFT
   // Event when none is named, together or not at all. A PUBLISHED Event
   // becomes CANCELLED: it is dropped from fan lists, keeps its event page with
-  // a cancellation banner, and never changes again. A DRAFT Event is removed,
-  // never cancelled. A series left with no Event is removed. A
+  // a cancellation banner, and never changes again. A DRAFT Event is no longer
+  // prepared, never cancelled: it is removed, unless discovery found it, in
+  // which case fans go on seeing it. A series left with no Event is removed. A
   // Event.Cancelled (EVENT.cancelled) is announced for each Event that became
   // CANCELLED; none is announced when only drafts were removed.
   //
@@ -260,6 +285,15 @@ message EventDraft {
   // and for a PUBLISHED or CANCELLED Event. The date's start and open times
   // are read in the venue's zone.
   entity.v1.TimeZone time_zone = 9;
+
+  // Optional. The discovered Event the member confirmed to be the same concert
+  // as this date, as returned by
+  // liverty_music.rpc.organizer.concert.v1.ConcertService.ListByPlace. It must
+  // be a discovered Event that no Organizer prepares, at this date's venue and
+  // local date. Given for a new date, a DRAFT Event, or a PUBLISHED Event whose
+  // start time changes; see SeriesService.Create and Update. The server never
+  // picks one on its own.
+  entity.v1.EventId discovered_event_id = 10;
 }
 
 // SeriesDraft is the authoring payload for a first-party series, shared by
