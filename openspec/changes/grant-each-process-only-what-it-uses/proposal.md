@@ -6,7 +6,7 @@ A backend process that is taken over can do in PostgreSQL whatever its role may 
 
 - Every process gets a database role of its own that holds only what its code uses: `SELECT`, `INSERT` and `DELETE` by table, `UPDATE` by column. The job that refreshes venue coordinates, for example, goes from every table to three columns of one table.
 - The jobs that share `backend-app` get one identity (service account and database user) each, and `backend-app` is removed.
-- Only the workflow worker reaches the records of the workflow engine. Any other process can start only the workflows of its own duties, and read only their results.
+- Only the workflow worker reaches the records of the workflow engine. Any other process can start only the workflows of its own duties; only the fan API and the admin console API also read results, of the workflows they start.
 - Each API process serves only the API of its own audience. Today each one runs the servers of all four and relies on refusing the foreign calls.
 - A table added later is reachable by nobody until a migration grants it.
 - A test works out from the code which privileges each process needs and compares them with the privileges the migrations grant. Any difference, missing or surplus, fails CI. This replaces the hand-written lists of the present test.

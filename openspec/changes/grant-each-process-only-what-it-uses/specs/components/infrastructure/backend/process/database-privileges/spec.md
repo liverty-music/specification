@@ -46,7 +46,7 @@ The records of the workflow engine SHALL be reachable by the workflow worker alo
 
 ### Requirement: A process starts only the workflows of its own duties
 
-An API server or a scheduled job SHALL be able to start only the workflows its work starts, and to read the result of only those. The database SHALL refuse the start of any other workflow.
+An API server or a scheduled job SHALL be able to start only the workflows its work starts, and the database SHALL refuse the start of any other. Only the fan API and the admin console API, which wait for results, SHALL be able to read a result, and only of a workflow they start. The database SHALL refuse every other process the reading of results.
 
 #### Scenario: Workflow of its duties
 
