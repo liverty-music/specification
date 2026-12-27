@@ -173,6 +173,9 @@ The migration stops when a row it does not know breaks the constraint; the pair 
 - `SeriesRepository.Update` locks the TicketStocks of every Event of the Series before the events. A save that moves a PUBLISHED Event onto a discovered one deadlocked with a purchase when it locked only the stocks of the drafts.
 - Until migration 2 runs, the former unique index also refuses two Events only their Organizer knows at one Venue on one date without a start time.
 - backend v1.197.0 (backend#1145) is in production; `atlasmigration/backend-migration` reports `20261226150000` applied.
+- Of the 25 pairs of one Artist on one date at two Venues, 17 were one concert and are merged by migration 3 (backend#1156, applied to production on 2026-12-27: 2,394 → 2,377 Events, TicketJourneys still 30, none of the 17 left). Where the official page named a Venue stored by a search of its own, the concert left the other search's tour Series.
+- Eight pairs stay two Events, all past: they could not be confirmed on an official page, neither Venue was the named one (two Xzibit dates), or they are two real shows. backend#1156 lists them.
+- backend v1.199.0 runs in production in every backend Deployment and CronJob.
 
 ## Findings while implementing the frontend
 
