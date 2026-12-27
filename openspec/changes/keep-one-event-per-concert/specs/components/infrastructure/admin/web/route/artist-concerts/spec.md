@@ -22,3 +22,12 @@ ConcertService.Merge SHALL be called only when the admin chose a Concert and act
 
 - **WHEN** Merge fails with FailedPrecondition
 - **THEN** the dialog stays open with `These two concerts cannot be merged.` and the row stays
+
+### Requirement: A merge failure is shown where the admin is
+
+When the merge fails after the admin closed its dialog, the row SHALL show the failure.
+
+#### Scenario: Dialog closed while merging
+
+- **WHEN** the admin closes the dialog while Merge is in flight and Merge then fails
+- **THEN** the row shows `Failed to merge the concerts.`

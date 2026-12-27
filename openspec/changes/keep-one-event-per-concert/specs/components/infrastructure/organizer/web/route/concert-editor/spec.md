@@ -50,3 +50,27 @@ When a save fails because another event is at the venue on that date, the editor
 
 - **WHEN** discovery stores a concert at the venue and date after the row was filled in, and the member saves
 - **THEN** the save fails, the entered values stay, and the row asks この公演ですか？
+
+### Requirement: Times the member did not enter do not stay
+
+The editor SHALL empty a time it put in a date and the member did not change: a new concert's default 開場 and 開演 when the question first shows, and a concert's times when the date stops being that concert, because the member chooses another one or 別の公演です, changes the venue or date, or the concert is no longer found. A time the member entered SHALL stay.
+
+#### Scenario: Default times copied to another date
+
+- **WHEN** a member adds a date that copies the untouched default times and gives it a day where a discovered concert is
+- **THEN** its 開場 and 開演 are empty
+
+#### Scenario: Another concert chosen
+
+- **WHEN** the member chooses the 13:00 concert, then the 18:00 one, and then changes the date to one with no concert
+- **THEN** 開演 follows the second choice to 18:00, and is empty after the date changes
+
+#### Scenario: Another show after all
+
+- **WHEN** the member chooses この公演です on a concert opening at 17:00, enters 開演 19:30 and chooses 別の公演です
+- **THEN** 開場 is empty and 開演 stays 19:30
+
+#### Scenario: Chosen concert gone
+
+- **WHEN** a save is refused and the concert the member chose is no longer found
+- **THEN** the times filled from it are empty
