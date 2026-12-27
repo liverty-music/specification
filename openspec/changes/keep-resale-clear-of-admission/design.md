@@ -100,6 +100,9 @@ The payment provider may have charged the card and failed to answer. Admitting t
 - `grant-each-process-only-what-it-uses` merged first and gave each process a role of its own. A role holds `SELECT` by table, so the migration grants `reception_api` `SELECT` on `resale_entries` and `resale_listings`, and keeps the column grants of decision 3 for the database user that is not yet a member of the role.
 - The backend is built against specification v0.135.0, which BSR serves only as `v1.36.12-00000000000000-9f5c53bf05d2.2`. v0.136.0 holds the contract of `keep-one-event-per-concert`, which adds RPCs that change implements.
 
+- The verify findings of the backend are liverty-music/backend#1150, released as v1.198.1. The retry limit of a step is tested on the real engine with a limit of 100 ms (`TestRuntime_StepRetryLimit`); that every step of the issue asks for 1 minute is a separate usecase test.
+- Checked in production after the release, read-only: `workflow-worker` runs v1.198.1 and logged no ERROR.
+
 ### Frontend implementation notes
 
 - liverty-music/frontend#1390, released as v1.211.0. The frontend is built against specification v0.135.0.

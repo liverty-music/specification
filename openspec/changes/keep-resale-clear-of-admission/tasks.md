@@ -43,11 +43,11 @@ A backend or frontend task that fixes a defect ships a test that fails before th
 
 ## 8. backend: verify findings (components/usecase/order/issue, components/entity/resale-entry/persist-draw-outcome)
 
-- [ ] 8.1 Once admission has opened, a release of the card authorization that fails because the payment provider cannot be reached records, on every failed try, an ERROR line of its own with the fixed message `resale win unresolved after admission opened`, which an alert of its own reports (task 10.2), so an admin is told while the release is retried; the failed try stays at WARNING. Verify that the scenarios "Outcome unknown at the show", "Admin needed while a step is tried again" and "Condition lasting over several tries" assert that line: failing before, passing after.
-- [ ] 8.2 Add the test for the scenario "Resale ticket of an event that requires verification".
-- [ ] 8.3 Replace the assertion-only test of the 1-minute limit with one that runs a real DBOS step and fails when the limit is ignored (scenarios "Provider reachable again before admission opens" and "Provider unreachable right after the charge").
-- [ ] 8.4 Add a deterministic test of the Ticket row lock in Admit: a transaction locks the Ticket and allocates its listing to a Won entry, Admit waits, and after the commit reports BeingSold. Verify that it fails without `FOR UPDATE` and with the check folded into one statement.
-- [ ] 8.5 Merge, release, and check in production, read-only, that `workflow-worker` runs the new image and logs no error.
+- [x] 8.1 Once admission has opened, a release of the card authorization that fails because the payment provider cannot be reached records, on every failed try, an ERROR line of its own with the fixed message `resale win unresolved after admission opened`, which an alert of its own reports (task 10.2), so an admin is told while the release is retried; the failed try stays at WARNING. Verify that the scenarios "Outcome unknown at the show", "Admin needed while a step is tried again" and "Condition lasting over several tries" assert that line: failing before, passing after.
+- [x] 8.2 Add the test for the scenario "Resale ticket of an event that requires verification".
+- [x] 8.3 Replace the assertion-only test of the 1-minute limit with one that runs a real DBOS step and fails when the limit is ignored (scenarios "Provider reachable again before admission opens" and "Provider unreachable right after the charge").
+- [x] 8.4 Add a deterministic test of the Ticket row lock in Admit: a transaction locks the Ticket and allocates its listing to a Won entry, Admit waits, and after the commit reports BeingSold. Verify that it fails without `FOR UPDATE` and with the check folded into one statement.
+- [x] 8.5 Merge, release, and check in production, read-only, that `workflow-worker` runs the new image and logs no error.
 
 ## 9. frontend: verify findings (components/infrastructure/fan/web/route/tickets)
 
