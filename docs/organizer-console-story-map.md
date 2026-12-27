@@ -282,8 +282,8 @@ journey
 
 - Each link (受付1, 受付2, …) works only on the first phone that opens it, so issue
   one per phone. A link in use shows 使用中 and no longer shows its address.
-- Admission runs from 3 hours before the doors open (or the start, without a door
-  time) until 04:00 the next morning.
+- Admission runs from 3 hours before the start (開演), whatever the door time,
+  until 04:00 the next morning.
 - A forwarded link says この受付リンクは別の端末で使用中です on the second phone;
   the fix is 取り消して再発行.
 

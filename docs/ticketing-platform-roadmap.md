@@ -9,7 +9,7 @@ It exists because Phase 3 is large enough that a single OpenSpec change
 cannot hold it, and a roadmap spanning many future changes belongs in
 `docs/` (project strategy), not in `openspec/` (which tracks the current
 capability truth and individual deltas). Each change listed here is
-created with `/opsx:propose` **when work on it actually starts** — do not
+created with `/openspec-propose` **when work on it actually starts** — do not
 pre-create empty change stubs.
 
 Primary source for the ticketing technical direction (Web2, no
@@ -203,7 +203,7 @@ start right after ② merges and delivers value fastest.
 
 ## Phase 2+ Backlog
 
-Deferred until demand is proven. Each becomes its own `/opsx:propose`
+Deferred until demand is proven. Each becomes its own `/openspec-propose`
 change when picked up:
 
 - `official-resale` — anonymous face-value resale pool (the sanctioned

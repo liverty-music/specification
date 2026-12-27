@@ -2,7 +2,7 @@
 
 ### Requirement: Each presented ticket admitted exactly once
 
-For a genuine, fresh code for the Scanner's event whose Tickets are all the user's own, Admit SHALL decide each presented Ticket independently, so a group can be partly admitted. Admit SHALL call Ticket.Admit with the Scanner and the current time: a Ticket reported Admitted is admitted; one reported AlreadyAdmitted is rejected with reason AlreadyAdmitted, together with its admit time and the Scanner number read with Admission.GetByTicket, or the admit time alone when that read fails; one reported Voided is rejected with reason Voided; one reported BeingSold is rejected with reason BeingSold.
+For a genuine, fresh code for the Scanner's event whose Tickets are all the user's own, Admit SHALL decide each presented Ticket independently, so a group can be partly admitted. Admit SHALL call Ticket.Admit with the Scanner and the current time: a Ticket reported Admitted is admitted; one reported AlreadyAdmitted is rejected with reason AlreadyAdmitted, together with its admit time and the Scanner number read with Admission.GetByTicket, or the admit time alone when that read fails; one reported Voided is rejected with reason Voided.
 
 #### Scenario: Group of three admitted
 
@@ -23,6 +23,12 @@ For a genuine, fresh code for the Scanner's event whose Tickets are all the user
 
 - **WHEN** an AdmissionCode presents a Ticket that was Voided by a refund
 - **THEN** the Ticket is rejected with reason Voided
+
+## ADDED Requirements
+
+### Requirement: A presented ticket being sold is rejected until the sale ends
+
+When Ticket.Admit reports a presented Ticket BeingSold, Admit SHALL reject that Ticket with reason BeingSold and decide the others as usual. A later scan SHALL admit it once the sale has ended without a charge.
 
 #### Scenario: Ticket being sold
 

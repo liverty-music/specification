@@ -17,8 +17,7 @@ The scenarios checked are those under `## ADDED Requirements` and
 `## MODIFIED Requirements` in the change's delta specs. The annotations are
 searched in the test files, including Storybook stories run as component
 tests, of the implementing repositories: every sibling
-checkout of this store whose `openspec/config.yaml` points at this store
-(`store: <id>`), or the directories given with --repos. When this store is
+checkout that uses this store (store_repositories.py), or the directories given with --repos. When this store is
 run from a git worktree (e.g. `.claude/worktrees/<name>`), the siblings are
 those of the store's main checkout, not of the worktree.
 
@@ -41,6 +40,8 @@ import re
 import subprocess
 import sys
 
+from store_repositories import implementing_repositories
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TEST_FILE = re.compile(r"(_test\.go|\.(test|spec|stories)\.[cm]?[jt]sx?|_test\.py|test_[^/]*\.py)$")
 TEST_DIRS = {"e2e", "test", "tests"}
@@ -62,11 +63,6 @@ def norm(path, name):
     return (path.strip("/"), " ".join(name.split()).lower())
 
 
-def store_id():
-    m = re.search(r"^id:\s*(\S+)", (ROOT / ".openspec-store" / "store.yaml").read_text(), re.M)
-    return m.group(1) if m else None
-
-
 def main_checkout():
     # A linked worktree shares the main checkout's git dir; its parent is the
     # main checkout, whose siblings are the implementing repositories.
@@ -76,17 +72,6 @@ def main_checkout():
         return ROOT
     common = pathlib.Path(res.stdout.strip())
     return common.parent if common.name == ".git" else ROOT
-
-
-def implementing_repos():
-    sid = store_id()
-    base = main_checkout()
-    repos = []
-    for d in base.parent.iterdir():
-        cfg = d / "openspec" / "config.yaml"
-        if d not in (ROOT, base) and cfg.is_file() and sid and re.search(rf"^store:\s*{re.escape(sid)}\s*$", cfg.read_text(), re.M):
-            repos.append(d)
-    return repos
 
 
 def scenarios(change_dir):
@@ -175,7 +160,7 @@ def main():
         searched = [(r, r.name, worktree_texts(r)) for r in args.repos]
     else:
         searched = []
-        for r in implementing_repos():
+        for r in implementing_repositories(main_checkout()):
             if not args.worktree and has_ref(r, "origin/main"):
                 searched.append((r, f"{r.name}@origin/main", ref_texts(r, "origin/main")))
             else:

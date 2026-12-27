@@ -14,8 +14,14 @@ class RegenerableTest(unittest.TestCase):
             with self.subTest(path):
                 self.assertTrue(sweep.REGENERABLE.search(path))
 
+    def test_the_store_binding_can_be_recreated(self):
+        for path in ("openspec/.local/.gitignore", "openspec/.local/store-checkout.yaml"):
+            with self.subTest(path):
+                self.assertTrue(sweep.REGENERABLE.search(path))
+
     def test_other_ignored_files_count_as_the_only_copy(self):
-        for path in (".env", "tmp/notes.md", "sdks/stripe/notes.md"):
+        for path in (".env", "tmp/notes.md", "sdks/stripe/notes.md",
+                     "openspec/.local/", "openspec/.local/openspec-store/openspec/changes/x/tasks.md"):
             with self.subTest(path):
                 self.assertFalse(sweep.REGENERABLE.search(path))
 

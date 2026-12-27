@@ -33,18 +33,26 @@ If a breaking change is intentional, add the `buf skip breaking` label to the PR
 
 ## OpenSpec Workflow
 
-This repo is the OpenSpec **store** `openspec-store` (identity file: `.openspec-store/store.yaml`). Every change and spec for backend, frontend, cloud-provisioning and this repo lives under `openspec/` here; the other repos only carry a pointer (`openspec/config.yaml` with `store: openspec-store`). Changes follow the artifact workflow (proposal → design → specs → tasks) via the `/opsx:*` commands.
+This repo is the OpenSpec **store** `openspec-store` (identity file: `.openspec-store/store.yaml`). Every change and spec for backend, frontend, cloud-provisioning and this repo lives under `openspec/` here; the other repos only carry a pointer (`store:` in their `openspec/config.yaml`). Changes follow the artifact workflow (proposal → design → specs → tasks) via the `/openspec-*` skills.
 
-- **Inside this repo or one of its worktrees** commands resolve to that checkout's own `openspec/`. **Anywhere else**, or with `--store openspec-store`, they resolve to the registered checkout, and the `Using OpenSpec root: openspec-store` banner says so.
-- **Registration and setup** are in README "Local setup" and "Cloud"; `openspec doctor` reports a missing registration. Keep the registered checkout on `main`: OpenSpec never pulls.
-- **A change lives in its own worktree** (`.claude/worktrees/<change>`, branch `worktree-<change>`) from propose to archive. Run its `openspec` commands there without `--store`, and commit its progress (`tasks.md`, `design.md`) there. The registered checkout stays on `main` and only follows `origin/main` (`git fetch origin && git merge --ff-only origin/main`); write nothing in it (README "Lifecycle of a change"). This overrides the `/opsx` commands, which tell you to keep `--store` on every command.
+- **Which checkout a command uses.** Inside this repo or one of its worktrees, that checkout's own `openspec/`. In a code repository, the `specification` checkout that checkout or worktree is bound to (`checkout: dedicated`; `openspec store bind`). The `Using OpenSpec root` banner names it, and `openspec doctor` reports a missing binding. Setup is in README "Local setup" and "Cloud".
+- **A change lives in its own worktree** (`.claude/worktrees/<change>`, branch `worktree-<change>`) from propose to archive: its progress (`tasks.md`, `design.md`) is committed there. The main checkout stays on `main` and only follows `origin/main` (`git fetch origin && git merge --ff-only origin/main`); write nothing in it (README "Lifecycle of a change").
+- **Steps at a fixed point of a change** (create, apply, archive) are lifecycle actions in `openspec/config.yaml`. The skills get them from `openspec instructions`; follow them where they say so.
+- **`.agents/skills/openspec*` is generated** by the pinned CLI, and CI rejects an edit. Put our own rules in `openspec/config.yaml` or the schema (README "Upgrading OpenSpec").
 - **Sharing is plain git.** OpenSpec never pulls or pushes; commit and push planning like code, and review it via PRs on this repo.
-- **Plan PR bodies show real spec diffs**: see `openspec/AGENTS.md`.
+- **Plan PR bodies show real spec diffs.** When a change carries `MODIFIED`, `REMOVED` or `RENAMED` requirements, append the part of `openspec show <change> --diff` from `Specifications Changed (diffs)` onward to the PR body inside a collapsed `<details>` block: the PR's file diff only shows the delta file, not what it changes in the main spec. Skip it for changes that only add requirements. Refresh it with `gh pr edit` whenever the artifacts change during review.
 - **CI gate**: the `openspec-checks` job of `.github/workflows/ci.yml`, part of the required `CI Success`; in cloud threads it is the only gate. A change can be archived only when every task is checked and each ADDED or MODIFIED scenario has an `@spec`-annotated test on the implementing repositories' `main` (or an `@spec-manual` exemption).
 
 ### Spec tree
 
-The spec tree layout and writing rules are in `openspec/AGENTS.md` (authoritative: the `liverty-clean-arch` schema's `specs` instruction).
+The `specs` instruction of the `liverty-clean-arch` schema (`openspec/schemas/liverty-clean-arch/`) is the authoritative description of the tree and the writing rules. In short:
+
+- `specs/stories/<story>/`: one user goal, named as a verb phrase, verified end to end.
+- `specs/components/entity/<entity>/`: the ubiquitous language; language-independent, proto, Go and TS are derived from it. Write entities first.
+- `specs/components/usecase/<entity>/<method>/`: one exported usecase method each.
+- `specs/components/{adapter,infrastructure}/<audience>/<web|api>/.../<component>/`: outer layers, always from one audience's point of view (`fan`, `admin`, `organizer`); flows that cross audiences are stories.
+- `scripts/check-spec-layout.py` (pre-commit and CI) rejects any spec outside this layout.
+- A requirement text is at most 500 characters; split a longer one by behavior (`rules.specs` in `openspec/config.yaml`).
 
 - Only product behavior belongs in a spec. CI, deployment, code conventions and implementation design go in the change's `design.md` or outside OpenSpec. Subjects are entities, interfaces, routes, surfaces and ubiquitous-language nouns, never implementation types or file paths; thresholds are numbers.
 - A behavior the system must keep that no fan or caller sees directly (what it checks at startup, its health probes, its log format) is still product behavior when losing it would harm them, such as charging a price other than the one shown: write it as a requirement with scenarios and a test. A startup wait kept only in an archived `design.md` was once removed by a refactor unnoticed.
