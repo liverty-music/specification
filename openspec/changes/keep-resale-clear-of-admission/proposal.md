@@ -48,6 +48,9 @@ Stories:
 - `stories/resell-a-ticket`: the new deadline and "One seat admits one person". (Purpose)
 - `stories/enter-a-venue-with-a-ticket`: a ticket being resold waits for the sale.
 
+Infrastructure:
+- `components/infrastructure/backend/process/structured-logging`: a condition that needs an admin while a step is still being tried again is recorded at ERROR in a line of its own.
+
 Unchanged although related: `entity/scanner` (the admission window stays as it is), `entity/ticket-stock` (its resale is open until the resale deadline, whichever time that is), `entity/resale-listing/withdraw` and `entity/resale-entry/revert-win` (their rules already refer to the names above).
 
 ## Impact

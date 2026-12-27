@@ -109,7 +109,7 @@ The payment provider may have charged the card and failed to answer. Admitting t
 ### Runbook notes
 
 - liverty-music/cloud-provisioning#962 adds the section "The issue of a won ResaleEntry" to `docs/runbooks/workflow-needs-admin.md`.
-- Found by `/opsx:verify`: no alert fired while the release of a card authorization was retried, because the failures were logged at WARNING and Workflow Needs Admin fires only after 24 hours. Task 8.1 logs that failure at ERROR, which the Workflow Worker error-log alert reports.
+- Found by `/opsx:verify`: no alert fired while the release of a card authorization was retried, because the failures were logged at WARNING and Workflow Needs Admin fires only after 24 hours. Task 8.1 records that condition at ERROR in a line of its own, which the Workflow Worker error-log alert reports, while the failed try stays at WARNING (`structured-logging` is modified to say so).
 
 ## Risks / Trade-offs
 
