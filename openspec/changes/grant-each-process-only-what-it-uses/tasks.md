@@ -28,9 +28,9 @@ Merge nothing of this group before 2.6 is done: a release that holds it needs th
 
 ## 4. cloud-provisioning: the jobs on their own identities
 
-- [ ] 4.1 Give each CronJob its own service account and `DATABASE_USER` in base and overlays; `official-page-check` uses the one of `concert-discovery`. Update the connection budget (the clients no longer hold a `LISTEN` connection). Verify that the rendered manifests name `backend-app` nowhere.
-- [ ] 4.2 After the sync, start each of the 9 CronJobs once by hand and see it succeed under its own database user.
-- [ ] 4.3 Verify in the connection log of Cloud SQL that no login as `backend-app` happened after 4.1 was applied.
+- [x] 4.1 Give each CronJob its own service account and `DATABASE_USER` in base and overlays; `official-page-check` uses the one of `concert-discovery`. Update the connection budget (the clients no longer hold a `LISTEN` connection). Verify that the rendered manifests name `backend-app` nowhere.
+- [x] 4.2 After the sync, start each of the 9 CronJobs once by hand and see it succeed under its own database user.
+- [x] 4.3 Verify in the connection log of Cloud SQL that no login as `backend-app` happened after 4.1 was applied.
 
 ## 5. backend: revoke the old privileges
 

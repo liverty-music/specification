@@ -205,3 +205,11 @@ Old and new privileges exist side by side until every process runs on its new ro
 - The DBOS client retried a statement that PostgreSQL ends on its side. A direct call does not, so those errors are now Unavailable instead of Internal, as `rdb` maps them.
 - `StartsWorkflows` and the no-op `Workflows` are gone: the grants alone say who may start a workflow. No privilege of the processes is left waiting for a later task.
 - Shipped in liverty-music/backend#1148, release v1.198.0; migration `20261227090000` applied in production. Checked in production on 2026-12-27: the four APIs and the worker rolled out and each API answers `SERVING` on its hostname; `sales-reminders` and `concert-discovery`, started by hand as `backend-app`, completed, and the latter's `search-concerts` runs carry a `traceparent`; `send-passkey-recovery-link`, started by `fan-api` for the owner's test account, ended `SUCCESS` with its `traceparent`; the Stripe Sandbox E2E passed (run 52042066012); no refused statement and no ERROR log after the rollout.
+
+### cloud-provisioning group 4 (2026-12-27)
+
+- Shipped in liverty-music/cloud-provisioning#964, synced to production at 05:03:33 UTC. In the dev and prod renderings each CronJob names its own service account and database user; the only `backend-app` left is the Zitadel machine key.
+- Without the `LISTEN` connection a pool's ceiling is all a process holds, so the ceilings went down: `fan-api` 3 to 2 (candidate 2 to 1), `admin-console-api`, `concert-discovery` and `sales-reminders` 2 to 1. Always-on processes hold at most 15, the worst overlap of jobs is 20 and a release peaks at 30 of the 37 usable connections.
+- Each of the 9 CronJobs was started once by hand and completed, and the Cloud SQL connection log shows each one signing in as its own user. No statement was refused.
+- `musicbrainz-import` found that the copy already holds the newest dump, so its run did not write to `musicbrainz`. Task 5.2 cannot verify the write path by starting it: the first run that imports a new dump after the revoke does, and a refusal raises the alert.
+- The last login as `backend-app` was at 05:00:02 UTC, the scheduled `sales-reminders` run before the sync. None followed, including after the 05:15 run.
