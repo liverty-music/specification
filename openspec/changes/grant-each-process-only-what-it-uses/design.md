@@ -228,7 +228,7 @@ Old and new privileges exist side by side until every process runs on its new ro
 
 ### cloud-provisioning group 6 (2026-12-27)
 
-- Task 6.1 shipped in liverty-music/cloud-provisioning#968. The production preview of the merged `main` shows 11 deletions, all of `backend-app` (the service account, its two Artifact Registry, seven project and one Workload Identity bindings, and the Cloud SQL user), and 8 updates: the description of the `fan-api` service account, the text of **Cloud SQL Connection Slots Exhausted**, the component inputs and the tokens of the five GitHub providers.
+- Task 6.1 shipped in liverty-music/cloud-provisioning#968. The production preview of the merged `main` shows 11 deletions, all of `backend-app` (the service account, its two Artifact Registry, six project and one Workload Identity bindings, and the Cloud SQL user), and 8 updates: the description of the `fan-api` service account, the text of **Cloud SQL Connection Slots Exhausted**, the component inputs and the tokens of the five GitHub providers.
 - Before the deletion, `pg_shdepend` held no row for `backend-app` in any database, so PostgreSQL has nothing to refuse the drop for. Its memberships were `concert_discovery`, `sales_reminders` and `cloudsqliamserviceaccount`.
 - `GATEWAY_OPERATIONS.md` told a rollback to use an ArgoCD application and a Deployment that do not exist; it now points to the image pin runbook.
 
