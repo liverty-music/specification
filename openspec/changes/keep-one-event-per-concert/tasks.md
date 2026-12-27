@@ -19,7 +19,7 @@ Every task that implements a spec ships one test for each of its added or change
 - [x] 3.4 ListMergeTargets and Merge with their handlers (usecase/concert/list-merge-targets, usecase/concert/merge, adapter/admin/api/rpc/concert).
 - [x] 3.5 Organizer.RemoveSeries and the workflow `delete-organizer` (entity/organizer/remove-series, usecase/organizer/delete). Verify a purchase during the removal, a stop after each step, a second call, and a refusal that alerts nobody. The test of the purchase during the removal fails on the former code; quote both results.
 - [x] 3.6 Run concurrently, without a deadlock and without a second Event: discovery, save, publish, merge, TicketStock changes, cancellation and removal.
-- [ ] 3.7 Update backend `AGENTS.md` and `docs` that describe drafts, slots and Organizer deletion. Merge, release, and verify read-only in production: migration 1 is applied, every backend image runs the release, `delete-organizer` is registered, and the next daily discovery ends without a failed batch.
+- [x] 3.7 Update backend `AGENTS.md` and `docs` that describe drafts, slots and Organizer deletion. Merge, release, and verify read-only in production: migration 1 is applied, every backend image runs the release, `delete-organizer` is registered, and the next daily discovery ends without a failed batch.
 
 ## 4. frontend: consoles
 
@@ -32,7 +32,7 @@ Every task that implements a spec ships one test for each of its added or change
 
 - [x] 5.1 Collect the duplicates in production again, read-only, and check each pair against the concert's official page. List each pair with its page and decision in the pull request; name no user.
 - [x] 5.2 Migration 2 (design "Migration Plan" step 3). Verify on a copy of the production Events: the merges keep every TicketJourney, the constraint is added, and storing a second Event for one performance fails.
-- [ ] 5.3 Merge and verify read-only in production: migration 2 is applied, the constraint is valid, no two Events break it, the number of TicketJourneys is unchanged except for fans who tracked both, and the next daily discovery ends without a failed batch.
+- [x] 5.3 Merge and verify read-only in production: migration 2 is applied, the constraint is valid, no two Events break it, the number of TicketJourneys is unchanged except for fans who tracked both, and the next daily discovery ends without a failed batch.
 - [x] 5.4 Check the pairs of one Artist on one date at two Venues (design "Context", 25 pairs) against each concert's official page, past ones included where a page exists, and merge the confirmed ones with a further migration, choosing as the target the Event at the Venue the page names; when neither Venue is right, say so in the pull request instead. Keep real different shows, and keep and list what cannot be confirmed. List each pair with its page and decision in the pull request. Verify on a copy of the production Events, and read-only in production that no confirmed pair is left and the TicketJourneys are unchanged except for fans who tracked both.
 
 ## 6. backend: stories

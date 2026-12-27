@@ -176,6 +176,8 @@ The migration stops when a row it does not know breaks the constraint; the pair 
 - Of the 25 pairs of one Artist on one date at two Venues, 17 were one concert and are merged by migration 3 (backend#1156, applied to production on 2026-12-27: 2,394 → 2,377 Events, TicketJourneys still 30, none of the 17 left). Where the official page named a Venue stored by a search of its own, the concert left the other search's tour Series.
 - Eight pairs stay two Events, all past: they could not be confirmed on an official page, neither Venue was the named one (two Xzibit dates), or they are two real shows. backend#1156 lists them.
 - backend v1.199.0 runs in production in every backend Deployment and CronJob.
+- Daily discovery after migrations 2 and 3 (`concert-discovery-app-29972700`, 2026-12-27 09:00 UTC): 159 Artists, no failure. It searched no Artist, so it says nothing about the new rules. The run at 02:05 UTC, on v1.197.0, ran 20 `search-concerts` and 5 `create-from-discovered`, all successful, and stored 22 Events, none sharing a Venue and date, or an Artist and date, with another.
+- Not yet shown in production: a search that finds one of the merged concerts again, as no Artist was searched after backend#1156. Tests cover it, and the pairs can be re-read with the query on Events of one Artist and date at two Venues.
 
 ## Findings while implementing the frontend
 
