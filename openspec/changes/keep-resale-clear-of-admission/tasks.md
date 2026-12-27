@@ -43,7 +43,7 @@ A backend or frontend task that fixes a defect ships a test that fails before th
 
 ## 8. backend: verify findings (components/usecase/order/issue, components/entity/resale-entry/persist-draw-outcome)
 
-- [ ] 8.1 Once admission has opened, a release of the card authorization that fails because the payment provider cannot be reached records, on every failed try, an ERROR line of its own saying that the win is unresolved, which the Workflow Worker error-log alert reports, so an admin is told while the release is retried; the failed try stays at WARNING. Verify that the scenarios "Outcome unknown at the show", "Admin needed while a step is tried again" and "Condition lasting over several tries" assert that line: failing before, passing after.
+- [ ] 8.1 Once admission has opened, a release of the card authorization that fails because the payment provider cannot be reached records, on every failed try, an ERROR line of its own with the fixed message `resale win unresolved after admission opened`, which an alert of its own reports (task 10.2), so an admin is told while the release is retried; the failed try stays at WARNING. Verify that the scenarios "Outcome unknown at the show", "Admin needed while a step is tried again" and "Condition lasting over several tries" assert that line: failing before, passing after.
 - [ ] 8.2 Add the test for the scenario "Resale ticket of an event that requires verification".
 - [ ] 8.3 Replace the assertion-only test of the 1-minute limit with one that runs a real DBOS step and fails when the limit is ignored (scenarios "Provider reachable again before admission opens" and "Provider unreachable right after the charge").
 - [ ] 8.4 Add a deterministic test of the Ticket row lock in Admit: a transaction locks the Ticket and allocates its listing to a Won entry, Admit waits, and after the commit reports BeingSold. Verify that it fails without `FOR UPDATE` and with the check folded into one statement.
@@ -55,4 +55,5 @@ A backend or frontend task that fixes a defect ships a test that fails before th
 
 ## 10. cloud-provisioning: verify findings (components/usecase/order/issue)
 
-- [ ] 10.1 `docs/runbooks/workflow-needs-admin.md`: say that the Workflow Worker error-log alert now reports a release that cannot reach the payment provider after admission opened, and what to do then.
+- [ ] 10.1 `docs/runbooks/workflow-needs-admin.md`: say that the alert of task 10.2 now reports a release that cannot reach the payment provider after admission opened, and what to do then.
+- [ ] 10.2 Give the line `resale win unresolved after admission opened` an alert policy of its own with a `notificationRateLimit` of 300s, and exclude it from the Workflow Worker error-log policy, as "workflow needs an admin" is: that policy notifies at most once per 12 hours for every ERROR of the worker, so another error can hide this one until after the event. Name the new policy in the runbook entry of 10.1. The prod `pulumi up` is the owner's to approve. Verify with `pulumi preview` on prod and, after the apply, that the policy exists.

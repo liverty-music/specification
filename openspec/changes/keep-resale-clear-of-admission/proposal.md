@@ -58,5 +58,5 @@ Unchanged although related: `entity/scanner` (the admission window stays as it i
 - **specification**: proto adds `REJECTED_SCAN_REASON_BEING_SOLD = 7` and updates comments; a Release and BSR generation follow. `docs/topics/ticket-lifecycle.html`, `docs/organizer-console-story-map.md` and `docs/resale-design.md` state the old times.
 - **backend**: entity rules, resale draw, admission, issue workflow, emails; one migration (a wider check on `rejected_scans.reason`, read access for `reception-api` to the tables that tell whether a listing is being sold, comments). The migration reaches production when the pull request merges.
 - **frontend**: fan texts and the resale deadline, Terms of Service, reception screen, Reception tab, two guides.
-- **cloud-provisioning**: one runbook entry; no infrastructure change.
+- **cloud-provisioning**: one runbook entry and one alert policy, applied to prod with `pulumi up`.
 - Two other changes are being planned at the same time, least-privilege database roles and one Event row per concert. The first also edits what `reception-api` may read; whichever merges second adapts to the other.
