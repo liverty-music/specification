@@ -2,7 +2,7 @@
 
 ### Requirement: Admit sets the admit time once
 
-Admit SHALL take a Ticket, a Scanner and a time. When the Ticket is admissible, Admit SHALL set its admit time to the given time, store an Admission naming the Ticket, the Scanner and the time, and report Admitted; the admit time and the Admission SHALL be stored together or not at all, so an admitted Ticket always has its Admission. When the Ticket already has an admit time, Admit SHALL change nothing and report AlreadyAdmitted with the existing admit time. When the Ticket is Voided and has no admit time, Admit SHALL change nothing and report Voided. When the Ticket is Issued, has no admit time and one of its ResaleListings is being sold, Admit SHALL change nothing and report BeingSold. Checking, setting and recording SHALL be one indivisible step, so that of any number of concurrent Admit calls for the same Ticket exactly one reports Admitted. Admit SHALL fail with NotFound when no Ticket has the id.
+Admit SHALL take a Ticket, a Scanner and a time. When the Ticket is admissible, Admit SHALL set its admit time to the given time, store an Admission naming the Ticket, the Scanner and the time, and report Admitted. Checking, setting and recording SHALL be one indivisible step, so that an admitted Ticket always has its Admission and of any number of concurrent Admit calls for the same Ticket exactly one reports Admitted. When the Ticket is not admissible, Admit SHALL change nothing and report why ("Admit reports why a Ticket is not admissible"). Admit SHALL fail with NotFound when no Ticket has the id.
 
 #### Scenario: First admission
 
@@ -28,11 +28,6 @@ Admit SHALL take a Ticket, a Scanner and a time. When the Ticket is admissible, 
 
 - **WHEN** no Ticket has the id
 - **THEN** Admit fails with NotFound
-
-#### Scenario: Ticket being sold
-
-- **WHEN** an Issued Ticket with no admit time, whose listing is allocated to a Won ResaleEntry, is admitted
-- **THEN** nothing changes and Admit reports BeingSold
 
 ### Requirement: An admission is announced with the change
 
@@ -62,3 +57,14 @@ When Admit reports Admitted, it SHALL announce the Ticket as admitted (Ticket.Ad
 
 - **WHEN** Admit reports BeingSold
 - **THEN** nothing is announced
+
+## ADDED Requirements
+
+### Requirement: Admit reports why a Ticket is not admissible
+
+For a Ticket that is not admissible, Admit SHALL change nothing and report AlreadyAdmitted with the existing admit time when the Ticket has one; Voided when it is Voided and has no admit time; and BeingSold when it is Issued, has no admit time and one of its ResaleListings is being sold.
+
+#### Scenario: Ticket being sold
+
+- **WHEN** an Issued Ticket with no admit time, whose listing is allocated to a Won ResaleEntry, is admitted
+- **THEN** nothing changes and Admit reports BeingSold
