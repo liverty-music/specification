@@ -23,10 +23,10 @@ Every task that implements a spec ships one test for each of its added or change
 
 ## 4. frontend: consoles
 
-- [ ] 4.1 Concert editor: the question, the fixed venue and date, and a failed save (infrastructure/organizer/web/route/concert-editor), Japanese and English. Verify in a browser with Playwright: choose a venue with a discovered concert, confirm it, save, reopen.
-- [ ] 4.2 Event route: publish refusal and cancel text (infrastructure/organizer/web/route/event), and the publish refusal of the concert page (infrastructure/organizer/web/route/concert). Verify with screen tests and the Playwright flow publish.
-- [ ] 4.3 Admin console: three answers in the approval queue, Merge on Artist concerts, and a deletion still running on Organizers (infrastructure/admin/web/route/approval-queue, artist-concerts, organizers). Verify in a browser with Playwright: approve as another show, merge two concerts.
-- [ ] 4.4 Merge, release, and verify that production serves the release.
+- [x] 4.1 Concert editor: the question, the fixed venue and date, and a failed save (infrastructure/organizer/web/route/concert-editor), Japanese and English. Verify in a browser with Playwright: choose a venue with a discovered concert, confirm it, save, reopen.
+- [x] 4.2 Event route: publish refusal and cancel text (infrastructure/organizer/web/route/event), and the publish refusal of the concert page (infrastructure/organizer/web/route/concert). Verify with screen tests and the Playwright flow publish.
+- [x] 4.3 Admin console: three answers in the approval queue, Merge on Artist concerts, and a deletion still running on Organizers (infrastructure/admin/web/route/approval-queue, artist-concerts, organizers). Verify in a browser with Playwright: approve as another show, merge two concerts.
+- [x] 4.4 Merge, release, and verify that production serves the release.
 
 ## 5. backend: the constraint
 
