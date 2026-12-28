@@ -23,14 +23,23 @@ In the production environment, Subscribe SHALL fail with FailedPrecondition whil
 
 ### Requirement: Subscribe passes on the fan's email address
 
-Subscribe SHALL read the fan (User.Get) and start the subscription (FollowPlan.StartSubscription) with the fan's email address, so the payment provider can write to the fan about payments. When the fan cannot be read, Subscribe SHALL fail with that failure's code and start and store nothing.
+After the FollowPlan with the provider customer id is stored, and before it answers, Subscribe SHALL read the fan (User.Get) and set the fan's email address on the customer record (FollowPlan.SetCustomerEmail), so the payment provider can write to the fan about payments. It SHALL NOT set the address of a customer whose id was not stored, because deleting the account could not remove it.
 
 #### Scenario: Email address of the fan
 
 - **WHEN** a fan on LiveHouse whose email address is fan@example.com subscribes to Hall
-- **THEN** the subscription is started with the email address fan@example.com
+- **THEN** the FollowPlan is stored first, then the customer record gets the email address fan@example.com
 
-#### Scenario: Fan cannot be read
+#### Scenario: Customer id not stored
 
-- **WHEN** User.Get fails with Unavailable
-- **THEN** Subscribe fails with Unavailable, and no subscription is started and no FollowPlan is stored
+- **WHEN** the subscription is started and storing the FollowPlan fails
+- **THEN** Subscribe fails and the payment provider gets no email address
+
+### Requirement: Subscribe fails when the address cannot be set
+
+When the fan cannot be read or the address cannot be set, Subscribe SHALL fail with that step's code. The started subscription SHALL stay, and a repeated Subscribe SHALL continue with it.
+
+#### Scenario: Email address not set
+
+- **WHEN** the payment provider cannot be reached when the address is set
+- **THEN** Subscribe fails with Unavailable, and a repeated Subscribe returns the payment secret of the same subscription

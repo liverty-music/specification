@@ -40,7 +40,7 @@
 - [x] 5.4 Owner: approve the deletion in this session, from the counts by table; then merge, and verify read-only that AtlasMigration is ready, that no row holds a sandbox id (the query of the runbook's step 2 returns 0 for every table)
 - [x] 5.5 Owner: in the admin console deactivate, then delete the Organizer "E2E Test", after the session has checked that no scheduled test in production uses it; verify read-only that `organizers` is empty and that no sale is open
 
-- [ ] 5.6 Give the fan's email address to Stripe when a subscription starts, and remove it from the Customer when the account is deleted; verify tests of the new scenarios of start-subscription, end-subscriptions and Subscribe, the nightly restricted-key test against the sandbox, then release
+- [ ] 5.6 Give the fan's email address to Stripe when a subscription starts, and remove it from the Customer when the account is deleted; verify tests of the new scenarios of set-customer-email, end-subscriptions and Subscribe, the nightly restricted-key test against the sandbox, then release
 
 ## 6. cloud-provisioning: switch to live (after 1.2 is approved and 2 to 5 are done)
 
