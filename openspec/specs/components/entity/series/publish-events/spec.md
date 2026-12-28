@@ -5,31 +5,6 @@ Publishes chosen DRAFT Events of a first-party Series into the catalog, claiming
 
 ## Requirements
 
-### Requirement: Draft events become published
-
-PublishEvents SHALL take a Series and one or more of its DRAFT Events. For each given Event, at its Venue, date and start time (an unknown start matching only an unknown start), it SHALL:
-- make the Event PUBLISHED when no Event that is not DRAFT is at that slot;
-- remove the DRAFT Event when a PUBLISHED Event of this Series is already at that slot;
-- claim the Event at that slot when it belongs to a discovered Series: move it to this Series, keep its id, make it PUBLISHED, add the performers of the DRAFT Event's Concert to its Concert, and remove the DRAFT Event.
-
-It SHALL return the ids of the Events it made PUBLISHED in place; claimed Events SHALL NOT be returned. Together with the Events, it SHALL remove the ConcertCandidates that belong to the Series.
-
-#### Scenario: New slot
-- **WHEN** no Event is at a given DRAFT Event's slot
-- **THEN** that Event becomes PUBLISHED and its id is returned
-
-#### Scenario: Claim a discovered event
-- **WHEN** a discovered Event with id E is at a given DRAFT Event's slot
-- **THEN** E moves to the Series, keeps its id, becomes PUBLISHED, its Concert gains the draft's performers, is not returned, and the DRAFT Event is gone
-
-#### Scenario: Known start next to unknown-start event
-- **WHEN** a given DRAFT Event starts at 18:00 and the only Event at its Venue and date has no start time
-- **THEN** the DRAFT Event becomes PUBLISHED and its id is returned
-
-#### Scenario: Other drafts stay drafts
-- **WHEN** a Series has two DRAFT Events and only one is given
-- **THEN** only the given one is published and the other stays DRAFT
-
 ### Requirement: Only drafts of the series
 
 PublishEvents SHALL fail with FailedPrecondition, changing nothing, when a given Event is not a DRAFT Event of the Series, with NotFound when the Series does not exist, and with InvalidArgument when no Event is given.
@@ -44,7 +19,7 @@ PublishEvents SHALL fail with FailedPrecondition, changing nothing, when a given
 
 ### Requirement: New concerts of a public series are announced with the publish
 
-When PublishEvents makes at least one Event PUBLISHED in place and the Series' visibility is PUBLIC, it SHALL announce the new concerts as created (Concert.Created) once for each performing Artist of those Events: one announcement per Artist, carrying the Concerts made PUBLISHED in place by this call at which that Artist performs, together with the publish: both are stored or neither is. Claimed Events, Events published before, and every Event of an UNLISTED Series SHALL NOT be announced. When PublishEvents fails it SHALL announce nothing. When an announcement cannot be recorded, PublishEvents SHALL fail with Unavailable and every given Event SHALL stay DRAFT.
+When PublishEvents publishes at least one Event that was not in the catalog and the Series' visibility is PUBLIC, it SHALL announce the new concerts as created (Concert.Created) once for each performing Artist of those Events: carrying the Concerts this call brought into the catalog at which that Artist performs, together with the publish: both are stored or neither is. Events discovery had already found, whose followers were told then, Events published before, and every Event of an UNLISTED Series SHALL NOT be announced. When it fails it SHALL announce nothing. When one cannot be recorded, it SHALL fail with Unavailable and every given Event SHALL stay DRAFT.
 
 #### Scenario: Two performers
 
@@ -58,7 +33,7 @@ When PublishEvents makes at least one Event PUBLISHED in place and the Series' v
 
 #### Scenario: Only claimed events
 
-- **WHEN** every given DRAFT Event claims an Event of a discovered Series
+- **WHEN** discovery had already found every given DRAFT Event
 - **THEN** nothing is announced
 
 #### Scenario: Unlisted series
@@ -82,7 +57,7 @@ PublishEvents SHALL take an optional share token. When one is given, PublishEven
 
 #### Scenario: Blocked publish stores no token
 
-- **WHEN** PublishEvents is given the token T for an UNLISTED Series without a share token and a given Event's slot is held by a CANCELLED Event
+- **WHEN** PublishEvents is given the token T for an UNLISTED Series without a share token and a given Event is already PUBLISHED
 - **THEN** PublishEvents fails with FailedPrecondition, every given Event stays DRAFT and the Series has no share token
 
 #### Scenario: Token for a public series
@@ -100,18 +75,26 @@ PublishEvents SHALL take an optional share token. When one is given, PublishEven
 - **WHEN** PublishEvents is given a share token that another Series holds
 - **THEN** PublishEvents fails with AlreadyExists, every given Event stays DRAFT and the Series has no share token
 
-### Requirement: Held slots fail the whole publish
+### Requirement: Publishing applies each EventDraft
 
-PublishEvents SHALL fail with FailedPrecondition, changing nothing, when any given Event's slot is held by an Event of another first-party Series, whether that Series belongs to another Organizer or to the same one, or by a CANCELLED Event.
+PublishEvents SHALL take a Series and one or more of its DRAFT Events, and SHALL publish the EventDraft of each (EventDraft, "Publishing applies the EventDraft"): the Event itself becomes PUBLISHED in the Series, and no Event is added, merged or removed. It SHALL return the ids of the Events that were not in the catalog before; an Event discovery had already found SHALL NOT be returned. Together with the Events, it SHALL remove the ConcertCandidates that belong to the Series.
 
-#### Scenario: Another Organizer's slot
-- **WHEN** one given DRAFT Event's slot holds an Event of another Organizer's Series
-- **THEN** PublishEvents fails with FailedPrecondition and every given Event stays DRAFT
+#### Scenario: Event only the Organizer knew
 
-#### Scenario: Slot of another Series of the same Organizer
-- **WHEN** one given DRAFT Event's slot holds a PUBLISHED Event of another Series of the same Organizer, with its own visibility, SeatTypes and TicketSales
-- **THEN** PublishEvents fails with FailedPrecondition, every given Event stays DRAFT, and the held Event stays in its Series with its visibility, SeatTypes and TicketSales unchanged
+- **WHEN** a given DRAFT Event is not in the catalog
+- **THEN** it becomes PUBLISHED and its id is returned
 
-#### Scenario: Cancelled slot
-- **WHEN** one given DRAFT Event's slot holds a CANCELLED Event
-- **THEN** PublishEvents fails with FailedPrecondition and every given Event stays DRAFT
+#### Scenario: Other drafts stay drafts
+
+- **WHEN** a Series has two DRAFT Events and only one is given
+- **THEN** only the given one is published and the other stays DRAFT
+
+#### Scenario: Discovered event published
+
+- **WHEN** a given DRAFT Event with a TicketStock was found by discovery and fans track it
+- **THEN** the Event is PUBLISHED in the Series with its id, TicketStock and TicketJourneys unchanged, and its id is not returned
+
+#### Scenario: Concert candidates of the series
+
+- **WHEN** a ConcertCandidate belongs to the Series being published
+- **THEN** it is removed together with the publish

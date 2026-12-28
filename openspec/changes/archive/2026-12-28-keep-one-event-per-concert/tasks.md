@@ -57,5 +57,5 @@ Every task that implements a spec ships one test for each of its added or change
 
 ## 9. specification: close out
 
-- [ ] 9.1 Update the Purpose of every spec marked (Purpose) in the proposal: attribute tables, diagrams and sequence diagrams.
-- [ ] 9.2 **Owner:** approve the archive after reading the page of what shipped.
+- [x] 9.1 Update the Purpose of every spec marked (Purpose) in the proposal: attribute tables, diagrams and sequence diagrams.
+- [x] 9.2 **Owner:** approve the archive after reading the page of what shipped.
