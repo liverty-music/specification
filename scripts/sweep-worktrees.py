@@ -42,7 +42,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # ignored may be somebody's only copy, so generic names such as tmp/ stay out.
 REGENERABLE = re.compile(
     r"(^|/)(node_modules|dist(-(admin|organizer|reception))?|coverage|test-results|playwright-report|"
-    r"storybook-static|\.vitest-attachments|\.vite|__pycache__)(/|$)"
+    r"storybook-static|\.vitest-attachments|\.vitest|\.vite|__pycache__)(/|$)"
     r"|^(bin|sdks/[^/]+/bin)/"  # Go binaries and the compiled Pulumi SDKs
     r"|^k8s/.*/charts/$"  # Helm charts kustomize downloads
     r"|^openspec/\.local/(\.gitignore|store-checkout\.yaml)$"  # which store checkout `openspec store bind` chose
