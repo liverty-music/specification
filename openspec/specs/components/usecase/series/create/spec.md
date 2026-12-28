@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Create lets a member of an Organizer start a new first-party concert — a Series with one or more DRAFT Events and the Artists it represents as performers — that no fan can see and nobody is notified about until its Events are published.
+Create lets a member of an Organizer start a new first-party concert — a Series with one or more DRAFT Events and the Artists it represents as performers — whose prepared details no fan can see and nobody is notified about until its Events are published. A date the member confirms to be a concert discovery has found prepares that Event instead of adding one, and fans go on seeing it as before.
 
 ```mermaid
 sequenceDiagram
@@ -36,7 +36,7 @@ loop each event
     UC->>Venue: Create
   end
 end
-UC->>Series: CreateDraft "one DRAFT Event per event, with the performers"
+UC->>Series: CreateDraft "one DRAFT Event per event, with the performers and the discovered Event it names"
 UC->>Series: GetAuthored
 ```
 
@@ -145,3 +145,15 @@ Create SHALL take each event's open and start times as times of day at its Venue
 #### Scenario: Time skipped by daylight saving
 - **WHEN** an event at a Venue in America/New_York on 2027-03-14 starts at 02:30
 - **THEN** Create fails with InvalidArgument and nothing is stored
+
+### Requirement: A date can be a concert fans already see
+
+Create SHALL take, for each event, an optional discovered Event that the member confirmed to be the same concert, and pass it on to Series.CreateDraft. A failure because another Event is in the way SHALL be returned unchanged as FailedPrecondition, storing no Series and no Event.
+
+#### Scenario: Member confirms the discovered concert
+- **WHEN** a member saves an event at Zepp Haneda on 2027-03-01 at 18:00 and names the discovered Event there, which has no start time
+- **THEN** the returned Series has that Event as its DRAFT Event, fans see the same Concert as before, and nobody is notified
+
+#### Scenario: Unanswered discovered concert
+- **WHEN** a member saves the same event without naming the discovered Event
+- **THEN** Create fails with FailedPrecondition and nothing is stored
