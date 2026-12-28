@@ -15,4 +15,4 @@ Each code task lands its tests, one for each scenario it names, annotated `@spec
 
 ## 2. specification: the Purposes
 
-- [ ] 2.1 Edit the main specs' Purposes. `entity/artist`: mbid follows a merge in the catalog. `entity/artist/list-refresh-due`: also the artists whose MBID was merged. `usecase/artist/refresh`: the step UpdateMergedMBID in the text and the diagram. Verify with the check CI runs, `openspec validate --specs --no-interactive`.
+- [x] 2.1 Edit the main specs' Purposes. `entity/artist`: mbid follows a merge in the catalog. `entity/artist/list-refresh-due`: also the artists whose MBID was merged. `usecase/artist/refresh`: the step UpdateMergedMBID in the text and the diagram. Verify with the check CI runs, `openspec validate --specs --no-interactive`.

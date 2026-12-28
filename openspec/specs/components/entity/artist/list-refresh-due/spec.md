@@ -1,7 +1,7 @@
 # components/entity/artist/list-refresh-due Specification
 
 ## Purpose
-Returns the artists whose details a daily run reads again from the music catalog: one fixed share of all registered artists, chosen by id, so that every artist is read again once per cycle.
+Returns the artists whose details a daily run reads again from the music catalog: one fixed share of all registered artists, chosen by id, so that every artist is read again at least once per cycle, and every artist whose MBID the catalog merged into another, whatever its share.
 
 ## Requirements
 
