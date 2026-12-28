@@ -119,3 +119,14 @@ When no dump was ever applied, ListSimilar fails with Unavailable instead of ret
 4. frontend release: the privacy policy.
 
 Rollback of step 3: pin the previous backend release, which asks Labs again. The dropped index only makes its name lookup slower.
+
+## Production results of release 2 (v1.204.0, 2026-12-28)
+
+- **ListSimilar**, as a guest with limit 30, for 5 offered artists and `tuki.`: every call returned 30 artists. The `fan-api` access log shows 170 to 679 ms for the first calls, which register the new artists, 50 to 250 ms for calls 90 seconds later, and 74 to 230 ms for 5 calls sent at once. The later calls returned artists the first ones had registered, once verified (10 more for 玉置浩二).
+- **The statement** of decision 5 took 457 ms with a cold cache and 3 ms warm for one list of 100.
+- **Discovery** at 390x844, as a new guest: a tap asks ListSimilar for 30 and shows them; after 5 follows and a reload it asks 5 times for 10 each.
+
+Two problems found, both older than this change and not fixed by it:
+
+- **A registered artist does not follow a later merge of its MBID in the catalog.** A similar list or a name search then holds the surviving MBID, `selectArtistsByMBIDsQuery` does not find the artist, and it is registered a second time. 1 of 7,044 registered artists has a merged MBID; none is registered twice.
+- **The fan app shows only ListTop to a guest who has finished onboarding and opens Discovery anew**, although they follow artists. `runDiscoveryPrefetch` (frontend `discovery-prefetch-task.ts`, since d4b57584) restores the guest's follows only while onboarding, so it loads the field with none, and the route keeps that field. This breaks "User has followed artists (Step 1-b)" of the discovery route.
