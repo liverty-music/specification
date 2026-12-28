@@ -76,6 +76,10 @@ Create SHALL take the calling fan, a Ticket and the current time:
 - **WHEN** the fan lists a Ticket that already has a Listed listing
 - **THEN** Create fails with AlreadyExists
 
+#### Scenario: Resale has closed
+- **WHEN** the fan lists a Ticket at 15:00 for an event that starts at 19:00
+- **THEN** Create fails with FailedPrecondition and nothing is listed
+
 ### Requirement: No listing while the payment is disputed
 
 Create SHALL return the FailedPrecondition that ResaleListing.Create returns while the Ticket's Order is disputed (an open or unsettled Dispute), listing nothing: a resale would refund the fan from the same payment the dispute is claiming back.

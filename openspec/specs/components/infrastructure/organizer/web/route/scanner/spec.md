@@ -125,3 +125,12 @@ The venue scanner SHALL show its screen without loading a further script: the sc
 - **WHEN** the script the venue scanner starts with is loaded and the server has no other script of the venue scanner
 - **THEN** the scanner screen is shown
 - **AND** no error screen appears and the venue scanner does not reload by itself
+
+### Requirement: The verdict for a ticket being resold
+
+For a ticket whose listing is being sold the verdict SHALL be NG, saying that another fan won the ticket in official resale (公式リセール) and that payment is being completed, and asking staff to scan it again after a while.
+
+#### Scenario: Ticket being resold
+
+- **WHEN** a ticket whose listing is being sold is scanned
+- **THEN** the screen shows NG, says the ticket is being resold and asks staff to scan it again after a while

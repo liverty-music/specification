@@ -100,16 +100,25 @@ The payment provider may have charged the card and failed to answer. Admitting t
 - `grant-each-process-only-what-it-uses` merged first and gave each process a role of its own. A role holds `SELECT` by table, so the migration grants `reception_api` `SELECT` on `resale_entries` and `resale_listings`, and keeps the column grants of decision 3 for the database user that is not yet a member of the role.
 - The backend is built against specification v0.135.0, which BSR serves only as `v1.36.12-00000000000000-9f5c53bf05d2.2`. v0.136.0 holds the contract of `keep-one-event-per-concert`, which adds RPCs that change implements.
 
+- The verify findings of the backend are liverty-music/backend#1150, released as v1.198.1. The retry limit of a step is tested on the real engine with a limit of 100 ms (`TestRuntime_StepRetryLimit`); that every step of the issue asks for 1 minute is a separate usecase test.
+- Checked in production after the release, read-only: `workflow-worker` runs v1.198.1 and logged no ERROR.
+
+- The Stripe SDK logger finding is liverty-music/backend#1158, released as v1.199.1. The same class was fixed for the OpenTelemetry error handler (its `failed to upload metrics` lines were recorded at ERROR in production) and the PostHog SDK, and the delta of `structured-logging` gains a requirement for what a library logs.
+- Checked in production after the release, read-only: `fan-api`, `fan-api-candidate`, `organizer-console-api`, `admin-console-api`, `reception-api` and `workflow-worker` run v1.199.1; no entry at ERROR or above in the `backend` namespace from the release to 2026-12-28 00:05 UTC, and no unstructured line.
+- Seen there: `workflow-worker` records a WARNING `OpenTelemetry error` (`failed to upload metrics ... EOF` from the collector) about every half hour. It is not part of this change.
+
 ### Frontend implementation notes
 
 - liverty-music/frontend#1390, released as v1.211.0. The frontend is built against specification v0.135.0.
 - Checked in production after the release: the Terms of Service in Japanese and English (dated 2026-12-26) state the 4-hour deadline, and both staff guides state that admission opens 3 hours before the start time; the reception guide has the card for a ticket being resold.
 - The verdict for a ticket being resold was checked in a browser against the built venue scanner with a mocked API, not at a venue.
+- The verify findings of the frontend are liverty-music/frontend#1394, tests only, so no release: the tickets screen already behaved as specified.
 
 ### Runbook notes
 
 - liverty-music/cloud-provisioning#962 adds the section "The issue of a won ResaleEntry" to `docs/runbooks/workflow-needs-admin.md`.
-- Found by `/opsx:verify`: no alert fired while the release of a card authorization was retried, because the failures were logged at WARNING and Workflow Needs Admin fires only after 24 hours. Task 8.1 records that condition at ERROR in a line of its own, which the Workflow Worker error-log alert reports, while the failed try stays at WARNING (`structured-logging` gains a requirement for it).
+- Found by `/opsx:verify`: no alert fired while the release of a card authorization was retried, because the failures were logged at WARNING and Workflow Needs Admin fires only after 24 hours. Task 8.1 records that condition at ERROR in a line of its own, which an alert of its own reports (task 10.2: the Workflow Worker error-log alert notifies at most once per 12 hours for all errors, so it could hide this one), while the failed try stays at WARNING (`structured-logging` gains a requirement for it).
+- liverty-music/cloud-provisioning#965 adds the alert policy Resale Win Unresolved. Checked through the Monitoring API after the prod update of 2026-12-27: the policy is enabled with a `notificationRateLimit` of 300s, and the Workflow Worker error-log policy excludes the line. The alert has not been seen to fire.
 
 ## Risks / Trade-offs
 

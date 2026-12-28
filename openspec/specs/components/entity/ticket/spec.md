@@ -67,7 +67,7 @@ A Ticket SHALL start in status Issued.
 
 ### Requirement: A ticket is admissible only once and only while Issued
 
-A Ticket SHALL be admissible exactly when its status is Issued and it has no admit time. A Voided Ticket SHALL NOT be admissible, and a Ticket that has an admit time SHALL NOT be admissible again. Voiding a Ticket SHALL keep its admit time, so a refund after entry does not erase that the user was admitted.
+A Ticket SHALL be admissible exactly when its status is Issued, it has no admit time and none of its ResaleListings is being sold (entity/resale-listing "Being sold"). A Voided Ticket SHALL NOT be admissible, and a Ticket that has an admit time SHALL NOT be admissible again. Voiding a Ticket SHALL keep its admit time, so a refund after entry does not erase that the user was admitted.
 
 #### Scenario: Issued and not yet admitted
 
@@ -112,3 +112,22 @@ A Ticket SHALL be listable for resale, given whether its Order has an open or un
 
 - **WHEN** a Ticket is Issued and not admitted, and its Order has an Open Dispute
 - **THEN** a listing is refused with FailedPrecondition
+
+### Requirement: A ticket being sold is not admissible until the sale ends
+
+A Ticket whose listing is being sold SHALL NOT be admissible until the sale ends: the fan who won it has priority. When that fan cannot be charged, the Ticket SHALL be admissible again. A listing that is not being sold SHALL NOT keep its Ticket from being admissible.
+
+#### Scenario: Listed and not allocated
+
+- **WHEN** a Ticket is Issued, has no admit time and has a Listed listing that no draw allocated
+- **THEN** it is admissible
+
+#### Scenario: Being sold
+
+- **WHEN** a Ticket is Issued, has no admit time and its listing is allocated to a Won ResaleEntry
+- **THEN** it is not admissible
+
+#### Scenario: Sale ended without a charge
+
+- **WHEN** the ResaleEntry its listing was allocated to became Lost
+- **THEN** the Ticket is admissible
