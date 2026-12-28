@@ -69,6 +69,10 @@ A new policy "Venue Places To Check" in `monitoring.ts` matches that message in 
 
 One entry per Venue would lose messages: Cloud Monitoring opens at most 2 new alerts a minute and 20 a day for one log-based policy ([quotas](https://docs.cloud.google.com/monitoring/quotas)), and one tour brought 17 Venues in one minute. The text `venues` is cut after the last name that fits in 1,000 characters, because a label value holds at most 1,024; the log entry, which the message links to, holds every Venue.
 
+The create-from-discovered workflow stores a batch in one transaction step, so a batch that fails there leaves no Venue stored and reports none; the WARNING is logged after that step commits. "Batch fails after a Venue was created" applies to `CreateFromDiscovered` run outside the workflow.
+
+Cloud Monitoring documents the 1,024 limit of a label as bytes for log-based metrics and says nothing for log-based alerting (checked 2026-12-28). Measured in production on 2026-12-28 with one test log entry: a `venues` value of 998 characters and 1,908 bytes of Japanese arrived uncut both in the alert's extracted labels and in the Slack message, so the cut at 1,000 characters is enough.
+
 An entry at ERROR would raise the workload's ERROR policy, which means a failure and notifies at most once in 12 hours.
 
 The runbook `docs/runbooks/venue-places-to-check.md` says how to judge a place from its link and how to correct a wrong one: a backend data migration that sets the right place id and removes the coordinates, which the next daily run fills in.
@@ -111,6 +115,7 @@ sequenceDiagram
 - [Google answers 404 for many working ids by mistake] → Each Venue is searched again and normally gets the same or a working id back. One that finds nothing loses its id, and the next discovery of a concert under its listed name gives it one.
 - [A Venue an Organizer saved loses its place and has no listed venue name] → Nothing finds that Venue again, and the next concert at the place creates a second Venue. Keeping the dead place id has the same result, because a discovery or a member then brings the new place id. The search by the Venue's name is what makes this rarer. Production has no Organizer yet.
 - [Two Venues are the same place] → The one with the dead id ends without a place and both remain, as they do today.
+- [An admin removes a wrong place because no right one can be given] → Discovery can write the same place back with the next concert on a new date under that listed name (`BackfillPlaceID` writes where the place id is NULL). The admins are told again, and the runbook says to clear it again. Keeping a Venue without a place needs a state of its own, which this change does not add.
 
 ## Migration Plan
 
@@ -118,3 +123,7 @@ sequenceDiagram
 2. Merge the backend PR: the migration with the grants applies at once and changes nothing for the running job.
 3. Release. The next run replaces the place of the one affected Venue, and the first Slack message arrives.
 4. Rollback: the previous image works with the extra grants.
+
+## Production Check
+
+Released as backend v1.200.0 and checked on 2026-12-28 (task 3.1). A manual run replaced the place of Venue `019e3939-151b-7bcd-962a-e1e4b4ed9071` with `ChIJR08ZXwDhVDUR08-4S6zh5jA` (34.8222093, 134.672559) with no refused statement. The alert "Venue Places To Check" opened at 03:53:31 UTC, about a minute after the WARNING, and the owner confirmed the Slack message. A second run listed no due Venue and raised no new alert.
