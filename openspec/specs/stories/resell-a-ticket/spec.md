@@ -32,8 +32,10 @@ rf 24 cmd OrderUseCase_ReleaseCardAuthorization ->> 10 ->> 14 ->> 15
 rf 25 cmd NotificationUseCase_SendResaleEntryEnded ->> 14 ->> 15
 rf 26 rmo TicketUseCase_List ->> 17
 tf 27 ui Fan_Tickets
-rf 28 pcr Schedule_SettlementDue
-tf 29 cmd SettlementUseCase_ReleaseDueSettlements
+rf 28 ui VenueStaff_Scanner
+tf 29 cmd TicketUseCase_Admit
+rf 30 pcr Schedule_SettlementDue
+tf 31 cmd SettlementUseCase_ReleaseDueSettlements
 ```
 
 ## Requirements
