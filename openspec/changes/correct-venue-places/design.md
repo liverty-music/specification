@@ -109,9 +109,9 @@ Leaving the wrong Venue without a place, as the runbook says today, would hide i
 
 ### 6. The data migration
 
-It is written by hand from `corrections.md`. **It applies to the production database when its pull request is merged.** Each statement names a Venue by id and compares the wrong place id, so a row that changed since is skipped. It sets `google_place_id` to the right id, or to NULL, and removes the coordinates; the daily run reads new ones. It gives a pending ConcertCandidate that carries a wrong place id the right one, or none.
+It is written by hand from `corrections.md`. **It applies to the production database when its pull request is merged.** Each statement names a Venue by id and compares the wrong place id, so a row that changed since is skipped. A Venue whose right place id another Venue took meanwhile is skipped too, because the unique index would otherwise fail the whole migration; it is then a merge (decision 5) and goes into the file before the merge, or into a second migration. It sets `google_place_id` to the right id, or to NULL, and removes the coordinates; the daily run reads new ones. It gives a pending ConcertCandidate that carries a wrong place id the right one, or none.
 
-The file itself holds the old and new place ids, so it is also the record to go back from. A backup table like that of the earlier merge would copy the coordinates and keep them longer than the terms allow.
+Every row it changes or deletes is first saved in the table `_correct_venue_places_backup`, as the earlier merge did: Venues, Events with the Venue they were at, their performers, ticket journeys and ticket sale links, and ConcertCandidates. The copy of a Venue leaves out its coordinates and their fetch time, because the terms do not allow keeping them.
 
 ### 7. Release and approval
 
@@ -136,4 +136,4 @@ The Purposes of `create-from-discovered` and `approve` hold sequence diagrams th
 2. Check in production that discovery ran with the new version.
 3. Merge the data migration. It must come after step 1: the old code would write removed places back and create merged Venues again.
 4. Run the job `venue-coordinates-refresh` once and check the result.
-5. Rollback: the previous image works with the column. Corrected rows are set back from the migration file.
+5. Rollback: the previous image works with the column. Corrected rows, moved Events and deleted Venues are set back from `_correct_venue_places_backup` by another data migration.
