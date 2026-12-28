@@ -183,6 +183,17 @@ The entrance of the first field ("Frame budget holds") uses the same setup. Its 
 - The difference is the water at start-up: the longest frame of the entrance window is 150 to 350 ms longer with the water than in today's build, and with the water hidden it is as short as today's or shorter.
 - Adding the water only after the entrance was tried and dropped: the water's first paint and its fade then fall inside the 2.2 s entrance window, and the new build measured worse (95th percentile 300 ms and 2,569 ms against 83 ms and 384 ms in the two quiet rounds).
 
+**Each part of the water** was then measured (5 rounds, interleaved, load under 1). The laptop had restarted and was 3 to 4 times slower than in the runs above, for a cause not found: today's build itself took 50 ms per idle frame, and a fixed piece of work in Chrome ran at full speed. So no bound can be judged in this run; only the builds of the run compare with each other.
+
+| Median of 5 rounds | Today | New | No shafts | No rippling light | No air bubbles | No water |
+|---|---|---|---|---|---|---|
+| Idle median interval (ms) | 50.1 | 83.2 | 66.9 | 66.7 | 66.8 | 50.0 |
+| Idle 95th percentile (ms) | 83.4 | 133.4 | 133.4 | 100.2 | 116.8 | 83.5 |
+| Frames per second after a tap | 8.3 | 5.2 | 5.6 | 6.3 | 5.9 | 8.6 |
+| Entrance 95th percentile (ms) | 7,273 | 7,206 | 6,839 | 6,622 | 6,855 | 5,338 |
+
+No single part carries the cost: leaving one out gives back part of it, and only leaving all the water out brings the field back to today's build. Whether the reduced versions meet the bounds is not measured.
+
 ## Risks / Trade-offs
 
 - [The fan who gave the feedback may still find the app too colourful, because the measured chroma falls by only 10 to 12% and the fills get lighter] → The owner looks at the preview before the promotion. Going further is an edit of the values in one table.
