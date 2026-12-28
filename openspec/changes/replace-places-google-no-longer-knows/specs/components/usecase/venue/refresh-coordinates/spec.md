@@ -75,3 +75,19 @@ For each Venue whose place it replaced or removed, RefreshCoordinates SHALL log 
 #### Scenario: Removal reported
 - **WHEN** a run removes the place id P1 of a Venue
 - **THEN** the log has one entry naming the Venue and P1 and no new place id, and the run's result counts 0 replaced and 1 removed place
+
+### Requirement: Admins are told of places that may be wrong
+
+When a run replaced a Venue's place with one that does not have the listed name (Venue.SelectPlace), or removed a Venue's place, RefreshCoordinates SHALL tell the admins within 10 minutes after the run, whether it succeeded or failed: once for the run, with the listed venue name, admin area and, when it has one, the new place id of each such Venue.
+
+#### Scenario: Replaced by a place picked by relevance
+- **WHEN** a run replaces the place of the Venue listed as "大和工業アリーナ姫路(姫路市立中央体育館)" with the place "大和工業アリーナ姫路"
+- **THEN** the admins are told once, with that listed venue name, JP-28 and the new place id
+
+#### Scenario: Place removed without a replacement
+- **WHEN** a run removes the places of two Venues
+- **THEN** the admins are told once, about both Venues
+
+#### Scenario: Replaced by a place with the listed name
+- **WHEN** a run replaces the place of a Venue with one that has the listed name, and changes no other place
+- **THEN** the admins are not told anything
