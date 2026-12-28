@@ -48,8 +48,8 @@ A backend or frontend task that fixes a defect ships a test that fails before th
 - [x] 8.3 Replace the assertion-only test of the 1-minute limit with one that runs a real DBOS step and fails when the limit is ignored (scenarios "Provider reachable again before admission opens" and "Provider unreachable right after the charge").
 - [x] 8.4 Add a deterministic test of the Ticket row lock in Admit: a transaction locks the Ticket and allocates its listing to a Won entry, Admit waits, and after the commit reports BeingSold. Verify that it fails without `FOR UPDATE` and with the check folded into one statement.
 - [x] 8.5 Merge, release, and check in production, read-only, that `workflow-worker` runs the new image and logs no error.
-- [ ] 8.6 Give the Stripe client a logger that writes through the application's structured logger at WARNING or below: the SDK's default logger writes `[ERROR]` lines to stderr for every failed call, which are recorded at ERROR, so a failed try of the release is logged at ERROR (`structured-logging`) and uses up the notification of the Workflow Worker error-log alert. Verify that a call against a failing server writes nothing at ERROR, stderr included: failing before, passing after.
-- [ ] 8.7 Merge, release, and check in production, read-only, that the workloads that call Stripe run the new image and log no error.
+- [x] 8.6 Give the Stripe client a logger that writes through the application's structured logger at WARNING or below: the SDK's default logger writes `[ERROR]` lines to stderr for every failed call, which are recorded at ERROR, so a failed try of the release is logged at ERROR (`structured-logging`) and uses up the notification of the Workflow Worker error-log alert. Verify that a call against a failing server writes nothing at ERROR, stderr included: failing before, passing after.
+- [x] 8.7 Merge, release, and check in production, read-only, that the workloads that call Stripe run the new image and log no error.
 
 ## 9. frontend: verify findings (components/infrastructure/fan/web/route/tickets)
 

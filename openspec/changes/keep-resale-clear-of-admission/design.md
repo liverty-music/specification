@@ -103,6 +103,10 @@ The payment provider may have charged the card and failed to answer. Admitting t
 - The verify findings of the backend are liverty-music/backend#1150, released as v1.198.1. The retry limit of a step is tested on the real engine with a limit of 100 ms (`TestRuntime_StepRetryLimit`); that every step of the issue asks for 1 minute is a separate usecase test.
 - Checked in production after the release, read-only: `workflow-worker` runs v1.198.1 and logged no ERROR.
 
+- The Stripe SDK logger finding is liverty-music/backend#1158, released as v1.199.1. The same class was fixed for the OpenTelemetry error handler (its `failed to upload metrics` lines were recorded at ERROR in production) and the PostHog SDK, and the delta of `structured-logging` gains a requirement for what a library logs.
+- Checked in production after the release, read-only: `fan-api`, `fan-api-candidate`, `organizer-console-api`, `admin-console-api`, `reception-api` and `workflow-worker` run v1.199.1; no entry at ERROR or above in the `backend` namespace from the release to 2026-12-28 00:05 UTC, and no unstructured line.
+- Seen there: `workflow-worker` records a WARNING `OpenTelemetry error` (`failed to upload metrics ... EOF` from the collector) about every half hour. It is not part of this change.
+
 ### Frontend implementation notes
 
 - liverty-music/frontend#1390, released as v1.211.0. The frontend is built against specification v0.135.0.
