@@ -1,7 +1,7 @@
 # components/entity/series/cancel-events Specification
 
 ## Purpose
-Cancels chosen Events of a first-party Series: a PUBLISHED Event becomes CANCELLED, a DRAFT Event is removed, and a Series left with no Event is removed.
+Cancels chosen Events of a first-party Series: a PUBLISHED Event becomes CANCELLED, the EventDraft of a DRAFT Event is discarded, and a Series left with no Event is removed.
 
 ## Requirements
 
@@ -50,7 +50,7 @@ When CancelEvents makes an Event CANCELLED, it SHALL announce that Event as canc
 - **THEN** each of the two Events is announced as cancelled once
 
 #### Scenario: Draft removed
-- **WHEN** CancelEvents removes a DRAFT Event
+- **WHEN** CancelEvents discards the EventDraft of a DRAFT Event
 - **THEN** nothing is announced for it
 
 #### Scenario: Announcement cannot be recorded

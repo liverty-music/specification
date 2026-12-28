@@ -1,7 +1,7 @@
 # components/entity/series/publish-events Specification
 
 ## Purpose
-Publishes chosen DRAFT Events of a first-party Series into the catalog, claiming matching discovered Events, and returns the ids of the Events it newly added.
+Publishes chosen DRAFT Events of a first-party Series by applying each EventDraft to its Event, and returns the ids of the Events that were not in the catalog before.
 
 ## Requirements
 

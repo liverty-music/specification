@@ -1,7 +1,7 @@
 # components/entity/concert/merge Specification
 
 ## Purpose
-Merges a discovered Event into another Event at the same Venue and date when the two turn out to be one concert, keeping what fans and performers had on the merged Event.
+Merges one Event into another of the same date when the two turn out to be one concert, at whatever Venue each was listed, keeping everything fans, performers and an Organizer attached to the merged Event.
 
 ## Requirements
 

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Stores a new first-party Series together with its Events, each DRAFT and each a Concert with the given performers.
+Stores a new first-party Series together with its dates, each a DRAFT Event whose EventDraft holds the prepared details and performers; a date that names a discovered Event prepares that Event.
 
 ## Requirements
 

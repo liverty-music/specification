@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Cancel lets a member of the owning Organizer mark a whole concert or some of its dates 中止 (cancelled): a PUBLISHED Event becomes CANCELLED, disappears from fan lists and is kept rather than deleted, and never changes again; a DRAFT Event is removed, and a Series left with no Event is removed.
+Cancel lets a member of the owning Organizer mark a whole concert or some of its dates 中止 (cancelled): a PUBLISHED Event becomes CANCELLED, disappears from fan lists and is kept rather than deleted, and never changes again; the EventDraft of a DRAFT Event is discarded, and a Series left with no Event is removed.
 
 ## Requirements
 
@@ -16,7 +16,7 @@ Cancel SHALL fail with PermissionDenied, without revealing whether the Series ex
 
 ### Requirement: Draft or published can be cancelled once
 
-Cancel SHALL take a Series and, optionally, some of its Events, and act at the current time. When no Event is named it SHALL take every DRAFT Event and every PUBLISHED Event still cancellable of the Series (Series.GetAuthored), leaving out the PUBLISHED Events past their cancellation limit (24 hours after their start). It SHALL cancel them with Series.CancelEvents: a PUBLISHED Event becomes CANCELLED and is kept, a DRAFT Event is removed, and a Series left with no Event is removed. Cancel SHALL fail with FailedPrecondition when a named Event is already CANCELLED or is PUBLISHED and no longer cancellable, or when no Event is named and the Series has no DRAFT Event and no cancellable PUBLISHED Event.
+Cancel SHALL take a Series and, optionally, some of its Events, and act at the current time. When no Event is named it SHALL take every DRAFT Event and every PUBLISHED Event still cancellable of the Series (Series.GetAuthored), leaving out the PUBLISHED Events past their cancellation limit (24 hours after their start). It SHALL cancel them with Series.CancelEvents: a PUBLISHED Event becomes CANCELLED and is kept, a DRAFT Event loses its EventDraft, and a Series left with no Event is removed. Cancel SHALL fail with FailedPrecondition when a named Event is already CANCELLED or is PUBLISHED and no longer cancellable, or when no Event is named and the Series has no DRAFT Event and no cancellable PUBLISHED Event.
 
 #### Scenario: Cancel a published concert
 - **WHEN** the owner cancels a Series whose Events are PUBLISHED and in the future
@@ -24,7 +24,7 @@ Cancel SHALL take a Series and, optionally, some of its Events, and act at the c
 
 #### Scenario: Cancel a draft
 - **WHEN** the owner cancels a Series whose Events are all DRAFT
-- **THEN** the Events and the Series are removed
+- **THEN** the Series is removed with every Event only its Organizer knew, and an Event in the catalog stays as discovery found it
 
 #### Scenario: Cancel twice
 - **WHEN** the owner cancels a Series whose Events are all CANCELLED
