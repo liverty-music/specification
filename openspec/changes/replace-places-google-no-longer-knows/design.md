@@ -89,7 +89,8 @@ sequenceDiagram
 ## Risks / Trade-offs
 
 - [No place has the listed name, and the most relevant one in the prefecture is another building] → The Venue shows a wrong location. Discovery accepts the same risk; the log entry of decision 6 shows the replacement.
-- [Google answers 404 for many working ids by mistake] → Each Venue is searched again and normally gets the same or a working id back. One that finds nothing loses its id, and the next discovery of a concert there gives it one.
+- [Google answers 404 for many working ids by mistake] → Each Venue is searched again and normally gets the same or a working id back. One that finds nothing loses its id, and the next discovery of a concert under its listed name gives it one.
+- [A Venue an Organizer saved loses its place and has no listed venue name] → Nothing finds that Venue again, and the next concert at the place creates a second Venue. Keeping the dead place id has the same result, because a discovery or a member then brings the new place id. The search by the Venue's name is what makes this rarer. Production has no Organizer yet.
 - [Two Venues are the same place] → The one with the dead id ends without a place and both remain, as they do today.
 
 ## Migration Plan

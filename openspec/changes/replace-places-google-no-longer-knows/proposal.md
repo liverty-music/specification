@@ -5,7 +5,7 @@ Google Maps sometimes stops recognizing a place id, for example when a venue was
 ## What Changes
 
 - When the map catalog no longer has a Venue's place, the daily run searches for the venue again by its listed venue name and admin area, picks a place by the same rule as concert discovery, and stores the new place id with its coordinates.
-- When no place is found, or another Venue already holds the place found, the run removes the dead place id and the coordinates. The daily question stops, and a later discovery of a concert at the venue can give it a place id again, as for any Venue without one.
+- When no place is found, or another Venue already holds the place found, the run removes the dead place id and the coordinates. The daily question stops, and a later discovery of a concert under the same listed venue name gives the Venue a place id again. A Venue an Organizer saved has no listed venue name, so discovery does not find it once its place is lost; that is already so while it keeps the dead place id.
 - Nothing changes on a screen, and no analytics event is needed.
 
 ## Capabilities
