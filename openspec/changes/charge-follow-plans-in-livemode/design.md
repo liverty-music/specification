@@ -91,13 +91,39 @@ Found with the first real purchase: Stripe had no address, so it could not tell 
 
 Found with the first real purchase: a fan back on LIVE HOUSE had no way to past receipts. The FollowPlan response says whether the billing page is available, by the condition OpenBillingPage has: a provider customer id. A fan who left before paying gets the button too, and a billing page without receipts. A second condition (a paid invoice exists) was rejected: it needs new stored data and would let the button and the RPC disagree.
 
+### 9. The fan completes every payment in the app
+
+Found by comparing the integration with Stripe's guides after the switch (2026-12-28). Two flows broke one rule: opening the card form already created a Customer and a Subscription, and an upgrade was charged by the server alone (`error_if_incomplete`), which fails for good when the card issuer asks for 3D Secure. One rule now holds for both: the fan completes a payment in the app, and the tier follows the payment provider's notice.
+
+- **First payment:** the card form is created from the amount alone ([deferred intent](https://docs.stripe.com/payments/accept-a-payment-deferred)); Subscribe runs when the fan taps the payment button.
+- **Upgrade:** the update uses `pending_if_incomplete` ([pending updates](https://docs.stripe.com/billing/subscriptions/pending-updates)). A saved card that pays changes the tier at once, as before. Otherwise Stripe keeps the Subscription as it is, scheduled end included, and SetTier returns the payment secret. SetTier reads the secret from the Subscription (`GetSubscription`), not from the change's workflow, because a workflow's result is stored and the secret never is.
+
+Checked in the `ci` sandbox with the restricted key (2026-12-28): with an authentication-required card and with a declined card the tier and the scheduled end stay; a second update voids the first invoice; a scheduled end voids a waiting charge; paying with another card moves the tier and saves that card; the unpaid charge expires after 23 hours. No further key permission is needed.
+
+Rejected:
+
+- Checkout Sessions with Elements, which Stripe suggests for most integrations: its key permission can also charge for tickets (decision 3), and it cannot change an existing Subscription, so a second mechanism would stay.
+- The hosted portal's `subscription_update_confirm`: it leaves the app, and the amounts and terms (特商法 final confirmation) would be stated twice, once by Stripe.
+
+An app from before this change reads the new SetTier answer as "paid, not shown yet" when the saved card did not pay. The frontend release follows the backend's at once, and there are no users yet.
+
+### 10. A disputed plan payment ends the plan with its period
+
+A dispute found its owner only among Orders, so one on a plan payment was logged and the plan went on renewing. The payment now leads to its Subscription through its invoice ([invoice payments](https://docs.stripe.com/api/invoice-payment/list)), and the plan is scheduled to end, for a dispute and for an [early fraud warning](https://docs.stripe.com/disputes/measuring#early-fraud-warnings) alike. It reuses the change to LiveHouse and its workflow, named after the dispute or warning, so each acts once.
+
+It ends with the period and not at once: ending at once unfollows every artist above 30, which cannot be undone, and a warning can be wrong. The fan can still tap このプランを続ける. The refund and the dispute's answer are the owner's in the Dashboard, because the backend's key can do neither; an alert says so.
+
+The webhook endpoint keeps the account's default API version: it can only be changed by replacing the endpoint and its signing secret, and the backend takes from a plan notice only the id and reads the current state.
+
+Fraud warnings on tickets, and the lottery and resale card forms that also open a payment before the fan pays, belong to the change that opens ticket sales.
+
 ## Preview
 
 No. The screen change is one sentence and two missing buttons, and the preview hostname uses the keys of production, so it cannot rehearse the switch. Releases go straight to production. After the switch, **a payment on `preview.liverty-music.app` charges real money**; the preview runbook says so.
 
 ## Approval before archive
 
-Needed: the change deals with payments and deletes production data. The owner's real purchase (task 6.6) is what the approval looks at.
+Needed: the change deals with payments and deletes production data. The owner's real purchase (task 6.6) and the sandbox runs of section 8 are what the approval looks at.
 
 ## Risks / Trade-offs
 

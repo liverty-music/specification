@@ -19,6 +19,18 @@
 - [ ] 3.3 電子帳簿保存法: payment-record retention conforms to 電子帳簿保存法.
 - [ ] 3.4 Terms of Service ticket purchase article (`components/infrastructure/fan/web/global/legal-document` "Terms of Service state the ticket purchase terms"): add it in ja and en in the fan app; verify a unit test for "Purchase article present". The Terms have no article on ticket purchases today (sections 第1条–第10条 as of 2026-10-29, 第7条 being 公式リセール).
 
+## 5. Ticket payments compared with Stripe's guides (before section 4)
+
+Found on 2026-12-28 while comparing the integration with Stripe's guides (`charge-follow-plans-in-livemode`, design decisions 9 and 10). None of them touches a follow plan.
+
+- [ ] 5.1 Refunds: read the refund's status instead of taking the created refund as paid back, and handle `refund.failed` ([refunds](https://docs.stripe.com/refunds)); verify a refund that fails after it was created
+- [ ] 5.2 Payouts of the platform: decide a payout schedule that keeps the money held for Organizers in the Stripe balance until it is transferred
+- [ ] 5.3 Ask Stripe how long the platform may hold a ticket's money before the transfer, and whether a sale opened months before the concert stays within it
+- [ ] 5.4 Connected accounts: tell an Organizer and an admin when Stripe needs more information or a payout to them fails; make the onboarding link's `refresh_url` start a new link
+- [ ] 5.5 Early fraud warnings on a ticket payment: decide between a refund and a review; since `charge-follow-plans-in-livemode` the notice arrives and only a plan payment's acts
+- [ ] 5.6 Lottery and resale entries: create the card form without a card authorization and open it when the fan submits, as the checkout and the plan payment do
+- [ ] 5.7 Card statement: set the kanji and kana statement descriptors, and decide whether a ticket names the Organizer in the suffix
+
 ## 4. Launch gate
 
 - [ ] 4.1 Confirm all of §1–§3 are satisfied, that `resell-tickets-by-lottery` is shipped to production (official resale is off between `remodel-ticket-sales` and it), and that the pilot Organizer concluded the Organizer agreement of §1.4 (liverty-music/specification#1074), then open ticket sales in live mode. Production already runs in live mode for FollowPlan (`charge-follow-plans-in-livemode`), and tickets stay closed because the backend's restricted key cannot charge them. No Organizer exists in production until then. Opening them means: turn on Connect, and have the owner add the PaymentIntents, Transfers, Refunds, Disputes and Connect permissions to the key, tried in the `staging` sandbox first; then an admin creates the pilot Organizer.
