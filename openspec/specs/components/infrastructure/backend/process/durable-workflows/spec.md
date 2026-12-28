@@ -25,7 +25,7 @@ A workflow worker that is stopping SHALL start no further step and SHALL record 
 
 ### Requirement: Only the workflow worker runs workflows
 
-The workflow worker SHALL be the only backend process that runs workflows, their queues and their schedules, and at most one workflow worker SHALL run at a time, also while it is redeployed. API servers and jobs SHALL only start workflows, send them signals and wait for their results.
+The workflow worker SHALL be the only backend process that runs workflows, their queues and their schedules, and at most one workflow worker SHALL run at a time, also while it is redeployed. API servers and jobs SHALL only start workflows; only the fan API and the admin console API also wait for their results.
 
 #### Scenario: Worker redeployed
 - **WHEN** the workflow worker is redeployed while a workflow is waiting between two steps
