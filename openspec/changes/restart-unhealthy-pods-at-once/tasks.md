@@ -9,4 +9,4 @@ Order: cloud-provisioning, then specification.
 
 ## 2. specification: the Purpose of two specs
 
-- [ ] 2.1 In the main specs, extend the Purpose of `backend/process/health-probes` (it now also says how fast an unhealthy process is stopped, and covers the series image process for that) and of `fan/web/global/page-delivery` (how fast an unhealthy web server is stopped). A delta cannot change a Purpose. Verify with `openspec validate --specs --strict`; the edit ships with the archive pull request.
+- [x] 2.1 In the main specs, extend the Purpose of `backend/process/health-probes` (it now also says how fast an unhealthy process is stopped, and covers the series image process for that) and of `fan/web/global/page-delivery` (how fast an unhealthy web server is stopped). A delta cannot change a Purpose. Verify with `openspec validate --specs --strict`; the edit ships with the archive pull request.
