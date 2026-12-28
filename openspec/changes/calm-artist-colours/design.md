@@ -213,6 +213,16 @@ No single part carries the cost: leaving one out gives back part of it, and only
 
 **The entrance bound is open.** The entrance 95th percentile is 50.1 ms in the new build against 33.5 ms in production, over the bound of 34 ms. This is neither a pass nor the exception of rule 3, since production holds the bound. The owner chose on 2026-12-28 to go to the preview without another measurement; approving the promotion accepts the open bound for this release. Letting the drift grow from zero only after a bubble's entrance was written but not measured, so it is not part of the change.
 
+**After the release.** The owner approved the promotion of v1.213.1 on 2026-12-28, and production served it from about 13:35 UTC. No `perf.discovery_frames` event of the new version had arrived from production when this was written. The events of an Android phone (Chrome, 411 px wide, 27 bubbles) on the preview, against the same kind of phone on production before the change:
+
+| Where, when (UTC) | Version | Frame interval p50 | p95 | Longest | Over 50 ms |
+|---|---|---|---|---|---|
+| Production, 2026-12-26 10:38 | before the change | 16.7 ms | 16.8 ms | 50 ms | 1 of 3600 |
+| Preview, 2026-12-28 12:44 to 12:54 | v1.213.0 | 16.7 ms | 16.8 ms (33.4 ms in a sample of 33 frames) | 42 to 75 ms | 0 to 2 |
+| Preview, 2026-12-28 13:30 | v1.213.1 | 16.7 ms | 16.8 ms | 42 to 100 ms | 0 to 2 |
+
+The event carries no version, so the versions are told apart by host and time.
+
 ## Risks / Trade-offs
 
 - [The fan who gave the feedback may still find the app too colourful, because the measured chroma falls by only 10 to 12% and the fills get lighter] → The owner looks at the preview before the promotion. Going further is an edit of the values in one table.
