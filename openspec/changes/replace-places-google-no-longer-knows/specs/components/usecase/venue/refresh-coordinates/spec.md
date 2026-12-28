@@ -63,3 +63,15 @@ RefreshCoordinates SHALL remove a Venue's lost place (Venue.ReplacePlace with no
 #### Scenario: Picked place held by another venue
 - **WHEN** another Venue holds the picked place id
 - **THEN** the lost place id and coordinates are removed, the other Venue is unchanged, and both Venues remain
+
+### Requirement: Report each replaced or removed place
+
+For each Venue whose place it replaced or removed, RefreshCoordinates SHALL log one entry naming the Venue, the lost place id and, when the place was replaced, the new place id, because the Venue no longer holds the lost one. The run's result SHALL count replaced and removed places separately.
+
+#### Scenario: Replacement reported
+- **WHEN** a run replaces the place id P1 of a Venue with P2
+- **THEN** the log has one entry naming the Venue, P1 and P2, and the run's result counts 1 replaced and 0 removed places
+
+#### Scenario: Removal reported
+- **WHEN** a run removes the place id P1 of a Venue
+- **THEN** the log has one entry naming the Venue and P1 and no new place id, and the run's result counts 0 replaced and 1 removed place

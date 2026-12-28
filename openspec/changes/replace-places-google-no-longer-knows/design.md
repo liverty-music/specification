@@ -53,7 +53,7 @@ The role `venue_coordinates_refresh` may update only the three coordinate column
 
 ### 6. Report what the run did
 
-The job's result log counts replaced and removed places separately (`venues_replaced`, `venues_removed`), and one INFO entry per Venue names the Venue, the old place id and the new one, so an admin can check a replacement.
+The requirement "Report each replaced or removed place" is realized by the fields `venues_replaced` and `venues_removed` of the job's result log and by one INFO entry per Venue. `ReplacePlace` overwrites the old place id, so that entry is the only record of it and what a wrong replacement is set back from.
 
 ### 7. Release and approval
 
