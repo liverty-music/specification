@@ -94,16 +94,17 @@ Only the fan app's file sends the year-long `Cache-Control` for the built files 
 
 A `304` from the store passes through: a browser or an edge cache that checks its copy again must not get a 404 for a file that exists. The server test asks once with `If-None-Match`.
 
-The default address is production's, as for `RECEPTION_API_ORIGIN` today; the dev overlay sets `ASSET_STORE` to dev's.
+The default address is production's in every environment; only tests set `ASSET_STORE`, to a stand-in.
 
 ### D3. The store is a bucket of its own on the existing CDN address
 
 `https://cdn.liverty-music.app/assets/*` serves a new private bucket through the load balancer, certificate and Google-managed reader that already serve images there. The URL map gets one path rule. No Pod needs a credential.
 
 - **Not the image bucket.** `workflow-worker`, the organizer API and other workloads may write there. A script in the store runs on the apps' own origins, so only the release workflow may write it.
-- **Create-only.** The release workflow's service account gets `roles/storage.objectCreator` and `roles/storage.objectViewer` on the bucket. It can add a file but not replace or delete one, so a published file never changes.
+- **Production only.** The store holds the files of releases, and only the release path of `push-image.yaml` fills it. A dev web server asks the same address and gets a 404 for a build that was never released, which is today's behaviour.
+- **Create-only.** The production release workflow's service account (`github-actions` of the prod project) gets `roles/storage.objectCreator` and `roles/storage.objectViewer` on the bucket. The first "does not give permission to view, delete, or overwrite objects" ([IAM roles for Cloud Storage](https://docs.cloud.google.com/storage/docs/access-control/iam-roles)), so a published file never changes.
 - **No expiry.** A lifecycle rule by age would count from the first upload and could delete a file that was still shipped last week. Keeping everything adds about 3.5 MB per fan web release, about 4 GB a year at the 103 releases of the last 31 days. An expiry can be added later without changing anything else.
-- **Cache.** The backend bucket follows the origin's headers (`USE_ORIGIN_HEADERS`), with negative caching off, so a 404 is never kept. Compression is `AUTOMATIC`, which offers brotli; it covers `application/javascript` and `text/css` by content type. The upload therefore sets each object's content type and `Cache-Control: public, max-age=31536000, immutable`, the header the fan web server sends for its own built files.
+- **Cache.** The backend bucket follows the origin's headers (`USE_ORIGIN_HEADERS`), which caches a file only when its own headers allow it ([Caching overview](https://docs.cloud.google.com/cdn/docs/caching)), with negative caching off, so a 404 is never kept. Compression is `AUTOMATIC`, which in most cases favors brotli ([Dynamic compression](https://docs.cloud.google.com/cdn/docs/dynamic-compression)); it covers `application/javascript` and `text/css` by content type. The upload therefore sets each object's content type and `Cache-Control: public, max-age=31536000, immutable`, the header the fan web server sends for its own built files.
 
 ### D4. The release fills the store before it pins the images
 
