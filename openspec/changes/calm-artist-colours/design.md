@@ -44,7 +44,7 @@ The change in the artist colours is therefore small. The owner saw these numbers
 - The table stays the only place that defines an artist colour, and a test keeps the chroma of the fills, the bubble and the accent at 0.26 or below.
 
 **Non-Goals:**
-- Changing the light of a matched card: its border, glow, beam and glowing name, and the laser beam. The owner decided on 2026-12-28 that it stays as it is.
+- Changing a matched card's border, the beam inside it or its glowing name. The owner first decided on 2026-12-28 that the whole light stays; after the preview of v1.213.0 the same day they asked for a softer outer glow and for the laser beam in the card's colours (decision 2).
 - Changing how a hue is derived from an artist's name.
 - Changing the stage header or the stage colour tokens. The owner decided on 2026-12-28 that the stage header stays as it is.
 - Changing the orb's own base palette, its effects, the virtual ticket or a light theme.
@@ -71,6 +71,11 @@ Rejected: the pattern the owner first picked from five (card fill at chroma 0.12
 ### 2. A limit on chroma, checked by a test
 
 The design-tokens spec states that the card fill, the lit card fill, the bubble and the accent have a chroma of 0.26 or less. A unit test reads those uses from the table, so a later edit cannot bring a stronger colour back unnoticed, as v1.206.6 did for the bubbles. The light of a matched card (`lit-bright`, `lit-glow` and the rest, up to 0.4) is outside the limit: it is drawn as thin lines and soft glows, and it marks the concerts the fan can go to.
+
+After the preview of v1.213.0 the owner found the glow around a matched card too strong and the laser beam's colour unlike the card's. Both are changed:
+
+- The glow's layers use `lit-glow` (50%) and `lit-spill` (25%) only, so no layer is opaque. The living spec already asked for 50% or lower; two layers were at 100%.
+- The laser beam had its own lightness and chroma written in its stylesheet, much darker than the card, and hue 0 fell back to 180. It now takes `laser-from` and `laser-to` (the two ends of the lit card fill, at 14%, each at its side of the beam's foot) and `laser-edge` (the border's colour at 25%) from the table.
 
 ### 3. Shipping: preview first, approval on the preview
 
@@ -214,6 +219,6 @@ No single part carries the cost: leaving one out gives back part of it, and only
 - [CPU throttling does not slow the GPU, and the water's canvas is drawn by it, so a phone may be slower than the measurement says] → The canvas has one pixel for each CSS px and is drawn 30 times a second. After the release, `perf.discovery_frames` carries the frame intervals of real phones, so a slow phone shows up there, and decision 8 says what gives way.
 - [Endless motion keeps the GPU busy and uses battery] → The canvas is already redrawn every frame while the field is shown, and both stop in search, on the Concerts view and when the page is hidden. The Animation switch turns the motion off.
 - [A bubble at the side wall drifts up to 6 px past the edge of the screen] → A name takes at most 80% of the radius, and the smallest radius is 30 px, so 6 px still leaves every name on the screen.
-- [A matched card stands out less, because its fill has the same chroma as an unmatched card's] → Its light stays at full strength, and the preview check names this point.
+- [A matched card stands out less, because its fill has the same chroma as an unmatched card's] → Its border and name glow keep their strength and an unmatched card has no light at all; the preview check names this point.
 - [The month-jump capsule lies over a matched card whose fill is now lighter, which could lower its icon's contrast] → The capsule's story measures the icon at 3:1 or more over the card's border and beam on 24 hues. It must read the fill from the card instead of repeating it.
 - [Another engine clips an out-of-gamut colour differently] → As before; the WebKit check added by `edit-tier-view-and-unify-artist-colors` stays.

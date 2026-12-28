@@ -12,6 +12,7 @@ Every task is in the frontend repository.
 
 - [x] 2.1 Verify that a matched card keeps its light: `concert-card-spotlight.css` and the `lit-*`, `beam-*` uses other than `lit-fill-*` are unchanged in the diff, and the `Matched` story passes with no edit to what it asserts about the border, glow and beam (scenarios "Matched card is lit like a stage", "Matched card has a light beam from above"). The axe check of `ArtistNameIsReadableOnEveryHue` passes on the new fills (scenario "Artist name is readable on every hue").
 - [x] 2.2 Attach screenshots of the Timetable and the Welcome demo at 412 px and at 1280 px to the PR, and verify in them that the stage header and the dates look as they do today.
+- [x] 2.3 After the first preview: soften the glow around a matched card to 50% alpha or lower and draw the laser beam in the card's colours (timetable-grid "Matched card glow is visually subdued", "A laser beam has its card's colours"; design.md decision 2). The assertions fail on the styles of v1.213.0 and pass after. This replaces the part of 2.1 that keeps the outer glow and the laser beam.
 
 ## 3. frontend: Discovery's bubbles and water (route/discovery, route/settings; design.md decisions 5 to 8)
 
