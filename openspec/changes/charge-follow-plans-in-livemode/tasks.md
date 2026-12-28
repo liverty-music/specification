@@ -20,6 +20,7 @@
 - [x] 3.3 Privacy Policy, ja and en: Stripe as a processor, the plan information collected and its purpose, the 越境移転, the plan payment among the screens that send data to Stripe, the retention of payment records; take the operating company and the country from Stripe's own privacy pages and the years from the National Tax Agency, and cite both in the pull request; verify a test for "Stripe disclosed before a plan is paid"
 - [x] 3.4 Terms of Service, ja and en: remove the reference to a free service from the limit of liability and update the revision date; verify a test for "Limit of liability"
 - [x] 3.5 Release; verify in production, signed in as a LIVE HOUSE fan, that the Plan screen shows the 準備中 sentence without buttons and that the three legal pages show the new texts
+- [ ] 3.6 Show the card issuer's 3D Secure window above the payment sheet (found in 6.6 on 2026-12-28: Stripe.js opens its window in the top layer only when the page has a `dialog[open]`, and the sheet, a popover, had no `open`); verify a test annotated with "The bank asks for a code" that fails without the fix, then release
 
 ## 4. cloud-provisioning: Pulumi's own key and the runbooks
 

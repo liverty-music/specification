@@ -46,3 +46,12 @@ In production, while the app's payment mode is test, HALL and ARENA are not on s
 
 - **WHEN** a LIVE HOUSE fan sees the list in production while the payment mode is live
 - **THEN** HALL and ARENA have このプランにする, and nothing says that they are being prepared
+
+### Requirement: The card issuer's authentication is usable over the payment sheet
+
+When the card issuer asks the fan to authenticate a plan payment (3D Secure), the issuer's window SHALL appear above the payment confirmation sheet and take the fan's input, and the sheet SHALL stay open until the authentication ends.
+
+#### Scenario: The bank asks for a code
+
+- **WHEN** a LIVE HOUSE fan taps the payment button for HALL and the card issuer asks for a code
+- **THEN** the issuer's window is above the payment sheet, the fan can enter the code there, and HALL becomes the current plan once the payment goes through
