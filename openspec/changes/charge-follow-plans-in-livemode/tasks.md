@@ -44,19 +44,32 @@
 
 ## 6. cloud-provisioning: switch to live (after 1.2 is approved and 2 to 5 are done)
 
-- [ ] 6.1 Owner: set the live account's business name, statement descriptor, support address, customer emails in Japanese with receipts, and check the failed-payment settings, as the runbook's step 1 says; leave Connect off; complete the PCI form if the Dashboard asks for one, and accept or confirm the data processing agreement
+- [x] 6.1 Owner: set the live account's business name, statement descriptor, support address, customer emails in Japanese with receipts, and check the failed-payment settings, as the runbook's step 1 says; leave Connect off; complete the PCI form if the Dashboard asks for one, and accept or confirm the data processing agreement. Done on 2026-12-28; the support address stays empty by the owner's decision (design.md decision 1), and Stripe lists no open task
 - [x] 6.2 Owner: create the three live restricted keys with access policies and store them in ESC from files
 - [x] 6.3 Prepare the Kubernetes pull request (`STRIPE_MODE=live`, `pk_live_…`; liverty-music/cloud-provisioning#948) and the pull request with the live `stripeDefaultPaymentMethodConfigurationId` (liverty-music/cloud-provisioning#947); merge the latter only once the live keys are in ESC and its preview passes, right before 6.4. A test keeps the former from merging with the sandbox's plan ids (liverty-music/cloud-provisioning#949)
 - [x] 6.4 Owner: unprotect the webhook endpoint and run the prod `pulumi up` from a preview that shows exactly the seven replacements of the runbook
 - [x] 6.5 Put the new Price and billing portal ids into the Kubernetes pull request and merge it at once; verify read-only that every backend Pod started with `STRIPE_MODE=live` and that the Plan screen offers HALL and ARENA
 - [x] 6.6 Owner: buy HALL with a real card, open the billing page, change to ARENA, return to LIVE HOUSE, then refund and cancel in the Dashboard; verify that the fan's plan followed each step, that the webhook deliveries are all 2xx, that a receipt in Japanese arrived and that the card statement name is right. Done on 2026-12-28: every step as designed, all webhook deliveries 2xx, statement name `LIVERTY MUSIC`. The owner keeps the plan until its period ends, so the refund and the immediate cancellation were left out: the cancellation would remove follows above 30, and the nightly sandbox E2E covers the return to LIVE HOUSE. No receipt was emailed: Stripe had no address of the fan (fixed in 5.6) and the support address is empty; the billing page opens
 - [x] 6.7 Owner: delete the production webhook endpoint in the sandbox, then cancel the two subscriptions there at once, and rename the sandbox to `staging`; record the live settings and the date in the runbook's table. Done on 2026-12-28 (runbook: liverty-music/cloud-provisioning#977)
-- [ ] 6.8 specification: add `billing_page_available` to the `FollowPlan` message and release the schema (found in 6.6: a fan back on LIVE HOUSE cannot read past receipts); verify `buf lint` and the breaking check in CI
-- [ ] 6.9 backend: return it as true when the FollowPlan has a provider customer id; verify a test for a fan at HALL, one back on LIVE HOUSE and one who never started paying, then release and check the rollout in production
-- [ ] 6.10 frontend: show お支払い方法と領収書 from it instead of from the tier; verify a test that fails without the change, then release after the backend
-- [ ] 6.11 cloud-provisioning: remove from the cutover runbook that the app opens the billing page only on HALL or ARENA
+- [x] 6.8 specification: add `billing_page_available` to the `FollowPlan` message and release the schema (found in 6.6: a fan back on LIVE HOUSE cannot read past receipts); verify `buf lint` and the breaking check in CI
+- [x] 6.9 backend: return it as true when the FollowPlan has a provider customer id; verify a test for a fan at HALL, one back on LIVE HOUSE and one who never started paying, then release and check the rollout in production
+- [x] 6.10 frontend: show お支払い方法と領収書 from it instead of from the tier; verify a test that fails without the change, then release after the backend
+- [x] 6.11 cloud-provisioning: remove from the cutover runbook that the app opens the billing page only on HALL or ARENA
+
+## 8. Payments the fan completes (design.md decisions 9 and 10; before section 7)
+
+- [ ] 8.1 specification: add `payment_confirmation_secret` to `SetTierResponse` and release the schema; verify `buf lint` and the breaking check in CI
+- [ ] 8.2 backend: upgrade with `pending_if_incomplete`, return the waiting charge's secret from GetSubscription and SetTier; verify the scenarios of change-subscription, get-subscription and set-tier, and the sandbox tests with an authentication-required and a declined card
+- [ ] 8.3 backend: GetSubscriptionIDByPayment, StopRenewal and the dispute and fraud warning notices of a plan payment; verify their scenarios, and the restricted-key test with the new requests against the sandbox
+- [ ] 8.4 backend: release; check the rollout in production
+- [ ] 8.5 frontend: create the card form without a payment, start the payment with the button, complete an upgrade in its sheet, set the form's language and colours; verify the scenarios of plan-list with tests that fail without the change
+- [ ] 8.6 frontend: allow in the Content Security Policy every host Stripe.js and Link need; verify a real card form, a 3D Secure payment and a declined card against a sandbox in a browser without a policy violation
+- [ ] 8.7 frontend: release right after 8.4; check the Plan screen in production
+- [ ] 8.8 cloud-provisioning: subscribe the webhook endpoint to `radar.early_fraud_warning.created`, alert an admin of a disputed plan payment, and describe in the runbooks what the admin then does and how the signing secret is replaced; verify unit tests and a prod preview that replaces no Stripe resource
+- [ ] 8.9 Owner: run the prod `pulumi up`; turn on the expiring-card email and "Request 3D Secure for Billing payments that match Radar rules" in the live Dashboard, after 8.7
+- [x] 8.10 specification: record the ticket-side gaps the comparison with Stripe's guides found in `payments-legal-compliance`
 
 ## 7. specification: the ticket gate
 
-- [ ] 7.1 Confirm that `payments-legal-compliance` still names, as its last step, what opens ticket sales after this change: PaymentIntents, Transfers, Refunds, Disputes and Connect permissions for the backend key, Connect turned on, and the first Organizer created only then
+- [x] 7.1 Confirm that `payments-legal-compliance` still names, as its last step, what opens ticket sales after this change: PaymentIntents, Transfers, Refunds, Disputes and Connect permissions for the backend key, Connect turned on, and the first Organizer created only then
 - [ ] 7.2 With the archive, move the Pending break of the diagram in `components/usecase/follow-plan/sync` below the `User.Get` step and its EndSubscriptions break, as its delta says (`openspec archive` does not touch a diagram); verify that the diagram and the requirements agree
