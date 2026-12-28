@@ -1,0 +1,144 @@
+## Context
+
+See proposal.md for why. A **built file** is a file under `/assets/`, whose name changes with its content; an app's page names the ones it needs. A **web server** is one Pod of a web app: Caddy with the files of one release in its image. The **reload** is what the app does today when a built file is missing: it loads itself again, at most once a minute.
+
+How a release reaches a fan today:
+
+- `fan-web` runs 2 Pods and replaces them one at a time (`maxSurge: 1`, `maxUnavailable: 0`, `minReadySeconds: 45`). The preview lane and the three other web apps run 1 Pod each and start the new one before the old one stops (`minReadySeconds: 45`). So in all of them Pods of two releases answer side by side during a rollout.
+- The load balancer picks a Pod for each request (`sessionAffinity: NONE` on all five web backend services).
+- Caddy answers a missing `/assets/*` file with 404 and `no-store`, in all four Caddyfiles. Before 2026-12-11 it answered with the page and 200, as liverty-music/frontend#1127 describes.
+- Of 252 files under `/assets/`, 144 differ between v1.213.0 and v1.213.1, two small releases.
+- The edge cache in front of `fan-web` keeps built files for a year, so a file that a browser has already fetched through the same edge location hides the problem for it. The preview and the three other apps have no edge cache.
+
+### What was measured
+
+All on 2026-12-28, UTC.
+
+**Production, during the rollout of v1.214.1.** One page and its files were requested every 1.5 seconds; a query string kept the edge cache out, so a Pod answered every time. From 15:07:34 to 15:08:21 pages of both releases came back. The entry script was answered with 404 for 10 of 15 pages of the old release and for 2 of 16 pages of the new one.
+
+**Reproduction.** `reproduction/run.sh` puts the production images of v1.213.0 and v1.213.1 behind one address that picks one at random for each request, and opens `/discovery` in fresh browsers without a service worker. Two runs of 30 loads each:
+
+| Setup | Loads that ended on the error page |
+|---|---|
+| One release only | 0 of 60 |
+| A rollout as today | 58 of 60 |
+| The new image also carries the previous release's files | 16 of 60 |
+| Every server asks a shared store for files it lacks (this change) | 0 of 60 |
+
+The console shows the reported error: `Bootstrap failure: TypeError: Failed to fetch dynamically imported module: .../assets/discovery-route-….js`. Almost every failed load had already used its one reload. The rate is higher than a fan in production meets, because a real rollout has more Pods of one release than of the other at a time and an edge cache in front.
+
+**The reported incident.** On the preview lane, the new Pod joined the load balancer at 13:24:22 to 13:24:34, the old one was stopped at 13:25:18 and was detached at 13:26:10. The reported 75 seconds around 13:25 lie in that window.
+
+**Offline page.** The service worker stores `index.html`, `start-guard.js` and `config-prefetch.js` under names that do not change with the release. With the store in place but this left as it is, 4 of 9 installations during a rollout stored an `index.html` whose scripts they did not store. All 4 failed to start offline once the browser's own cache was empty; the other 5 started.
+
+**What the logs do not show.** The load balancer's access log is off for the web apps, and PostHog has no event of the incident: an app that fails to start reports nothing. PostHog does hold `Unable to preload CSS for /assets/discovery-route-….css` on `liverty-music.app` from 2026-12-05 08:42, 4 minutes after the pin of v1.185.0. It fits the same cause; it is not proof of it.
+
+## Goals / Non-Goals
+
+**Goals:**
+
+- A page works whichever release's server answers its requests, during a rollout and after it.
+- One rule for all four web apps, with no step that depends on timing.
+
+**Non-Goals:**
+
+- Keeping an old page compatible with a newer API. The service worker's update check already brings an open app to the new release.
+- Reporting failed starts to PostHog. It is worth doing, but needs a way to send before the app and its consent state exist. It is a follow-up of its own.
+
+## Decisions
+
+### D1. A shared store holds the built files of every release
+
+The previous-image option fails for a reason Cloudflare's documentation states: "Keeping old files in a new release helps older pages. But new pages can still request new files from an earlier version" ([Version skew and static assets](https://developers.cloudflare.com/workers/versions-and-deployments/version-skew/)). Only a place outside the Pods can hold the new files before the first new Pod answers.
+
+| Option | New page asks an old Pod | Page opened before the release | Judgment |
+|---|---|---|---|
+| **Shared store, filled before the rollout** | works | works | Chosen. Next.js: "if you just keep adding them to your existing static file folder (or CDN bucket), there will be no version skew" ([Self-hosting](https://nextjs.org/docs/app/guides/self-hosting)). Infisical, a Vite app in containers, does the same ([CDN caching](https://infisical.com/docs/self-hosting/guides/cdn-caching)) |
+| Previous releases' files in the new image | 404 | works for the releases kept | 16 of 60 loads failed. Closing the gap needs two rollouts per release |
+| Session affinity | works while the fan's Pod lives | 404 | Google: affinity is "best-effort" and "adding or removing backends" can break it ([Backend services](https://docs.cloud.google.com/load-balancing/docs/backend-service)). GKE also offers `STRONG_COOKIE_AFFINITY`, but a rollout removes the very Pod the cookie names |
+| Switching all traffic at once (blue-green) | short window remains | 404 | Measured in `add-prod-preview-release` (D1): 17 to 25 seconds of 503 |
+| Reload only | fails, as today | works after a reload | Vite documents it for files a deployment deleted ([Load Error Handling](https://vite.dev/guide/build#load-error-handling)). It cannot help while the server that answers the reload is still a random one |
+
+### D2. Caddy asks the store for a file it lacks
+
+A web server serves its own release's files from its image and asks the store only for a `/assets/` file it does not have. The page, its addresses, its Content Security Policy and the service worker stay as they are, and a store outage costs only what is lost today.
+
+- **Not a load balancer route to the bucket.** GKE Gateway accepts only `Service` and `ServiceImport` as a route's backend ([GatewayClass capabilities](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/gatewayclass-capabilities), `backendRef.kind`).
+- **Not a separate address in the page.** It would need cross-origin rules in four Content Security Policies and a build that knows its environment, while one image serves every environment.
+
+`reproduction/Caddyfile.proposed` is the fan app's configuration with the rule. It replaces the `@missingAsset` rule in each of the four files:
+
+```caddyfile
+@otherRelease {
+	path /assets/*
+	not file
+}
+handle @otherRelease {
+	encode zstd gzip
+	reverse_proxy {$ASSET_STORE:https://cdn.liverty-music.app} {
+		header_up Host {upstream_hostport}
+		transport http {
+			dial_timeout 2s
+			response_header_timeout 5s
+		}
+		@absent status 3xx 4xx 5xx
+		handle_response @absent {
+			header Cache-Control "no-store"
+			respond 404
+		}
+	}
+}
+```
+
+The default address is production's, as for `RECEPTION_API_ORIGIN` today; the dev overlay sets `ASSET_STORE` to dev's.
+
+### D3. The store is a bucket of its own on the existing CDN address
+
+`https://cdn.liverty-music.app/assets/*` serves a new private bucket through the load balancer, certificate and Google-managed reader that already serve images there. The URL map gets one path rule. No Pod needs a credential.
+
+- **Not the image bucket.** `workflow-worker`, the organizer API and other workloads may write there. A script in the store runs on the apps' own origins, so only the release workflow may write it.
+- **Create-only.** The release workflow's service account gets `roles/storage.objectCreator` and `roles/storage.objectViewer` on the bucket. It can add a file but not replace or delete one, so a published file never changes.
+- **No expiry.** A lifecycle rule by age would count from the first upload and could delete a file that was still shipped last week. Keeping everything adds about 3.5 MB per fan web release, about 4 GB a year at the 103 releases of the last 31 days. An expiry can be added later without changing anything else.
+- **Cache.** The backend bucket follows the origin's headers (`USE_ORIGIN_HEADERS`), with negative caching off, so a 404 is never kept. Compression is `AUTOMATIC`, which offers brotli; it covers `application/javascript` and `text/css` by content type, so the upload sets the types explicitly.
+
+### D4. The release fills the store before it pins the images
+
+Each of the four image jobs of `push-image.yaml` runs on a GitHub Release and a pre-release alike. Each takes `/srv/assets` out of the image it promotes, leaves out the `.br` copies, and uploads the files without replacing existing ones. It then loads every file from the store's public address and compares status, content type and content with the image. `dispatch-prod-pin` already needs all four jobs, so a failure stops the release before production changes.
+
+The files come from the promoted image and not from a new build, so they are the bytes production serves.
+
+### D5. Everything the service worker stores ahead has a name that changes with its content
+
+The build writes the offline page, `start-guard.js` and `config-prefetch.js` under `/assets/` with a content hash in the name, and the service worker answers an offline navigation with that page. The store then serves them like any other built file, so a mixed installation cannot happen. A check after the build fails when the service worker's list names a file outside `/assets/`: one rule without exceptions. `index.html` itself stays where it is and keeps `no-cache`.
+
+### D6. The reload stays as the last resort
+
+It still helps when a request fails for another reason or the store is unreachable. Its three scenarios are cited by `e2e/prod-build/missing-chunk.spec.ts` but are in no spec, so this change adds them. The first is renamed, because a release no longer removes a file.
+
+### D7. The tests that fail today
+
+- **Server** (`e2e/caddy`, CI job `caddy`): start each of the four Caddyfiles with a file that only a second server, the store, has. Tried with the shipped Caddy image: all four fail today (`Expected: 200, Received: 404`) and all four pass with D2.
+- **Screen** (`e2e/caddy`): serve the build with an empty `/assets/`, so that every built file belongs to another release, and open `/discovery`. Today it ends on the error page.
+- **Service worker** (`e2e/pwa`): install it while `/index.html` answers with another release's page, empty the browser cache, start offline.
+- **Production, at every release**: the step "Wait until production serves the release" loads the page and every file it names throughout the rollout and fails on any answer other than 200.
+
+### D8. Preview and approval
+
+- **Preview: no.** The screens do not change, CI verifies every part, and when the store fails to answer, a fan gets what they get today.
+- **Approval before archive: no.** Nothing visible changes and every step can be undone by reverting it. The owner's one step is the prod `pulumi up`.
+
+## Risks / Trade-offs
+
+- [The release that brings D2 still rolls out over Pods without it] → One last window with today's behaviour. It is cut when PostHog shows no active session.
+- [An old page now stays usable longer, with an older client] → The app already asks for an update on start and on resume; API changes already have to stay compatible with the running release.
+- [The store is down during a rollout] → The file is a 404 within 5 seconds and the reload applies, as today.
+- [The release takes longer] → The upload skips files that exist; the first one uploads everything.
+- [A removed release's files stay public] → They were public while it ran, and browsers keep them for a year already.
+
+## Migration Plan
+
+1. cloud-provisioning: create the bucket, its path and the access. Nothing uses them yet. The owner runs the prod `pulumi up`.
+2. frontend: one release with the upload, the four Caddyfiles and the service worker change. The upload step fills the store before the pin.
+3. Measure the rollout of the next release after that one: it is the first with the rule on both sides.
+
+Rollback: release a revert of the frontend change. The store can stay.
