@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Publish lets a member of the owning Organizer take DRAFT Events of a concert live, all of them or only the named ones, including dates added after an earlier publish: they become PUBLISHED, claiming matching discovered Events, and when the Series is PUBLIC, followers of its performers are told about the newly published Events only.
+Publish lets a member of the owning Organizer take DRAFT Events of a concert live, all of them or only the named ones, including dates added after an earlier publish: they become PUBLISHED with what was prepared, keeping their ids, TicketStocks and TicketJourneys, and when the Series is PUBLIC, followers of its performers are told about the Events fans could not see before.
 
 ## Requirements
 
@@ -61,17 +61,13 @@ After a successful publish, Publish SHALL return the Series with its Events and 
 - **WHEN** the owner publishes the one DRAFT Event of a Series
 - **THEN** Publish returns the Series with that Event PUBLISHED and its performers
 
-### Requirement: Drafts become live
+### Requirement: Publish makes drafts live
 
-Publish SHALL take a Series and, optionally, some of its Events; when no Event is named it SHALL publish every DRAFT Event of the Series. It SHALL publish them with Series.PublishEvents. A slot held by an Event of another first-party Series, of another Organizer or of the same one, or a slot held by a CANCELLED Event SHALL fail the publish with FailedPrecondition and nothing is published; there is no override. A named Event that is not DRAFT, or a Series with no DRAFT Event when none is named, SHALL fail with FailedPrecondition.
+Publish SHALL take a Series and, optionally, some of its Events; when no Event is named it SHALL publish every DRAFT Event of the Series. It SHALL publish them with Series.PublishEvents. A named Event that is not DRAFT, or a Series with no DRAFT Event when none is named, SHALL fail with FailedPrecondition.
 
-#### Scenario: Claims a discovered event
-- **WHEN** a DRAFT Event's slot holds a discovered Event with fan TicketJourneys
-- **THEN** that Event joins the Series as PUBLISHED with its id and TicketJourneys kept
-
-#### Scenario: Own other concert holds the slot
-- **WHEN** the owner publishes a DRAFT Event whose slot holds a PUBLISHED Event of another of the Organizer's Series
-- **THEN** Publish fails with FailedPrecondition, nothing is published and nothing is announced
+#### Scenario: Discovered event goes live
+- **WHEN** a DRAFT Event with TicketStocks was found by discovery and fans track it
+- **THEN** it is PUBLISHED in the Series with its id, TicketStocks and TicketJourneys kept, and its followers are not told again
 
 #### Scenario: Already published
 - **WHEN** the owner publishes a Series that has no DRAFT Event

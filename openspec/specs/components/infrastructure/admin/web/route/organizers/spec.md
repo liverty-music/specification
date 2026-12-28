@@ -96,7 +96,7 @@ When Delete succeeds, the screen SHALL close the dialog, remove the Organizer fr
 
 #### Scenario: Delete fails otherwise
 
-- **WHEN** Delete fails with Unavailable
+- **WHEN** Delete fails with Internal
 - **THEN** the Organizer stays listed and selected, and the detail shows `Failed to delete the organizer.`
 
 ### Requirement: A refused Create says what to change
@@ -145,3 +145,12 @@ Each Artist in the selected Organizer's roster SHALL link to the Artist concerts
 
 - **WHEN** the admin activates the link of a represented Artist
 - **THEN** the Artist concerts screen opens for that Artist
+
+### Requirement: A deletion that is still running is shown as such
+
+When Delete fails with Unavailable, because the deletion is still running, the screen SHALL keep the Organizer listed and say so.
+
+#### Scenario: Delete still running
+
+- **WHEN** Delete fails with Unavailable
+- **THEN** the Organizer stays listed and selected, and the detail shows `The organizer is still being deleted. Reload in a moment to see whether it is gone.`

@@ -2,14 +2,14 @@
 
 ## Purpose
 
-A Concert is the music kind of Event: one Event together with the Artists who perform at it. Everything else - Series, venue, date and times - belongs to the Event it extends; title, type and source page come from the Event's Series. Another kind of event, such as a fan club event, is a type of its own that extends an Event in the same way.
+A Concert is the music kind of Event: one Event in the catalog together with the Artists who perform at it. Everything else - Series, venue, date and times - belongs to the Event it extends; title, type and source page come from the Event's Series. Another kind of event, such as a fan club event, is a type of its own that extends an Event in the same way.
 
 | attribute | meaning | constraint |
 |-----------|---------|------------|
 | id | identifier shared with the Event it extends | required |
 | event | the Event it extends: its Series, venue, listed venue name, local date, start and open time | required; its venue is absent only on a discovery preview |
 | artists | the Artists performing | at least 1 |
-| publish state | the Event's publish state | absent on a discovered concert |
+| publish state | the Event's publish state in the catalog | absent on a discovered concert, also while an Organizer prepares it |
 
 Events announced about it:
 
@@ -65,18 +65,6 @@ The earliest Concert of a set SHALL be the one with the earliest local date; on 
 - **WHEN** the set of Concerts is empty
 - **THEN** there is no earliest Concert
 
-### Requirement: A draft event is not a concert
-
-A DRAFT Event SHALL NOT be a Concert. No Concert operation SHALL return a DRAFT Event, match it against a discovered concert, merge into it, fill its times or remove it; an id of a DRAFT Event SHALL be treated by every Concert operation as an id that matches no Concert.
-
-#### Scenario: Draft not returned by id
-- **WHEN** Concert.ListByIDs is given the id of a DRAFT Event
-- **THEN** that id is left out as unknown
-
-#### Scenario: Discovery ignores a draft at the same slot
-- **WHEN** discovery finds a concert at the Venue, date and start time of a DRAFT Event
-- **THEN** the DRAFT Event is not found as an existing Event and is left unchanged
-
 ### Requirement: Fan visibility follows the event
 
 A Concert SHALL be visible to fans exactly when its Event is publicly visible (see Event).
@@ -124,3 +112,22 @@ A Concert's proximity to a home area SHALL be classified, in this order: AWAY wh
 #### Scenario: No venue
 - **WHEN** the Concert has no venue
 - **THEN** the proximity is AWAY
+
+### Requirement: An Event outside the catalog is not a concert
+
+An Event that is not in the catalog (Event, "In the catalog") SHALL NOT be a Concert: every Concert operation on the catalog SHALL treat its id as matching no Concert. An Event in the catalog SHALL be a Concert with its catalog details, whether or not it has an EventDraft. Only the operations that decide whether two records are one concert (Concert.FindEventsByVenueAndDate, Concert.FindEventsByArtistAndDate, Concert.Create and Concert.Merge) SHALL take Events outside the catalog into account.
+
+#### Scenario: Prepared event not returned by id
+
+- **WHEN** Concert.ListByIDs is given the id of an Event only its Organizer knows
+- **THEN** that id is left out as unknown
+
+#### Scenario: Discovered event being prepared
+
+- **WHEN** Concert.ListByIDs is given the id of a discovered Event with an EventDraft
+- **THEN** the Concert is returned with what discovery found, and nothing of the EventDraft
+
+#### Scenario: Discovery finds a prepared event
+
+- **WHEN** discovery finds a concert at the Venue, date and start time of an Event only its Organizer knows
+- **THEN** that Event is found and no second Event is stored

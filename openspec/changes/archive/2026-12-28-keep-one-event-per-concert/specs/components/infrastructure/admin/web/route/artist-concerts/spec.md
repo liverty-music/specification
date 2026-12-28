@@ -39,3 +39,12 @@ Each row SHALL name the Artists performing at its Concert, so an admin sees what
 #### Scenario: Shared bill
 - **WHEN** a Concert has the performers HYDE and L'Arc〜en〜Ciel
 - **THEN** its row names both
+
+### Requirement: The start time of the Concert to merge is shown
+
+Each row, and the Merge dialog where it names the row's Concert, SHALL show the Concert's start time, or that it is unknown, so an admin does not merge the two shows of one day.
+
+#### Scenario: Two shows of one day
+
+- **WHEN** an admin opens `Merge` on a Concert at 18:00 and the listed Concert starts at 13:00
+- **THEN** the dialog shows 18:00 beside the Concert it removes and 13:00 beside the listed one
