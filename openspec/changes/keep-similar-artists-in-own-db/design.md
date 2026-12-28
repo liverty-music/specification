@@ -130,3 +130,8 @@ Two problems found, both older than this change and not fixed by it:
 
 - **A registered artist does not follow a later merge of its MBID in the catalog.** A similar list or a name search then holds the surviving MBID, `selectArtistsByMBIDsQuery` does not find the artist, and it is registered a second time. 1 of 7,044 registered artists has a merged MBID; none is registered twice.
 - **The fan app shows only ListTop to a guest who has finished onboarding and opens Discovery anew**, although they follow artists. `runDiscoveryPrefetch` (frontend `discovery-prefetch-task.ts`, since d4b57584) restores the guest's follows only while onboarding, so it loads the field with none, and the route keeps that field. This breaks "User has followed artists (Step 1-b)" of the discovery route.
+
+## Production results of release 4 (frontend v1.214.1, 2026-12-29 JST)
+
+The Privacy Policy on `liverty-music.app`, opened as a guest in ja and en, names no ListenBrainz and shows the revision date 2026-12-29. Its recipients are PostHog, Resend, Stripe and Google (push notifications and concert search): none is left for artist metadata, so the change also drops `artist-metadata` from the requirement of `components/infrastructure/fan/web/global/legal-document` (task 4.2).
+

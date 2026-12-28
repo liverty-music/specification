@@ -29,7 +29,7 @@ Each code task lands its tests, one for each scenario it names, annotated `@spec
 
 ## 4. frontend: the privacy policy (after 3.4)
 
-- [ ] 4.1 Remove the ListenBrainz line from the privacy policy in ja and en, set its last-updated date to the release date, and adapt `legal-document.fixture.spec.ts`. Verify in Playwright on a local build that both languages render without the line. Merge and release.
+- [x] 4.1 Remove the ListenBrainz line from the privacy policy in ja and en, set its last-updated date to the release date, and adapt `legal-document.fixture.spec.ts`. Verify in Playwright on a local build that both languages render without the line. Merge and release.
 - [x] 4.2 Delta of `components/infrastructure/fan/web/global/legal-document`: drop `artist-metadata` from the recipients the Privacy Policy identifies, because the only one was the listening service. Verify that `openspec validate keep-similar-artists-in-own-db --strict` passes.
 
 ## 5. specification: the Purposes
