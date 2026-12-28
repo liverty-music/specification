@@ -189,7 +189,17 @@ When the card issuer asks the fan to authenticate a plan payment (3D Secure), th
 
 ### Requirement: The card form follows the app
 
-The card form SHALL be in the fan's app language and in the colours of the app, whatever the browser's language is.
+The card form SHALL be in the fan's app language and in the colours of the app, whatever the browser's language is, SHALL name Liverty Music as the one who charges the fan, and SHALL ask only for what the payment needs: it offers no sign-up for Link, the payment provider's service that stores cards.
+
+#### Scenario: The form's text on future charges
+
+- **WHEN** a fan opens the payment sheet for HALL
+- **THEN** the card form says that Liverty Music charges the fan until they cancel
+
+#### Scenario: No sign-up in the card form
+
+- **WHEN** a fan opens the payment sheet for HALL and enters a card number
+- **THEN** the form asks for no email address, phone number or name
 
 #### Scenario: Japanese app in an English browser
 
