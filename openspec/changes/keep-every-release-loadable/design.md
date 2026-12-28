@@ -90,6 +90,8 @@ handle @otherRelease {
 }
 ```
 
+Only the fan app's file sends the year-long `Cache-Control` for the built files in its image; the other three answer `no-cache` today. They get the same `@assets` rule, so a built file has one header whichever server and release it comes from.
+
 A `304` from the store passes through: a browser or an edge cache that checks its copy again must not get a 404 for a file that exists. The server test asks once with `If-None-Match`.
 
 The default address is production's, as for `RECEPTION_API_ORIGIN` today; the dev overlay sets `ASSET_STORE` to dev's.
@@ -101,11 +103,11 @@ The default address is production's, as for `RECEPTION_API_ORIGIN` today; the de
 - **Not the image bucket.** `workflow-worker`, the organizer API and other workloads may write there. A script in the store runs on the apps' own origins, so only the release workflow may write it.
 - **Create-only.** The release workflow's service account gets `roles/storage.objectCreator` and `roles/storage.objectViewer` on the bucket. It can add a file but not replace or delete one, so a published file never changes.
 - **No expiry.** A lifecycle rule by age would count from the first upload and could delete a file that was still shipped last week. Keeping everything adds about 3.5 MB per fan web release, about 4 GB a year at the 103 releases of the last 31 days. An expiry can be added later without changing anything else.
-- **Cache.** The backend bucket follows the origin's headers (`USE_ORIGIN_HEADERS`), with negative caching off, so a 404 is never kept. Compression is `AUTOMATIC`, which offers brotli; it covers `application/javascript` and `text/css` by content type. The upload therefore sets each object's content type and `Cache-Control: public, max-age=31536000, immutable`, the header the web servers send for their own built files.
+- **Cache.** The backend bucket follows the origin's headers (`USE_ORIGIN_HEADERS`), with negative caching off, so a 404 is never kept. Compression is `AUTOMATIC`, which offers brotli; it covers `application/javascript` and `text/css` by content type. The upload therefore sets each object's content type and `Cache-Control: public, max-age=31536000, immutable`, the header the fan web server sends for its own built files.
 
 ### D4. The release fills the store before it pins the images
 
-Each of the four image jobs of `push-image.yaml` runs on a GitHub Release and a pre-release alike. Each takes `/srv/assets` out of the image it promotes, leaves out the `.br` copies, and uploads the files without replacing existing ones. It then loads every file from the store's public address and compares status, content type, `Cache-Control` and content with what the image serves. `dispatch-prod-pin` already needs all four jobs, so a failure stops the release before production changes.
+Each of the four image jobs of `push-image.yaml` runs on a GitHub Release and a pre-release alike. Each takes `/srv/assets` out of the image it promotes, leaves out the `.br` copies, and uploads the files without replacing existing ones. It then loads every file from the store's public address and compares the content with the image, and the status, content type and `Cache-Control` with what D3 sets. `dispatch-prod-pin` already needs all four jobs, so a failure stops the release before production changes.
 
 The files come from the promoted image and not from a new build, so they are the bytes production serves.
 
