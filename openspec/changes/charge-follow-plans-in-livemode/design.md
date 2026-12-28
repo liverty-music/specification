@@ -105,6 +105,7 @@ Checked in the `ci` sandbox with the restricted key (2026-12-28):
 - With an authentication-required card and with a declined card, the tier and the scheduled end stay as they were, and the charge expires after 23 hours.
 - Paying the waiting charge with another card moves the tier, withdraws the scheduled end and saves that card.
 - A second upgrade voids the first charge. So does scheduling the end, when the upgrade sent the field; the charge stayed open when it had not. Ending the Subscription voids it too.
+- A Customer without any card gets an error and no waiting charge. The billing page only replaces a card, so this takes a card removed by hand in the Dashboard; the upgrade then fails and the fan updates the card first.
 - No further key permission is needed.
 
 Rejected:

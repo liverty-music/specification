@@ -68,7 +68,7 @@ It SHALL fail with NotFound when the subscription does not exist or has ended, a
 
 ### Requirement: An upgrade the saved card does not pay waits for the fan
 
-When the saved card is declined, needs the fan's authentication or is missing, ChangeSubscription to a bigger tier SHALL succeed with the subscription left at its tier and the charge waiting for the fan's payment. Paying it SHALL move the subscription as a paid upgrade does, and a card entered for it SHALL become the saved card. The waiting charge SHALL lapse after 23 hours, and a later change of the subscription SHALL void it, so at most one charge waits.
+When the saved card is declined or needs the fan's authentication, ChangeSubscription to a bigger tier SHALL succeed with the subscription left at its tier and the charge waiting for the fan's payment. Paying it SHALL move the subscription as a paid upgrade does, and a card entered for it SHALL become the saved card. The waiting charge SHALL lapse after 23 hours, and a later change of the subscription SHALL void it, so at most one charge waits.
 
 #### Scenario: The bank asks for authentication
 
