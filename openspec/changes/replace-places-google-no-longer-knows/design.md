@@ -111,6 +111,7 @@ sequenceDiagram
 - [Google answers 404 for many working ids by mistake] → Each Venue is searched again and normally gets the same or a working id back. One that finds nothing loses its id, and the next discovery of a concert under its listed name gives it one.
 - [A Venue an Organizer saved loses its place and has no listed venue name] → Nothing finds that Venue again, and the next concert at the place creates a second Venue. Keeping the dead place id has the same result, because a discovery or a member then brings the new place id. The search by the Venue's name is what makes this rarer. Production has no Organizer yet.
 - [Two Venues are the same place] → The one with the dead id ends without a place and both remain, as they do today.
+- [An admin removes a wrong place because no right one can be given] → Discovery can write the same place back with the next concert on a new date under that listed name (`BackfillPlaceID` writes where the place id is NULL). The admins are told again, and the runbook says to clear it again. Keeping a Venue without a place needs a state of its own, which this change does not add.
 
 ## Migration Plan
 
