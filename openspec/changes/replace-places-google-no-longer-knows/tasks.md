@@ -16,7 +16,7 @@ Each code task lands its tests, marked with the scenarios it names.
 
 ## 3. backend: check in production
 
-- [ ] 3.1 Start the CronJob once by hand (`kubectl create job --from=cronjob/...`). Verify that it succeeds without a refused statement, that Venue `019e3939-151b-7bcd-962a-e1e4b4ed9071` holds `ChIJR08ZXwDhVDUR08-4S6zh5jA` with coordinates, and that the alert "Venue Places To Check" opened within 10 minutes with that venue's listed name. Ask the owner whether the Slack message arrived. Start the job a second time and see no 404 in its log and no new alert.
+- [x] 3.1 Start the CronJob once by hand (`kubectl create job --from=cronjob/...`). Verify that it succeeds without a refused statement, that Venue `019e3939-151b-7bcd-962a-e1e4b4ed9071` holds `ChIJR08ZXwDhVDUR08-4S6zh5jA` with coordinates, and that the alert "Venue Places To Check" opened within 10 minutes with that venue's listed name. Ask the owner whether the Slack message arrived. Start the job a second time and see no 404 in its log and no new alert.
 
 ## 4. specification: Purposes of the changed specs
 

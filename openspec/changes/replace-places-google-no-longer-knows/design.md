@@ -123,3 +123,7 @@ sequenceDiagram
 2. Merge the backend PR: the migration with the grants applies at once and changes nothing for the running job.
 3. Release. The next run replaces the place of the one affected Venue, and the first Slack message arrives.
 4. Rollback: the previous image works with the extra grants.
+
+## Production Check
+
+Released as backend v1.200.0 and checked on 2026-12-28 (task 3.1). A manual run replaced the place of Venue `019e3939-151b-7bcd-962a-e1e4b4ed9071` with `ChIJR08ZXwDhVDUR08-4S6zh5jA` (34.8222093, 134.672559) with no refused statement. The alert "Venue Places To Check" opened at 03:53:31 UTC, about a minute after the WARNING, and the owner confirmed the Slack message. A second run listed no due Venue and raised no new alert.
