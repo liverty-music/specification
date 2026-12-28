@@ -75,6 +75,22 @@ An Event SHALL take one start time of a batch: a further event of the batch that
 - **WHEN** the EventDraft has no start time and names the Artist, and one search lists the Artist there at 13:00 and at 18:00
 - **THEN** the 13:00 event is stored in that Event and the 18:00 one is staged
 
+### Requirement: A start time another Event has is staged
+
+When the start time to fill onto the Artist's Event is one that another Event at that Venue on that date has, CreateFromDiscovered SHALL stage the event (ConcertCandidate.Upsert) and not fill it, so the listing is not lost. This happens only beside an Event whose EventDraft gives it another start time.
+
+#### Scenario: Time of another Artist's show
+- **WHEN** the Artist's Event has no start time of its own and an EventDraft at 18:00, another Artist's Event there starts at 13:00, and the Artist is listed there at 13:00
+- **THEN** the event is staged and neither Event changes
+
+### Requirement: A listing without a start time keeps a prepared Event private
+
+When the event has no start time and the Artist already performs at an Event in the catalog at that Venue and date, it SHALL NOT be the same concert as a prepared Event: "Re-discovery of the artist's own event" decides it, so a vague listing never shows fans a concert only an Organizer knows.
+
+#### Scenario: Another spelling of a known show
+- **WHEN** fans see the Artist at Venue V at 13:00, an Event only its Organizer knows there names the Artist at 18:00, and a search lists the Artist at V under another spelling without a start time
+- **THEN** the event is staged and fans do not see the Organizer's Event
+
 ## MODIFIED Requirements
 
 ### Requirement: Re-discovery of the artist's own event
@@ -203,14 +219,6 @@ A Concert this series has already decided to publish counts as an Event at its V
 - **WHEN** no Event is at the resolved Venue and date
 - **THEN** the event is published under the series' Series
 
-### Requirement: A start time another Event has is staged
-
-When the start time to fill onto the Artist's Event is one that another Event at that Venue on that date has, CreateFromDiscovered SHALL stage the event (ConcertCandidate.Upsert) and not fill it, so the listing is not lost. This happens only beside an Event whose EventDraft gives it another start time.
-
-#### Scenario: Time of another Artist's show
-- **WHEN** the Artist's Event has no start time of its own and an EventDraft at 18:00, another Artist's Event there starts at 13:00, and the Artist is listed there at 13:00
-- **THEN** the event is staged and neither Event changes
-
 ## REMOVED Requirements
 
 ### Requirement: Same Artist at another venue at the same time
@@ -224,11 +232,3 @@ When the start time to fill onto the Artist's Event is one that another Event at
 **Reason**: An Event without a start time is never merged into another one any more; see "A start time another Event has is staged".
 
 **Migration**: None: the three such pairs in production are merged by the migration.
-
-### Requirement: A listing without a start time keeps a prepared Event private
-
-When the event has no start time and the Artist already performs at an Event in the catalog at that Venue and date, it SHALL NOT be the same concert as a prepared Event: "Re-discovery of the artist's own event" decides it, so a vague listing never shows fans a concert only an Organizer knows.
-
-#### Scenario: Another spelling of a known show
-- **WHEN** fans see the Artist at Venue V at 13:00, an Event only its Organizer knows there names the Artist at 18:00, and a search lists the Artist at V under another spelling without a start time
-- **THEN** the event is staged and fans do not see the Organizer's Event
