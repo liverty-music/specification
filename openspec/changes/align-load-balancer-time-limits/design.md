@@ -40,7 +40,7 @@ Both reports that started this change are correct. Equal limits are a tie and no
 
 ### How the limits were measured
 
-One HTTP/1.1 request was sent to a production Pod through `kubectl port-forward`, and the time until the server closed the idle connection was taken. `fan-web`: 301 s. Hosted login: 7 s, and its response header says `Keep-Alive: timeout=5`. The Zitadel API creates its server without any idle limit ([`cmd/start/start.go` of v4.23.2](https://github.com/zitadel/zitadel/blob/v4.23.2/cmd/start/start.go#L773)).
+One HTTP/1.1 request was sent to a production Pod through `kubectl port-forward`, and the time until the server closed the idle connection was taken. `fan-web`: 301 s. Hosted login: 7 s, and its response header says `Keep-Alive: timeout=5`. The same measurement of the fan API and the Zitadel API gave no usable result, because the computer that measured slept in between. The 620 seconds of the APIs therefore rest on the default in the code and its test (`TestLoad_ServerConfig`), and task 3.5 measures them again, this time with a second request on the idle connection. The Zitadel API creates its server without any idle limit ([`cmd/start/start.go` of v4.23.2](https://github.com/zitadel/zitadel/blob/v4.23.2/cmd/start/start.go#L773)).
 
 ### What production shows
 
@@ -90,6 +90,7 @@ D9 already meant rule 3 for "every workload behind the load balancer". It was ap
 - **Idle: 620 seconds everywhere.** The value of backend#1159: 600 plus a margin.
 - **`timeoutSec`: 60 seconds for all four APIs.** The value the fan API has. Lowering the API's limit instead would shorten the time a call may take.
 - **The webhook server keeps the default 30 seconds and gets no limit of its own.** Stripe sends an event again after any answer that is not a success, so it makes no difference which side gives up.
+- **A body that never finishes ends in DeadlineExceeded over HTTP/2 and in Unavailable over HTTP/1.1.** The read limit and the limit of the call are both 30 seconds, and which one ends first depends on the protocol (`connection_timeout_test.go`). The spec allows both: such a caller has stopped sending, so the code it would receive changes nothing for it.
 - **Draining: 60 seconds for the webhook server**, which runs in the fan API's Pod with its 120-second `preStop`, and **30 seconds for the two sign-in servers**, with the web servers' `preStop` of 90 and grace period of 120.
 
 ### 4. The hosted login takes its idle timeout from `KEEP_ALIVE_TIMEOUT`

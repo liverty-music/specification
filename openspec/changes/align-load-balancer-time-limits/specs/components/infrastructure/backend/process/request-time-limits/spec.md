@@ -6,7 +6,7 @@ How long the servers that the backend runs behind the load balancer wait for a r
 
 ### Requirement: Every call gets 30 seconds
 
-Every call to any service of the fan, admin, organizer and reception APIs SHALL be given up after 30 seconds. A call that is given up SHALL fail with Unavailable, and the caller receives no partial result.
+Every call to any service of the fan, admin, organizer and reception APIs SHALL be given up after 30 seconds, counted from when the API starts to receive it. A call that is given up while the API works on it SHALL fail with Unavailable, and the caller receives no partial result. A call given up while its body is still arriving is covered by "A request body that arrives slowly is waited for".
 
 #### Scenario: Concert call over the limit
 
@@ -29,7 +29,7 @@ The load balancer SHALL wait 60 seconds for the answer of the fan, admin, organi
 
 ### Requirement: A request body that arrives slowly is waited for
 
-An API SHALL wait up to 30 seconds for the whole body of a call, and the webhook server up to 5 seconds for the body of an event. A request whose body has arrived by then SHALL be answered as usual. A request whose body has not SHALL fail, and the server SHALL stop waiting for it.
+An API SHALL wait up to 30 seconds for the whole body of a call, and the webhook server up to 5 seconds for the body of an event. A slow body alone SHALL NOT make a request fail within that time. When the body has not arrived by then, the server SHALL stop waiting: a call fails with Unavailable or DeadlineExceeded, and an event is answered with an error.
 
 #### Scenario: Body slower than one second
 
@@ -39,7 +39,7 @@ An API SHALL wait up to 30 seconds for the whole body of a call, and the webhook
 #### Scenario: Body that never finishes
 
 - **WHEN** the rest of a call's body does not arrive within the limit
-- **THEN** the call fails and the API stops waiting for the body
+- **THEN** the call fails with Unavailable or DeadlineExceeded, and the API stops waiting for the body
 
 #### Scenario: Event whose body never finishes
 
