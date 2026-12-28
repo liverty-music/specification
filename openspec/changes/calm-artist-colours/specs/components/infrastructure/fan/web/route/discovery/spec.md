@@ -15,15 +15,16 @@ The body of an artist's bubble SHALL look like a pale, soft film: see-through at
 
 ### Requirement: Bubbles at rest drift
 
-While Animation is on (route/settings "The fan can stop the decorative motion"), every bubble, a ghost placeholder included, SHALL drift slowly and without end around its place, at most 6 px from it on each axis, neighbouring bubbles moving nearly together. While Animation is off, it SHALL be shown at its place. A tap SHALL act on the bubble shown under the finger, and what follows SHALL start where that bubble is shown.
+While Animation is on (route/settings "The fan can stop the decorative motion"), every bubble, a ghost placeholder included, SHALL drift slowly and endlessly around its place, at most 6 px away on each axis, neighbours moving nearly together, its body stretching by at most 2%. While Animation is off, it SHALL be round and at its place. A tap SHALL act on the bubble shown under the finger, and what follows SHALL start where that bubble is shown.
 
 #### Scenario: The fan only watches
 - **WHEN** the bubbles have come to rest, Animation is on and the fan does not touch the field for 60 s
 - **THEN** every bubble keeps moving, and none is ever more than 6 px from its resting place on either axis
+- **AND** a bubble's width and height never differ from its resting size by more than 2%, and its name is not stretched
 
 #### Scenario: Animation off
 - **WHEN** the bubbles have come to rest and Animation is off
-- **THEN** no bubble moves until the field changes or the canvas is resized
+- **THEN** no bubble moves or stretches until the field changes or the canvas is resized
 
 #### Scenario: Tap on a drifting bubble
 - **WHEN** a bubble is shown 6 px to the right of its resting place and the fan taps it just inside its right edge
