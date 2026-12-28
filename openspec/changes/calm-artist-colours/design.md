@@ -167,6 +167,22 @@ If the new build fails, the water gives way first, in this order: the light shaf
 
 The entrance of the first field ("Frame budget holds") uses the same setup. Its last number there was 50.1 ms on 2026-12-18, over its bound of 34 ms, and the start-up work done after it was never measured. It is measured in the same session.
 
+**Measured on 2026-12-28** with Chrome 159.0.8154.113 (Windows, Intel GPU), on mains power. Today's build is v1.212.8; the new build is frontend `0ee9de83`. Medians of 5 rounds:
+
+| Bound | Run 1: today / water hidden / new | Run 2: today / water hidden / new |
+|---|---|---|
+| Idle median interval (≤17 ms) | 16.7 / 16.7 / 16.7 | 16.7 / 16.7 / 16.7 |
+| Idle 95th percentile (≤34 ms) | 33.4 / 33.3 / 33.7 | 16.9 / 16.8 / 33.4 |
+| Tap, longest frame (≤200 ms) | 216 / 200 / 150 | 150 / 134 / 184 |
+| Tap, frames over 50 ms (≤5) | 5 / 5 / 5 | 4 / 2 / 8 |
+| Entrance median interval | 50 / 33.4 / 50 | 16.8 / 16.8 / 33.4 |
+| Entrance 95th percentile (≤34 ms) | 383.2 / 367 / 383.7 | 116.7 / 100.1 / 233.5 |
+
+- Idle and tap hold in run 1. In the last two rounds of run 2 every build was slow (load on the computer rose); over its first three rounds the new build's tap median is 5 frames over 50 ms, inside the bound.
+- The entrance misses its bound in today's build too, so rule 3 applies. Run 2 is the repeat, and there the new build is more than 10% worse, in its quiet rounds as well (95th percentile 150 ms against 117 ms). The new build does not pass yet.
+- The difference is the water at start-up: the longest frame of the entrance window is 150 to 350 ms longer with the water than in today's build, and with the water hidden it is as short as today's or shorter.
+- Adding the water only after the entrance was tried and dropped: the water's first paint and its fade then fall inside the 2.2 s entrance window, and the new build measured worse (95th percentile 300 ms and 2,569 ms against 83 ms and 384 ms in the two quiet rounds).
+
 ## Risks / Trade-offs
 
 - [The fan who gave the feedback may still find the app too colourful, because the measured chroma falls by only 10 to 12% and the fills get lighter] → The owner looks at the preview before the promotion. Going further is an edit of the values in one table.
