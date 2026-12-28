@@ -2,44 +2,63 @@
 
 ## Purpose
 
-Looks up, in the listening service (listening-based similarity data), artists musically similar to a given artist, by that artist's MBID.
+Returns the artists similar to a given artist from the stored lists: those the last Artist.ReplaceSimilar stored, worked out from the listening service's published statistics.
 
 ## Requirements
 
-### Requirement: ListSimilar asks the listening service by the artist's mbid
-ListSimilar SHALL return the artists the listening service lists as similar to the given artist, identified by its mbid (the artist's own catalog identity, also when its listening_mbid differs), in the service's order, each with a name and, when the service knows it, an MBID. When the limit is greater than 0 it SHALL return at most that many artists; when the limit is 0 the service's default number applies (TODO(threshold)). When the service lists none, or does not know the artist's mbid, ListSimilar SHALL return an empty list.
+### Requirement: ListSimilar returns the stored similar artists by the artist's mbid
+ListSimilar SHALL return the artists the last Artist.ReplaceSimilar stored as similar to the given artist, found by its mbid (never its listening_mbid) or, when no list is stored under it, by the MBID the music catalog merged it into, in the stored order, each with the name and MBID the music catalog gives it. A limit greater than 0 returns at most that many; a limit of 0 returns all of them. An artist without a list has an empty result.
 
 #### Scenario: Limit given
-- **WHEN** ListSimilar is called with a limit of 10
-- **THEN** it returns at most 10 artists
+- **WHEN** an artist has 80 stored similar artists and ListSimilar is called with a limit of 10
+- **THEN** it returns the first 10
 
 #### Scenario: No limit
 - **WHEN** ListSimilar is called with a limit of 0
-- **THEN** it returns the catalog's default number of artists
-
-#### Scenario: No similar artists
-- **WHEN** the catalog lists no similar artist
-- **THEN** ListSimilar returns an empty list
+- **THEN** it returns every stored similar artist the catalog knows and does not mark as ended
 
 #### Scenario: Corrected artist
 - **WHEN** ListSimilar is called for an artist whose listening_mbid is A and whose mbid was corrected to B
-- **THEN** the listening service is asked for the artists similar to B
+- **THEN** it returns the artists similar to B
 
-#### Scenario: Artist chosen among namesakes
-- **WHEN** ListSimilar is called for an artist registered from a fan's choice among namesakes, which has an mbid and no listening_mbid
-- **THEN** the listening service is asked for the artists similar to its mbid
+#### Scenario: Given artist merged in the catalog
+- **WHEN** ListSimilar is called for an artist whose mbid is A, the catalog has merged A into B, and a list is stored under B only
+- **THEN** it returns the artists similar to B
 
-#### Scenario: Artist the service does not know
-- **WHEN** the listening service has no similar-artist data for the artist's mbid
+#### Scenario: Merged artist with a list of its own
+- **WHEN** ListSimilar is called for an artist whose mbid is A, the catalog has merged A into B, and lists are stored under both A and B
+- **THEN** it returns the artists similar to A
+
+#### Scenario: Artist without a list
+- **WHEN** the last listening dump had fewer than 5 listeners of the artist
 - **THEN** ListSimilar returns an empty list
 
-### Requirement: ListSimilar reports catalog failures without NotFound
-ListSimilar SHALL fail with Unavailable when the listening service cannot be reached, is rate-limiting after retries, or answers with anything other than its similar-artist data (for example a page asking a browser to prove it is one). It SHALL NOT fail with NotFound: an artist the service does not know has no similar artists.
+### Requirement: ListSimilar returns only artists the catalog knows as active
+ListSimilar SHALL leave out, before it applies the limit, a stored similar artist that the music catalog does not know or marks as ended, and the given artist itself. A merged MBID SHALL stand for the artist it was merged into, and an artist SHALL be listed once, at its first position.
 
-#### Scenario: Catalog unreachable
-- **WHEN** the catalog cannot be reached
+#### Scenario: Ended artist within the limit
+- **WHEN** the third of 80 stored similar artists has ended and ListSimilar is called with a limit of 10
+- **THEN** it returns the first, the second and the fourth to the eleventh
+
+#### Scenario: Given artist in its own list
+- **WHEN** ListSimilar is called for an artist whose mbid is A, its stored list holds B, and the catalog has merged B into A
+- **THEN** ListSimilar leaves B out
+
+#### Scenario: Artist gone from the catalog
+- **WHEN** the catalog holds no artist with a stored MBID and has not merged it
+- **THEN** ListSimilar leaves it out
+
+#### Scenario: Merged MBID
+- **WHEN** a stored similar artist has MBID A, which the catalog merged into B, and B is also in the list
+- **THEN** ListSimilar returns B once, at the first of the two positions
+
+### Requirement: ListSimilar reports failures
+ListSimilar SHALL fail with Unavailable when the store cannot be reached, when no listening dump was ever applied, or when the copy of the music catalog was never filled. It SHALL NOT fail with NotFound.
+
+#### Scenario: Store unreachable
+- **WHEN** the store cannot be reached
 - **THEN** ListSimilar fails with Unavailable
 
-#### Scenario: Answer that is not data
-- **WHEN** the listening service answers with an HTML page instead of its similar-artist data
+#### Scenario: No dump ever applied
+- **WHEN** no listening dump was ever applied
 - **THEN** ListSimilar fails with Unavailable

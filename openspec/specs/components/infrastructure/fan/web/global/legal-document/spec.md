@@ -21,7 +21,7 @@ For cross-border transfers, the Privacy Policy SHALL name each third-party recip
 #### Scenario: Third-party transfer and cross-border processing are disclosed
 
 - **WHEN** the Privacy Policy is displayed
-- **THEN** it SHALL identify third-party recipients / processors (analytics, email, push, search, artist-metadata)
+- **THEN** it SHALL identify third-party recipients / processors (analytics, email, push, search)
 - **AND** it SHALL disclose the cross-border transfer of analytics data to PostHog Cloud EU
 
 #### Scenario: PostHog is named as a cross-border recipient with country, categories, and purpose
