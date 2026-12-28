@@ -6,7 +6,7 @@ Delete SHALL load the Organizer through Organizer.Get, failing with NotFound whe
 
 1. remove its Series through Organizer.RemoveSeries, which checks what blocks it;
 2. remove the original and served sizes of every SeriesImage of SeriesImage.ListByOrganizer, through SeriesImage.DeleteOriginal and SeriesImage.DeleteVariants;
-3. remove its Organization through Organization.Delete, when it has a provider organizer ID;
+3. remove its Organization, when it has one, through Organization.Delete;
 4. remove the rest of it through Organizer.Delete.
 
 #### Scenario: Deactivated test Organizer
@@ -21,7 +21,7 @@ Delete SHALL load the Organizer through Organizer.Get, failing with NotFound whe
 
 #### Scenario: Organizer without an Organization
 
-- **WHEN** a deactivated Organizer has no provider organizer ID
+- **WHEN** a deactivated Organizer has no provider organizer ID and no Organization has its short name
 - **THEN** Organization.Delete is not called and its files and records are removed
 
 #### Scenario: Unknown Organizer
@@ -50,7 +50,7 @@ When Organizer.RemoveSeries refuses, because one of the Organizer's Events has a
 
 ### Requirement: A failed step can be retried
 
-Once Organizer.RemoveSeries succeeded, the deletion SHALL go on in the background until it is complete, also when the process that runs it stops, trying a step that fails with a transient error again. When a step fails for good, the deletion SHALL stop and alert an admin; since files and Organizations already removed count as removed, calling Delete again SHALL complete it. Two calls for the same Organizer SHALL run one after the other.
+Once Organizer.RemoveSeries succeeded, the deletion SHALL go on in the background until it is complete, also when the process that runs it stops, trying a step that fails with a transient error again. When a step fails for good, or the deletion has not ended after 7 days, it SHALL stop and alert an admin; since files and Organizations already removed count as removed, calling Delete again SHALL complete it. Two calls for the same Organizer SHALL run one after the other.
 
 #### Scenario: Organization removal fails
 

@@ -2,7 +2,7 @@
 
 ### Requirement: Events of an artist on dates
 
-FindEventsByArtistAndDate SHALL return each Event on one of the given dates whose performers, or whose EventDraft's performers, include the Artist, once, with its id, Series, Venue, listed venue name, other listed venue names, local date, identifying start time (Event, "The start time that counts for identity"), publish state and performing Artists, and whether it is in the catalog. Given no Artist or no dates, or when no Event matches, it SHALL return an empty list without error.
+FindEventsByArtistAndDate SHALL return each Event on one of the given dates whose performers, or whose EventDraft's performers, include the Artist, once, with its id, Series, Venue, listed venue name, other listed venue names, local date, identifying start time (Event, "The start time that counts for identity") and own start time, publish state and performing Artists and whether it is in the catalog. With no Artist, no date or no match, it SHALL return an empty list.
 
 #### Scenario: Artist performs on one of the dates
 

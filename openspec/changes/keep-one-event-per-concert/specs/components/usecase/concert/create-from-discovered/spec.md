@@ -54,7 +54,7 @@ When an event is the same concert as an Event that is not in the catalog, Create
 
 ### Requirement: An event is the same concert as a prepared Event
 
-An event SHALL be compared with an Event's identifying start time. It SHALL be the same concert as a prepared Event when the Artist performs there according to the EventDraft and the start times are equal or either is unknown, or when another Artist does and the start times are equal and known and the listed venue names the same. Any other event beside such an Event SHALL be staged under the rules for any other Event.
+An event SHALL be compared with both an Event's own start time and its EventDraft's. It SHALL be the same concert as a prepared Event when the Artist performs there according to the EventDraft and the start times are equal or either is unknown, or when another Artist does and the start times are equal and known and the listed venue names the same. Any other event beside such an Event SHALL be staged under the rules for any other Event.
 
 #### Scenario: Co-performer's search finds it
 
@@ -216,3 +216,11 @@ A Concert this series has already decided to publish counts as an Event at its V
 **Reason**: An Event without a start time is now the only one at its Venue on its date, so the start time to fill can never be held by another Event.
 
 **Migration**: None: the three such pairs in production are merged by the migration.
+
+### Requirement: A listing without a start time keeps a prepared Event private
+
+When the event has no start time and the Artist already performs at an Event in the catalog at that Venue and date, it SHALL NOT be the same concert as a prepared Event: "Re-discovery of the artist's own event" decides it, so a vague listing never shows fans a concert only an Organizer knows.
+
+#### Scenario: Another spelling of a known show
+- **WHEN** fans see the Artist at Venue V at 13:00, an Event only its Organizer knows there names the Artist at 18:00, and a search lists the Artist at V under another spelling without a start time
+- **THEN** the event is staged and fans do not see the Organizer's Event

@@ -2,12 +2,16 @@
 
 ### Requirement: Create merges into an existing slot
 
-Create SHALL store each Concert in the Event it names, or else in the Event at its Venue and date with the same identifying start time (Event, "The start time that counts for identity"; two unknown ones are the same), or else in a new Event. An existing Event SHALL keep its id and EventDraft and gain the Concert's performers; in the catalog, only its unknown start and open time SHALL be filled, a known time never overwritten. When that Event is PUBLISHED or CANCELLED, Create SHALL instead fail with Unavailable and store nothing. Concerts in one call that share a slot SHALL be stored once.
+Create SHALL store each Concert in the Event it names, or else in the Event at its Venue and date that has its start time, as its own or its EventDraft's (two unknown ones are the same), or else in a new Event. An existing Event SHALL keep its id and EventDraft and gain the Concert's performers; in the catalog, only its unknown start and open time SHALL be filled, a known time never overwritten. When that Event is PUBLISHED or CANCELLED, Create SHALL instead fail with Unavailable and store nothing. Concerts in one call that share a slot SHALL be stored once.
 
 #### Scenario: New slot
 
 - **WHEN** no Event exists at Venue V on 2026-06-01 at 18:00
 - **THEN** Create stores a new Event there with the Concert's performers
+
+#### Scenario: Time fans see beside a prepared one
+- **WHEN** Event E shows 13:00 to fans, its EventDraft starts at 18:00, and a Concert at 13:00 is created there
+- **THEN** Event E gains the Concert's performers and no second Event is stored
 
 #### Scenario: Existing slot keeps its id
 

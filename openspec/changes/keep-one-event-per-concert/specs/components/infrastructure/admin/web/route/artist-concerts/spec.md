@@ -31,3 +31,11 @@ When the merge fails after the admin closed its dialog, the row SHALL show the f
 
 - **WHEN** the admin closes the dialog while Merge is in flight and Merge then fails
 - **THEN** the row shows `Failed to merge the concerts.`
+
+### Requirement: Each row names the performers
+
+Each row SHALL name the Artists performing at its Concert, so an admin sees what a merge kept and whether two Concerts are one.
+
+#### Scenario: Shared bill
+- **WHEN** a Concert has the performers HYDE and L'Arc〜en〜Ciel
+- **THEN** its row names both

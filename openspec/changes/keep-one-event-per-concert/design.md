@@ -185,3 +185,8 @@ The migration stops when a row it does not know breaks the constraint; the pair 
 - A FailedPrecondition from Create or Update does not say why. The editor reads the discovered concerts again; with no question to answer it says that the venue and date already have a concert, unless a published start time changed, where the message names both causes.
 - The concert page had the same publish message about a used slot (`route/concert`), so its requirement is in this change too.
 
+## Verify findings (close out)
+
+Verify against backend `58fd1971` and frontend `59c7c2ce` found no missing requirement. It found one gap in the identity rule and the fixes of tasks.md sections 7 and 8.
+
+**The identity rule counts both start times of an Event.** The first rule compared only the identifying start time, so a discovered Event shown at 13:00 with an EventDraft at 18:00 left room for a second Event at 13:00: fans would see one performance twice. The same gap made `Approve` overwrite a start time fans saw without recording it. The exclusion constraint therefore compares the set of both times (an `int4multirange` of own and draft start time, the whole line when both are unknown), and the two finds return both. Discarding an EventDraft can then meet another Event only when the Event has no start time of its own, which "Discarding keeps what discovery found" already covers. No EventDraft exists in production, so the new constraint cannot be broken by a stored row.

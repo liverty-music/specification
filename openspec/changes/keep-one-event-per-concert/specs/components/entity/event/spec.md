@@ -74,7 +74,7 @@ When the source of a merge is the last Event of a discovered Series that has a T
 
 ### Requirement: Event identity is venue, date and start time
 
-Two Events SHALL NOT exist at the same Venue on the same local date unless both have an identifying start time and the two differ. This SHALL hold for every Event, whether it was found by discovery, is being prepared, is PUBLISHED or is CANCELLED: a start time that is unknown may be any time of the day, so an Event without one leaves no room for a second Event at that Venue and date. Series, performers and listed venue name SHALL play no part in identity.
+Two Events SHALL NOT exist at the same Venue on the same local date unless both have a start time and share none, counting for each its own and its EventDraft's. A start time that is unknown may be any time of the day, so an Event with neither leaves no room for a second one. This SHALL hold for every Event, found by discovery, being prepared, PUBLISHED or CANCELLED. Series, performers and listed venue name SHALL play no part in identity.
 
 #### Scenario: Matinee and evening shows are distinct
 
@@ -85,6 +85,10 @@ Two Events SHALL NOT exist at the same Venue on the same local date unless both 
 
 - **WHEN** two Events share Venue, date and start time 18:00 but were grouped under different Series
 - **THEN** they are the same Event
+
+#### Scenario: Second concert at the time fans see
+- **WHEN** a discovered Event shows 13:00 to fans and its EventDraft starts at 18:00
+- **THEN** no other Event at that Venue and date can start at 13:00 or at 18:00
 
 #### Scenario: Two unknown start times collapse
 

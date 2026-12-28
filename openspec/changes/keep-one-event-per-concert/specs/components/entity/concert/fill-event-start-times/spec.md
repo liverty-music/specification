@@ -2,7 +2,11 @@
 
 ### Requirement: Only unknown times are filled
 
-FillEventStartTimes SHALL set each given Event's start time and open time only where unknown; a known time SHALL never be overwritten, and an unknown supplied time changes nothing. An unknown Event id and the id of an Organizer's Event SHALL be ignored, and an empty request SHALL change nothing. The EventDraft of an Event SHALL never be changed. A filled start time cannot meet another Event's, because an Event whose identifying start time is unknown is the only one at its Venue on its date.
+FillEventStartTimes SHALL set each given Event's start time and open time only where unknown; a known time SHALL never be overwritten, and an unknown supplied time changes nothing. An unknown Event id and the id of an Organizer's Event SHALL be ignored, and an empty request SHALL change nothing. The EventDraft of an Event SHALL never be changed. A start time that another Event at the Venue on that date has SHALL NOT be filled.
+
+#### Scenario: Time another Event has
+- **WHEN** an Event without a start time of its own has an EventDraft at 18:00, another Event there starts at 13:00, and 13:00 is given for the first
+- **THEN** its start time stays unknown
 
 #### Scenario: Unknown start filled
 

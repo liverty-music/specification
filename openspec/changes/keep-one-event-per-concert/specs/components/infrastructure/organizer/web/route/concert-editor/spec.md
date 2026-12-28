@@ -74,3 +74,11 @@ The editor SHALL empty a time it put in a date and the member did not change: a 
 
 - **WHEN** a save is refused and the concert the member chose is no longer found
 - **THEN** the times filled from it are empty
+
+### Requirement: A published date that is a discovered concert
+
+For a published date, choosing この公演です SHALL instead say that saving makes the date and that concert one.
+
+#### Scenario: Published date confirmed
+- **WHEN** a member changes a published date's start time where a discovered concert starts then, and chooses この公演です
+- **THEN** the editor says that saving makes this date and that concert one
