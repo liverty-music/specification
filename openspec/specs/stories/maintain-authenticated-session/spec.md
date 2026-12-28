@@ -140,7 +140,9 @@ attempt silent recovery (refresh + retry) transparently; a successful recovery
 SHALL be invisible to the user. When recovery is not possible (the refresh token
 itself is expired or invalid), the app SHALL present a neutral, human-readable
 state (for example "your session expired — signing you back in") and route the
-user to re-authentication, rather than rendering the transport-level error text.
+user to re-authentication, rather than rendering the transport-level error text. When the
+connection cuts the refresh off, the app SHALL keep the session, and the RPC fails
+as an ordinary, retryable error.
 
 **Forced-logout cleanup parity**: an involuntary logout triggered by an
 unrecoverable `Unauthenticated` SHALL clear session state the same way a
@@ -173,6 +175,16 @@ refresh token is then spent, and the user has to sign in again.
 - **THEN** the app SHALL NOT render the transport-level error string to the user
 - **AND** the app SHALL present a neutral "session expired" state and route to
   re-authentication
+
+#### Scenario: Connection cuts off the refresh
+- **WHEN** an RPC returns `Unauthenticated` and the connection cuts off the silent
+  refresh
+- **THEN** the RPC SHALL fail, and the user SHALL stay signed in
+
+#### Scenario: Refresh token rejected with no RPC waiting
+- **WHEN** Zitadel rejects the refresh token on return to the foreground, while no
+  RPC is waiting
+- **THEN** the next RPC SHALL route the user to re-authentication
 
 #### Scenario: Forced logout clears user data like a voluntary sign-out
 - **WHEN** an unrecoverable `Unauthenticated` forces a logout

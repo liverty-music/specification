@@ -126,7 +126,7 @@ The auth retry interceptor SHALL intercept `Code.Unauthenticated` errors, attemp
 - **THEN** the interceptor SHALL call `signinSilent()` and retry the original request
 
 #### Scenario: Silent refresh fails and user is redirected
-- **WHEN** a gRPC call returns `Code.Unauthenticated` and `signinSilent()` throws
+- **WHEN** a gRPC call returns `Code.Unauthenticated` and Zitadel rejects the refresh token
 - **THEN** the interceptor SHALL redirect to `/welcome`
 
 #### Scenario: Non-auth errors pass through
@@ -137,14 +137,14 @@ The auth retry interceptor SHALL intercept `Code.Unauthenticated` errors, attemp
 - **WHEN** one RPC returns `Unauthenticated` and no refresh is in progress
 - **THEN** the interceptor SHALL call `signinSilent()` and await the result
 - **AND** on success, retry the original RPC with the new access token
-- **AND** on failure, clear the user session and redirect to `/welcome`
+- **AND** when Zitadel rejects the refresh token, clear the user session and redirect to `/welcome`
 
 #### Scenario: Multiple concurrent RPCs all get Unauthenticated
 - **WHEN** two or more in-flight RPCs simultaneously receive `Unauthenticated`
 - **THEN** exactly one `signinSilent()` request SHALL be sent to Zitadel
 - **AND** all concurrent interceptors SHALL await the same refresh promise
 - **AND** on success, each interceptor SHALL retry its original RPC with the new token
-- **AND** on failure, the user session SHALL be cleared and the user redirected to `/welcome`
+- **AND** when Zitadel rejects the refresh token, the user session SHALL be cleared and the user redirected to `/welcome`
 
 #### Scenario: Subsequent expiry after refresh completes
 - **WHEN** a token refresh completes and the singleton promise is cleared
