@@ -58,18 +58,18 @@
 
 ## 8. Payments the fan completes (design.md decisions 9 and 10; before section 7)
 
-- [ ] 8.1 specification: add `payment_confirmation_secret` to `SetTierResponse` and release the schema; verify `buf lint` and the breaking check in CI
-- [ ] 8.2 backend: upgrade with `pending_if_incomplete`, return the waiting charge's secret from GetSubscription and SetTier; verify the scenarios of change-subscription, get-subscription and set-tier, and the sandbox tests with an authentication-required and a declined card
-- [ ] 8.3 backend: GetSubscriptionIDByPayment, StopRenewal and the dispute and fraud warning notices of a plan payment; verify their scenarios, and the restricted-key test with the new requests against the sandbox
-- [ ] 8.4 backend: release; check the rollout in production
-- [ ] 8.5 frontend: create the card form without a payment, start the payment with the button, complete an upgrade in its sheet, set the form's language and colours; verify the scenarios of plan-list with tests that fail without the change
-- [ ] 8.6 frontend: allow in the Content Security Policy every host Stripe.js and Link need; verify a real card form, a 3D Secure payment and a declined card against a sandbox in a browser without a policy violation
-- [ ] 8.7 frontend: release right after 8.4; check the Plan screen in production
-- [ ] 8.8 cloud-provisioning: subscribe the webhook endpoint to `radar.early_fraud_warning.created`, alert an admin of a disputed plan payment, and describe in the runbooks what the admin then does and how the signing secret is replaced; verify unit tests and a prod preview that replaces no Stripe resource
-- [ ] 8.9 Owner: run the prod `pulumi up`; turn on the expiring-card email and "Request 3D Secure for Billing payments that match Radar rules" in the live Dashboard, after 8.7
+- [x] 8.1 specification: add `payment_confirmation_secret` to `SetTierResponse` and release the schema; verify `buf lint` and the breaking check in CI
+- [x] 8.2 backend: upgrade with `pending_if_incomplete`, return the waiting charge's secret from GetSubscription and SetTier; verify the scenarios of change-subscription, get-subscription and set-tier, and the sandbox tests with an authentication-required and a declined card
+- [x] 8.3 backend: GetSubscriptionIDByPayment, StopRenewal and the dispute and fraud warning notices of a plan payment; verify their scenarios, and the restricted-key test with the new requests against the sandbox
+- [x] 8.4 backend: release; check the rollout in production
+- [x] 8.5 frontend: create the card form without a payment, start the payment with the button, complete an upgrade in its sheet, set the form's language and colours; verify the scenarios of plan-list with tests that fail without the change
+- [x] 8.6 frontend: allow in the Content Security Policy every host Stripe.js and Link need; verify a real card form, a 3D Secure payment and a declined card against a sandbox in a browser without a policy violation
+- [x] 8.7 frontend: release right after 8.4; check the Plan screen in production
+- [x] 8.8 cloud-provisioning: subscribe the webhook endpoint to `radar.early_fraud_warning.created`, alert an admin of a disputed plan payment, and describe in the runbooks what the admin then does and how the signing secret is replaced; verify unit tests and a prod preview that replaces no Stripe resource
+- [x] 8.9 Owner: run the prod `pulumi up`; turn on the expiring-card email and "Request 3D Secure for Billing payments that match Radar rules" in the live Dashboard, after 8.7
 - [x] 8.10 specification: record the ticket-side gaps the comparison with Stripe's guides found in `payments-legal-compliance`
 
 ## 7. specification: the ticket gate
 
 - [x] 7.1 Confirm that `payments-legal-compliance` still names, as its last step, what opens ticket sales after this change: PaymentIntents, Transfers, Refunds, Disputes and Connect permissions for the backend key, Connect turned on, and the first Organizer created only then
-- [ ] 7.2 With the archive, move the Pending break of the diagram in `components/usecase/follow-plan/sync` below the `User.Get` step and its EndSubscriptions break, as its delta says (`openspec archive` does not touch a diagram); verify that the diagram and the requirements agree
+- [x] 7.2 With the archive, move the Pending break of the diagram in `components/usecase/follow-plan/sync` below the `User.Get` step and its EndSubscriptions break, as its delta says (`openspec archive` does not touch a diagram); verify that the diagram and the requirements agree

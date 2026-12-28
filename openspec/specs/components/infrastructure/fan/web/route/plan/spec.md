@@ -16,11 +16,11 @@ The Plan screen SHALL be served at `/settings/plan` and opened from the Plan row
 
 ### Requirement: The screen shows the follow count, the reason and the plans
 
-The screen SHALL show 「フォロー中 {n} / {limit}組」 with a bar for the fan's follow count against the current tier's limit, then the text 「Liverty Music は、フォロー中のアーティストの公式サイトやチケット情報を定期的にチェックして、新しいライブを探しています。フォローが増えるほどチェックする量も増えるため、31組目からは有料プランをご用意しています。」, then the plan list with the buttons for the Plan screen. When the fan's tier is HALL or ARENA, it SHALL also offer 「お支払い方法と領収書」, which opens the payment provider's billing page and returns to this screen. The wording SHALL NOT mention AI.
+The screen SHALL show 「フォロー中 {n} / {limit}組」 with a bar for the fan's follow count against the current tier's limit, then the text 「Liverty Music は、フォロー中のアーティストの公式サイトやチケット情報を定期的にチェックして、新しいライブを探しています。フォローが増えるほどチェックする量も増えるため、31組目からは有料プランになります。」, then the plan list with the buttons for the Plan screen. The wording SHALL NOT mention AI.
 
 #### Scenario: LIVE HOUSE fan with 28 follows
 
-- **WHEN** a LIVE HOUSE fan who follows 28 artists opens the screen
+- **WHEN** a LIVE HOUSE fan who never started paying and follows 28 artists opens the screen
 - **THEN** it shows フォロー中 28 / 30組, the explanation and the plan list, and no billing row
 
 #### Scenario: A short screen
@@ -75,3 +75,12 @@ The keep picker SHALL say 「{date}から{limit}組までになります。フ�
 
 - **WHEN** the fan confirms 30 artists for LIVE HOUSE
 - **THEN** the picks are stored, LIVE HOUSE is scheduled from the end of the period, and a message and the Plan screen say so
+
+### Requirement: The billing page opens from the Plan screen
+
+When the FollowPlan's billing page is available, whatever the tier, the screen SHALL offer 「お支払い方法と領収書」, which opens the payment provider's billing page and returns to this screen.
+
+#### Scenario: Fan back on LIVE HOUSE reads past receipts
+
+- **WHEN** a fan whose HALL plan has ended opens the screen and taps お支払い方法と領収書
+- **THEN** the payment provider's billing page opens for the fan
