@@ -201,7 +201,10 @@ No single part carries the cost: leaving one out gives back part of it, and only
 
 - Idle and tap hold.
 - The entrance misses its bound by one frame, and it does so with the water hidden too, so reducing the water cannot close the gap. Round by round the entrance 95th percentile was 33.4 to 50.2 ms in production, 33.5 to 116.8 ms with the water hidden and 50.0 to 100.1 ms in the new build; over the last three rounds the medians of the three builds were 49.9, 49.9 and 50.1 ms. Without throttling, traces show no difference at start-up (longest task 64 ms in production, 64 ms without water, 67 ms with it).
-- Two later runs do not count: the laptop turned 3 to 4 times slower partway through, with every build, for a cause not found.
+- Run 7 is the valid run: idle held 16.7 ms in all 15 rows. Two later runs do not count, because the laptop fell into a second state partway through and stayed there, with every build and at low load: in the run of 10 rounds it was healthy in round 3 and drew a frame every 5 to 7 s from round 4 on, and in the next run it was healthy only in round 1. The cause is not found.
+- A last attempt at 10 rounds in which production's idle median stays within 17 ms got none: other work ran on the laptop at first, and then it was on battery, where the script stops before the runs.
+
+**The entrance bound is open.** The entrance 95th percentile is 50.1 ms in the new build against 33.5 ms in production, over the bound of 34 ms. This is neither a pass nor the exception of rule 3, since production holds the bound. The owner chose on 2026-12-28 to go to the preview without another measurement; approving the promotion accepts the open bound for this release. Letting the drift grow from zero only after a bubble's entrance was written but not measured, so it is not part of the change.
 
 ## Risks / Trade-offs
 
