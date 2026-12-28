@@ -24,10 +24,11 @@ No screen, RPC or fan action changes, so no analytics event is needed.
 - `components/entity/artist/create`: registers under the surviving MBID and finds the artist that has it.
 - `components/entity/artist/list-similar`: also finds a list stored under an MBID merged into the artist's.
 - `components/usecase/artist/refresh`: follows a merged MBID, and may read an artist more than once in 30 days.
+- `components/usecase/artist/choose-namesake`: returns what Artist.Create returns, which for a merged MBID is the artist under the surviving one.
 - `stories/discover-artists`: a followed artist stays one artist when its MBID is merged.
 - `components/entity/artist` (Purpose): the meaning of mbid says that it follows a merge.
 
-Unchanged: `entity/artist/get-artist` already returns the surviving MBID; `usecase/artist/create` and `usecase/artist/choose-namesake` pass their MBID to Artist.Create, which now resolves it; `entity/artist/update-mbid` stays the way to replace a namesake's MBID.
+Unchanged: `entity/artist/get-artist` already returns the surviving MBID; `usecase/artist/create` passes its MBID to Artist.Create, which now resolves it; `entity/artist/update-mbid` stays the way to replace a namesake's MBID.
 
 ## Impact
 
