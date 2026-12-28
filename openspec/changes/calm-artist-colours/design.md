@@ -113,31 +113,23 @@ Bubbles close to each other have nearly the same phase, so they move together li
 
 Rejected: turning sleeping off again. It brings back the script time above and a jitter nobody designed, which fades after a minute. Also rejected: a small force on every body, which keeps the whole pile awake for the same cost and lets bubbles wander.
 
-### 7. The water is CSS that only moves layers
+### 7. The water is one canvas drawn by a worker
 
-`discovery-water` replaces `discovery-starfield` and its `starfield-twinkle` keyframes: stars do not belong under water. It animates only `transform` and `opacity`, which the browser's compositor runs without the main thread, so the canvas loop gets no extra script or paint.
+`discovery-water` replaces `discovery-starfield` and its `starfield-twinkle` keyframes: stars do not belong under water. It is one `<canvas>` that a worker (`water-worker.ts`) draws through an `OffscreenCanvas`, at one pixel for each CSS px and 30 frames a second. The main thread only tells the worker the size of the water and whether it moves.
 
-- **Rippling light.** Two seamless 128 px cell patterns, shown at 211 px and 269 px. One is the moving mask of the other, so light appears only where their lines cross; that makes the ripples change shape. Opacity 36%, fading from the top to 8% at the bottom. Loops: 45 s and 24 s.
-- **Light shafts.** Four soft gradients, at most 26% opaque. Each sways between 9.7 and 13.2 degrees, taking 15 to 24 s one way, and brightens or dims in half that time.
+- **Rippling light.** Two seamless 128 px cell patterns, shown at 211 px and 269 px. One masks the other, so light appears only where their lines cross; that makes the ripples change shape. Opacity 36%, fading from the top to 8% at the bottom. Loops: 45 s and 24 s.
+- **Light shafts.** Four soft gradients, at most 26% opaque. Each sways between 9.7 and 13.2 degrees, taking 15 to 24 s one way, and brightens or dims in half that time. A shaft is as wide on every screen, and its left edge keeps its share of the width (`shaft-pivot.ts`).
 - **Air bubbles.** Sixteen dots of 0.9 to 2.7 px in three layers that rise at 9, 15 and 22 px/s, 48% opaque.
 
-The strengths are the owner's 140% of the tuning page's first values. The plan page draws the water this way, and it looks like the canvas version the owner tuned. The two patterns weigh about 9 KB each as WebP; they ship as files, so nothing is computed at start-up.
+The strengths are the owner's 140% of the tuning page's first values, and the canvas version the owner tuned looks like this. The two patterns weigh about 9 KB each as WebP; they ship as files under `assets/` (`verify:precache` fails on a built file outside it), and `scripts/generate-water-cells.ts` draws them.
 
-Animation off (`data-animation="off"`) pauses the loops and leaves the picture. In search mode and on the Concerts view the component is `display: none`: search results are plain text on the background, and at its brightest point the water leaves white text at only 3.1:1.
+Animation off (`data-animation="off"`) stops the frames and leaves the picture. In search mode and on the Concerts view the component is `display: none`, so the worker is told a size of zero and draws nothing: search results are plain text on the background, and at its brightest point the water leaves white text at only 3.1:1. Leaving Discovery ends the worker.
 
-As built:
+**Why not CSS.** The first build, and the one after it, drew the water as CSS layers that move only `transform` and `opacity`. The compositor runs those without the main thread, but the bubble canvas asks for a frame all the time, and the main thread then carries every layer in each frame. Traces on 2026-12-28 without CPU throttling (5 interleaved rounds, main-thread milliseconds for each idle frame): 4.79 without water, 6.78 with the CSS water, 5.31 with the canvas. In a second session, on a faster state of the same laptop: 3.23 without water, 3.22 with the canvas, 3.18 in production. The start-up work in that session: 1,293 ms in production, 1,322 ms without water, 1,341 ms with the canvas. No single part carried the CSS cost, and pausing its loops did not lower it.
 
-- The second pattern is inside the moving mask, so on the plan page it jumps each time the mask starts over (211 px is not a multiple of 269 px). The app puts a box between them that moves against the mask, so each pattern loops on its own.
-- `discovery-water` holds `water-ripple`, `water-shafts` and `water-air`, one stylesheet each.
-- The two WebP files stay files (`copy` loader, as the fonts) instead of data URLs in the start-up stylesheet, and the service worker precaches them. `scripts/generate-water-cells.ts` draws them.
-- Checked in the built app on 2026-12-28 at 412 × 915 and 1280 × 900: every sprite is an `ImageBitmap` from the sprite worker, with no console error; a 5 s trace without touching holds no `Paint` event (a control that animates a width gives 203 in 2 s), and no water animation reports `compositeFailed`, the `opacity` keyframes with `var()` included.
-- With Animation off the orb's particles still move. The switch's requirement names the equalizer, the Tickets stage, and Discovery's bubbles and water.
-- The water is drawn with fewer masks and smaller layers than the first build. Without a GPU the compositor pays for every layer's area in every frame, and in the WebKit of CI the first build drew a frame every 124 ms (40 ms without the water) and made an unrelated test of the launcher fail.
-  - The ripple's fade is the Discovery layout's own background laid over the light, on a layer that stands still, instead of a mask over the moving layers. It computes to the same colour.
-  - A light shaft is one SVG holding its light across and its fade downward, instead of a gradient with a mask.
-  - Each air dot rises in its own strip 8 px wide, instead of three layers the size of the field and 800 px more. The fade mask over the air stays: without it a frame is only 8 ms shorter.
-  - The picture is the same: with the loops stopped at the same time, the water differs from the first build's by 0.45 of 255 on average at 412 px and 1280 px, the most on the 1 px rim of a dot.
-  - Measured on a GitHub runner on 2026-12-28 in WebKit, median frame interval: main 96 ms, the water 90 ms, without the water 41 ms. The WebKit suite passed eight times over without a retry (144 tests).
+The picture is the one of the CSS version: with Animation off and the bubbles hidden, the two differ by under 1 of 255 on average at 412 × 915 and at 1280 × 900, the most on the rim of a dot.
+
+With Animation off the orb's particles still move. The switch's requirement names the equalizer, the Tickets stage, and Discovery's bubbles and water.
 
 ### 8. Frame cost is measured in desktop Chrome with 4x CPU throttling
 
@@ -194,10 +186,25 @@ The entrance of the first field ("Frame budget holds") uses the same setup. Its 
 
 No single part carries the cost: leaving one out gives back part of it, and only leaving all the water out brings the field back to today's build. Whether the reduced versions meet the bounds is not measured.
 
+**The water in one canvas** (decision 7) was measured once at 4x throttling (Chrome 159.0.8154.113, mains power, load under 1.6, 5 interleaved rounds), against v1.212.8:
+
+| Bound | Today | New, water hidden | New |
+|---|---|---|---|
+| Idle median interval (≤17 ms) | 16.7 | 16.7 | 16.7 |
+| Idle 95th percentile (≤34 ms) | 16.8 | 16.8 | 16.8 |
+| Tap, longest frame (≤200 ms) | 117 | 100 | 184 |
+| Tap, frames over 50 ms (≤5) | 3 | 2 | 3 |
+| Entrance median interval (ms) | 16.7 | 16.7 | 16.7 |
+| Entrance 95th percentile (≤34 ms) | 33.5 | 50.1 | 50.1 |
+
+- Idle and tap hold.
+- The entrance misses its bound by one frame, and it does so with the water hidden too, so reducing the water cannot close the gap. Round by round the entrance 95th percentile was 33.4 to 50.2 ms in production, 33.5 to 116.8 ms with the water hidden and 50.0 to 100.1 ms in the new build; over the last three rounds the medians of the three builds were 49.9, 49.9 and 50.1 ms. Without throttling, traces show no difference at start-up (longest task 64 ms in production, 64 ms without water, 67 ms with it).
+- Two later runs do not count: the laptop turned 3 to 4 times slower partway through, with every build, for a cause not found.
+
 ## Risks / Trade-offs
 
 - [The fan who gave the feedback may still find the app too colourful, because the measured chroma falls by only 10 to 12% and the fills get lighter] → The owner looks at the preview before the promotion. Going further is an edit of the values in one table.
-- [CPU throttling does not slow the GPU, and the water is mostly GPU work, above all the moving mask of the rippling light, so a phone may be slower than the measurement says] → The water moves only `transform` and `opacity`. After the release, `perf.discovery_frames` carries the frame intervals of real phones, so a slow phone shows up there, and decision 8 says what gives way.
+- [CPU throttling does not slow the GPU, and the water's canvas is drawn by it, so a phone may be slower than the measurement says] → The canvas has one pixel for each CSS px and is drawn 30 times a second. After the release, `perf.discovery_frames` carries the frame intervals of real phones, so a slow phone shows up there, and decision 8 says what gives way.
 - [Endless motion keeps the GPU busy and uses battery] → The canvas is already redrawn every frame while the field is shown, and both stop in search, on the Concerts view and when the page is hidden. The Animation switch turns the motion off.
 - [A bubble at the side wall drifts up to 6 px past the edge of the screen] → A name takes at most 80% of the radius, and the smallest radius is 30 px, so 6 px still leaves every name on the screen.
 - [A matched card stands out less, because its fill has the same chroma as an unmatched card's] → Its light stays at full strength, and the preview check names this point.
