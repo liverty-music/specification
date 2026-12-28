@@ -95,7 +95,12 @@ Merge SHALL move the source's EventDraft with its TicketStocks and Scanners to t
 
 ### Requirement: A merge fills only what the target does not know
 
-When the source and the target are both in the catalog, Merge SHALL fill the target's unknown start and open time from the source, unless the target has a publish state.
+When the source and the target are both in the catalog, Merge SHALL fill the target's unknown start and open time from the source, unless the target has a publish state. A start time that another Event at the target's Venue on that date, the source aside, has SHALL NOT be given to the target, also when "A merge puts a target outside the catalog in it" gives it; the merge goes on without it.
+
+#### Scenario: Time a third Event has
+
+- **WHEN** a source starting at 13:00 at another Venue is merged into an Event without a start time of its own and with an EventDraft at 18:00, while another Event at the target's Venue on that date starts at 13:00
+- **THEN** the merge succeeds and the target has no start time of its own
 
 #### Scenario: Start time only the source knows
 

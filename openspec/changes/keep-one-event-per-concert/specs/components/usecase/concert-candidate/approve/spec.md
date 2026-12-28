@@ -2,12 +2,22 @@
 
 ### Requirement: Publish as another show
 
-When the ConcertCandidate collides and the resolution is publish as another show, Approve SHALL add it as a Concert under its Series with its Artist as performer (Concert.Create), leave the Event it collides with unchanged, and remove the ConcertCandidate. It SHALL fail with FailedPrecondition and change nothing when the identity rule leaves no room for a second Event (Event, "Event identity is venue, date and start time"): the two are at one Venue with the same start time, or one has none.
+When the ConcertCandidate collides and the resolution is publish as another show, Approve SHALL add it as a Concert under its Series with its Artist as performer (Concert.Create), leave the collided Event unchanged, and remove the ConcertCandidate. It SHALL fail with FailedPrecondition and change nothing when the identity rule (Event, "Event identity is venue, date and start time") leaves no room: one Venue and a shared start time, own or EventDraft, or either without one.
 
 #### Scenario: Evening show after a matinee
 
 - **WHEN** an admin chooses publish as another show for a ConcertCandidate at 18:00 that collides with an Event at 13:00 at the same Venue
 - **THEN** a second Event at 18:00 is added, the Artist's followers are told, and the ConcertCandidate is removed
+
+#### Scenario: Time an EventDraft holds
+
+- **WHEN** the Event shows 13:00 and has an EventDraft at 18:00, and publish as another show is chosen for a ConcertCandidate at 18:00 at that Venue
+- **THEN** Approve fails with FailedPrecondition and the ConcertCandidate is kept
+
+#### Scenario: Second show beside a prepared one without a time of its own
+
+- **WHEN** the Event has no start time of its own and an EventDraft at 18:00, and publish as another show is chosen for a ConcertCandidate at 13:00 at that Venue
+- **THEN** a second Event at 13:00 is added and the ConcertCandidate is removed
 
 #### Scenario: Start time still unknown
 
@@ -62,7 +72,7 @@ An Event of the ConcertCandidate's own Artist at the Venue without a start time 
 
 ### Requirement: A replaced start time is recorded as a corrected listing
 
-When adopt the candidate replaced a known start time, Approve SHALL record the replaced listing in the RejectedConcert (RejectedConcert.Append) for each Artist performing at the Event, with the reason "corrected listing" followed by the Event id, so that a source that still shows it stages nothing.
+When adopt the candidate replaced a known start time of the Event's own, also one beside an EventDraft, Approve SHALL record the replaced listing in the RejectedConcert (RejectedConcert.Append) for each Artist performing at the Event, with the reason "corrected listing" followed by the Event id, so that a source that still shows it stages nothing.
 
 #### Scenario: Start time corrected
 

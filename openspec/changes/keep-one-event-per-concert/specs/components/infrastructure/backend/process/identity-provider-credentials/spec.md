@@ -4,8 +4,8 @@
 
 The identity service SHALL be the only backend process that holds a credential for the identity provider's management API. No other process SHALL have such a credential mounted or readable, including through a shared secret; this includes the fan, organizer, reception and admin console API servers, the series image process and the workflow worker.
 
-Every change the platform makes to an identity at the identity provider SHALL be made by the identity service, on a request from another process:
-- from the workflow worker: verification codes, passkey registration links, and deleting the identity of a fan whose account is being removed;
+The identity service SHALL make every change to an identity at the identity provider, on a request from:
+- from the workflow worker: verification codes, passkey registration links, deleting a removed account's identity, and finding and deleting an Organizer's Organization;
 - from the fan API: confirming an email address with the code from a verification email, and nothing else;
 - from the admin console API: creating, provisioning and deactivating an Organizer's Organization.
 
