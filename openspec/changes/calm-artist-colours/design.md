@@ -95,6 +95,8 @@ The body is one radial gradient centred on the bubble, painted out to 1.09 times
 
 A ghost placeholder uses the same stops and alphas in its violet. A sprite's box already reaches 1.6 times the radius, so it holds the wider body.
 
+As built: the ghost's violet is `hsl(260 40% 65%)`, and a ghost keeps the field's ghost opacity of 0.35 over the film, so it is fainter than an artist's bubble.
+
 ### 6. The drift is added when a bubble is drawn, not by the physics engine
 
 One pure function gives the offset of a bubble from its resting place `(x, y)` and the time `t` in seconds:
@@ -106,6 +108,7 @@ Bubbles close to each other have nearly the same phase, so they move together li
 
 - The renderer, `getBubbleAt`, the keyboard selection, the position in `artist-selected` and `need-more-bubbles`, and the start of the burst and of the absorption all use the drawn position, from the same function. A physics body never moves because of the drift.
 - The drift runs while `AnimationPreference.enabled` is true, not by `reducedMotion`, so the fan's switch wins over the device setting, as for the equalizer.
+- As built: while the drift runs, a body is drawn between device pixels, so that it moves without one-pixel steps.
 
 Rejected: turning sleeping off again. It brings back the script time above and a jitter nobody designed, which fades after a minute. Also rejected: a small force on every body, which keeps the whole pile awake for the same cost and lets bubbles wander.
 
@@ -120,6 +123,12 @@ Rejected: turning sleeping off again. It brings back the script time above and a
 The strengths are the owner's 140% of the tuning page's first values. The plan page draws the water this way, and it looks like the canvas version the owner tuned. The two patterns weigh about 9 KB each as WebP; they ship as files, so nothing is computed at start-up.
 
 Animation off (`data-animation="off"`) pauses the loops and leaves the picture. In search mode and on the Concerts view the component is `display: none`: search results are plain text on the background, and at its brightest point the water leaves white text at only 3.1:1.
+
+As built:
+
+- The second pattern is inside the moving mask, so on the plan page it jumps each time the mask starts over (211 px is not a multiple of 269 px). The app puts a box between them that moves against the mask, so each pattern loops on its own.
+- `discovery-water` holds `water-ripple`, `water-shafts` and `water-air`, one stylesheet each.
+- The two WebP files stay files (`copy` loader, as the fonts) instead of data URLs in the start-up stylesheet, and the service worker precaches them. `scripts/generate-water-cells.ts` draws them.
 
 ### 8. Frame cost is measured in desktop Chrome with 4x CPU throttling
 
