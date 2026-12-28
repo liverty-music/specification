@@ -1,12 +1,5 @@
 ## MODIFIED Requirements
 
-### Requirement: Matched event card glow opacity
-The timetable matched event card (`[data-matched]`) SHALL render a diffuse glow around its border, in the artist's color, at alpha 40% or lower so that the glow does not visually overwhelm surrounding content.
-
-#### Scenario: Matched card glow is visually subdued
-- **WHEN** a concert card has the `data-matched` attribute
-- **THEN** the surrounding box-shadow glow SHALL use an alpha value of 40% or lower in every layer outside the card
-
 ### Requirement: Three-Lane Timetable Grid Layout
 The system SHALL display live events in a three-column equal-width timeline layout organized by geographical proximity and date, with festival-style sticky STAGE headers using per-stage identity colors and a vibrant dark-themed aesthetic. The timetable SHALL handle data loading errors gracefully and distinguish between empty data and error states.
 
