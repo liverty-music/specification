@@ -33,6 +33,7 @@ The screens, the RPC and its messages stay as they are. No analytics event is ne
 - `components/entity/artist/create`: a scenario no longer names the removed behavior.
 - `components/usecase/artist/list-similar`: no reuse of an earlier answer, no matching by name (Purpose too).
 - `stories/discover-artists`: similar artists do not depend on another service (Purpose too).
+- `components/infrastructure/fan/web/global/legal-document`: the Privacy Policy no longer has to identify an artist-metadata recipient; the listening service was the only one.
 
 ## Impact
 
