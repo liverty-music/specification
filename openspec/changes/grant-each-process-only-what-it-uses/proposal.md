@@ -22,7 +22,7 @@ No screen, fan action or RPC changes, so no analytics event is added. The passwo
 
 ### Modified Capabilities
 
-- `components/infrastructure/backend/process/durable-workflows`: API servers and jobs start workflows and wait for their results; they no longer send signals, which none of them does today.
+- `components/infrastructure/backend/process/durable-workflows`: API servers and jobs start workflows, and only the fan API and the admin console API wait for their results; they no longer send signals, which none of them does today.
 
 ## Impact
 
