@@ -89,7 +89,7 @@ One exception: the SQL on schema `dbos` belongs to a library. `workflow_worker` 
 
 ### 3. A process starts a workflow through a function of that workflow
 
-For each workflow that is started outside the worker, a migration creates `app.start_<workflow>` (`app.start_refund_order`). It is `SECURITY DEFINER` with a fixed `search_path`, fixes the workflow's name, its application and its version, and calls the documented `dbos.enqueue_workflow`. The id, the input, the queue, the deadline, the delay, the priority, the partition key and the trace are arguments. The functions share one helper that no process may execute. `app.read_workflow_result(id)` returns the state, output and error of a workflow only when the caller may execute its start function.
+For each workflow that is started outside the worker, a migration creates `app.start_<workflow>` (`app.start_refund_order`). It is `SECURITY DEFINER` with a fixed `search_path`, fixes the workflow's name, its application and its version, and calls the documented `dbos.enqueue_workflow`. The id, the input, the queue, the deadline, the delay, the priority, the partition key and the trace are arguments. The functions share one helper that no process may execute. Only the processes that wait for results, `fan-api` and `admin-console-api`, may execute `app.read_workflow_result(id)`; the database refuses every other process, whatever the id. For those two it returns the state, output and error of a workflow only when the caller may execute its start function.
 
 | Process | Workflows it starts |
 |---|---|
@@ -175,3 +175,62 @@ Old and new privileges exist side by side until every process runs on its new ro
 6. Check in production that every user has its role and that nobody signs in as `backend-app` any more.
 7. backend: a migration revokes every privilege granted directly to a service account's user in the three schemas, the default privileges and what PUBLIC holds. Run each job again and use each API. Rollback: a migration that grants what is missing.
 8. cloud-provisioning, owner's `pulumi up`: remove `backend-app`.
+
+## Implementation Findings
+
+### Backend group 1 (2026-12-26)
+
+- The test is `internal/testutil/dbprivilege`. It already compares `EXECUTE` on functions, which tasks 3.1 planned to add: without it, task 1.3 could not be verified. Task 3.1 still adds the workflow names at each start.
+- A lock chosen by a value at run time cannot be attributed to a process: `usecase.Transactor.Run(ctx, lock, fn)` gave every process that locks anything all five locks, `official-site-refresh` the User lock among them. The interface now has one method for each record (`LockSeries`, `LockUser`, `LockOrganizer`, `LockArtist`, `LockConcertCandidate`).
+- The worked-out need of `reception-api` and `artist-hero-mirror` equals the grants written by hand for their users.
+- The test's two files are built without the race detector, which made them several times slower; `make test-integration` runs them in a second command.
+- Until task 5.1, a change that adds a database use grants it to the process role and also to the process's IAM user, which the running release still signs in with (backend `db-migration-workflow` skill).
+- Group 1 shipped in liverty-music/backend#1142; migration `20261226094609` applied in production on 2026-12-26. Read-only check: the 14 roles exist, cannot log in and have no members; the direct table privileges of the existing users are those recorded in "Context". No ACL snapshot was taken before the merge; the migration grants only to the new roles.
+
+### cloud-provisioning group 2 (2026-12-26)
+
+- No job calls Vertex AI: `concert-discovery` only starts workflows, and `sales-phase-discovery` calls the Gemini API with an API key. So none of the 8 new service accounts gets `aiplatform.user`. Each gets `cloudsql.client` and `cloudsql.instanceUser`; `venue-coordinates-refresh` also `serviceusage.serviceUsageConsumer`, because it names the project for the Places API quota. Images are pulled by the node service account, logs come from stdout and telemetry goes over OTLP, so no further role is needed.
+- The alert is `alert-cloudsql-permission-denied` (**Cloud SQL Statement Refused**). Its filter was run against production logs with another user domain and matches real refusals. No `.iam` user was refused in the 30 days before it.
+- Shipped in liverty-music/cloud-provisioning#960. The production preview showed 42 to create and 7 to update (`databaseRoles` of `artist-hero-mirror`, the component inputs and the tokens of the five GitHub providers), nothing replaced or deleted.
+- The production `pulumi up` (deployment 838) created 42 and updated 7, as previewed. Read in `pg_auth_members` afterwards: the 9 users hold the role of their own name, inherited, and are still members of `cloudsqliamserviceaccount`. So Cloud SQL keeps that membership when it replaces the roles of an existing user, which decision 1 had left unverified. `artist-hero-mirror`, started by hand, signed in and completed.
+- Task 2.4 shipped in liverty-music/cloud-provisioning#961. Its production preview showed 12 to update and nothing created, replaced or deleted: `databaseRoles` of the six users, the description of the `organizer-console-api` service account (it still called the API read-only) and the tokens of the five GitHub providers.
+- The second production `pulumi up` (deployment 840) updated 12, as previewed. Read in `pg_auth_members` afterwards: the 6 users hold their roles, inherited (`backend-app` both of its two), and are still members of `cloudsqliamserviceaccount`. In the connection log up to 17:03 UTC each of the 6 opened new connections after the update, with no entry of WARNING or worse for any `.iam` user and no ERROR log in the `backend` namespace.
+
+### Backend group 3 (2026-12-27)
+
+- There are 17 `app.start_<workflow>` functions, one more than the table of decision 3: `admin-console-api` starts `delete-organizer`, which a sibling change added (liverty-music/backend#1145).
+- Only `fan-api` and `admin-console-api` read a result, so only they may execute `app.read_workflow_result`. `organizer-console-api`, `concert_discovery` and `sales_reminders` are refused the function itself, for an id that exists and one that does not alike. The function returns no row to a role that may not execute the start function of that workflow.
+- The functions take the queue, the timeout, the delay, the priority, the partition key and the trace attributes as arguments, so a start records what the DBOS client recorded.
+- A failure in DBOS's portable format carries its apperr code under the name `apperr`.
+- The DBOS client retried a statement that PostgreSQL ends on its side. A direct call does not, so those errors are now Unavailable instead of Internal, as `rdb` maps them.
+- `StartsWorkflows` and the no-op `Workflows` are gone: the grants alone say who may start a workflow. No privilege of the processes is left waiting for a later task.
+- Shipped in liverty-music/backend#1148, release v1.198.0; migration `20261227090000` applied in production. Checked in production on 2026-12-27: the four APIs and the worker rolled out and each API answers `SERVING` on its hostname; `sales-reminders` and `concert-discovery`, started by hand as `backend-app`, completed, and the latter's `search-concerts` runs carry a `traceparent`; `send-passkey-recovery-link`, started by `fan-api` for the owner's test account, ended `SUCCESS` with its `traceparent`; the Stripe Sandbox E2E passed (run 52042066012); no refused statement and no ERROR log after the rollout.
+
+### cloud-provisioning group 4 (2026-12-27)
+
+- Shipped in liverty-music/cloud-provisioning#964, synced to production at 05:03:33 UTC. In the dev and prod renderings each CronJob names its own service account and database user; the only `backend-app` left is the Zitadel machine key.
+- Without the `LISTEN` connection a pool's ceiling is all a process holds, so the ceilings went down: `fan-api` 3 to 2 (candidate 2 to 1), `admin-console-api`, `concert-discovery` and `sales-reminders` 2 to 1. Always-on processes hold at most 15, the worst overlap of jobs is 20 and a release peaks at 30 of the 37 usable connections.
+- Each of the 9 CronJobs was started once by hand and completed, and the Cloud SQL connection log shows each one signing in as its own user. No statement was refused.
+- `musicbrainz-import` found that the copy already holds the newest dump, so its run did not write to `musicbrainz`. Task 5.2 cannot verify the write path by starting it: the first run that imports a new dump after the revoke does, and a refusal raises the alert.
+- The last login as `backend-app` was at 05:00:02 UTC, the scheduled `sales-reminders` run before the sync. None followed, including after the 05:15 run.
+
+### Backend group 5 (2026-12-27)
+
+- Shipped in liverty-music/backend#1157, merged at 06:32 UTC; migration `20261227120000` applied in production. No release was needed: the processes ran v1.199.0 and the migration only takes privileges away.
+- Before the revoke, `PUBLIC` also held `EXECUTE` on the functions of the `btree_gist` and `pg_trgm` extensions. It is revoked with the rest; indexes and exclusion constraints use an extension's support functions without the privilege, which a test covers. In production `postgres` owns these functions, so the revoke applies.
+- The check for `PUBLIC` and default privileges is in `internal/testutil/dbprivilege`; direct grants to service accounts' users are checked by the migration grants test, which applies every migration with the users present.
+- Production privileges, before and after, were read from the catalogs. After the migration no service account's user and not `PUBLIC` holds anything in the three schemas, the grants of the process roles equal those of a locally migrated database line for line, and the people's users and `app_writer` still hold theirs.
+- Each of the 10 CronJobs completed when started by hand. The first run of `official-page-check` was stopped by a node scale-down; the second completed. No refused statement and no ERROR log of the backend followed the merge. `musicbrainz-import` had no new dump, so its write path is not exercised yet.
+- Screens opened after the revoke: the fan app read the timetable and settings and changed the language and back; the admin console listed the approved concerts. No write was made from the admin console, which has no screen that saves without changing published data, and the organizer console and reception apps were not opened: production has no Organizer to sign in as.
+- Task 5.3: an `UPDATE` of `app.venues` as `venue-coordinates-refresh`, from a one-off Pod, was refused at 07:18:15 UTC. **Cloud SQL Statement Refused** opened 61 seconds later with the user and the table, to the Slack and Google Chat channels of the backend alerts.
+
+@spec-manual components/infrastructure/backend/process/database-privileges "Statement refused in production" -- a refused statement run in production under a job's identity, and the alert it opens (task 5.3).
+
+### cloud-provisioning group 6 (2026-12-27)
+
+- Task 6.1 shipped in liverty-music/cloud-provisioning#968. The production preview of the merged `main` shows 11 deletions, all of `backend-app` (the service account, its two Artifact Registry, six project and one Workload Identity bindings, and the Cloud SQL user), and 8 updates: the description of the `fan-api` service account, the text of **Cloud SQL Connection Slots Exhausted**, the component inputs and the tokens of the five GitHub providers.
+- Before the deletion, `pg_shdepend` held no row for `backend-app` in any database, so PostgreSQL has nothing to refuse the drop for. Its memberships were `concert_discovery`, `sales_reminders` and `cloudsqliamserviceaccount`.
+- `GATEWAY_OPERATIONS.md` told a rollback to use an ArgoCD application and a Deployment that do not exist; it now points to the image pin runbook.
+- The owner's `pulumi up` (deployment 846, finished 2026-12-27 07:37:46 UTC) deleted 11 and updated 8, as previewed. Afterwards neither the database user `backend-app` nor its service account existed, every Pod was Ready, and up to 23:54 UTC the database log held no `ERROR` or `FATAL`.
+- One binding outside Pulumi remains in the production project: `roles/cloudsql.client` for the deleted service account, added with `gcloud` on 2026-05-14. It grants nothing, as its member is marked deleted.
+
