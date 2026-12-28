@@ -7,7 +7,7 @@ The fan screen where a signed-in fan applies for official resale (公式リセ�
 
 ### Requirement: Applying for official resale
 
-Opened for a TicketStock from the concert page, the screen SHALL show the concert's title, date and venue, the seat type and its price 税込 (tax-inclusive), that tickets are allocated by a draw every day at 12:00 until the resale deadline, and a last time at the resale deadline, 4 hours before the start time, that a group's tickets are allocated together or not at all, and that the card is charged only when the fan wins. It SHALL let the fan choose a ticket count from 1 to the event's per-account limit minus the tickets they hold, confirm their full name and phone number, and authorize their card with ResaleEntryService.AuthorizeCard, then make the entry with ResaleEntryService.Confirm. After the entry is made it SHALL say 申し込みました (applied) and the time of the next draw. When the fan holds tickets of another seat type for the event, it SHALL say that one account can hold only one seat type and offer no application.
+Opened for a TicketStock from the concert page, the screen SHALL show the concert's title, date and venue, the seat type and its price 税込 (tax-inclusive), that tickets are allocated by a draw every day at 12:00 up to the day before the event, and a last time at the resale deadline, 4 hours before the start time, that a group's tickets are allocated together or not at all, and that the card is charged only when the fan wins. It SHALL let the fan choose a ticket count from 1 to the event's per-account limit minus the tickets they hold, confirm their full name and phone number, and authorize their card with ResaleEntryService.AuthorizeCard, then make the entry with ResaleEntryService.Confirm. After the entry is made it SHALL say 申し込みました (applied) and the time of the next draw. When the fan holds tickets of another seat type for the event, it SHALL say that one account can hold only one seat type and offer no application.
 
 #### Scenario: Applying for two tickets
 
@@ -31,7 +31,7 @@ The final confirmation SHALL be shown before the card is authorized, on the step
 - the event, its date, venue, and open and start times;
 - the seat type's name, the number of tickets, with the price per ticket and the total that will be charged on a win, 税込;
 - the payment method, credit card, that the total is held on the card when the fan applies and charged only when the fan wins, and that a hold that is not charged is given back;
-- when the draws run (every day at 12:00 until the resale deadline, and a last time at the resale deadline, 4 hours before the start time), and this event's resale deadline as a date and time, which is the last draw;
+- when the draws run (every day at 12:00 up to the day before the event, and a last time at the resale deadline, 4 hours before the start time), and this event's resale deadline as a date and time, which is the last draw;
 - that a group's tickets are allocated together or not at all;
 - that the tickets are available in the app's Tickets screen after a win;
 - that the application can be withdrawn while it waits for a draw;
@@ -46,6 +46,11 @@ It SHALL offer to go back and change the number of tickets or the personal detai
 
 - **WHEN** a fan reaches the card step for 2 S席 resale tickets of 3000 yen for an event starting 14:00 on 11月10日
 - **THEN** every listed item is shown, including that 6,000円 is charged only on a win and that resale closes at 10:00 on 11月10日, and the action reads 6,000円で申し込む
+
+#### Scenario: Draw times of an evening show
+
+- **WHEN** a fan reaches the card step for an event starting at 19:00 on 10 November, whose resale deadline is 15:00 that day
+- **THEN** the draws are described as daily at 12:00 up to the day before the event, and the last one as 15:00 on 10 November, so no draw is promised at 12:00 on 10 November
 
 #### Scenario: Nothing is applied before the action
 
