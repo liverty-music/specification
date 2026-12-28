@@ -17,7 +17,7 @@ Every backend process that uses the database SHALL sign in to it under an identi
 
 A backend process SHALL be able to read, add to and delete from only the tables its work reads, adds to and deletes from, and to change only the columns its work changes. The database SHALL refuse everything else. A table that is added later SHALL be reachable by no process until the process that uses it is given the privilege.
 
-The records of the workflow engine SHALL be reachable by the workflow worker alone, which may read, add, change and delete them, and may not alter their structure.
+Of these processes, the workflow worker alone SHALL reach the records of the workflow engine. It may read, add, change and delete them, not restructure them.
 
 #### Scenario: Process changes data outside its work
 
