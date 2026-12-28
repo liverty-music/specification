@@ -138,5 +138,5 @@ The Privacy Policy on `liverty-music.app`, opened as a guest in ja and en, names
 ## Found by the verification
 
 - The second problem under "Production results of release 2" breaks this change's scenarios for a guest who has finished onboarding, so it is part of the change (task 4.3). A session of its own fixes it.
-- The first one is also reachable through ListSimilar now: decision 5 maps a stored MBID to the one the catalog merged it into, so an artist registered under the earlier MBID is registered again when a list names it. It needs its own change (how a registered artist follows a merge) and is left to that.
+- The first one is also reachable through ListSimilar now: decision 5 maps a stored MBID to the one the catalog merged it into, so an artist registered under the earlier MBID is registered again when a list names it. How a registered artist follows a merge is the change `follow-merged-mbids`.
 - A run that is killed for its memory logs no error and raises no alert, as a run that reaches `activeDeadlineSeconds` does (decision 6). This holds for every job, not only this one.
