@@ -37,3 +37,8 @@ A RejectedScan with reason Forged SHALL name no Ticket, because a forged or unre
 
 - **WHEN** a RejectedScan has reason Forged and names a Ticket
 - **THEN** it is invalid
+
+#### Scenario: Ticket being sold
+
+- **WHEN** a RejectedScan has reason BeingSold and names the Ticket whose listing is being sold
+- **THEN** it is valid
