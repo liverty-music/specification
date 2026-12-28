@@ -20,4 +20,4 @@ Each code task lands its tests, marked with the scenarios it names.
 
 ## 4. specification: Purposes of the changed specs
 
-- [ ] 4.1 In the main specs, to be committed with the archive, add the attribute "other listed venue names" to the table of `components/entity/venue`, correct the Purposes of `components/entity/venue/get-by-listed-name` and `components/entity/venue/create`, and redraw the diagrams in the Purposes of `components/usecase/concert/create-from-discovered` and `components/usecase/concert-candidate/approve` after design decision 3. Verify that the spec checks of the commit hook pass on the archive commit.
+- [x] 4.1 In the main specs, to be committed with the archive, add the attribute "other listed venue names" to the table of `components/entity/venue`, correct the Purposes of `components/entity/venue/get-by-listed-name` and `components/entity/venue/create`, and redraw the diagrams in the Purposes of `components/usecase/concert/create-from-discovered` and `components/usecase/concert-candidate/approve` after design decision 3. Verify that the spec checks of the commit hook pass on the archive commit.
