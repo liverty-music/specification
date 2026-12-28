@@ -9,6 +9,7 @@ No duplicate exists today: of 7,103 registered artists, the MBID of one was merg
 - The daily refresh gives a Verified artist the surviving MBID within a day of the merge reaching Liverty Music's copy of the catalog. The artist keeps its id, followers, concerts, images, official site and listening_mbid.
 - The daily refresh reads every artist whose MBID was merged, not only those of the day's slot. Without this a merge would wait up to 30 days.
 - Registering an artist under a merged MBID registers it under the surviving one, or returns the artist that already has it. This covers an admin who enters a merged MBID and a fan who chooses a namesake recorded before the merge.
+- An artist whose MBID changed keeps its similar artists: ListSimilar also finds a list that was stored under the merged MBID.
 - When both MBIDs already belong to registered artists, the refresh changes neither and logs a warning that names both.
 
 No screen, RPC or fan action changes, so no analytics event is needed.
@@ -21,7 +22,8 @@ No screen, RPC or fan action changes, so no analytics event is needed.
 ### Modified Capabilities
 - `components/entity/artist/list-refresh-due`: also returns every artist whose MBID was merged, whatever its slot.
 - `components/entity/artist/create`: registers under the surviving MBID and finds the artist that has it.
-- `components/usecase/artist/refresh`: follows a merged MBID.
+- `components/entity/artist/list-similar`: also finds a list stored under an MBID merged into the artist's.
+- `components/usecase/artist/refresh`: follows a merged MBID, and may read an artist more than once in 30 days.
 - `stories/discover-artists`: a followed artist stays one artist when its MBID is merged.
 - `components/entity/artist` (Purpose): the meaning of mbid says that it follows a merge.
 

@@ -19,7 +19,7 @@ See proposal.md for the motivation. The state this design starts from, read on 2
 
 **Goals:**
 - A Verified artist's stored MBID is the surviving one within a day of the merge reaching the copy.
-- No reader of `artists.mbid` has to know about merges.
+- No reader that compares `artists.mbid` with the catalog has to know about merges.
 
 **Non-Goals:**
 - Combining two registered artists. None exists, and it needs its own rules for followers, concerts, the Organizer and images. The warning of decision 4 shows when the first one appears.
@@ -53,7 +53,15 @@ Refresh logs at WARNING, not ERROR: an ERROR pages an admin every day until some
 
 After taking the lock, Create reads the redirects of the given MBIDs that no registered artist has and replaces each with the surviving MBID, before it removes duplicates within the call. An artist found under the given MBID is returned as it is: an Ambiguous artist whose own merged MBID a fan chooses must still be returned itself. Doing it in Create covers both callers of Context with one rule, and future ones. The two roles that may insert artists, `fan_api` and `admin_console_api`, already may read `artist_redirects`.
 
-### 6. Preview and approval before archive
+### 6. ListSimilar also finds the list of a merged MBID
+
+The similar-artist lists keep the MBIDs of the listening dump, which can be older than the catalog. When the refresh moves an artist from A to B, a list that exists only under A would no longer be found: ListSimilar follows a merge from the artist's MBID to the surviving one, not back. On 2026-12-29, 179 of the 132,235 lists were stored under a merged MBID, and 61 of those had no list under the surviving one. ListSimilar therefore also looks, last, for a list under an MBID merged into the artist's.
+
+*Not when the lists are stored:* the catalog is updated on other days than the lists, so a merge that arrives later would be missed again.
+
+The lookup scans `artist_redirects` by `mbid`, which has no index, and only for an artist without a list of its own. On production data the scan takes 12 ms (`EXPLAIN ANALYZE`, 91,278 rows), so no index is added.
+
+### 7. Preview and approval before archive
 
 - **Preview: no.** No screen changes.
 - **Approval before archive: no.** The daily run changes one column of a few artists a year (one merge has reached a checked artist since the MBID checks began on 2026-11-28); there is no migration, and every change is logged with the old and the new MBID.
