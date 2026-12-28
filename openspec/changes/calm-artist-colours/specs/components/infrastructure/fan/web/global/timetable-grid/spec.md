@@ -25,13 +25,13 @@ The system SHALL provide a reusable `<timetable-grid>` custom element that rende
 
 #### Scenario: Readonly mode suppresses card interaction
 
-- **WHEN** `readonly` is set to true
+- **WHEN** `isReadonly` is set to true
 - **THEN** all `<concert-card>` components SHALL be rendered with `readonly="true"`
 - **AND** tapping a card SHALL NOT dispatch the `event-selected` event
 
 #### Scenario: Interactive mode dispatches event selection
 
-- **WHEN** `readonly` is false and the user taps an event card
+- **WHEN** `isReadonly` is false and the user taps an event card
 - **THEN** the `event-selected` custom event SHALL bubble up from the element
 - **AND** the event detail payload SHALL contain the selected `Concert` object
 
