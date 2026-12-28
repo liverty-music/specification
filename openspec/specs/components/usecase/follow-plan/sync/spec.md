@@ -12,12 +12,12 @@ participant User
 participant Follow
 Note over UC: Syncs and tier changes of one subscription run one after the other
 UC->>FollowPlan: GetSubscription
+break Pending
+  Note over UC: succeed, change nothing
+end
 UC->>User: Get
 break fan no longer exists
   UC->>FollowPlan: EndSubscriptions
-end
-break Pending
-  Note over UC: succeed, change nothing
 end
 Note over UC: from here to the end, one change of the fan's FollowPlan at a time
 UC->>FollowPlan: GetByUserID

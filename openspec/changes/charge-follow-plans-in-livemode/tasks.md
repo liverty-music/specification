@@ -59,3 +59,4 @@
 ## 7. specification: the ticket gate
 
 - [ ] 7.1 Confirm that `payments-legal-compliance` still names, as its last step, what opens ticket sales after this change: PaymentIntents, Transfers, Refunds, Disputes and Connect permissions for the backend key, Connect turned on, and the first Organizer created only then
+- [ ] 7.2 With the archive, move the Pending break of the diagram in `components/usecase/follow-plan/sync` below the `User.Get` step and its EndSubscriptions break, as its delta says (`openspec archive` does not touch a diagram); verify that the diagram and the requirements agree
