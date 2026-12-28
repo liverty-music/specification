@@ -7,7 +7,7 @@ The follow-limit sheet opens when a fan tries to follow beyond the limit of thei
 
 ### Requirement: The sheet explains the limit and offers bigger plans
 
-For a signed-in fan, the sheet SHALL be titled 「{plan}でフォローできるのは{limit}組までです」 ({plan} is 「無料の LIVE HOUSE プラン」, 「HALL プラン」 or 「ARENA プラン」), SHALL show the plan list with the buttons for the limit sheet, and SHALL offer 「整理する」, which opens My Artists, and 「閉じる」. When the fan is at ARENA, the sheet SHALL say that 100組 is the most anyone can follow and offer only 整理する and 閉じる. The wording SHALL NOT mention AI. When the sheet opens for a signed-in fan it SHALL read the fan's plan again; when the plan read then allows the follow (a payment that showed late, or a change made on another device), the artist SHALL be followed and the sheet SHALL close without offering a plan.
+For a signed-in fan, the sheet SHALL be titled 「{plan}でフォローできるのは{limit}組までです」 ({plan} is 「無料の LIVE HOUSE プラン」, 「HALL プラン」 or 「ARENA プラン」) and SHALL offer the plan list with the limit sheet's buttons, 「整理する」, which opens My Artists, and 「閉じる」. At ARENA it SHALL say that 100組 is the most anyone can follow and offer only 整理する and 閉じる. When it opens, it SHALL read the plan again; when the plan then allows the follow, the artist SHALL be followed and the sheet SHALL close without offering a plan.
 
 #### Scenario: Plan changed since it was last read
 
@@ -41,9 +41,18 @@ When the fan pays for a bigger plan from the sheet and the new tier shows on the
 
 ### Requirement: A guest is invited to sign up
 
-For a guest, the sheet SHALL be titled 「ゲストのままフォローできるのは30組までです」, SHALL say that with an account the fan can follow up to 100 artists with the HALL or ARENA plan and that the 30 artists followed now carry over to the account, and SHALL offer 「Sign Up」 and 「閉じる」. It SHALL NOT show the plan list, because a guest cannot pay.
+For a guest, the sheet SHALL be titled 「ゲストのままフォローできるのは30組までです」, SHALL say that the 30 artists followed now carry over to the account and, while HALL and ARENA are on sale, that with an account the fan can follow up to 100 artists with the HALL or ARENA plan, and SHALL offer 「Sign Up」 and 「閉じる」. It SHALL NOT show the plan list, because a guest cannot pay.
 
 #### Scenario: Guest at 30
 
 - **WHEN** the sheet opens for a guest
 - **THEN** it is titled ゲストのままフォローできるのは30組までです and offers Sign Up and 閉じる
+
+### Requirement: The sheet names only the ways to follow that are open
+
+While a bigger plan is on sale, the sheet SHALL say that the fan follows the artist by choosing a bigger plan or unfollowing one; while HALL and ARENA are not on sale (the plan list says when), it SHALL name only unfollowing. The sheet's wording SHALL NOT mention AI.
+
+#### Scenario: Paid plans not on sale
+
+- **WHEN** the sheet opens for a LIVE HOUSE fan, or for a guest, in production while the payment mode is test
+- **THEN** the fan is told to unfollow an artist and not to choose a bigger plan, and the guest is told that the 30 artists carry over and reads neither HALL nor ARENA
