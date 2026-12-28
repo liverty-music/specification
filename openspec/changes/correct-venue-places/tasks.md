@@ -7,6 +7,7 @@ Each code task lands its tests, marked with the scenarios it names.
 - [x] 1.3 In `CreateFromDiscovered`, find the Venue by name before the search, and take for a stored Venue only a place with its listed name (design decision 3). Verify with one usecase test per scenario of the requirements changed or added in `components/usecase/concert/create-from-discovered`; "Removed place does not come back" fails without the change and passes with it (quote both in the PR).
 - [x] 1.4 Use the same order in `Approve`. Verify with one usecase test per scenario of `components/usecase/concert-candidate/approve` "The venue is found or created".
 - [x] 1.5 Merge and release. Read-only in production, verify that the migration is applied, that the server and the workflow worker run the released image, and that the next daily discovery (18:00 Japan time) completes, with fewer place searches than Events in its log. Done 2026-12-28: AtlasMigration Ready at 20261228064749; v1.201.0 ran on the server and the worker (v1.202.0 since 09:41 UTC). The 18:00 run of that day started before the rollout and ended at 18:46 with all 6 `search-concerts` runs SUCCESS: 55 Events and 2 place searches in its log, of which 9 Events and both searches were on the new worker.
+- [ ] 1.6 Found by `/openspec-verify-change`: add the missing test of `components/usecase/concert/create-from-discovered` "Staged at a Venue found by its name". Verify with `python3 scripts/check-scenario-coverage.py correct-venue-places` after the merge.
 
 ## 2. backend: correct the stored places
 
