@@ -70,9 +70,9 @@ Every liveness and startup probe of a container with a `preStop` sleep gets `ter
 - *30 seconds, the present value of the sign-in servers:* rejected. For the servers with a long sleep, the time is spent in the sleep and not in shutting down; the process has the same 2 seconds after SIGTERM either way. The value would only make the outage 20 seconds longer, and it does not keep the 30 seconds of the spec.
 - *1 second, the smallest value allowed:* rejected. `identity` and `series-image-processor` sleep for only 5 seconds, so with 10 they still have 5 seconds to shut down; with 1 they would have 2.
 
-### 2. The rule is tested for every Deployment with a `preStop`, not only those behind a route
+### 2. The rule is tested for every server with a `preStop`, not only those behind a route
 
-The test of cloud-provisioning#976 renders the production overlays and follows every `HTTPRoute` to its Services, but it checks this rule for the zitadel namespace only. It now checks each container with a `preStop` in every Deployment of the rendered overlays (backend, frontend, zitadel): the grace period of its liveness and startup probe plus 2 seconds is at most 15 seconds.
+The test of cloud-provisioning#976 renders the production overlays and follows every `HTTPRoute` to its Services, but it checks this rule for the zitadel namespace only. It now checks each container with a `preStop` in every Deployment, StatefulSet and DaemonSet of the rendered overlays (backend, frontend, zitadel; liverty-music/cloud-provisioning#980 added the last two kinds, which hold no `preStop` today): the grace period of its liveness and startup probe plus 2 seconds is at most 15 seconds.
 
 This includes every Service behind a route, because the same test already demands a `preStop` sleep from those. It also includes `identity` and `series-image-processor`, which no route reaches. A manifest with a `preStop` in another namespace fails the test, so that the rule cannot be bypassed by a new namespace.
 
@@ -100,3 +100,19 @@ The change touches no screen, stored data, payment or sign-in rule, and revertin
 ## Migration Plan
 
 One pull request in cloud-provisioning, live on merge. To roll back, revert it, which replaces the Pods once more.
+
+## Production check
+
+Made on 2026-12-28 after liverty-music/cloud-provisioning#979 was merged at 08:56:22 UTC. All times are UTC. Everything was read-only.
+
+**Rollout.** ArgoCD created the new Pods of the backend and zitadel namespaces at 08:59 and those of the frontend namespace at 09:02 to 09:03. At 09:07:57 no old Pod was left, every container was ready with 0 restarts, and the `backend`, `frontend` and `zitadel` applications were `Synced` and `Healthy`.
+
+**Settings.** All 14 Deployments show 10 on each liveness and startup probe. The `preStop` sleeps and the grace periods of the Pods are those of "The Deployments concerned" (120 / 190 s for the five APIs, 5 / 45 s for `identity` and `series-image-processor`, 90 / 120 s for the web and sign-in servers).
+
+**Warnings while starting.** `fan-api` and `fan-api-candidate` each failed their startup probe once, `zitadel-api` six times and `series-image-processor` its readiness probe once, all before the new process listened. None reached the failure threshold, so nothing was restarted.
+
+**Sign-in.** The uptime check "Sign-in token probe" passed all 187 points from 08:45 to 09:12, and "Hosted Login uptime" all 969.
+
+**Load balancer.** The log has no response with a status of 500 or above from 08:55 to 09:12. The backend services of the five web servers have their access log off, so for them the metric `loadbalancing.googleapis.com/https/request_count` was read from 08:50 to 09:12: no backend service that received requests answered with a 5xx. The same metric shows 8 requests with code 0 and 8 with code 405 to `fan-web` at 08:52, before the merge; the same groups of 8 appear at other times of the previous 24 hours. A web server that received no request in that time (the three consoles and the preview lanes) has no data either way.
+
+**Not checked.** No server was made unhealthy in production, so the stop within 15 seconds rests on the measurement under "What was checked".
