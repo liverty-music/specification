@@ -41,20 +41,21 @@ Every task that implements a spec ships one test for each of its added or change
 
 ## 7. backend: verify findings
 
-- [ ] 7.1 The identity rule counts both start times (entity/event, entity/concert/create, fill-event-start-times, both finds, usecase/concert/create-from-discovered; design "Verify findings"): a new migration replaces the exclusion constraint, and `Approve` compares both times, which also records a replaced start time beside an EventDraft; `Concert.Merge` gives the target no start time a third Event has. Verify on PostgreSQL that a second Event at either time is refused.
-- [ ] 7.2 A listing without a start time keeps a prepared Event private (usecase/concert/create-from-discovered). The test fails on the former code; quote both results in the pull request.
-- [ ] 7.3 Concert.Merge into an Event outside the catalog stores the listed name once; GetAuthored orders by the start time it returns.
-- [ ] 7.4 Tests: `@spec` for every scenario the coverage script lists (`python3 scripts/check-scenario-coverage.py keep-one-event-per-concert`; `@spec-manual` only where no test can run it), and remove the tags of removed scenarios; make "Purchase during the removal" act while RemoveSeries runs, and "Start time corrected", "Refunded order" and the two named-event scenarios assert their THEN.
-- [ ] 7.5 Merge, release, and verify read-only in production that the new constraint is valid and every backend image runs the release.
+- [x] 7.1 The identity rule counts both start times (entity/event, entity/concert/create, fill-event-start-times, both finds, usecase/concert/create-from-discovered; design "Verify findings"): a new migration replaces the exclusion constraint, and `Approve` compares both times, which also records a replaced start time beside an EventDraft; `Concert.Merge` gives the target no start time a third Event has. Verify on PostgreSQL that a second Event at either time is refused.
+- [x] 7.2 A listing without a start time keeps a prepared Event private (usecase/concert/create-from-discovered). The test fails on the former code; quote both results in the pull request.
+- [x] 7.3 Concert.Merge into an Event outside the catalog stores the listed name once; GetAuthored orders by the start time it returns.
+- [x] 7.4 Tests: `@spec` for every scenario the coverage script lists (`python3 scripts/check-scenario-coverage.py keep-one-event-per-concert`; `@spec-manual` only where no test can run it), and remove the tags of removed scenarios; make "Purchase during the removal" act while RemoveSeries runs, and "Start time corrected", "Refunded order" and the two named-event scenarios assert their THEN.
+- [x] 7.5 Merge, release, and verify read-only in production that the new constraint is valid and every backend image runs the release.
 
 ## 8. frontend: verify findings
 
-- [ ] 8.1 The concert editor drops untouched default times when the question first shows after a refused save too; its published-date text matches the added requirement.
-- [ ] 8.2 Admin console: each Artist concerts row names its performers; each artist group of Approved Concerts links to the Artist concerts screen; other rows' Merge is disabled while a merge is in flight.
-- [ ] 8.3 Tests: the two "Publish refused" tests show the event published by another member, and the story scenario "Deactivated Organizer is shown deactivated" is tagged.
-- [ ] 8.4 Merge, release, and verify that production serves the release.
+- [x] 8.1 The concert editor drops untouched default times when the question first shows after a refused save too; its published-date text matches the added requirement.
+- [x] 8.2 Admin console: each Artist concerts row names its performers; each artist group of Approved Concerts links to the Artist concerts screen; other rows' Merge is disabled while a merge is in flight.
+- [x] 8.3 Tests: the two "Publish refused" tests show the event published by another member, and the story scenario "Deactivated Organizer is shown deactivated" is tagged.
+- [x] 8.4 Merge, release, and verify that production serves the release.
+- [x] 8.5 Admin console: each Artist concerts row and the Merge dialog show the start time of the row's Concert (route/artist-concerts, "The start time of the Concert to merge is shown"), and the screen also links back to Approved Concerts. Organizer console: the label of a disabled 別の公演です looks disabled. Merge, release, and verify that production serves the release.
 
 ## 9. specification: close out
 
-- [ ] 9.1 Update the Purpose of every spec marked (Purpose) in the proposal: attribute tables, diagrams and sequence diagrams.
-- [ ] 9.2 **Owner:** approve the archive after reading the page of what shipped.
+- [x] 9.1 Update the Purpose of every spec marked (Purpose) in the proposal: attribute tables, diagrams and sequence diagrams.
+- [x] 9.2 **Owner:** approve the archive after reading the page of what shipped.

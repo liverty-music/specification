@@ -7,12 +7,13 @@ JWT-based authentication for user-specific operations in the backend. This capab
 ## Requirements
 
 ### Requirement: Silent token refresh strategy
-The frontend SHALL refresh access tokens silently at three points, and SHALL
+The frontend SHALL refresh access tokens silently at four points, and SHALL
 NOT run a proactive background renewal timer (`automaticSilentRenew` stays
 disabled): (1) at boot, if the stored access token is already expired; (2) on
 **resume to the foreground** (`visibilitychange` to `visible`), if the stored
-access token is expired or within a small skew window of expiry; (3) reactively,
-when an RPC returns `Unauthenticated`.
+access token is expired or expires within 60 seconds; (3) before an RPC is sent
+(see *Refresh before a request*); (4) reactively, when an RPC returns
+`Unauthenticated`.
 
 **Reactive refresh contract**: when an authenticated caller's RPC returns
 `Unauthenticated`, the app SHALL perform a silent refresh and then **retry the
@@ -22,7 +23,7 @@ single attempt per request: if the retried request also returns
 loop) — it SHALL treat the session as unrecoverable (see *Graceful session
 re-authentication*).
 
-**Single-flight**: all three refresh points, and every concurrent trigger within
+**Single-flight**: all four refresh points, and every concurrent trigger within
 them, SHALL share **one** in-flight refresh so that at most one `signinSilent()`
 runs at a time. This includes the boot-time restore and the reactive interceptor:
 an early RPC that 401s while boot-time restore is still in flight MUST join the
@@ -40,8 +41,7 @@ race. It closes the gap the timer cannot cover — `oidc-client-ts`
 `automaticSilentRenew` abandons renewal once the access token is already expired
 (issue #2012) and browsers throttle background-tab timers, so neither would
 refresh a token that went cold while the tab was idle. Resume-time refresh warms
-the token *before* the user's next action, mirroring the boot-time restore that
-already makes a manual reload recover the session.
+the token *before* the user's next action.
 
 #### Scenario: Boot with valid access token
 - **WHEN** the app boots and the stored access token is not expired
@@ -57,7 +57,7 @@ already makes a manual reload recover the session.
 - **WHEN** the app returns to the foreground (`visibilitychange` to `visible`)
   after an idle period
 - **AND** the stored user is authenticated but the access token is expired or
-  within the skew window of expiry
+  expires within 60 seconds
 - **THEN** the app SHALL perform a single silent refresh before the user's next
   RPC
 - **AND** if it succeeds, subsequent RPCs SHALL use the fresh token with no
@@ -66,15 +66,15 @@ already makes a manual reload recover the session.
   one `signinSilent()` for concurrent triggers)
 
 #### Scenario: Resume with a still-valid access token
-- **WHEN** the app returns to the foreground and the stored access token is not
-  expired and not within the skew window
+- **WHEN** the app returns to the foreground and the stored access token is valid
+  for more than 60 seconds
 - **THEN** the app SHALL NOT trigger a resume-time refresh
 
 #### Scenario: No background timer
 - **WHEN** the access token is about to expire during an active, foreground session
 - **THEN** the app SHALL NOT proactively refresh the token on a timer
-- **AND** the token SHALL be refreshed on the next resume event or the next RPC
-  that receives `Unauthenticated`, whichever comes first
+- **AND** the token SHALL be refreshed on the next resume event or before the
+  next RPC, whichever comes first
 
 #### Scenario: Reactive refresh retries the original request once
 - **WHEN** an authenticated caller's RPC returns `Unauthenticated`
@@ -96,6 +96,64 @@ already makes a manual reload recover the session.
 - **THEN** the app SHALL execute at most one `signinSilent()` call
 - **AND** all waiting callers SHALL observe the result of that single refresh
 
+### Requirement: Refresh before a request
+When an RPC is about to be sent and the stored access token is expired or expires
+within 60 seconds, the frontend SHALL refresh it first and send the RPC with the
+new access token. When Zitadel rejects the refresh token, the session is
+unrecoverable and the RPC SHALL NOT be sent. When the connection cuts the refresh
+off, the RPC SHALL be sent with the stored access token.
+
+#### Scenario: Request with an access token about to expire
+- **WHEN** the app sends several RPCs at once and the stored access token expires
+  in 30 seconds
+- **THEN** the app SHALL refresh the token once
+- **AND** every one of the RPCs SHALL be sent with the new access token
+
+#### Scenario: Refresh token rejected before a request
+- **WHEN** a signed-in user's app sends an RPC and Zitadel rejects the refresh
+  token
+- **THEN** the app SHALL NOT send the RPC
+- **AND** the session SHALL be treated as unrecoverable, also when the caller of
+  the RPC has given up meanwhile
+
+#### Scenario: Refresh before a request cut off by the connection
+- **WHEN** the connection cuts off the refresh before an RPC, and the RPC then
+  returns `Unauthenticated`
+- **THEN** the app SHALL refresh once more and retry the RPC once
+
+### Requirement: Tabs refresh one at a time
+The tabs of an app share the stored session, and its refresh token works once.
+Tabs SHALL refresh one after another, and a tab that waited SHALL use the session
+the other tab stored instead of refreshing again.
+
+#### Scenario: Two tabs need a new access token
+- **WHEN** two tabs of the app send an RPC at the same time and the stored access
+  token expires in 30 seconds
+- **THEN** one tab SHALL refresh the token and the other SHALL use the result
+- **AND** the user SHALL stay signed in in both tabs
+
+### Requirement: When a session is unrecoverable
+A session SHALL be unrecoverable when Zitadel rejects its refresh token, or when a
+retried RPC still returns `Unauthenticated`. Whatever found it so, the app SHALL
+handle it as *Graceful session re-authentication* says. When the connection cuts a
+refresh off, the app SHALL keep the session, and the RPC SHALL fail as retryable.
+
+#### Scenario: Connection cuts off the refresh
+- **WHEN** one or more RPCs return `Unauthenticated` and the connection cuts off
+  the refresh they share
+- **THEN** each of the RPCs SHALL fail, and the user SHALL stay signed in
+
+#### Scenario: Refresh token rejected with no RPC waiting
+- **WHEN** Zitadel rejects the refresh token on return to the foreground, while no
+  RPC is waiting
+- **THEN** the next RPC SHALL route the user to re-authentication
+
+#### Scenario: Page reloaded during a refresh
+- **WHEN** a page reload cuts a refresh off after Zitadel has used the refresh
+  token and before the app has stored the new one
+- **THEN** Zitadel rejects the stored refresh token at the next refresh, and the
+  user SHALL have to sign in again
+
 ### Requirement: Graceful session re-authentication
 The frontend SHALL NOT surface a raw backend authentication error (for example
 the literal string `invalid token: failed to validate token: "exp" not
@@ -107,7 +165,7 @@ state (for example "your session expired — signing you back in") and route the
 user to re-authentication, rather than rendering the transport-level error text.
 
 **Forced-logout cleanup parity**: an involuntary logout triggered by an
-unrecoverable `Unauthenticated` SHALL clear session state the same way a
+unrecoverable session SHALL clear session state the same way a
 voluntary sign-out does — it SHALL publish the same signed-out signal so that
 user-specific caches/stores self-clear. The involuntary and voluntary logout
 paths SHALL NOT diverge in what they clean up (a forced logout MUST NOT leave
@@ -122,11 +180,6 @@ caller that has no session (guest / pre-authentication flows) SHALL NOT trigger 
 silent refresh or a forced logout; the error SHALL propagate to the caller so the
 flow can handle it locally.
 
-**Cross-context note**: the single-flight guard is per browsing context (per
-tab). Concurrent refreshes across separate tabs or a service-worker-reloaded page
-remain possible; they are tolerated (Zitadel rotation causes the loser to simply
-refresh again) and cross-tab leader election is out of scope for this change.
-
 #### Scenario: Recoverable expiry is invisible
 - **WHEN** an RPC returns `Unauthenticated` because the access token expired
 - **AND** a silent refresh succeeds and the retried RPC succeeds
@@ -140,7 +193,7 @@ refresh again) and cross-tab leader election is out of scope for this change.
   re-authentication
 
 #### Scenario: Forced logout clears user data like a voluntary sign-out
-- **WHEN** an unrecoverable `Unauthenticated` forces a logout
+- **WHEN** an unrecoverable session forces a logout
 - **THEN** the app SHALL publish the same signed-out signal a voluntary sign-out
   publishes
 - **AND** user-specific caches/stores SHALL be cleared

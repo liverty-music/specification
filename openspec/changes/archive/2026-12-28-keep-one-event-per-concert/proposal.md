@@ -45,7 +45,7 @@ Production has no Organizer yet, so the change is made before the first one star
 - `components/infrastructure/organizer/web/route/concert-editor`, `components/infrastructure/organizer/web/route/event`, `components/infrastructure/organizer/web/route/concert`: the question, and the end of the conflict at publish.
 - `stories/publish-an-organizer-concert`, `stories/review-concert-candidates`, `stories/discover-new-concerts`, `stories/retire-an-organizer`.
 
-`components/entity/organizer/delete` keeps its requirements: it still checks and removes everything in one step, and after `remove-series` there is only little left. `components/usecase/series/cancel` keeps its requirements; `cancel-events` says what stays.
+`components/entity/organizer/delete` keeps its requirements: it still checks and removes everything in one step, and after `remove-series` there is only little left. `components/usecase/series/cancel` has no delta; at archive its wording was brought in step with `cancel-events`, which says what stays: cancelling a DRAFT Event discards its EventDraft.
 
 No analytics event is needed: no fan action changes. The existing `concert ingest completed` signal already counts what discovery publishes, stages and fills in.
 
