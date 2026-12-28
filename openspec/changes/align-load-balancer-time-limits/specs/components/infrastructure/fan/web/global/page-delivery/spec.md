@@ -8,3 +8,12 @@ The load balancer keeps an idle connection to a web server for 600 seconds and m
 
 - **WHEN** the load balancer asks a web server of any of the four apps for a page on a connection that has been idle for 600 seconds
 - **THEN** the connection is still open and the page is served
+
+### Requirement: A stopping web server finishes its requests
+
+When an instance of the web server of an app (fan, admin, organizer or reception) stops, the load balancer SHALL let the requests it has already sent there finish for up to 30 seconds, and the instance SHALL keep running for at least that long.
+
+#### Scenario: Release while a page loads
+
+- **WHEN** a release replaces a web server's instance while it sends a page or a file
+- **THEN** the browser receives the whole page or file

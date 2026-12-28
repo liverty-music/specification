@@ -17,3 +17,12 @@ When an instance of a sign-in server stops, the load balancer SHALL let the requ
 
 - **WHEN** an upgrade replaces an instance of a sign-in server while it works on a request
 - **THEN** the caller receives the answer of that request
+
+### Requirement: The load balancer records every sign-in request
+
+The load balancer SHALL write a log entry for every request to a sign-in server, with its time, address, status and duration and with the reason when the load balancer ended it.
+
+#### Scenario: Failed login form
+
+- **WHEN** a form of the login page ends in a gateway error
+- **THEN** the load balancer's log has an entry for that request with its status and the reason

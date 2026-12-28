@@ -6,7 +6,7 @@ Every request to Liverty Music passes the Google Cloud load balancer, which has 
 
 ## What Changes
 
-- **Specs**: one capability states the time limits of every server the backend runs behind the load balancer. It takes over the 30-second limit that today is written for the fan API only, and adds: a body that arrives slowly is waited for, one that never finishes is cut off, the server gives up before the load balancer does, an idle connection is kept longer than the load balancer keeps it, and a stopping server finishes its calls.
+- **Specs**: one capability states the time limits of every server the backend runs behind the load balancer. It takes over the 30-second limit that today is written for the fan API only, and adds: a body that arrives slowly is waited for, one that never finishes is cut off, the server gives up before the load balancer does, an idle connection is kept longer than the load balancer keeps it, a stopping server finishes its calls, and the load balancer logs every request.
 - **backend**: no change of behaviour. The tests of backend#1159 get their `@spec` marks, and the webhook server gets a test that a body that never finishes is cut off.
 - **frontend**: the four web servers (fan, admin, organizer, reception) keep an idle connection for 620 seconds instead of 5 minutes.
 - **cloud-provisioning**:
@@ -26,8 +26,8 @@ No screen and no fan action changes, so no analytics event is needed.
 ### Modified Capabilities
 
 - `components/infrastructure/fan/api/server/request-timeout`: removed. Its one requirement moves to the new capability, where it holds for the admin, organizer and reception APIs too.
-- `components/infrastructure/fan/web/global/page-delivery`: the web servers of the four apps keep idle connections longer than the load balancer does.
-- `components/infrastructure/fan/web/global/hosted-login`: the sign-in servers do the same, and finish their requests before they stop.
+- `components/infrastructure/fan/web/global/page-delivery`: the web servers of the four apps keep idle connections longer than the load balancer does, and finish their requests before they stop. The second is in place since November but was never written down.
+- `components/infrastructure/fan/web/global/hosted-login`: the sign-in servers do both, and the load balancer logs their requests.
 
 ## Impact
 

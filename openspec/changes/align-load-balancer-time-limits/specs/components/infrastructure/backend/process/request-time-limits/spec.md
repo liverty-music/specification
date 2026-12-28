@@ -63,3 +63,12 @@ When an instance of an API or of the webhook server stops, the load balancer SHA
 
 - **WHEN** a release replaces an instance while it works on a call or on a webhook event
 - **THEN** the caller receives the answer of that call or event
+
+### Requirement: The load balancer records every request to a backend server
+
+The load balancer SHALL write a log entry for every request to an API or to the webhook server, with its time, address, status and duration and with the reason when the load balancer ended it. Without the entry, nobody can tell whether the server or the load balancer ended a failed request.
+
+#### Scenario: Failed call from the organizer console
+
+- **WHEN** a call from the organizer console ends in a gateway error
+- **THEN** the load balancer's log has an entry for that call with its status and the reason

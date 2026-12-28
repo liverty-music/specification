@@ -75,13 +75,15 @@ The existing `fan/api/server/request-timeout` moves into it. If it stayed, the 3
 
 The web servers' rule goes to `fan/web/global/page-delivery` and names all four apps, as `app-shell` does for the request timeout of the web apps. The sign-in servers' rules go to `fan/web/global/hosted-login`.
 
-### 2. Three rules, checked for every Service a route names
+### 2. Three rules for every Service a route names, and a log for those the specs name
 
 1. The server keeps an idle connection for more than 600 seconds.
 2. If the server limits a request, `timeoutSec` is larger than that limit.
 3. `drainingTimeoutSec` is above 0; the Pod's `preStop` is at least that plus 60 seconds, and its `terminationGracePeriodSeconds` is longer than the `preStop`. The 60 seconds are GKE's estimate of how long the removal takes to reach the load balancer (`add-prod-preview-release`, D9).
 
 A test in cloud-provisioning renders the production manifests, follows every `HTTPRoute` to its Services and checks rules 2 and 3, and rule 1 for the hosted login, whose setting is in this repository. Rule 1 for the APIs and the web servers is tested where their setting is: backend and frontend.
+
+The same test checks that the access log is on for the four APIs with the preview lane, the webhook server and the two sign-in servers, and off for the web servers (decision 5).
 
 D9 already meant rule 3 for "every workload behind the load balancer". It was applied by a list, and the webhook server and Zitadel were not on it. The test therefore starts from the routes and holds no list.
 
@@ -99,7 +101,7 @@ The image starts Next.js's standalone server, which reads the variable in millis
 
 ### 5. The access log is turned on for the three APIs and left off for the web servers
 
-A `GCPBackendPolicy` without a `logging` section turns the log off. That happened to the admin, organizer and reception APIs when they got a policy for draining, and no document says it was intended. Without the log nobody can tell a gateway error from the API's own. The volume is small (about 25,000 requests in 42 days for the three together, by the metric), and the entries hold what the fan API's already do: address, time, method, status and the caller's IP address.
+A `GCPBackendPolicy` without a `logging` section turns the log off. That happened to the admin, organizer and reception APIs when they got a policy for draining, and no document says it was intended. Without the log nobody can tell a gateway error from the API's own, so the log is now a requirement of `request-time-limits` and, for the sign-in servers, of `hosted-login`. The volume is small (about 25,000 requests in 42 days for the three together, by the metric), and the entries hold what the fan API's already do: address, time, method, status and the caller's IP address.
 
 The web servers stay without a log. Their addresses can carry one-time codes in the query (`/verify/callback`, `/auth/callback`), and a log would keep those for 30 days. The webhook server and Zitadel have no policy and therefore write a log today; their new policies keep it on.
 
