@@ -146,6 +146,11 @@ The auth retry interceptor SHALL intercept `Code.Unauthenticated` errors, attemp
 - **AND** on success, each interceptor SHALL retry its original RPC with the new token
 - **AND** when Zitadel rejects the refresh token, the user session SHALL be cleared and the user redirected to `/welcome`
 
+#### Scenario: Connection cuts off a shared refresh
+- **WHEN** one or more RPCs receive `Unauthenticated` and the connection cuts off the refresh they share
+- **THEN** each interceptor SHALL re-throw the error of its RPC
+- **AND** the user session SHALL be kept, without a redirect
+
 #### Scenario: Subsequent expiry after refresh completes
 - **WHEN** a token refresh completes and the singleton promise is cleared
 - **AND** the new access token later expires

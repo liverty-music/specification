@@ -132,6 +132,28 @@ the other tab stored instead of refreshing again.
 - **THEN** one tab SHALL refresh the token and the other SHALL use the result
 - **AND** the user SHALL stay signed in in both tabs
 
+### Requirement: When a session is unrecoverable
+A session SHALL be unrecoverable when Zitadel rejects its refresh token, or when a
+retried RPC still returns `Unauthenticated`. Whatever found it so, the app SHALL
+handle it as *Graceful session re-authentication* says. When the connection cuts a
+refresh off, the app SHALL keep the session, and the RPC SHALL fail as retryable.
+
+#### Scenario: Connection cuts off the refresh
+- **WHEN** one or more RPCs return `Unauthenticated` and the connection cuts off
+  the refresh they share
+- **THEN** each of the RPCs SHALL fail, and the user SHALL stay signed in
+
+#### Scenario: Refresh token rejected with no RPC waiting
+- **WHEN** Zitadel rejects the refresh token on return to the foreground, while no
+  RPC is waiting
+- **THEN** the next RPC SHALL route the user to re-authentication
+
+#### Scenario: Page reloaded during a refresh
+- **WHEN** a page reload cuts a refresh off after Zitadel has used the refresh
+  token and before the app has stored the new one
+- **THEN** Zitadel rejects the stored refresh token at the next refresh, and the
+  user SHALL have to sign in again
+
 ### Requirement: Graceful session re-authentication
 The frontend SHALL NOT surface a raw backend authentication error (for example
 the literal string `invalid token: failed to validate token: "exp" not
@@ -140,12 +162,10 @@ attempt silent recovery (refresh + retry) transparently; a successful recovery
 SHALL be invisible to the user. When recovery is not possible (the refresh token
 itself is expired or invalid), the app SHALL present a neutral, human-readable
 state (for example "your session expired — signing you back in") and route the
-user to re-authentication, rather than rendering the transport-level error text. When the
-connection cuts the refresh off, the app SHALL keep the session, and the RPC fails
-as an ordinary, retryable error.
+user to re-authentication, rather than rendering the transport-level error text.
 
 **Forced-logout cleanup parity**: an involuntary logout triggered by an
-unrecoverable `Unauthenticated` SHALL clear session state the same way a
+unrecoverable session SHALL clear session state the same way a
 voluntary sign-out does — it SHALL publish the same signed-out signal so that
 user-specific caches/stores self-clear. The involuntary and voluntary logout
 paths SHALL NOT diverge in what they clean up (a forced logout MUST NOT leave
@@ -160,10 +180,6 @@ caller that has no session (guest / pre-authentication flows) SHALL NOT trigger 
 silent refresh or a forced logout; the error SHALL propagate to the caller so the
 flow can handle it locally.
 
-**Reload during a refresh**: a page reload can cut off a refresh after Zitadel has
-used the refresh token and before the app has stored the new one. The stored
-refresh token is then spent, and the user has to sign in again.
-
 #### Scenario: Recoverable expiry is invisible
 - **WHEN** an RPC returns `Unauthenticated` because the access token expired
 - **AND** a silent refresh succeeds and the retried RPC succeeds
@@ -176,18 +192,8 @@ refresh token is then spent, and the user has to sign in again.
 - **AND** the app SHALL present a neutral "session expired" state and route to
   re-authentication
 
-#### Scenario: Connection cuts off the refresh
-- **WHEN** an RPC returns `Unauthenticated` and the connection cuts off the silent
-  refresh
-- **THEN** the RPC SHALL fail, and the user SHALL stay signed in
-
-#### Scenario: Refresh token rejected with no RPC waiting
-- **WHEN** Zitadel rejects the refresh token on return to the foreground, while no
-  RPC is waiting
-- **THEN** the next RPC SHALL route the user to re-authentication
-
 #### Scenario: Forced logout clears user data like a voluntary sign-out
-- **WHEN** an unrecoverable `Unauthenticated` forces a logout
+- **WHEN** an unrecoverable session forces a logout
 - **THEN** the app SHALL publish the same signed-out signal a voluntary sign-out
   publishes
 - **AND** user-specific caches/stores SHALL be cleared
