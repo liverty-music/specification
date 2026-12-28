@@ -7,12 +7,17 @@ JWT-based authentication for user-specific operations in the backend. This capab
 ## Requirements
 
 ### Requirement: Silent token refresh strategy
-The frontend SHALL refresh access tokens silently at three points, and SHALL
+The frontend SHALL refresh access tokens silently at four points, and SHALL
 NOT run a proactive background renewal timer (`automaticSilentRenew` stays
 disabled): (1) at boot, if the stored access token is already expired; (2) on
 **resume to the foreground** (`visibilitychange` to `visible`), if the stored
-access token is expired or within a small skew window of expiry; (3) reactively,
-when an RPC returns `Unauthenticated`.
+access token is expired or within a small skew window of expiry; (3) before an
+RPC is sent, if the stored access token is expired or within the skew window;
+(4) reactively, when an RPC returns `Unauthenticated`.
+
+**Refresh before sending**: an RPC that needs a refresh SHALL wait for it and be
+sent with the new access token. When that refresh fails, the RPC SHALL be sent
+with the stored access token, and a refusal is handled as in the reactive case.
 
 **Reactive refresh contract**: when an authenticated caller's RPC returns
 `Unauthenticated`, the app SHALL perform a silent refresh and then **retry the
@@ -22,13 +27,17 @@ single attempt per request: if the retried request also returns
 loop) — it SHALL treat the session as unrecoverable (see *Graceful session
 re-authentication*).
 
-**Single-flight**: all three refresh points, and every concurrent trigger within
+**Single-flight**: all four refresh points, and every concurrent trigger within
 them, SHALL share **one** in-flight refresh so that at most one `signinSilent()`
 runs at a time. This includes the boot-time restore and the reactive interceptor:
 an early RPC that 401s while boot-time restore is still in flight MUST join the
 in-flight refresh rather than start a second, concurrent `signinSilent()`. This
 single-flight guarantee is the direct antidote to the Zitadel refresh-token
 rotation race the disabled background timer was avoiding.
+
+**One tab at a time**: the tabs of an app share the stored session, and its
+refresh token works once. Tabs SHALL refresh one after another, and a tab that
+waited SHALL use the session the other tab stored instead of refreshing again.
 
 **Rationale**: With Zitadel refresh token rotation, a *background timer* running
 concurrently with a service-worker page reload causes both the old and new page
@@ -73,8 +82,20 @@ already makes a manual reload recover the session.
 #### Scenario: No background timer
 - **WHEN** the access token is about to expire during an active, foreground session
 - **THEN** the app SHALL NOT proactively refresh the token on a timer
-- **AND** the token SHALL be refreshed on the next resume event or the next RPC
-  that receives `Unauthenticated`, whichever comes first
+- **AND** the token SHALL be refreshed on the next resume event or before the
+  next RPC, whichever comes first
+
+#### Scenario: Request with an access token about to expire
+- **WHEN** the app sends several RPCs at once and the stored access token is
+  within the skew window of expiry
+- **THEN** the app SHALL refresh the token once
+- **AND** every one of the RPCs SHALL be sent with the new access token
+
+#### Scenario: Two tabs need a new access token
+- **WHEN** two tabs of the app send an RPC at the same time and the stored access
+  token is within the skew window of expiry
+- **THEN** one tab SHALL refresh the token and the other SHALL use the result
+- **AND** the user SHALL stay signed in in both tabs
 
 #### Scenario: Reactive refresh retries the original request once
 - **WHEN** an authenticated caller's RPC returns `Unauthenticated`
@@ -122,10 +143,9 @@ caller that has no session (guest / pre-authentication flows) SHALL NOT trigger 
 silent refresh or a forced logout; the error SHALL propagate to the caller so the
 flow can handle it locally.
 
-**Cross-context note**: the single-flight guard is per browsing context (per
-tab). Concurrent refreshes across separate tabs or a service-worker-reloaded page
-remain possible; they are tolerated (Zitadel rotation causes the loser to simply
-refresh again) and cross-tab leader election is out of scope for this change.
+**Reload during a refresh**: a page reload can cut off a refresh after Zitadel has
+used the refresh token and before the app has stored the new one. The stored
+refresh token is then spent, and the user has to sign in again.
 
 #### Scenario: Recoverable expiry is invisible
 - **WHEN** an RPC returns `Unauthenticated` because the access token expired
