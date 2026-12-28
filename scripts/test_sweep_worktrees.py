@@ -19,6 +19,12 @@ class RegenerableTest(unittest.TestCase):
             with self.subTest(path):
                 self.assertTrue(sweep.REGENERABLE.search(path))
 
+    def test_the_output_of_vitest_can_be_recreated(self):
+        for path in (".vitest/attachments/screenshot.png", ".vitest/blob/blob.json",
+                     ".vitest-attachments/screenshot.png"):
+            with self.subTest(path):
+                self.assertTrue(sweep.REGENERABLE.search(path))
+
     def test_other_ignored_files_count_as_the_only_copy(self):
         for path in (".env", "tmp/notes.md", "sdks/stripe/notes.md",
                      "openspec/.local/", "openspec/.local/openspec-store/openspec/changes/x/tasks.md"):

@@ -9,9 +9,13 @@ The body of an artist's bubble SHALL look like a pale, soft film: see-through at
 - **THEN** the background shows through its centre, its colour is strongest near the edge, and the edge fades into the background without a line
 - **AND** no part of the body is a white highlight
 
+#### Scenario: A tapped bubble flies into the orb
+- **WHEN** a fan taps Vaundy's bubble
+- **THEN** the bubble that swells and then flies into the Discovery Orb has the same body as it had in the field, in the same colour, and is not a solid disc
+
 #### Scenario: A ghost placeholder bubble
 - **WHEN** a cold visit shows ghost placeholder bubbles
-- **THEN** each has the same see-through centre and faded edge in violet, so nothing but the colour and the name changes when an artist takes its place
+- **THEN** each has the same see-through centre and faded edge in violet, fainter than an artist's bubble, so its shape does not change when an artist takes its place
 
 ### Requirement: Bubbles at rest drift
 
@@ -48,6 +52,31 @@ Behind the search bar and the bubbles, the Artists view SHALL show faint shafts 
 - **THEN** the light shafts, the rippling light and the air bubbles are not shown, and they are shown again when the fan returns to the bubble field
 
 ## MODIFIED Requirements
+
+### Requirement: DNA Extraction UI Concept
+The system SHALL provide a gamified artist discovery interface using a "DNA Extraction" metaphor with an interactive orb (glass sphere) UI that collects user preferences, with visual differentiation per artist and onboarding guidance.
+
+#### Scenario: Initial bubble display with Discovery Orb
+- **WHEN** a guest or a signed-in fan opens the Discovery screen
+- **THEN** the system SHALL display artist bubbles in the center area using physics-based animation, as many as "The bubble field's size sets how many bubbles it shows" states
+- **AND** the system SHALL display a "Music Discovery Orb" (glass sphere UI) at the bottom of the screen
+- **AND** the orb SHALL serve as a visual inventory for collected artists
+
+#### Scenario: Per-artist bubble color differentiation
+- **WHEN** artist bubbles are rendered
+- **THEN** each bubble SHALL have a unique gradient in the artist's bubble colours (global/design-tokens "Artist colours"), derived from the artist's name alone
+- **AND** the colors SHALL provide visual variety across the bubble field (not uniform purple)
+
+#### Scenario: Onboarding guidance overlay
+- **WHEN** the Discovery screen is displayed for the first time during onboarding
+- **THEN** the page-help sheet for Discovery SHALL NOT open on its own
+- **AND** the bubble-field guide moment SHALL guide the fan, as "The bubble field's guide moment" states
+- **AND** the onboarding progress SHALL be shown in the page header, as "Onboarding progress in the page header" states
+
+#### Scenario: Background visual depth
+- **WHEN** Discovery's Artists view is displayed
+- **THEN** the background SHALL include the water of "The Artists view looks like it is under water" to create depth
+- **AND** the water SHALL NOT compete with the foreground bubbles and orb for attention
 
 ### Requirement: Physics-Based Bubble Animation
 The system SHALL implement smooth, natural bubble movement using physics simulation. With a field showing 50 bubbles on the frame reference setup, the bubble field SHALL keep a median frame interval of at most 17 ms and a 95th-percentile frame interval of at most 34 ms while the fan does not touch it, and in the 2.5 s after a tap on a bubble no frame SHALL take longer than 200 ms and at most 5 frames SHALL take longer than 50 ms, each as the median of about 5 runs. The frame reference setup is desktop Chrome with GPU rendering, device emulation at a 412 × 1,200 px viewport (where the field shows 50 bubbles) and 4x CPU throttling, on a guest's field of 50 artists, on a computer on mains power. The bounds hold with motion enabled; decorative animations elsewhere on the screen count toward them.
