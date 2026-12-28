@@ -11,13 +11,9 @@ The frontend SHALL refresh access tokens silently at four points, and SHALL
 NOT run a proactive background renewal timer (`automaticSilentRenew` stays
 disabled): (1) at boot, if the stored access token is already expired; (2) on
 **resume to the foreground** (`visibilitychange` to `visible`), if the stored
-access token is expired or within a small skew window of expiry; (3) before an
-RPC is sent, if the stored access token is expired or within the skew window;
-(4) reactively, when an RPC returns `Unauthenticated`.
-
-**Refresh before sending**: an RPC that needs a refresh SHALL wait for it and be
-sent with the new access token. When that refresh fails, the RPC SHALL be sent
-with the stored access token, and a refusal is handled as in the reactive case.
+access token is expired or expires within 60 seconds; (3) before an RPC is sent
+(see *Refresh before a request*); (4) reactively, when an RPC returns
+`Unauthenticated`.
 
 **Reactive refresh contract**: when an authenticated caller's RPC returns
 `Unauthenticated`, the app SHALL perform a silent refresh and then **retry the
@@ -35,10 +31,6 @@ in-flight refresh rather than start a second, concurrent `signinSilent()`. This
 single-flight guarantee is the direct antidote to the Zitadel refresh-token
 rotation race the disabled background timer was avoiding.
 
-**One tab at a time**: the tabs of an app share the stored session, and its
-refresh token works once. Tabs SHALL refresh one after another, and a tab that
-waited SHALL use the session the other tab stored instead of refreshing again.
-
 **Rationale**: With Zitadel refresh token rotation, a *background timer* running
 concurrently with a service-worker page reload causes both the old and new page
 to use the same refresh token, resulting in `RefreshTokenInvalid (400)` and
@@ -49,8 +41,7 @@ race. It closes the gap the timer cannot cover — `oidc-client-ts`
 `automaticSilentRenew` abandons renewal once the access token is already expired
 (issue #2012) and browsers throttle background-tab timers, so neither would
 refresh a token that went cold while the tab was idle. Resume-time refresh warms
-the token *before* the user's next action, mirroring the boot-time restore that
-already makes a manual reload recover the session.
+the token *before* the user's next action.
 
 #### Scenario: Boot with valid access token
 - **WHEN** the app boots and the stored access token is not expired
@@ -66,7 +57,7 @@ already makes a manual reload recover the session.
 - **WHEN** the app returns to the foreground (`visibilitychange` to `visible`)
   after an idle period
 - **AND** the stored user is authenticated but the access token is expired or
-  within the skew window of expiry
+  expires within 60 seconds
 - **THEN** the app SHALL perform a single silent refresh before the user's next
   RPC
 - **AND** if it succeeds, subsequent RPCs SHALL use the fresh token with no
@@ -75,8 +66,8 @@ already makes a manual reload recover the session.
   one `signinSilent()` for concurrent triggers)
 
 #### Scenario: Resume with a still-valid access token
-- **WHEN** the app returns to the foreground and the stored access token is not
-  expired and not within the skew window
+- **WHEN** the app returns to the foreground and the stored access token is valid
+  for more than 60 seconds
 - **THEN** the app SHALL NOT trigger a resume-time refresh
 
 #### Scenario: No background timer
@@ -84,18 +75,6 @@ already makes a manual reload recover the session.
 - **THEN** the app SHALL NOT proactively refresh the token on a timer
 - **AND** the token SHALL be refreshed on the next resume event or before the
   next RPC, whichever comes first
-
-#### Scenario: Request with an access token about to expire
-- **WHEN** the app sends several RPCs at once and the stored access token is
-  within the skew window of expiry
-- **THEN** the app SHALL refresh the token once
-- **AND** every one of the RPCs SHALL be sent with the new access token
-
-#### Scenario: Two tabs need a new access token
-- **WHEN** two tabs of the app send an RPC at the same time and the stored access
-  token is within the skew window of expiry
-- **THEN** one tab SHALL refresh the token and the other SHALL use the result
-- **AND** the user SHALL stay signed in in both tabs
 
 #### Scenario: Reactive refresh retries the original request once
 - **WHEN** an authenticated caller's RPC returns `Unauthenticated`
@@ -116,6 +95,40 @@ already makes a manual reload recover the session.
   in-flight boot-time restore)
 - **THEN** the app SHALL execute at most one `signinSilent()` call
 - **AND** all waiting callers SHALL observe the result of that single refresh
+
+### Requirement: Refresh before a request
+When an RPC is about to be sent and the stored access token is expired or expires
+within 60 seconds, the frontend SHALL refresh it first and send the RPC with the
+new access token. When that refresh fails, the frontend SHALL send the RPC with
+the stored access token.
+
+#### Scenario: Request with an access token about to expire
+- **WHEN** the app sends several RPCs at once and the stored access token expires
+  in 30 seconds
+- **THEN** the app SHALL refresh the token once
+- **AND** every one of the RPCs SHALL be sent with the new access token
+
+#### Scenario: Refresh token rejected before a request
+- **WHEN** the refresh before an RPC fails because Zitadel rejects the refresh
+  token, and the RPC then returns `Unauthenticated`
+- **THEN** the app SHALL NOT refresh again
+- **AND** the session SHALL be treated as unrecoverable
+
+#### Scenario: Refresh before a request cut off by the connection
+- **WHEN** the refresh before an RPC fails because the connection failed, and the
+  RPC then returns `Unauthenticated`
+- **THEN** the app SHALL refresh once more and retry the RPC once
+
+### Requirement: Tabs refresh one at a time
+The tabs of an app share the stored session, and its refresh token works once.
+Tabs SHALL refresh one after another, and a tab that waited SHALL use the session
+the other tab stored instead of refreshing again.
+
+#### Scenario: Two tabs need a new access token
+- **WHEN** two tabs of the app send an RPC at the same time and the stored access
+  token expires in 30 seconds
+- **THEN** one tab SHALL refresh the token and the other SHALL use the result
+- **AND** the user SHALL stay signed in in both tabs
 
 ### Requirement: Graceful session re-authentication
 The frontend SHALL NOT surface a raw backend authentication error (for example
