@@ -16,6 +16,23 @@
 **Reason**: Every stored similar artist has an MBID.
 **Migration**: None.
 
+## MODIFIED Requirements
+
+### Requirement: ListSimilar reports failures
+ArtistUseCase.ListSimilar SHALL return the errors of Artist.Get, Artist.ListSimilar, Artist.ListByMBIDs and Artist.Create unchanged.
+
+#### Scenario: Unknown seed artist
+- **WHEN** no artist has the given id
+- **THEN** ListSimilar fails with NotFound
+
+#### Scenario: Seed unknown to the catalog
+- **WHEN** no similar artists are stored for the seed's mbid
+- **THEN** ListSimilar returns an empty list
+
+#### Scenario: Catalog unavailable
+- **WHEN** Artist.ListSimilar fails with Unavailable
+- **THEN** ListSimilar fails with Unavailable
+
 ## ADDED Requirements
 
 ### Requirement: ListSimilar returns the stored similar artists as registered artists

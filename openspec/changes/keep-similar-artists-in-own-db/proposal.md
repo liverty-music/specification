@@ -30,6 +30,7 @@ The screens, the RPC and its messages stay as they are. No analytics event is ne
 - `components/entity/artist` (Purpose): the relation "an Artist is similar to other Artists", and where similar artists come from.
 - `components/entity/artist/list-similar`: reads the stored lists (Purpose too).
 - `components/entity/artist/list-by-known-names`: removed; nothing calls it any more.
+- `components/entity/artist/create`: a scenario no longer names the removed behavior.
 - `components/usecase/artist/list-similar`: no reuse of an earlier answer, no matching by name (Purpose too).
 - `stories/discover-artists`: similar artists do not depend on another service (Purpose too).
 

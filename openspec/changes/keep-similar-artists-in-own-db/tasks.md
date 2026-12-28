@@ -23,7 +23,7 @@ Each code task lands its tests, one for each scenario it names, annotated `@spec
 
 - [ ] 3.1 Implement Artist.ListSimilar on the stored lists and the copy of the catalog (design decision 5), with the grants for the processes that call it. Verify all scenarios of `components/entity/artist/list-similar` against the test database.
 - [ ] 3.2 Change ArtistUseCase.ListSimilar: no reuse of an earlier answer, no matching by name. Verify all scenarios of `components/usecase/artist/list-similar`.
-- [ ] 3.3 Remove `internal/infrastructure/music/listenbrainz` (the Labs client), `Artist.ListByKnownNames` and, in a migration, the index `idx_artists_known_names`. Verify that a search for `labs.api.listenbrainz.org` finds nothing in the repository.
+- [ ] 3.3 Remove `internal/infrastructure/music/listenbrainz` (the Labs client), `Artist.ListByKnownNames` and, in a migration, the index `idx_artists_known_names`. Let the test of "New artist with aliases" (`components/entity/artist/create`) read the stored names instead. Verify that a search for `labs.api.listenbrainz.org` finds nothing in the repository.
 - [ ] 3.4 Merge and release. Verify in production, for 5 offered artists and for `tuki.`, whose list at Labs is empty, that `ListSimilar` returns artists; that a second call soon after returns those registered by the first; and that the slowest of 5 calls sent at once takes less than 1 second. Record the latencies from the `fan-api` logs in the pull request.
 - [ ] 3.5 Verify in production, as a guest at 390x844 with Playwright, that Discovery shows similar artists after a tap and after a reload with 5 followed artists ("Listening service down" of `stories/discover-artists` follows from 3.3: nothing asks the service).
 

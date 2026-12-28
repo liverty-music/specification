@@ -59,7 +59,7 @@ Ten methods were compared on 5,000 held-out listeners, for Japanese artists: how
 | **this score, strength 0.5** | **19.6%** | **2.5%** |
 | EASE | 19.3% | 2.3% |
 
-Hits follow fame far more than the method, so the simplest one with the wanted balance wins. Swing and iALS were not measured. The numbers (5 plays, 300 artists, 3 shared, 20, 100) are constants in the code; a change of one takes effect with the next dump, or at once after deleting the row of `app.listening_dump_state`.
+Hits follow fame far more than the method, so the simplest one with the wanted balance wins. Swing and iALS were not measured. The numbers (5 plays, 300 artists, 3 shared, 20, 100) are constants in the code, because they are product rules a spec states. A change of one takes effect with the next dump.
 
 `RankSimilar` is a pure function in `internal/entity`. It goes through each artist's listeners and adds up their artists; the full computation took about 30 seconds for all lists in the prototype (sparse matrices).
 
