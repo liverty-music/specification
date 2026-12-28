@@ -35,7 +35,7 @@ Merge nothing of this group before 2.6 is done: a release that holds it needs th
 ## 5. backend: revoke the old privileges
 
 - [x] 5.1 Migration: revoke everything granted directly to the users of service accounts in `app`, `dbos` and `musicbrainz`, the users `zitadel` and `backend-app` included, their default privileges, and what PUBLIC holds on objects and functions there. Verify all scenarios of "A process holds only the database privileges its work uses" with a user that has only its role, and that the owner's personal login still reads. Turn on the check of the test for PUBLIC, default privileges, direct grants and schema `dbos` (design decision 6).
-- [ ] 5.2 Merge. In production, compare the ACLs with the test's expectation, start each CronJob once more, open one screen of each web app that reads and one that writes, and see no refused statement in the log.
+- [x] 5.2 Merge. In production, compare the ACLs with the test's expectation, start each CronJob once more, open one screen of each web app that reads and one that writes, and see no refused statement in the log.
 - [x] 5.3 In a transaction that is rolled back, run a statement outside the work of `venue-coordinates-refresh` under its identity from a one-off Pod. Verify that it is refused and that the alert reaches the admin within 10 minutes ("Statement refused in production").
 
 ## 6. cloud-provisioning: remove backend-app
