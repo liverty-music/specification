@@ -53,6 +53,7 @@ Every task that implements a spec ships one test for each of its added or change
 - [x] 8.2 Admin console: each Artist concerts row names its performers; each artist group of Approved Concerts links to the Artist concerts screen; other rows' Merge is disabled while a merge is in flight.
 - [x] 8.3 Tests: the two "Publish refused" tests show the event published by another member, and the story scenario "Deactivated Organizer is shown deactivated" is tagged.
 - [x] 8.4 Merge, release, and verify that production serves the release.
+- [ ] 8.5 Admin console: each Artist concerts row and the Merge dialog show the start time of the row's Concert (route/artist-concerts, "The start time of the Concert to merge is shown"), and the screen also links back to Approved Concerts. Organizer console: the label of a disabled 別の公演です looks disabled. Merge, release, and verify that production serves the release.
 
 ## 9. specification: close out
 
