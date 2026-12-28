@@ -16,11 +16,11 @@ access token is expired or expires within 60 seconds; (3) before an RPC is sent
 `Unauthenticated`.
 
 **Reactive refresh contract**: when an authenticated caller's RPC returns
-`Unauthenticated`, the app SHALL perform a silent refresh, unless Zitadel has
-rejected the refresh token, and then **retry the original request once** with the
-new access token. The retry is bounded to a
+`Unauthenticated`, the app SHALL perform a silent refresh and then **retry the
+original request once** with the new access token. The retry is bounded to a
 single attempt per request: if the retried request also returns
-`Unauthenticated`, the app SHALL NOT refresh-and-retry again — it SHALL treat the session as unrecoverable (see *Graceful session
+`Unauthenticated`, the app SHALL NOT refresh-and-retry again (no unbounded
+loop) — it SHALL treat the session as unrecoverable (see *Graceful session
 re-authentication*).
 
 **Single-flight**: all four refresh points, and every concurrent trigger within
@@ -99,11 +99,9 @@ the token *before* the user's next action.
 ### Requirement: Refresh before a request
 When an RPC is about to be sent and the stored access token is expired or expires
 within 60 seconds, the frontend SHALL refresh it first and send the RPC with the
-new access token. When that refresh fails, the frontend SHALL send the RPC with
-the stored access token. If the RPC is then refused as `Unauthenticated`:
-
-- after Zitadel rejected the refresh token, the session is unrecoverable;
-- after the connection cut the refresh off, the reactive refresh applies.
+new access token. When Zitadel rejects the refresh token, the session is
+unrecoverable and the RPC SHALL NOT be sent. When the connection cuts the refresh
+off, the RPC SHALL be sent with the stored access token.
 
 #### Scenario: Request with an access token about to expire
 - **WHEN** the app sends several RPCs at once and the stored access token expires
@@ -112,14 +110,15 @@ the stored access token. If the RPC is then refused as `Unauthenticated`:
 - **AND** every one of the RPCs SHALL be sent with the new access token
 
 #### Scenario: Refresh token rejected before a request
-- **WHEN** the refresh before an RPC fails because Zitadel rejects the refresh
-  token, and the RPC then returns `Unauthenticated`
-- **THEN** the app SHALL NOT refresh again
-- **AND** the session SHALL be treated as unrecoverable
+- **WHEN** a signed-in user's app sends an RPC and Zitadel rejects the refresh
+  token
+- **THEN** the app SHALL NOT send the RPC
+- **AND** the session SHALL be treated as unrecoverable, also when the caller of
+  the RPC has given up meanwhile
 
 #### Scenario: Refresh before a request cut off by the connection
-- **WHEN** the refresh before an RPC fails because the connection failed, and the
-  RPC then returns `Unauthenticated`
+- **WHEN** the connection cuts off the refresh before an RPC, and the RPC then
+  returns `Unauthenticated`
 - **THEN** the app SHALL refresh once more and retry the RPC once
 
 ### Requirement: Tabs refresh one at a time
