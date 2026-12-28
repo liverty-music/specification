@@ -22,7 +22,7 @@
 - [x] 3.5 Release; verify in production, signed in as a LIVE HOUSE fan, that the Plan screen shows the 準備中 sentence without buttons and that the three legal pages show the new texts
 - [x] 3.6 Show the card issuer's 3D Secure window above the payment sheet (found in 6.6 on 2026-12-28: Stripe.js opens its window in the top layer only when the page has a `dialog[open]`, and the sheet, a popover, had no `open`); verify a test annotated with "The bank asks for a code" that fails without the fix, then release
 
-- [ ] 3.7 Privacy Policy, ja and en: the email address among the data sent to Stripe and payment emails among the purposes (found in 6.6 on 2026-12-28: Stripe had no address to send receipts or failed-payment emails to), with a new revision date; verify the test of "Stripe disclosed before a plan is paid", and release it no later than 5.6
+- [x] 3.7 Privacy Policy, ja and en: the email address among the data sent to Stripe and payment emails among the purposes (found in 6.6 on 2026-12-28: Stripe had no address to send receipts or failed-payment emails to), with a new revision date; verify the test of "Stripe disclosed before a plan is paid", and release it no later than 5.6
 
 ## 4. cloud-provisioning: Pulumi's own key and the runbooks
 
@@ -40,7 +40,7 @@
 - [x] 5.4 Owner: approve the deletion in this session, from the counts by table; then merge, and verify read-only that AtlasMigration is ready, that no row holds a sandbox id (the query of the runbook's step 2 returns 0 for every table)
 - [x] 5.5 Owner: in the admin console deactivate, then delete the Organizer "E2E Test", after the session has checked that no scheduled test in production uses it; verify read-only that `organizers` is empty and that no sale is open
 
-- [ ] 5.6 Give the fan's email address to Stripe when a subscription starts, and remove it from the Customer when the account is deleted; verify tests of the new scenarios of set-customer-email, end-subscriptions and Subscribe, the nightly restricted-key test against the sandbox, then release
+- [x] 5.6 Give the fan's email address to Stripe when a subscription starts, and remove it from the Customer when the account is deleted; verify tests of the new scenarios of set-customer-email, end-subscriptions and Subscribe, the nightly restricted-key test against the sandbox, then release
 
 ## 6. cloud-provisioning: switch to live (after 1.2 is approved and 2 to 5 are done)
 
@@ -48,7 +48,7 @@
 - [x] 6.2 Owner: create the three live restricted keys with access policies and store them in ESC from files
 - [x] 6.3 Prepare the Kubernetes pull request (`STRIPE_MODE=live`, `pk_live_…`; liverty-music/cloud-provisioning#948) and the pull request with the live `stripeDefaultPaymentMethodConfigurationId` (liverty-music/cloud-provisioning#947); merge the latter only once the live keys are in ESC and its preview passes, right before 6.4. A test keeps the former from merging with the sandbox's plan ids (liverty-music/cloud-provisioning#949)
 - [x] 6.4 Owner: unprotect the webhook endpoint and run the prod `pulumi up` from a preview that shows exactly the seven replacements of the runbook
-- [ ] 6.5 Put the new Price and billing portal ids into the Kubernetes pull request and merge it at once; verify read-only that every backend Pod started with `STRIPE_MODE=live` and that the Plan screen offers HALL and ARENA
+- [x] 6.5 Put the new Price and billing portal ids into the Kubernetes pull request and merge it at once; verify read-only that every backend Pod started with `STRIPE_MODE=live` and that the Plan screen offers HALL and ARENA
 - [ ] 6.6 Owner: buy HALL with a real card, open the billing page, change to ARENA, return to LIVE HOUSE, then refund and cancel in the Dashboard; verify that the fan's plan followed each step, that the webhook deliveries are all 2xx, that a receipt in Japanese arrived and that the card statement name is right
 - [ ] 6.7 Owner: delete the production webhook endpoint in the sandbox, then cancel the two subscriptions there at once, and rename the sandbox to `staging`; record the live settings and the date in the runbook's table
 
