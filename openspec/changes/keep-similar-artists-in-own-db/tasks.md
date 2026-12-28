@@ -14,9 +14,9 @@ Each code task lands its tests, one for each scenario it names, annotated `@spec
 
 ## 2. cloud-provisioning: the CronJob
 
-- [ ] 2.1 Pulumi: add `listenbrainz-import` to `BACKEND_JOBS` and to the alert's workloads, and to the connection budget in `postgres.ts`; extend the unit test of the database roles. Verify with `pulumi preview` that only the job's identity is created and the alert updated. Merge.
+- [x] 2.1 Pulumi: add `listenbrainz-import` to `BACKEND_JOBS` and to the alert's workloads, and to the connection budget in `postgres.ts`; extend the unit test of the database roles. Verify with `pulumi preview` that only the job's identity is created and the alert updated. Merge.
 - [ ] 2.2 **Owner:** run the production `pulumi up` for 2.1.
-- [ ] 2.3 Add `k8s/namespaces/backend/base/cronjob/listenbrainz-import/` (schedule `0 17 * * *`, `concurrencyPolicy: Forbid`, `backoffLimit: 0`, memory request from the peak of 1.6 plus 25%), the prod overlay pinned to the release of 1.7, a coherent dev overlay, and the image in `bump-prod-pin.yml`. Verify that `kustomize build` renders both overlays. Merge and see ArgoCD sync it.
+- [x] 2.3 Add `k8s/namespaces/backend/base/cronjob/listenbrainz-import/` (schedule `0 17 * * *`, `concurrencyPolicy: Forbid`, `backoffLimit: 0`, memory request from the peak of 1.6 plus 25%), the prod overlay pinned to the release of 1.7, a coherent dev overlay, and the image in `bump-prod-pin.yml`. Verify that `kustomize build` renders both overlays. Merge and see ArgoCD sync it.
 - [ ] 2.4 Start the job once by hand in production. Verify that it succeeds, that `app.listening_dump_state` names the newest dump and about 130,000 lists exist, and that the database's CPU and memory return to their usual level. Start it again and see it read no dump. Record the run time, the job's peak memory and the table's size in the pull request.
 
 ## 3. backend: read the own lists (release 2, after 2.4)
