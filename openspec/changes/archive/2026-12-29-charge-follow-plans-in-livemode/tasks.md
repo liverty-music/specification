@@ -66,10 +66,10 @@
 - [x] 8.6 frontend: allow in the Content Security Policy every host Stripe.js and Link need; verify a real card form, a 3D Secure payment and a declined card against a sandbox in a browser without a policy violation
 - [x] 8.7 frontend: release right after 8.4; check the Plan screen in production
 - [x] 8.8 cloud-provisioning: subscribe the webhook endpoint to `radar.early_fraud_warning.created`, alert an admin of a disputed plan payment, and describe in the runbooks what the admin then does and how the signing secret is replaced; verify unit tests and a prod preview that replaces no Stripe resource
-- [ ] 8.9 Owner: run the prod `pulumi up`; turn on the expiring-card email and "Request 3D Secure for Billing payments that match Radar rules" in the live Dashboard, after 8.7
+- [x] 8.9 Owner: run the prod `pulumi up`; turn on the expiring-card email and "Request 3D Secure for Billing payments that match Radar rules" in the live Dashboard, after 8.7
 - [x] 8.10 specification: record the ticket-side gaps the comparison with Stripe's guides found in `payments-legal-compliance`
 
 ## 7. specification: the ticket gate
 
 - [x] 7.1 Confirm that `payments-legal-compliance` still names, as its last step, what opens ticket sales after this change: PaymentIntents, Transfers, Refunds, Disputes and Connect permissions for the backend key, Connect turned on, and the first Organizer created only then
-- [ ] 7.2 With the archive, move the Pending break of the diagram in `components/usecase/follow-plan/sync` below the `User.Get` step and its EndSubscriptions break, as its delta says (`openspec archive` does not touch a diagram); verify that the diagram and the requirements agree
+- [x] 7.2 With the archive, move the Pending break of the diagram in `components/usecase/follow-plan/sync` below the `User.Get` step and its EndSubscriptions break, as its delta says (`openspec archive` does not touch a diagram); verify that the diagram and the requirements agree

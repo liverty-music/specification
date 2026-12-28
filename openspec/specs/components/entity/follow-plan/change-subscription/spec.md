@@ -8,14 +8,14 @@ Moves a paid subscription to another tier at the payment provider: a bigger tier
 ### Requirement: ChangeSubscription moves the subscription between tiers
 
 Given a change id, a provider subscription id, its current tier, a requested tier and optionally a quote time, ChangeSubscription SHALL replace any scheduled move or end with the requested change, so at most one change is ever scheduled:
-- for a bigger tier, move the subscription to it at once, charge the fan's saved card the difference for the rest of the current period, and withdraw a scheduled change only once that charge succeeded. With a quote time, the difference is computed as of that time, so the charge equals what PreviewSubscriptionChange quoted for it; a quote time before the current period began fails with Aborted, changing nothing;
+- for a bigger tier, charge the fan's saved card the difference for the rest of the current period and, once it is paid, move the subscription at once and withdraw a scheduled change. With a quote time, the difference is computed as of that time, so the charge equals what PreviewSubscriptionChange quoted for it; a quote time before the current period began fails with Aborted, changing nothing;
 - for a smaller paid tier, schedule the subscription to move to it when the current period ends;
 - for LiveHouse, schedule the subscription to end when the current period ends;
 - for the current tier, withdraw any scheduled move or end.
 
 The change id names one change: repeating the call with the same change id SHALL NOT charge the fan a second time, also when the answer to the first call was lost.
 
-It SHALL fail with FailedPrecondition, changing nothing, when the charge for a bigger tier is declined or needs the fan to confirm it, with NotFound when the subscription does not exist or has ended, and with Unavailable when the payment provider cannot be reached.
+It SHALL fail with NotFound when the subscription does not exist or has ended, and with Unavailable when the payment provider cannot be reached.
 
 #### Scenario: Hall to Arena
 
@@ -65,4 +65,33 @@ It SHALL fail with FailedPrecondition, changing nothing, when the charge for a b
 #### Scenario: Card declined
 
 - **WHEN** a Hall subscription is changed to Arena and the card is declined
-- **THEN** ChangeSubscription fails with FailedPrecondition and the subscription stays at Hall with any earlier scheduled change still in place
+- **THEN** ChangeSubscription succeeds, the subscription stays at Hall with any earlier scheduled change still in place, and the charge waits for the fan's payment
+
+### Requirement: An upgrade the saved card does not pay waits for the fan
+
+When the saved card is declined or needs the fan's authentication, ChangeSubscription to a bigger tier SHALL succeed with the subscription left at its tier and the charge waiting for the fan's payment. Paying it SHALL move the subscription as a paid upgrade does, and a card entered for it SHALL become the saved card. The waiting charge SHALL lapse after 23 hours, and a later change of the subscription SHALL void it, so at most one charge waits.
+
+#### Scenario: The bank asks for authentication
+
+- **WHEN** a Hall subscription scheduled to end is changed to Arena and the card issuer asks the fan to authenticate
+- **THEN** the subscription stays at Hall and scheduled to end, and the charge waits for the fan's payment
+
+#### Scenario: Paid with another card
+
+- **WHEN** the saved card was declined for Arena and the fan pays the waiting charge with another card
+- **THEN** the subscription is at Arena, the difference is charged once, and the other card is the saved card
+
+#### Scenario: Asked again while a charge waits
+
+- **WHEN** a charge for Arena waits and the subscription is changed to Arena again
+- **THEN** the first charge can no longer be paid and only the new one can
+
+#### Scenario: Returned to LiveHouse while a charge waits
+
+- **WHEN** a charge for Arena waits and the subscription is changed to LiveHouse
+- **THEN** the charge can no longer be paid and the subscription ends with its period
+
+#### Scenario: Current tier chosen while a charge waits
+
+- **WHEN** a charge for Arena waits and the subscription is changed to Hall, its current tier
+- **THEN** the charge can no longer be paid and the subscription renews at Hall
