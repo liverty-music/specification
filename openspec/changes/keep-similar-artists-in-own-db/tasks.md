@@ -4,12 +4,12 @@ Each code task lands its tests, one for each scenario it names, annotated `@spec
 
 ## 1. backend: the import job (release 1)
 
-- [ ] 1.1 Migration: `app.artist_similar_mbids` and `app.listening_dump_state` (design decision 1, also in `schema.sql`, with comments), and the role `listenbrainz_import` with the grants its code uses. Verify that `atlas migrate diff` reports no difference and that the database privilege test passes with the new process.
-- [ ] 1.2 Implement Artist.RankSimilar as a pure function (design decision 3). Verify all scenarios of `components/entity/artist/rank-similar`.
-- [ ] 1.3 Implement Artist.GetPublishedListeningDump and Artist.ReadListeningDump over the dump site (design decision 2), keeping no listener id beyond the run. Verify all scenarios of `get-published-listening-dump` and `read-listening-dump` against a local HTTP server and a small archive, and that the connection is closed once the all-time artist statistics end.
-- [ ] 1.4 Implement Artist.GetAppliedListeningDump and Artist.ReplaceSimilar (design decision 4). Verify all scenarios of `get-applied-listening-dump` and `replace-similar` against the test database.
-- [ ] 1.5 Implement ArtistUseCase.ImportSimilar, `cmd/job/listenbrainz-import` and its wiring, and add the image to `deploy.yml`. Verify all scenarios of `components/usecase/artist/import-similar` with the behaviors mocked.
-- [ ] 1.6 Run the job locally on the newest real dump, against the local database. Verify that the counts are within 5% of design "Context", that ELLEGARDEN's list has the HIATUS before Linkin Park, and that a second run reads no dump. Record the run time and the peak memory in the pull request.
+- [x] 1.1 Migration: `app.artist_similar_mbids` and `app.listening_dump_state` (design decision 1, also in `schema.sql`, with comments), and the role `listenbrainz_import` with the grants its code uses. Verify that `atlas migrate diff` reports no difference and that the database privilege test passes with the new process.
+- [x] 1.2 Implement Artist.RankSimilar as a pure function (design decision 3). Verify all scenarios of `components/entity/artist/rank-similar`.
+- [x] 1.3 Implement Artist.GetPublishedListeningDump and Artist.ReadListeningDump over the dump site (design decision 2), keeping no listener id beyond the run. Verify all scenarios of `get-published-listening-dump` and `read-listening-dump` against a local HTTP server and a small archive, and that the connection is closed once the all-time artist statistics end.
+- [x] 1.4 Implement Artist.GetAppliedListeningDump and Artist.ReplaceSimilar (design decision 4). Verify all scenarios of `get-applied-listening-dump` and `replace-similar` against the test database.
+- [x] 1.5 Implement ArtistUseCase.ImportSimilar, `cmd/job/listenbrainz-import` and its wiring, and add the image to `deploy.yml`. Verify all scenarios of `components/usecase/artist/import-similar` with the behaviors mocked.
+- [x] 1.6 Run the job locally on the newest real dump, against the local database. Verify that the counts are within 5% of design "Context", that ELLEGARDEN's list has the HIATUS before Linkin Park, and that a second run reads no dump. Record the run time and the peak memory in the pull request.
 - [ ] 1.7 Merge and release. Verify read-only in production that the migration is applied, both tables are empty and the role exists. Tell cloud-provisioning the release tag and the peak memory of 1.6.
 
 ## 2. cloud-provisioning: the CronJob

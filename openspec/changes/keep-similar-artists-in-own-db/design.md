@@ -18,6 +18,23 @@ Measured on 2026-12-28 with the dump of 2026-12-15:
 | mean length of a list, cut at 100 | 83 |
 | of the first 50 similar artists of an offered artist: not registered yet, registered but ended | 41%, 6% |
 
+What the dump of 2026-12-15 also showed, and the reader handles:
+
+- A listener's statistics can name one MBID twice (two names of one artist): 12 of the first 833 listeners. The plays are added up, so one person counts once for an artist.
+- About 1 in 9 entries has no MBID and is left out.
+
+The job of release 1 run locally on the same dump (task 1.6):
+
+| what | value |
+|---|---|
+| listeners read, artists in them, lists | 101,313, 702,561, 132,235 |
+| mean and longest length of a list, empty lists | 83.48, 100, 56 |
+| table size | 204 MB |
+| run time and peak memory | 33 min 42 s, 1,182 MB RSS (1.13 GiB) |
+| a second run | 2 s, read no dump, 60 MB RSS |
+
+The run was slower than the 11 minutes above because the dump site sent about 0.4 MB/s at the time (also measured with `curl`); the job used 4 min of CPU.
+
 ## Goals / Non-Goals
 
 **Goals:** a fan's request reaches only our own database; the lists follow each new dump without anyone's work; the lists are the ones the owner saw and chose.
@@ -36,7 +53,7 @@ One array instead of a join table with a position: a list is always read and rep
 
 ### 2. The job reads only the head of the statistics archive
 
-The archive (`listenbrainz-statistics-dump-<id>.tar.zst`) is streamed through zstd (`github.com/klauspost/compress`, already an indirect dependency) and tar until `artists_all_time.jsonl` ends, then the connection is closed. Nothing is written to disk. A dump is complete when the archive's `.sha256` file is listed.
+The archive (`listenbrainz-statistics-dump-<id>.tar.zst`) is streamed through zstd (`github.com/klauspost/compress`, already an indirect dependency) and tar until `artists_all_time.jsonl` ends, then the request is cancelled and its body closed, which ends the download. Nothing is written to disk. A download that sends nothing for 2 minutes, or a directory listing that takes 30 seconds, fails the run with Unavailable; it is not resumed, the next day's run starts again. A dump is complete when the archive's `.sha256` file is listed.
 
 - *The published checksum cannot be verified*, because it covers the whole archive. Instead the job requires the full length the tar header announces, every line to parse, and at least 95% of the previous dump's listeners.
 - *Alternatives.* The dump of single plays (118.7 GB) would allow counting plays of one session, as Labs does, for 160 times the download. Asking Labs for all artists in advance keeps the dependency and its empty lists.
@@ -65,7 +82,9 @@ Hits follow fame far more than the method, so the simplest one with the wanted b
 
 ### 4. The lists are replaced in one transaction
 
-`ReplaceSimilar` locks `app.listening_dump_state` (`SHARE ROW EXCLUSIVE`, which also covers the table without a row), checks that the applied dump is not newer, deletes the lists, copies the new ones in and stores the state. The state table is what every writer locks, so two runs cannot interleave. `TRUNCATE` would be faster but blocks every reader until the commit. Nearly every list changes with each dump, so comparing rows first would save nothing.
+`ReplaceSimilar` takes a transaction-level advisory lock, checks that the applied dump is not newer, deletes the lists, copies the new ones in and stores the state. Every writer takes the lock, so two runs cannot interleave, also before `app.listening_dump_state` has its row; readers take no lock. `TRUNCATE` would be faster but blocks every reader until the commit. Nearly every list changes with each dump, so comparing rows first would save nothing.
+
+*Not `LOCK TABLE app.listening_dump_state`:* `SHARE ROW EXCLUSIVE` needs `UPDATE` or `DELETE` on the whole table, more than the job's writes need, and the database privilege test cannot plan the statement.
 
 ### 5. ListSimilar joins the lists with the copy of the catalog
 
@@ -77,7 +96,7 @@ When no dump was ever applied, ListSimilar fails with Unavailable instead of ret
 
 ### 6. The job has its own identity and schedule
 
-`listenbrainz-import` gets its own image, service account, database user and role `listenbrainz_import`, like the other jobs. It runs at 17:00 UTC (02:00 in Japan), an hour before `musicbrainz-import`, so its one database connection overlaps only with `sales-reminders`. A failed run logs an error, which pages an admin through the existing alert for jobs, and the next day's run tries again.
+`listenbrainz-import` gets its own image, service account, database user and role `listenbrainz_import`, like the other jobs. It runs at 17:00 UTC (02:00 in Japan), an hour before `musicbrainz-import`, so its one database connection overlaps only with `sales-reminders`. A failed run logs an error, which pages an admin through the existing alert for jobs, and the next day's run tries again. The download site's speed varies, so the CronJob's `activeDeadlineSeconds` is 10800, about five times the slowest run measured, because a run that reaches the deadline ends without an alert.
 
 ### 7. How it ships
 
@@ -90,7 +109,7 @@ When no dump was ever applied, ListSimilar fails with Unavailable instead of ret
 - **Fewer hits than Labs (19.6% against 22.4%)** → the owner's choice, in exchange for fewer repeated famous names.
 - **On the first view of a seed about half of the 50 are not offered yet** → they are registered by that call and appear on the next one once verified. A tap that asks for 30 gets about 26 the first time. Labs has the same effect today.
 - **An artist new to ListenBrainz waits for the next dump** → Discovery shows the artists of ListTop meanwhile.
-- **The database is small (db-f1-micro)** → about 180 MB is written for each dump, and the table takes up to twice that until vacuum. The disk has 10 GB. The first production run measures the time, the memory and the CPU.
+- **The database is small (db-f1-micro)** → about 200 MB is written for each dump, and the table takes up to twice that until vacuum. The disk has 10 GB. The first production run measures the time, the memory and the CPU.
 
 ## Migration Plan
 
