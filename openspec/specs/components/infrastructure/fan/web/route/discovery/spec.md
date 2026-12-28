@@ -27,9 +27,9 @@ The system SHALL provide a gamified artist discovery interface using a "DNA Extr
 - **AND** the onboarding progress SHALL be shown in the page header, as "Onboarding progress in the page header" states
 
 #### Scenario: Background visual depth
-- **WHEN** the Artist Discovery screen is displayed
-- **THEN** the background SHALL include subtle visual elements (e.g., particle field, starfield, or animated gradient) to create depth
-- **AND** these elements SHALL NOT compete with the foreground bubbles and orb for attention
+- **WHEN** Discovery's Artists view is displayed
+- **THEN** the background SHALL include the water of "The Artists view looks like it is under water" to create depth
+- **AND** the water SHALL NOT compete with the foreground bubbles and orb for attention
 
 ### Requirement: Bubble Burst On Tap
 When a user taps an artist bubble, the system SHALL play a burst effect that makes the bubble visibly pop in place before the absorption-into-orb animation continues, providing tactile "pop" feedback while preserving the orb color-injection metaphor.
@@ -111,7 +111,7 @@ Each search result item SHALL use the entire row as the interactive tap area, re
 ---
 
 ### Requirement: Physics-Based Bubble Animation
-The system SHALL implement smooth, natural bubble movement using physics simulation. With a field showing 50 bubbles on the frame reference setup, the bubble field SHALL keep a median frame interval of at most 17 ms and a 95th-percentile frame interval of at most 34 ms while the fan does not touch it, and in the 2.5 s after a tap on a bubble no frame SHALL take longer than 200 ms and at most 5 frames SHALL take longer than 50 ms, each as the median of about 5 runs. The frame reference setup is a real Android phone running Chrome (the owner's own phone), connected for remote debugging, on a guest's field of 50 artists in a field that shows 50 bubbles, with no CPU throttling. The device, its Android version and its Chrome version are recorded with each measurement. The bounds hold with motion enabled; decorative animations elsewhere on the screen count toward them.
+The system SHALL implement smooth, natural bubble movement using physics simulation. With a field showing 50 bubbles on the frame reference setup, the bubble field SHALL keep a median frame interval of at most 17 ms and a 95th-percentile frame interval of at most 34 ms while the fan does not touch it, and in the 2.5 s after a tap on a bubble no frame SHALL take longer than 200 ms and at most 5 frames SHALL take longer than 50 ms, each as the median of about 5 runs. The frame reference setup is desktop Chrome with GPU rendering, device emulation at a 412 × 1,200 px viewport (where the field shows 50 bubbles) and 4x CPU throttling, on a guest's field of 50 artists, on a computer on mains power. The bounds hold with motion enabled; decorative animations elsewhere on the screen count toward them.
 
 #### Scenario: Realistic bubble physics
 - **WHEN** artist bubbles are displayed
@@ -131,7 +131,8 @@ The system SHALL implement smooth, natural bubble movement using physics simulat
 
 #### Scenario: Bubbles at rest stay where they are
 - **WHEN** the bubbles have come to rest and the fan does not touch the field
-- **THEN** no bubble moves until the field changes or the canvas is resized
+- **THEN** no bubble's resting place moves until the field changes or the canvas is resized
+- **AND** any movement the fan still sees is the drift around that place ("Bubbles at rest drift")
 
 #### Scenario: Field change wakes the bubbles at rest
 - **WHEN** a bubble is removed from or added to a field whose bubbles are at rest
@@ -1544,3 +1545,54 @@ When Discovery draws a field for the first time on a visit (the ghost bubbles of
 #### Scenario: Reduced motion
 - **WHEN** the fan has asked for reduced motion and opens Discovery with no cached field
 - **THEN** each bubble fades in over at most 100 ms, without moving or growing
+
+### Requirement: Artist bubbles look like soft foam
+
+The body of an artist's bubble SHALL look like a pale, soft film: see-through at its centre, where at most 25% of the background is covered, strongest between 85% and 100% of its radius, and faded out to nothing within 10% beyond the radius. It SHALL be the same in every direction from its centre, with no highlight, no reflection and no outline. A ghost placeholder bubble SHALL have the same shape in its own violet.
+
+#### Scenario: An artist's bubble
+- **WHEN** Discovery shows Vaundy's bubble
+- **THEN** the background shows through its centre, its colour is strongest near the edge, and the edge fades into the background without a line
+- **AND** no part of the body is a white highlight
+
+#### Scenario: A tapped bubble flies into the orb
+- **WHEN** a fan taps Vaundy's bubble
+- **THEN** the bubble that swells and then flies into the Discovery Orb has the same body as it had in the field, in the same colour, and is not a solid disc
+
+#### Scenario: A ghost placeholder bubble
+- **WHEN** a cold visit shows ghost placeholder bubbles
+- **THEN** each has the same see-through centre and faded edge in violet, fainter than an artist's bubble, so its shape does not change when an artist takes its place
+
+### Requirement: Bubbles at rest drift
+
+While Animation is on (route/settings "The fan can stop the decorative motion"), every bubble, a ghost placeholder included, SHALL drift slowly and endlessly around its place, at most 6 px away on each axis, neighbours moving nearly together, its body stretching by at most 2%. While Animation is off, it SHALL be round and at its place. A tap SHALL act on the bubble shown under the finger, and what follows SHALL start where that bubble is shown.
+
+#### Scenario: The fan only watches
+- **WHEN** the bubbles have come to rest, Animation is on and the fan does not touch the field for 60 s
+- **THEN** every bubble keeps moving, and none is ever more than 6 px from its resting place on either axis
+- **AND** a bubble's width and height never differ from its resting size by more than 2%, and its name is not stretched
+
+#### Scenario: Animation off
+- **WHEN** the bubbles have come to rest and Animation is off
+- **THEN** no bubble moves or stretches until the field changes or the canvas is resized
+
+#### Scenario: Tap on a drifting bubble
+- **WHEN** a bubble is shown 6 px to the right of its resting place and the fan taps it just inside its right edge
+- **THEN** that artist is followed, and the burst starts where the bubble was shown
+
+### Requirement: The Artists view looks like it is under water
+
+Behind the search bar and the bubbles, the Artists view SHALL show faint shafts of light from above, the rippling light of a water surface, strongest at the top, and a few tiny rising air bubbles. All three SHALL move slowly while Animation is on (route/settings "The fan can stop the decorative motion"), stand still while it is off, and take no tap. The search results and the Concerts view SHALL be shown without them, so that nothing moves behind their text.
+
+#### Scenario: The bubble field is shown
+- **WHEN** the fan opens Discovery's Artists view with Animation on
+- **THEN** the light shafts sway, the rippling light moves and the air bubbles rise, behind the bubbles and the search bar
+- **AND** a tap on them reaches the bubble field
+
+#### Scenario: Water with Animation off
+- **WHEN** the fan opens Discovery's Artists view with Animation off
+- **THEN** the light shafts, the rippling light and the air bubbles are shown and stand still
+
+#### Scenario: Search and the Concerts view
+- **WHEN** the fan searches, or switches to the Concerts view
+- **THEN** the light shafts, the rippling light and the air bubbles are not shown, and they are shown again when the fan returns to the bubble field

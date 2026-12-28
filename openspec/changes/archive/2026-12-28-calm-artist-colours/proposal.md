@@ -13,7 +13,8 @@ The owner tuned the colours, the look of the bubbles, their motion and the backg
 - **Bubble motion.** Bubbles at rest drift within 6 px of their place without end.
 - **Discovery's background.** The Artists view looks like it is under water: light shafts, the rippling light of the surface and tiny rising air bubbles replace the twinkling stars. Search results and the Concerts view keep a plain background.
 - **Animation setting.** The switch in Settings also stops the drift and the water, and its description names Discovery.
-- **Unchanged.** The light of a matched card (its border, glow and beam, and the laser beam) stays exactly as it is, and so do the stage header's solid colours and the lime date text, all by the owner's choice. So do the magenta-to-blue brand gradient, the Righteous headings, the virtual ticket's paper and inks, and the stage colour tokens.
+- **A matched card's light.** The glow around a matched card is softer, at 50% alpha or lower, and the laser beam down to it takes the card's own colours. The owner asked for both after looking at the first preview.
+- **Unchanged.** A matched card's border, the beam inside it and its glowing name stay exactly as they are, and so do the stage header's solid colours and the lime date text, all by the owner's choice. So do the magenta-to-blue brand gradient, the Righteous headings, the virtual ticket's paper and inks, and the stage colour tokens.
 
 The same set of colours draws the Tier view, the tier list image and the live lineup images, so they change with Discovery and the Timetable.
 
