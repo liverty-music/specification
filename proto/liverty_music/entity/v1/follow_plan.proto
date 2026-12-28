@@ -80,6 +80,11 @@ message FollowPlan {
     (google.api.field_behavior) = OUTPUT_ONLY,
     (buf.validate.field).repeated.max_items = 100
   ];
+
+  // Whether the fan can open the payment provider's billing page, to update the
+  // card or read receipts. True from the moment the fan first starts paying,
+  // and still true after the plan returns to LIVE_HOUSE.
+  bool billing_page_available = 6 [(google.api.field_behavior) = OUTPUT_ONLY];
 }
 
 // FollowPlanQuote is what moving to a bigger tier costs at one moment: what is

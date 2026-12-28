@@ -7,6 +7,7 @@ An Organizer authors a concert for an Artist it represents, edits it while it is
 ```mermaid
 eventmodeling
 tf 01 ui Member_ConcertEditor
+rf 11 rmo ConcertUseCase_ListByPlace ->> 01
 tf 02 cmd SeriesUseCase_Create
 tf 03 cmd SeriesUseCase_Update
 rf 04 ui Member_Concert
@@ -34,11 +35,22 @@ A concert created with SeriesUseCase.Create and edited with SeriesUseCase.Update
 
 ### Requirement: Published concert takes over discovered data
 
-When a published PUBLIC concert's performance matches a discovered Concert's slot, that Concert SHALL become part of the Organizer's Series with its id kept, and SHALL NOT be announced to followers again.
+When the performance an Organizer prepares is one fans already see as a discovered Concert, the member SHALL be able to confirm it with SeriesUseCase.Create or SeriesUseCase.Update, and from then on there SHALL be one Concert. Until it is published, fans SHALL see only what discovery found, whether before or after the Organizer began. When a PUBLIC concert is published, the same Concert SHALL become part of the Organizer's Series with its id kept, and SHALL NOT be announced to followers again.
 
 #### Scenario: Discovered concert claimed
-- **WHEN** a discovered Concert exists at the slot of the Organizer's performance and the Organizer publishes
-- **THEN** the Concert's Series is the Organizer's Series and its id is unchanged
+
+- **WHEN** a member finds a discovered Concert that a fan tracks through ConcertUseCase.ListByPlace, prepares it with a TicketStock and publishes it
+- **THEN** the Concert's Series is the Organizer's Series, its id is unchanged, the TicketStock belongs to that Concert, and the fan still tracks it
+
+#### Scenario: Discovery finds a concert being prepared
+
+- **WHEN** an Organizer has prepared a concert and discovery then finds it through a co-performer
+- **THEN** ListByArtist returns one Concert with what discovery found, and after the publish the same Concert with the Organizer's details
+
+#### Scenario: Organizer gives up a discovered concert
+
+- **WHEN** an Organizer cancels a draft that is a discovered Concert
+- **THEN** ListByArtist still returns the Concert as discovery found it
 
 ### Requirement: Cancelled concert leaves fan lists
 

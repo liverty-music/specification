@@ -1,7 +1,7 @@
 # components/infrastructure/backend/process/health-probes Specification
 
 ## Purpose
-What the liveness and readiness checks of the backend's API servers and of the identity service report. The platform should restart only a process that cannot recover by itself, and should route traffic only to a process that can serve it, without the checks adding load to the database.
+What the liveness and readiness checks of the backend's API servers and of the identity service report, and how fast an unhealthy API server, identity service or series image process is stopped. The platform should restart only a process that cannot recover by itself, and should route traffic only to a process that can serve it, without the checks adding load to the database.
 
 ## Requirements
 
@@ -50,3 +50,22 @@ The identity service has no database. Its liveness check SHALL report alive when
 
 - **WHEN** the identity service is shutting down
 - **THEN** its readiness check reports not ready
+
+### Requirement: An unhealthy backend process is stopped within 15 seconds
+
+When an API server, the identity service or the series image process fails its liveness check, or an API server does not become alive in the time it has to start, it SHALL be stopped within 15 seconds of that decision and started again. The wait that lets a stopping instance finish its calls during a release SHALL NOT delay this.
+
+#### Scenario: API server that stopped answering
+
+- **WHEN** an API server fails its liveness check
+- **THEN** it is stopped within 15 seconds and started again
+
+#### Scenario: API server that does not finish starting
+
+- **WHEN** an API server is not alive at the end of the time it has to start
+- **THEN** it is stopped within 15 seconds and started again
+
+#### Scenario: Internal process that stopped answering
+
+- **WHEN** the identity service or the series image process fails its liveness check
+- **THEN** it is stopped within 15 seconds and started again
