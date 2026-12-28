@@ -129,6 +129,8 @@ Animation off (`data-animation="off"`) stops the frames and leaves the picture. 
 
 The picture is the one of the CSS version: with Animation off and the bubbles hidden, the two differ by under 1 of 255 on average at 412 × 915 and at 1280 × 900, the most on the rim of a dot.
 
+On a GitHub runner on 2026-12-28, in WebKit without a GPU, the median frame interval over the first 10 s of Discovery (4 alternating rounds) was 49 to 89 ms for `main`, 88 to 99 ms with the canvas water and 65 to 69 ms without water. CI's smoke and phone job, the launcher test included, passed 12 times out of 12 without a retry.
+
 With Animation off the orb's particles still move. The switch's requirement names the equalizer, the Tickets stage, and Discovery's bubbles and water.
 
 ### 8. Frame cost is measured in desktop Chrome with 4x CPU throttling
