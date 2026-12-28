@@ -50,3 +50,8 @@ A FollowPlan's billing page SHALL be available exactly when the FollowPlan has a
 
 - **WHEN** a fan never started paying and has no FollowPlan
 - **THEN** the billing page is not available
+
+#### Scenario: Fan who left before the first payment completed
+
+- **WHEN** a fan at LiveHouse has a provider customer id because the fan started paying, and the first payment was never completed
+- **THEN** the billing page is available, and it holds no receipt

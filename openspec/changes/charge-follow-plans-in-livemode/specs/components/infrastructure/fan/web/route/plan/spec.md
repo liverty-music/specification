@@ -8,7 +8,7 @@ The screen SHALL show 「フォロー中 {n} / {limit}組」 with a bar for the 
 
 #### Scenario: LIVE HOUSE fan with 28 follows
 
-- **WHEN** a LIVE HOUSE fan who never paid and follows 28 artists opens the screen
+- **WHEN** a LIVE HOUSE fan who never started paying and follows 28 artists opens the screen
 - **THEN** it shows フォロー中 28 / 30組, the explanation and the plan list, and no billing row
 
 #### Scenario: A short screen
