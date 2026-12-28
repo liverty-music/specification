@@ -117,6 +117,15 @@ No screen changes. The preview lane uses the same load balancer and servers, but
 
 The change alters no screen, no stored data, no payment and no sign-in rule. Each part is a setting that one revert restores.
 
+## Production check of the cloud-provisioning part (2026-12-28)
+
+cloud-provisioning#976 was merged at 05:06 UTC and ArgoCD had applied it by 05:11.
+
+- `gcloud compute backend-services list`: `timeoutSec` 60 for the four APIs and the preview lane; draining above 0 for every Service a route names; logging on for the APIs, the webhook server and Zitadel, off for the web servers.
+- Idle connections: a `fan-api` Pod, the Zitadel API Pod and the hosted login Pod each answered a second request on the same connection after 605 seconds. The hosted login answered `Keep-Alive: timeout=620`, read on the Pod: the public address speaks HTTP/2, which has no such header.
+- The sign-in token probe did not fail once. The load balancer log has one 503 from the sign-in servers, at 05:08:35, `failed_to_connect_to_backend`, the second the old hosted login Pod was told to stop. That Pod still ran the old spec without a `preStop`; the hosted login uptime check recorded the same one request.
+- Not observed yet: the `preStop` sleep and the draining of the new sign-in Pods, which take effect the next time a Pod is replaced.
+
 ## Risks / Trade-offs
 
 - [The merge in cloud-provisioning restarts both sign-in servers] → A new Pod is ready before the old one stops (`maxUnavailable` rounds to 0 with one replica). The production sign-in check runs through it.
