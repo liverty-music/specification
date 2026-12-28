@@ -9,8 +9,8 @@ Order: backend, frontend, cloud-provisioning. The repositories do not depend on 
 
 ## 2. frontend: idle timeout of the web servers (components/infrastructure/fan/web/global/page-delivery)
 
-- [ ] 2.1 Add the global option `servers { timeouts { idle 620s } }` to the four `Caddyfile*` files, with a comment that names the load balancer's 600 seconds. Verify with a test in the Caddy suite (`bun run test:caddy`, which CI runs) that adapts each file with the Caddy image of the Dockerfile and reads an idle timeout above 600 seconds from the result, marked "Page opened after a quiet period". It fails for all four files today.
-- [ ] 2.2 Merge, release directly, and check in production, read-only: the four web Deployments run the new image, and a `fan-web` Pod answers a second request on a connection that was idle for 605 seconds (design.md, "How the limits were measured"; before the release it closes the connection after 300).
+- [x] 2.1 Add the global option `servers { timeouts { idle 620s } }` to the four `Caddyfile*` files, with a comment that names the load balancer's 600 seconds. Verify with a test in the Caddy suite (`bun run test:caddy`, which CI runs) that adapts each file with the Caddy image of the Dockerfile and reads an idle timeout above 600 seconds from the result, marked "Page opened after a quiet period". It fails for all four files today.
+- [x] 2.2 Merge, release directly, and check in production, read-only: the four web Deployments run the new image, and a `fan-web` Pod answers a second request on a connection that was idle for 605 seconds (design.md, "How the limits were measured"; before the release it closes the connection after 300).
 
 ## 3. cloud-provisioning: load balancer and sign-in servers (components/infrastructure/backend/process/request-time-limits, components/infrastructure/fan/web/global/hosted-login, components/infrastructure/fan/web/global/page-delivery)
 

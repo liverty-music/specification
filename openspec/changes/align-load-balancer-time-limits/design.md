@@ -42,6 +42,8 @@ Both reports that started this change are correct. Equal limits are a tie and no
 
 One HTTP/1.1 request was sent to a production Pod through `kubectl port-forward`, and the time until the server closed the idle connection was taken. `fan-web`: 301 s. Hosted login: 7 s, and its response header says `Keep-Alive: timeout=5`. The same measurement of the fan API and the Zitadel API gave no usable result, because the computer that measured slept in between. The 620 seconds of the APIs therefore rest on the default in the code and its test (`TestLoad_ServerConfig`), and task 3.5 measures them again, this time with a second request on the idle connection. The Zitadel API creates its server without any idle limit ([`cmd/start/start.go` of v4.23.2](https://github.com/zitadel/zitadel/blob/v4.23.2/cmd/start/start.go#L773)).
 
+After the frontend release (v1.212.6, 2026-12-28), a `fan-web` Pod answered a second request on a connection that had been idle for 605 seconds (same local port, 200).
+
 ### What production shows
 
 The load balancer log was searched for the last 30 days, which is all it keeps.
