@@ -54,7 +54,7 @@ When an event is the same concert as an Event that is not in the catalog, Create
 
 ### Requirement: An event is the same concert as a prepared Event
 
-An event SHALL be compared with both an Event's own start time and its EventDraft's. It SHALL be the same concert as a prepared Event when the Artist performs there according to the EventDraft and the start times are equal or either is unknown, or when another Artist does and the start times are equal and known and the listed venue names the same. Any other event beside such an Event SHALL be staged under the rules for any other Event.
+An event SHALL be compared with the Event's own start time and its EventDraft's; the Event's start time is unknown only when it has neither. It SHALL be the same concert as a prepared Event when the Artist performs there according to the EventDraft and the start times are equal or either is unknown, or when another Artist does and the start times are equal and known and the listed venue names the same. Any other event beside such an Event SHALL be staged under the rules for any other Event.
 
 #### Scenario: Co-performer's search finds it
 
@@ -203,6 +203,14 @@ A Concert this series has already decided to publish counts as an Event at its V
 - **WHEN** no Event is at the resolved Venue and date
 - **THEN** the event is published under the series' Series
 
+### Requirement: A start time another Event has is staged
+
+When the start time to fill onto the Artist's Event is one that another Event at that Venue on that date has, CreateFromDiscovered SHALL stage the event (ConcertCandidate.Upsert) and not fill it, so the listing is not lost. This happens only beside an Event whose EventDraft gives it another start time.
+
+#### Scenario: Time of another Artist's show
+- **WHEN** the Artist's Event has no start time of its own and an EventDraft at 18:00, another Artist's Event there starts at 13:00, and the Artist is listed there at 13:00
+- **THEN** the event is staged and neither Event changes
+
 ## REMOVED Requirements
 
 ### Requirement: Same Artist at another venue at the same time
@@ -213,7 +221,7 @@ A Concert this series has already decided to publish counts as an Event at its V
 
 ### Requirement: Start time held by another Event
 
-**Reason**: An Event without a start time is now the only one at its Venue on its date, so the start time to fill can never be held by another Event.
+**Reason**: An Event without a start time is never merged into another one any more; see "A start time another Event has is staged".
 
 **Migration**: None: the three such pairs in production are merged by the migration.
 

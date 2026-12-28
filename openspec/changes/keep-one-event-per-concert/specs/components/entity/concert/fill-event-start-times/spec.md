@@ -37,6 +37,6 @@ FillEventStartTimes SHALL set each given Event's start time and open time only w
 
 ### Requirement: Fill only unknown times
 
-**Reason**: An Event without a start time is now the only one at its Venue on its date, so a filled start time can never meet another Event's.
+**Reason**: A filled start time no longer merges or fails: one that another Event has is left unfilled.
 
 **Migration**: See "Only unknown times are filled".
