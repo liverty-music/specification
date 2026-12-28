@@ -31,3 +31,22 @@ While the service runs without having checked the prices at startup, nothing SHA
 
 - **WHEN** the provider cannot be reached at startup, and answers the check before the first charge by refusing to show the prices to the key
 - **THEN** the payment fails with Internal, nothing is charged, and the service keeps running
+
+### Requirement: The billing page stays available after the paid plan ends
+
+A FollowPlan's billing page SHALL be available exactly when the FollowPlan has a provider customer id, whatever its tier: a fan who returned to LiveHouse can still read the receipts of the paid months.
+
+#### Scenario: Fan at Hall
+
+- **WHEN** a fan pays for Hall
+- **THEN** the billing page is available
+
+#### Scenario: Back on LiveHouse
+
+- **WHEN** a paid plan has ended and the fan is at LiveHouse
+- **THEN** the billing page is still available
+
+#### Scenario: Fan who has no FollowPlan
+
+- **WHEN** a fan never started paying and has no FollowPlan
+- **THEN** the billing page is not available
