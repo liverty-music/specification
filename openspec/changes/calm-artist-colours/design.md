@@ -129,6 +129,8 @@ As built:
 - The second pattern is inside the moving mask, so on the plan page it jumps each time the mask starts over (211 px is not a multiple of 269 px). The app puts a box between them that moves against the mask, so each pattern loops on its own.
 - `discovery-water` holds `water-ripple`, `water-shafts` and `water-air`, one stylesheet each.
 - The two WebP files stay files (`copy` loader, as the fonts) instead of data URLs in the start-up stylesheet, and the service worker precaches them. `scripts/generate-water-cells.ts` draws them.
+- Checked in the built app on 2026-12-28 at 412 × 915 and 1280 × 900: every sprite is an `ImageBitmap` from the sprite worker, with no console error; a 5 s trace without touching holds no `Paint` event (a control that animates a width gives 203 in 2 s), and no water animation reports `compositeFailed`, the `opacity` keyframes with `var()` included.
+- With Animation off the orb's particles still move. The switch's requirement names the equalizer, the Tickets stage, and Discovery's bubbles and water.
 
 ### 8. Frame cost is measured in desktop Chrome with 4x CPU throttling
 
