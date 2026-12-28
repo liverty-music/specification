@@ -71,7 +71,7 @@ One entry per Venue would lose messages: Cloud Monitoring opens at most 2 new al
 
 The create-from-discovered workflow stores a batch in one transaction step, so a batch that fails there leaves no Venue stored and reports none; the WARNING is logged after that step commits. "Batch fails after a Venue was created" applies to `CreateFromDiscovered` run outside the workflow.
 
-Whether the 1,024 of an alert label counts bytes or characters is not documented (the quotas of log-based metrics say 1,024 bytes, those of log-based alerting say nothing, checked 2026-12-28). When it counts bytes, a message with many Japanese names is cut in Slack; the log entry still holds every Venue.
+Cloud Monitoring documents the 1,024 limit of a label as bytes for log-based metrics and says nothing for log-based alerting (checked 2026-12-28). Measured in production on 2026-12-28 with one test log entry: a `venues` value of 998 characters and 1,908 bytes of Japanese arrived uncut both in the alert's extracted labels and in the Slack message, so the cut at 1,000 characters is enough.
 
 An entry at ERROR would raise the workload's ERROR policy, which means a failure and notifies at most once in 12 hours.
 
