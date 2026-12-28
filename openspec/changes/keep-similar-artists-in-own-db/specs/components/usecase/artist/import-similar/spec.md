@@ -9,7 +9,7 @@ participant UC as ArtistUseCase.ImportSimilar
 participant Artist
 UC->>Artist: GetPublishedListeningDump
 UC->>Artist: GetAppliedListeningDump
-break the published dump is the applied one
+break the published dump is not newer than the applied one
   Note over UC: nothing to do
 end
 UC->>Artist: ReadListeningDump
@@ -23,10 +23,14 @@ UC->>Artist: ReplaceSimilar
 ## ADDED Requirements
 
 ### Requirement: ImportSimilar applies the newest listening dump once
-ArtistUseCase.ImportSimilar SHALL compare the dump of Artist.GetPublishedListeningDump with that of Artist.GetAppliedListeningDump. When they are the same it SHALL do nothing more and succeed. Otherwise it SHALL read the published one with Artist.ReadListeningDump, work the lists out with Artist.RankSimilar and store them with Artist.ReplaceSimilar.
+ArtistUseCase.ImportSimilar SHALL compare the dump of Artist.GetPublishedListeningDump with that of Artist.GetAppliedListeningDump. When the published one is not newer than the applied one it SHALL do nothing more and succeed. Otherwise it SHALL read the published one with Artist.ReadListeningDump, work the lists out with Artist.RankSimilar and store them with Artist.ReplaceSimilar.
 
 #### Scenario: Nothing new
 - **WHEN** the newest published listening dump is the applied one
+- **THEN** ImportSimilar reads no dump and changes nothing
+
+#### Scenario: Older dump published
+- **WHEN** the applied listening dump is 20261215-000003 and the newest published one is 20261115-000003, because the service withdrew the newer one
 - **THEN** ImportSimilar reads no dump and changes nothing
 
 #### Scenario: New dump
