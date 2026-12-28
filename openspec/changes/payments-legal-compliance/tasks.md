@@ -17,7 +17,7 @@
 - [ ] 3.1 領収書 / 適格請求書: issued receipts/invoices carry the 登録番号 + クレカ決済表記 per インボイス制度, consistent with the §1.2 媒介者交付特例 decision. Product work: the platform issues no receipt today (no receipt in the backend or the fan app as of 2026-10-20); once §1.2 is decided, propose the receipt surface as its own change or add its tasks here.
 - [ ] 3.2 個人情報 越境移転: the Privacy Policy names Stripe since `charge-follow-plans-in-livemode`; check that its data categories also cover ticket purchases (the name and the phone number, if they reach Stripe) and extend them if not.
 - [ ] 3.3 電子帳簿保存法: payment-record retention conforms to 電子帳簿保存法.
-- [ ] 3.4 Terms of Service ticket purchase article (`components/infrastructure/fan/web/global/legal-document` "Terms of Service state the ticket purchase terms"): add it in ja and en in the fan app; verify a unit test for "Purchase article present". The Terms have no article on ticket purchases today (sections 第1条–第10条 as of 2026-10-29, 第7条 being 公式リセール).
+- [ ] 3.4 Terms of Service ticket purchase article (`components/infrastructure/fan/web/global/legal-document` "Terms of Service state the ticket purchase terms" and "Terms of Service state the ticket refund and resale terms"): add it in ja and en in the fan app; verify a unit test for "Purchase article present". The Terms have no article on ticket purchases today (sections 第1条–第10条 as of 2026-10-29, 第7条 being 公式リセール).
 
 ## 5. Ticket payments compared with Stripe's guides (before section 4)
 
