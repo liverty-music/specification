@@ -1,0 +1,12 @@
+Order: cloud-provisioning, then specification.
+
+## 1. cloud-provisioning: the grace period of the probes (components/infrastructure/backend/process/health-probes, components/infrastructure/fan/web/global/page-delivery, components/infrastructure/fan/web/global/hosted-login)
+
+- [ ] 1.1 In `scripts/__tests__/load-balancer-time-limits.test.ts`, replace the test for the sign-in servers by one for every container with a `preStop` in a Deployment of the rendered prod overlays (design decision 2), and let a manifest with a `preStop` outside the rendered namespaces fail it. Mark all scenarios of this change's specs. Verify that it fails on `main` and names each of the 14 Deployments of design.md with the probe concerned.
+- [ ] 1.2 Set `terminationGracePeriodSeconds: 10` on the liveness and startup probes of those 14 Deployments: the seven manifests in `k8s/namespaces/backend` and the five in `k8s/namespaces/frontend` (`fan-api-candidate` is in `overlays/prod/fan-api/candidate.yaml`, `fan-web-candidate` in `overlays/prod/fan-web-candidate.yaml`), and for Zitadel `base/values.yaml` and `overlays/{dev,prod}/login-probe-patch.yaml`. Correct the comments there that say 30 seconds. Leave every `preStop` and every grace period of a Pod as it is. Verify with 1.1, and quote both runs of the test in the pull request.
+- [ ] 1.3 Right before the merge, check that no preview is held: in the prod overlays, the tag of `fan-api-candidate` equals the tag of `backend/api`, and the tag of `fan-web-candidate` equals the tag of `frontend/fan-web`. If a tag differs, wait until the owner has promoted or aborted that preview. Then merge; ArgoCD applies it to production at once and replaces the Pods of the 14 Deployments one time.
+- [ ] 1.4 Check in production, read-only, and record in design.md: all 14 Deployments have finished their rollout and show 10 on each liveness and startup probe, with the `preStop` and the Pod's grace period of design.md unchanged; the sign-in check that runs in production passed throughout; the load balancer log has no 502, 503 or 504 from these servers during the rollout.
+
+## 2. specification: the Purpose of two specs
+
+- [ ] 2.1 In the main specs, extend the Purpose of `backend/process/health-probes` (it now also says how fast an unhealthy process is stopped, and covers the series image process for that) and of `fan/web/global/page-delivery` (how fast an unhealthy web server is stopped). A delta cannot change a Purpose. Verify with `openspec validate --specs --strict`; the edit ships with the archive pull request.
