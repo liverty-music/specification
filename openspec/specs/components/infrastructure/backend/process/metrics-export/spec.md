@@ -1,7 +1,7 @@
 # components/infrastructure/backend/process/metrics-export Specification
 
 ## Purpose
-How the metrics of backend processes reach the monitoring service: each running process records its own values, so processes that run the same service at the same time, such as two API servers, do not overwrite or reject each other's points.
+How the metrics of backend processes reach the monitoring service: each running process records its own values, so processes that run the same service at the same time, such as two API servers, do not overwrite or reject each other's points. Points that a process exports every minute also arrive without gaps caused by an idle connection.
 
 ## Requirements
 
@@ -13,3 +13,17 @@ Every backend process SHALL export its metrics and traces with an identifier of 
 
 - **WHEN** two API server processes with the same service name each export the number of their active database connections
 - **THEN** the monitoring service holds one series for each process
+
+### Requirement: Regular exports are not lost to an idle connection
+
+A backend process SHALL export its metrics every minute, and an export SHALL NOT be lost because the connection to the collector was idle since the export before it. The collector SHALL keep an idle connection open longer than the exporting process does, so that only the process closes an idle connection.
+
+#### Scenario: Next export on the same connection
+
+- **WHEN** a backend process exports its metrics, sends nothing for a minute and exports them again on the same connection
+- **THEN** the collector still holds the connection open, and the monitoring service records the points of both exports
+
+#### Scenario: Process stays idle
+
+- **WHEN** a backend process sends nothing to the collector for longer than it keeps an idle connection
+- **THEN** the process closes the connection before the collector does, and its next export opens a new one
