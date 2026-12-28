@@ -35,12 +35,13 @@ The system SHALL display live events in a three-column equal-width timeline layo
 #### Scenario: Festival-style color-coded STAGE headers
 - **WHEN** the timetable renders
 - **THEN** the system SHALL display a sticky header row at the top of the timetable
-- **AND** each stage header span SHALL show its stage identity color on its letters and on a 2px line along its bottom edge, not as a solid fill:
+- **AND** each stage header span SHALL show the hue of its stage identity color in its letters, its background and a 2px line along its bottom edge, not as a solid fill of that color:
   - `[data-stage="home"]`: `--color-stage-home` (orange)
   - `[data-stage="near"]`: `--color-stage-near` (cyan)
   - `[data-stage="away"]`: `--color-stage-away` (magenta)
-- **AND** the background SHALL be a dark tint of the same hue, at 25% lightness and a chroma of 0.045
-- **AND** the letters SHALL be a light tint of the same hue that measures at least 4.5:1 against that background
+- **AND** the background SHALL be that hue at 25% lightness and a chroma of 0.045
+- **AND** the letters SHALL be that hue at 84% lightness and a chroma of 0.1, and measure at least 4.5:1 against the background
+- **AND** the line SHALL be that hue at the stage identity color's own lightness and a chroma of 0.15
 - **AND** the labels SHALL read `HOME`, `NEAR` and `AWAY` (the lane names of the Brand Expression Registry) in the `headline-small` type style, so they are in the brand typeface at weight 400, in uppercase text
 - **AND** the header row SHALL stay at the top of the timetable while the lanes scroll beneath it, with an opaque background
 
