@@ -49,10 +49,10 @@ Every task that implements a spec ships one test for each of its added or change
 
 ## 8. frontend: verify findings
 
-- [ ] 8.1 The concert editor drops untouched default times when the question first shows after a refused save too; its published-date text matches the added requirement.
-- [ ] 8.2 Admin console: each Artist concerts row names its performers; each artist group of Approved Concerts links to the Artist concerts screen; other rows' Merge is disabled while a merge is in flight.
-- [ ] 8.3 Tests: the two "Publish refused" tests show the event published by another member, and the story scenario "Deactivated Organizer is shown deactivated" is tagged.
-- [ ] 8.4 Merge, release, and verify that production serves the release.
+- [x] 8.1 The concert editor drops untouched default times when the question first shows after a refused save too; its published-date text matches the added requirement.
+- [x] 8.2 Admin console: each Artist concerts row names its performers; each artist group of Approved Concerts links to the Artist concerts screen; other rows' Merge is disabled while a merge is in flight.
+- [x] 8.3 Tests: the two "Publish refused" tests show the event published by another member, and the story scenario "Deactivated Organizer is shown deactivated" is tagged.
+- [x] 8.4 Merge, release, and verify that production serves the release.
 
 ## 9. specification: close out
 
