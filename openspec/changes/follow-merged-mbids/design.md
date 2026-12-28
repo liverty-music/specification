@@ -78,3 +78,5 @@ The lookup scans `artist_redirects` by `mbid`, which has no index, and only for 
 ## Migration Plan
 
 One backend release; no migration. Rolling back leaves the stored MBIDs valid, since they are the surviving ones.
+
+Released as backend v1.206.0. Production was read before and after one run of `artist-refresh` started by hand on 2026-12-29: artist `019e7cca-1ad4-7245-9034-29b294dbe14b` moved from mbid `989b71b9-2b24-4cad-8390-b8ffd3c25e7b` to `3f6ee55e-d523-4dd8-a027-7a6af9909ae1` with the same images, no artist has a merged mbid, and the job logged no ERROR or WARNING (214 artists refreshed, 0 failures).
