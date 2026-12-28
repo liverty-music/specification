@@ -20,4 +20,4 @@ Each code task lands its tests, marked with the scenarios it names.
 
 ## 4. specification: Purposes of the changed specs
 
-- [ ] 4.1 In the main specs, to be committed with the archive, give the Purpose of `components/usecase/venue/refresh-coordinates` the new behavior and the diagram of design decision 8, and take the removal of coordinates out of the Purpose of `components/entity/venue/set-coordinates`. Verify that the spec checks of the commit hook pass on the archive commit.
+- [ ] 4.1 In the main specs, to be committed with the archive, give the Purpose of `components/usecase/venue/refresh-coordinates` the new behavior and the diagram of design decision 9, and take the removal of coordinates out of the Purpose of `components/entity/venue/set-coordinates`. Verify that the spec checks of the commit hook pass on the archive commit.
