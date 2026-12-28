@@ -3,8 +3,7 @@
 See proposal.md "Why" for the motivation. The current implementation, read on frontend `main` at `59c7c2ce` (2026-12-27):
 
 - **One table.** `src/adapter/view/artist-colors.ts` holds every artist colour as lightness, chroma, hue offset and alpha. `scripts/generate-artist-palette.ts` writes `src/styles/artist-palette.css` from it. CSS, the main-thread canvas and the bubbles' Worker all read this table, so changing the table changes every screen and image.
-- **Stage header.** `src/components/timetable-grid/stage-header.css` fills each head with its `--color-stage-*` token and writes on it in the `surface` role.
-- **Tests that pin today's values.** `artist-colors.spec.ts` ("returns the values the old formulas gave…"), the stage header block of `timetable-grid.stories.ts`, and `month-jump.stories.ts`, which repeats `oklch(62% 0.3 h)` and the beam's colour as literals.
+- **Tests that pin today's values.** `artist-colors.spec.ts` ("returns the values the old formulas gave…") and `month-jump.stories.ts`, which repeats `oklch(62% 0.3 h)` and the beam's colour as literals.
 
 ### Measured effect of the chosen values
 
@@ -30,7 +29,7 @@ The change in the artist colours is therefore small. The owner saw these numbers
 **Non-Goals:**
 - Changing the light of a matched card: its border, glow, beam and glowing name, and the laser beam. The owner decided on 2026-12-28 that it stays as it is.
 - Changing how a hue is derived from an artist's name.
-- Changing the stage colour tokens. The Tier view's rows, the share images, the plan list and the lane legend also read them.
+- Changing the stage header or the stage colour tokens. The owner decided on 2026-12-28 that the stage header stays as it is.
 - Changing the orb's own base palette, the virtual ticket or a light theme.
 
 ## Decisions
@@ -55,18 +54,12 @@ Rejected: the pattern the owner first picked from five (card fill at chroma 0.12
 
 The design-tokens spec states that the card fill, the lit card fill, the bubble and the accent have a chroma of 0.26 or less. A unit test reads those uses from the table, so a later edit cannot bring a stronger colour back unnoticed, as v1.206.6 did for the bubbles. The light of a matched card (`lit-bright`, `lit-glow` and the rest, up to 0.4) is outside the limit: it is drawn as thin lines and soft glows, and it marks the concerts the fan can go to.
 
-### 3. The stage header derives its colours from the stage tokens
-
-For each head, with `s` its `--color-stage-*` token: the background is `oklch(from s 25% 0.045 h)`, the letters are `oklch(from s 84% 0.1 h)`, and a 2 px line inside the bottom edge is `oklch(from s l 0.15 h)`. The letters measure at least 9.6:1 on the background in all three. The background is opaque, because the header stands over the scrolling list.
-
-Rejected: changing the tokens themselves, because other surfaces read them (Non-Goals).
-
-### 4. Shipping: preview first, approval on the preview
+### 3. Shipping: preview first, approval on the preview
 
 - **Preview: yes.** Whether a colour is calm enough is a judgment by eye on a real phone, which CI cannot make, and a phone's Display P3 screen draws these colours stronger than an sRGB monitor.
 - **Approval before archive: no.** The owner approves on the preview, before the promotion.
 
-### 5. Analytics
+### 4. Analytics
 
 No event. The change adds no screen and no fan action.
 
