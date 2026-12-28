@@ -156,12 +156,17 @@ Opening or closing the payment confirmation sheet SHALL send the server and the 
 
 ### Requirement: The fan completes an upgrade the saved card did not pay
 
-When SetTier answers with a payment secret, the upgrade sheet SHALL stay open and let the fan complete the payment there: the card issuer's authentication when the issuer asks for it, and otherwise, or when the authentication fails, the card form with a message that the card could not be used. After the payment the app SHALL wait for ARENA as after a first payment. A fan who closes the sheet instead stays at HALL.
+When SetTier answers with a payment secret, the upgrade sheet SHALL stay open and let the fan complete the payment there: the card issuer's authentication when the issuer asks for it, and when the card is declined or the authentication fails, the card form with a message that the card could not be used. After the payment the app SHALL wait for ARENA as after a first payment. A fan who closes the sheet instead stays at HALL.
 
 #### Scenario: The bank asks for a code on an upgrade
 
 - **WHEN** a HALL fan confirms ARENA and the card issuer asks for a code
 - **THEN** the issuer's window opens over the sheet, and after the fan entered the code a message says ARENA になりました
+
+#### Scenario: The network drops during an upgrade
+
+- **WHEN** SetTier answered with a payment secret and the app cannot tell whether the payment went through
+- **THEN** the sheet says that it failed and keeps its confirm button, without asking for another card
 
 #### Scenario: Another card pays the upgrade
 
@@ -184,7 +189,17 @@ When the card issuer asks the fan to authenticate a plan payment (3D Secure), th
 
 ### Requirement: The card form follows the app
 
-The card form SHALL be in the fan's app language and in the colours of the app, whatever the browser's language is.
+The card form SHALL be in the fan's app language and in the colours of the app, whatever the browser's language is, SHALL name Liverty Music as the one who charges the fan, and SHALL ask only for what the payment needs: it offers no sign-up for Link, the payment provider's service that stores cards.
+
+#### Scenario: The form's text on future charges
+
+- **WHEN** a fan opens the payment sheet for HALL
+- **THEN** the card form says that Liverty Music charges the fan until they cancel
+
+#### Scenario: No sign-up in the card form
+
+- **WHEN** a fan opens the payment sheet for HALL and enters a card number
+- **THEN** the form asks for no email address, phone number or name
 
 #### Scenario: Japanese app in an English browser
 

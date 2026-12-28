@@ -21,7 +21,7 @@ The plan list SHALL show LIVE HOUSE, HALL and ARENA in that order, each with its
 
 ### Requirement: Buttons depend on where the list is shown
 
-Shown in the follow-limit sheet, the list SHALL give a 「このプランにする」 button only to tiers bigger than the current one: filled for the next bigger tier, outlined for the rest. Shown on the Plan screen, it SHALL also give smaller tiers a 「このプランに戻す」 button, except a tier already scheduled, whose card has no button, and, while a smaller tier is scheduled, give the current tier a 「このプランを続ける」 button that withdraws the scheduled change. The current tier otherwise has no button. Each tier's card on the Plan screen SHALL say from when a scheduled tier applies.
+In the follow-limit sheet, the list SHALL give a 「このプランにする」 button only to tiers on sale that are bigger than the current one: filled for the next bigger tier, outlined for the rest. On the Plan screen it SHALL also give smaller tiers a 「このプランに戻す」 button, except a tier already scheduled, whose card SHALL say from when it applies and have no button. The current tier SHALL have no button, except 「このプランを続ける」 while a smaller tier is scheduled, which withdraws the scheduled change.
 
 #### Scenario: Limit sheet at LIVE HOUSE
 
@@ -50,7 +50,7 @@ Shown in the follow-limit sheet, the list SHALL give a 「このプランにす�
 
 ### Requirement: Paying for a first paid tier
 
-When a LIVE HOUSE fan chooses HALL or ARENA, the list SHALL open a payment confirmation sheet that states the tier, 「{limit}組までフォローできます」, 「月{price}円 (税込)」, a year's total (「{12 × price}円 (税込)」), that the plan is available as soon as the payment completes, that the fan pays today and the plan renews automatically every month on the same day until cancelled, that the plan can be changed or cancelled at any time on the Plan screen, and that after cancelling the plan lasts to the end of the paid period with nothing refunded for the rest of it, with the 特定商取引法に基づく表記 and 利用規約 links, and takes the card in the same sheet. The fan pays with one button. While the payment is being confirmed the button SHALL show progress and accept no second tap. When the payment succeeds, the sheet SHALL wait up to 10 seconds for the new tier to show on the fan's plan, then close and say 「{tier} になりました」. When 10 seconds pass first, it SHALL say that the payment went through and the plan will be ready shortly, and SHALL keep reading the fan's plan for up to 5 minutes; until the paid tier shows or the 5 minutes pass, choosing HALL or ARENA again SHALL NOT open another payment and a snack SHALL say the payment is being reflected. A declined card SHALL be reported in the sheet so the fan can try another card, without closing it. When the server answers the request to pay that the fan already pays (the payment went through and the payment provider's notice has not reached the server yet, so the plan still reads LIVE HOUSE), the list SHALL NOT report a payment error or ask for a card; it SHALL wait, as after a successful payment, for the paid tier the fan already pays for, which may be the other one, and name that tier.
+When a LIVE HOUSE fan chooses HALL or ARENA, the list SHALL open a payment confirmation sheet that states the tier, 「{limit}組までフォローできます」, 「月{price}円 (税込)」, a year's total (「{12 × price}円 (税込)」), that the plan is available as soon as the payment completes, that the fan pays today and the plan renews automatically every month on the same day until cancelled, that the plan can be changed or cancelled at any time on the Plan screen, and that after cancelling the plan lasts to the end of the paid period with nothing refunded for the rest of it, with the 特定商取引法に基づく表記 and 利用規約 links, and takes the card in the same sheet. The fan pays with one button. While the payment is being confirmed the button SHALL show progress and accept no second tap. When the payment succeeds, the sheet SHALL wait up to 10 seconds for the new tier to show on the fan's plan, then close and say 「{tier} になりました」. When 10 seconds pass first, it SHALL say that the payment went through and the plan will be ready shortly, and SHALL keep reading the fan's plan for up to 5 minutes; until the paid tier shows or the 5 minutes pass, choosing a bigger tier SHALL NOT open another payment and a snack SHALL say the payment is being reflected. A declined card SHALL be reported in the open sheet, so the fan can try another. When the server answers the request to pay that the fan already pays (the payment went through and the payment provider's notice has not reached the server yet, so the plan still reads LIVE HOUSE), the list SHALL NOT report a payment error or ask for a card; it SHALL wait, as after a successful payment, for the paid tier the fan already pays for, which may be the other one, and name that tier.
 
 #### Scenario: Terms on the payment confirmation
 
@@ -84,7 +84,7 @@ When a LIVE HOUSE fan chooses HALL or ARENA, the list SHALL open a payment confi
 
 ### Requirement: Moving between paid tiers
 
-When a HALL fan chooses ARENA, the list SHALL ask for confirmation in a sheet that states ARENA's limit and price, the amount charged to the card on file today (「今日のお支払い {amount}円 (税込)」, said to be the price difference up to the date of the next charge) and the next charge with its date (「{date}に {amount}円 (税込)」), the amounts and the date all as quoted by the server and never computed by the app or taken from the plan read earlier, that ARENA renews every month until cancelled with a year's total of 8,400円 (税込), and that it can be changed or cancelled at any time on the Plan screen with nothing refunded for the rest of a period, with the 特定商取引法に基づく表記 and 利用規約 links, then change the tier without asking for the card again, charging what was shown, and say 「ARENA になりました」. When today's amount is 0, the sheet SHALL say that the difference is added to the next charge. The confirm button SHALL accept no tap until the amounts are shown; when they cannot be read, the sheet SHALL say so and offer to try again. When the server answers that the quote can no longer be used, the sheet SHALL read the quote again, show its amounts and date, say that the amounts were updated and wait for the fan to confirm again. When the change is refused because the card was declined or needs the fan's confirmation, the sheet SHALL say so and offer 「カードを更新する」, which opens the billing page. When a fan chooses a smaller tier, the list SHALL ask for confirmation stating that the change applies from the end of the current period with its date; when the fan follows more artists than the smaller tier allows, it SHALL first open the keep picker on the Plan screen instead. The confirm buttons SHALL name the tier chosen (「ARENA にする」, 「HALL に戻す」). Once a smaller tier is scheduled, from the confirmation or from the keep picker, a message SHALL say 「{date}から {tier} になります。それまでは今のプランのまま使えます。」.
+When a HALL fan chooses ARENA, the list SHALL ask for confirmation in a sheet that states ARENA's limit and price, the amount charged to the card on file today (「今日のお支払い {amount}円 (税込)」, said to be the price difference up to the date of the next charge) and the next charge with its date (「{date}に {amount}円 (税込)」), the amounts and the date all as quoted by the server and never computed by the app or taken from the plan read earlier, that ARENA renews every month until cancelled with a year's total of 8,400円 (税込), and that it can be changed or cancelled at any time on the Plan screen with nothing refunded for the rest of a period, with the 特定商取引法に基づく表記 and 利用規約 links, then change the tier, charging the saved card what was shown, and say 「ARENA になりました」. When today's amount is 0, the sheet SHALL say that the difference is added to the next charge. The confirm button SHALL accept no tap until the amounts are shown; when they cannot be read, the sheet SHALL say so and offer to try again. When the server answers that the quote can no longer be used, the sheet SHALL read the quote again, show its amounts and date, say that the amounts were updated and wait for the fan to confirm again. When a fan chooses a smaller tier, the list SHALL ask for confirmation stating that the change applies from the end of the current period with its date; when the fan follows more artists than the smaller tier allows, it SHALL first open the keep picker on the Plan screen instead. The confirm buttons SHALL name the tier chosen (「ARENA にする」, 「HALL に戻す」). Once a smaller tier is scheduled, from the confirmation or from the keep picker, a message SHALL say 「{date}から {tier} になります。それまでは今のプランのまま使えます。」.
 
 #### Scenario: Terms on the upgrade confirmation
 
@@ -124,7 +124,7 @@ When a HALL fan chooses ARENA, the list SHALL ask for confirmation in a sheet th
 #### Scenario: Upgrade refused by the card
 
 - **WHEN** a HALL fan confirms ARENA and the card is declined
-- **THEN** the sheet says the card could not be charged and offers カードを更新する
+- **THEN** the sheet says the card could not be used and takes another card for the same amount
 
 #### Scenario: Downgrade within the new limit
 
@@ -140,3 +140,83 @@ When a HALL fan chooses ARENA, the list SHALL ask for confirmation in a sheet th
 
 - **WHEN** a HALL fan who follows 45 artists chooses LIVE HOUSE
 - **THEN** the keep picker opens before anything is changed
+
+### Requirement: Paid tiers have no button before they are on sale
+
+In production, while the app's payment mode is test, HALL and ARENA are not on sale: wherever the list is shown, neither SHALL have a 「このプランにする」 button, and below the tiers the list SHALL say 「有料プランは準備中です。もうしばらくお待ちください。」.
+
+#### Scenario: Paid tiers not on sale yet
+
+- **WHEN** a LIVE HOUSE fan sees the list in production while the payment mode is test, on the Plan screen or in the follow-limit sheet
+- **THEN** HALL and ARENA are listed with their limits and prices and have no button, and the list says 有料プランは準備中です
+
+#### Scenario: Paid tiers on sale
+
+- **WHEN** a LIVE HOUSE fan sees the list in production while the payment mode is live
+- **THEN** HALL and ARENA have このプランにする, and nothing says that they are being prepared
+
+### Requirement: Nothing starts at the payment provider before the fan pays
+
+Opening or closing the payment confirmation sheet SHALL send the server and the payment provider nothing about the plan. The app SHALL ask the server to start the payment only when the fan taps the payment button with complete card details, so a fan who leaves the sheet has no customer record, subscription or invoice there.
+
+#### Scenario: Fan leaves the card form
+
+- **WHEN** a LIVE HOUSE fan opens the payment sheet for HALL and closes it without paying
+- **THEN** Subscribe was not called and the Plan screen offers no billing page
+
+#### Scenario: Card details incomplete
+
+- **WHEN** the fan taps the payment button with an incomplete card number
+- **THEN** the sheet says to check the card details and Subscribe is not called
+
+### Requirement: The fan completes an upgrade the saved card did not pay
+
+When SetTier answers with a payment secret, the upgrade sheet SHALL stay open and let the fan complete the payment there: the card issuer's authentication when the issuer asks for it, and when the card is declined or the authentication fails, the card form with a message that the card could not be used. After the payment the app SHALL wait for ARENA as after a first payment. A fan who closes the sheet instead stays at HALL.
+
+#### Scenario: The bank asks for a code on an upgrade
+
+- **WHEN** a HALL fan confirms ARENA and the card issuer asks for a code
+- **THEN** the issuer's window opens over the sheet, and after the fan entered the code a message says ARENA になりました
+
+#### Scenario: The network drops during an upgrade
+
+- **WHEN** SetTier answered with a payment secret and the app cannot tell whether the payment went through
+- **THEN** the sheet says that it failed and keeps its confirm button, without asking for another card
+
+#### Scenario: Another card pays the upgrade
+
+- **WHEN** the saved card was declined and the fan enters another card in the sheet and pays
+- **THEN** the sheet closes and a message says ARENA になりました
+
+#### Scenario: Authentication failed
+
+- **WHEN** the fan does not pass the card issuer's authentication
+- **THEN** the sheet says the card could not be used and shows the card form
+
+### Requirement: The card issuer's authentication is usable over the payment sheet
+
+When the card issuer asks the fan to authenticate a plan payment (3D Secure), the issuer's window SHALL appear above the sheet the fan pays in and take the fan's input, and the sheet SHALL stay open until the authentication ends.
+
+#### Scenario: The bank asks for a code
+
+- **WHEN** a LIVE HOUSE fan taps the payment button for HALL and the card issuer asks for a code
+- **THEN** the issuer's window is above the payment sheet, the fan can enter the code there, and HALL becomes the current plan once the payment goes through
+
+### Requirement: The card form follows the app
+
+The card form SHALL be in the fan's app language and in the colours of the app, whatever the browser's language is, SHALL name Liverty Music as the one who charges the fan, and SHALL ask only for what the payment needs: it offers no sign-up for Link, the payment provider's service that stores cards.
+
+#### Scenario: The form's text on future charges
+
+- **WHEN** a fan opens the payment sheet for HALL
+- **THEN** the card form says that Liverty Music charges the fan until they cancel
+
+#### Scenario: No sign-up in the card form
+
+- **WHEN** a fan opens the payment sheet for HALL and enters a card number
+- **THEN** the form asks for no email address, phone number or name
+
+#### Scenario: Japanese app in an English browser
+
+- **WHEN** a fan whose app language is Japanese opens the payment sheet in a browser set to English
+- **THEN** the card form's labels are in Japanese
