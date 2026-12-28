@@ -70,9 +70,9 @@ Every liveness and startup probe of a container with a `preStop` sleep gets `ter
 - *30 seconds, the present value of the sign-in servers:* rejected. For the servers with a long sleep, the time is spent in the sleep and not in shutting down; the process has the same 2 seconds after SIGTERM either way. The value would only make the outage 20 seconds longer, and it does not keep the 30 seconds of the spec.
 - *1 second, the smallest value allowed:* rejected. `identity` and `series-image-processor` sleep for only 5 seconds, so with 10 they still have 5 seconds to shut down; with 1 they would have 2.
 
-### 2. The rule is tested for every Deployment with a `preStop`, not only those behind a route
+### 2. The rule is tested for every server with a `preStop`, not only those behind a route
 
-The test of cloud-provisioning#976 renders the production overlays and follows every `HTTPRoute` to its Services, but it checks this rule for the zitadel namespace only. It now checks each container with a `preStop` in every Deployment of the rendered overlays (backend, frontend, zitadel): the grace period of its liveness and startup probe plus 2 seconds is at most 15 seconds.
+The test of cloud-provisioning#976 renders the production overlays and follows every `HTTPRoute` to its Services, but it checks this rule for the zitadel namespace only. It now checks each container with a `preStop` in every Deployment, StatefulSet and DaemonSet of the rendered overlays (backend, frontend, zitadel; liverty-music/cloud-provisioning#980 added the last two kinds, which hold no `preStop` today): the grace period of its liveness and startup probe plus 2 seconds is at most 15 seconds.
 
 This includes every Service behind a route, because the same test already demands a `preStop` sleep from those. It also includes `identity` and `series-image-processor`, which no route reaches. A manifest with a `preStop` in another namespace fails the test, so that the rule cannot be bypassed by a new namespace.
 
