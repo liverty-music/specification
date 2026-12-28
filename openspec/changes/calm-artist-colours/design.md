@@ -137,13 +137,13 @@ The bounds stay as they are. v1.201.0 met the idle and tap bounds on this setup 
 The laptop was on battery at 14% and other work was running (load average 4 to 20). Soon after, a test page held 33.4 ms with no throttling at all: Chrome's Energy Saver reduces the refresh rate on battery (developer.chrome.com, "Memory and Energy Saver mode": it "conserves battery power by reducing the display refresh rate"). These numbers judge nothing. So the script gets two things:
 
 - **A check before the runs.** It stops with a message when the computer runs on battery, or when an unthrottled idle field does not hold a median of 17 ms.
-- **A comparison mode.** It runs two builds in turn in the same Chrome, one round each, and prints both medians. The swings of the computer then hit both builds.
+- **A comparison mode.** It takes any number of builds and a number of rounds. In each round it runs every build once, in turn, in the same Chrome, and at the end it prints the medians of each build side by side. The swings of the computer then hit all builds.
 
-**How the result is judged**, over 5 rounds of today's production build, the new build with the water hidden and the new build:
+**How the result is judged**, over 5 rounds of three builds (today's production build, the new build with the water hidden, the new build), for each bound of the idle, tap and entrance scenarios:
 
 1. The new build holds the bounds: passed.
 2. The new build misses a bound that today's build holds: failed.
-3. Today's build misses the same bound in the same session: the computer is too slow for the bound at that moment. The new build passes when its idle median and 95th percentile are at most 10% longer than those of today's build, and design.md records both.
+3. Today's build misses the same bound in the same session: the run cannot tell whether the bound holds, so it is repeated once in a quieter state. If today's build misses again, the release may go on when the new build is no worse: each interval at most 10% longer than today's, and at most one more frame over 50 ms after a tap. This does not satisfy the spec's bound. design.md records it as an exception, with the numbers of all three builds, and the owner sees it with the preview.
 
 If the new build fails, the water gives way first, in this order: the light shafts, then the moving mask of the rippling light (one still pattern that slides). The owner then sees the reduced version on the preview.
 
