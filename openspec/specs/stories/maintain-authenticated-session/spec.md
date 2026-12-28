@@ -20,8 +20,7 @@ access token is expired or expires within 60 seconds; (3) before an RPC is sent
 rejected the refresh token, and then **retry the original request once** with the
 new access token. The retry is bounded to a
 single attempt per request: if the retried request also returns
-`Unauthenticated`, the app SHALL NOT refresh-and-retry again (no unbounded
-loop) — it SHALL treat the session as unrecoverable (see *Graceful session
+`Unauthenticated`, the app SHALL NOT refresh-and-retry again — it SHALL treat the session as unrecoverable (see *Graceful session
 re-authentication*).
 
 **Single-flight**: all four refresh points, and every concurrent trigger within
