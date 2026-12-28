@@ -71,6 +71,25 @@ A backend process SHALL NOT log at ERROR when it stops normally, when its health
 - **WHEN** a backend process gives up at startup
 - **THEN** exactly one entry is recorded at ERROR for that start
 
+### Requirement: A shutdown logs an error only when work may be lost
+
+A backend process SHALL log at WARNING or below what a stop interrupts without losing work: a workflow step that the next workflow worker runs again, and the last metrics and traces that the collector does not take. The process SHALL wait at most 5 seconds for that last export, so the rest of its shutdown still runs. Any other part of the shutdown that fails or does not end in time SHALL be logged at ERROR.
+
+#### Scenario: Collector away during a stop
+
+- **WHEN** a backend process stops while the collector refuses its connections or does not answer
+- **THEN** the process ends its shutdown, the lost export is recorded at WARNING, and no entry is recorded at ERROR
+
+#### Scenario: Workflow step interrupted by a stop
+
+- **WHEN** the workflow worker stops while a workflow step goes on after the worker cancelled it
+- **THEN** no entry is recorded at ERROR, and the next workflow worker runs the step again and ends the workflow
+
+#### Scenario: Stop that hangs
+
+- **WHEN** the workflow worker does not stop in time although no workflow step is running
+- **THEN** the failed shutdown is recorded at ERROR
+
 ### Requirement: A condition that needs an admin is logged while the step is still tried again
 
 When a requirement says an admin is told while a step is still being tried again, the process SHALL record that condition at ERROR in a line of its own once for every failed try, so an error alert sees it for as long as it holds. The failed try itself SHALL still be logged at WARNING or below ("A normal stop or a retry is not logged as an error").

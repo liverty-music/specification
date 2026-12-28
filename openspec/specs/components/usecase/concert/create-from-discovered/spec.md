@@ -21,17 +21,23 @@ loop each series with a title and events
     else the event has no admin area or no time zone
       Note over UC: unresolved, staged below without a venue lookup
     else otherwise
-      UC->>Venue: SearchPlace "once per name and admin area"
-      UC->>Venue: SelectPlace "among places in the area, the one named like the listed venue, else the most relevant"
-      alt no place chosen
-        Note over UC: unresolved, staged below without a resolved place id
-      else place found
-        UC->>Venue: GetByPlaceID
-        opt not found by place id
-          UC->>Venue: GetByListedName
-          alt found without a place id
+      UC->>Venue: GetByListedName
+      alt found with a place id
+        Note over UC: resolved at that Venue, no place is searched
+      else not found, or found without a place id
+        UC->>Venue: SearchPlace "once per name and admin area"
+        UC->>Venue: SelectPlace "among places in the area, the one named like the listed venue, else the most relevant"
+        alt no place chosen
+          Note over UC: unresolved, staged below without a resolved place id
+        else a Venue was found by name and the place has another name
+          Note over UC: unresolved, staged below without a resolved place id,<br/>the Venue takes no place
+        else otherwise
+          UC->>Venue: GetByPlaceID
+          alt a Venue holds the place id
+            Note over UC: resolved at that Venue
+          else no holder, a Venue was found by name
             UC->>Venue: BackfillPlaceID
-          else not found
+          else no holder, no Venue was found by name
             UC->>Venue: Create
           end
         end
@@ -219,14 +225,14 @@ When the Artist has an Event on an event's date listed under the event's listed 
 
 ### Requirement: Venue resolution
 
-For any other event that has an admin area and a time zone, CreateFromDiscovered SHALL look up the places for the venue's listed name and admin area (Venue.SearchPlace), at most once per name and admin area within the batch, and choose one with Venue.SelectPlace, which counts only the places that can be inside the event's admin area and picks the first whose canonical name is the same listed venue as the listed name, otherwise the most relevant. When a place is chosen, the Venue SHALL be found or created in this order: by place id (Venue.GetByPlaceID); by listed venue name and admin area (Venue.GetByListedName), giving that Venue the place id when it has none (Venue.BackfillPlaceID); otherwise created (Venue.Create) named by the listed venue name, with the place id, the place's coordinates with the time they were read, the listed venue name, the discovered admin area and the discovered time zone. The place's canonical name SHALL be used only to choose the place and SHALL NOT be stored. Any lookup failure other than no match SHALL fail the whole batch.
+For any other event that has an admin area and a time zone, CreateFromDiscovered SHALL use the Venue with the listed venue name and admin area (Venue.GetByListedName) when it has a place id. Otherwise it SHALL look up places (Venue.SearchPlace), at most once per name and admin area within the batch, and choose one (Venue.SelectPlace). With a place chosen, it SHALL use, in this order: the Venue holding the place id (Venue.GetByPlaceID); the Venue with the listed venue name, giving it the place id (Venue.BackfillPlaceID); a new Venue (Venue.Create) named by the listed venue name, with the place id, the place's coordinates with the time they were read, the listed venue name, and the discovered admin area and time zone. The place's canonical name SHALL be used only to choose the place and SHALL NOT be stored. Any lookup failure other than no match SHALL fail the whole batch.
 
 #### Scenario: Known place
-- **WHEN** the place is found and a Venue holds its place id
+- **WHEN** no Venue has the listed venue name, the place is found and a Venue holds its place id
 - **THEN** that Venue is used and no Venue is created
 
 #### Scenario: Place id differs from the stored venue
-- **WHEN** the place's id matches no Venue but a Venue holds the listed venue name and admin area without a place id
+- **WHEN** the chosen place has the listed venue name, its id matches no Venue, and a Venue holds the listed venue name and admin area without a place id
 - **THEN** that Venue is used and takes the place id
 
 #### Scenario: New venue takes the listed name
@@ -240,6 +246,14 @@ For any other event that has an admin area and a time zone, CreateFromDiscovered
 #### Scenario: Catalog unavailable
 - **WHEN** the venue lookup fails with Unavailable
 - **THEN** CreateFromDiscovered fails and the discovery is processed again later
+
+#### Scenario: Name already stored
+- **WHEN** an event lists "The Eastern" in US-GA and the Venue with that name and admin area has a place id
+- **THEN** that Venue is used, no place is searched, and the Venue keeps its place id
+
+#### Scenario: Name of a merged Venue
+- **WHEN** an event lists "Terminal 5" in US-NY and the Venue with a place id that has "Terminal 5" among its other listed venue names is in US-NY
+- **THEN** that Venue is used and no Venue is created
 
 ### Requirement: Unresolved venue is staged
 
@@ -266,7 +280,7 @@ When the event has no admin area or no time zone, CreateFromDiscovered SHALL sta
 For a resolved event not settled above, CreateFromDiscovered SHALL look up the Events at its Venue and date (Concert.FindEventsByVenueAndDate), all of them other Artists' Events at this point:
 
 - when one of them has no publish state, has the same known start time and is listed under the event's listed venue name, the event SHALL be published: Concert.Create stores it in that Event's slot, which adds the Artist to its performers;
-- otherwise the event collides when an Event there has the same start time, when either of the two has no start time, or when "A second concert of the day needs evidence" stages it, and a colliding event SHALL be staged (ConcertCandidate.Upsert) and not published; it carries the resolved place id when its venue was looked up, and none when it reused the Artist's existing Event's Venue;
+- otherwise the event collides when an Event there has the same start time, when either of the two has no start time, or when "A second concert of the day needs evidence" stages it, and a colliding event SHALL be staged (ConcertCandidate.Upsert) and not published; it carries the resolved place id when its venue was resolved, and none when it reused the Artist's existing Event's Venue;
 - any other event SHALL be published under the series' Series with the Artist as performer.
 
 A Concert this series has already decided to publish counts as an Event at its Venue and date for the events decided after it, except that it is not stored and so cannot be filled: an event collides with it, and SHALL be staged whatever the other bullets say, when it has the same start time or when either of the two has no start time. Published events go out together with the series' other published events (see "The published events of a series are created together"). The RejectedConcert SHALL NOT be consulted.
@@ -357,11 +371,15 @@ For each series, CreateFromDiscovered SHALL publish every event it decides to pu
 
 ### Requirement: What a staged event carries
 
-A ConcertCandidate staged by CreateFromDiscovered SHALL carry the event's listed venue name, its admin area and time zone when discovery found them, its start and open times as times of day at the venue as the source stated them, and the resolved place id when a place was chosen. It SHALL NOT carry a venue name or coordinates read from the map catalog.
+A ConcertCandidate staged by CreateFromDiscovered SHALL carry the event's listed venue name, its admin area and time zone when discovery found them, its start and open times as times of day at the venue as the source stated them, and the resolved place id: the chosen place's, or that of the Venue found by its name. It SHALL NOT carry a venue name or coordinates read from the map catalog.
 
 #### Scenario: Staged collision with a resolved place
 - **WHEN** an event in JP-13 with time zone Asia/Tokyo, starting at 18:00, collides after its venue was resolved to place P named "Zepp Haneda (TOKYO)" by the map catalog
 - **THEN** the ConcertCandidate carries the listed venue name, JP-13, Asia/Tokyo, the start time 18:00 and the resolved place id P, and no name or coordinates from the map catalog
+
+#### Scenario: Staged at a Venue found by its name
+- **WHEN** an event collides at a Venue that was found by its listed venue name and holds place id P
+- **THEN** the ConcertCandidate carries the resolved place id P, and a later discovery of the event refreshes it instead of storing a second one
 
 ### Requirement: One batch at a time
 
@@ -468,15 +486,15 @@ When the event has no start time and the Artist already performs at an Event in 
 
 ### Requirement: Admins are told of places that may be wrong
 
-When a batch gave a new or stored Venue (Venue.Create, Venue.BackfillPlaceID) a place that does not have the listed name (Venue.SelectPlace), CreateFromDiscovered SHALL tell the admins within 10 minutes after the batch, whether it completed or failed: once for the batch, with the number of such Venues and as many of their listed venue names as fit whole in 1,000 characters. The log SHALL hold each one's listed venue name, admin area and place id. The batch itself SHALL NOT change.
+When a batch gave a new Venue (Venue.Create) a place that does not have the listed name (Venue.SelectPlace), CreateFromDiscovered SHALL tell the admins within 10 minutes after the batch, whether it completed or failed: once for the batch, with the number of such Venues and as many of their listed venue names as fit whole in 1,000 characters. The log SHALL hold each one's listed venue name, admin area and place id. The batch itself SHALL NOT change.
 
 #### Scenario: Tour with places picked by relevance
 - **WHEN** a batch creates 17 Venues and 16 of their places do not have the listed name
 - **THEN** the admins are told once that there are 16, with their listed venue names as far as they fit in 1,000 characters, the log holds all 16 with admin area and place id, and the events are published
 
 #### Scenario: Stored Venue given a place picked by relevance
-- **WHEN** a batch finds a stored Venue without a place id by its listed venue name and gives it a place that does not have the listed name
-- **THEN** the admins are told about that Venue
+- **WHEN** a batch finds a stored Venue without a place id by its listed venue name and the search picks a place that does not have the listed name
+- **THEN** the Venue takes no place, its event is staged, and the admins are not told of a place
 
 #### Scenario: Every place has the listed name
 - **WHEN** every place a batch gives a Venue has the listed name
@@ -489,3 +507,15 @@ When a batch gave a new or stored Venue (Venue.Create, Venue.BackfillPlaceID) a 
 #### Scenario: Batch fails after a Venue was created
 - **WHEN** a batch creates a Venue with a place that does not have the listed name and then fails, and the Venue stays stored
 - **THEN** the admins are told about that Venue
+
+### Requirement: A stored Venue without a place takes only a place with its listed name
+
+When the Venue with the event's listed venue name and admin area has no place id, and the chosen place does not have the listed name (Venue.SelectPlace), CreateFromDiscovered SHALL treat the event's venue as unresolved (see "Unresolved venue is staged") and SHALL leave the Venue without a place.
+
+#### Scenario: Removed place does not come back
+- **WHEN** the Venue "REDSUN" in JP-38 has no place id because its place was removed as wrong, and the search for an event listed there picks a place with another name
+- **THEN** the event is staged without a resolved place id and the Venue still has no place id
+
+#### Scenario: Place with the listed name is taken
+- **WHEN** the Venue "Portbase" in JP-23 has no place id and the search picks a place named "PORTBASE" that no Venue holds
+- **THEN** the Venue takes that place id and the event is at that Venue
