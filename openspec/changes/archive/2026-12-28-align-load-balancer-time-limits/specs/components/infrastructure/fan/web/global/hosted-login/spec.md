@@ -18,6 +18,15 @@ When an instance of a sign-in server stops, the load balancer SHALL let the requ
 - **WHEN** an upgrade replaces an instance of a sign-in server while it works on a request
 - **THEN** the caller receives the answer of that request
 
+### Requirement: A sign-in server that fails its health check is stopped without the wait for draining
+
+The wait that lets a stopping instance finish its requests SHALL NOT delay the restart of an instance that failed its health check: such an instance receives no requests, and SHALL be stopped within 30 seconds.
+
+#### Scenario: Restart of a sign-in server that stopped answering
+
+- **WHEN** an instance of a sign-in server fails its health check
+- **THEN** it is stopped within 30 seconds and started again
+
 ### Requirement: The load balancer records every sign-in request
 
 The load balancer SHALL write a log entry for every request to a sign-in server, with its time, address, status and duration and with the reason when the load balancer ended it.

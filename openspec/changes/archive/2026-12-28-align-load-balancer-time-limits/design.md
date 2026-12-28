@@ -42,6 +42,8 @@ Both reports that started this change are correct. Equal limits are a tie and no
 
 One HTTP/1.1 request was sent to a production Pod through `kubectl port-forward`, and the time until the server closed the idle connection was taken. `fan-web`: 301 s. Hosted login: 7 s, and its response header says `Keep-Alive: timeout=5`. The same measurement of the fan API and the Zitadel API gave no usable result, because the computer that measured slept in between. The 620 seconds of the APIs therefore rest on the default in the code and its test (`TestLoad_ServerConfig`), and task 3.5 measures them again, this time with a second request on the idle connection. The Zitadel API creates its server without any idle limit ([`cmd/start/start.go` of v4.23.2](https://github.com/zitadel/zitadel/blob/v4.23.2/cmd/start/start.go#L773)).
 
+After the frontend release (v1.212.6, 2026-12-28), a `fan-web` Pod answered a second request on a connection that had been idle for 605 seconds (same local port, 200).
+
 ### What production shows
 
 The load balancer log was searched for the last 30 days, which is all it keeps.
@@ -95,6 +97,8 @@ D9 already meant rule 3 for "every workload behind the load balancer". It was ap
 - **A body that never finishes ends in DeadlineExceeded over HTTP/2 and in Unavailable over HTTP/1.1.** The read limit and the limit of the call are both 30 seconds, and which one ends first depends on the protocol (`connection_timeout_test.go`). The spec allows both: such a caller has stopped sending, so the code it would receive changes nothing for it.
 - **Draining: 60 seconds for the webhook server**, which runs in the fan API's Pod with its 120-second `preStop`, and **30 seconds for the two sign-in servers**, with the web servers' `preStop` of 90 and grace period of 120.
 
+**The sign-in servers cut the `preStop` sleep when a probe fails** (found in the CI review of cloud-provisioning#976). The kubelet runs `preStop` before it restarts a container that failed its liveness or startup probe too ([Container lifecycle hooks](https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/)), when the Pod already receives no requests. Their probes set `terminationGracePeriodSeconds: 30`, so such a restart takes no longer than it did before the sleep. The APIs (120-second sleep) and the web servers (90) have had the same delay since `add-prod-preview-release`; it is a follow-up outside this change.
+
 ### 4. The hosted login takes its idle timeout from `KEEP_ALIVE_TIMEOUT`
 
 The image starts Next.js's standalone server, which reads the variable in milliseconds. It was tried with the image of v4.23.2: `620000` gives `Keep-Alive: timeout=620`, and a connection that was idle for 605 seconds still answered. The image also has a second server that it uses only when it serves TLS itself, and that one silently ignores a value above 600000. We do not use it (`ZITADEL_TLS_ENABLED` is false), but an upgrade could merge the two, so the check after the release reads the response header and not only the manifest.
@@ -112,6 +116,15 @@ No screen changes. The preview lane uses the same load balancer and servers, but
 ### 7. Approval before archive: not needed
 
 The change alters no screen, no stored data, no payment and no sign-in rule. Each part is a setting that one revert restores.
+
+## Production check of the cloud-provisioning part (2026-12-28)
+
+cloud-provisioning#976 was merged at 05:06 UTC and ArgoCD had applied it by 05:11.
+
+- `gcloud compute backend-services list`: `timeoutSec` 60 for the four APIs and the preview lane; draining above 0 for every Service a route names; logging on for the APIs, the webhook server and Zitadel, off for the web servers.
+- Idle connections: a `fan-api` Pod, the Zitadel API Pod and the hosted login Pod each answered a second request on the same connection after 605 seconds. The hosted login answered `Keep-Alive: timeout=620`, read on the Pod: the public address speaks HTTP/2, which has no such header.
+- The sign-in token probe did not fail once. The load balancer log has one 503 from the sign-in servers, at 05:08:35, `failed_to_connect_to_backend`, the second the old hosted login Pod was told to stop. That Pod still ran the old spec without a `preStop`; the hosted login uptime check recorded the same one request.
+- Not observed yet: the `preStop` sleep and the draining of the new sign-in Pods, which take effect the next time a Pod is replaced.
 
 ## Risks / Trade-offs
 
