@@ -2,13 +2,13 @@
 
 ## Purpose
 
-Stores a new Venue, or returns the Venue that already holds the same place id or the same listed venue name and admin area.
+Stores a new Venue, or returns the Venue that already holds the same place id, or that has the same listed venue name in the same admin area as its own or among its other listed venue names.
 
 ## Requirements
 
 ### Requirement: Create is get-or-create
 
-Create SHALL store the Venue and return its id when no Venue holds its place id and no Venue holds its listed venue name with the same admin area. When one does, Create SHALL store nothing and return that Venue's id instead, including when a concurrent Create stored it first; it SHALL NOT fail with AlreadyExists.
+Create SHALL store the Venue and return its id when no Venue holds its place id and no Venue with the same admin area has its listed venue name as its own or among its other listed venue names. When one does, Create SHALL store nothing and return that Venue's id instead, including when a concurrent Create stored it first; it SHALL NOT fail with AlreadyExists.
 
 #### Scenario: New venue
 - **WHEN** no Venue holds the place id or the listed venue name and admin area
@@ -29,6 +29,10 @@ Create SHALL store the Venue and return its id when no Venue holds its place id 
 #### Scenario: Concurrent create
 - **WHEN** two Creates for the same place id run at once
 - **THEN** both return the id of the one Venue stored
+
+#### Scenario: Listed name is another listed name of a stored Venue
+- **WHEN** a Venue in US-NY has "Terminal 5" among its other listed venue names and a Venue listed as "Terminal 5" in US-NY is created
+- **THEN** Create returns the existing Venue's id and stores nothing
 
 ### Requirement: Create requires a first-level admin area and a time zone of its Area
 

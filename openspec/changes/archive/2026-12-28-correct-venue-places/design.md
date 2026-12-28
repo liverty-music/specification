@@ -99,7 +99,7 @@ Alternative: a column that marks a place as decided by an admin, like `artist_of
 
 The unique index refuses the right place id when another Venue holds it. The Venue that holds it survives, because then no place id has to change hands. The data migration, for each of the 7 pairs:
 
-1. locks both Venues `FOR UPDATE` in id order. An Event inserted meanwhile waits on its foreign key and then fails, and discovery repeats its transaction step;
+1. runs after the file locked `series`, `ticket_journeys`, `events`, `venues` and `concert_candidates` `IN EXCLUSIVE MODE`, all at once with `NOWAIT` and retried, so writes wait until it commits and reads go on. No order of one waiting `LOCK` is safe, because an approval takes the ConcertCandidate before the Series and a Series delete the other way round. Row locks, tried first, left rows stored after them unlocked and could deadlock with a writer that holds a Series;
 2. merges Events that are the same concert, as `20261128151800_merge_same_discovered_concerts.sql` did (performers, ticket journeys and ticket sale links are copied to the older Event);
 3. moves the remaining Events to the survivor;
 4. adds the deleted Venue's listed name to the survivor's other listed venue names;
@@ -125,6 +125,7 @@ The Purposes of `create-from-discovered` and `approve` hold sequence diagrams th
 ## Risks / Trade-offs
 
 - [A Venue stored with a wrong place that has the listed name, or that an admin judged right by mistake] → It is now used without a new search, so it stays wrong until corrected. Today it stays wrong as well: a place id is never replaced while it works.
+- [A removed place that has exactly the listed venue name] → Discovery picks it again and gives it back, and no alert is sent, because only a place with another name is reported (found while writing the runbook, task 3.1). `venue-places-to-check.md` says so and asks for an issue.
 - [A concert is listed under a new spelling of a merged Venue's name] → It is searched for. When the search picks the survivor's place, the survivor is used; otherwise a new Venue is created and, if its place has another name, reported to the admins.
 - [The hall behind a listed name moves to a new building] → The Venue keeps the old place until Google drops the id or an admin corrects it. Until now it was the same.
 - [More Events are staged: names that are only a city, and Venues without a place] → 23 of 975 Venues in the history of the product were named by a city. An admin sees them in the approval queue.

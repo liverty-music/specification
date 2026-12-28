@@ -2,7 +2,7 @@
 
 ## Purpose
 
-A Venue is a physical place where Events are held, known by the name its source listed or a member of an Organizer saved, the first-level Area it lies in, its time zone and, when resolved, its map place identity and a cached location. The name a source used for it is kept so the same place is recognised again.
+A Venue is a physical place where Events are held, known by the name its source listed or a member of an Organizer saved, the first-level Area it lies in, its time zone and, when resolved, its map place identity and a cached location. The name a source used for it is kept so the same place is recognised again, and so are the listed venue names of the Venues that were merged into it.
 
 | attribute | meaning | constraint |
 |-----------|---------|------------|
@@ -14,6 +14,7 @@ A Venue is a physical place where Events are held, known by the name its source 
 | coordinates | location, cached from the map catalog | optional Coordinates; expired more than 28 days after their fetch time |
 | coordinates fetch time | when the coordinates were read from the map catalog | present exactly when the coordinates are |
 | listed venue name | the name as first listed by a source or Organizer, normalized | optional; with the admin area, identifies the Venue |
+| other listed venue names | the listed venue names of the Venues that were merged into this one | zero or more; with the admin area, each also identifies the Venue |
 
 ```mermaid
 erDiagram
