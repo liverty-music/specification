@@ -109,7 +109,7 @@ When no dump was ever applied, ListSimilar fails with Unavailable instead of ret
 - **Fewer hits than Labs (19.6% against 22.4%)** → the owner's choice, in exchange for fewer repeated famous names.
 - **On the first view of a seed about half of the 50 are not offered yet** → they are registered by that call and appear on the next one once verified. A tap that asks for 30 gets about 26 the first time. Labs has the same effect today.
 - **An artist new to ListenBrainz waits for the next dump** → Discovery shows the artists of ListTop meanwhile.
-- **The database is small (db-f1-micro)** → about 200 MB is written for each dump, and the table takes up to twice that until vacuum. The disk has 10 GB. The first production run measures the time, the memory and the CPU.
+- **The database is small (db-f1-micro)** → about 200 MB is written for each dump, and the table takes up to twice that until vacuum. The disk has 10 GB. The first production run (2026-12-28) took 12 min 24 s with a job memory peak of 756 MiB (sampled every 30 s); the table takes 204 MB; database CPU reached 27% and memory 34% during and right after the write, and both were back in their usual range 5 minutes later.
 
 ## Migration Plan
 
