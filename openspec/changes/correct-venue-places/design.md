@@ -41,7 +41,7 @@ Google's terms allow the place id to be stored without limit, coordinates for 30
 
 ### 1. The search leaves out areas, roads and stops
 
-`PlaceSearcher.SearchPlace` also asks for `places.types` and drops a place whose types include `political`, `route`, `intersection`, `transit_station`, `transit_stop`, `bus_station`, `bus_stop`, `train_station`, `subway_station`, `light_rail_station`, `tram_stop` or `airport`. The field belongs to the same price class (Text Search Pro) as the ones already asked for. Because the places are dropped inside the search, discovery and the daily refresh get the rule without a change, and the recorded results of a running workflow keep their shape.
+`PlaceSearcher.SearchPlace` also asks for `places.types` and drops a place whose types include `political`, `route`, `intersection`, `transit_station`, `transit_stop`, `bus_station`, `bus_stop`, `train_station`, `subway_station`, `light_rail_station`, `tram_stop` or `airport`. The field belongs to the same price class as `places.displayName` and `places.location`, Text Search Pro ([Text Search, field mask](https://developers.google.com/maps/documentation/places/web-service/text-search)), and the type names are those of [Place Types](https://developers.google.com/maps/documentation/places/web-service/place-types). Because the places are dropped inside the search, discovery and the daily refresh get the rule without a change, and the recorded results of a running workflow keep their shape.
 
 Checked against the 946 stored places: it drops 24 of the 42 wrong ones and 1 right one, Pustervik, which is stored as the district around the hall and is corrected here.
 

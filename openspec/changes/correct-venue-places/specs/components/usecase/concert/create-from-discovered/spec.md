@@ -68,6 +68,56 @@ A ConcertCandidate staged by CreateFromDiscovered SHALL carry the event's listed
 - **WHEN** an event collides at a Venue that was found by its listed venue name and holds place id P
 - **THEN** the ConcertCandidate carries the resolved place id P, and a later discovery of the event refreshes it instead of storing a second one
 
+### Requirement: Collision is staged, anything else is published
+
+For a resolved event not settled above, CreateFromDiscovered SHALL look up the Events at its Venue and date (Concert.FindEventsByVenueAndDate), all of them other Artists' Events at this point:
+
+- when one of them has no publish state, has the same known start time and is listed under the event's listed venue name, the event SHALL be published: Concert.Create stores it in that Event's slot, which adds the Artist to its performers;
+- otherwise the event collides when an Event there has the same start time, when either of the two has no start time, or when "A second concert of the day needs evidence" stages it, and a colliding event SHALL be staged (ConcertCandidate.Upsert) and not published; it carries the resolved place id when its venue was resolved, and none when it reused the Artist's existing Event's Venue;
+- any other event SHALL be published under the series' Series with the Artist as performer.
+
+A Concert this series has already decided to publish counts as an Event at its Venue and date for the events decided after it, except that it is not stored and so cannot be filled: an event collides with it, and SHALL be staged whatever the other bullets say, when it has the same start time or when either of the two has no start time. Published events go out together with the series' other published events (see "The published events of a series are created together"). The RejectedConcert SHALL NOT be consulted.
+
+#### Scenario: Same slot as an existing event
+
+- **WHEN** another Artist's Event at the resolved Venue, date and start time exists under another listed venue name
+- **THEN** the event is staged with its resolved place id and not published
+
+#### Scenario: Shared bill under the same name
+
+- **WHEN** Artist B's Event at Venue V on 2026-12-22 starts at 18:00 and is listed as "Zepp Haneda(TOKYO)", and Artist A's event lists "Zepp Haneda (TOKYO)" at 18:00 and resolves to V
+- **THEN** no Event is added, A and B both perform at that Event, and A's followers are told about it
+
+#### Scenario: Organizer's event at the same slot
+
+- **WHEN** an Organizer's Event at the resolved Venue, date and start time is listed under the event's name
+- **THEN** the event is staged and the Organizer's Event is unchanged
+
+#### Scenario: Shared bill without a start time
+
+- **WHEN** another Artist's Event at the resolved Venue and date has no start time and the event has none
+- **THEN** the event is staged
+
+#### Scenario: Unknown start next to a known start
+
+- **WHEN** the event has no start time and an Event at that Venue and date starts at 18:00
+- **THEN** the event is staged
+
+#### Scenario: Known start next to an unknown-start event
+
+- **WHEN** the event starts at 18:00 and the only Event at that Venue and date is another Artist's, without a start time
+- **THEN** the event is staged and nothing is published
+
+#### Scenario: Start time beside a start-less event of the batch
+
+- **WHEN** one series lists the Artist at Venue V on 2026-12-31 without a start time and then at 18:00, and no Event is stored there
+- **THEN** the event without a start time is published and the one at 18:00 is staged
+
+#### Scenario: Genuinely new
+
+- **WHEN** no Event is at the resolved Venue and date
+- **THEN** the event is published under the series' Series
+
 ## ADDED Requirements
 
 ### Requirement: A stored Venue without a place takes only a place with its listed name
