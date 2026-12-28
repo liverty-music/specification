@@ -3,7 +3,7 @@ Each code task lands its tests, marked with the scenarios it names.
 ## 1. cloud-provisioning: the alert
 
 - [x] 1.1 Add the alert policy "Venue Places To Check" and the runbook `docs/runbooks/venue-places-to-check.md` (design decision 7). Verify with a unit test of its filter, label and channels, and with `pulumi preview` that only this policy is created. Merge.
-- [ ] 1.2 **Owner:** run the production `pulumi up` for 1.1.
+- [x] 1.2 **Owner:** run the production `pulumi up` for 1.1.
 
 ## 2. backend: look a lost place up again and report doubtful places
 
