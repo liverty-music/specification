@@ -22,6 +22,8 @@
 - [x] 3.5 Release; verify in production, signed in as a LIVE HOUSE fan, that the Plan screen shows the 準備中 sentence without buttons and that the three legal pages show the new texts
 - [x] 3.6 Show the card issuer's 3D Secure window above the payment sheet (found in 6.6 on 2026-12-28: Stripe.js opens its window in the top layer only when the page has a `dialog[open]`, and the sheet, a popover, had no `open`); verify a test annotated with "The bank asks for a code" that fails without the fix, then release
 
+- [ ] 3.7 Privacy Policy, ja and en: the email address among the data sent to Stripe and payment emails among the purposes (found in 6.6 on 2026-12-28: Stripe had no address to send receipts or failed-payment emails to), with a new revision date; verify the test of "Stripe disclosed before a plan is paid", and release it no later than 5.6
+
 ## 4. cloud-provisioning: Pulumi's own key and the runbooks
 
 - [x] 4.1 Read `stripeResourcesKey` for the account provider in `src/stripe/resources.ts` instead of `stripeSecretKey`, required in prod, and publish `stripeTestFollowPlanKey` as the backend repository's Actions secret `STRIPE_TEST_FOLLOW_PLAN_KEY`; verify unit tests that the seven resources use the right provider and that a missing key fails with its name
@@ -37,6 +39,8 @@
 - [x] 5.3 Write the data migration of design.md decision 4 after counting, read-only, every table that refers to the E2E Organizer's orders; verify on a database filled with the same shape that it deletes all of them, leaves other Series and the follows of a fan on a paid plan alone, and aborts when an order belongs to another Organizer
 - [x] 5.4 Owner: approve the deletion in this session, from the counts by table; then merge, and verify read-only that AtlasMigration is ready, that no row holds a sandbox id (the query of the runbook's step 2 returns 0 for every table)
 - [x] 5.5 Owner: in the admin console deactivate, then delete the Organizer "E2E Test", after the session has checked that no scheduled test in production uses it; verify read-only that `organizers` is empty and that no sale is open
+
+- [ ] 5.6 Give the fan's email address to Stripe when a subscription starts, and remove it from the Customer when the account is deleted; verify tests of the new scenarios of start-subscription, end-subscriptions and Subscribe, the nightly restricted-key test against the sandbox, then release
 
 ## 6. cloud-provisioning: switch to live (after 1.2 is approved and 2 to 5 are done)
 

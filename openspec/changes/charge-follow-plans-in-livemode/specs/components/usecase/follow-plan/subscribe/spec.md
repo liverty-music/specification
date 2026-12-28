@@ -20,3 +20,17 @@ In the production environment, Subscribe SHALL fail with FailedPrecondition whil
 
 - **WHEN** a fan on LiveHouse subscribes to Hall outside production while the payment mode is test
 - **THEN** the subscription is started
+
+### Requirement: Subscribe passes on the fan's email address
+
+Subscribe SHALL read the fan (User.Get) and start the subscription (FollowPlan.StartSubscription) with the fan's email address, so the payment provider can write to the fan about payments. When the fan cannot be read, Subscribe SHALL fail with that failure's code and start and store nothing.
+
+#### Scenario: Email address of the fan
+
+- **WHEN** a fan on LiveHouse whose email address is fan@example.com subscribes to Hall
+- **THEN** the subscription is started with the email address fan@example.com
+
+#### Scenario: Fan cannot be read
+
+- **WHEN** User.Get fails with Unavailable
+- **THEN** Subscribe fails with Unavailable, and no subscription is started and no FollowPlan is stored

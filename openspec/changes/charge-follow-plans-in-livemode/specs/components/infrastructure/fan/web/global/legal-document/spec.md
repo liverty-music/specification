@@ -4,12 +4,21 @@
 
 ### Requirement: The Privacy Policy names Stripe as the payment processor
 
-The Privacy Policy SHALL name Stripe, with its operating company, among the processors entrusted with personal data, for payment processing and fraud prevention. It SHALL disclose the resulting 越境移転 (cross-border transfer): the recipient, its country (the United States), the data (payment details the fan enters, user id, billing history) and the purpose. Its list of screens that send data to Stripe SHALL include プランのお支払い (plan payment). It SHALL state for how many years payment records are kept.
+The Privacy Policy SHALL name Stripe, with its operating company, among the processors entrusted with personal data, for payment processing, fraud prevention and emails about payments. Its list of screens that send data to Stripe SHALL include プランのお支払い (plan payment). It SHALL state for how many years payment records are kept.
 
 #### Scenario: Stripe disclosed before a plan is paid
 
 - **WHEN** a fan opens the Privacy Policy
-- **THEN** it names Stripe as a processor, the transfer to the United States with the data and the purpose, the plan payment among the screens that send data to Stripe, and how long payment records are kept
+- **THEN** it names Stripe as a processor with the purposes, the plan payment among the screens that send data to Stripe, and how long payment records are kept
+
+### Requirement: The Privacy Policy discloses the transfer to Stripe
+
+The Privacy Policy SHALL disclose the 越境移転 (cross-border transfer) to Stripe: the recipient, its country (the United States), the data (payment details the fan enters, email address, user id, billing history) and the purposes (payment processing, fraud prevention, emails about payments).
+
+#### Scenario: Transfer to the United States
+
+- **WHEN** a fan opens the Privacy Policy
+- **THEN** it names Stripe, LLC in the United States as a recipient, the email address among the data, and the emails about payments among the purposes
 
 ### Requirement: The limit of liability holds for paid plans
 
