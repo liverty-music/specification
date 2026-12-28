@@ -16,8 +16,9 @@ access token is expired or expires within 60 seconds; (3) before an RPC is sent
 `Unauthenticated`.
 
 **Reactive refresh contract**: when an authenticated caller's RPC returns
-`Unauthenticated`, the app SHALL perform a silent refresh and then **retry the
-original request once** with the new access token. The retry is bounded to a
+`Unauthenticated`, the app SHALL perform a silent refresh, unless Zitadel has
+rejected the refresh token, and then **retry the original request once** with the
+new access token. The retry is bounded to a
 single attempt per request: if the retried request also returns
 `Unauthenticated`, the app SHALL NOT refresh-and-retry again (no unbounded
 loop) — it SHALL treat the session as unrecoverable (see *Graceful session
@@ -100,7 +101,10 @@ the token *before* the user's next action.
 When an RPC is about to be sent and the stored access token is expired or expires
 within 60 seconds, the frontend SHALL refresh it first and send the RPC with the
 new access token. When that refresh fails, the frontend SHALL send the RPC with
-the stored access token.
+the stored access token. If the RPC is then refused as `Unauthenticated`:
+
+- after Zitadel rejected the refresh token, the session is unrecoverable;
+- after the connection cut the refresh off, the reactive refresh applies.
 
 #### Scenario: Request with an access token about to expire
 - **WHEN** the app sends several RPCs at once and the stored access token expires
