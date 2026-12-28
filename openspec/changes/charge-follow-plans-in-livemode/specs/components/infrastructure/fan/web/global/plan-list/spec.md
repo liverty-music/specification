@@ -163,6 +163,11 @@ When SetTier answers with a payment secret, the upgrade sheet SHALL stay open an
 - **WHEN** a HALL fan confirms ARENA and the card issuer asks for a code
 - **THEN** the issuer's window opens over the sheet, and after the fan entered the code a message says ARENA になりました
 
+#### Scenario: The network drops during an upgrade
+
+- **WHEN** SetTier answered with a payment secret and the app cannot tell whether the payment went through
+- **THEN** the sheet says that it failed and keeps its confirm button, without asking for another card
+
 #### Scenario: Another card pays the upgrade
 
 - **WHEN** the saved card was declined and the fan enters another card in the sheet and pays
