@@ -69,7 +69,7 @@ Hits follow fame far more than the method, so the simplest one with the wanted b
 
 ### 5. ListSimilar joins the lists with the copy of the catalog
 
-One statement unnests the array, follows `musicbrainz.artist_redirects`, joins `musicbrainz.artists` for the name, drops the ended ones and cuts to the limit. The job therefore needs nothing from the catalog, and an artist that ends is gone from similar artists as soon as the catalog copy says so. The 100 stored artists leave more than the 50 that ArtistUseCase.ListSimilar asks for after the ended ones are dropped.
+One statement finds the list by the artist's mbid, or by the MBID that one was merged into when it has none, unnests the array, follows `musicbrainz.artist_redirects`, joins `musicbrainz.artists` for the name, drops the ended ones and cuts to the limit. The job therefore needs nothing from the catalog, and an artist that ends is gone from similar artists as soon as the catalog copy says so. The 100 stored artists leave more than the 50 that ArtistUseCase.ListSimilar asks for after the ended ones are dropped.
 
 The usecase keeps registering unknown artists as Unverified. It loses the 6-hour cache (Search keeps it), the matching by name, `Artist.ListByKnownNames` and the index `idx_artists_known_names`, which only that query uses.
 

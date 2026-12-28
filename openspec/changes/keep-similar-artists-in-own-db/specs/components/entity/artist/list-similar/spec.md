@@ -11,7 +11,7 @@
 ## ADDED Requirements
 
 ### Requirement: ListSimilar returns the stored similar artists by the artist's mbid
-ListSimilar SHALL return the artists the last Artist.ReplaceSimilar stored as similar to the given artist, found by its mbid (also when its listening_mbid differs), in the stored order, each with the name and MBID the music catalog gives it. A limit greater than 0 returns at most that many; a limit of 0 returns all of them. An artist without a list has an empty result.
+ListSimilar SHALL return the artists the last Artist.ReplaceSimilar stored as similar to the given artist, found by its mbid (never its listening_mbid) or, when no list is stored under it, by the MBID the music catalog merged it into, in the stored order, each with the name and MBID the music catalog gives it. A limit greater than 0 returns at most that many; a limit of 0 returns all of them. An artist without a list has an empty result.
 
 #### Scenario: Limit given
 - **WHEN** an artist has 80 stored similar artists and ListSimilar is called with a limit of 10
@@ -25,6 +25,10 @@ ListSimilar SHALL return the artists the last Artist.ReplaceSimilar stored as si
 - **WHEN** ListSimilar is called for an artist whose listening_mbid is A and whose mbid was corrected to B
 - **THEN** it returns the artists similar to B
 
+#### Scenario: Given artist merged in the catalog
+- **WHEN** ListSimilar is called for an artist whose mbid is A, the catalog has merged A into B, and a list is stored under B only
+- **THEN** it returns the artists similar to B
+
 #### Scenario: Artist without a list
 - **WHEN** the last listening dump had fewer than 5 listeners of the artist
 - **THEN** ListSimilar returns an empty list
@@ -35,6 +39,10 @@ ListSimilar SHALL leave out, before it applies the limit, a stored similar artis
 #### Scenario: Ended artist within the limit
 - **WHEN** the third of 80 stored similar artists has ended and ListSimilar is called with a limit of 10
 - **THEN** it returns the first, the second and the fourth to the eleventh
+
+#### Scenario: Given artist in its own list
+- **WHEN** ListSimilar is called for an artist whose mbid is A, its stored list holds B, and the catalog has merged B into A
+- **THEN** ListSimilar leaves B out
 
 #### Scenario: Artist gone from the catalog
 - **WHEN** the catalog holds no artist with a stored MBID and has not merged it
