@@ -8,9 +8,9 @@ Commits a holding Checkout's tickets against its TicketStock before the card is 
 ### Requirement: Commit a holding checkout
 
 Commit SHALL take a Checkout and judge it at the time it commits. That time SHALL be no earlier than the time of any commit or start of a Checkout for the same TicketStock that finished before it, so a hold that another start already counted as lapsed is never committed.
-- When the Checkout is holding at that time, Commit SHALL make it Committed with that time as its commit time and report Committed. Its Order's ticket count then counts in its TicketStock's sold count.
+- When the Checkout is holding at that time and the event of its Order's TicketStock is PUBLISHED, Commit SHALL make it Committed with that time as its commit time and report Committed. Its Order's ticket count then counts in its TicketStock's sold count.
 - When it is already Committed or Completed, it SHALL change nothing and report Committed.
-- Otherwise (Held with its hold lapsed, Expired or Released) it SHALL change nothing and report NotHeld.
+- Otherwise (Held with its hold lapsed or its event not PUBLISHED, Expired or Released) it SHALL change nothing and report NotHeld.
 
 Checking and committing SHALL be one indivisible step that succeeds only while the Checkout is still Held and before its hold expiry. A holding Checkout's tickets are already counted against the stock, so committing never oversells. It SHALL fail with NotFound when no Checkout has the id.
 
@@ -33,3 +33,7 @@ Checking and committing SHALL be one indivisible step that succeeds only while t
 #### Scenario: Repeated commit
 - **WHEN** a Committed Checkout is committed again
 - **THEN** nothing changes and Commit reports Committed
+
+#### Scenario: Concert cancelled before the commit
+- **WHEN** the event is cancelled after the fan placed the order and before the holding Checkout is committed
+- **THEN** Commit reports NotHeld, and the card is not charged

@@ -25,6 +25,14 @@ When an entry is no longer Entered or a listing is no longer free, it SHALL fail
 - **WHEN** the last draw records the remaining Entered entries as losers
 - **THEN** they are Lost with the lost reason "no ticket left" and their Orders Void
 
+#### Scenario: Ticket admitted meanwhile
+- **WHEN** the Ticket of one of the winner's listings was admitted after the draw read the listing
+- **THEN** PersistDrawOutcome fails with FailedPrecondition and records nothing
+
+#### Scenario: Draw and admission at the same moment
+- **WHEN** a draw allocating a listing and a Ticket.Admit of its Ticket run at the same time
+- **THEN** either the Ticket is admitted and the draw records nothing, or the listing is allocated and Admit reports BeingSold
+
 ### Requirement: Each recorded entry is announced with the draw
 
 PersistDrawOutcome SHALL announce each entry it makes Won as won (ResaleEntry.Won), each it makes Lapsed as lapsed (ResaleEntry.Lapsed) and each it makes Lost as lost (ResaleEntry.Lost), as it is after the draw, together with the outcome: the outcome and its announcements are stored together or not at all. When an announcement cannot be recorded, PersistDrawOutcome SHALL fail with Unavailable and record nothing.

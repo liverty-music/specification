@@ -2,7 +2,7 @@
 
 ## Purpose
 
-CreateFromDiscovered takes one Artist's batch of newly discovered series, started by ConcertUseCase.SearchNewConcerts once per search. For each event it decides, against what the catalog already holds, whether it is already stored (nothing is done), is another Artist's performance of the same show (the Artist joins that Event), merges or fills an announced start time onto the Artist's own Event, is staged for admin review (its venue is unresolved, or its slot collides with an Event in the catalog or the Artist's own Event at another venue), or is published under its Series through Concert.Create, which tells the Artist's followers. A series joins the Series of the Artist's own show, or the Artist's upcoming tour of the same title, before a new Series is made. One batch is processed at a time.
+CreateFromDiscovered takes one Artist's batch of newly discovered series, started by ConcertUseCase.SearchNewConcerts once per search. For each event it decides, against what the catalog and Organizers already hold, whether it is already stored (nothing is done), is a concert an Organizer is preparing (it is stored in that Event), is another Artist's performance of the same show (the Artist joins that Event), fills an announced start time onto the Artist's own Event, is staged for admin review (its venue is unresolved, or it may be another Event of that day listed differently), or is published under its Series through Concert.Create, which tells the Artist's followers. A further concert of a day is published only when the same search listed both. A series joins the Series of the Artist's own show, or the Artist's upcoming tour of the same title, before a new Series is made. One batch is processed at a time.
 
 ```mermaid
 sequenceDiagram
@@ -53,23 +53,21 @@ loop each series with a title and events
       UC->>ConcertCandidate: Upsert
     else resolved
     UC->>Concert: FindEventsByVenueAndDate
-    alt the Artist's Event is already stored under the name
-      Note over UC: nothing stored
-    else the Artist has an Event at another venue at the same time
-      UC->>ConcertCandidate: Upsert
+    alt same concert as a prepared Event
+      Note over UC: to be stored in that Event
+    else the Artist's Event is already stored under the name
+      opt only its EventDraft knows the start time, and no other Event has it
+        UC->>Concert: FillEventStartTimes
+      end
     else the event brings a start time and the Artist's Event has none
-      alt another Event holds that start time
-        alt listed under the same name, neither an Organizer's
-          UC->>Concert: Merge
-        else otherwise
-          UC->>ConcertCandidate: Upsert
-        end
-      else
+      alt another Event at the Venue has that start time, or the Artist has another Event on the date that the search did not list
+        UC->>ConcertCandidate: Upsert
+      else otherwise
         UC->>Concert: FillEventStartTimes
       end
     else another Artist's Event with the same start time and name
       Note over UC: to be published, the Artist joins its performers
-    else collides
+    else the same concert listed differently, or a further concert of the day without evidence
       UC->>ConcertCandidate: Upsert
     else otherwise
       Note over UC: to be published
@@ -145,64 +143,77 @@ A SINGLE series SHALL never join a Series by its title. The Series type SHALL co
 
 ### Requirement: Re-discovery of the artist's own event
 
-When the Artist has an Event on an event's date listed under the event's listed venue name (see Event, "Listed under a name"), CreateFromDiscovered SHALL NOT look up the venue and SHALL use that Event's Venue; otherwise the event's Venue comes from "Venue resolution". Once the Venue is known, CreateFromDiscovered SHALL compare the event with the Artist's Events at that Venue and date, whatever names they are listed under:
+When the Artist has an Event on an event's date listed under the event's listed venue name (see Event, "Listed under a name"), CreateFromDiscovered SHALL NOT look up the venue and SHALL use that Event's Venue; otherwise the event's Venue comes from "Venue resolution". It SHALL then compare the event with the Artist's Events at that Venue and date, under whatever name:
 
-- when one of them has the same start time (or both have none) and is listed under the event's name, nothing SHALL be stored;
-- when the event has no start time and one of them, listed under the event's name, has one, nothing SHALL be stored, since the event adds nothing;
+- when one of them has the same start time (or both have none) and is listed under the event's name, nothing SHALL be stored, except that an Event in the catalog whose start time only its EventDraft knows SHALL be filled with the found times (Concert.FillEventStartTimes);
+- when the event has no start time and one of them, listed under the event's name, has one, nothing SHALL be stored;
 - when the event has no start time and one of them, not listed under the event's name, has one, the event SHALL be staged (ConcertCandidate.Upsert) and not published;
 - when one of them has the same start time (or both have none) and is not listed under the event's name, the event SHALL be staged (ConcertCandidate.Upsert) and not published;
-- when the event brings a start time and one of them has none, the check of "Same Artist at another venue at the same time" SHALL come first and stage the event when it applies; otherwise the time SHALL be filled onto that Event (Concert.FillEventStartTimes) and nothing else stored, unless that Event has a publish state (an Organizer's Event is never filled: when no other Event holds that slot, nothing is stored if it is listed under the event's name, and the event is staged otherwise) or another Event holds that slot (see "Start time held by another Event"); one unknown-start Event SHALL be filled, or, for an Organizer's, matched, by at most one event of the batch (the batch's other series included), and the same start time listed again by another series of the batch SHALL be handled as the event that took it: nothing is stored when that Event is listed under the event's name, and the event is staged otherwise;
-- otherwise the event SHALL go on to "Same Artist at another venue at the same time" and then to the collision check.
+- when the event brings a start time and one of them has none, "A second concert of the day needs evidence" SHALL first check the Artist's Events at other Venues and stage the event when it applies; otherwise the time SHALL be filled onto that Event (Concert.FillEventStartTimes) and nothing else stored, unless "A start time another Event has is staged" applies, or that Event has a publish state (an Organizer's: nothing is stored if it is listed under the event's name, else the event is staged); one unknown-start Event SHALL be filled, or, for an Organizer's, matched, by at most one event of the batch (across series), and the same start time listed again by another series of the batch SHALL be handled as the event that took it: nothing is stored when that Event is listed under the event's name, and the event is staged otherwise;
+- otherwise the event SHALL go on to "A second concert of the day needs evidence" and then to the collision check.
 
 #### Scenario: Exact re-discovery
+
 - **WHEN** the event matches the Artist's Event at the same venue, date and start time
 - **THEN** nothing is stored and no venue is looked up
 
 #### Scenario: Start time announced
+
 - **WHEN** the Artist's Event at that venue and date has no start time and the event starts at 18:00
 - **THEN** the Event now starts at 18:00 and no new Event is stored
 
 #### Scenario: Two new start times for one unknown-start event
+
 - **WHEN** the Artist's Event has no start time and the batch brings 13:00 and 18:00 at that venue and date
-- **THEN** the Event is filled with 13:00 and 18:00 is handled as a new event
+- **THEN** the Event is filled with 13:00, and 18:00 is published because one search listed both
 
 #### Scenario: Start time announced under another name
+
 - **WHEN** the Artist's Event at Venue V on 2026-12-19 is listed as "Kyocera Dome Osaka" without a start time, and the event lists "京セラドーム大阪" at 17:00 and resolves to V
 - **THEN** that Event now starts at 17:00 and no new Event is stored
 
 #### Scenario: Organizer's unknown-start event already listed under the name
+
 - **WHEN** the Artist's Organizer's Event at Venue V without a start time is listed under the event's name, and the event starts at 18:00 with no other Event at that time
 - **THEN** nothing is stored and the Organizer's Event is unchanged
 
 #### Scenario: Organizer's unknown-start event under another name
+
 - **WHEN** the Artist's Organizer's Event at Venue V without a start time is listed under another name, and the event starts at 18:00 with no other Event at that time
 - **THEN** the event is staged and the Organizer's Event is unchanged
 
 #### Scenario: Two start times beside an Organizer's unknown-start event
+
 - **WHEN** the Artist's Organizer's Event at Venue V without a start time is listed under the events' name, and the batch brings 13:00 and 18:00 at that venue and date
 - **THEN** nothing is stored for 13:00 and 18:00 is handled as a new event
 
 #### Scenario: Same start time of two series beside an Organizer's unknown-start event
+
 - **WHEN** the Artist's Organizer's Event at Venue V without a start time is listed under "Zepp Haneda", and one series of the batch lists it at 18:00 under that name and another series lists it at 18:00 under "Zepp Haneda(TOKYO)", resolving to V
 - **THEN** nothing is stored for the first, and the second is staged and not published
 
 #### Scenario: Two series each bring a start time beside an Organizer's unknown-start event
+
 - **WHEN** the Artist's Organizer's Event at Venue V without a start time is listed under the events' name, and one series of the batch brings 13:00 and another brings 18:00 at that venue and date
 - **THEN** nothing is stored for 13:00 and 18:00 is handled as a new event
 
 #### Scenario: Same show under another name
+
 - **WHEN** the Artist's Event at Venue V on 2026-12-19 is listed as "京セラドーム大阪" at 17:00, and the event lists "Kyocera Dome Osaka" at 17:00 and resolves to V
 - **THEN** the event is staged and nothing is published
 
 #### Scenario: Start time unknown in a later listing
+
 - **WHEN** the Artist's Event at Venue V is listed as "Zepp Haneda(TOKYO)" at 18:00 and the event lists "Zepp Haneda(TOKYO)" without a start time
 - **THEN** nothing is stored
 
 #### Scenario: Start time unknown under another name
+
 - **WHEN** the Artist's Event at Venue V is listed as "京セラドーム大阪" at 17:00 and the event lists "Kyocera Dome Osaka" without a start time and resolves to V
 - **THEN** the event is staged and nothing is published
 
 #### Scenario: Name kept from an earlier review
+
 - **WHEN** the Artist's Event is listed as "京セラドーム大阪" at 17:00 with "Kyocera Dome Osaka" among its other listed venue names, and the event lists "Kyocera Dome Osaka" at 17:00
 - **THEN** nothing is stored and no venue is looked up
 
@@ -252,43 +263,51 @@ When the event has no admin area or no time zone, CreateFromDiscovered SHALL sta
 
 ### Requirement: Collision is staged, anything else is published
 
-For a resolved event that the requirements above did not settle, CreateFromDiscovered SHALL look up the Events at its Venue and date (Concert.FindEventsByVenueAndDate), all of them other Artists' Events at this point:
+For a resolved event not settled above, CreateFromDiscovered SHALL look up the Events at its Venue and date (Concert.FindEventsByVenueAndDate), all of them other Artists' Events at this point:
 
 - when one of them has no publish state, has the same known start time and is listed under the event's listed venue name, the event SHALL be published: Concert.Create stores it in that Event's slot, which adds the Artist to its performers;
-- otherwise the event collides when an Event there has the same start time (or both have none), or when the event has no start time and an Event there has one, and a colliding event SHALL be staged (ConcertCandidate.Upsert) and not published; it carries the resolved place id when its venue was looked up, and none when it reused the Artist's existing Event's Venue;
+- otherwise the event collides when an Event there has the same start time, when either of the two has no start time, or when "A second concert of the day needs evidence" stages it, and a colliding event SHALL be staged (ConcertCandidate.Upsert) and not published; it carries the resolved place id when its venue was looked up, and none when it reused the Artist's existing Event's Venue;
 - any other event SHALL be published under the series' Series with the Artist as performer.
 
 A Concert this series has already decided to publish counts as an Event at its Venue and date for the events decided after it, except that it is not stored and so cannot be filled: an event collides with it, and SHALL be staged whatever the other bullets say, when it has the same start time or when either of the two has no start time. Published events go out together with the series' other published events (see "The published events of a series are created together"). The RejectedConcert SHALL NOT be consulted.
 
 #### Scenario: Same slot as an existing event
+
 - **WHEN** another Artist's Event at the resolved Venue, date and start time exists under another listed venue name
 - **THEN** the event is staged with its resolved place id and not published
 
 #### Scenario: Shared bill under the same name
+
 - **WHEN** Artist B's Event at Venue V on 2026-12-22 starts at 18:00 and is listed as "Zepp Haneda(TOKYO)", and Artist A's event lists "Zepp Haneda (TOKYO)" at 18:00 and resolves to V
 - **THEN** no Event is added, A and B both perform at that Event, and A's followers are told about it
 
 #### Scenario: Organizer's event at the same slot
+
 - **WHEN** an Organizer's Event at the resolved Venue, date and start time is listed under the event's name
 - **THEN** the event is staged and the Organizer's Event is unchanged
 
 #### Scenario: Shared bill without a start time
+
 - **WHEN** another Artist's Event at the resolved Venue and date has no start time and the event has none
 - **THEN** the event is staged
 
 #### Scenario: Unknown start next to a known start
+
 - **WHEN** the event has no start time and an Event at that Venue and date starts at 18:00
 - **THEN** the event is staged
 
 #### Scenario: Known start next to an unknown-start event
+
 - **WHEN** the event starts at 18:00 and the only Event at that Venue and date is another Artist's, without a start time
-- **THEN** a new Event starting at 18:00 is published
+- **THEN** the event is staged and nothing is published
 
 #### Scenario: Start time beside a start-less event of the batch
+
 - **WHEN** one series lists the Artist at Venue V on 2026-12-31 without a start time and then at 18:00, and no Event is stored there
 - **THEN** the event without a start time is published and the one at 18:00 is staged
 
 #### Scenario: Genuinely new
+
 - **WHEN** no Event is at the resolved Venue and date
 - **THEN** the event is published under the series' Series
 
@@ -356,47 +375,117 @@ CreateFromDiscovered SHALL process one batch at a time across all Artists: a bat
 - **WHEN** an admin resumes or forks a batch whose run ended while another batch is being processed
 - **THEN** the batch waits until that one has ended
 
-### Requirement: Same Artist at another venue at the same time
+### Requirement: A second concert of the day needs evidence
 
-When the event brings a start time and the Artist has an Event on its date with the same start time at another Venue, an Event already stored, one this series publishes, or one it has filled or merged into earlier in the batch, CreateFromDiscovered SHALL stage the event (ConcertCandidate.Upsert) and not publish it, since one Artist cannot play two venues at once.
+An event found on a date where another Event is at its Venue, or where its Artist already performs at any Venue, SHALL be published as a further Event only when the same search listed that other Event too, both have a start time and the two start times differ, because an Artist plays only once at a time. Otherwise the event SHALL be staged (ConcertCandidate.Upsert) and not published, because it is more often the same concert with a corrected start time or hall than a second one.
 
-#### Scenario: Renamed hall
-- **WHEN** the Artist's Event on 2027-08-28 at 18:00 is at the Venue listed "日本ガイシホール", and the event lists "クロコくんホール (旧 日本ガイシホール)" at 18:00 and resolves to another Venue
+#### Scenario: Matinee and evening listed together
+
+- **WHEN** the Artist's Event at Venue V starts at 13:00 and one search lists the Artist at V on that date at 13:00 and at 18:00
+- **THEN** the 18:00 event is published
+
+#### Scenario: Start time changed
+
+- **WHEN** the Artist's Event at Venue V starts at 17:00 and a later search lists only 19:00 at V on that date
 - **THEN** the event is staged and nothing is published
 
-#### Scenario: Two shows of one day at two venues
-- **WHEN** the Artist's Event on 2026-12-06 starts at 13:00 at one Venue and the event starts at 19:00 at another
-- **THEN** the event is not staged for this reason
+#### Scenario: Renamed hall without a start time
 
-### Requirement: Start time held by another Event
+- **WHEN** the Artist's Event on 2027-04-21 is at the Venue listed "日本ガイシホール" at 18:30, and a search lists only "クロコくんホール", which resolves to another Venue, without a start time
+- **THEN** the event is staged and nothing is published
 
-When the start time to fill onto the Artist's Event is already held by another Event at that Venue and date (an Event of another Artist), CreateFromDiscovered SHALL treat the two as one concert:
+#### Scenario: Two halls on one day listed together
 
-- when that other Event is listed under the event's listed venue name and neither Event has a publish state, it SHALL merge the Artist's Event into it (Concert.Merge), which tells nobody again, and store nothing else; when Merge refuses because the Artist's Event is the last of a Series with a TicketSale, the event SHALL be staged instead;
-- otherwise it SHALL stage the event (ConcertCandidate.Upsert) and not publish it.
+- **WHEN** one search lists the Artist on 2026-12-06 at 13:00 at one Venue and at 19:00 at another, and the first is already stored
+- **THEN** the 19:00 event is published
 
-When filling fails with AlreadyExists because another Event took the slot meanwhile, the event SHALL be staged. Neither case SHALL fail the batch; the batch goes on with its other events. When Merge fails with Unavailable (another change is writing the Series), CreateFromDiscovered SHALL fail, and the batch is processed again later.
+#### Scenario: Same time at two halls listed together
 
-#### Scenario: Co-headliner's time already known
-- **WHEN** Artist A's Event at Venue V on 2026-12-31 has no start time, Artist B's Event at V on 2026-12-31 starts at 18:00 under the same listed venue name, and A's event brings 18:00
-- **THEN** A performs at B's 18:00 Event, A's Event without a start time is gone, A's followers are not told again, and the batch's other events are processed
+- **WHEN** one search lists the Artist on 2026-12-06 at 19:00 at two Venues
+- **THEN** one is published and the other is staged
 
-#### Scenario: Tour with a ticket sale is not merged away
-- **WHEN** the same holds but A's Event without a start time is the only Event of a Series with a discovered TicketSale
-- **THEN** A's event is staged, and A's Event and its Series' TicketSale are unchanged
+### Requirement: What counts as the other Event of the day
 
-#### Scenario: Held under another name
-- **WHEN** the same holds but B's Event is listed under another venue name
-- **THEN** A's event is staged and A's Event without a start time is unchanged
+For "A second concert of the day needs evidence", a search SHALL count as listing another Event when one of the batch's events for the Artist on that date has that Event's start time under a name that Event is listed under. An Event already stored, one this series publishes, and one filled or merged into earlier in the batch all count as other Events. That requirement applies to an event the other requirements have not settled as the same concert.
 
-#### Scenario: Held by an Organizer's event
-- **WHEN** the slot is held by an Organizer's Event listed under the event's name
-- **THEN** the event is staged and both Events are unchanged
+#### Scenario: Another Artist's show at another time
 
-#### Scenario: Series being written during a merge
-- **WHEN** Merge fails with Unavailable
-- **THEN** CreateFromDiscovered fails, nothing is staged for that event, and the batch is processed again later
+- **WHEN** another Artist's Event at Venue V starts at 13:00 and the event starts at 18:00 at V on that date
+- **THEN** the event is staged
 
-#### Scenario: Slot taken meanwhile
-- **WHEN** filling fails with AlreadyExists
-- **THEN** the event is staged and the batch does not fail
+### Requirement: An event an Organizer prepares is found, not duplicated
+
+When an event is the same concert as an Event that is not in the catalog, CreateFromDiscovered SHALL store it in that Event (Concert.Create naming the Event), which brings the Event into the catalog with what discovery found and tells the Artist's followers. The same SHALL be done for an Event in the catalog at which only the EventDraft names the Artist. An Event whose own start time is unknown SHALL be filled with a start time equal to its EventDraft's.
+
+#### Scenario: Only the Organizer knows the start time
+
+- **WHEN** the EventDraft starts at 18:00 and names the Artist, and the Artist's event is found without a start time
+- **THEN** fans see the Concert without a start time
+
+#### Scenario: Start time only the Organizer knew is announced
+
+- **WHEN** a discovered Event of the Artist has no start time, its EventDraft starts at 18:00, and the Artist's event is found at 18:00
+- **THEN** fans see the Event start at 18:00 and nothing else is stored
+
+### Requirement: An event is the same concert as a prepared Event
+
+An event SHALL be compared with the Event's own start time and its EventDraft's; the Event's start time is unknown only when it has neither. It SHALL be the same concert as a prepared Event when the Artist performs there according to the EventDraft and the start times are equal or either is unknown, or when another Artist does and the start times are equal and known and the listed venue names the same. Any other event beside such an Event SHALL be staged under the rules for any other Event.
+
+#### Scenario: Co-performer's search finds it
+
+- **WHEN** an Organizer prepares an Event at Venue V on 2027-03-01 at 18:00 listed "Zepp Haneda", and the search of another Artist lists "Zepp Haneda" at 18:00 on that date
+- **THEN** fans see one Concert there with what discovery found, the Organizer's EventDraft is unchanged, and no second Event exists
+
+#### Scenario: Different start time
+
+- **WHEN** the EventDraft starts at 18:00 and names the Artist, and only 17:00 is found
+- **THEN** the event is staged and fans see nothing yet
+
+### Requirement: A prepared Event takes one start time of a batch
+
+An Event SHALL take one start time of a batch: a further event of the batch that is the same concert as a prepared Event but brings another start time SHALL be staged.
+
+#### Scenario: Two shows beside a prepared event without a start time
+
+- **WHEN** the EventDraft has no start time and names the Artist, and one search lists the Artist there at 13:00 and at 18:00
+- **THEN** the 13:00 event is stored in that Event and the 18:00 one is staged
+
+### Requirement: A start time another Event has is staged
+
+When the start time to fill onto the Artist's Event is one that another Event at that Venue on that date has, CreateFromDiscovered SHALL stage the event (ConcertCandidate.Upsert) and not fill it, so the listing is not lost. This happens only beside an Event whose EventDraft gives it another start time.
+
+#### Scenario: Time of another Artist's show
+- **WHEN** the Artist's Event has no start time of its own and an EventDraft at 18:00, another Artist's Event there starts at 13:00, and the Artist is listed there at 13:00
+- **THEN** the event is staged and neither Event changes
+
+### Requirement: A listing without a start time keeps a prepared Event private
+
+When the event has no start time and the Artist already performs at an Event in the catalog at that Venue and date, it SHALL NOT be the same concert as a prepared Event: "Re-discovery of the artist's own event" decides it, so a vague listing never shows fans a concert only an Organizer knows.
+
+#### Scenario: Another spelling of a known show
+- **WHEN** fans see the Artist at Venue V at 13:00, an Event only its Organizer knows there names the Artist at 18:00, and a search lists the Artist at V under another spelling without a start time
+- **THEN** the event is staged and fans do not see the Organizer's Event
+
+### Requirement: Admins are told of places that may be wrong
+
+When a batch gave a new or stored Venue (Venue.Create, Venue.BackfillPlaceID) a place that does not have the listed name (Venue.SelectPlace), CreateFromDiscovered SHALL tell the admins within 10 minutes after the batch, whether it completed or failed: once for the batch, with the number of such Venues and as many of their listed venue names as fit whole in 1,000 characters. The log SHALL hold each one's listed venue name, admin area and place id. The batch itself SHALL NOT change.
+
+#### Scenario: Tour with places picked by relevance
+- **WHEN** a batch creates 17 Venues and 16 of their places do not have the listed name
+- **THEN** the admins are told once that there are 16, with their listed venue names as far as they fit in 1,000 characters, the log holds all 16 with admin area and place id, and the events are published
+
+#### Scenario: Stored Venue given a place picked by relevance
+- **WHEN** a batch finds a stored Venue without a place id by its listed venue name and gives it a place that does not have the listed name
+- **THEN** the admins are told about that Venue
+
+#### Scenario: Every place has the listed name
+- **WHEN** every place a batch gives a Venue has the listed name
+- **THEN** the admins are not told anything
+
+#### Scenario: Venue already held the place
+- **WHEN** the place picked for an event does not have the listed name and a Venue already holds it
+- **THEN** the event uses that Venue and the admins are not told anything
+
+#### Scenario: Batch fails after a Venue was created
+- **WHEN** a batch creates a Venue with a place that does not have the listed name and then fails, and the Venue stays stored
+- **THEN** the admins are told about that Venue

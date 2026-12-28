@@ -31,7 +31,7 @@ code already carried in the link. The owner SHALL complete first sign-in by
 **clicking that link** (never by transcribing a code) and registering a passkey.
 On completion the owner SHALL be returned to the organizer console
 authenticated (the Organization's post-setup redirect targets the console, as
-Organization.Provision sets it up), landing on the owner-gated placeholder.
+Organization.Provision sets it up), landing on the Home of their own Organizer.
 
 The invitation email SHALL be the **only** message the owner must act on for
 first sign-in (no separate "transport" email, and no second code email under the

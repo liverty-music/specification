@@ -114,3 +114,17 @@ An invited person SHALL be able to set up a passkey as the only credential store
 
 - **WHEN** an invited person opens the set-password page by typing its address
 - **THEN** the hosted login shows its not-found page and no password is set
+
+### Requirement: Nobody outside Liverty Music can create an Organization
+
+Only Liverty Music SHALL create Organizations: one per Organizer when the Organizer is provisioned, and those that hold the platform's own identities. The identity provider's built-in registration form, `https://auth.liverty-music.app/ui/login/register/org`, lets anyone create an Organization and own it, so it SHALL be closed, and SHALL stay closed after an upgrade of the identity provider.
+
+#### Scenario: Registration form opened by address
+
+- **WHEN** anyone opens `https://auth.liverty-music.app/ui/login/register/org`
+- **THEN** the identity provider answers 404 and shows no form
+
+#### Scenario: Registration sent without the form
+
+- **WHEN** anyone sends the registration form's data to that address without opening the form
+- **THEN** the identity provider refuses the request and creates no Organization

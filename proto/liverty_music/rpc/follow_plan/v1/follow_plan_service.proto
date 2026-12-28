@@ -74,7 +74,9 @@ service FollowPlanService {
   //   period began. Nothing is changed; call PreviewTier again.
   // - NOT_FOUND: The paid subscription has already ended at the payment
   //   provider and the plan has not caught up yet.
-  // - UNAVAILABLE: The payment provider could not be reached.
+  // - UNAVAILABLE: The payment provider could not be reached, or the change is
+  //   still being completed. A change that was started is finished in the
+  //   background; asking for the same tier again never charges twice.
   rpc SetTier(SetTierRequest) returns (SetTierResponse);
 
   // SetKeptArtists replaces the artists the fan chose to keep when the follow

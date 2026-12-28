@@ -1,7 +1,7 @@
 # components/infrastructure/fan/web/global/page-delivery Specification
 
 ## Purpose
-How the fan web app's pages and built files reach the browser: where a page's Content Security Policy is declared, how scripts and styles are compressed, and how large the start-up JavaScript may be.
+How the fan web app's pages and built files reach the browser: where a page's Content Security Policy is declared, how scripts and styles are compressed, how large the start-up JavaScript and stylesheets may be, and which files the app needs to start. It also holds how long the web servers of the fan, admin, organizer and reception apps keep a connection and finish their requests behind the load balancer.
 
 ## Requirements
 
@@ -54,3 +54,43 @@ The JavaScript loaded before the first screen SHALL NOT include the OpenTelemetr
 - **WHEN** the fan opens an entry code
 - **THEN** the screen shows its "making" text until the QR code encoder has loaded and a code has been signed
 - **AND** it then shows the QR code
+
+### Requirement: Start-up stylesheets stay within their size budget
+
+The stylesheets of the app's own build that load before its first screen SHALL together be at most 50 kB when compressed with brotli, so that a first visit on a slow network does not wait for what its first screen does not draw.
+
+#### Scenario: The start-up stylesheets of a build
+- **WHEN** the stylesheets a production build holds and loads before its first screen are compressed with brotli
+- **THEN** together they are at most 50 kB
+
+### Requirement: The app starts with the files of the opened screen only
+
+To show its first screen the app SHALL need no file that only another screen uses. The other screens' files SHALL be fetched after the first screen is shown, or when the fan opens them; a failure to fetch one ahead SHALL NOT affect the screen shown. When a file of the opened screen cannot be loaded while the app starts and the device is online, the app SHALL reload itself, at most once in 1 minute.
+
+#### Scenario: Another screen's file cannot be loaded
+- **WHEN** the fan opens the app on Welcome and the file of Timetable cannot be loaded, or has not arrived
+- **THEN** Welcome is shown and works
+- **AND** no error page appears
+
+#### Scenario: The opened screen's file cannot be loaded at the start
+- **WHEN** the file of the screen the app is opened on cannot be loaded while the app starts, and the device is online
+- **THEN** the app reloads itself once
+- **AND** shows that screen when the file loads then
+
+### Requirement: Idle connections to the web servers outlive the load balancer's
+
+The load balancer keeps an idle connection to a web server for 600 seconds and may send the next request on it at any moment until then. The web server of each app (fan, admin, organizer and reception) SHALL keep an idle connection for more than 600 seconds, so that a page or a file never fails with a gateway error (502 or 503) because the server closed the connection first.
+
+#### Scenario: Page opened after a quiet period
+
+- **WHEN** the load balancer asks a web server of any of the four apps for a page on a connection that has been idle for 600 seconds
+- **THEN** the connection is still open and the page is served
+
+### Requirement: A stopping web server finishes its requests
+
+When an instance of the web server of an app (fan, admin, organizer or reception) stops, the load balancer SHALL let the requests it has already sent there finish for up to 30 seconds, and the instance SHALL keep running for at least that long.
+
+#### Scenario: Release while a page loads
+
+- **WHEN** a release replaces a web server's instance while it sends a page or a file
+- **THEN** the browser receives the whole page or file

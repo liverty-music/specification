@@ -29,7 +29,7 @@ A signed-in fan with no deletion blocker SHALL be able to open the withdrawal sc
 
 ### Requirement: Deletion waits for what is in progress
 
-A fan with a ticket for an upcoming concert, a listed resale, a lottery entry awaiting its draw or a purchase being paid SHALL see it on the withdrawal screen and SHALL NOT be able to delete their account until it is finished.
+A fan with a ticket for an upcoming concert, a listed resale, a lottery or resale entry awaiting its draw or a purchase being paid SHALL see it on the withdrawal screen and SHALL NOT be able to delete their account until it is finished.
 
 #### Scenario: Ticket for next week
 

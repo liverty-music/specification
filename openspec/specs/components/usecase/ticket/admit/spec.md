@@ -48,6 +48,8 @@ else decoded
           UC->>RejectedScan: Append "AlreadyAdmitted"
         else Voided
           UC->>RejectedScan: Append "Voided"
+        else BeingSold
+          UC->>RejectedScan: Append "BeingSold"
         end
       end
     end
@@ -162,3 +164,17 @@ Admit SHALL return, for the scan, the number of Tickets admitted and, for each r
 
 - **WHEN** 2 Tickets are admitted and 1 is rejected as AlreadyAdmitted at 18:32 through `受付1`
 - **THEN** the result says 2 admitted and 1 already admitted at 18:32 through `受付1`, and contains no name or phone number
+
+### Requirement: A presented ticket being sold is rejected until the sale ends
+
+When Ticket.Admit reports a presented Ticket BeingSold, Admit SHALL reject that Ticket with reason BeingSold and decide the others as usual. A later scan SHALL admit it once the sale has ended without a charge.
+
+#### Scenario: Ticket being sold
+
+- **WHEN** an AdmissionCode presents 2 Tickets, one of which has a listing being sold
+- **THEN** the other Ticket is admitted and that one is rejected with reason BeingSold
+
+#### Scenario: Sale ended without a charge
+
+- **WHEN** a Ticket rejected with reason BeingSold is scanned again after the ResaleEntry its listing was allocated to became Lost
+- **THEN** it is admitted

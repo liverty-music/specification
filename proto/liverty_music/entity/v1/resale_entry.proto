@@ -70,7 +70,8 @@ enum ResaleEntryLostReason {
   RESALE_ENTRY_LOST_REASON_CARD_NOT_CHARGED = 3;
 
   // The entry won, but its payment could not be completed before the event's
-  // start time, so the card authorization was released without a charge.
+  // admission window opened, so the card authorization was released without a
+  // charge.
   RESALE_ENTRY_LOST_REASON_PAYMENT_NOT_COMPLETED_BEFORE_SHOW = 4;
 
   // The entry won and its card authorization was captured, but a listing
@@ -85,12 +86,12 @@ enum ResaleEntryLostReason {
 // companion group of tickets allocated all-or-nothing by a daily draw, paid by
 // the Order's CardAuthorization placed on the fan's card for the amount when
 // the fan applies and captured only on a win. It belongs to no TicketSale: its
-// supply is the stock's ResaleListings. Draws run at 12:00 in the event's Venue's time zone on every
-// day before the event's day, and on the event's day at its resale deadline,
-// 12:00 or 3 hours before the start time if that is earlier, which is the last
-// draw. A fan has at most one ENTERED resale entry per event (enforced
-// server-side). The TicketStock, the ticket count, the card authorization and
-// the referral code are the Order's.
+// supply is the stock's ResaleListings. Draws run at 12:00 in the event's
+// Venue's time zone on every day before the event's day that is before the
+// event's resale deadline, and once at the resale deadline, 4 hours before the
+// start time, which is the last draw. A fan has at most one ENTERED resale
+// entry per event (enforced server-side). The TicketStock, the ticket count,
+// the card authorization and the referral code are the Order's.
 message ResaleEntry {
   // The unique identifier for this entry. Server-generated surrogate id.
   ResaleEntryId id = 1 [

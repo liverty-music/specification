@@ -1,7 +1,7 @@
 # components/infrastructure/backend/process/database-conflicts Specification
 
 ## Purpose
-How every backend process (an API server, an event consumer, the workflow worker or a job) reports a database change that the database undid because it conflicted with a concurrent change: as a failure the caller may try again, never as one that ends a workflow for good.
+How every backend process (an API server, the workflow worker or a job) reports a database change that the database undid because it conflicted with a concurrent change: as a failure the caller may try again, never as one that ends a workflow for good.
 
 ## Requirements
 

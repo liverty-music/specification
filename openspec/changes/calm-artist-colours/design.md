@@ -1,0 +1,160 @@
+## Context
+
+See proposal.md "Why" for the motivation. The current implementation, read on frontend `main` at `59c7c2ce` (2026-12-27):
+
+- **One table.** `src/adapter/view/artist-colors.ts` holds every artist colour as lightness, chroma, hue offset and alpha. `scripts/generate-artist-palette.ts` writes `src/styles/artist-palette.css` from it. CSS, the main-thread canvas and the bubbles' Worker all read this table, so changing the table changes every screen and image.
+- **Bubbles.** `sprite-paint.ts` paints a bubble's body and name once into sprites, in a Worker, and `artist-bubbles.ts` pastes them every frame at the position the physics engine (Matter.js) gives. The engine sleeps a settled body (`enableSleeping: true`), so an idle field is redrawn every frame without moving.
+- **Background.** `discovery-starfield` draws twelve still stars whose opacity twinkles, behind every view of the route.
+- **Animation setting.** `AnimationPreference` puts the switch's value on the root element as `data-animation`; the action menu's equalizer and the Tickets stage read it.
+- **Tests that pin today's values.** `artist-colors.spec.ts` ("returns the values the old formulas gave…") and `month-jump.stories.ts`, which repeats `oklch(62% 0.3 h)` and the beam's colour as literals.
+
+### Why the bubbles stopped
+
+The physics engine was run on 2026-12-28 with the app's settings, 40 bubbles and a 412 × 660 field:
+
+| Mean distance moved per bubble | Before v1.146.0 (no sleeping) | Now |
+|---|---|---|
+| 10 to 20 s after the start | 5.2 px | 0 px |
+| 20 to 30 s | 11.1 px | 0 px |
+| 30 to 60 s | 7.3 px | 0 px |
+| 60 to 120 s | 1.2 px | 0 px |
+
+The earlier motion was a pile that never quite settled; no force was meant to make the bubbles float. Sleeping cut the idle script time per frame from 4.6–5.9 ms to 1.8–2.0 ms (archived change `smooth-discovery-and-faster-start-up`, design D3).
+
+### Measured effect of the chosen values
+
+The mean over the 39 artists that Discovery showed on 2026-12-27, after clipping to the screen's gamut the way Chrome does:
+
+| | Now | This change |
+|---|---|---|
+| Card fill, chroma on an sRGB screen | 0.207 | 0.183 (−12%) |
+| Card fill, chroma on a Display P3 screen | 0.230 | 0.207 (−10%) |
+| Card fill, lightness on an sRGB screen | 0.72 | 0.77 |
+| Lit card fill, chroma on an sRGB screen | 0.219 | 0.193 (−12%) |
+| Colour difference between card fill and lit card fill (OKLab distance, sRGB) | 0.104 | 0.051 |
+| Hues that an sRGB screen cannot show in full (card fill) | 360 of 360 | 356 of 360 |
+
+The change in the artist colours is therefore small. The owner saw these numbers on 2026-12-28, together with an option at chroma 0.15, and kept 0.26.
+
+## Goals / Non-Goals
+
+**Goals:**
+- The app draws the colours the owner chose on the tuning page.
+- The bubbles look like soft foam and drift, and the Artists view looks like it is under water, within the frame bounds of route/discovery "Physics-Based Bubble Animation".
+- The table stays the only place that defines an artist colour, and a test keeps the chroma of the fills, the bubble and the accent at 0.26 or below.
+
+**Non-Goals:**
+- Changing the light of a matched card: its border, glow, beam and glowing name, and the laser beam. The owner decided on 2026-12-28 that it stays as it is.
+- Changing how a hue is derived from an artist's name.
+- Changing the stage header or the stage colour tokens. The owner decided on 2026-12-28 that the stage header stays as it is.
+- Changing the orb's own base palette, its effects, the virtual ticket or a light theme.
+- Changing how bubbles fall, collide and settle.
+
+## Decisions
+
+### 1. The table's new values
+
+| Use | Now | New |
+|---|---|---|
+| `card-fill-from`, `card-fill-to` | `75% 0.3 h`, `75% 0.3 h+40` | `80% 0.26 h`, `74% 0.26 h+40` |
+| `lit-fill-from`, `lit-fill-to` | `62% 0.3 h`, `62% 0.3 h+40` | `74% 0.26 h`, `63% 0.247 h+40` |
+| `bubble-core` | `88% 0.18 h / 90%` | `94% 0.156 h / 92%` |
+| `bubble-mid` | `75% 0.3 h / 80%` | `78% 0.26 h / 85%` |
+| `bubble-edge` | `58% 0.26 h+20 / 60%` | `58% 0.229 h+30 / 70%` |
+| `bubble-glow` | `80% 0.3 h / 60%` | `80% 0.26 h / 60%` |
+| `accent` | `75% 0.3 h` | `75% 0.26 h` |
+
+The card rows are what the first tuning page drew for the owner's settings: chroma 0.260, lightness 80%, a gradient hue difference of 40 degrees. `bubble-core`, `bubble-mid` and `bubble-edge` stop drawing the bubble's body (decision 5) and stay for the burst, the particles and the orb's colour layers; they keep the values of that page. The last two only take the 0.26 limit. Every other use keeps its value.
+
+Rejected: the pattern the owner first picked from five (card fill at chroma 0.125). It cut the measured chroma by 40%, but on the tuning page the owner preferred brighter colours.
+
+### 2. A limit on chroma, checked by a test
+
+The design-tokens spec states that the card fill, the lit card fill, the bubble and the accent have a chroma of 0.26 or less. A unit test reads those uses from the table, so a later edit cannot bring a stronger colour back unnoticed, as v1.206.6 did for the bubbles. The light of a matched card (`lit-bright`, `lit-glow` and the rest, up to 0.4) is outside the limit: it is drawn as thin lines and soft glows, and it marks the concerts the fan can go to.
+
+### 3. Shipping: preview first, approval on the preview
+
+- **Preview: yes.** Whether the colours are calm enough and the motion restrained enough is a judgment by eye, which CI cannot make. The owner may look in desktop Chrome with DevTools' device mode; a phone is not needed. A phone's Display P3 screen draws these colours somewhat stronger than an sRGB monitor (the table above).
+- **Approval before archive: no.** The owner approves on the preview, before the promotion.
+
+### 4. Analytics
+
+No event. The change adds no screen and no fan action. The event of route/discovery "Discovery frame timings are reported" already carries the median and 95th-percentile frame interval of each visit, so the cost of the motion on fans' devices is visible after the release.
+
+### 5. The bubble's body: five new uses in the table
+
+The body is one radial gradient centred on the bubble, painted out to 1.09 times its radius, with no rim stroke and no off-centre light. The owner chose it on 2026-12-28 from three soft looks, with chroma 0.26 and 70% strength; glossy looks were rejected as cheap.
+
+| Use | Stop | Colour |
+|---|---|---|
+| `bubble-film-centre` | 0 | `84% 0.221 h / 21%` |
+| `bubble-film-inner` | 0.45 | `85% 0.247 h / 31.5%` |
+| `bubble-film-body` | 0.76 | `87% 0.26 h / 51.8%` |
+| `bubble-film-edge` | 0.86 | `88% 0.247 h+8 / 58.8%` |
+| `bubble-film-fade` | 0.94, and 1 at alpha 0 | `90% 0.221 h+12 / 28%` |
+
+A ghost placeholder uses the same stops and alphas in its violet. A sprite's box already reaches 1.6 times the radius, so it holds the wider body.
+
+### 6. The drift is added when a bubble is drawn, not by the physics engine
+
+One pure function gives the offset of a bubble from its resting place `(x, y)` and the time `t` in seconds:
+
+- `dx = 6 (0.72 sin(0.55t + 0.006x + 0.004y) + 0.28 sin(0.31t + 0.013y))`
+- `dy = 6 (0.70 sin(0.43t + 0.008x − 0.005y) + 0.30 sin(0.7t + 0.011x))`
+
+Bubbles close to each other have nearly the same phase, so they move together like things in one current; two touching bubbles shift against each other by about 5 px at most. The body also stretches and squeezes by up to 1.8%, each bubble in its own phase; the name does not. `t` adds up only while the field runs, so a pause leaves no jump.
+
+- The renderer, `getBubbleAt`, the keyboard selection, the position in `artist-selected` and `need-more-bubbles`, and the start of the burst and of the absorption all use the drawn position, from the same function. A physics body never moves because of the drift.
+- The drift runs while `AnimationPreference.enabled` is true, not by `reducedMotion`, so the fan's switch wins over the device setting, as for the equalizer.
+
+Rejected: turning sleeping off again. It brings back the script time above and a jitter nobody designed, which fades after a minute. Also rejected: a small force on every body, which keeps the whole pile awake for the same cost and lets bubbles wander.
+
+### 7. The water is CSS that only moves layers
+
+`discovery-water` replaces `discovery-starfield` and its `starfield-twinkle` keyframes: stars do not belong under water. It animates only `transform` and `opacity`, which the browser's compositor runs without the main thread, so the canvas loop gets no extra script or paint.
+
+- **Rippling light.** Two seamless 128 px cell patterns, shown at 211 px and 269 px. One is the moving mask of the other, so light appears only where their lines cross; that makes the ripples change shape. Opacity 36%, fading from the top to 8% at the bottom. Loops: 45 s and 24 s.
+- **Light shafts.** Four soft gradients, at most 26% opaque. Each sways between 9.7 and 13.2 degrees, taking 15 to 24 s one way, and brightens or dims in half that time.
+- **Air bubbles.** Sixteen dots of 0.9 to 2.7 px in three layers that rise at 9, 15 and 22 px/s, 48% opaque.
+
+The strengths are the owner's 140% of the tuning page's first values. The plan page draws the water this way, and it looks like the canvas version the owner tuned. The two patterns weigh about 9 KB each as WebP; they ship as files, so nothing is computed at start-up.
+
+Animation off (`data-animation="off"`) pauses the loops and leaves the picture. In search mode and on the Concerts view the component is `display: none`: search results are plain text on the background, and at its brightest point the water leaves white text at only 3.1:1.
+
+### 8. Frame cost is measured in desktop Chrome with 4x CPU throttling
+
+The owner decided on 2026-12-28 to measure with the slowdown of Chrome DevTools instead of the Android phone. The frame reference setup of route/discovery goes back to what it was until 2026-12-20: desktop Chrome with GPU rendering, 412 × 1,200 px, 4x CPU throttling. `scripts/measure-discovery-frames.ts` still measures exactly this. The phone setup never produced a number (archived change `unify-fan-web-ui-with-m3`, design.md), so no measured result is lost.
+
+The bounds stay as they are. v1.201.0 met the idle and tap bounds on this setup on 2026-12-18: idle 16.7 ms median and 16.8 ms 95th percentile.
+
+**The state of the computer decides whether a run counts.** The setup was dropped on 2026-12-19 because its numbers swung. A trial on 2026-12-28 with today's build showed one cause:
+
+| Today's build, idle, 3 runs each | Median interval | 95th percentile | Script per frame |
+|---|---|---|---|
+| No throttling, first runs | 16.7 ms | 16.8 ms | 1.1 ms |
+| 4x throttling, minutes later | 33.4 ms | 66.8 ms | 11.4 ms |
+
+The laptop was on battery at 14% and other work was running (load average 4 to 20). Soon after, a test page held 33.4 ms with no throttling at all: Chrome's Energy Saver reduces the refresh rate on battery (developer.chrome.com, "Memory and Energy Saver mode": it "conserves battery power by reducing the display refresh rate"). These numbers judge nothing. So the script gets two things:
+
+- **A check before the runs.** It stops with a message when the computer runs on battery, or when an unthrottled idle field does not hold a median of 17 ms.
+- **A comparison mode.** It takes any number of builds and a number of rounds. In each round it runs every build once, in turn, in the same Chrome, and at the end it prints the medians of each build side by side. The swings of the computer then hit all builds.
+
+**How the result is judged**, over 5 rounds of three builds (today's production build, the new build with the water hidden, the new build), for each bound of the idle, tap and entrance scenarios:
+
+1. The new build holds the bounds: passed.
+2. The new build misses a bound that today's build holds: failed.
+3. Today's build misses the same bound in the same session: the run cannot tell whether the bound holds, so it is repeated once in a quieter state. If today's build misses again, the release may go on when the new build is no worse: each interval at most 10% longer than today's, and at most one more frame over 50 ms after a tap. This does not satisfy the spec's bound. design.md records it as an exception, with the numbers of all three builds, and the owner sees it with the preview.
+
+If the new build fails, the water gives way first, in this order: the light shafts, then the moving mask of the rippling light (one still pattern that slides). The owner then sees the reduced version on the preview.
+
+The entrance of the first field ("Frame budget holds") uses the same setup. Its last number there was 50.1 ms on 2026-12-18, over its bound of 34 ms, and the start-up work done after it was never measured. It is measured in the same session.
+
+## Risks / Trade-offs
+
+- [The fan who gave the feedback may still find the app too colourful, because the measured chroma falls by only 10 to 12% and the fills get lighter] → The owner looks at the preview before the promotion. Going further is an edit of the values in one table.
+- [CPU throttling does not slow the GPU, and the water is mostly GPU work, above all the moving mask of the rippling light, so a phone may be slower than the measurement says] → The water moves only `transform` and `opacity`. After the release, `perf.discovery_frames` carries the frame intervals of real phones, so a slow phone shows up there, and decision 8 says what gives way.
+- [Endless motion keeps the GPU busy and uses battery] → The canvas is already redrawn every frame while the field is shown, and both stop in search, on the Concerts view and when the page is hidden. The Animation switch turns the motion off.
+- [A bubble at the side wall drifts up to 6 px past the edge of the screen] → A name takes at most 80% of the radius, and the smallest radius is 30 px, so 6 px still leaves every name on the screen.
+- [A matched card stands out less, because its fill has the same chroma as an unmatched card's] → Its light stays at full strength, and the preview check names this point.
+- [The month-jump capsule lies over a matched card whose fill is now lighter, which could lower its icon's contrast] → The capsule's story measures the icon at 3:1 or more over the card's border and beam on 24 hues. It must read the fill from the card instead of repeating it.
+- [Another engine clips an out-of-gamut colour differently] → As before; the WebKit check added by `edit-tier-view-and-unify-artist-colors` stays.

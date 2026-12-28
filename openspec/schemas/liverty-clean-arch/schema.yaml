@@ -151,10 +151,10 @@ artifacts:
         audiences rely on is written under each audience; a flow that crosses
         audiences is a story. There is one shared slot,
         components/infrastructure/backend/process/<component>, and it is only
-        for rules that bind every backend process (API servers, event
-        consumers, jobs): how a process starts, what its health checks
+        for rules that bind every backend process (API servers, the
+        workflow worker, jobs): how a process starts, what its health checks
         report, what it logs. Such a rule serves no single audience, and
-        consumers and jobs have none. Anything an audience can observe
+        the workflow worker and jobs have none. Anything an audience can observe
         through its own delivery is still written under that audience.
 
       ## Writing order
@@ -203,9 +203,9 @@ artifacts:
           (Follow.Created, TicketJourney.StatusChanged). The entity is the
           one the event is about, which may differ from the announcing
           behavior's own (Series.CancelEvents announces Event.Cancelled).
-          Split an event by state only where some consumer reacts to the
+          Split an event by state only where some receiver reacts to the
           states differently (LotteryEntry.Won and LotteryEntry.Lost);
-          when every consumer treats every state the same, keep one
+          when every receiver treats every state the same, keep one
           StatusChanged-style event that carries the state. "announced by"
           lists every behavior that announces it; "carries" says what the
           event holds, in attribute terms. Each event is listed once, by its
@@ -320,7 +320,7 @@ artifacts:
                  (Schedule_DrawWindowClosed, External_PaymentProvider)
           Names join their parts with `_`, never `.`: a dotted name opens a
           lane of its own for each frame. A usecase run by an event directly
-          follows that event; the consumer or workflow between them is not
+          follows that event; the receiver or workflow between them is not
           drawn. A usecase run by a schedule follows its pcr. A frame that
           does not follow the frame before it starts with `rf`, which breaks
           the inferred link, and names its source with `->> <NN>`; one event

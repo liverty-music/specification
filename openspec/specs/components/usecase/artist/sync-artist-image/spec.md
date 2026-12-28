@@ -18,15 +18,19 @@ ArtistImageSyncUseCase.SyncArtistImage SHALL fail with the error of Artist.Resol
 - **THEN** SyncArtistImage fails with NotFound
 
 ### Requirement: SyncArtistImage runs when an artist is newly registered
-When an artist-created announcement is made, SyncArtistImage SHALL run for the announced artist id and MBID. When the run fails, it SHALL be retried up to 3 more times.
+When an artist-created announcement is made, SyncArtistImage SHALL run for the announced artist id and MBID. A run that fails for the announced artist is tried again, or reported for an admin, as event-delivery "A delivery that fails for the moment is delivered again" says.
 
 #### Scenario: Artist announced
 - **WHEN** an artist-created announcement is made for an artist
 - **THEN** SyncArtistImage runs for that artist
 
 #### Scenario: Run fails
-- **WHEN** SyncArtistImage fails for an announced artist
-- **THEN** it is run again, at most 3 more times
+- **WHEN** Artist.ResolveImages fails with Unavailable for an announced artist
+- **THEN** the run is tried again and records the images once the catalog answers
+
+#### Scenario: Run fails for another reason
+- **WHEN** SyncArtistImage fails for an announced artist with an error that is neither Unavailable nor DeadlineExceeded
+- **THEN** it is not tried again, and it is reported for an admin
 
 ### Requirement: SyncArtistImage runs daily for due artists
 Once a day, SyncArtistImage SHALL run for up to 500 artists returned by Artist.ListStaleOrMissingFanart with an age of 7 days, in the returned order. The daily run SHALL stop after 3 consecutive failed artists, and SHALL stop when it is asked to shut down; a failed artist does not stop the run otherwise.

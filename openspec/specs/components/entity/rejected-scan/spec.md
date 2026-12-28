@@ -8,7 +8,7 @@ A RejectedScan is the permanent note that a scan at the venue, or one Ticket in 
 | event | the event of the Scanner that scanned | required |
 | scanner | the Scanner that scanned | required |
 | ticket | the Ticket the refusal is about | required, except absent when the reason is Forged |
-| reason | why it was refused | required: Forged, Expired, OtherEvent, Voided or AlreadyAdmitted |
+| reason | why it was refused | required: Forged, Expired, OtherEvent, Voided, AlreadyAdmitted or BeingSold (the Ticket's ResaleListing is being sold, so another fan has priority) |
 | scan time | when the scan was decided | required |
 
 ```mermaid
@@ -37,3 +37,8 @@ A RejectedScan with reason Forged SHALL name no Ticket, because a forged or unre
 
 - **WHEN** a RejectedScan has reason Forged and names a Ticket
 - **THEN** it is invalid
+
+#### Scenario: Ticket being sold
+
+- **WHEN** a RejectedScan has reason BeingSold and names the Ticket whose listing is being sold
+- **THEN** it is valid

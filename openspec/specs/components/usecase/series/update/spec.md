@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Update lets a member of the owning Organizer edit a concert: everything while it is a draft, and corrections — title, description, performers, doors-open and start times, and new draft dates — once it has published dates.
+Update lets a member of the owning Organizer edit a concert: everything while it is a draft, and corrections — title, description, performers, doors-open and start times, and new draft dates — once it has published dates. A date the member confirms to be a concert discovery has found becomes that Event.
 
 ## Requirements
 
@@ -86,3 +86,23 @@ Update SHALL apply the edit (Series.Update), keeping the Series' id, Organizer a
 #### Scenario: Additional date added as a draft
 - **WHEN** the owner adds an event without an id to a Series with PUBLISHED Events
 - **THEN** the returned Series has the new Event as DRAFT and no follower is notified
+
+### Requirement: The checks and the edit take effect together
+
+What Update checked about the Series, its Events and their sales SHALL still hold when the edit is applied: Update runs one after the other with every other change of the same Series, of its Events and of its sales by an Organizer. An Update refused because of such a change SHALL change nothing of the Series.
+
+#### Scenario: Published while the visibility is edited
+- **WHEN** a member changes a draft Series from PUBLIC to UNLISTED while another member publishes it as PUBLIC
+- **THEN** either the Series is published as UNLISTED, or it is published as PUBLIC and Update fails with FailedPrecondition
+
+### Requirement: A date can be a concert fans already see
+
+Update SHALL take, for each event, an optional discovered Event that the member confirmed to be the same concert, and pass it on to Series.Update. A failure because another Event is in the way SHALL be returned unchanged as FailedPrecondition, storing no Series and no Event.
+
+#### Scenario: Member confirms the discovered concert
+- **WHEN** a member saves an event at Zepp Haneda on 2027-03-01 at 18:00 and names the discovered Event there, which has no start time
+- **THEN** the returned Series has that Event as its DRAFT Event, fans see the same Concert as before, and nobody is notified
+
+#### Scenario: Unanswered discovered concert
+- **WHEN** a member saves the same event without naming the discovered Event
+- **THEN** Update fails with FailedPrecondition and nothing is stored

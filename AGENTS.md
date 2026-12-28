@@ -1,46 +1,21 @@
 <poly-repo-workspace>
   <description>
-    Liverty Music poly-repo workspace: four GitHub repositories worked on side by
-    side, locally or in Claude Code on the web. Each repo's AGENTS.md contains
-    detailed coding conventions. Read the target repo's AGENTS.md before making changes.
-    All planning (OpenSpec specs and changes) lives in this repository, which is
-    registered as the OpenSpec store `openspec-store`. backend, frontend and
-    cloud-provisioning carry no planning of their own: their `openspec/config.yaml`
-    declares `store: openspec-store`, so every `openspec` command run there resolves here.
+    Four GitHub repositories worked on side by side under `liverty-music/`, locally or in
+    Claude Code on the web: `specification` (proto schema and all planning), `backend` (Go,
+    Connect-RPC), `frontend` (Aurelia 2 PWA) and `cloud-provisioning` (Pulumi, Kubernetes
+    manifests). Read the target repo's AGENTS.md before making changes.
   </description>
-
-  <structure>
-    liverty-music/
-    ├── specification/         ← OpenSpec store "openspec-store" (.openspec-store/store.yaml)
-    │   ├── openspec/changes/ ← Ongoing changes (proposals, designs, specs, tasks)
-    │   ├── openspec/specs/   ← The latest specs: stories/ + components/{entity,usecase,adapter,infrastructure}/
-    │   └── proto/            ← Protobuf entity / RPC schema
-    ├── backend/               ← Go implementation (Connect-RPC services)
-    ├── frontend/              ← Aurelia 2 PWA
-    └── cloud-provisioning/
-        ├── src/               ← Pulumi code (GCP, Cloudflare, GitHub resources)
-        └── k8s/               ← Kubernetes manifests (Kustomize base/overlays)
-  </structure>
 
   <workflow>
     README.md "Development workflow" is the procedure for a change, local and
-    cloud; the change-workflow skill runs its steps. Proto comes first when the
-    contract changes: this repository's PR merges, a GitHub Release triggers BSR
-    generation, then backend and frontend consume the types.
+    cloud; the change-workflow skill runs its steps. When the contract changes, proto
+    comes first: this repository's PR merges, a GitHub Release (tag vX.Y.Z) runs
+    buf-release.yml, BSR generates the code, then backend and frontend upgrade to it.
   </workflow>
 
-  <release-process>
-    1. Create PR to specification/main → ci.yml validates
-    2. Merge PR to main
-    3. Create GitHub Release (tag: vX.Y.Z) → buf-release.yml pushes to BSR
-    4. BSR publishes generated code for downstream consumers
-    5. Backend/frontend update deps to consume new types
-  </release-process>
-
   <constraints>
-    <forbidden repo="specification">buf push — CI-only via buf-release.yml on Release publish</forbidden>
-    <forbidden repo="specification">buf generate — BSR handles remote generation</forbidden>
-    <forbidden repo="backend">Local protobuf code generation — use BSR remote gen via go get</forbidden>
+    <forbidden>buf push and buf generate, and a committed gen/ directory: only
+    buf-release.yml pushes, and BSR generates the code (buf.build/liverty-music/schema)</forbidden>
   </constraints>
 </poly-repo-workspace>
 
@@ -56,33 +31,28 @@
 
 If a breaking change is intentional, add the `buf skip breaking` label to the PR.
 
-## Architecture
-
-- **Entity layer** (`entity/v1/`): Pure data types. No service logic. Every domain concept gets a wrapper message (e.g., `UserId` wraps `string` with UUID validation) — never use raw primitives for domain types.
-- **RPC layer** (`rpc/*/v1/`): Service definitions that import entity types. Follow Google AIP resource-oriented patterns.
-
-### Key Design Conventions
-
-- **Validation**: Uses `buf.validate` (protovalidate) for field-level constraints. All required fields are annotated.
-
-### Code Generation
-
-Generated code is hosted on BSR at `buf.build/liverty-music/schema`. Do not commit a `gen/` directory. Consumers install generated packages via `go get` or `npm install` from BSR.
-
 ## OpenSpec Workflow
 
-This repo is the OpenSpec **store** `openspec-store` (identity file: `.openspec-store/store.yaml`). Every change and spec for backend, frontend, cloud-provisioning and this repo lives under `openspec/` here; the other repos only carry a pointer (`openspec/config.yaml` with `store: openspec-store`). Changes follow the artifact workflow (proposal → design → specs → tasks) via the `/opsx:*` commands.
+This repo is the OpenSpec **store** `openspec-store` (identity file: `.openspec-store/store.yaml`). Every change and spec for backend, frontend, cloud-provisioning and this repo lives under `openspec/` here; the other repos only carry a pointer (`store:` in their `openspec/config.yaml`). Changes follow the artifact workflow (proposal → design → specs → tasks) via the `/openspec-*` skills.
 
-- **Inside this repo or one of its worktrees** commands resolve to that checkout's own `openspec/`. **Anywhere else**, or with `--store openspec-store`, they resolve to the registered checkout, and the `Using OpenSpec root: openspec-store` banner says so.
-- **Registration and setup** are in README "Local setup" and "Cloud"; `openspec doctor` reports a missing registration. Keep the registered checkout on `main`: OpenSpec never pulls.
-- **A change lives in its own worktree** (`.claude/worktrees/<change>`, branch `worktree-<change>`) from propose to archive. Run its `openspec` commands there without `--store`, and commit its progress (`tasks.md`, `design.md`) there. The registered checkout stays on `main` and only follows `origin/main` (`git fetch origin && git merge --ff-only origin/main`); write nothing in it (README "Lifecycle of a change"). This overrides the `/opsx` commands, which tell you to keep `--store` on every command.
+- **Which checkout a command uses.** Inside this repo or one of its worktrees, that checkout's own `openspec/`. In a code repository, the `specification` checkout that checkout or worktree is bound to (`checkout: dedicated`; `openspec store bind`). The `Using OpenSpec root` banner names it, and `openspec doctor` reports a missing binding. Setup is in README "Local setup" and "Cloud".
+- **A change lives in its own worktree** (`.claude/worktrees/<change>`, branch `worktree-<change>`) from propose to archive: its progress (`tasks.md`, `design.md`) is committed there. The main checkout stays on `main` and only follows `origin/main` (`git fetch origin && git merge --ff-only origin/main`); write nothing in it (README "Lifecycle of a change").
+- **Steps at a fixed point of a change** (create, apply, archive) are lifecycle actions in `openspec/config.yaml`. The skills get them from `openspec instructions`; follow them where they say so.
+- **`.agents/skills/openspec*` is generated** by the pinned CLI, and CI rejects an edit. Put our own rules in `openspec/config.yaml` or the schema (README "Upgrading OpenSpec").
 - **Sharing is plain git.** OpenSpec never pulls or pushes; commit and push planning like code, and review it via PRs on this repo.
-- **Plan PR bodies show real spec diffs**: see `openspec/AGENTS.md`.
-- **CI gate (the `openspec-checks` job of `.github/workflows/ci.yml`, part of the required `CI Success`)** runs on every PR, whatever it touches: `openspec validate --specs`, `scripts/check-spec-layout.py`, `openspec validate <change> --strict` for each change the PR touches (deferred with a notice while its delta specs are not written yet, so a proposal-only PR passes and an in-progress change on `main` never blocks unrelated PRs), and, for every change archived in the PR, that all tasks are checked and that `scripts/check-scenario-coverage.py` finds an `@spec`-annotated test for each ADDED/MODIFIED scenario on the implementing repositories' `main` (or an `@spec-manual` exemption). It is the only gate in cloud threads, where repository hooks do not run.
+- **Plan PR bodies show real spec diffs.** When a change carries `MODIFIED`, `REMOVED` or `RENAMED` requirements, append the part of `openspec show <change> --diff` from `Specifications Changed (diffs)` onward to the PR body inside a collapsed `<details>` block: the PR's file diff only shows the delta file, not what it changes in the main spec. Skip it for changes that only add requirements. Refresh it with `gh pr edit` whenever the artifacts change during review.
+- **CI gate**: the `openspec-checks` job of `.github/workflows/ci.yml`, part of the required `CI Success`; in cloud threads it is the only gate. A change can be archived only when every task is checked and each ADDED or MODIFIED scenario has an `@spec`-annotated test on the implementing repositories' `main` (or an `@spec-manual` exemption).
 
 ### Spec tree
 
-The spec tree layout and writing rules are in `openspec/AGENTS.md` (authoritative: the `liverty-clean-arch` schema's `specs` instruction).
+The `specs` instruction of the `liverty-clean-arch` schema (`openspec/schemas/liverty-clean-arch/`) is the authoritative description of the tree and the writing rules. In short:
+
+- `specs/stories/<story>/`: one user goal, named as a verb phrase, verified end to end.
+- `specs/components/entity/<entity>/`: the ubiquitous language; language-independent, proto, Go and TS are derived from it. Write entities first.
+- `specs/components/usecase/<entity>/<method>/`: one exported usecase method each.
+- `specs/components/{adapter,infrastructure}/<audience>/<web|api>/.../<component>/`: outer layers, always from one audience's point of view (`fan`, `admin`, `organizer`); flows that cross audiences are stories.
+- `scripts/check-spec-layout.py` (pre-commit and CI) rejects any spec outside this layout.
+- A requirement text is at most 500 characters; split a longer one by behavior (`rules.specs` in `openspec/config.yaml`).
 
 - Only product behavior belongs in a spec. CI, deployment, code conventions and implementation design go in the change's `design.md` or outside OpenSpec. Subjects are entities, interfaces, routes, surfaces and ubiquitous-language nouns, never implementation types or file paths; thresholds are numbers.
 - A behavior the system must keep that no fan or caller sees directly (what it checks at startup, its health probes, its log format) is still product behavior when losing it would harm them, such as charging a price other than the one shown: write it as a requirement with scenarios and a test. A startup wait kept only in an archived `design.md` was once removed by a refactor unnoticed.

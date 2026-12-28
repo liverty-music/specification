@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The admin console screen that lists every published concert, grouped by performing artist and then by series, so an admin can scan the catalog and delete a single event after confirming it.
+The admin console screen that lists every published concert, grouped by performing artist and then by series, so an admin can scan the catalog, delete a single event after confirming it, and open an artist's Artist concerts screen.
 
 ## Requirements
 
@@ -39,3 +39,11 @@ be issued only after the admin confirms.
 - **AND** the dialog's confirm control SHALL receive initial focus so it can be
   confirmed with the Enter key, and dismissed (without deleting) with Escape
 - **AND** the `Delete` RPC SHALL be issued only after the admin confirms
+
+### Requirement: Each artist opens their concerts
+
+Each artist group SHALL offer a link to that Artist's Artist concerts screen, where two Concerts that are one can be merged, whether or not an Organizer represents the Artist.
+
+#### Scenario: Artist no Organizer represents
+- **WHEN** an admin follows the link of an Artist that no Organizer represents
+- **THEN** the Artist concerts screen of that Artist opens

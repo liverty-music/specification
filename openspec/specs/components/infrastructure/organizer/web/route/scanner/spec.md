@@ -106,8 +106,31 @@ The screen SHALL work in a browser tab of the latest release of Safari on iOS an
 
 ### Requirement: A failure to start is readable and can be retried
 
-When the venue scanner fails before it starts, it SHALL replace the page with a static error screen. On it the screen SHALL say in Japanese that the app could not start, offer a button that reloads the page, and show text whose contrast with its background is at least 4.5:1, in the app's own colors.
+When the venue scanner fails before it starts, it SHALL replace the page with a static error screen. On it the screen SHALL say in Japanese that the app could not start, offer a button that reloads the page, and show text whose contrast with its background is at least 4.5:1, in the app's own colors. A script the venue scanner needs to start that cannot be loaded is such a failure; while the device is online the venue scanner SHALL first reload itself, at most once in 1 minute, and show the screen only when the script still cannot be loaded. When the script that reports this cannot be loaded either, the page is left to the browser's own reload.
 
 #### Scenario: Configuration cannot be loaded
 - **WHEN** the venue scanner's `/config.json` cannot be loaded
 - **THEN** the screen says アプリを起動できませんでした in readable text and offers a button that reloads the page
+
+#### Scenario: A script needed to start keeps failing
+- **WHEN** a script the venue scanner needs to start cannot be loaded, and again after one reload
+- **THEN** the screen says アプリを起動できませんでした and offers a button that reloads the page
+- **AND** the venue scanner does not reload by itself again
+
+### Requirement: The screen comes with the script the venue scanner starts with
+
+The venue scanner SHALL show its screen without loading a further script: the script it starts with, the one its page names, holds the screen. What only scanning needs, such as the QR decoder, is loaded when scanning needs it.
+
+#### Scenario: No other script can be loaded
+- **WHEN** the script the venue scanner starts with is loaded and the server has no other script of the venue scanner
+- **THEN** the scanner screen is shown
+- **AND** no error screen appears and the venue scanner does not reload by itself
+
+### Requirement: The verdict for a ticket being resold
+
+For a ticket whose listing is being sold the verdict SHALL be NG, saying that another fan won the ticket in official resale (公式リセール) and that payment is being completed, and asking staff to scan it again after a while.
+
+#### Scenario: Ticket being resold
+
+- **WHEN** a ticket whose listing is being sold is scanned
+- **THEN** the screen shows NG, says the ticket is being resold and asks staff to scan it again after a while

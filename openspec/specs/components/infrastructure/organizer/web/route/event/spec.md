@@ -5,35 +5,6 @@ The organizer console page of one event (one date of a concert): its date, venue
 
 ## Requirements
 
-### Requirement: The event header and its actions
-
-The page SHALL show the event's date and start time at its Venue's local time, labelled with the Venue's time zone and, for a zone other than Asia/Tokyo, the Japan time (global/i18n "Dates and times in the zone they belong to"), its venue and its publish state as a labelled badge, and SHALL offer the actions that apply to the event's state: 公開する (publish) for a draft event, which publishes this date only, as the page's main action, and, in a menu of further actions, 中止する (cancel) for an event that is not cancelled and 公演を編集 (edit the concert), which opens the concert editor. Publishing and cancelling SHALL ask for confirmation first, naming the effect (for a draft date, that 中止する removes it); the publish confirmation SHALL say that publishing this date alone notifies followers for this date, and point to the concert page to publish several dates with one notification, and on success the page SHALL show the new state and confirm it in the snackbar. When the publish is refused with FailedPrecondition, the snackbar SHALL say that the date's venue, date and start time are already used by another concert or by a cancelled date and that the member changes the date or start time in the concert editor, SHALL offer no retry, and the page SHALL show the event's current state. A cancelled event SHALL show that it is cancelled and offer no action. The page SHALL have two tabs, 販売 (Sales) and 受付 (Reception), each with its own address so a tab can be reopened or shared; the page opens on 販売. An event of another Organizer, or one that does not exist, SHALL show that the event was not found with a link to its concert or to Concerts.
-
-#### Scenario: Draft event
-
-- **WHEN** a member opens a draft event of XX Tour 2026 on 3 November at Zepp Haneda
-- **THEN** the header shows 11月3日(火) 18:00 日本時間 · Zepp Haneda with the badge 下書き and offers 公開する, with 中止する and 公演を編集 in its menu
-
-#### Scenario: Event abroad
-
-- **WHEN** a member opens an event of XX Tour 2027 that starts on 2027-02-20 at 19:30 at a Venue in London
-- **THEN** the header shows 2月20日(土) 19:30 ロンドン時間（日本時間 2月21日(日) 04:30） with the venue
-
-#### Scenario: Publish confirmed
-
-- **WHEN** the member presses 公開する and confirms in the dialog
-- **THEN** the badge becomes 公開中 and the snackbar says the event was published
-
-#### Scenario: Publish refused for a used slot
-
-- **WHEN** the member publishes a draft event on 11 December 18:00 at Zepp Haneda, and another concert of the Organizer already has a date there
-- **THEN** the snackbar says the venue, date and start time are already used and to change the date or start time in the concert editor, no retry is offered, and the badge stays 下書き
-
-#### Scenario: Reception tab address
-
-- **WHEN** a member opens the Reception tab's address directly after signing in
-- **THEN** the event page opens with 受付 selected
-
 ### Requirement: The fan page of a published date
 
 For a published date of a PUBLIC concert, the page SHALL show the address of the date's fan concert page (`/concerts/<event id>` on the fan app) with a copy action, so the member can share it. A draft or cancelled date, and any date of an UNLISTED concert, SHALL show no fan address, because fans cannot open it.
@@ -151,21 +122,31 @@ Each first-come sale SHALL offer 編集, which opens the first-come sale editor 
 
 ### Requirement: Change a sale's verification requirement
 
-Each sale SHALL offer a choice of its verification requirement — 本人確認なし (None), 本人確認済み (Verified-any) or マイナンバーカードで本人確認済み (JPKI-only) — at any time, including while open and after the draw, saying that entries already made are not checked again. A change SHALL be saved when chosen; on failure the choice SHALL return to the saved value and the snackbar SHALL offer 再試行.
+Until a sale opens, it SHALL offer a choice of its verification requirement — 本人確認なし (None), 本人確認済み (Verified-any) or マイナンバーカードで本人確認済み (JPKI-only) — saying that it cannot change once the sale opens. From its start time on, the sale SHALL show the requirement without the choice. A change SHALL be saved when chosen; on failure the choice SHALL return to the saved value and the snackbar SHALL offer 再試行, except when the sale opened meanwhile: the snackbar SHALL then say so and the choice SHALL be gone.
 
 #### Scenario: Tighten while open
 
-- **WHEN** a member changes an open sale from 本人確認なし to マイナンバーカードで本人確認済み
-- **THEN** the sale's requirement is JPKI-only and the snackbar confirms it
+- **WHEN** a member opens the Sales tab while a sale is open
+- **THEN** the sale shows its requirement and offers no choice
 
 #### Scenario: Change fails
 
 - **WHEN** the change fails because the network is down
 - **THEN** the choice shows 本人確認なし again and the snackbar offers 再試行
 
+#### Scenario: Tighten before the opening
+
+- **WHEN** a member changes a sale that opens tomorrow from 本人確認なし to マイナンバーカードで本人確認済み
+- **THEN** the sale's requirement is JPKI-only and the snackbar confirms it
+
+#### Scenario: Sale opens while the screen is shown
+
+- **WHEN** a member changes the requirement a minute after the sale opened, on a screen loaded before
+- **THEN** the requirement is unchanged, the snackbar says that the sale has opened, and the choice is gone
+
 ### Requirement: The Reception tab lists one Scanner per device
 
-The Reception tab SHALL list the event's Scanners by number, labelled 受付1, 受付2 and so on, with their state: 未使用 (Unused), 使用中 (InUse) with the time it was first opened in the time zone of the event's Venue, labelled with that zone's name, or 取り消し済み (Revoked). It SHALL let the member issue a Scanner with one action, without asking for a name, and show the new Scanner's link with actions to copy and share it; the new row SHALL enter the list with a short motion. The link SHALL be on the reception origin, which is separate from the console origin, and carry the token in its fragment, so that the token never reaches a web server or its access logs. An InUse or Revoked Scanner SHALL no longer show its link. The tab SHALL show the event's reception window and that each link works only on the first device that opens it, and offer a link to the reception guide, opened in a new tab, to hand to venue staff with the links.
+The Reception tab SHALL list the event's Scanners by number, labelled 受付1, 受付2 and so on, with their state: 未使用 (Unused), 使用中 (InUse) with the time it was first opened in the time zone of the event's Venue, labelled with that zone's name, or 取り消し済み (Revoked). It SHALL let the member issue a Scanner with one action, without asking for a name, and show the new Scanner's link with actions to copy and share it; the new row SHALL enter the list with a short motion. The link SHALL be on the reception origin, which is separate from the console origin, and carry the token in its fragment, so that the token never reaches a web server or its access logs. An InUse or Revoked Scanner SHALL no longer show its link. The tab SHALL show that each link works only on the first device that opens it, and offer a link to the reception guide, opened in a new tab, to hand to venue staff with the links.
 
 #### Scenario: Issue two scanners
 
@@ -244,3 +225,57 @@ The Sales tab SHALL show a section 席種と枚数 (seat types and quantities) l
 
 - **WHEN** the event's concert has no seat type
 - **THEN** the section says to add seat types on the concert page and links to it
+
+### Requirement: The Reception tab shows the event's admission window
+
+The Reception tab SHALL show the event's admission window (entity/scanner "Admission window"), which opens 3 hours before the start time whatever the open time is.
+
+#### Scenario: Admission window of an event with an open time
+
+- **WHEN** a member opens the tab of an event on 2026-11-20 with open time 18:00 and start time 19:00
+- **THEN** the tab shows that reception runs from 16:00 on 11月20日 to 04:00 on 11月21日
+
+### Requirement: The event's header and actions
+
+The page SHALL show the event's date and start time at its Venue's local time, labelled with the Venue's time zone and, for a zone other than Asia/Tokyo, the Japan time (global/i18n "Dates and times in the zone they belong to"), its venue and its publish state as a labelled badge. An event of another Organizer, or one that does not exist, SHALL show that the event was not found with a link to its concert or to Concerts.
+
+#### Scenario: Event abroad
+
+- **WHEN** a member opens an event of XX Tour 2027 that starts on 2027-02-20 at 19:30 at a Venue in London
+- **THEN** the header shows 2月20日(土) 19:30 ロンドン時間（日本時間 2月21日(日) 04:30） with the venue
+
+### Requirement: The actions follow the event's state
+
+The page SHALL offer 公開する (publish) for a draft event, which publishes this date only, as the page's main action, and, in a menu of further actions, 中止する (cancel) for an event that is not cancelled and 公演を編集 (edit the concert), which opens the concert editor. A cancelled event SHALL show that it is cancelled and offer no action.
+
+#### Scenario: Draft event
+
+- **WHEN** a member opens a draft event of XX Tour 2026 on 3 November at Zepp Haneda
+- **THEN** the header shows 11月3日(火) 18:00 日本時間 · Zepp Haneda with the badge 下書き and offers 公開する, with 中止する and 公演を編集 in its menu
+
+### Requirement: Publishing and cancelling the event are confirmed first
+
+Publishing and cancelling SHALL ask for confirmation first, naming the effect: for a draft date, that 中止する removes it from the concert and, when fans already see it, that they keep seeing what they see now. The publish confirmation SHALL say that publishing this date alone notifies followers for this date, and point to the concert page to publish several dates with one notification. On success the page SHALL show the new state and confirm it in the snackbar.
+
+#### Scenario: Publish confirmed
+
+- **WHEN** the member presses 公開する and confirms in the dialog
+- **THEN** the badge becomes 公開中 and the snackbar says the event was published
+
+### Requirement: A refused publish shows the event's current state
+
+When the publish is refused with FailedPrecondition, the snackbar SHALL say that the date cannot be published as it is and that the concert editor shows what is missing, SHALL offer no retry, and the page SHALL show the event's current state.
+
+#### Scenario: Publish refused
+
+- **WHEN** another member published the date a moment before and this member confirms the publish
+- **THEN** the snackbar says that the date cannot be published as it is, no retry is offered, and the page shows 公開中
+
+### Requirement: The event page has a Sales and a Reception tab
+
+The page SHALL have two tabs, 販売 (Sales) and 受付 (Reception), each with its own address so a tab can be reopened or shared; the page opens on 販売.
+
+#### Scenario: Reception tab address
+
+- **WHEN** a member opens the Reception tab's address directly after signing in
+- **THEN** the event page opens with 受付 selected

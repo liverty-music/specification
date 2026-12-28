@@ -60,7 +60,7 @@ The runtime configuration document SHALL be a JSON object whose top-level shape 
 
 ### Requirement: Bootstrap failures SHALL surface a static error page
 
-When any failure occurs between the page load and `Aurelia.start()` (network failure on `/config.json`, JSON parse error, schema validation failure, or environment cross-check failure), the SPA SHALL replace the document body with a minimal static error page that identifies the failure category and (in non-production environments) the underlying error message. On it the screen SHALL say in Japanese that the app could not start, offer a button that reloads the page, and show text whose contrast with its background is at least 4.5:1, in the app's own colors. A request for `/config.json` that gets no answer in time SHALL be reported as a timeout, not as a document that could not be read. The error page SHALL NOT depend on any Aurelia-provided UI primitive.
+When any failure occurs between the page load and `Aurelia.start()` (network failure on `/config.json`, JSON parse error, schema validation failure, environment cross-check failure, or a script the app needs to start that cannot be loaded), the SPA SHALL replace the document body with a minimal static error page that identifies the failure category and (in non-production environments) the underlying error message. On it the screen SHALL say in Japanese that the app could not start, offer a button that reloads the page, and show text whose contrast with its background is at least 4.5:1, in the app's own colors. A request for `/config.json` that gets no complete answer within 5 seconds SHALL be reported as a timeout, not as a document that could not be read. The limit SHALL count only the time the answer takes to arrive: an answer that arrived within it SHALL be used, however long the app's own scripts and stylesheets take to load. When a script the app needs to start cannot be loaded and the device is online, the app SHALL first reload itself, at most once in 1 minute, and show the error page only when the script still cannot be loaded. When the script that reports this cannot be loaded either, the page is left to the browser's own reload. The error page SHALL NOT depend on any Aurelia-provided UI primitive, or on the script that failed to load.
 
 #### Scenario: Network failure on /config.json shows error page
 
@@ -80,8 +80,22 @@ When any failure occurs between the page load and `Aurelia.start()` (network fai
 - **THEN** its text has a contrast of at least 4.5:1 with the background
 
 #### Scenario: Configuration request times out
-- **WHEN** the request for `/config.json` gets no answer in time
+- **WHEN** the request for `/config.json` gets no complete answer within 5 seconds
 - **THEN** the error reports a timeout
+
+#### Scenario: The app's files load slowly
+- **WHEN** `/config.json` is answered within 5 seconds
+- **AND** the app's scripts and stylesheets finish loading more than 5 seconds after the request started
+- **THEN** the app starts with that configuration
+
+#### Scenario: A script needed to start fails once
+- **WHEN** a script the app needs to start cannot be loaded, the device is online, and it loads on the next attempt
+- **THEN** the app reloads itself once and starts
+
+#### Scenario: A script needed to start keeps failing
+- **WHEN** a script the app needs to start cannot be loaded again after that reload, or the device is offline
+- **THEN** the error page says アプリを起動できませんでした and offers a button that reloads the page
+- **AND** the app does not reload by itself again
 
 ### Requirement: Auth hook guards all authenticated routes
 The `AuthHook.canLoad` method SHALL enforce authentication on all routes except those with `data.auth === false`.
@@ -112,7 +126,7 @@ The auth retry interceptor SHALL intercept `Code.Unauthenticated` errors, attemp
 - **THEN** the interceptor SHALL call `signinSilent()` and retry the original request
 
 #### Scenario: Silent refresh fails and user is redirected
-- **WHEN** a gRPC call returns `Code.Unauthenticated` and `signinSilent()` throws
+- **WHEN** a gRPC call returns `Code.Unauthenticated` and Zitadel rejects the refresh token
 - **THEN** the interceptor SHALL redirect to `/welcome`
 
 #### Scenario: Non-auth errors pass through
@@ -123,14 +137,19 @@ The auth retry interceptor SHALL intercept `Code.Unauthenticated` errors, attemp
 - **WHEN** one RPC returns `Unauthenticated` and no refresh is in progress
 - **THEN** the interceptor SHALL call `signinSilent()` and await the result
 - **AND** on success, retry the original RPC with the new access token
-- **AND** on failure, clear the user session and redirect to `/welcome`
+- **AND** when Zitadel rejects the refresh token, clear the user session and redirect to `/welcome`
 
 #### Scenario: Multiple concurrent RPCs all get Unauthenticated
 - **WHEN** two or more in-flight RPCs simultaneously receive `Unauthenticated`
 - **THEN** exactly one `signinSilent()` request SHALL be sent to Zitadel
 - **AND** all concurrent interceptors SHALL await the same refresh promise
 - **AND** on success, each interceptor SHALL retry its original RPC with the new token
-- **AND** on failure, the user session SHALL be cleared and the user redirected to `/welcome`
+- **AND** when Zitadel rejects the refresh token, the user session SHALL be cleared and the user redirected to `/welcome`
+
+#### Scenario: Connection cuts off a shared refresh
+- **WHEN** one or more RPCs receive `Unauthenticated` and the connection cuts off the refresh they share
+- **THEN** each interceptor SHALL re-throw the error of its RPC
+- **AND** the user session SHALL be kept, without a redirect
 
 #### Scenario: Subsequent expiry after refresh completes
 - **WHEN** a token refresh completes and the singleton promise is cleared

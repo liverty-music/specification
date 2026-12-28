@@ -79,7 +79,7 @@ Notices that a charge completed, that a refund was applied, that a payout was re
 
 ### Requirement: A completed card authentication confirms the entry
 
-On a notice that a card authorization became Authorized, the endpoint SHALL find the card authorization with CardAuthorization.GetByProviderCardAuthorizationID using the notice's provider card authorization ID, then call LotteryEntryUseCase.Confirm when it pays for a lottery entry, or ResaleEntryUseCase.Confirm when it pays for a resale entry, with that card authorization and no calling fan. A notice for a card authorization that pays for a Checkout, or that no CardAuthorization has (NotFound: the platform did not open it), SHALL be acknowledged without effect. A rejection by Confirm (PermissionDenied, FailedPrecondition, InvalidArgument, AlreadyExists) SHALL be acknowledged, since Confirm has already released what it rejected; any other failure, of the lookup or of Confirm, SHALL be answered with Internal, so the provider delivers the notice again.
+On a notice that a card authorization became Authorized, the endpoint SHALL find the card authorization with CardAuthorization.GetByProviderCardAuthorizationID using the notice's provider card authorization ID, then start LotteryEntryUseCase.Confirm when it pays for a lottery entry, or ResaleEntryUseCase.Confirm when it pays for a resale entry, with that card authorization and no calling fan. It SHALL acknowledge the notice once the decision is started, without waiting for its outcome. A notice for a card authorization that pays for a Checkout, that is not Authorized any more, or that no CardAuthorization has (NotFound: the platform did not open it), SHALL be acknowledged without effect. When the lookup or the start fails, the endpoint SHALL answer with Internal, so the provider delivers the notice again.
 
 #### Scenario: Fan closed the browser
 
@@ -102,8 +102,7 @@ On a notice that a card authorization became Authorized, the endpoint SHALL find
 - **THEN** it is acknowledged and nothing changes
 
 #### Scenario: Payment provider unreachable
-
-- **WHEN** Confirm fails with Unavailable
+- **WHEN** the payment provider cannot be reached when the endpoint looks up the card authorization, or the decision cannot be started
 - **THEN** the endpoint answers with Internal and a redelivery handles the notice again
 
 ### Requirement: A closed dispute is settled
@@ -132,7 +131,7 @@ On a notice that a dispute against an Order's payment closed, the endpoint SHALL
 
 ### Requirement: A plan subscription notice is synced
 
-On a notice that a fan's plan subscription was created, changed or ended, the endpoint SHALL run FollowPlanUseCase.Sync for the provider subscription id the notice names, and SHALL answer with Internal when Sync fails, so the notice is delivered again. A notice whose subscription is not a plan subscription SHALL be acknowledged without effect.
+On a notice that a fan's plan subscription was created, changed or ended, the endpoint SHALL start FollowPlanUseCase.Sync for the provider subscription id the notice names and acknowledge the notice once it is started, without waiting for its end. It SHALL answer with Internal when Sync cannot be started, so the notice is delivered again. Sync of a subscription that is not a plan subscription has no effect.
 
 #### Scenario: First month paid
 
@@ -140,6 +139,5 @@ On a notice that a fan's plan subscription was created, changed or ended, the en
 - **THEN** FollowPlanUseCase.Sync runs for it and the fan's FollowPlan is at Hall
 
 #### Scenario: Sync fails
-
-- **WHEN** Sync fails for a subscription notice
-- **THEN** the endpoint answers with Internal and the notice is not counted as applied
+- **WHEN** Sync started for a notice and the payment provider does not answer for a minute
+- **THEN** the notice was acknowledged, and Sync stores the subscription's state once the provider answers

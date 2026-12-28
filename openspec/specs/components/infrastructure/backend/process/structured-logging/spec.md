@@ -19,25 +19,6 @@ Every log line a deployed backend process writes SHALL be one single-line JSON o
 - **WHEN** a backend process exits because a dependency stayed unreachable beyond its startup wait
 - **THEN** the reason is recorded at ERROR as one entry that names the unreachable dependency
 
-### Requirement: Normal stops and retries are not errors
-
-A backend process SHALL NOT log at ERROR when it stops normally, when its health endpoint stops as part of shutdown, or when it cleans up after a start that failed. A retry while waiting for a dependency SHALL be logged at WARNING. When a start fails, the failure itself SHALL be the only ERROR entry for that start.
-
-#### Scenario: Normal shutdown
-
-- **WHEN** an event consumer is stopped during a rollout
-- **THEN** no entry is recorded at ERROR
-
-#### Scenario: Waiting for the broker
-
-- **WHEN** an event consumer retries reaching the message broker during startup
-- **THEN** each retry is recorded at WARNING
-
-#### Scenario: Failed start
-
-- **WHEN** a backend process gives up at startup
-- **THEN** exactly one entry is recorded at ERROR for that start
-
 ### Requirement: Analytics log lines carry the analytics mark
 
 A log line that a backend process writes for analysis beyond operations SHALL carry the analytics mark and exactly one topic from this list: job_result, notification_delivery, catalog_review, catalog_sync, payment. The mark and the topic SHALL be recorded as labels of the log entry, not inside the message, so that one routing rule on the mark selects every such line, whatever its message or topic. A log line that carries a fan's email, name, phone number or address SHALL NOT carry the mark.
@@ -65,3 +46,60 @@ The summary line that a scheduled job writes at the end of a run SHALL report th
 #### Scenario: Run reaches every item
 - **WHEN** concert discovery reaches all 140 followed artists and 2 searches fail
 - **THEN** the summary line reports 140 processed, 2 failed, 138 succeeded, and that the run did not stop early
+
+### Requirement: A normal stop or a retry is not logged as an error
+
+A backend process SHALL NOT log at ERROR when it stops normally, when its health endpoint stops as part of shutdown, or when it cleans up after a start that failed. A retry while waiting for a dependency SHALL be logged at WARNING. A failed try of a workflow step that is tried again SHALL be logged at WARNING or below, also by the workflow engine. A process that a step calls records a request that it failed as it records any failed request: it cannot know that its caller tries again, and the failure is its own. When a start fails, the failure itself SHALL be the only ERROR entry for that start.
+
+#### Scenario: Normal shutdown
+
+- **WHEN** the workflow worker is stopped during a rollout
+- **THEN** no entry is recorded at ERROR
+
+#### Scenario: Waiting for the database
+
+- **WHEN** the workflow worker retries reaching the database during startup
+- **THEN** each retry is recorded at WARNING
+
+#### Scenario: Workflow step tried again
+
+- **WHEN** a step of a workflow fails with Unavailable and succeeds on its next try
+- **THEN** no entry is recorded at ERROR for the failed try
+
+#### Scenario: Failed start
+
+- **WHEN** a backend process gives up at startup
+- **THEN** exactly one entry is recorded at ERROR for that start
+
+### Requirement: A condition that needs an admin is logged while the step is still tried again
+
+When a requirement says an admin is told while a step is still being tried again, the process SHALL record that condition at ERROR in a line of its own once for every failed try, so an error alert sees it for as long as it holds. The failed try itself SHALL still be logged at WARNING or below ("A normal stop or a retry is not logged as an error").
+
+#### Scenario: Admin needed while a step is tried again
+
+- **WHEN** the release of a won ResaleEntry's card authorization fails with Unavailable after admission opened and is to be tried again
+- **THEN** for that try one entry at ERROR says that the win is unresolved after admission opened, and the failed try is recorded at WARNING or below
+
+#### Scenario: Condition lasting over several tries
+
+- **WHEN** that release fails with Unavailable on two tries in a row after admission opened
+- **THEN** two entries at ERROR say that the win is unresolved, one for each try
+
+### Requirement: What a library logs goes through the process's log
+
+What a library that a backend process uses logs SHALL be written as the process's own log lines are ("Every log line carries its severity"). A failure that the library reports while its caller still handles it, by returning it or trying again, SHALL be recorded at WARNING or below.
+
+#### Scenario: Payment provider request fails
+
+- **WHEN** a request to the payment provider fails and the provider's library logs the failure
+- **THEN** that entry is recorded at WARNING or below
+
+#### Scenario: Analytics event refused
+
+- **WHEN** the analytics service refuses an event and its library logs the failure
+- **THEN** that entry is recorded at WARNING or below
+
+#### Scenario: Telemetry export fails
+
+- **WHEN** sending metrics or traces fails
+- **THEN** the failure is recorded at WARNING or below
