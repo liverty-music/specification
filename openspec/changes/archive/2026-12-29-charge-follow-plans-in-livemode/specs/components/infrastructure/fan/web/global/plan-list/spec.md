@@ -156,7 +156,7 @@ Opening or closing the payment confirmation sheet SHALL send the server and the 
 
 ### Requirement: The fan completes an upgrade the saved card did not pay
 
-When SetTier answers with a payment secret, the upgrade sheet SHALL stay open and let the fan complete the payment there: the card issuer's authentication when the issuer asks for it, and otherwise, or when the authentication fails, the card form with a message that the card could not be used. After the payment the app SHALL wait for ARENA as after a first payment. A fan who closes the sheet instead stays at HALL.
+When SetTier answers with a payment secret, the upgrade sheet SHALL stay open and let the fan complete the payment there: the card issuer's authentication when the issuer asks for it, and when the card is declined or the authentication fails, the card form with a message that the card could not be used. After the payment the app SHALL wait for ARENA as after a first payment. A fan who closes the sheet instead stays at HALL.
 
 #### Scenario: The bank asks for a code on an upgrade
 

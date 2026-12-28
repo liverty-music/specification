@@ -22,7 +22,10 @@ end
 Note over UC: from here to the end, one change of the fan's FollowPlan at a time
 UC->>FollowPlan: GetByUserID
 break another paid subscription is stored
-  Note over UC: succeed, change nothing, report a second paid one for manual review
+  Note over UC: succeed, change nothing
+  opt this subscription is Active or PaymentFailed
+    Note over UC: report the second paid subscription for manual review
+  end
 end
 opt the new tier's limit is below the stored tier's
   UC->>Follow: ListByUser
