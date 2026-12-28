@@ -2,10 +2,10 @@ Order: backend, frontend, cloud-provisioning. The repositories do not depend on 
 
 ## 1. backend: marks and the missing test (components/infrastructure/backend/process/request-time-limits)
 
-- [ ] 1.1 In `internal/infrastructure/server/request_timeout_test.go`, point the two `@spec` marks to the new capability (scenarios "Concert call over the limit" and "Other call over the limit"). Verify that no `@spec` in the repository names `fan/api/server/request-timeout`.
-- [ ] 1.2 In `connection_timeout_test.go`, mark `TestConnectServer_SlowRequestBody` ("Body slower than one second", "Body that never finishes") and `TestServers_IdleConnections` ("Request on a connection that was idle"). Verify that the marks match the scenario names exactly.
-- [ ] 1.3 Add a test for "Event whose body never finishes": the webhook server, with a short read timeout, answers a request whose body stops half-way with an error and never dispatches the event; a second assertion fixes the deployed default at 5 seconds. Verify that it fails when `ReadTimeout` is not set on the server.
-- [ ] 1.4 Correct the comments of `WebhookServer` and `StripeWebhookHandler` that say the server is reachable only inside the cluster and that the public route is still to be added: the load balancer routes `/stripe-webhook` to it. Merge. Nothing that runs changes, so no release.
+- [x] 1.1 In `internal/infrastructure/server/request_timeout_test.go`, point the two `@spec` marks to the new capability (scenarios "Concert call over the limit" and "Other call over the limit"). Verify that no `@spec` in the repository names `fan/api/server/request-timeout`.
+- [x] 1.2 In `connection_timeout_test.go`, mark `TestConnectServer_SlowRequestBody` ("Body slower than one second", "Body that never finishes") and `TestServers_IdleConnections` ("Request on a connection that was idle"). Verify that the marks match the scenario names exactly.
+- [x] 1.3 Add a test for "Event whose body never finishes": the webhook server, with a short read timeout, answers a request whose body stops half-way with an error and never dispatches the event; a second assertion fixes the deployed default at 5 seconds. Verify that it fails when `ReadTimeout` is not set on the server.
+- [x] 1.4 Correct the comments of `WebhookServer` and `StripeWebhookHandler` that say the server is reachable only inside the cluster and that the public route is still to be added: the load balancer routes `/stripe-webhook` to it. Merge. Nothing that runs changes, so no release.
 
 ## 2. frontend: idle timeout of the web servers (components/infrastructure/fan/web/global/page-delivery)
 
