@@ -23,7 +23,8 @@ How often a doubtful place is picked was measured on 2026-12-28: a Text Search f
 
 **Non-Goals:**
 
-- Telling admins of an event whose doubtful place is held by a stored Venue already. The Venue's own place was reported when it was stored; how often an event joins a wrong Venue this way was not measured.
+- Telling admins of an event whose doubtful place is held by a stored Venue already. A Venue's place is reported once, when it is stored; how often an event joins a wrong Venue this way was not measured.
+- Checking the 946 places stored before this change. If the share measured above holds, about half do not have the listed name and some are wrong, so a one-time check is worth a task of its own.
 - Holding a doubtful place back for review. Half of the new Venues would wait for an admin, and most of them are right.
 - Merging two Venues that turn out to be one place.
 - Storing the newer place id that Google may return for an id that still works. The run reads each place at least every 20 days or so, and an id that stops working is replaced by this change.
