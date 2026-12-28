@@ -9,6 +9,10 @@ The body of an artist's bubble SHALL look like a pale, soft film: see-through at
 - **THEN** the background shows through its centre, its colour is strongest near the edge, and the edge fades into the background without a line
 - **AND** no part of the body is a white highlight
 
+#### Scenario: A tapped bubble flies into the orb
+- **WHEN** a fan taps Vaundy's bubble
+- **THEN** the bubble that swells and then flies into the Discovery Orb has the same body as it had in the field, in the same colour, and is not a solid disc
+
 #### Scenario: A ghost placeholder bubble
 - **WHEN** a cold visit shows ghost placeholder bubbles
 - **THEN** each has the same see-through centre and faded edge in violet, so nothing but the colour and the name changes when an artist takes its place

@@ -97,6 +97,8 @@ A ghost placeholder uses the same stops and alphas in its violet. A sprite's box
 
 As built: the ghost's violet is `hsl(260 40% 65%)`, and a ghost keeps the field's ghost opacity of 0.35 over the film, so it is fainter than an artist's bubble.
 
+The swell of a tap (`tap-effects.ts`) and the flight into the orb (`absorption-animator.ts`) paint this same body. At first both still painted the old solid gradient from `bubble-core` to `bubble-edge`, whose hue is 30 degrees off the artist's, so a purple bubble turned into a pink disc; the owner saw it on the preview of v1.213.0 on 2026-12-28. The rupture ring, the light bloom, the droplets and the comet trail stay as "Bubble Burst On Tap" says.
+
 ### 6. The drift is added when a bubble is drawn, not by the physics engine
 
 One pure function gives the offset of a bubble from its resting place `(x, y)` and the time `t` in seconds:
