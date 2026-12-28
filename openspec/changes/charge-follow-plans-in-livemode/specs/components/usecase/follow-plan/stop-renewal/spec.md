@@ -31,9 +31,14 @@ Given a provider payment id and the id of the dispute or warning, StopRenewal SH
 
 ### Requirement: An admin is told of a disputed plan payment
 
-When StopRenewal found a plan, an admin SHALL be alerted with the provider subscription id, the provider payment id and whether it is a dispute or a fraud warning, because the answer to the dispute and a refund are the admin's to make at the payment provider.
+When StopRenewal found the subscription the payment was made for, one that has already ended included, an admin SHALL be alerted with the provider subscription id, the provider payment id and whether it is a dispute or a fraud warning, because the answer to the dispute and a refund are the admin's to make at the payment provider.
 
 #### Scenario: Fraud warning on a plan payment
 
 - **WHEN** StopRenewal runs for a fraud warning on the payment of a Hall plan
 - **THEN** an admin is alerted with the subscription, the payment and that it is a fraud warning
+
+#### Scenario: Dispute after the plan ended
+
+- **WHEN** StopRenewal runs for a dispute on the last payment of a plan that has ended
+- **THEN** an admin is alerted with the subscription and the payment, and the fan's FollowPlan does not change
