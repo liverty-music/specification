@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Manage identity, authentication, and authorization policies for the Liverty Music platform.
+Manage identity, authentication, and authorization policies for the Liverty Music platform. It also holds how the two sign-in servers keep connections, finish their requests and are restarted behind the load balancer, and that the load balancer records their requests.
 
 ## Requirements
 
