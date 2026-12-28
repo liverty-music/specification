@@ -10,7 +10,7 @@ Each code task lands its tests, one for each scenario it names, annotated `@spec
 - [x] 1.4 Implement Artist.GetAppliedListeningDump and Artist.ReplaceSimilar (design decision 4). Verify all scenarios of `get-applied-listening-dump` and `replace-similar` against the test database.
 - [x] 1.5 Implement ArtistUseCase.ImportSimilar, `cmd/job/listenbrainz-import` and its wiring, and add the image to `deploy.yml`. Verify all scenarios of `components/usecase/artist/import-similar` with the behaviors mocked.
 - [x] 1.6 Run the job locally on the newest real dump, against the local database. Verify that the counts are within 5% of design "Context", that ELLEGARDEN's list has the HIATUS before Linkin Park, and that a second run reads no dump. Record the run time and the peak memory in the pull request.
-- [ ] 1.7 Merge and release. Verify read-only in production that the migration is applied, both tables are empty and the role exists. Tell cloud-provisioning the release tag and the peak memory of 1.6.
+- [x] 1.7 Merge and release. Verify read-only in production that the migration is applied, both tables are empty and the role exists. Tell cloud-provisioning the release tag and the peak memory of 1.6.
 
 ## 2. cloud-provisioning: the CronJob
 

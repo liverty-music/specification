@@ -30,7 +30,7 @@ The job of release 1 run locally on the same dump (task 1.6):
 | listeners read, artists in them, lists | 101,313, 702,561, 132,235 |
 | mean and longest length of a list, empty lists | 83.48, 100, 56 |
 | table size | 204 MB |
-| run time and peak memory | 33 min 42 s, 1,182 MB RSS (1.13 GiB) |
+| run time and peak memory | 33 min 42 s, 1.13 GiB RSS |
 | a second run | 2 s, read no dump, 60 MB RSS |
 
 The run was slower than the 11 minutes above because the dump site sent about 0.4 MB/s at the time (also measured with `curl`); the job used 4 min of CPU.
