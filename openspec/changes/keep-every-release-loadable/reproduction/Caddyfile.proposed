@@ -36,7 +36,7 @@
 				dial_timeout 2s
 				response_header_timeout 5s
 			}
-			@absent status 3xx 4xx 5xx
+			@absent status 4xx 5xx
 			handle_response @absent {
 				header Cache-Control "no-store"
 				respond 404
