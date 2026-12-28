@@ -89,3 +89,8 @@ When the saved card is declined or needs the fan's authentication, ChangeSubscri
 
 - **WHEN** a charge for Arena waits and the subscription is changed to LiveHouse
 - **THEN** the charge can no longer be paid and the subscription ends with its period
+
+#### Scenario: Current tier chosen while a charge waits
+
+- **WHEN** a charge for Arena waits and the subscription is changed to Hall, its current tier
+- **THEN** the charge can no longer be paid and the subscription renews at Hall
