@@ -140,3 +140,7 @@ The Privacy Policy on `liverty-music.app`, opened as a guest in ja and en, names
 - The second problem under "Production results of release 2" breaks this change's scenarios for a guest who has finished onboarding, so it is part of the change (task 4.3). A session of its own fixes it.
 - The first one is also reachable through ListSimilar now: decision 5 maps a stored MBID to the one the catalog merged it into, so an artist registered under the earlier MBID is registered again when a list names it. How a registered artist follows a merge is the change `follow-merged-mbids`.
 - A run that is killed for its memory logs no error and raises no alert, as a run that reaches `activeDeadlineSeconds` does (decision 6). This holds for every job, not only this one.
+
+## Production result of task 4.3 (frontend v1.214.3, 2026-12-29 JST)
+
+As a guest past onboarding who follows 5 artists and reloads Discovery: ListSimilar was called 0 times before the release (v1.214.2) and 5 times after it, each with HTTP 200, and no followed artist was on the field (frontend#1418). The follows were written into the browser's storage, not tapped. Both places that restored guest follows only during onboarding, the start-up prefetch and the Discovery route, are gone: the follows are restored at start-up on every screen.
