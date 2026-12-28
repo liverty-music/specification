@@ -319,8 +319,12 @@ Search SHALL NOT send a request again because it failed; a caller that can wait 
 
 ### Requirement: Search ends with its caller
 
-Search SHALL end its call to the external service as soon as the caller cancels Search or the caller's deadline passes, and SHALL NOT wait for the answer: the caller gets an error whatever the external service answers.
+Search SHALL end its call to the external service as soon as the caller cancels Search or the caller's deadline passes, and SHALL NOT wait for the answer. Whatever the external service answers, Search SHALL then fail with Canceled when the caller cancelled it, and with DeadlineExceeded when the caller's deadline passed.
 
 #### Scenario: Caller stops during a call
 - **WHEN** the caller cancels Search one minute into a call that the external service would answer after an hour
 - **THEN** Search fails with Canceled at that moment
+
+#### Scenario: Caller deadline passes during a call
+- **WHEN** the caller's deadline passes one minute into a call that the external service would answer after an hour
+- **THEN** Search fails with DeadlineExceeded at that moment
