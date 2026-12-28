@@ -27,3 +27,12 @@ A backend process SHALL export its metrics every minute, and an export SHALL NOT
 
 - **WHEN** a backend process sends nothing to the collector for 90 seconds
 - **THEN** the process closes the connection before the collector does, and its next export opens a new one
+
+### Requirement: Alerts find a metric under its own name
+
+The monitoring service SHALL record each metric that a backend process exports under the same name, with the same labels and on the same kind of monitored resource as the alerts that read it expect. A change to the way metrics travel to the monitoring service SHALL NOT alter any of the three, because an alert whose metric is renamed stops firing without an error.
+
+#### Scenario: Alert on undelivered announcements
+
+- **WHEN** a backend process exports the age of the oldest undelivered announcement
+- **THEN** the alert on undelivered announcements reads that value
