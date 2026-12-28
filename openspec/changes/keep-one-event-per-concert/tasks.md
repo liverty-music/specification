@@ -41,11 +41,11 @@ Every task that implements a spec ships one test for each of its added or change
 
 ## 7. backend: verify findings
 
-- [ ] 7.1 The identity rule counts both start times (entity/event, entity/concert/create, fill-event-start-times, both finds, usecase/concert/create-from-discovered; design "Verify findings"): a new migration replaces the exclusion constraint, and `Approve` compares both times, which also records a replaced start time beside an EventDraft; `Concert.Merge` gives the target no start time a third Event has. Verify on PostgreSQL that a second Event at either time is refused.
-- [ ] 7.2 A listing without a start time keeps a prepared Event private (usecase/concert/create-from-discovered). The test fails on the former code; quote both results in the pull request.
-- [ ] 7.3 Concert.Merge into an Event outside the catalog stores the listed name once; GetAuthored orders by the start time it returns.
-- [ ] 7.4 Tests: `@spec` for every scenario the coverage script lists (`python3 scripts/check-scenario-coverage.py keep-one-event-per-concert`; `@spec-manual` only where no test can run it), and remove the tags of removed scenarios; make "Purchase during the removal" act while RemoveSeries runs, and "Start time corrected", "Refunded order" and the two named-event scenarios assert their THEN.
-- [ ] 7.5 Merge, release, and verify read-only in production that the new constraint is valid and every backend image runs the release.
+- [x] 7.1 The identity rule counts both start times (entity/event, entity/concert/create, fill-event-start-times, both finds, usecase/concert/create-from-discovered; design "Verify findings"): a new migration replaces the exclusion constraint, and `Approve` compares both times, which also records a replaced start time beside an EventDraft; `Concert.Merge` gives the target no start time a third Event has. Verify on PostgreSQL that a second Event at either time is refused.
+- [x] 7.2 A listing without a start time keeps a prepared Event private (usecase/concert/create-from-discovered). The test fails on the former code; quote both results in the pull request.
+- [x] 7.3 Concert.Merge into an Event outside the catalog stores the listed name once; GetAuthored orders by the start time it returns.
+- [x] 7.4 Tests: `@spec` for every scenario the coverage script lists (`python3 scripts/check-scenario-coverage.py keep-one-event-per-concert`; `@spec-manual` only where no test can run it), and remove the tags of removed scenarios; make "Purchase during the removal" act while RemoveSeries runs, and "Start time corrected", "Refunded order" and the two named-event scenarios assert their THEN.
+- [x] 7.5 Merge, release, and verify read-only in production that the new constraint is valid and every backend image runs the release.
 
 ## 8. frontend: verify findings
 
