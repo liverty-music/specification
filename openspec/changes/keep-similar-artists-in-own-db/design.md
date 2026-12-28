@@ -96,7 +96,7 @@ When no dump was ever applied, ListSimilar fails with Unavailable instead of ret
 
 ### 6. The job has its own identity and schedule
 
-`listenbrainz-import` gets its own image, service account, database user and role `listenbrainz_import`, like the other jobs. It runs at 17:00 UTC (02:00 in Japan), an hour before `musicbrainz-import`, so its one database connection overlaps only with `sales-reminders`. A failed run logs an error, which pages an admin through the existing alert for jobs, and the next day's run tries again. The download site's speed varies, so the CronJob's `activeDeadlineSeconds` is 10800, about five times the slowest run measured, because a run that reaches the deadline ends without an alert.
+`listenbrainz-import` gets its own image, service account, database user and role `listenbrainz_import`, like the other jobs. It runs at 17:00 UTC (02:00 in Japan), an hour before `musicbrainz-import`, so the one database connection of a run of the usual length overlaps only with `sales-reminders`. A failed run logs an error, which pages an admin through the existing alert for jobs, and the next day's run tries again. The download site's speed varies, so the CronJob's `activeDeadlineSeconds` is 10800, about five times the slowest run measured, because a run that reaches the deadline ends without an alert. Its memory request is the measured peak plus 25% (1442Mi), with `GOMEMLIMIT=1300MiB`.
 
 ### 7. How it ships
 
@@ -114,7 +114,7 @@ When no dump was ever applied, ListSimilar fails with Unavailable instead of ret
 ## Migration Plan
 
 1. backend release 1: tables, role, job. `ListSimilar` still asks Labs.
-2. cloud-provisioning: identity (owner's `pulumi up`), then the CronJob; run it once by hand and check the lists.
+2. cloud-provisioning: identity, alert and CronJob in one pull request, because a test requires a manifest for each workload an alert names; then the owner's `pulumi up`, before the job's first run at 17:00 UTC or by hand. Check the lists.
 3. backend release 2: `ListSimilar` reads the lists; Labs client, cache use, name matching and index removed.
 4. frontend release: the privacy policy.
 
