@@ -109,6 +109,7 @@ Bubbles close to each other have nearly the same phase, so they move together li
 - The renderer, `getBubbleAt`, the keyboard selection, the position in `artist-selected` and `need-more-bubbles`, and the start of the burst and of the absorption all use the drawn position, from the same function. A physics body never moves because of the drift.
 - The drift runs while `AnimationPreference.enabled` is true, not by `reducedMotion`, so the fan's switch wins over the device setting, as for the equalizer.
 - As built: while the drift runs, a body is drawn between device pixels, so that it moves without one-pixel steps.
+- As built: the drift never takes a bubble further past an edge of the field than it rests. A bubble against a wall drifts away from it only, so the canvas's edge does not cut its film with a straight line.
 
 Rejected: turning sleeping off again. It brings back the script time above and a jitter nobody designed, which fades after a minute. Also rejected: a small force on every body, which keeps the whole pile awake for the same cost and lets bubbles wander.
 
