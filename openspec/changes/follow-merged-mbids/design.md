@@ -51,7 +51,7 @@ Refresh logs at WARNING, not ERROR: an ERROR pages an admin every day until some
 
 ### 5. Create resolves a merged MBID
 
-After taking the lock, Create reads the redirects of the given MBIDs that no registered artist has and replaces each with the surviving MBID, before it removes duplicates within the call. An artist found under the given MBID is returned as it is: an Ambiguous artist whose own merged MBID a fan chooses must still be returned itself. Doing it in Create covers both callers of Context with one rule, and future ones. The two roles that may insert artists, `fan_api` and `admin_console_api`, already may read `artist_redirects`.
+After taking the lock, Create reads the redirect of the mbid of each given artist that was not found under its MBIDs, and replaces that mbid with the surviving one, before it removes duplicates within the call. The given listening MBID is stored as it is. An artist found under the given MBID is returned as it is: an Ambiguous artist whose own merged MBID a fan chooses must still be returned itself. Doing it in Create covers both callers of Context with one rule, and future ones. The two roles that may insert artists, `fan_api` and `admin_console_api`, already may read `artist_redirects`.
 
 ### 6. ListSimilar also finds the list of a merged MBID
 

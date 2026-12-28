@@ -63,6 +63,10 @@ When none of a given artist's MBIDs is registered and Liverty Music's copy of th
 - **WHEN** the catalog merged A into B, a registered artist still has A, and Create is called with MBID A
 - **THEN** the artist that has A is returned and nothing new is registered or announced
 
+#### Scenario: Only the listening MBID merged
+- **WHEN** the catalog merged A into B but not C, and Create is called with listening MBID A and MBID C, neither registered
+- **THEN** an artist with mbid C and listening_mbid A is registered and returned
+
 #### Scenario: Merged MBID and its survivor in one call
 - **WHEN** the catalog merged A into B, neither is registered, and Create is called with an artist of MBID A and an artist of MBID B
 - **THEN** one artist, with mbid B, is registered and announced once, and it is returned for both
