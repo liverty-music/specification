@@ -27,7 +27,7 @@ The screens, the RPC and its messages stay as they are. No analytics event is ne
 
 ### Modified Capabilities
 
-- `components/entity/artist` (Purpose): the relation "an Artist is similar to other Artists", and where similar artists come from.
+- `components/entity/artist` (Purpose): the relation "an Artist is similar to other Artists", and where similar artists come from. One requirement, "A new artist starts without images", no longer says the listening service returns the listening_mbid: an artist registered by ArtistUseCase.Search gets the music catalog's MBID. No behavior changes.
 - `components/entity/artist/list-similar`: reads the stored lists (Purpose too).
 - `components/entity/artist/list-by-known-names`: removed; nothing calls it any more.
 - `components/entity/artist/create`: a scenario no longer names the removed behavior.
@@ -40,4 +40,4 @@ The screens, the RPC and its messages stay as they are. No analytics event is ne
 - **backend**: a migration (two tables, a database role), the job `listenbrainz-import`, `ListSimilar`, and the removal of the Labs client and of `ListByKnownNames`. Two releases.
 - **cloud-provisioning**: a service account and database user for the job (production `pulumi up` by the owner), its CronJob, alert and image pin.
 - **frontend**: one line of the privacy policy, in Japanese and English.
-- **No proto change.**
+- **specification**: comments of `ArtistService` only; no message or rpc changes.

@@ -135,3 +135,8 @@ Two problems found, both older than this change and not fixed by it:
 
 The Privacy Policy on `liverty-music.app`, opened as a guest in ja and en, names no ListenBrainz and shows the revision date 2026-12-29. Its recipients are PostHog, Resend, Stripe and Google (push notifications and concert search): none is left for artist metadata, so the change also drops `artist-metadata` from the requirement of `components/infrastructure/fan/web/global/legal-document` (task 4.2).
 
+## Found by the verification
+
+- The second problem under "Production results of release 2" breaks this change's scenarios for a guest who has finished onboarding, so it is part of the change (task 4.3). A session of its own fixes it.
+- The first one is also reachable through ListSimilar now: decision 5 maps a stored MBID to the one the catalog merged it into, so an artist registered under the earlier MBID is registered again when a list names it. It needs its own change (how a registered artist follows a merge) and is left to that.
+- A run that is killed for its memory logs no error and raises no alert, as a run that reaches `activeDeadlineSeconds` does (decision 6). This holds for every job, not only this one.
