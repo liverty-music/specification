@@ -29,6 +29,10 @@ ListSimilar SHALL return the artists the last Artist.ReplaceSimilar stored as si
 - **WHEN** ListSimilar is called for an artist whose mbid is A, the catalog has merged A into B, and a list is stored under B only
 - **THEN** it returns the artists similar to B
 
+#### Scenario: Merged artist with a list of its own
+- **WHEN** ListSimilar is called for an artist whose mbid is A, the catalog has merged A into B, and lists are stored under both A and B
+- **THEN** it returns the artists similar to A
+
 #### Scenario: Artist without a list
 - **WHEN** the last listening dump had fewer than 5 listeners of the artist
 - **THEN** ListSimilar returns an empty list
