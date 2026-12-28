@@ -54,7 +54,9 @@ sequenceDiagram
 
 `messaging.Announcer` calls `app.record_announcements` on the caller's `pgx.Tx`. The function inserts one `deliver-announcement` workflow for each announcement with DBOS's `dbos.enqueue_workflow`, DBOS's documented way to register a workflow inside the transaction that stores a change.
 
-The function is `SECURITY DEFINER`, so a role needs only `EXECUTE` on it to announce, and no right on schema `dbos`. That matters because whoever may write there can start any workflow, refunds included. `reception-api` has only `EXECUTE`. The roles of `fan-api`, `admin-console-api`, `organizer-console-api`, `backend-app` and `workflow-worker` also hold rights on `dbos`, because they start workflows directly; narrowing the rights of the API roles is left to a later least-privilege change. The workflow name, its queue, its id prefix, its deadline of 7 days and the application are fixed inside the function.
+The function is `SECURITY DEFINER`, so a process needs only `EXECUTE` on it to announce, and no privilege on schema `dbos`. The workflow name, its queue, its id prefix, its deadline of 7 days and the application are fixed inside the function.
+
+No process gets more on `dbos` than it needs, because whoever may write there can start any workflow, refunds included. Of the processes, only the workflow worker holds privileges there. Every other process that starts a workflow calls `app.start_<workflow>`, a `SECURITY DEFINER` function that can start that one workflow only, and holds `EXECUTE` on the functions of the workflows it starts and no others. `fan-api` and `admin-console-api` also wait for results, which they read through `app.read_workflow_result`.
 
 ### Delivering: one table of receivers
 
