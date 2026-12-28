@@ -20,21 +20,26 @@ No analytics event is added: `follow_limit.shown` and `follow_plan.chosen` alrea
 ### New Capabilities
 
 - `components/infrastructure/backend/process/payment-mode`: in live mode a backend process accepts only a restricted payment key. (`prepare-production-for-public-launch` adds the mode check to the same capability; the two sets of requirements do not overlap, so either change may archive first.)
+- `components/entity/follow-plan/set-customer-email`: stores the fan's email address on the customer at Stripe.
 
 ### Modified Capabilities
 
 - `components/entity/follow-plan`: the service does not start with a key that may not read the prices, which a restricted key makes possible.
-- `components/usecase/follow-plan/subscribe`: no paid plan starts in production while its payment mode is test.
+- `components/usecase/follow-plan/subscribe`: no paid plan starts in production while its payment mode is test; the fan's email address goes to Stripe for payment emails.
+- `components/entity/follow-plan/end-subscriptions`, `components/usecase/follow-plan/sync`: an account's deletion removes that address and ends every subscription, one the fan never paid included.
 - `components/infrastructure/fan/web/global/plan-list`: a paid tier that is not on sale has no button and says so.
+- `components/infrastructure/fan/web/global/follow-limit-sheet`: while HALL and ARENA are not on sale, the sheet suggests neither to a fan nor to a guest.
+- `components/infrastructure/fan/web/route/plan`, `components/infrastructure/fan/web/route/my-artists`: the texts that lead to the plans hold before and after the sale opens.
+- `components/adapter/fan/api/rpc/follow-plan`: the response says whether the billing page is available, and the Plan screen offers it from that, so a fan back on LIVE HOUSE can still read past receipts.
 - `components/infrastructure/fan/web/global/legal-document`: the Privacy Policy names Stripe; the limit of liability covers paid plans.
 
-The FollowPlan's attributes and behaviors do not change: whether the environment sells paid plans is not a property of a fan's plan. The other FollowPlan usecases serve fans who already pay, of whom there are none in production once the sandbox records are gone.
+Selling is not an attribute of the FollowPlan: whether the environment sells paid plans is not a property of a fan's plan. The other FollowPlan usecases serve fans who already pay, of whom there are none in production once the sandbox records are gone.
 
 ## Impact
 
 - backend: `pkg/config` (key check), `FollowPlanUseCase.Subscribe`, one data migration, a sandbox test of the restricted key, `docs/stripe-sandbox-e2e.md`.
-- frontend: plan list, legal texts in ja and en.
+- frontend: plan list, follow-limit sheet, legal texts in ja and en.
 - cloud-provisioning: a second Stripe key in `src/stripe/resources.ts`, a GitHub Actions secret, prod overlay values, runbooks.
 - specification: `payments-legal-compliance` tasks, design and delta.
 - Owner: the live account's review and settings, the keys, two prod `pulumi up`, one real purchase.
-- No proto change.
+- proto: `FollowPlan.billing_page_available`, so that the app can offer the billing page to a fan whose paid plan has ended (added after the first real purchase).
