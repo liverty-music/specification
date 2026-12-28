@@ -74,7 +74,7 @@ The design-tokens spec states that the card fill, the lit card fill, the bubble 
 
 ### 3. Shipping: preview first, approval on the preview
 
-- **Preview: yes.** Whether the colours are calm enough and the motion restrained enough is a judgment by eye on a real phone, which CI cannot make, and a phone's Display P3 screen draws these colours stronger than an sRGB monitor.
+- **Preview: yes.** Whether the colours are calm enough and the motion restrained enough is a judgment by eye, which CI cannot make. The owner may look in desktop Chrome with DevTools' device mode; a phone is not needed. A phone's Display P3 screen draws these colours somewhat stronger than an sRGB monitor (the table above).
 - **Approval before archive: no.** The owner approves on the preview, before the promotion.
 
 ### 4. Analytics
@@ -121,14 +121,38 @@ The strengths are the owner's 140% of the tuning page's first values. The plan p
 
 Animation off (`data-animation="off"`) pauses the loops and leaves the picture. In search mode and on the Concerts view the component is `display: none`: search results are plain text on the background, and at its brightest point the water leaves white text at only 3.1:1.
 
-### 8. Frame cost is measured before the preview
+### 8. Frame cost is measured in desktop Chrome with 4x CPU throttling
 
-The bounds stay as they are: median at most 17 ms and 95th percentile at most 34 ms with 50 idle bubbles on the owner's phone. The measurement compares the new build with today's, once with the water hidden and once with it, so the two costs are known separately. If the bounds do not hold, the water gives way first, in this order: the light shafts, then the moving mask of the rippling light (one still pattern that slides). The owner then sees the reduced version on the preview.
+The owner decided on 2026-12-28 to measure with the slowdown of Chrome DevTools instead of the Android phone. The frame reference setup of route/discovery goes back to what it was until 2026-12-20: desktop Chrome with GPU rendering, 412 × 1,200 px, 4x CPU throttling. `scripts/measure-discovery-frames.ts` still measures exactly this. The phone setup never produced a number (archived change `unify-fan-web-ui-with-m3`, design.md), so no measured result is lost.
+
+The bounds stay as they are. v1.201.0 met the idle and tap bounds on this setup on 2026-12-18: idle 16.7 ms median and 16.8 ms 95th percentile.
+
+**The state of the computer decides whether a run counts.** The setup was dropped on 2026-12-19 because its numbers swung. A trial on 2026-12-28 with today's build showed one cause:
+
+| Today's build, idle, 3 runs each | Median interval | 95th percentile | Script per frame |
+|---|---|---|---|
+| No throttling, first runs | 16.7 ms | 16.8 ms | 1.1 ms |
+| 4x throttling, minutes later | 33.4 ms | 66.8 ms | 11.4 ms |
+
+The laptop was on battery at 14% and other work was running (load average 4 to 20). Soon after, a test page held 33.4 ms with no throttling at all: Chrome's Energy Saver reduces the refresh rate on battery (developer.chrome.com, "Memory and Energy Saver mode": it "conserves battery power by reducing the display refresh rate"). These numbers judge nothing. So the script gets two things:
+
+- **A check before the runs.** It stops with a message when the computer runs on battery, or when an unthrottled idle field does not hold a median of 17 ms.
+- **A comparison mode.** It runs two builds in turn in the same Chrome, one round each, and prints both medians. The swings of the computer then hit both builds.
+
+**How the result is judged**, over 5 rounds of today's production build, the new build with the water hidden and the new build:
+
+1. The new build holds the bounds: passed.
+2. The new build misses a bound that today's build holds: failed.
+3. Today's build misses the same bound in the same session: the computer is too slow for the bound at that moment. The new build passes when its idle median and 95th percentile are at most 10% longer than those of today's build, and design.md records both.
+
+If the new build fails, the water gives way first, in this order: the light shafts, then the moving mask of the rippling light (one still pattern that slides). The owner then sees the reduced version on the preview.
+
+The entrance of the first field ("Frame budget holds") uses the same setup. Its last number there was 50.1 ms on 2026-12-18, over its bound of 34 ms, and the start-up work done after it was never measured. It is measured in the same session.
 
 ## Risks / Trade-offs
 
-- [The fan who gave the feedback may still find the app too colourful, because the measured chroma falls by only 10 to 12% and the fills get lighter] → The owner looks at the preview on a phone before the promotion. Going further is an edit of the values in one table.
-- [The moving mask of the rippling light may be costly for a phone's GPU, because it needs its own full-width layer every frame] → Decision 8 measures it on the phone and says what gives way.
+- [The fan who gave the feedback may still find the app too colourful, because the measured chroma falls by only 10 to 12% and the fills get lighter] → The owner looks at the preview before the promotion. Going further is an edit of the values in one table.
+- [CPU throttling does not slow the GPU, and the water is mostly GPU work, above all the moving mask of the rippling light, so a phone may be slower than the measurement says] → The water moves only `transform` and `opacity`. After the release, `perf.discovery_frames` carries the frame intervals of real phones, so a slow phone shows up there, and decision 8 says what gives way.
 - [Endless motion keeps the GPU busy and uses battery] → The canvas is already redrawn every frame while the field is shown, and both stop in search, on the Concerts view and when the page is hidden. The Animation switch turns the motion off.
 - [A bubble at the side wall drifts up to 6 px past the edge of the screen] → A name takes at most 80% of the radius, and the smallest radius is 30 px, so 6 px still leaves every name on the screen.
 - [A matched card stands out less, because its fill has the same chroma as an unmatched card's] → Its light stays at full strength, and the preview check names this point.

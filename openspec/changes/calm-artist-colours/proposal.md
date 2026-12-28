@@ -28,7 +28,7 @@ None.
 ### Modified Capabilities
 
 - `components/infrastructure/fan/web/global/design-tokens`: the card fill's values, how the bubble relates to it, an upper limit on the chroma of the colours that fill a surface, and which motion follows the Animation setting under reduced motion.
-- `components/infrastructure/fan/web/route/discovery`: the look of a bubble, its drift at rest, and the underwater background.
+- `components/infrastructure/fan/web/route/discovery`: the look of a bubble, its drift at rest, the underwater background, and the setup its frame bounds are measured on (desktop Chrome with 4x CPU throttling again, instead of the owner's phone).
 - `components/infrastructure/fan/web/route/settings`: the Animation switch also covers Discovery.
 
 ## Impact
