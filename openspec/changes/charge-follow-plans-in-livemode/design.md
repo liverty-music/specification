@@ -23,7 +23,7 @@ No gate stands between an Organizer and a ticket sale: a sale opens without a pa
 
 FollowPlan uses the live account `pannpers.dev`. Stripe asks for separate accounts for businesses that "operate independently from one another" ([multiple accounts](https://docs.stripe.com/get-started/account/multiple-accounts)); Liverty Music is one business. Ticket sales may join this account or start in one of their own, and that choice stays open because no live ticket data exists. No other business takes payments through `pannpers.dev`: its payments are paused. The launch uses this account as it is (owner, 2026-12-22). A Stripe organization, which manages several accounts together ([organizations](https://docs.stripe.com/get-started/account/orgs)), has no use for a single one.
 
-State of the live account, read in the Dashboard on 2026-12-23, after the owner submitted the security checklist every business in Japan must complete: payments, payouts and JCB payments are active, and no task is open (Cartes Bancaires payments, a French card network, stay paused); the PCI page says "No action needed"; website `liverty-music.app`, public business name `pannpers.dev`, statement descriptor `LIVERTY MUSIC`; a subscription is cancelled when all retries of a payment fail. Still to set in task 6.1: the support email, the customer emails' language (English) and the receipts for payments and refunds (off). Connect is started but not finished and has no live connected account, and stays that way.
+State of the live account, read in the Dashboard on 2026-12-23, after the owner submitted the security checklist every business in Japan must complete: payments, payouts and JCB payments are active, and no task is open (Cartes Bancaires payments, a French card network, stay paused); the PCI page says "No action needed"; website `liverty-music.app`, public business name `pannpers.dev`, statement descriptor `LIVERTY MUSIC`; a subscription is cancelled when all retries of a payment fail. Set since then (task 6.1, read on 2026-12-28): the support email, customer emails in Japanese, receipts for payments and refunds, and the link a fan confirms a renewal with. The support address stays empty (owner, 2026-12-28), because every receipt would show it; Stripe emails no receipt without one, so fans read receipts on the billing page (decision 8). Connect is started but not finished and has no live connected account, and stays that way.
 
 | Account | Use |
 |---|---|
@@ -82,6 +82,14 @@ By hand in the Dashboard, because Stripe offers no API for them or they happen o
 ### 6. Payment records
 
 Under the 電子帳簿保存法 (electronic books act) the seller keeps the records of electronic transactions. The runbook says which Stripe reports to export, how often, where to and for how many years, with the source of the National Tax Agency (国税庁). The Privacy Policy states the same number of years.
+
+### 7. Stripe gets the fan's email address only once the customer id is stored
+
+Found with the first real purchase: Stripe had no address, so it could not tell a fan about a failed renewal. Subscribe sets the address on the customer after it has stored the customer id, not when it creates the customer: a customer whose id was never stored would keep the address after the account is deleted. Deleting the account removes the address, and Sync does it for a fan who is gone by the time a notice arrives.
+
+### 8. The billing page follows the customer id, not the tier
+
+Found with the first real purchase: a fan back on LIVE HOUSE had no way to past receipts. The FollowPlan response says whether the billing page is available, by the condition OpenBillingPage has: a provider customer id. A fan who left before paying gets the button too, and a billing page without receipts. A second condition (a paid invoice exists) was rejected: it needs new stored data and would let the button and the RPC disagree.
 
 ## Preview
 

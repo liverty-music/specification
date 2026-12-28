@@ -44,7 +44,7 @@
 
 ## 6. cloud-provisioning: switch to live (after 1.2 is approved and 2 to 5 are done)
 
-- [ ] 6.1 Owner: set the live account's business name, statement descriptor, support address, customer emails in Japanese with receipts, and check the failed-payment settings, as the runbook's step 1 says; leave Connect off; complete the PCI form if the Dashboard asks for one, and accept or confirm the data processing agreement
+- [x] 6.1 Owner: set the live account's business name, statement descriptor, support address, customer emails in Japanese with receipts, and check the failed-payment settings, as the runbook's step 1 says; leave Connect off; complete the PCI form if the Dashboard asks for one, and accept or confirm the data processing agreement. Done on 2026-12-28; the support address stays empty by the owner's decision (design.md decision 1), and Stripe lists no open task
 - [x] 6.2 Owner: create the three live restricted keys with access policies and store them in ESC from files
 - [x] 6.3 Prepare the Kubernetes pull request (`STRIPE_MODE=live`, `pk_live_…`; liverty-music/cloud-provisioning#948) and the pull request with the live `stripeDefaultPaymentMethodConfigurationId` (liverty-music/cloud-provisioning#947); merge the latter only once the live keys are in ESC and its preview passes, right before 6.4. A test keeps the former from merging with the sandbox's plan ids (liverty-music/cloud-provisioning#949)
 - [x] 6.4 Owner: unprotect the webhook endpoint and run the prod `pulumi up` from a preview that shows exactly the seven replacements of the runbook
