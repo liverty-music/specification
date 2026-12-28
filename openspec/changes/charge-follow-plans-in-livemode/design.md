@@ -98,7 +98,14 @@ Found by comparing the integration with Stripe's guides after the switch (2026-1
 - **First payment:** the card form is created from the amount alone ([deferred intent](https://docs.stripe.com/payments/accept-a-payment-deferred)); Subscribe runs when the fan taps the payment button.
 - **Upgrade:** the update uses `pending_if_incomplete` ([pending updates](https://docs.stripe.com/billing/subscriptions/pending-updates)). A saved card that pays changes the tier at once, as before. Otherwise Stripe keeps the Subscription as it is, scheduled end included, and SetTier returns the payment secret. SetTier reads the secret from the Subscription (`GetSubscription`), not from the change's workflow, because a workflow's result is stored and the secret never is.
 
-Checked in the `ci` sandbox with the restricted key (2026-12-28): with an authentication-required card and with a declined card the tier and the scheduled end stay; a second update voids the first invoice; a scheduled end voids a waiting charge; paying with another card moves the tier and saves that card; the unpaid charge expires after 23 hours. No further key permission is needed.
+The update always sends `cancel_at_period_end=false`, scheduled end or not, for two reasons: paying the waiting charge then also withdraws a scheduled end, and scheduling an end while the charge waits then voids it. Stripe voids a waiting charge only when a later update conflicts with it, so without the field a fan back at LiveHouse could still pay the upgrade.
+
+Checked in the `ci` sandbox with the restricted key (2026-12-28):
+
+- With an authentication-required card and with a declined card, the tier and the scheduled end stay as they were, and the charge expires after 23 hours.
+- Paying the waiting charge with another card moves the tier, withdraws the scheduled end and saves that card.
+- A second upgrade voids the first charge. So does scheduling the end, when the upgrade sent the field; the charge stayed open when it had not. Ending the Subscription voids it too.
+- No further key permission is needed.
 
 Rejected:
 
