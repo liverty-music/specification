@@ -4,7 +4,7 @@
 
 ### Requirement: Each date lists its concerts by stage
 
-On the Timetable and the Welcome demo, each date of the Timetable Grid SHALL list its concerts under its date separator, each card in the lane of its stage (Three-Lane Timetable Grid Layout). A lane with no concert on a date SHALL show a dash (「—」). A screen reader SHALL read the dates as a list and each date's lanes as a list. Tapping a card opens its concert, as each screen's route spec states.
+On the Timetable, the Welcome demo and the Concerts view (no AWAY lane), each date of the Timetable Grid SHALL list its concerts under its date separator, each card in the lane of its stage (Three-Lane Timetable Grid Layout). A lane with no concert on a date SHALL show a dash (「—」). A screen reader SHALL read the dates as a list and each date's lanes as a list. Tapping a card opens its concert, as each screen's route spec states.
 
 #### Scenario: A date's concerts are in their stages' lanes
 
@@ -20,7 +20,7 @@ On the Timetable and the Welcome demo, each date of the Timetable Grid SHALL lis
 
 - **WHEN** a screen reader reads the Timetable Grid
 - **THEN** each date SHALL be an item of a list, with its separator read as a date
-- **AND** the date's lanes SHALL be a list with one item for each stage
+- **AND** the date's lanes SHALL be a list with one item for each lane shown
 
 ### Requirement: A laser beam falls on each matched card
 
