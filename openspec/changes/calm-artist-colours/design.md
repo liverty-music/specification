@@ -132,6 +132,12 @@ As built:
 - The two WebP files stay files (`copy` loader, as the fonts) instead of data URLs in the start-up stylesheet, and the service worker precaches them. `scripts/generate-water-cells.ts` draws them.
 - Checked in the built app on 2026-12-28 at 412 × 915 and 1280 × 900: every sprite is an `ImageBitmap` from the sprite worker, with no console error; a 5 s trace without touching holds no `Paint` event (a control that animates a width gives 203 in 2 s), and no water animation reports `compositeFailed`, the `opacity` keyframes with `var()` included.
 - With Animation off the orb's particles still move. The switch's requirement names the equalizer, the Tickets stage, and Discovery's bubbles and water.
+- The water is drawn with fewer masks and smaller layers than the first build. Without a GPU the compositor pays for every layer's area in every frame, and in the WebKit of CI the first build drew a frame every 124 ms (40 ms without the water) and made an unrelated test of the launcher fail.
+  - The ripple's fade is the Discovery layout's own background laid over the light, on a layer that stands still, instead of a mask over the moving layers. It computes to the same colour.
+  - A light shaft is one SVG holding its light across and its fade downward, instead of a gradient with a mask.
+  - Each air dot rises in its own strip 8 px wide, instead of three layers the size of the field and 800 px more. The fade mask over the air stays: without it a frame is only 8 ms shorter.
+  - The picture is the same: with the loops stopped at the same time, the water differs from the first build's by 0.45 of 255 on average at 412 px and 1280 px, the most on the 1 px rim of a dot.
+  - Measured on a GitHub runner on 2026-12-28 in WebKit, median frame interval: main 96 ms, the water 90 ms, without the water 41 ms. The WebKit suite passed eight times over without a retry (144 tests).
 
 ### 8. Frame cost is measured in desktop Chrome with 4x CPU throttling
 
