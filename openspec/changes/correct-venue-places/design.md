@@ -125,6 +125,7 @@ The Purposes of `create-from-discovered` and `approve` hold sequence diagrams th
 ## Risks / Trade-offs
 
 - [A Venue stored with a wrong place that has the listed name, or that an admin judged right by mistake] → It is now used without a new search, so it stays wrong until corrected. Today it stays wrong as well: a place id is never replaced while it works.
+- [A removed place that has exactly the listed venue name] → Discovery picks it again and gives it back, and no alert is sent, because only a place with another name is reported (found while writing the runbook, task 3.1). `venue-places-to-check.md` says so and asks for an issue.
 - [A concert is listed under a new spelling of a merged Venue's name] → It is searched for. When the search picks the survivor's place, the survivor is used; otherwise a new Venue is created and, if its place has another name, reported to the admins.
 - [The hall behind a listed name moves to a new building] → The Venue keeps the old place until Google drops the id or an admin corrects it. Until now it was the same.
 - [More Events are staged: names that are only a city, and Venues without a place] → 23 of 975 Venues in the history of the product were named by a city. An admin sees them in the approval queue.

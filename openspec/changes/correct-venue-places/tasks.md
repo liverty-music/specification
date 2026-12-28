@@ -15,7 +15,7 @@ Each code task lands its tests, marked with the scenarios it names.
 
 ## 3. cloud-provisioning: the runbook
 
-- [ ] 3.1 In `docs/runbooks/venue-places-to-check.md`, describe that a corrected or removed place stays, and how to merge a Venue into the one that holds the right place, with the statements of 2.1 as the example; remove what says the opposite. Verify that every query in it runs read-only against production.
+- [x] 3.1 In `docs/runbooks/venue-places-to-check.md`, describe that a corrected or removed place stays, and how to merge a Venue into the one that holds the right place, with the statements of 2.1 as the example; remove what says the opposite. Verify that every query in it runs read-only against production.
 
 ## 4. specification: Purposes of the changed specs
 
