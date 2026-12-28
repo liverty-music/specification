@@ -7,11 +7,11 @@ Each code task lands its tests, marked with the scenarios it names.
 
 ## 2. backend: look a lost place up again and report doubtful places
 
-- [ ] 2.1 Add `VenueRepository.ReplacePlace` (design decision 3) and drop the nil case of `SetCoordinates`. Verify with one repository test per scenario of `components/entity/venue/replace-place` and `components/entity/venue/set-coordinates`.
-- [ ] 2.2 Let `entity.SelectVenuePlace` tell whether the picked place has the listed name. Verify with one entity test per scenario of `components/entity/venue/select-place` "Tell whether the picked place has the listed name".
-- [ ] 2.3 In `RefreshCoordinates`, look a lost place up again, replace or remove it, and report it (design decisions 1, 2, 4, 6 and 7). Verify with one usecase test per scenario of `components/usecase/venue/refresh-coordinates`, the log entries included; "Place found again under a new place id" fails without the change and passes with it (quote both in the PR).
-- [ ] 2.4 In `CreateFromDiscovered`, report the doubtful places of a batch (design decision 7). Verify with one usecase test per scenario of "Admins are told of places that may be wrong", and that a repeated workflow step reports a Venue only when it stored it.
-- [ ] 2.5 Wire the searcher into the job and add the migration with the grants of design decision 5. Verify that `internal/testutil/dbprivilege` passes, and that it still refuses the job a change of a Venue's name.
+- [x] 2.1 Add `VenueRepository.ReplacePlace` (design decision 3) and drop the nil case of `SetCoordinates`. Verify with one repository test per scenario of `components/entity/venue/replace-place` and `components/entity/venue/set-coordinates`.
+- [x] 2.2 Let `entity.SelectVenuePlace` tell whether the picked place has the listed name. Verify with one entity test per scenario of `components/entity/venue/select-place` "Tell whether the picked place has the listed name".
+- [x] 2.3 In `RefreshCoordinates`, look a lost place up again, replace or remove it, and report it (design decisions 1, 2, 4, 6 and 7). Verify with one usecase test per scenario of `components/usecase/venue/refresh-coordinates`, the log entries included; "Place found again under a new place id" fails without the change and passes with it (quote both in the PR).
+- [x] 2.4 In `CreateFromDiscovered`, report the doubtful places of a batch (design decision 7). Verify with one usecase test per scenario of "Admins are told of places that may be wrong", and that a repeated workflow step reports a Venue only when it stored it.
+- [x] 2.5 Wire the searcher into the job and add the migration with the grants of design decision 5. Verify that `internal/testutil/dbprivilege` passes, and that it still refuses the job a change of a Venue's name.
 - [ ] 2.6 After 1.2, merge and release. Read-only in production, verify that the migration is applied and that the CronJob `venue-coordinates-refresh` uses the released image.
 
 ## 3. backend: check in production

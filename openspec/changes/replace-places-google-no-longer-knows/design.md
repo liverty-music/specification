@@ -69,6 +69,10 @@ A new policy "Venue Places To Check" in `monitoring.ts` matches that message in 
 
 One entry per Venue would lose messages: Cloud Monitoring opens at most 2 new alerts a minute and 20 a day for one log-based policy ([quotas](https://docs.cloud.google.com/monitoring/quotas)), and one tour brought 17 Venues in one minute. The text `venues` is cut after the last name that fits in 1,000 characters, because a label value holds at most 1,024; the log entry, which the message links to, holds every Venue.
 
+The create-from-discovered workflow stores a batch in one transaction step, so a batch that fails there leaves no Venue stored and reports none; the WARNING is logged after that step commits. "Batch fails after a Venue was created" applies to `CreateFromDiscovered` run outside the workflow.
+
+Whether the 1,024 of an alert label counts bytes or characters is not documented (the quotas of log-based metrics say 1,024 bytes, those of log-based alerting say nothing, checked 2026-12-28). When it counts bytes, a message with many Japanese names is cut in Slack; the log entry still holds every Venue.
+
 An entry at ERROR would raise the workload's ERROR policy, which means a failure and notifies at most once in 12 hours.
 
 The runbook `docs/runbooks/venue-places-to-check.md` says how to judge a place from its link and how to correct a wrong one: a backend data migration that sets the right place id and removes the coordinates, which the next daily run fills in.
