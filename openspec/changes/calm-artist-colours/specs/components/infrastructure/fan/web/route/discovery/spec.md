@@ -15,7 +15,7 @@ The body of an artist's bubble SHALL look like a pale, soft film: see-through at
 
 #### Scenario: A ghost placeholder bubble
 - **WHEN** a cold visit shows ghost placeholder bubbles
-- **THEN** each has the same see-through centre and faded edge in violet, so nothing but the colour and the name changes when an artist takes its place
+- **THEN** each has the same see-through centre and faded edge in violet, fainter than an artist's bubble, so its shape does not change when an artist takes its place
 
 ### Requirement: Bubbles at rest drift
 

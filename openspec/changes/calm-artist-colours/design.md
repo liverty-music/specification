@@ -223,6 +223,11 @@ No single part carries the cost: leaving one out gives back part of it, and only
 
 The event carries no version, so the versions are told apart by host and time.
 
+**The two bounds that no CI test can hold.** Frame rates depend on the GPU and the computer's load. Both were measured in run 7 above, on the build before frontend PR 1411. That PR changed how a tapped bubble is painted while it swells and flies, so the tap numbers were not measured again with it.
+
+@spec-manual components/infrastructure/fan/web/route/discovery "Idle field of 50 bubbles" -- frontend `scripts/measure-discovery-frames.ts` on the frame reference setup, 2026-12-28, 5 rounds: median interval 16.7 ms, 95th percentile 16.8 ms.
+@spec-manual components/infrastructure/fan/web/route/discovery "Tap on a bubble in a field of 50" -- the same run: longest frame 184 ms, 3 frames over 50 ms.
+
 ## Risks / Trade-offs
 
 - [The fan who gave the feedback may still find the app too colourful, because the measured chroma falls by only 10 to 12% and the fills get lighter] → The owner looks at the preview before the promotion. Going further is an edit of the values in one table.
