@@ -92,7 +92,7 @@ Create SHALL register each new artist with the known names it was given, adding 
 
 #### Scenario: New artist with aliases
 - **WHEN** Create registers an artist given with its name and an alias among its known names
-- **THEN** ListByKnownNames finds it by either
+- **THEN** the registered artist has both among its known names
 
 #### Scenario: New artist without aliases
 - **WHEN** Create registers an artist given with a name and no known names

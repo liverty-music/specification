@@ -25,11 +25,11 @@ ArtistUseCase.ListSimilar SHALL return the errors of Artist.Get, Artist.ListSimi
 - **WHEN** no artist has the given id
 - **THEN** ListSimilar fails with NotFound
 
-#### Scenario: Seed unknown to the catalog
+#### Scenario: Seed without similar artists
 - **WHEN** no similar artists are stored for the seed's mbid
 - **THEN** ListSimilar returns an empty list
 
-#### Scenario: Catalog unavailable
+#### Scenario: Similar artists unavailable
 - **WHEN** Artist.ListSimilar fails with Unavailable
 - **THEN** ListSimilar fails with Unavailable
 
