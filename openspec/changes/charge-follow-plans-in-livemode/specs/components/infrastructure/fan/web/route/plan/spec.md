@@ -16,16 +16,16 @@ The screen SHALL show 「フォロー中 {n} / {limit}組」 with a bar for the 
 - **WHEN** a fan opens the screen on a phone whose screen is shorter than its content
 - **THEN** the screen scrolls, so that every plan and its button can be reached
 
+#### Scenario: Paying fan opens the billing page
+
+- **WHEN** a HALL fan taps お支払い方法と領収書
+- **THEN** the payment provider's billing page opens for the fan
+
 ## ADDED Requirements
 
 ### Requirement: The billing page opens from the Plan screen
 
 When the FollowPlan's billing page is available, whatever the tier, the screen SHALL offer 「お支払い方法と領収書」, which opens the payment provider's billing page and returns to this screen.
-
-#### Scenario: Paying fan opens the billing page
-
-- **WHEN** a HALL fan taps お支払い方法と領収書
-- **THEN** the payment provider's billing page opens for the fan
 
 #### Scenario: Fan back on LIVE HOUSE reads past receipts
 
