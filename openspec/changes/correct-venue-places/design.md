@@ -99,7 +99,7 @@ Alternative: a column that marks a place as decided by an admin, like `artist_of
 
 The unique index refuses the right place id when another Venue holds it. The Venue that holds it survives, because then no place id has to change hands. The data migration, for each of the 7 pairs:
 
-1. locks both Venues `FOR UPDATE` in id order. An Event inserted meanwhile waits on its foreign key and then fails, and discovery repeats its transaction step;
+1. locks, before any Venue, the Series and then the Events at all 14 Venues, the application's lock order, and then both Venues of the pair `FOR UPDATE` in id order. An Event inserted meanwhile waits on its foreign key and then fails, and discovery repeats its transaction step. Locking the Venues first deadlocks with a discovery write that holds the Series (reproduced by `TestMigration_CorrectVenuePlacesLockOrder`);
 2. merges Events that are the same concert, as `20261128151800_merge_same_discovered_concerts.sql` did (performers, ticket journeys and ticket sale links are copied to the older Event);
 3. moves the remaining Events to the survivor;
 4. adds the deleted Venue's listed name to the survivor's other listed venue names;
