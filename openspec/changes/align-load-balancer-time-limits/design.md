@@ -87,7 +87,7 @@ D9 already meant rule 3 for "every workload behind the load balancer". It was ap
 
 ### 3. Values
 
-- **Idle: 620 seconds everywhere.** The value of backend#1159: 600 plus a margin.
+- **Idle: 620 seconds everywhere.** The value of backend#1159: 600 plus a margin. Caddy was tried with it too, in the image of the Dockerfile: a connection that was idle for 605 seconds still answered.
 - **`timeoutSec`: 60 seconds for all four APIs.** The value the fan API has. Lowering the API's limit instead would shorten the time a call may take.
 - **The webhook server keeps the default 30 seconds and gets no limit of its own.** Stripe sends an event again after any answer that is not a success, so it makes no difference which side gives up.
 - **A body that never finishes ends in DeadlineExceeded over HTTP/2 and in Unavailable over HTTP/1.1.** The read limit and the limit of the call are both 30 seconds, and which one ends first depends on the protocol (`connection_timeout_test.go`). The spec allows both: such a caller has stopped sending, so the code it would receive changes nothing for it.
@@ -95,7 +95,7 @@ D9 already meant rule 3 for "every workload behind the load balancer". It was ap
 
 ### 4. The hosted login takes its idle timeout from `KEEP_ALIVE_TIMEOUT`
 
-The image starts Next.js's standalone server, which reads the variable in milliseconds. It was tried with the image of v4.23.2: `620000` gives `Keep-Alive: timeout=620`, and a connection that was idle for 90 seconds still answered. The image also has a second server that it uses only when it serves TLS itself, and that one silently ignores a value above 600000. We do not use it (`ZITADEL_TLS_ENABLED` is false), but an upgrade could merge the two, so the check after the release reads the response header and not only the manifest.
+The image starts Next.js's standalone server, which reads the variable in milliseconds. It was tried with the image of v4.23.2: `620000` gives `Keep-Alive: timeout=620`, and a connection that was idle for 605 seconds still answered. The image also has a second server that it uses only when it serves TLS itself, and that one silently ignores a value above 600000. We do not use it (`ZITADEL_TLS_ENABLED` is false), but an upgrade could merge the two, so the check after the release reads the response header and not only the manifest.
 
 ### 5. The access log is turned on for the three APIs and left off for the web servers
 
