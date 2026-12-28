@@ -106,9 +106,8 @@ service OrganizerService {
   // performers and scanner records), the VOID and REFUNDED Orders for those
   // Events with their lottery entries, checkouts and Tickets, the Tickets'
   // resale listings and the reversed settlements, its series images and their files,
-  // its Organization at the identity provider with its identities, its artist
-  // associations and its PayoutAccount record. Records in the payment provider
-  // are kept.
+  // its Organization at the identity provider with its identities and its
+  // artist associations. Records in the payment provider are kept.
   //
   // Nothing is removed when the Organizer is not deactivated, when any of its
   // Events has a PAID Order, a settlement that is not reversed or a purchase

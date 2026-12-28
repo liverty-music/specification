@@ -56,6 +56,8 @@ EXCLUDE USING gist (
 
 An unknown start time overlaps every start time of the day. A unique index cannot say that. The constraint also covers CANCELLED rows; without them, discovery would store a cancelled concert again. It needs the extension `btree_gist`, created by the migration as `pg_trgm` was, and by `scripts/atlas-dev.sh`.
 
+The constraint is `DEFERRABLE INITIALLY IMMEDIATE`: `Series.Update` defers it to the end of its transaction, so that two dates of one day can trade their start times; every other write is checked at once.
+
 A violation (SQLSTATE 23P01) becomes FailedPrecondition in Series.CreateDraft, Series.Update and Concert.SetEventVenueAndTimes, and Unavailable in Concert.Create, whose workflow then decides again.
 
 **The cost:** while a discovered Event has no start time, nobody can store another concert at that Venue and date. A member whose concert really is another one has to wait until the start time is known, or an admin deletes the discovered Event, which takes it from the fans who track it. This occurred in 0 of the 28 pairs. The alternative, letting the member override, brings back the two rows.
@@ -91,6 +93,8 @@ Discovery no longer merges: an Event without a start time is alone at its Venue 
 2. Is there another Event here, or of the Artist on this date? Then publish it only when the same search listed both, and stage it otherwise.
 3. Publish it.
 
+Found while implementing: "the same search listed both" is evidence only for two different start times, because an Artist plays once at a time, and an Event takes one start time of a batch. Without these two conditions one search that names a hall twice would publish two Events, and a second show found beside a prepared Event without a start time would be dropped.
+
 For question 2, `FilterNewSeries` keeps a known event when a new one shares its date. SearchNewConcerts therefore drops events under review and rejected listings first; otherwise a listing under review would start a batch every day.
 
 More ConcertCandidates reach the admin: about 8 a month more, estimated from the 7 and 25 pairs above, beside the 7 to 20 of today.
@@ -114,6 +118,10 @@ RemoveSeries checks and deletes under the locks that Checkout.Commit, LotteryEnt
 
 **No new Organizer status**, although `close-check-write-gaps` expected one. A status "deleting" would keep purchases out between the check and the removal. With both in one transaction there is no "between". A deactivated Organizer without Series is the state a deletion leaves when it stops, and Delete is offered for it already.
 
+**The permission to delete an Organization moves to the workflow worker.** Only the worker runs workflows, so Organization.Delete, which the admin console API called until now, is its step. The identity service's allowlist for the worker gains `OrganizationService/Get` and `Delete`, and the admin console API's loses `Delete` (it keeps `Get`, which Create and the short name lookup use), so one process besides the identity service can still delete an Organization. The worker is still refused Create, Provision and DeactivateIdentities. The cost: the worker also reads external data, and a worker that is taken over could delete any Organization. The NetworkPolicy already lets the worker reach the identity service.
+
+**Release order.** During the rollout a former admin console API pod still calls Delete on the identity service and is refused once the new identity service serves it; calling Delete again from the new pod completes the deletion. Production had no Organizer on 2026-12-26, so no deletion can run then.
+
 The Organizer row goes last because a new Organizer adopts an Organization that has its short name; if the name were free earlier, the new Organizer could adopt the Organization that is about to be removed.
 
 ### 8. Writes that check first
@@ -126,6 +134,16 @@ The Organizer row goes last because a new Organizer adopts an Organization that 
 | Series.PublishEvents | Series, Events | as today |
 
 The lock order in backend `AGENTS.md` stays. The sibling change `keep-resale-clear-of-admission` keeps it too.
+
+## Released schema
+
+v0.136.0 (specification#1680): `protocolbuffers/go v1.36.12-20261226094346-cae44dee4c27.2`, `connectrpc/go v2.2.0-20261226094346-cae44dee4c27.1`, `bufbuild/es 2.17.0-20261226094346-cae44dee4c27.1`. It also holds v0.135.0 of `keep-resale-clear-of-admission` (`REJECTED_SCAN_REASON_BEING_SOLD`), so a repository that upgrades compiles against that addition too.
+
+What the proto comments ask of the implementation beyond the specs' wording:
+
+- `Event.in_catalog` is a plain bool, so every response that carries an Event sets it, the fan and admin APIs too (always true there).
+- In the organizer API's responses an Event with an EventDraft is DRAFT, with the EventDraft's `series_id`, times, listed venue name and per-account limit; elsewhere a discovered Event keeps `PUBLISH_STATE_UNSPECIFIED`.
+- `SeriesService.Create` and `Update` answer UNAVAILABLE when another change was writing the records of a named discovered Event.
 
 ## Preview and approval
 
@@ -149,3 +167,26 @@ The lock order in backend `AGENTS.md` stays. The sibling change `keep-resale-cle
 The migration stops when a row it does not know breaks the constraint; the pair is then checked and added.
 
 **Rollback:** before step 3, release the former backend. After it, the former backend fails when it stores an Event without a start time beside another; it is not a rollback target, and errors are fixed forward.
+
+## Findings while implementing the backend
+
+- `SeriesRepository.Update` locks the TicketStocks of every Event of the Series before the events. A save that moves a PUBLISHED Event onto a discovered one deadlocked with a purchase when it locked only the stocks of the drafts.
+- Until migration 2 runs, the former unique index also refuses two Events only their Organizer knows at one Venue on one date without a start time.
+- backend v1.197.0 (backend#1145) is in production; `atlasmigration/backend-migration` reports `20261226150000` applied.
+- Of the 25 pairs of one Artist on one date at two Venues, 17 were one concert and are merged by migration 3 (backend#1156, applied to production on 2026-12-27: 2,394 → 2,377 Events, TicketJourneys still 30, none of the 17 left). Where the official page named a Venue stored by a search of its own, the concert left the other search's tour Series.
+- Eight pairs stay two Events, all past: they could not be confirmed on an official page, neither Venue was the named one (two Xzibit dates), or they are two real shows. backend#1156 lists them.
+- backend v1.199.0 runs in production in every backend Deployment and CronJob.
+- Daily discovery after migrations 2 and 3 (`concert-discovery-app-29972700`, 2026-12-27 09:00 UTC): 159 Artists, no failure. It searched no Artist, so it says nothing about the new rules. The run at 02:05 UTC, on v1.197.0, ran 20 `search-concerts` and 5 `create-from-discovered`, all successful, and stored 22 Events, none sharing a Venue and date, or an Artist and date, with another.
+- Not yet shown in production: a search that finds one of the merged concerts again, as no Artist was searched after backend#1156. Tests cover it, and the pairs can be re-read with the query on Events of one Artist and date at two Venues.
+
+## Findings while implementing the frontend
+
+- A new concert's first date starts with 開場 17:00 and 開演 19:00, which the member did not enter. Kept as they are, a discovered concert's start time could never fill the date, and 別の公演です would be offered against 19:00. The editor therefore empties these untouched prefills when it first shows the question, and fills the date's empty times after この公演です.
+- A FailedPrecondition from Create or Update does not say why. The editor reads the discovered concerts again; with no question to answer it says that the venue and date already have a concert, unless a published start time changed, where the message names both causes.
+- The concert page had the same publish message about a used slot (`route/concert`), so its requirement is in this change too.
+
+## Verify findings (close out)
+
+Verify against backend `58fd1971` and frontend `59c7c2ce` found no missing requirement. It found one gap in the identity rule and the fixes of tasks.md sections 7 and 8.
+
+**The identity rule counts both start times of an Event.** The first rule compared only the identifying start time, so a discovered Event shown at 13:00 with an EventDraft at 18:00 left room for a second Event at 13:00: fans would see one performance twice. The same gap made `Approve` overwrite a start time fans saw without recording it. The exclusion constraint therefore compares the set of both times (an `int4multirange` of own and draft start time, the whole line when both are unknown), and the two finds return both. Discarding an EventDraft can then meet another Event only when the Event has no start time of its own, which "Discarding keeps what discovery found" already covers. No EventDraft exists in production, so the new constraint cannot be broken by a stored row.

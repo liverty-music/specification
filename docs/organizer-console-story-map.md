@@ -168,9 +168,12 @@ journey
   notification. 公開する on an event page publishes that date alone.
 - A published date cannot return to 下書き.
 - A sale and a reception link need a published date with a start time (開演).
-- A date whose venue, date and start time another concert's date or a cancelled
-  date already uses cannot be published; the member changes its date or start
-  time in the concert editor.
+- When the picked venue and date have a concert fans already see, the editor
+  asks この公演ですか？. この公演です saves the date as that concert: its venue and
+  date are then fixed, and what the member enters stays hidden until it is
+  published. 別の公演です needs both start times, different from each other.
+- A venue, date and start time that another concert already takes is refused
+  when the date is saved; publishing is not refused for it.
 
 ### Change a published concert (guide chapter `change-published`)
 
@@ -196,7 +199,8 @@ journey
   and add a new one.
 - The start time cannot change once tickets for that date are on sale.
 - 中止 cannot be undone; fans are told once. A draft date that is cancelled is
-  removed.
+  removed from the concert; when fans already see it, they keep seeing what they
+  see now.
 
 ### Sell by lottery or first come (guide chapter `sell`)
 
