@@ -53,6 +53,8 @@ Refresh logs at WARNING, not ERROR: an ERROR pages an admin every day until some
 
 After taking the lock, Create reads the redirect of the mbid of each given artist that was not found under its MBIDs, and replaces that mbid with the surviving one, before it removes duplicates within the call. The given listening MBID is stored as it is. An artist found under the given MBID is returned as it is: an Ambiguous artist whose own merged MBID a fan chooses must still be returned itself. Doing it in Create covers both callers of Context with one rule, and future ones. The two roles that may insert artists, `fan_api` and `admin_console_api`, already may read `artist_redirects`.
 
+Implemented: duplicates are removed only among the artists Create is about to register. Removing them among all given artists, as before, would drop a new artist that shares an MBID with a registered one of the same call.
+
 ### 6. ListSimilar also finds the list of a merged MBID
 
 The similar-artist lists keep the MBIDs of the listening dump, which can be older than the catalog. When the refresh moves an artist from A to B, a list that exists only under A would no longer be found: ListSimilar follows a merge from the artist's MBID to the surviving one, not back. On 2026-12-29, 179 of the 132,235 lists were stored under a merged MBID, and 61 of those had no list under the surviving one. ListSimilar therefore also looks, last, for a list under an MBID merged into the artist's.
@@ -60,6 +62,7 @@ The similar-artist lists keep the MBIDs of the listening dump, which can be olde
 *Not when the lists are stored:* the catalog is updated on other days than the lists, so a merge that arrives later would be missed again.
 
 The lookup scans `artist_redirects` by `mbid`, which has no index, and only for an artist without a list of its own. On production data the scan takes 12 ms (`EXPLAIN ANALYZE`, 91,278 rows), so no index is added.
+`ListSimilar` reads the three places with one `COALESCE`, so PostgreSQL runs a later lookup only when the earlier ones found no list.
 
 ### 7. Preview and approval before archive
 
