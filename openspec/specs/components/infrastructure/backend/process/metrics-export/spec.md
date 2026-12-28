@@ -16,7 +16,7 @@ Every backend process SHALL export its metrics and traces with an identifier of 
 
 ### Requirement: Regular exports are not lost to an idle connection
 
-A backend process SHALL export its metrics every minute, and an export SHALL NOT be lost because the connection to the collector was idle since the export before it. The collector SHALL keep an idle connection open longer than the exporting process does, so that only the process closes an idle connection.
+A backend process SHALL export its metrics every minute, and an export SHALL NOT be lost because the connection to the collector was idle since the export before it. A backend process SHALL keep an idle connection to the collector for 90 seconds, and the collector SHALL keep it for more than 90 seconds, so that only the process closes an idle connection.
 
 #### Scenario: Next export on the same connection
 
@@ -25,5 +25,5 @@ A backend process SHALL export its metrics every minute, and an export SHALL NOT
 
 #### Scenario: Process stays idle
 
-- **WHEN** a backend process sends nothing to the collector for longer than it keeps an idle connection
+- **WHEN** a backend process sends nothing to the collector for 90 seconds
 - **THEN** the process closes the connection before the collector does, and its next export opens a new one
