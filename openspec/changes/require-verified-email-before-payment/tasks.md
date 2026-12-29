@@ -13,7 +13,7 @@ Each code task lands its tests, one per scenario of the specs it names, marked w
 
 ## 3. cloud-provisioning: the key and the login image
 
-- [ ] 3.1 Create `email-verification-code-key` in Pulumi (design decision 9). Verify in the pull request's preview that it creates only this secret and its version.
+- [x] 3.1 Create `email-verification-code-key` in Pulumi (design decision 9). Verify in the pull request's preview that it creates only this secret and its version.
 - [ ] 3.2 Owner: run the prod `pulumi up` for 3.1. Verify read-only that the secret has an enabled version.
 - [ ] 3.3 After 3.2, sync the key to the fan API, its candidate and the workflow worker with their ExternalSecrets. Verify that all three report Ready in production.
 - [ ] 3.4 Patch the login image to call `signalCurrentUserDetails` after a passkey sign-in (design decision 8), build it and set its tag. Verify with a unit test in the patch per scenario of `components/infrastructure/fan/web/global/hosted-login` "A passkey sign-in keeps the passkey's name current", and with `curl` in production that `https://auth.liverty-music.app/.well-known/webauthn` answers 404 and that signing in still works.
