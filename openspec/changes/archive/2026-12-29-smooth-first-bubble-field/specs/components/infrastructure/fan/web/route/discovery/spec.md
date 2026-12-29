@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Revealed bubble names fade in on real time
-When a bubble appears (a ghost switching to a real artist, or a new artist added to the field), its artist name SHALL fade in on elapsed real time, not slower when frames take longer. A name already prepared for drawing SHALL be readable within 300 ms, at any frame rate down to 10 frames per second. Any other name SHALL fade in as soon as it is prepared, within 600 ms for 50 names at once on the frame reference setup without CPU throttling. Preparing names SHALL NOT hold up the field's frames.
+When a bubble appears (a ghost switching to a real artist, or a new artist added to the field), its artist name SHALL fade in on elapsed real time, not slower when frames take longer. A name already prepared SHALL be readable within 300 ms, at any frame rate down to 10 frames per second. Any other name SHALL fade in as soon as it is prepared; 50 at once in a bled-in field, within 600 ms on the frame reference setup without CPU throttling. Preparing names SHALL NOT hold up the field's frames.
 
 #### Scenario: Normal frame rate
 - **WHEN** a ghost bubble switches to a real artist whose name is prepared, and frames arrive every 16 ms
@@ -21,7 +21,7 @@ When a bubble appears (a ghost switching to a real artist, or a new artist added
 - **AND** the name fades in from the first frame after it is prepared, instead of appearing at full strength
 
 #### Scenario: Fifty artists arrive at once
-- **WHEN** 50 artists replace the ghosts of a guest's field at once, 10 times on the frame reference setup without CPU throttling
+- **WHEN** 50 artists replace the ghosts of a guest's field at once, after the ghosts have bled in, 10 times on the frame reference setup without CPU throttling
 - **THEN** the median over those runs of the time until all 50 names are readable is at most 600 ms
 
 ### Requirement: The first bubble field bleeds in

@@ -147,3 +147,14 @@ The code the service worker caches ahead of use SHALL contain no module of the a
 #### Scenario: The fan app is built
 - **WHEN** a production build of the fan app is made
 - **THEN** no chunk its service worker caches ahead of use holds a module of the admin or organizer console
+
+### Requirement: The app starts with the configuration of its own build
+A page SHALL NOT start with a configuration that the service worker kept for another build while the network answers. When the network fails, the app SHALL start with the configuration last read, so that it still opens without a connection after the worker was updated.
+
+#### Scenario: First start after a release
+- **WHEN** a page of a new release loads while the service worker of the previous release is still in control
+- **THEN** the page reads the configuration from the network
+
+#### Scenario: Without a connection after an update
+- **WHEN** the service worker keeps only the configuration an earlier build read, and the fan opens the app without a connection
+- **THEN** the app starts with that configuration
