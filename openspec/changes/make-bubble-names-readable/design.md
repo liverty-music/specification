@@ -62,7 +62,7 @@ The canvas gets the role `group`, keeps its label, and loses its `tabindex`. Ins
 
 One button at a time has `tabindex="0"`, the others `-1` (a roving tabindex), so the field stays one tab stop. The arrow keys move the real focus. `focusedBubbleIndex` goes away: the ring is drawn around the bubble whose button has the focus. A button's `click` calls the code a tap calls, at the place where its bubble is shown. Enter and Space need no code of their own any more.
 
-The list of buttons changes when the shown bubbles change, never per frame. When the focused bubble leaves, the focus moves to the next button, or to the first when it was the last.
+The list of buttons changes when the shown bubbles change, never per frame. When the focused bubble is no longer shown, because its artist was followed or newer artists pushed it out of sight, the focus moves to the next button, or to the first when it was the last.
 
 Rejected:
 
