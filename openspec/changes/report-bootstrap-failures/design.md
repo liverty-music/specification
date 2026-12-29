@@ -51,7 +51,7 @@ The rule for data an app sends from the user's device (外部送信規律, Telec
 
 - **A page that never arrives**: the server or the network is down. The uptime check of the fan web app (cloud-provisioning, `PublicEndpointMonitoring`) alerts on the server; nothing in a page can.
 - **A device that is offline**: the report cannot leave it, and it is no outage. The report is not kept for later.
-- **A `config.json` that does not name PostHog's address or key.** The running app sends nothing either then.
+- **A `config.json` that does not name PostHog's project key.** The running app sends nothing either then. One that names no address is reported to `https://eu.i.posthog.com`, the running app's default too.
 - **A start guard that cannot be loaded** while the entry script fails too. The spec already leaves that page to the browser's own reload.
 - **Reports from the admin console, the organizer console and the venue scanner.** The owner decided on 2026-12-29 that only the fan app reports. No spec, notice or setting covers sending from the other three, and the people who use them can call us. They do get the startup error screen of D4.
 
@@ -67,7 +67,7 @@ flowchart TD
   D["The bootstrap throws<br/>for another reason"] --> S
   R -->|yes| N["No screen, no report:<br/>the page loads again"]
   R -->|no| S["The app shows the<br/>startup error screen"]
-  S --> P{"Does the page name<br/>PostHog's address?"}
+  S --> P{"Does the page name<br/>PostHog's project key?"}
   P -->|no| X["Nothing is sent"]
   P -->|yes| T["The start guard sends<br/>one $exception to PostHog"]
 ```
@@ -199,7 +199,7 @@ With analytics off, the SDK stays opted out (`opt_out_capturing`), and `Analytic
 - [The fan app's start guard grows from about 1 kB to about 8 kB, and the page waits for it] → It loads beside the entry script, which is about fifty times larger, and the page shows nothing before that one has run. `verify:bundle-size` keeps the total within its budget.
 - [A bug in the larger start guard breaks a healthy start] → It only registers listeners when it runs; everything else runs after a failure. The prod-build tests start all four apps with it.
 - [Safari's message for a missing screen file does not name the file] → Checked in WebKit 27.2: `TypeError: Importing a module script failed.` with no stack frame. The report's address names the screen, but by D7 all these reports of Safari group into one issue across releases, so a later release does not open a new issue: once the issue is resolved, the next report reopens it and posts again.
-- [A crawler that cannot load a file sends a report and posts an alert] → `$raw_user_agent` shows it, and the runbook's suppression rules apply.
+- [A crawler that cannot load a file sends a report and posts an alert] → `$raw_user_agent` shows it. Its issue is resolved, not suppressed: suppression rules [filter on the exception type and message only](https://posthog.com/docs/error-tracking/capture), so a rule would drop the same failure of a fan (runbook `frontend-error-tracking.md`, cloud-provisioning).
 - [The failed start that hits every fan at once reaches PostHog's hourly limits] → The first report already posts the alert.
 
 ## Tests that fail today
