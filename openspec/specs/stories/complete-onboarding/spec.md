@@ -8,9 +8,33 @@ Guides a new user through the onboarding sequence from landing to an irreversibl
 
 ### Requirement: Onboarding is one latched state
 
-The fan web app SHALL model onboarding as a single persisted yes/no state, not an ordered step machine. A brand-new visitor SHALL start in `onboarding`, the state SHALL persist on the device across sessions (an absent value means `onboarding`), and it SHALL move exactly once, irreversibly, to `completed`, except via an explicit fresh-onboarding reset. There SHALL be no onboarding steps and no route guard for onboarding: every route opens from its address at any time, and a guest with no follows is guided there by an in-page empty-state CTA, not a redirect.
+The fan web app SHALL model onboarding as a single persisted yes/no state, not an ordered step machine. A brand-new visitor SHALL start in `onboarding`, the state SHALL persist on the device across sessions (an absent value means `onboarding`), and it SHALL move exactly once, irreversibly, to `completed`, except via an explicit fresh-onboarding reset. "The Timetable tab is held until the onboarding progress is 100%" states what the tab does meanwhile.
 
-While in onboarding and the onboarding progress on Discovery is below 100%, tapping the Timetable navigation tab SHALL NOT open the timetable: the fan SHALL stay with Discovery and a snack bar SHALL say how far the progress is, in the same percentage the progress shows. The tab SHALL open the timetable once the progress is 100%. When the progress is not yet known, as after a page load, the app SHALL work it out before deciding.
+#### Scenario: Brand-new user defaults to onboarding
+
+- **WHEN** a user opens the app for the first time on a device with no stored onboarding state
+- **THEN** the fan SHALL be in onboarding
+
+#### Scenario: Completion is one-way
+
+- **WHEN** onboarding is already completed
+- **AND** the user revisits the timetable or any onboarding-relevant surface
+- **THEN** onboarding SHALL stay completed
+
+### Requirement: Onboarding has no steps and no route guard
+
+There SHALL be no onboarding steps and no route guard for onboarding: every route opens from its address at any time, and a guest with no follows is guided there by an in-page empty-state CTA, not a redirect.
+
+#### Scenario: A link to the timetable below 100%
+
+- **WHEN** a fan in onboarding with no followed artist opens `/timetable` from a link or a notification
+- **THEN** the timetable SHALL be displayed, not Discovery
+- **AND** its empty state SHALL be shown once no home-area prompt is open over it
+- **AND** the empty state SHALL say that followed artists' concerts appear there and offer the way to Discovery
+
+### Requirement: Onboarding completes on a meaningful timetable arrival or sign-in
+
+Onboarding SHALL have these states and transitions:
 
 | State        | Description                                   |
 |--------------|-----------------------------------------------|
@@ -23,11 +47,6 @@ stateDiagram-v2
     onboarding --> completed : meaningful timetable arrival OR sign-in / sign-up
     completed --> [*]
 ```
-
-#### Scenario: Brand-new user defaults to onboarding
-
-- **WHEN** a user opens the app for the first time on a device with no stored onboarding state
-- **THEN** the fan SHALL be in onboarding
 
 #### Scenario: Completion latches on first meaningful timetable arrival
 
@@ -69,11 +88,9 @@ stateDiagram-v2
 - **THEN** onboarding SHALL become completed
 - **AND** completing it again when it is already completed SHALL change nothing
 
-#### Scenario: Completion is one-way
+### Requirement: The Timetable tab is held until the onboarding progress is 100%
 
-- **WHEN** onboarding is already completed
-- **AND** the user revisits the timetable or any onboarding-relevant surface
-- **THEN** onboarding SHALL stay completed
+While in onboarding and the onboarding progress on Discovery is below 100%, tapping the Timetable navigation tab SHALL NOT open the timetable: the fan SHALL stay with Discovery and a snack bar SHALL say how far the progress is, in the same percentage the progress shows. The tab SHALL open the timetable once the progress is 100%. When the progress is not yet known, as after a page load, the app SHALL work it out before deciding.
 
 #### Scenario: The Timetable tab below 100% stays on Discovery
 
@@ -85,10 +102,3 @@ stateDiagram-v2
 
 - **WHEN** a fan in onboarding whose progress is 100% taps the Timetable tab
 - **THEN** the timetable SHALL be displayed
-
-#### Scenario: A link to the timetable below 100%
-
-- **WHEN** a fan in onboarding with no followed artist opens `/timetable` from a link or a notification
-- **THEN** the timetable SHALL be displayed, not Discovery
-- **AND** its empty state SHALL be shown once no home-area prompt is open over it
-- **AND** the empty state SHALL say that followed artists' concerts appear there and offer the way to Discovery
