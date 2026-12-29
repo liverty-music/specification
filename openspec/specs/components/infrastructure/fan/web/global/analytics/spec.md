@@ -25,7 +25,7 @@ An error report (`components/infrastructure/fan/web/global/error-banner`) sent w
 
 #### Scenario: Analytics off
 - **WHEN** the fan has turned analytics off in Settings
-- **THEN** no analytics event is sent, except an error report under the rules of `components/infrastructure/fan/web/global/error-banner`
+- **THEN** no analytics event is sent, except an error report under the rules of `components/infrastructure/fan/web/global/error-banner` and the report of a failed start under the rules of `components/infrastructure/fan/web/global/app-shell`
 
 #### Scenario: Error report on a filtered timetable
 - **WHEN** an error is reported while a fan with analytics on is on `/timetable?artists=a1,a2&journey=tour&from=welcome&utm_source=x#top`
