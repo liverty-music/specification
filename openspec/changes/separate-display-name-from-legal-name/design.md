@@ -83,13 +83,13 @@ The stored `users.name` values were checked before deciding: all are empty, so t
 
 ### 5. Sign-up and the passkey (hosted login image)
 
-A further patch in `cloud-provisioning/zitadel-login/patches`, on top of those of `require-verified-email-before-payment`, which put the code before the passkey:
+A further patch in `cloud-provisioning/zitadel-login/patches`, on top of those of `require-verified-email-before-payment`, which put the code before the passkey (its design decisions 8 and 11 on the branch `worktree-require-verified-email-before-payment`; `main` holds an older plan until its archive):
 
 - `register-form.tsx` shows the email field only.
 - `registerUser` takes no names. `addHumanUser` sends given name, family name and display name as the fixed value `Fan`. This is a **workaround** for Zitadel's required fields; it goes away when zitadel/zitadel#4386 is done. The identities of Organizer members already do so with `Owner` as given and family name; their display name is the user name.
 - `register-passkey.tsx` sets `publicKey.user.displayName` to the empty string before `navigator.credentials.create`. This holds for every passkey made there, a fan's or an Organizer member's, because both use the same page. A member's passkey carries `<email> (<short name>)` twice today, as its name and as its second name; it loses the repetition, and the name still tells it apart from the same person's fan passkey.
 
-Where `require-verified-email-before-payment` calls `signalCurrentUserDetails`, which takes both names, it passes the display name of the identity. This change passes the empty string instead. An existing passkey keeps its second name until that call runs on its device.
+Where `require-verified-email-before-payment` calls `signalCurrentUserDetails`, which takes both names, it passes the display name of the identity. This change passes the empty string instead. That an empty string clears a second name was not measured; task 3.2 does it. An existing passkey keeps its second name until that call runs on its device.
 
 *Alternatives.* The email as Zitadel's display name: a copy that every email change would have to update, and the standard asks for an empty string. Asking for a display name at sign-up: one more field in the step where fans drop out, before they have anything to put the name on.
 
