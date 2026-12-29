@@ -51,6 +51,6 @@ The names that exist today get in the way. Sign-up demands a first and a last na
 - **backend**: two migrations (add `users.display_name`; later drop `users.name`), the User entity, repository and usecases, dispute evidence, the sign-in claims.
 - **cloud-provisioning**: a second patch of the hosted login image. It goes live when merged.
 - **frontend**: the fan app (images, Tier view, Settings, guest storage, Privacy Policy), the admin console, the production E2E sign-up helper.
-- **Zitadel**: the profiles of the existing fan identities are overwritten once, by hand.
+- **Zitadel**: the names in the profiles of the existing fan identities are copied to the full name by a one-time backend program, then overwritten once the owner approves.
 - **Analytics**: a new event `display_name.changed`; `tier.shared` and `timetable.shared` say whether the image showed a display name. The effect on sign-up is read from the existing `auth.started` and `user.created`.
 - **Depends on** `require-verified-email-before-payment`, which changes the same User, hosted login and Settings. This change is implemented after that one is archived.
