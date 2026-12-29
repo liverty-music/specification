@@ -32,6 +32,14 @@ The display name of a signed-in fan SHALL NOT be kept in the device's guest data
 - **WHEN** the page closed after the account was created and before the device's `りん` was removed, and the fan later signs out
 - **THEN** the device keeps no display name
 
+#### Scenario: Leftover removed at the next start
+- **WHEN** the page closed after the account was created and before the device's `りん` was removed, and the app starts again with the fan still signed in
+- **THEN** the account's display name is unchanged, and once the account is loaded the device keeps no display name
+
+#### Scenario: Another account over a lapsed session
+- **WHEN** the device still holds `りん` from an interrupted sign-up, the fan's session has lapsed, and another person signs in to their own account on that browser
+- **THEN** that account's display name is unchanged and the device keeps no display name
+
 ## MODIFIED Requirements
 
 ### Requirement: Guest data is removed after a merge and at sign-out, never on Welcome
