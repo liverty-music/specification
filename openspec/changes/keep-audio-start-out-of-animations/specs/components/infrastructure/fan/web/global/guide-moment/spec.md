@@ -10,4 +10,5 @@ While the line on the LED wall is being written ("The words appear one at a time
 
 #### Scenario: The fan taps the LED wall
 - **WHEN** that guest taps the LED wall while the line is being written
-- **THEN** the whole line is shown at once, and sound is prepared then
+- **THEN** the whole line is shown at once
+- **AND** sound is prepared then, or, while the first bubble field still bleeds in, right after the entrance

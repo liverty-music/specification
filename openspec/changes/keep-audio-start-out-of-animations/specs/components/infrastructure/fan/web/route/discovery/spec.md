@@ -21,3 +21,22 @@ While the first bubble field bleeds in ("The first bubble field bleeds in"), Dis
 #### Scenario: Sound Effects off
 - **WHEN** a fan with Sound Effects off opens Discovery with no cached field and taps a bubble during the entrance
 - **THEN** no sound is prepared and the entrance does not stop
+
+## MODIFIED Requirements
+
+### Requirement: Sound Respects Mute and Volume Settings
+
+The tap and landing sounds SHALL honor the user's existing mute and volume preferences and the browser autoplay policy.
+
+#### Scenario: Muted user taps a bubble
+- **WHEN** the user has muted sound and taps a bubble
+- **THEN** no audible tap or landing tone SHALL be produced
+
+#### Scenario: Volume preference applied
+- **WHEN** the user has set a volume level
+- **THEN** the tap and landing tones SHALL be scaled to that level via the master output
+
+#### Scenario: Audio unlocked within a user gesture
+- **WHEN** audio has not yet been unlocked by a user gesture
+- **THEN** no sound output SHALL be started before that gesture
+- **AND** sound prepared before it (global/sound-effects) SHALL stay stopped until then

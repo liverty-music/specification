@@ -43,6 +43,8 @@ Alternative: call `unlock()` only in Welcome's 「アーティストをフォロ
 
 `AudioEngine` gets `holdCreation()`, which returns its release. While held, no context is created; a creation asked for in that time happens at the last release. `ArtistBubbles` holds while the first field's bubbles are entering and releases also when the field is paused or detached; `TutorialRig` holds from the start of a line until the whole line is shown or it stops. Both end by themselves, so no time ceiling is needed.
 
+Preparing outside a gesture (the timer, a release) creates a context that stays suspended; only a tap resumes it. The living scenario "Audio unlocked within a user gesture" is reworded to say this, since "no AudioContext SHALL be forcibly started" reads as if creating one were forbidden.
+
 The existing timer (one second after the first field) stays for the fan who has not tapped, so that the first tap after it pays nothing.
 
 ### 3. A tap during the entrance is silent

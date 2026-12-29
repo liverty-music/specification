@@ -17,7 +17,7 @@ Creating an `AudioContext` stops the page until the audio device answers (214 ms
 
 ### Modified Capabilities
 
-- `components/infrastructure/fan/web/route/discovery`: the first bubble field's entrance does not stop for sound.
+- `components/infrastructure/fan/web/route/discovery`: the first bubble field's entrance does not stop for sound, and "Audio unlocked within a user gesture" says that preparing sound outside a gesture leaves it stopped.
 - `components/infrastructure/fan/web/global/guide-moment`: the line on the LED wall does not stop for sound.
 
 ## Impact
