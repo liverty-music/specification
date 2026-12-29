@@ -7,7 +7,7 @@ The organizer-facing Area service boundary: a member who is placing an event lis
 
 ### Requirement: Area calls act for the caller's own active Organizer
 
-ListCountries and ListByCountry SHALL pass the same organizer-console sign-in checks as the organizer Organizer service, and SHALL then resolve the caller's own Organizer through OrganizerUseCase.ResolveCaller with the caller's Organization. A failure of ResolveCaller SHALL be returned unchanged and no Area is read: PermissionDenied when no Organizer is linked to the Organization or the Organizer is provisioning, and FailedPrecondition when the Organizer is deactivated. ListCountries SHALL then call AreaUseCase.ListCountries, and ListByCountry AreaUseCase.ListByCountry.
+ListCountries and ListByCountry SHALL pass the same organizer-console sign-in checks as the organizer Organizer service, and SHALL then resolve the caller's own Organizer through OrganizerUseCase.ResolveCaller with the caller's Organization. ListCountries SHALL then call AreaUseCase.ListCountries, and ListByCountry AreaUseCase.ListByCountry.
 
 #### Scenario: Areas for an active Organizer
 
@@ -18,6 +18,10 @@ ListCountries and ListByCountry SHALL pass the same organizer-console sign-in ch
 
 - **WHEN** a member of an active Organizer calls ListCountries
 - **THEN** AreaUseCase.ListCountries runs and the countries are returned
+
+### Requirement: A caller without an active Organizer reads no Area
+
+When OrganizerUseCase.ResolveCaller fails for ListCountries or ListByCountry, its failure SHALL be returned unchanged and no Area is read: PermissionDenied when no Organizer is linked to the Organization or the Organizer is provisioning, and FailedPrecondition when the Organizer is deactivated.
 
 #### Scenario: Areas without an Organizer
 
