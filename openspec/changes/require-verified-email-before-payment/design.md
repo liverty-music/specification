@@ -25,6 +25,8 @@ See proposal.md for the motivation. What the code does today, read on 2026-12-29
 
 `users.email_verified` (boolean, not null, false for every row) becomes the only answer to "is it verified?". The payment gates, the passkey recovery and Settings read it. Nothing reads Zitadel's flag any more.
 
+For the passkey recovery this moves the check from the identity service to the worker: `IssuePasskeyRegistrationLink` no longer refuses an identity Zitadel calls unverified, and the worker's sender issues no link for a User whose email is not verified and sends the link to `User.email`.
+
 Why: the product now checks the code itself, so a copy at Zitadel could only disagree. The gates read their own database and cannot fail because Zitadel is slow. The fan API loses its last use of the identity service, so its listener, network rule and setting go away.
 
 Alternatives: keep Zitadel's code and flag, with a sign-in in front of `VerifyEmail`. Zitadel cannot hold a new address until it is confirmed, so a change would need a second mechanism next to it.
@@ -181,6 +183,7 @@ Emitted by the frontend, added to `docs/analytics/event-catalog.md` first. None 
 - [A Zitadel upgrade starts ending sessions when a username changes, as its proto comment says] → The fan would sign in again with the new address and the same passkey; nothing is lost. Check decision 5's table when upgrading.
 - [Between Confirm and `SetIdentityEmail`, `User.email` is not yet the sign-in name, so a `login_hint` taken from it leads to the password screen] → Only a signed-in fan's fresh sign-in sends a `login_hint` (the address step, passkeys, account deletion). The window ends when `SetIdentityEmail` succeeds, normally within seconds. It stays open while `apply-email-change` retries an Unavailable, and after a run that ends without setting the name (AlreadyExists, any other failure, or 24 hours of Unavailable) until an admin acts: each of these pages one (runbook in task 7.3).
 - [Between the backend release and the promotion, the stable fan app cannot take a first payment from an unverified fan, and sends no email at sign-up] → The product has no users yet; the window lasts as long as the owner's check on preview.
+- [From the backend release, every existing User is unverified, so passkey recovery sends them nothing until they verify from a signed-in app; one who loses their passkey first cannot recover it alone] → Verify both existing accounts right after the promotion (task 5.7 does the owner's). Migrating the identity provider's flag was rejected: it is what trusted an address nobody proved to own.
 - [Someone with a fan's unlocked, signed-in phone changes the address] → The change needs a passkey sign-in within 5 minutes, and the old address gets two emails with the support address. The runbook says how an admin moves the account back.
 - [A signed-in person makes the product email a stranger] → 3 per 10 minutes per User, and the email says it can be ignored.
 - [`withstand-launch-traffic-spike` is open and names `UserService.VerifyEmail` and a scenario "Email verifications from two addresses"] → Task 6.2 changes them to passkey recovery, in that change while it is open or in the main spec once it is archived.

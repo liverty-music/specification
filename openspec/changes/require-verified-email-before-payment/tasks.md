@@ -20,7 +20,7 @@ Each code task lands its tests, one per scenario of the specs it names, marked w
 
 ## 4. backend: verification, change and the gates
 
-- [ ] 4.1 Migration: `users.email_verified`, `email_verifications`, `app.start_send_email_verification`, `app.start_notify_email_change`, `app.start_apply_email_change` and their grants. Verify with a migration test that every existing User is unverified and that only the fan API and the worker may start the workflows they start.
+- [ ] 4.1 Migration: `users.email_verified`, `email_verifications`, `app.start_send_email_verification`, `app.start_notify_email_change` and their grants (`apply-email-change` needs no function: only the worker starts it). Verify with a migration test that every existing User is unverified and that only the fan API and the worker may start the workflows they start.
 - [ ] 4.2 Entity `EmailVerification` with its code and its repository behaviors (Create, Get, GetByUserID, CountAttempt, Confirm), and the verified state of `User`. Verify with one unit or repository test per scenario of `components/entity/email-verification`, its behaviors, `components/entity/user` and `components/entity/user/delete`; "Ten attempts at once" runs against PostgreSQL.
 - [ ] 4.3 The four emails (SendCode, SendAddressTakenEmail, SendEmailChangeNotice requested and done), in Japanese and English. Verify with one test per scenario of their specs and with a rendered sample of each in the pull request.
 - [ ] 4.4 `SetIdentityEmail` in the identity service, allowed for the workflow worker only. Verify with one test per scenario of `components/entity/user/set-identity-email` and with a test that the admin console API is refused.
