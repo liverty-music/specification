@@ -27,6 +27,10 @@ See proposal.md for the motivation. What the code does today, read on 2026-12-29
 
 For the passkey recovery this moves the check from the identity service to the worker: `IssuePasskeyRegistrationLink` no longer refuses an identity Zitadel calls unverified, and the worker's sender issues no link for a User whose email is not verified and sends the link to `User.email`.
 
+@spec-manual components/entity/user/send-passkey-registration-link "Link opened on a new device" -- unchanged by this change (the identity service builds and limits the link as before); walked through in production in task 7.1 of the archived change `fan-passkey-recovery-and-management`
+@spec-manual components/entity/user/send-passkey-registration-link "Link older than 1 hour" -- unchanged by this change (the identity service builds and limits the link as before); walked through in production in task 7.1 of the archived change `fan-passkey-recovery-and-management`
+@spec-manual components/entity/user/send-passkey-registration-link "Link used twice" -- unchanged by this change (the identity service builds and limits the link as before); walked through in production in task 7.1 of the archived change `fan-passkey-recovery-and-management`
+
 Why: the product checks the code of a changed address itself, so a copy at Zitadel could only disagree. The one thing it takes from Zitadel is the state of a new User, once, at `UserService.Create` (decision 11). The gates read their own database and cannot fail because Zitadel is slow. The fan API loses its last use of the identity service, so its listener, network rule and setting go away.
 
 Alternatives: keep Zitadel's code and flag, with a sign-in in front of `VerifyEmail`. Zitadel cannot hold a new address until it is confirmed, so a change would need a second mechanism next to it.
@@ -114,7 +118,7 @@ The notice to the old address follows the OWASP Authentication Cheat Sheet, "Cha
 | the address the code went to, the time until 「コードを再送」 | `EmailVerification.email`, `.create_time` (Create, Get) |
 | the current address, verified or not | `User.email`, `User.email_verified` (UserService.Get, Confirm) |
 
-`profile.email` and `emailVerified` of the sign-in token are no longer read: a token keeps the old address until it is renewed.
+`profile.email` and `emailVerified` of the sign-in token are no longer read: a token keeps the old address until it is renewed. One read of `profile.email` stays: at the first load of a new identity the app sends it to `UserService.Create`, which ignores it and takes the address from the sign-in identity, but still requires a well-formed one in the request. The verification of task 5.4 excludes that read; making `CreateRequest.email` optional would remove it.
 
 The code field is one `<input inputmode="numeric" autocomplete="one-time-code">`, not six boxes, so paste, autofill and screen readers work.
 
@@ -201,6 +205,14 @@ Alternatives:
 - The product creates the identity after its own code: the sign-up form, the code and its email would move to the fan app, next to the hosted login that still registers the passkey.
 
 What it costs: a fan leaves for the mail app before the passkey, and cannot put it off. How many give up there is not known; the plan before asked for the same code right after the sign-up, but let the fan go on without it.
+
+### Frontend tests of the stories
+
+`stories/change-email-address` is tested end to end in the fan app for "Changed", "Never confirmed" and "Address with an account"; "Not the fan" is about the two emails, which only the backend sends. Of `stories/verify-email-address`, "Verified from Settings" and "Sign up and pay" are tested in the fan app; "Stranger at the mistyped address" is tested in the backend. "Left to look for the email" and "Address typed by a stranger" happen inside the hosted login: the container tests of task 3.5 cover them.
+
+### Another change that names the removed screen
+
+The open change `prepare-fan-web-for-public-launch` exempts "email verification" from the entrance screen of `components/infrastructure/fan/web/global/browser-handoff` and has the scenario "Email verification link inside an in-app browser". The screen is gone with task 5.4, so that change drops both before it is archived.
 
 ### Preview
 
