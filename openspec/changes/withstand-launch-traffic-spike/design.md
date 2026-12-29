@@ -180,7 +180,8 @@ The "Fan API Server Errors" alert was open from 09:12:12 to 09:21:36 UTC, so tas
 - The three 500s are calls whose own 10 seconds ended during a query. Such an error carries no apperr code and is answered as Unknown. `toAppErr` has done that since before this change.
 - All API Pods stayed ready and restarted 0 times.
 
+The quiet hour passed: from 09:21:36 to 10:23 UTC no `Fan API Server Errors` alert opened, and the load balancer answered 380 requests with 200, one with 204 and one with 401 (two more were closed by the client before an answer). Both fan API pods (v1.206.4) were ready with 0 restarts.
+
 ### The limit on queries by hand (checked in production 2026-12-29, cloud-provisioning#1001)
 
 The default was set on the one human login after the owner's OK. A new session of that login, without `statement_timeout` in its options, showed `30s`; a 40-second query was cancelled after 30.0 seconds; after `SET statement_timeout = '1min'` a 35-second query ran to its end. None of the 16 logins of processes has a setting of its own.
-
