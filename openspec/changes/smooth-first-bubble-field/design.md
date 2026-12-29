@@ -75,6 +75,7 @@ Without throttling the artists follow the first ghost at about the same distance
 - **Two throttling rates.** The entrance is measured in a page without throttling, idle and tap in a page at `--throttle`.
 - **The names are timed on a settled field.** A name cannot show before its bubble has bled in, so with the artists 300 ms after the first ghost the time until all names are shown measures the entrance. In the 10 counted rounds of task 4.2 the last name came 924.5 ms after the first ghost on both `main` (`be7d7c86`, which drew names directly) and the new build, about 620 ms after the artists. The script therefore times the names in a third page, whose artists arrive 2.2 s after the first ghost, when the field has settled; the figures it prints for the names are of that situation, not of a first visit. The owner decided on 2026-12-29 that the 600 ms is measured on such a field, so the requirement and the scenario "Fifty artists arrive at once" say "bled in". On a first visit the entrance holds the names back, and no bound covers that time. The time ends in the frame that first draws the last name, which reaches full strength 150 ms later.
 - **Priority.** Windows ran the measured Chrome's renderer at idle priority (4 instead of 8), at about 60% of its speed (a compute loop did 256 to 355 rounds against 506 to 560). This is the likely cause of the runs that slowed down partway. The README starts Chrome with `--disable-backgrounding-occluded-windows`, `--disable-renderer-backgrounding`, `--disable-background-timer-throttling` and `--disable-features=UseEcoQoSForBackgroundProcess,CalculateNativeWinOcclusion`. Which of them matters was not separated.
+- **Performance cores for 4x.** On this laptop (Intel Core 7 150U) the 4x idle field of `main` had a median of 33 to 66 ms in 14 of 14 rounds, and 16.7 ms once the measuring Chrome was pinned to logical processors 0-3, the performance cores. The README says how to pin it.
 
 ### 6. Events name the release, and the frame event carries the entrance
 
@@ -107,6 +108,17 @@ Measured on the implementation on 2026-12-29: `main` at `be7d7c86` (before the c
 | Idle median interval | 16.7 ms | 16.7 ms | |
 
 In the app at 412 × 915, a cold visit bleeds in all 39 bubbles on both builds. A load whose artists arrive before the canvas bleeds in none on `main` and all 39 on the branch. Every name is shown after each of 15 taps, none disappears once shown, and the console has no error. A name new after a tap waits at most 44 ms behind its bubble for its sprite.
+
+**Idle and tap at 4x (task 4.3), medians of 5 rounds, none discarded.** Chrome pinned to the performance cores, a fresh Chrome per round, the build order alternating, mains power, other sessions working on the laptop (WSL load 10 to 19). The branch passes: no interval is more than 10% longer, and it has fewer frames over 50 ms after a tap.
+
+| | `main` | Branch |
+|---|---|---|
+| Idle median interval | 16.7 ms | 16.7 ms |
+| Idle p95 interval | 16.8 ms | 16.8 ms |
+| Longest frame after a tap | 100 ms | 101 ms |
+| Frames over 50 ms after a tap | 5 | 3 |
+
+Earlier attempts judged nothing: 3 of the first 5 rounds counted and the laptop slowed during them, none of 14 rounds counted before Chrome was pinned, 35 runs stopped because the laptop ran on battery, and a restart of Windows interrupted the next run after one complete round (idle 16.7 ms on both builds, frames over 50 ms after a tap 5 and 0).
 
 ## Risks / Trade-offs
 

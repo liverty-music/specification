@@ -21,7 +21,7 @@
 
 - [x] 4.1 Change `scripts/measure-discovery-frames.ts` as decision 5 says, print the time until all names are readable, and describe the Chrome flags and both throttling rates in README "Measuring Discovery's frame rate". Verify that a run whose answers come at once stops with the message that the field did not start with ghosts, on `main` before this change and on the new build.
 - [x] 4.2 With the laptop on mains power, compare `main` before this change with the new build until 10 rounds count: "Frame budget holds" and "Fifty artists arrive at once". Record the medians, the rounds and the discarded ones in design.md. Ask the owner for a quiet time when no round counts.
-- [ ] 4.3 In the same session, run 5 rounds of the idle and tap scenes at 4x on both builds and record them. The new build is no worse than the old one: each interval at most 10% longer, and at most one more frame over 50 ms after a tap.
+- [x] 4.3 In the same session, run 5 rounds of the idle and tap scenes at 4x on both builds and record them. The new build is no worse than the old one: each interval at most 10% longer, and at most one more frame over 50 ms after a tap.
 
 ## 5. frontend: release
 
