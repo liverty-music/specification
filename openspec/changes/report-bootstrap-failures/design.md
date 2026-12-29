@@ -106,7 +106,7 @@ So the start guard becomes a TypeScript entry that imports these modules, built 
 | Written by hand | 5 | 5 | 0 |
 | Built | 0 | 0 | 1 |
 
-The cost is weight: the fan app's start-up JavaScript goes from 378.2 kB to 384.6 kB brotli (budget 430 kB). Most of it is PostHog's error parser (`@posthog/core/error-tracking`, 5.4 kB). It is part of the guard, not loaded when needed, because a server that does not answer would hold the report back. The parser turns the stack into the frames PostHog matches with our source maps, which is what makes an unexpected error in the bootstrap readable.
+The cost is weight: the fan app's start-up JavaScript goes from 378.2 kB to 384.1 kB brotli (budget 430 kB). Most of it is PostHog's error parser (`@posthog/core/error-tracking`, 5.4 kB). It is part of the guard, not loaded when needed, because a server that does not answer would hold the report back. The parser turns the stack into the frames PostHog matches with our source maps, which is what makes an unexpected error in the bootstrap readable.
 
 ### D4. An entry script that throws is a failed start
 
@@ -130,7 +130,7 @@ A `POST` to `<posthog-api-host>/i/v0/e/` with `keepalive`. PostHog documents thi
 | `error_source` | `entry_script_error` or `bootstrap_error`, next to today's `unhandled_error`, `router_navigation_error` and others |
 | `error_id` | The Error ID, for an error of the running app (D8). A failed start has none |
 | `release_version`, `$release_id` | The release Settings shows, and the ID PostHog knows the build by. The build already writes that ID into the page (`posthog-release-id`, `scripts/build.ts`) |
-| `$current_url`, `has_ref` | The address by the rule for error reports, through the same filter as the SDK's reports |
+| `$current_url`, `has_ref` | The address without its query and fragment, and whether it had a `ref` key. The SDK's reports keep `artists`, `journey` and `from`; this one does not, because `artists` names the artists the fan picked |
 | `display_mode` | `standalone` or `browser` |
 | `$raw_user_agent` | The browser, as the SDK sends it. An entry script that cannot be parsed is explained by nothing else |
 | `$process_person_profile`, `distinct_id` | `false` and a random UUID made for this one report |
@@ -155,11 +155,13 @@ With analytics off, the SDK stays opted out (`opt_out_capturing`), and `Analytic
 
 | | Analytics on (as today) | Analytics off |
 | --- | --- | --- |
-| Error, address, release, Error ID | Sent | Sent |
+| Error, screen address, release, Error ID | Sent | Sent |
+| `artists`, `journey` and `from` in the address | Sent | Not sent: they are the fan's choices. An error that needs a certain timetable filter is harder to reproduce |
 | ID of the fan or the device | Sent | Not sent; a new random ID for each report |
 | The steps before the error | Sent | Not sent: they are usage |
 | Trace ID | Sent | Not sent: it leads to backend logs that name the signed-in fan |
 
+- **Reporting never throws.** The sender catches everything and answers `false`. A rejected promise would reach the `ErrorBoundaryService` as a new error and be reported in turn.
 - **The report email.** `onAccepted` is called once PostHog has answered with success. Until then, or when it does not, the email carries the 調査用の情報 block, as for any report that was not accepted.
 - **Steps are not recorded while analytics is off.** Today `addExceptionStep` passes them to the SDK's buffer even then, and a report sent after the fan turns analytics on would carry them.
 - **An error that repeats without end.** One page sends at most 10 reports within one minute; the sender keeps the times of the last 10. PostHog's own limiter (`BucketedRateLimiter`) does not fit: with its default numbers it lets nothing through as long as the error goes on, because it treats the call that takes the last token as limited.

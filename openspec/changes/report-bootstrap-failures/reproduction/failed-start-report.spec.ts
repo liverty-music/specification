@@ -33,7 +33,7 @@ import {
 import { caddyImageOf } from './caddy-image'
 
 const RELEASE = 'v9.9.9'
-/** An address whose query must not leave the device, but for `from`. */
+/** An address whose query must not leave the device. */
 const ADDRESS = '/welcome?from=push&ref=member-a&code=secret'
 
 type Web = { base: string; stop: () => void }
@@ -156,7 +156,7 @@ test.describe('a failed start of the fan app', () => {
 			error_source: 'entry_script_error',
 			release_version: RELEASE,
 			display_mode: 'browser',
-			$current_url: `${web.base}/welcome?from=push`,
+			$current_url: `${web.base}/welcome`,
 			has_ref: true,
 			$process_person_profile: false,
 		})
@@ -293,7 +293,7 @@ test.describe('a failed start of the fan app', () => {
 			error_source: 'unhandled_error',
 			release_version: RELEASE,
 			has_ref: true,
-			$current_url: `${web.base}/welcome?from=push`,
+			$current_url: `${web.base}/welcome`,
 			$process_person_profile: false,
 		})
 		expect(properties.error_id).toEqual(expect.any(String))

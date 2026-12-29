@@ -50,7 +50,7 @@ When the app shows the static error page, it SHALL send one error report, whethe
 - **THEN** the error page is shown with its reload button
 
 ### Requirement: The report of a failed start says what failed and identifies nobody
-The report SHALL carry the error's type, message and stack, its source ("entry script error" or "bootstrap error", which is every later failure), the app's release, whether the app runs installed or in a browser tab, and the current address under the query rule for error reports of `components/infrastructure/fan/web/global/analytics`. Tokens SHALL be redacted as in every error report. It SHALL carry no ID of the fan or the device, and the app SHALL store nothing for it.
+The report SHALL carry the error's type, message and stack, its source ("entry script error" or "bootstrap error", which is every later failure), the app's release, whether the app runs installed or in a browser tab, and the current address without its query and fragment, with whether it had a `ref` key. Tokens SHALL be redacted as in every error report. It SHALL carry no ID of the fan or the device, and the app SHALL store nothing for it.
 
 #### Scenario: Report of a released app
 - **WHEN** release v1.216.0 fails to start in a browser tab because its entry script cannot be loaded
@@ -58,7 +58,7 @@ The report SHALL carry the error's type, message and stack, its source ("entry s
 
 #### Scenario: Address with a referral code
 - **WHEN** the app fails to start on `/welcome?from=push&ref=member-a&code=secret`
-- **THEN** the report's address is `/welcome?from=push` on the app's origin, the report states that a `ref` key was present, and it contains neither `member-a` nor `secret`
+- **THEN** the report's address is `/welcome` on the app's origin, the report states that a `ref` key was present, and it contains neither `member-a` nor `secret`
 
 #### Scenario: Two failed starts of one device
 - **WHEN** the app fails to start, the fan taps the reload button and it fails again

@@ -10,7 +10,7 @@ The cause of that outage is fixed (`keep-every-release-loadable`), and its `desi
 
 - When the fan app shows its startup error screen, it sends one error report to PostHog: the error, the file that could not be loaded, the release and the screen's address. This covers the entry script (the script `index.html` names to start the app) that cannot be loaded and the bootstrap (the app's own start) that throws.
 - **Error reports no longer stop when the fan turns analytics off**, for a failed start and for every other error (owner's decision, 2026-12-29). With analytics off a report carries no ID of the fan or the device, no steps before the error and no trace ID. The Privacy Policy and the description in Settings, which promise today that nothing is sent, say so in the same release.
-- The other rules for error reports stay: tokens are redacted, and the address loses its query except `artists`, `journey` and `from`. The report of a failed start carries a random ID used once, so it identifies nobody.
+- The other rules for error reports stay, and tokens are redacted in every one. The address of a failed start, and of every error with analytics off, loses its whole query: `artists` names the artists the fan picked. The report of a failed start carries a random ID used once, so it identifies nobody.
 - A failure that the app's own reload repairs shows no error screen and sends no report.
 - An entry script that is loaded but throws while it runs leaves a **blank page** today, in all four apps, and reports nothing (found while planning). It now shows the startup error screen, and the fan app reports it.
 - The three alerts that already post new, reopened and spiking PostHog issues to `#alert-frontend-prod` cover the new reports, so no alert is added. The runbook gains the new reports and loses a statement that no longer holds ("Spiking is not alerted").
@@ -40,4 +40,4 @@ None.
 
 - **frontend**: `index.html` (Caddy template), the start guard and its build, `src/main.ts`, `AnalyticsService`, two texts in Japanese and English, tests. One release of the fan app and of the consoles.
 - **cloud-provisioning**: `docs/runbooks/frontend-error-tracking.md` only. No `pulumi up`.
-- **Start-up weight of the fan app**: 378.2 kB to 384.6 kB brotli in the prototype (budget 430 kB).
+- **Start-up weight of the fan app**: 378.2 kB to 384.1 kB brotli in the prototype (budget 430 kB).

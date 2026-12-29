@@ -103,17 +103,18 @@ index 99030677..83cd4af1 100644
  
 diff --git i/src/start-guard.ts w/src/start-guard.ts
 new file mode 100644
-index 00000000..44264b2c
+index 00000000..c303320f
 --- /dev/null
 +++ w/src/start-guard.ts
-@@ -0,0 +1,61 @@
+@@ -0,0 +1,67 @@
 +import {
 +	createStackParser, chromeStackLineParser, geckoStackLineParser,
 +	DOMExceptionCoercer, ErrorCoercer, ErrorPropertiesBuilder, ObjectCoercer, PrimitiveCoercer, StringCoercer,
 +} from '@posthog/core/error-tracking'
 +import { StartupError } from '../shared/config/startup-error'
 +import { showStartupError } from '../shared/ui/startup-error/startup-error'
-+import { filterAnalyticsEvent } from './lib/analytics/error-report-filter'
++import { redactSecrets } from './lib/analytics/redact-secrets'
++import { stripUrl } from './lib/analytics/strip-own-url-query'
 +import { reloadForMissingFiles, isReloading } from './lib/pwa/reload-for-missing-files'
 +
 +const meta = (name: string) => document.querySelector(`meta[name="${name}"]`)?.getAttribute('content') || undefined
@@ -122,6 +123,7 @@ index 00000000..44264b2c
 +	createStackParser('web:javascript', chromeStackLineParser, geckoStackLineParser),
 +)
 +let sentAt: number[] = []
++/** Never throws or rejects: a rejection would come back as an error to report. */
 +async function report(error: unknown, about: { error_source: string; error_id?: string }, app?: { host: string; key: string; release?: string }): Promise<boolean> {
 +	const host = app?.host ?? meta('posthog-api-host')
 +	const key = app?.key ?? meta('posthog-project-key')
@@ -129,25 +131,29 @@ index 00000000..44264b2c
 +	sentAt = sentAt.filter((time) => Date.now() - time < 60_000)
 +	if (sentAt.length >= 10) return false
 +	sentAt.push(Date.now())
-+	const event = filterAnalyticsEvent({
-+		event: '$exception',
-+		properties: {
-+			...builder.buildFromUnknown(error, { mechanism: { handled: false } }),
++	try {
++		const thrown = builder.buildFromUnknown(error, { mechanism: { handled: false } })
++		const properties = {
++			...thrown,
++			$exception_list: thrown.$exception_list.map((entry) => ({ ...entry, value: redactSecrets(String(entry.value)) })),
 +			error_source: about.error_source,
 +			error_id: about.error_id,
-+			$current_url: location.href,
++			$current_url: stripUrl(location.href, location.origin),
 +			has_ref: new URLSearchParams(location.search).has('ref'),
 +			display_mode: matchMedia('(display-mode: standalone)').matches ? 'standalone' : 'browser',
 +			release_version: app?.release ?? meta('release-version'),
 +			$release_id: meta('posthog-release-id'),
 +			$raw_user_agent: navigator.userAgent,
 +			$process_person_profile: false,
-+		},
-+	}, location.origin, 'https://auth.invalid')
-+	return fetch(`${host}/i/v0/e/`, {
-+		method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
-+		body: JSON.stringify({ api_key: key, distinct_id: crypto.randomUUID(), timestamp: new Date().toISOString(), ...event }),
-+	}).then((r) => r.ok, () => false)
++		}
++		const response = await fetch(`${host}/i/v0/e/`, {
++			method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
++			body: JSON.stringify({ api_key: key, event: '$exception', distinct_id: crypto.randomUUID(), timestamp: new Date().toISOString(), properties }),
++		})
++		return response.ok
++	} catch {
++		return false
++	}
 +}
 +;(window as any).__sendErrorReport = report
 +function fail(error: unknown) {
