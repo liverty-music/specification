@@ -39,19 +39,23 @@ Resolve SHALL take a text and an optional country code and return one first-leve
 - **WHEN** Resolve is called with `CN-TW` or with `Taiwan`, and Taiwan's Areas are its subdivisions such as `TW-TPE`
 - **THEN** it fails with NotFound
 
-### Requirement: A code matches in any letter case
+### Requirement: Spaces are trimmed and an empty text is refused
 
-Resolve SHALL trim spaces from the text and fail with InvalidArgument when nothing is left. A text in the form of an Area code, in any letter case, SHALL match the Area with that code in upper case.
-
-#### Scenario: Code in lower case
-
-- **WHEN** Resolve is called with `us-ca`
-- **THEN** it returns the Area `US-CA`
+Resolve SHALL trim spaces from the text and fail with InvalidArgument when nothing is left.
 
 #### Scenario: Empty text
 
 - **WHEN** Resolve is called with a text of only spaces
 - **THEN** it fails with InvalidArgument
+
+### Requirement: A code matches in any letter case
+
+A text in the form of an Area code, in any letter case, SHALL match the Area with that code in upper case.
+
+#### Scenario: Code in lower case
+
+- **WHEN** Resolve is called with `us-ca`
+- **THEN** it returns the Area `US-CA`
 
 ### Requirement: Any other text matches an Area by its name
 

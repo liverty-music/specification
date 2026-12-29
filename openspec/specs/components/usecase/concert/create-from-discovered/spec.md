@@ -172,7 +172,7 @@ When the Artist has an Event on an event's date listed under the event's listed 
 
 ### Requirement: The start time of the artist's own Event
 
-When one of the Artist's Events at the event's Venue and date has the same start time as the event (or both have none) and is listed under the event's listed venue name, nothing SHALL be stored, except that an Event in the catalog whose start time only its EventDraft knows SHALL be filled with the found times (Concert.FillEventStartTimes). When that Event is not listed under the event's name, the event SHALL be staged (ConcertCandidate.Upsert) and not published.
+When one of the Artist's Events at the event's Venue and date has the same start time as the event (or both have none), nothing SHALL be stored if that Event is listed under the event's listed venue name, except that an Event in the catalog whose start time only its EventDraft knows SHALL be filled with the found times (Concert.FillEventStartTimes). If that Event is not listed under the event's name, the event SHALL be staged (ConcertCandidate.Upsert) and not published.
 
 #### Scenario: Exact re-discovery
 
