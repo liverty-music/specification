@@ -3,8 +3,9 @@ syntax = "proto3";
 // Package liverty_music.rpc.artist.v1 provides gRPC service definitions for artist management.
 //
 // This package includes the ArtistService which handles artist discovery: name
-// search in the music catalog, similar artists from a listening service, and
-// the artists with upcoming concerts. Registering an artist
+// search in the music catalog, similar artists worked out from a listening
+// service's published statistics, and the artists with upcoming concerts.
+// Registering an artist
 // directly is an admin operation (liverty_music.rpc.admin.artist.v1).
 package liverty_music.rpc.artist.v1;
 
@@ -12,9 +13,9 @@ import "buf/validate/validate.proto";
 import "liverty_music/entity/v1/artist.proto";
 
 // ArtistService provides operations for discovering and managing musical performers.
-// Name search reads the music catalog (MusicBrainz) and similar artists come from
-// a listening service (ListenBrainz); the top artists are read from Liverty
-// Music's own concerts.
+// Name search reads the music catalog (MusicBrainz), similar artists are read from
+// lists Liverty Music works out from ListenBrainz's published listening
+// statistics, and the top artists are read from Liverty Music's own concerts.
 service ArtistService {
   // List retrieves a collection of all registered artists in the database.
   // This is primarily used for administrative views and full catalog lookups.
@@ -26,20 +27,21 @@ service ArtistService {
   rpc List(ListRequest) returns (ListResponse);
 
   // Search performs an incremental search for artists by name.
-  // It searches both the local database and external discovery sources to provide
-  // a comprehensive list of matches.
+  // It matches the query against Liverty Music's copy of the music catalog.
   //
   // Possible errors:
   // - INVALID_ARGUMENT: The search query is missing or too short.
   rpc Search(SearchRequest) returns (SearchResponse);
 
-  // ListSimilar retrieves artists similar to a specified artist from a listening
-  // service, looked up by the seed artist's MBID. A seed the service has no
-  // recommendations for gets an empty list.
+  // ListSimilar retrieves artists similar to a specified artist: those the same
+  // people listen to, read from Liverty Music's stored lists by the seed artist's
+  // MBID. No external service is asked. A seed without a stored list gets an
+  // empty list.
   //
   // Possible errors:
   // - NOT_FOUND: No registered artist has the seed artist id.
-  // - UNAVAILABLE: The listening service cannot be reached.
+  // - UNAVAILABLE: The store cannot be reached, or no listening dump or no copy
+  //   of the music catalog was ever loaded.
   rpc ListSimilar(ListSimilarRequest) returns (ListSimilarResponse);
 
   // ListTop retrieves the registered artists offered to fans that have an

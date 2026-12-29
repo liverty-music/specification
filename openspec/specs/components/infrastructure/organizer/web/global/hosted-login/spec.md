@@ -128,3 +128,18 @@ Only Liverty Music SHALL create Organizations: one per Organizer when the Organi
 
 - **WHEN** anyone sends the registration form's data to that address without opening the form
 - **THEN** the identity provider refuses the request and creates no Organization
+
+### Requirement: An Organization proves that it owns a domain before the domain counts
+
+A verified domain claims every user of the other Organizations whose user name ends in `@<domain>`: the identity provider renames them, and anyone can then take their old login names. The identity provider SHALL therefore keep a domain that an Organization's owner adds unverified until a DNS or HTTP check proves that the owner controls it, in every Organization, and SHALL keep doing so after an upgrade of the identity provider. The domain under `auth.liverty-music.app` that the identity provider gives each new Organization needs no check, because Liverty Music owns it.
+
+#### Scenario: Owner adds a domain they do not control
+
+- **WHEN** the owner of an Organization adds `gmail.com` to it
+- **THEN** the domain stays unverified
+- **AND** a fan whose user name ends in `@gmail.com` keeps it and signs in as before
+
+#### Scenario: Organizer is provisioned while domains are checked
+
+- **WHEN** Liverty Music provisions the Organizer `xx-records`
+- **THEN** its Organization has the verified domain `xx-records.auth.liverty-music.app` without a DNS or HTTP check

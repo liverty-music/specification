@@ -75,3 +75,12 @@ When a backend process announces an event while it handles a unit of work, the a
 
 - **WHEN** a receiver's handling of an announcement fails for the moment and is tried again
 - **THEN** the new attempt is recorded in the trace the announcement carries
+
+### Requirement: Recorded traces reach the tracing service
+
+A trace that a backend process records SHALL be readable in the tracing service of the environment the process runs in within 1 minute after the unit of work ends. Every span SHALL reach that service with the identifier of the environment's cloud project, because the service refuses a span without it.
+
+#### Scenario: Trace of an API request
+
+- **WHEN** a fan's API request is recorded in a trace and the request ends
+- **THEN** the trace is readable in the tracing service of the same environment within 1 minute, and its spans name that environment's cloud project

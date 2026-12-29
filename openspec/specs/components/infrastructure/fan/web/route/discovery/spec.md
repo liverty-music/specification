@@ -188,7 +188,7 @@ The system SHALL initialize the bubble pool differently based on whether the use
 - **AND** the limit per seed SHALL be `floor(50 / followedCount)`
 
 #### Scenario: Follow state hydration on page reload
-- **WHEN** the discovery page loads during onboarding
+- **WHEN** a guest opens the app on Discovery, during onboarding or after it
 - **AND** previously followed artists exist in persisted guest storage
 - **THEN** the system SHALL restore the followed-artist state from persisted storage before initializing the bubble pool
 - **AND** the restored followed-artist IDs SHALL be used for deduplication when loading the initial bubble pool
@@ -463,7 +463,7 @@ The system SHALL cache the last successfully generated bubble field (`Artist[]`)
 
 #### Scenario: Initial load starts during start-up when the app opens on Discovery
 - **WHEN** the page is opened on Discovery
-- **THEN** the initial load SHALL start during app start-up, without waiting for the route to load: once the session is known; for a signed-in fan, at once when follows are kept on the device for the account (see "Seeds come from the follows kept on the device"), otherwise after the follow list; and after restoring an onboarding guest's persisted follows
+- **THEN** the initial load SHALL start during app start-up, without waiting for the route to load: once the session is known; for a signed-in fan, at once when follows are kept on the device for the account (see "Seeds come from the follows kept on the device"), otherwise after the follow list; and for a guest, during onboarding or after it, after restoring the persisted follows
 - **AND** if the field is built before the route shows it, the route SHALL show those artists directly, without ghost placeholder bubbles
 - **AND** the route SHALL NOT start a second initial load while the start-up load is running
 
@@ -1379,7 +1379,7 @@ The system SHALL provide the onboarding Artists view as a reusable discovery exp
 - **AND** if concerts exist, the page SHALL show a snack notification and count the artist as having a found concert for the onboarding progress
 
 #### Scenario: Concert check at page load uses List RPC
-- **WHEN** the Discovery page loads and there are pre-seeded guest follows
+- **WHEN** the Discovery page loads during onboarding and there are pre-seeded guest follows
 - **THEN** the page SHALL call `ConcertService.ListByArtist(artistId)` for each followed artist
 - **AND** SHALL NOT call `SearchNewConcerts`
 - **AND** each artist that has stored concerts SHALL count as having a found concert for the onboarding progress

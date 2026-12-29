@@ -487,23 +487,6 @@ Side effects that must only run once a route's data is genuinely present (e.g. t
 - **THEN** the celebration decision SHALL be evaluated exactly once
 - **AND** the onboarding-completion latch SHALL be evaluated exactly once
 
-### Requirement: Timetable uses semantic HTML structure
-The timetable route SHALL use semantic HTML elements instead of generic `<div>` elements for its concert timeline layout.
-
-#### Scenario: Date groups rendered as ordered list
-- **WHEN** the timetable displays concert date groups
-- **THEN** date groups SHALL be rendered as `<ol>` with `<li>` elements
-- **AND** date labels SHALL use `<time>` elements
-
-#### Scenario: Stage lanes rendered as list items
-- **WHEN** a date group renders its 3-lane concert grid
-- **THEN** the lane grid SHALL be an `<ol>` element with 3 `<li>` children (home, near, away)
-
-#### Scenario: Empty lanes display placeholder via CSS
-- **WHEN** a lane contains no concert events
-- **THEN** the lane SHALL display a dash placeholder using CSS `:empty` pseudo-element (or `[data-empty]` attribute fallback)
-- **AND** no conditional template markup SHALL be used for the empty state
-
 ### Requirement: Concert cards show the fan's journey status
 
 Each discovered concert's card on the Timetable SHALL show a badge with the fan's ticket journey status for that concert, and no badge when the fan has none. Each first-party concert's card SHALL instead show a purchased badge when the signed-in fan holds at least one Issued Ticket for it, and no badge otherwise; the fan's journey status is not shown on a first-party card. A guest sees no badges, as the story stories/track-ticket-journey states. When the fan's journey statuses or tickets cannot be loaded, the Timetable SHALL still show the concerts, without the badges that depend on them and without an error message.
