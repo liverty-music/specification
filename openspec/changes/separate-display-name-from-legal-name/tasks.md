@@ -2,7 +2,7 @@ Each code task lands its tests, one per scenario of the specs it names, marked w
 
 ## 1. specification: align with the finished change, then the proto
 
-- [ ] 1.1 Start when `require-verified-email-before-payment` and `resolve-living-spec-contradictions` are archived; this change is archived after both. Merge `origin/main` into this branch, rewrite every MODIFIED requirement from the current main spec, and check that no new text there names a user's name (`grep -rnE "display name|User\.name"`). Verify with `openspec validate separate-display-name-from-legal-name --strict`.
+- [ ] 1.1 Start when `require-verified-email-before-payment` is archived. Merge `origin/main` into this branch, rewrite every MODIFIED requirement from the current main spec, and check that no new text there names a user's name (`grep -rnE "display name|User\.name"`). Verify with `openspec validate separate-display-name-from-legal-name --strict`.
 - [ ] 1.2 Add `DisplayName`, `User.display_name`, `UserService.SetDisplayName` and `CreateRequest.display_name`; remove and reserve `User.name`; correct the comments that say a name comes from the token (design decision 3, `rpc-design` skill). The pull request carries the label `buf skip breaking`. Verify that CI's only breaking finding is the removal of field 5.
 - [ ] 1.3 Add `display_name.changed` as dormant and `has_display_name` of `tier.shared` and `timetable.shared` to `docs/analytics/event-catalog.md` (design decision 8). Correct the line on the identity provider's display name in `docs/event-delivery-design.md`.
 - [ ] 1.4 Cut the proto Release. Verify that the generated Go and TypeScript packages of that version can be installed.
