@@ -6,7 +6,7 @@
 
 ## 2. backend: search-new-concerts
 
-- [ ] 2.1 Add a unit test for `components/usecase/concert/search-new-concerts` "Representation check fails for good" in `concert_search_workflow_test.go`: the check fails with Internal, the searcher is not called, the run fails and the ConcertSearch is not written. Verify it passes, and fails when `checkSearch` ignores the error
+- [x] 2.1 Add a unit test for `components/usecase/concert/search-new-concerts` "Representation check fails for good" in `concert_search_workflow_test.go`: the check fails with Internal, the searcher is not called, the run fails and the ConcertSearch is not written. Verify it passes, and fails when `checkSearch` ignores the error
 
 ## 3. frontend: guest data (stories/merge-guest-data-on-signup)
 
