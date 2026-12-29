@@ -47,7 +47,7 @@ In templates under `src/`, `organizer/` and `shared/` (`organizer/guide/guide.ht
 
 - no literal value in `aria-label`, `aria-description`, `aria-roledescription`, `aria-placeholder`, `aria-valuetext`, `title`, `placeholder`, `alt`, `heading`, `label`, `message` or `close-label` (an empty value and a value made only of `${…}` are not literals);
 - no Japanese character in an attribute value, outside `${…}`;
-- no text node with a letter outside `${…}`, unless the whole text is one of the brand strings listed in the test (`Liverty Music`, the Hype tier names `Watch`, `Home`, `Nearby`, `Away`, and the browser handoff gate's lettering).
+- no text node with a letter outside `${…}`, unless every part of it that holds a letter (parts are split by `·`) is one of the brand strings listed in the test: `Liverty Music`, the Hype tier names `Watch`, `Home`, `Nearby`, `Away`, the browser handoff gate's lettering, and the lettering printed on the drawn tickets (`LIVERTY MUSIC`, `ADMIT ONE`, `ADMITTED`, `Interest!`, `LIVE`). The test found the ticket lettering during implementation; it is artwork (all `aria-hidden`), written in English in both languages, so it is recorded as brand.
 
 The list holds brand strings only, so a new literal in either language fails the test until it is translated or recorded as brand. Text set by a view-model or a `@bindable` default (the order screen, the loading placeholder) is covered by that component's own test.
 
@@ -63,6 +63,7 @@ The list holds brand strings only, so a new literal in either language fails the
 | Welcome language choice | `<legend t="settings.language">` |
 | loading placeholder | no English `label` default; without a `label` the template shows `t="common.loading"` |
 | `/about` | translate its body; its title is the existing `nav.about` |
+| Welcome notification mock | its time `now` becomes a key (「今」 in Japanese), as a real push shows it |
 | `index.html` `#callback-loading` | `aria-label="読み込み中"` |
 | `organizer.html` `#bootstrap-loading` | text 「読み込み中…」 and no `aria-label`, which only repeated the text |
 
