@@ -154,7 +154,7 @@ Alternatives:
 
 ### 9. The key
 
-`email-verification-code-key`: 32 random bytes from Pulumi (`random.RandomBytes`), stored in GSM and synced to the fan API and the workflow worker. Both refuse to start without it outside `local`. Replacing it breaks only the codes sent within the last hour.
+`email-verification-code-key`: 32 random bytes from Pulumi (`random.RandomBytes`), stored in GSM and synced to the fan API, its candidate and the workflow worker by the `fan-api-backend-secrets` ExternalSecret. The stored value is the standard base64 of the 32 bytes; the processes read it from `EMAIL_VERIFICATION_CODE_KEY` and decode it. Both refuse to start without it outside `local`. Replacing it breaks only the codes sent within the last hour.
 
 ### 10. Analytics
 
