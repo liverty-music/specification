@@ -17,7 +17,7 @@ See proposal.md for the motivation. What the code does today, read on 2026-12-29
 - Chrome's Email Verification API (an origin trial). The owner left it out.
 - Asking fans who already pay to verify. The gate stands where a payment starts. Changing tier, paying a renewal and opening the billing page are not gated.
 - Finishing an unfinished sign-up from the sign-in form. It answers as for an unknown address (`ignoreUnknownUsernames`), so that nobody learns which addresses exist. The way on is to sign up again.
-- Marking today's fans as verified. They (the owner and one tester, by CLAUDE.md; production was not counted) type a code once more.
+- Marking today's fans as verified. They (10 Users in production on 2026-12-29) type a code once more, in Settings.
 
 ## Decisions
 
@@ -78,7 +78,7 @@ The limit of 3 per 10 minutes stays the in-memory limiter of today's resend (`re
 
 ### 5. RPCs: add first, remove last
 
-Added to `rpc.email_verification.v1`: `EmailVerificationService` with `Create(email?, id_token?)`, `Get()` and `Confirm(code)`. `Create` without an address sends another code to the address of the current EmailVerification, or to the User's email when there is none. Naming an address needs a fresh sign-in; asking for another code to it does not, because the fan proved it when naming it. `EmailVerification` carries `email` and `create_time`. `User` gets `email_verified`. The id token is checked by `VerifyFreshSignIn`, as `UserService.Delete` does. The check needs the claim `auth_time`, which OpenID Connect guarantees only when the request carries `max_age`, as the one of `FreshSignInService` does. A sign-up request does not carry it, so an address change right after a sign-up asks for a sign-in.
+Added to `rpc.email_verification.v1`: `EmailVerificationService` with `Create(email?, id_token?)`, `Get()` and `Confirm(code)`. `Create` without an address sends another code to the address of the current EmailVerification, or to the User's email when there is none. Naming an address needs a fresh sign-in; asking for another code to it does not, because the fan proved it when naming it. `EmailVerification` carries `email` and `create_time`. `User` gets `email_verified`. The id token is checked by `VerifyFreshSignIn`, as `UserService.Delete` does. The check needs the claim `auth_time`, which OpenID Connect guarantees only when the request carries `max_age`, as the one of `FreshSignInService` does. A sign-up request does not carry it. Zitadel v4.23.2 sends the claim all the same (measured below), so an address change right after a sign-up needs no other sign-in there; where the claim is missing, the app asks for one.
 
 Added to `rpc.backend.user.v1`: `SetIdentityEmail(provider_user_id, email)` for the worker. It calls Zitadel's `UpdateUser` with the username and the email, `is_verified: true`, in one request.
 
@@ -94,6 +94,8 @@ Measured on 2026-12-29 with Zitadel and its login app v4.23.2 in local container
 | `prompt=login` with `login_hint` = the new name, in the browser whose hosted-login cookie holds the old name | signs in, with a new `auth_time` |
 | Email sent by Zitadel | none (its SMTP provider pointed at a local mail catcher; the same call with `sendCode` instead of `is_verified` did send one) |
 | The passkey's name | still the old one (decision 8) |
+
+The ID token of a sign-up carries `auth_time` on v4.23.2 with and without `max_age=300` in the request; only the request with it makes the claim guaranteed.
 
 So a change keeps the fan signed in. The comment in Zitadel's `user_service.proto` ("active tokens and sessions are invalidated when the username is changed") does not describe v4.23.2, and no consumer of `user.username.changed` in its source ends a session or a token.
 
@@ -228,12 +230,12 @@ The open change `prepare-fan-web-for-public-launch` exempts "email verification"
 - [A passkey shows the old address until the next sign-in] → The fan signs in with the new address and the same passkey; nothing depends on the passkey's name.
 - [A Zitadel upgrade starts ending sessions when a username changes, as its proto comment says] → The fan would sign in again with the new address and the same passkey; nothing is lost. Check decision 5's table when upgrading.
 - [Between Confirm and `SetIdentityEmail`, `User.email` is not yet the sign-in name, so a `login_hint` taken from it leads to the password screen] → Only a signed-in fan's fresh sign-in sends a `login_hint` (the address step, passkeys, account deletion). The window ends when `SetIdentityEmail` succeeds, normally within seconds. It stays open while `apply-email-change` retries an Unavailable, and after a run that ends without setting the name (AlreadyExists, any other failure, or 24 hours of Unavailable) until an admin acts: each of these pages one (runbook in task 7.3).
-- [Between the backend release and the promotion, the stable fan app cannot take a first payment from an unverified fan] → The product has no users yet. A fan who signs up after tasks 3.7 and 4.11 is verified and can pay.
+- [Between the backend release and the promotion, the stable fan app cannot take a first payment from an unverified fan] → The product is not open to the public yet; the 10 Users of 2026-12-29 are those it can stop. A fan who signs up after tasks 3.7 and 4.11 is verified and can pay.
 - [A sign-up between task 3.7 and task 4.11 leaves a User whose email is not verified, because the token does not say it yet] → Such a fan verifies from Settings. The two are released one after the other.
 - [Anybody can make the hosted login send a sign-up email to any address, and ask for another one] → The email says it can be ignored. The hosted login has no limit of its own for this; task 3.5 measures what the load balancer's rate limit allows and records it here.
 - [A Zitadel upgrade changes the sign-up action the patch touches] → The build applies the patch and runs its unit tests, and fails when either breaks.
 - [The code of the sign-up has letters and works 72 hours, the one in the app has 6 digits and works 1 hour] → Each screen says what it expects. The settings of the invite code are those of the whole instance and also apply to member invitations, so they stay.
-- [From the backend release, every existing User is unverified, so passkey recovery sends them nothing until they verify from a signed-in app; one who loses their passkey first cannot recover it alone] → Verify both existing accounts from Settings right after the promotion (tasks 5.7 and 5.8). Migrating the identity provider's flag was rejected: it is what trusted an address nobody proved to own.
+- [From the backend release, every existing User is unverified, so passkey recovery sends them nothing until they verify from a signed-in app; one who loses their passkey first cannot recover it alone] → The owner and the tester verify theirs from Settings right after the promotion, and the owner asks every other User that is not a test account to do the same (tasks 5.7 and 5.8). Migrating the identity provider's flag was rejected: it is what trusted an address nobody proved to own.
 - [Someone with a fan's unlocked, signed-in phone changes the address] → The change needs a passkey sign-in within 5 minutes, and the old address gets two emails with the support address. The runbook says how an admin moves the account back.
 - [A signed-in person makes the product email a stranger] → 3 per 10 minutes per User, and the email says it can be ignored.
 - [`withstand-launch-traffic-spike` is open and names `UserService.VerifyEmail` and a scenario "Email verifications from two addresses"] → Task 6.2 changes them to passkey recovery, in that change while it is open or in the main spec once it is archived.

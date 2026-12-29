@@ -44,7 +44,7 @@ Each code task lands its tests, one per scenario of the specs it names, marked w
 - [ ] 5.5 The E2E tests of `stories/verify-email-address` and `stories/change-email-address`, one per scenario.
 - [ ] 5.6 Set the three events to active in `docs/analytics/event-catalog.md` with a specification pull request, because the preview already sends them. Then publish the pre-release. Verify on preview, in Chrome, a sign-up with a code after which the card form opens at once (without paying), and an address change, then a sign-in with the new address, after which the passkey shows it.
 - [ ] 5.7 Owner: check on `https://preview.liverty-music.app` with an Android phone and approve: verify the existing account from Settings, change the address, sign in with the new one and check that the passkey shows it.
-- [ ] 5.8 Promote. Verify that the stable fan app serves the release and that the three events arrive in PostHog. Then the tester verifies their account from Settings; count the Users that are not verified, check which are test accounts, and record the result without names in design.md.
+- [ ] 5.8 Promote. Verify that the stable fan app serves the release and that the three events arrive in PostHog. Then the tester verifies their account from Settings; count the Users that are not verified, check which are test accounts, and record the result without names in design.md. Owner: ask each User that is not a test account to verify from Settings. Verify that no such User is left unverified, or record how many did not answer.
 
 ## 6. specification: remove the old RPCs
 

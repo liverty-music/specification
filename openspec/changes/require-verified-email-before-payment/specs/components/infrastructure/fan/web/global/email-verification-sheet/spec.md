@@ -100,7 +100,7 @@ When the fan's last sign-in is older than 5 minutes, sending from the address st
 
 #### Scenario: Just signed in
 
-- **WHEN** a fan who signed in 2 minutes ago sends another address
+- **WHEN** a fan who signed in again from the address step 2 minutes ago sends another address
 - **THEN** no further sign-in is asked for
 
 #### Scenario: Signed in days ago
