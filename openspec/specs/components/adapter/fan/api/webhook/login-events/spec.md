@@ -26,7 +26,7 @@ The login-events webhook SHALL accept a notice only when it carries a valid sign
 
 ### Requirement: Each sign-in notice is recorded for its identity
 
-For an accepted notice that an identity signed in interactively, the webhook SHALL call UserUseCase.RecordLogin with the identity's provider user ID and the notice's time, or the time it was received when the notice has none, and SHALL answer HTTP 200. A silent session refresh and a machine sign-in are not sign-in notices. A notice of another kind, or one that names no identity or cannot be read, SHALL be logged, answered with HTTP 200 and record nothing. When RecordLogin fails, the webhook SHALL log the failure and answer HTTP 500; the identity provider does not deliver a notice again, so that sign-in is not recorded. The answer SHALL never change the outcome of the sign-in.
+For an accepted notice that an identity signed in interactively, the webhook SHALL call UserUseCase.RecordLogin with the identity's provider user ID and the notice's time, or the time it was received when the notice has none, and SHALL answer HTTP 200. A silent session refresh and a machine sign-in are not sign-in notices.
 
 #### Scenario: Fan signs in
 
@@ -38,10 +38,18 @@ For an accepted notice that an identity signed in interactively, the webhook SHA
 - **WHEN** a notice of a sign-in at 2026-10-28 10:00 JST arrives after one at 2026-10-28 12:00 JST was recorded for the same User
 - **THEN** the webhook answers HTTP 200 and the User's last login time stays 2026-10-28 12:00 JST
 
+### Requirement: Other login notices record nothing
+
+A notice of a kind other than a sign-in, or one that names no identity or cannot be read, SHALL be logged, answered with HTTP 200 and record nothing.
+
 #### Scenario: Notice of another kind
 
 - **WHEN** an accepted notice is of a kind other than a sign-in
 - **THEN** the webhook answers HTTP 200 and nothing is recorded
+
+### Requirement: A sign-in that cannot be recorded is logged and does not fail the sign-in
+
+When RecordLogin fails, the webhook SHALL log the failure and answer HTTP 500; the identity provider does not deliver a notice again, so that sign-in is not recorded. The answer SHALL never change the outcome of the sign-in.
 
 #### Scenario: Recording fails
 
