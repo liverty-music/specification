@@ -57,7 +57,7 @@ Implemented: duplicates are removed only among the artists Create is about to re
 
 ### 6. ListSimilar also finds the list of a merged MBID
 
-The similar-artist lists keep the MBIDs of the listening dump, which can be older than the catalog. When the refresh moves an artist from A to B, a list that exists only under A would no longer be found: ListSimilar follows a merge from the artist's MBID to the surviving one, not back. On 2026-12-29, 179 of the 132,235 lists were stored under a merged MBID, and 61 of those had no list under the surviving one. ListSimilar therefore also looks, last, for a list under an MBID merged into the artist's.
+The similar-artist lists keep the MBIDs of the listening dump, which can be older than the catalog. When the refresh moves an artist from A to B, a list that exists only under A would no longer be found: ListSimilar follows a merge from the artist's MBID to the surviving one, not back. On 2026-12-29, 179 of the 132,235 lists were stored under a merged MBID, and 61 of those had no list under the surviving one. ListSimilar therefore also looks, last, for a list under an MBID merged into the artist's. When several merged MBIDs have a list, it takes the longest one, and among equally long ones the one stored under the smallest MBID, so the answer does not depend on the order of the rows.
 
 *Not when the lists are stored:* the catalog is updated on other days than the lists, so a merge that arrives later would be missed again.
 

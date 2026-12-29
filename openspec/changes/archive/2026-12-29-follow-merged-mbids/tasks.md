@@ -12,6 +12,7 @@ Each code task lands its tests, one for each scenario it names, annotated `@spec
 - [x] 1.6 Add the story tests for `stories/discover-artists` "Followed artist merged in the catalog" and "Merged artist among similar artists" to the existing story test of discover-artists, with the real usecase and the test database.
 - [x] 1.7 Verify the scenarios of `components/usecase/artist/refresh` that depend on which artists are due, "Run picks today's slot", "Every artist within 30 days", "Merged artist outside the day's slot", "Failed artist" and "Failed artist with a merged MBID", with the real usecase, the real Artist.ListRefreshDue and the test database.
 - [x] 1.8 Merge and release. After the next daily run, or a run of `artist-refresh` started once by hand, verify read-only in production that artist `019e7cca-1ad4-7245-9034-29b294dbe14b` has the mbid `3f6ee55e-d523-4dd8-a027-7a6af9909ae1` with its images kept, that no Verified artist has a merged mbid, and that the job logged no ERROR.
+- [x] 1.9 Annotate the backend test of the tie between equally long lists with `@spec components/entity/artist/list-similar "Equally long lists under merged MBIDs"` (review finding on specification#1715: the rule had no scenario).
 
 ## 2. specification: the Purposes
 

@@ -43,3 +43,7 @@ When no list is stored under the given artist's mbid or under the MBID the music
 #### Scenario: Several merged MBIDs with a list
 - **WHEN** ListSimilar is called for an artist whose mbid is C, the catalog has merged A and B into C, and only A, with 20 similar artists, and B, with 60, have a list
 - **THEN** it returns the artists similar to B
+
+#### Scenario: Equally long lists under merged MBIDs
+- **WHEN** ListSimilar is called for an artist whose mbid is C, the catalog has merged A and B into C, only A and B have a list, both lists hold as many similar artists, and A is the smaller MBID
+- **THEN** it returns the artists similar to A
