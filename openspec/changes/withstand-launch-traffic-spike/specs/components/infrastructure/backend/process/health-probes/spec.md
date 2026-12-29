@@ -20,3 +20,8 @@ An API server's readiness check SHALL report not ready while the database cannot
 
 - **WHEN** calls that need the database arrive for 40 seconds at 3 times the rate the server's connections can answer
 - **THEN** every readiness check in that time reports ready
+
+#### Scenario: Long queries hold every connection
+
+- **WHEN** a ready server's connections are all held for 20 seconds by queries the database is still working on
+- **THEN** every readiness check in that time reports ready

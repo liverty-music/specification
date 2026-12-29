@@ -53,15 +53,17 @@ The access log takes its `remote_addr` in `pannpers/go-logging`, which uses the 
 - *Alternative: let the load balancer write the address into a header of its own.* This needs a setting on every backend service, and an API without it would trust a header the caller wrote. The position is documented by Google and needs no setting.
 - *When it breaks.* A second proxy in front of the load balancer would shift the position. The function's comment says so, and the test "Two callers behind the load balancer" uses the documented format.
 
-### 2. A bounded wait, instead of a different readiness check
+### 2. A bounded wait, and a readiness check that judges only the database
 
-The readiness check fails because it stands in a queue that has no end. So the queue gets an end, and the readiness check stays as it is. `TracedPool` gets one way to acquire a connection, which waits at most 3 seconds; `Query`, `QueryRow`, `Exec`, `Begin` and the two repositories that go through `Raw()` for an API call (`catalog_artist_read.go`, `catalog_artist_repo.go`) use it. `Ping` waits without this limit: callers ahead of it leave after at most 3 seconds, so it gets a connection well within its 10 seconds. `Raw()` stays for the workflow engine.
+The readiness check fails because it stands in a queue that has no end. So the queue gets an end. `TracedPool` gets one way to acquire a connection, which waits at most 3 seconds; `Query`, `QueryRow`, `Exec`, `Begin` and the two repositories that go through `Raw()` for an API call (`catalog_artist_read.go`, `catalog_artist_repo.go`) use it. `Ping` waits without this limit: callers ahead of it leave after at most 3 seconds, so it gets the next connection that is given back. `Raw()` stays for the workflow engine.
+
+When no connection is given back within the check's 10 seconds, because long queries or lock waits hold them all, the check has learned nothing about the database: the previous result stays. `Ping` reports this case with an error of its own, which it returns only when its wait ended while all connections were in use; a failed or hanging connection attempt still counts as an unreachable database. Without this rule two queries of 10 seconds would take the only instance out of service.
 
 `ProcessClient.Await`, which reads a workflow's result again and again until its own time is over (5 seconds for an account deletion), treats a refused wait as a result that is not there yet and reads again at its next poll. Otherwise a deletion that is under way would be reported as failed.
 
 - **3 seconds:** longer than a passing burst, shorter than the 10 seconds of the readiness check by a wide margin. The API wiring sets it; the workflow worker and jobs set none.
 - **Unavailable, not ResourceExhausted:** screens show ResourceExhausted as a limit the fan reached ("too many attempts"). Unavailable is also what the 5xx alert at the load balancer counts, so an admin learns of the overload.
-- *Alternative: a connection of its own for the readiness check.* It hides the queue from the readiness check but leaves fans waiting 30 seconds for a failure, and takes one more of the database's few connections per server.
+- *Alternative: a connection of its own for the readiness check.* It answers the readiness check but leaves fans waiting 30 seconds for a failure. It also takes one more connection for each of 5 API Pods, twice that during a release, when the budget in `postgres.ts` already reaches 30 of 37.
 - *Alternative: limit the calls in progress per server.* The right number depends on how much of each call is database work, so it would need tuning per API; the wait for a connection measures the shortage itself.
 
 Google's SRE book gives the same advice: keep queues short "which results in the server rejecting requests early" ([Addressing Cascading Failures](https://sre.google/sre-book/addressing-cascading-failures/)).
@@ -116,6 +118,7 @@ The change alters no screen, no stored data and no sign-in rule, and going back 
 
 - **Many fans of one mobile carrier can share an address.** The limits then count them together, and production is reachable over IPv4 only. → Better than today, when all fans share one. The launch issue has a step to read the number of refused calls per limit before and after the launch, and to raise a limit that refuses fans.
 - **Calls fail after 3 seconds that would have succeeded after 10.** → Under a lasting overload the number of answered calls is the same (422 against 434 in the test), and the app tries once more.
+- **An unreachable database is noticed later while every connection is in use.** → The calls that hold the connections end after at most 30 seconds, and the next check then has to connect and fails. An idle server notices as fast as today.
 - **A write that meets a glitch now shows an error where the app used to resend it.** → The fan can repeat it. The change may already have been made, which only the fan's next look at the screen shows; that was so before, too, when the last attempt failed.
 - **A glitch longer than 2 seconds now shows an error where a third or fourth attempt might have helped.** → Today's attempts end after 1.4 seconds, so this case does not get worse.
 - **A nightly test fails for reasons of the runner.** → The thresholds are far from the measured values for the web server (500 ms against 4 ms). For the API, run it 5 times before turning on the schedule and record the spread here.
