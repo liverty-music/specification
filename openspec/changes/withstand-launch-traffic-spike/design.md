@@ -144,6 +144,8 @@ A capacity test answers whether production carries the launch, and only producti
 
 When production does not reach 50 calls a second, look at the cause in this order: the query (`ArtistService.ListTop` is the same for all guests and can be kept in memory), then the size (CPU of the instance, database tier). A size that has to rise goes into the launch issue with the measured value, and the nightly amount is lowered to the highest one that passes until then.
 
+**The top list is kept 30 seconds (task 3.6).** `ArtistUseCase.ListTop` answers from a read sent less than 30 seconds before, one for each country name `Artist.ListTop` recognizes and one for no country, each of the 100 artists a caller may ask for. Calls made while a read is under way share it. So an instance runs the query at most once in 30 seconds for each of 51 keys, whatever countries and limits callers send. `restore-discovery-without-lastfm` removed an earlier 6-hour reuse because "the query is cheap and a newly found concert should show at once"; the load test showed that the query is not cheap under load, and 30 seconds keeps its scenario that a new concert shows a minute later. A failed read is not kept, and each instance keeps its own reads, so two instances can differ for up to 30 seconds. *Alternative: keep each (country, limit) a caller sends.* A caller could then force the query by changing either.
+
 ### 6. Preview: no
 
 No screen looks different; a failed write shows its error sooner. Tests in CI cover each change, and the preview receives too little traffic to show any of them.

@@ -37,6 +37,7 @@ No screen or fan action is added or changed, so no analytics event is needed.
 - `components/infrastructure/backend/process/health-probes`: a server whose database connections are all in use stays ready, and recovers from an overload without a restart.
 - `components/infrastructure/backend/process/request-time-limits`: the longest wait for a database connection, and the answer to a call whose caller's time ends.
 - `components/infrastructure/fan/web/global/page-delivery`: files compressed in advance, and the first visits production serves.
+- `components/usecase/artist/list-top`: one read answers the calls of a country for 30 seconds.
 - `components/usecase/user/delete`: a busy database during the wait counts as a removal that has not ended. Its longest requirement is split into four, with no other change in behavior.
 - `components/infrastructure/fan/web/route/my-artists`: the one retry of a failed unfollow, which the app has today without a spec.
 - `components/infrastructure/fan/web/global/app-shell`: a read that failed with Unavailable is sent again once, after a random wait; a call that changes something is not.
@@ -44,6 +45,6 @@ No screen or fan action is added or changed, so no analytics event is needed.
 ## Impact
 
 - cloud-provisioning: a filter in the HTTPRoute of every API with a test that none lacks it; the load test and its nightly workflow.
-- backend: `internal/infrastructure/server/ratelimit`, `internal/infrastructure/database/rdb`, the API wiring.
+- backend: `internal/infrastructure/server/ratelimit`, `internal/infrastructure/database/rdb`, `internal/usecase` (the top artists), the API wiring.
 - frontend: `scripts/precompress.ts`, `src/services/connect-error-router.ts`.
 - No proto change, no migration, no Pulumi change.
