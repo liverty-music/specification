@@ -8,3 +8,8 @@ When a LIVE HOUSE fan whose email is not verified chooses HALL or ARENA, the lis
 
 - **WHEN** a LIVE HOUSE fan whose email is not verified chooses HALL
 - **THEN** no card is asked for, and the list says that the address has to be verified and offers Settings
+
+#### Scenario: Refused by the server
+
+- **WHEN** the server refuses the request to pay with FailedPrecondition and the User read again has an email that is not verified
+- **THEN** the list says that the address has to be verified, and gives no other reason
