@@ -4,7 +4,7 @@
 
 ## What Changes
 
-- The image address stops listing what it holds. A request for anything other than an image is redirected to the fan app.
+- The image hostname stops listing what it holds. A request for a path outside `/cdn/` and `/assets/` is redirected to the fan app; a missing file under either is still a 404.
 - Images keep their addresses and load as before.
 - A new requirement says that the served images cannot be listed, with a test, so a later change of the load balancer cannot bring the list back unnoticed.
 

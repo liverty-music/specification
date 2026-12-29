@@ -59,6 +59,8 @@ A URL map needs a default: a backend service, a backend bucket or a redirect. Th
 
 How a hostname answers a request is not a rule an entity answers by itself, so it does not belong to the SeriesImage spec. It is written from the fan's side, next to `fan/web/global/page-delivery`, which holds the same kind of rule for the app's own files. It covers every image of the hostname, because one URL map serves them all; the reason for it is the SeriesImage of a Series that is not public.
 
+The requirement states what must hold, that no answer names an image, and leaves out the redirect. A 404 from the hostname would protect the images just as well, so the redirect is the choice of D2 and not a promise.
+
 The test reads the declared URL map in both environments: no default names a bucket, every path rule names a directory, and `/cdn/*` goes to the image bucket. The pathMatcher's default answers the root and every path without a rule, and the top-level default answers another `Host` header.
 
 ### D4: No preview, no approval before archive
