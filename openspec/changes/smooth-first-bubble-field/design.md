@@ -145,6 +145,11 @@ The check also sent one event that measures nothing about the app (07:47:10 UTC,
 
 Not observed in production: a first start after a release while the previous release's worker is in control. No device held v1.214.6's worker when v1.215.0 went out. The test "First start after a release" covers it.
 
+**Scenarios verified by measurement.** Frame intervals depend on the GPU and the load of the computer, so no CI test can hold these two bounds:
+
+- @spec-manual components/infrastructure/fan/web/route/discovery "Frame budget holds" -- measured with `frontend/scripts/measure-discovery-frames.ts` on the frame reference setup without CPU throttling, 2026-12-29: median of 10 rounds, none discarded, 95th-percentile interval 17.0 ms (bound 34 ms; `main` before the change 50.1 ms)
+- @spec-manual components/infrastructure/fan/web/route/discovery "Fifty artists arrive at once" -- measured in the same rounds: all 50 names readable after a median of 387 ms (bound 600 ms)
+
 ## Risks / Trade-offs
 
 - [On a slow phone the names take longer than half a second, because the worker is slow too] → `first_name_ms` and `all_names_ms` of `perf.discovery_reveal`, now with the release version, show it before and after. Today the same phone would stand still for that time.
