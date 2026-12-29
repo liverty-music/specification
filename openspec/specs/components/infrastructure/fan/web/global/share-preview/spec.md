@@ -7,11 +7,15 @@ The share preview is the bottom sheet that shows a fan the two live lineup image
 
 ### Requirement: The fan sees an image before posting it
 
-The share preview SHALL show each image exactly as it will be posted, with a text alternative that names what the image is. While the images are being made it SHALL show a placeholder of the same shape, and its share button SHALL be disabled. Until it has read that there are images, it SHALL show one low placeholder, no image's shape and no share button, so that a sheet with nothing to show never rises and drops back. When an image cannot be made, it SHALL say so and offer to try again. Opening or closing the preview SHALL send no image anywhere.
+The share preview SHALL show each image exactly as it will be posted, with a text alternative that names what the image is. Opening or closing the preview SHALL send no image anywhere.
 
 #### Scenario: Look before posting
 - **WHEN** a fan opens the preview from Timetable
 - **THEN** the sheet shows the two live lineup images, and pressing share hands over the same images as shown
+
+### Requirement: The share preview says when the images are not ready or cannot be made
+
+While the images are being made the share preview SHALL show a placeholder of the same shape, and its share button SHALL be disabled. Until it has read that there are images, it SHALL show one low placeholder, no image's shape and no share button, so that a sheet with nothing to show never rises and drops back. When an image cannot be made, it SHALL say so and offer to try again.
 
 #### Scenario: Nothing to show yet
 - **WHEN** a fan opens the preview and what it shows has not been read yet
@@ -35,15 +39,19 @@ Each of the two images SHALL be selectable on its own, the first SHALL be select
 
 ### Requirement: The chosen images are handed to the device
 
-The share button SHALL hand the chosen images, the share's hashtag as text (`#2027年参戦予定` with the year in question; the images themselves carry no hashtag), and the Welcome address carrying the share's campaign values (stories/recommend-liverty-music-to-a-friend) to the device's share sheet in one share. Where the browser cannot share files, every chosen image SHALL be downloaded instead. The preview SHALL close after a share completes or the images are downloaded, and SHALL stay open with its selection when the fan cancels. When the share fails, the app SHALL show an error snack and the preview SHALL stay open.
-
-#### Scenario: Cancelled
-- **WHEN** the fan closes the device's share sheet without posting
-- **THEN** the preview is still open with the same selection
+The share button SHALL hand the chosen images, the share's hashtag as text (`#2027年参戦予定` with the year in question; the images themselves carry no hashtag), and the Welcome address carrying the share's campaign values (stories/recommend-liverty-music-to-a-friend) to the device's share sheet in one share. Where the browser cannot share files, every chosen image SHALL be downloaded instead.
 
 #### Scenario: Browser that cannot share files
 - **WHEN** a fan with both live lineup images selected presses share in a desktop browser that cannot share files
 - **THEN** both images are downloaded and the preview closes
+
+### Requirement: The share preview closes after a share or download and stays open otherwise
+
+The share preview SHALL close after a share completes or the images are downloaded, and SHALL stay open with its selection when the fan cancels. When the share fails, the app SHALL show an error snack and the preview SHALL stay open.
+
+#### Scenario: Cancelled
+- **WHEN** the fan closes the device's share sheet without posting
+- **THEN** the preview is still open with the same selection
 
 ### Requirement: An image tells nothing private
 
