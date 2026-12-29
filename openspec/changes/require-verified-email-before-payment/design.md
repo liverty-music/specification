@@ -120,7 +120,7 @@ The notice to the old address follows the OWASP Authentication Cheat Sheet, "Cha
 | the address the code went to, the time until 「コードを再送」 | `EmailVerification.email`, `.create_time` (Create, Get) |
 | the current address, verified or not | `User.email`, `User.email_verified` (UserService.Get, Confirm) |
 
-`profile.email` and `emailVerified` of the sign-in token are no longer read: a token keeps the old address until it is renewed.
+`profile.email` and `emailVerified` of the sign-in token are no longer read: a token keeps the old address until it is renewed. One read of `profile.email` stays: at the first load of a new identity the app sends it to `UserService.Create`, which ignores it and takes the address from the sign-in identity, but still requires a well-formed one in the request. The verification of task 5.4 excludes that read; making `CreateRequest.email` optional would remove it.
 
 The code field is one `<input inputmode="numeric" autocomplete="one-time-code">`, not six boxes, so paste, autofill and screen readers work.
 
@@ -171,6 +171,14 @@ Emitted by the frontend, added to `docs/analytics/event-catalog.md` first. None 
 | `email_verification.opened` | the sheet opens | `source`: `sign_up`, `payment` or `settings` |
 | `email_verification.dismissed` | it closes without verifying | `source`, `step`: `code` or `address` |
 | `email_verification.verified` | an address is verified | `source`, `is_change` |
+
+### Frontend tests of the stories
+
+`stories/change-email-address` is tested end to end in the fan app for "Changed", "Never confirmed" and "Address with an account"; "Not the fan" is about the two emails, which only the backend sends. Every scenario of `stories/verify-email-address` but "Stranger at the mistyped address" (backend) starts at sign-up or at a payment, so it waits for tasks 5.2 and 5.3.
+
+### Another change that names the removed screen
+
+The open change `prepare-fan-web-for-public-launch` exempts "email verification" from the entrance screen of `components/infrastructure/fan/web/global/browser-handoff` and has the scenario "Email verification link inside an in-app browser". The screen is gone with task 5.4, so that change drops both before it is archived.
 
 ### Preview
 
