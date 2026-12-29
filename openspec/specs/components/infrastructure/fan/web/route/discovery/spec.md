@@ -111,7 +111,7 @@ Each search result item SHALL use the entire row as the interactive tap area, re
 ---
 
 ### Requirement: Physics-Based Bubble Animation
-The system SHALL implement smooth, natural bubble movement using physics simulation. Its frame bounds are measured on the frame reference setup: desktop Chrome with GPU rendering, device emulation at a 412 × 1,200 px viewport (where the field shows 50 bubbles) and 4x CPU throttling, on a guest's field of 50 artists, on a computer on mains power. The bounds hold with motion enabled; decorative animations elsewhere on the screen count toward them.
+The system SHALL implement smooth, natural bubble movement using physics simulation. Its frame bounds are measured on the frame reference setup: desktop Chrome with GPU rendering, device emulation at a 412 × 1,200 px viewport (where the field shows 50 bubbles) and 4x CPU throttling, on a guest's field of 50 artists, on a computer on mains power, with motion enabled and the decorative animations elsewhere on the screen running, which count toward the bounds.
 
 #### Scenario: Realistic bubble physics
 - **WHEN** artist bubbles are displayed
