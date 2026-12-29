@@ -6,4 +6,4 @@
 
 ## 2. Close-out (specification)
 
-- [ ] 2.1 Before the archive, merge `origin/main`; if `require-verified-email-before-payment` archived first, rebuild this change's Brand Expression Registry delta from the new main spec without the About row; verify `openspec validate remove-fan-about-screen --strict` passes and that neither `openspec/specs` after the archive nor an unarchived change's delta lists `nav.about`
+- [x] 2.1 Before the archive, merge `origin/main`; if `require-verified-email-before-payment` archived first, rebuild this change's Brand Expression Registry delta from the new main spec without the About row; verify `openspec validate remove-fan-about-screen --strict` passes and that neither `openspec/specs` after the archive nor an unarchived change's delta lists `nav.about`
