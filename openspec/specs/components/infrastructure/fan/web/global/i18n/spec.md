@@ -14,12 +14,10 @@ This requirement makes the selector's data source explicit: prior to this change
 
 #### Scenario: Resetting guest state does not change the rendered locale
 
-- **WHEN** anonymous guest state is reset (e.g. on tapping Login, before sign-in begins)
-- **THEN** the guest home and per-page help-seen flags SHALL be cleared
+- **WHEN** a sign-in or sign-up completes and the guest state is reset
+- **THEN** the guest home and the record of shown hype snacks SHALL be cleared
 - **AND** `localStorage['language']` SHALL be left intact
 - **AND** the rendered locale SHALL NOT change as a result of the reset
-
----
 
 ### Requirement: No second key shadows the anonymous locale
 

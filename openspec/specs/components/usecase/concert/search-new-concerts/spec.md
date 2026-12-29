@@ -137,8 +137,8 @@ Before starting the background search, SearchNewConcerts SHALL restart the Artis
 
 ### Requirement: The background search records how it ended
 
-The background search SHALL set the status when it ends:
-- **failed** when Concert.Search, or a read an attempt makes between the check and that call, fails with an error other than Unavailable or DeadlineExceeded; when CreateFromDiscovered cannot be started; or when no further attempt may call Concert.Search within 20 hours of the search time because it is still failing with Unavailable or DeadlineExceeded or has not been called yet;
+The background search SHALL set the status when it ends, unless a failed check read or a replaced search ends it:
+- **failed** when Concert.Search, or a read an attempt makes after its check and before that call, fails with an error other than Unavailable or DeadlineExceeded; when CreateFromDiscovered cannot be started; or when no further attempt may call Concert.Search within 20 hours of the search time because it keeps failing with those or was not called;
 - **completed** otherwise.
 
 #### Scenario: External search fails
@@ -308,11 +308,15 @@ When an attempt of a background search reads the Artist again before calling Con
 
 ### Requirement: A failed check read is tried again or fails the background search
 
-When the representation check itself fails, an attempt of a background search SHALL NOT call Concert.Search; it is tried again when the failure is Unavailable or DeadlineExceeded. When the read of the ConcertSearch or of the Artist fails for another reason than there being no ConcertSearch, it SHALL be tried again if the failure is Unavailable or DeadlineExceeded; any other failure SHALL fail the background search itself, leaving the ConcertSearch unchanged, for an admin to resolve.
+An attempt's check reads the ConcertSearch, the Artist and whether an active Organizer represents it. When one of these reads fails, other than because there is no ConcertSearch, the attempt SHALL NOT call Concert.Search. The check SHALL be tried again when the failure is Unavailable or DeadlineExceeded; any other failure SHALL fail the background search itself, leaving the ConcertSearch unchanged, for an admin to resolve.
 
 #### Scenario: Artist read fails for good
 - **WHEN** an attempt's read of the Artist fails with Internal
 - **THEN** the background search fails and the ConcertSearch is unchanged
+
+#### Scenario: Representation check fails for good
+- **WHEN** an attempt's representation check fails with Internal
+- **THEN** the attempt does not call Concert.Search, the background search fails and the ConcertSearch is unchanged
 
 ### Requirement: The search runs in the background, at most 8 starting a minute
 
