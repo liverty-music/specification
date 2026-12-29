@@ -79,10 +79,11 @@ Without throttling the artists follow the first ghost at about the same distance
 
 ### 6. Events name the release, and the frame event carries the entrance
 
-- `release_version` is registered next to `display_mode` in `registerAppState()`, from `releaseVersion` of the app config, so every event of the page carries it. Putting it on `perf.discovery_frames` alone would leave the same question open for every other event.
+- `release_version` is added to every event of the page in `before_send`, from `releaseVersion` of the app config. It is not a super property next to `display_mode`: a super property is stored on the device, so after a rollback the older build would keep stating the newer release. Putting it on `perf.discovery_frames` alone would leave the same question open for every other event.
   - Found on 2026-12-29: a local build is not without a release version yet. The frontend's `public/config.json` sets `releaseVersion` to `dev`, and so does the dev overlay's `fan-web-configmap.yaml`. Task 3.1 has to keep `dev` out of the events too, or "Local build" holds only in a test that removes the key.
   - Done by removing the key from `public/config.json`. The dev overlay keeps `dev`: it is that deployment's label, as Settings shows it.
-- After the fan turns analytics on again, the release is registered before `opt_in_capturing()`, which sends `$opt_in` and a page view still owed at once.
+- After the fan turns analytics on again, `display_mode` is registered before `opt_in_capturing()`, which sends `$opt_in` and a page view still owed at once.
+  - Known limit, older than this change: the service worker serves its kept copy of `/config.json` first. On the first start after a release, while the old worker still controls the page, the new code reads the previous release's config, so those events and Settings state the previous release.
 - `perf.discovery_frames` (emitted by the frontend) gets `entrance_frames`, `entrance_p95_ms` and `entrance_longest_ms`, over the 2.2 s after the first bubble is drawn. They are absent when no field bled in, or when the visit ended or the field was paused earlier.
 
 ### Preview
