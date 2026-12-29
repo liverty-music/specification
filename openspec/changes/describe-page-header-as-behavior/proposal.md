@@ -24,7 +24,7 @@ None.
 
 ### Modified Capabilities
 
-- `components/infrastructure/fan/web/global/page-header`: one requirement renamed, three modified, five removed.
+- `components/infrastructure/fan/web/global/page-header`: one requirement renamed, three modified, six removed.
 
 ## Impact
 
