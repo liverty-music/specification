@@ -286,6 +286,11 @@ Welcome keeps their follows, which are merged into the account.
 - **WHEN** the user signs out
 - **THEN** the device holds no guest follows and no guest home area
 
+#### Scenario: Account switch over a lapsed session drops the guest data
+
+- **WHEN** the device holds guest follows and a guest home area, and an account signs in over the lapsed session of another account
+- **THEN** both are removed, and neither reaches the account that signed in
+
 #### Scenario: Home area left by a failed sign-in is gone after sign-out
 
 - **WHEN** a guest with a home area signs in, their account cannot be loaded, and
