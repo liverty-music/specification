@@ -33,3 +33,11 @@ The normalization of a listed venue name SHALL also replace each CJK radical cha
 #### Scenario: Radical without an equivalent
 - **WHEN** the listed venue name holds the radical U+2E80, for which Unicode gives no equivalent ideograph
 - **THEN** the normalized name still holds it
+
+### Requirement: A name of middle dots only is missing
+
+The normalization of a listed venue name SHALL give an empty name, and so treat it as missing, for a name that holds nothing but middle-dot variants and whitespace. "Same listed venue" ignores both, so such a name identifies no venue.
+
+#### Scenario: Name of middle dots only is missing
+- **WHEN** the listed venue name is "・ ・"
+- **THEN** the normalized name is empty and the name is treated as missing
