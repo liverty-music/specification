@@ -8,7 +8,7 @@ How long a run of a scheduled backend job may take, and when an admin is told th
 
 ### Requirement: Every run of a scheduled job has a time limit
 
-Every scheduled backend job SHALL have a time limit of at most 4 hours for each of its runs. A run that is still working when the time limit of its job passes SHALL be stopped, because while it lasts the next run of the same job does not start.
+Every scheduled backend job SHALL have a time limit of at most 4 hours for each of its runs. A run that is still working when the time limit of its job passes SHALL be stopped.
 
 #### Scenario: Run that never finishes
 
