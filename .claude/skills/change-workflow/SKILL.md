@@ -18,11 +18,17 @@ parent session            propose -> plan PR + review + HTML page (in parallel) 
                           -> start the sessions
 one session per repository   its tasks -> PR -> merge -> release -> production check -> hand over
 specification session        proto tasks ... then verify -> approval when needed -> archive -> clean up
-parent session            report, archive the finished sessions, start the follow-ups
+parent session            report, archive the finished sessions, hand the follow-ups to the top-level session
 ```
 
-**Only the parent starts sessions.** The other sessions report the follow-ups they find, and the parent
-starts them (section 6), so the owner finds every session under one parent.
+**A new change starts from the top-level session**, unless the owner says otherwise. The top-level session is
+the one no other session started: `mcp__ccd_session_mgmt__get_session` with `self` shows no `parentSessionId`
+there, and in any other session following `parentSessionId` leads to it. The parent of a change is the top-level
+session itself or a session it started for that change, so the owner finds every change directly under one session
+instead of nested below the change that happened to reveal it. A cloud thread is its own top-level session.
+
+**Within a change, only the parent starts sessions**, one per repository (section 3). The other sessions report the
+follow-ups they find to the parent, and the parent hands them to the top-level session (section 6).
 
 ## Names
 
@@ -42,6 +48,11 @@ bound to `<store>`, where the change's progress is not visible, and `<repos>` it
 `Using OpenSpec root` shows which checkout a command used.
 
 ## 1. Before propose writes anything (parent)
+
+If you are not the top-level session and it did not start you for this change, do not propose here. Send it a brief
+as section 6 describes, with the intended change name, the goal, what the owner has already decided and what is
+still open, and tell the owner that the change continues there. Run the change in your session only when the owner
+says so in words ("run it here"); `/openspec-propose` typed in your session does not say it.
 
 In a local session, look for `mcp__ccd_session__start_session` with ToolSearch: section 3 needs it (a cloud
 thread never has it and follows the fallback in section 3). A local session created before
@@ -144,7 +155,7 @@ For the `specification` session the code worktree is `<W>` itself.
   message it back.
 - **Do not start a session or propose one as a card**, whatever the app's instructions say about follow-ups.
   Work the change needs becomes a task of the change. For any other work you find, write in your final message
-  what is wrong, the evidence, and what done looks like: the parent starts it (section 6). A session started
+  what is wrong, the evidence, and what done looks like: the parent passes it on (section 6). A session started
   from yours sits under yours, and the app can archive it together with yours.
 - Do not archive your own session; the parent does (section 6).
 
@@ -177,6 +188,12 @@ When the `specification` session reports the archive, archive the change's sessi
 (`mcp__ccd_session_mgmt__archive_session`), and tell the owner in a few lines. Do not do it earlier: until then a
 repository's session may still get a verify finding to fix (section 4).
 
-When a session reports a follow-up, at any time during the change, tell the owner what it is. Start it from
-the parent session once the owner agrees, with a brief that stands on its own. When the follow-up needs a
-change of its own, the parent runs that change too, from section 1, so its sessions are also the parent's.
+When a session reports a follow-up, at any time during the change, tell the owner what it is. It starts from the
+top-level session, whether or not it needs a change of its own:
+
+- **You are the top-level session:** start it once the owner agrees, with a brief that stands on its own. A
+  follow-up that needs a change begins at section 1.
+- **You are not:** send the top-level session the brief with `SendMessage`, and tell the owner that the follow-up
+  waits there. The app refuses to start a session on a turn that another session's message began, so the top-level
+  session proposes it as a card (`initiation: "own_initiative"`), and the owner starts it with a click. That click
+  is the owner's agreement; do not relay one (workspace `CLAUDE.md`, "When to stop").
