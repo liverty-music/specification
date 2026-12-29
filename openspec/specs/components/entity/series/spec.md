@@ -159,7 +159,7 @@ When the removal of Events leaves a Series with no Event, the Series SHALL be re
 
 ### Requirement: Same tour title
 
-Two Series titles SHALL be the same tour title when they are equal once full-width and half-width forms are folded to one form (a half-width katakana with a voicing mark becoming the one voiced katakana), the case of Latin-script letters is ignored, and every character that is neither a letter nor a number (spaces, punctuation, quotation marks, symbols) is removed. Numbers of every form, such as Roman or circled numerals, SHALL be kept as they are. No other rule, such as a year, a numeral or a word that differs, SHALL make two titles the same.
+Two Series titles SHALL be the same tour title when they are equal once full-width and half-width forms are folded to one form (a half-width katakana and its voicing mark become one katakana), CJK radicals are replaced by their ideographs (see Venue, "CJK radicals in a listed venue name"), the case of Latin-script letters is ignored, and every character that is neither a letter nor a number is removed. Numbers of every form SHALL be kept as they are. No other rule SHALL make two titles the same.
 
 #### Scenario: Quotation marks and case differ
 
@@ -200,3 +200,8 @@ Two Series titles SHALL be the same tour title when they are equal once full-wid
 
 - **WHEN** one title is "ARENA TOUR 2026" and the other is "ARENA TOUR 2027"
 - **THEN** they are not the same tour title
+
+#### Scenario: CJK radical in one title
+
+- **WHEN** one title is "⾳楽の⽉" with the radicals U+2FB3 and U+2F49 and the other is "音楽の月" with the ideographs
+- **THEN** they are the same tour title

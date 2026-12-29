@@ -2,7 +2,7 @@ Each code task lands its tests, one per scenario of the specs it names, marked w
 
 ## 1. backend: answer the two open questions
 
-- [ ] 1.1 Run Zitadel v4.23.2 in a local container and change a passkey user's username and email with `UpdateUser`. Record in design.md whether the session, the access token and the refresh token still work, whether the old name signs in nobody, and that Zitadel sent no email. Record too that the ID token of a sign-up requested with `max_age` carries `auth_time` (design decision 5). If the session ends, stop and ask the owner (design, Risks).
+- [x] 1.1 Run Zitadel v4.23.2 in a local container and change a passkey user's username and email with `UpdateUser`. Record in design.md whether the session, the access token and the refresh token still work, whether the old name signs in nobody, and that Zitadel sent no email. Record too that the ID token of a sign-up requested with `max_age` carries `auth_time` (design decision 5). If the session ends, stop and ask the owner (design, Risks).
 - [ ] 1.2 On the same container, send an assertion created on another listed origin and record that Zitadel refuses it. Serve `/.well-known/webauthn` for a test RP ID and call `signalCurrentUserDetails` from another origin in Chrome; record whether the passkey is renamed. Decide where the call lives (design decision 8).
 
 ## 2. specification: add the RPCs and the analytics events
@@ -51,7 +51,7 @@ Each code task lands its tests, one per scenario of the specs it names, marked w
 
 - [ ] 7.1 backend: after a read-only check that no run of `verify-user-email`, `send-verification` or `reissue-email-verification` is left, remove them, their `app.start_` functions, `UserService.ResendEmailVerification` and `VerifyEmail`, the identity service's verification procedures and its fan API listener. Release. Verify read-only that the fan API and the identity service run it.
 - [ ] 7.2 cloud-provisioning: after 7.1, remove the fan API's `IDENTITY_SERVICE_URL` (stable and candidate) and the network rule and port 9102 of the identity service. Verify in production that a connection from the fan API to the identity service fails, and that the worker's still works.
-- [ ] 7.3 cloud-provisioning: runbooks. In `support-email.md`, what to do when a fan writes that they did not change their address (find the previous one, move the account back, remove unknown passkeys). In `workflow-needs-admin.md`, `apply-email-change` ending with AlreadyExists. Verify that every read-only query in them runs against production.
+- [ ] 7.3 cloud-provisioning: runbooks. In `support-email.md`, what to do when a fan writes that they did not change their address (find the previous one, move the account back, remove unknown passkeys). In `workflow-needs-admin.md`, `apply-email-change` ending before the sign-in name is set (AlreadyExists, another failure, or 24 hours of Unavailable). Verify that every read-only query in them runs against production.
 - [ ] 7.4 frontend: update the generated package to the version of 6.1. Verify that the build has no use of the removed calls.
 
 ## 8. specification: Purposes and documents
