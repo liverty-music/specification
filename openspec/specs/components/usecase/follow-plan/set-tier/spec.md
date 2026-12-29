@@ -7,11 +7,7 @@ FollowPlanUseCase.SetTier moves a paying fan to another tier: a bigger one at on
 
 ### Requirement: SetTier changes a paid subscription
 
-SetTier SHALL read the fan's FollowPlan (FollowPlan.GetByUserID) and fail with FailedPrecondition when the fan has none or its tier is LiveHouse, because a LiveHouse fan pays through Subscribe. A quote time MAY be given, the one of the quote the fan confirmed; for a change to a bigger tier SetTier SHALL fail with Aborted, changing nothing, when it is in the future or more than an hour old, because the time decides the amount charged and a later one would charge less. Other changes charge nothing and ignore it.
-
-It SHALL then make the change and bring the FollowPlan up to date: read the subscription (FollowPlan.GetSubscription), failing with NotFound when it has ended and with FailedPrecondition when it is not paid yet, change it (FollowPlan.ChangeSubscription, with the quote time when one is given) from the tier the payment provider holds, which the FollowPlan follows only after Sync, to the requested one, and run Sync for the subscription. When the change succeeded and Sync fails for good, SetTier SHALL still succeed, because the change is made; the payment provider's next notice about the subscription runs Sync again. Changes and Syncs of one subscription SHALL run one after the other. A refusal of the change SHALL be returned with its own code.
-
-A change that started SHALL run to its end when the caller is gone, and a step that fails temporarily SHALL be tried again; a change made again after it succeeded SHALL charge nothing. When it has not ended 8 seconds after SetTier began to wait for it, SetTier SHALL fail with Unavailable while the change goes on.
+SetTier SHALL then make the change and bring the FollowPlan up to date: read the subscription (FollowPlan.GetSubscription), failing with NotFound when it has ended and with FailedPrecondition when it is not paid yet, change it (FollowPlan.ChangeSubscription, with the quote time when one is given) from the tier the payment provider holds, which the FollowPlan follows only after Sync, to the requested one, and run Sync for the subscription.
 
 #### Scenario: Upgrade
 
@@ -23,10 +19,23 @@ A change that started SHALL run to its end when the caller is gone, and a step t
 - **WHEN** a fan at Arena calls SetTier with LiveHouse
 - **THEN** the subscription is scheduled to end with the period, and when SetTier answers, the fan's FollowPlan is at Arena with next tier LiveHouse
 
+#### Scenario: Card declined on upgrade
+
+- **WHEN** a fan at Hall calls SetTier with Arena and the card is declined
+- **THEN** SetTier returns the FollowPlan at Hall and the payment secret
+
+### Requirement: SetTier refuses a fan who has no paid tier
+
+SetTier SHALL read the fan's FollowPlan (FollowPlan.GetByUserID) and fail with FailedPrecondition when the fan has none or its tier is LiveHouse, because a LiveHouse fan pays through Subscribe.
+
 #### Scenario: LiveHouse fan
 
 - **WHEN** a fan at LiveHouse calls SetTier with Hall
 - **THEN** SetTier fails with FailedPrecondition and nothing is changed
+
+### Requirement: An upgrade with a stale or future quote time is aborted
+
+A quote time MAY be given to SetTier, the one of the quote the fan confirmed; for a change to a bigger tier SetTier SHALL fail with Aborted, changing nothing, when it is in the future or more than an hour old, because the time decides the amount charged and a later one would charge less. Other changes charge nothing and ignore it.
 
 #### Scenario: Quote time in the future
 
@@ -38,18 +47,30 @@ A change that started SHALL run to its end when the caller is gone, and a step t
 - **WHEN** a fan at Hall calls SetTier with Arena and a quote time from two hours ago
 - **THEN** SetTier fails with Aborted and the fan stays at Hall
 
-#### Scenario: Card declined on upgrade
+### Requirement: A refused change keeps its code and a failed Sync does not fail SetTier
 
-- **WHEN** a fan at Hall calls SetTier with Arena and the card is declined
-- **THEN** SetTier returns the FollowPlan at Hall and the payment secret
+When the change of the subscription succeeded and Sync fails for good, SetTier SHALL still succeed, because the change is made; the payment provider's next notice about the subscription runs Sync again. A refusal of the change SHALL be returned with its own code.
 
-#### Scenario: Server stops after the charge
-- **WHEN** the fan's card was charged for Arena and the process stops before the FollowPlan is stored
-- **THEN** once the process runs again the FollowPlan is at Arena and the fan was charged once
+#### Scenario: Sync fails after the change
+
+- **WHEN** a fan at Hall calls SetTier with Arena, the change succeeds and Sync fails for good
+- **THEN** SetTier succeeds
+
+### Requirement: Changes and Syncs of one subscription run one after the other
+
+Changes and Syncs of one subscription SHALL run one after the other.
 
 #### Scenario: Two changes at the same time
 - **WHEN** a fan at Hall asks for Arena on one device and for LiveHouse on another at the same moment
 - **THEN** one change is made after the other, and the FollowPlan ends as the payment provider's subscription is after the second
+
+### Requirement: A started change runs to its end when the caller is gone
+
+A change that SetTier started SHALL run to its end when the caller is gone, and a step that fails temporarily SHALL be tried again; a change made again after it succeeded SHALL charge nothing. When it has not ended 8 seconds after SetTier began to wait for it, SetTier SHALL fail with Unavailable while the change goes on.
+
+#### Scenario: Server stops after the charge
+- **WHEN** the fan's card was charged for Arena and the process stops before the FollowPlan is stored
+- **THEN** once the process runs again the FollowPlan is at Arena and the fan was charged once
 
 ### Requirement: SetTier hands an unpaid upgrade to the fan's app
 

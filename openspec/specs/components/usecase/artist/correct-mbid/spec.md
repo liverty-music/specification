@@ -18,7 +18,7 @@ UC->>Artist: UpdateMBID "the canonical MBID, name and activity status, Verified"
 ## Requirements
 
 ### Requirement: CorrectMBID gives the artist the right person's identity
-ArtistUseCase.CorrectMBID SHALL take an artist id and an MBID, read the artist, look the MBID up with Artist.GetArtist, and store with one Artist.UpdateMBID the MBID the catalog returned for it (the canonical MBID, which differs from the given one when the catalog redirects a merged MBID) with the catalog's name (when not empty; otherwise the current name) and activity status; UpdateMBID marks the artist Verified and keeps its listening_mbid. It SHALL return the corrected artist. It SHALL look the MBID up before changing anything, so an MBID the catalog does not know stores nothing. It is how an admin resolves an Ambiguous artist, whatever the artist's mbid_status.
+ArtistUseCase.CorrectMBID SHALL take an artist id and an MBID, read the artist, look the MBID up with Artist.GetArtist, and store with one Artist.UpdateMBID the MBID the catalog returned for it (the canonical MBID, which differs from the given one when the catalog redirects a merged MBID) with the catalog's name (when not empty; otherwise the current name) and activity status; UpdateMBID marks the artist Verified and keeps its listening_mbid. It SHALL return the corrected artist.
 
 #### Scenario: Namesake corrected
 - **WHEN** an Ambiguous artist registered with a namesake's MBID is corrected with the MBID of the right person
@@ -28,13 +28,16 @@ ArtistUseCase.CorrectMBID SHALL take an artist id and an MBID, read the artist, 
 - **WHEN** the catalog answers the given MBID with another, canonical MBID
 - **THEN** the artist's mbid becomes the canonical one, and another artist having the canonical MBID fails the correction with AlreadyExists
 
-#### Scenario: Catalog does not know the MBID
-- **WHEN** Artist.GetArtist fails with NotFound for the given MBID
-- **THEN** CorrectMBID fails with NotFound and the artist is unchanged
-
 #### Scenario: Same MBID again
 - **WHEN** CorrectMBID is called for an Ambiguous artist with its current mbid
 - **THEN** the artist keeps its images and official site, becomes Verified, and the catalog's name and activity status are adopted again
+
+### Requirement: CorrectMBID looks the MBID up before changing anything
+ArtistUseCase.CorrectMBID SHALL look the MBID up before changing anything, so an MBID the catalog does not know stores nothing. It is how an admin resolves an Ambiguous artist, whatever the artist's mbid_status.
+
+#### Scenario: Catalog does not know the MBID
+- **WHEN** Artist.GetArtist fails with NotFound for the given MBID
+- **THEN** CorrectMBID fails with NotFound and the artist is unchanged
 
 ### Requirement: CorrectMBID fails without a partial change
 ArtistUseCase.CorrectMBID SHALL fail with InvalidArgument for an MBID that is not 36 characters, with NotFound when no artist has the id, with AlreadyExists when another artist has the MBID, and with the error of Artist.GetArtist or Artist.UpdateMBID, leaving the artist unchanged in every case.
