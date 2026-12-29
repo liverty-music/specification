@@ -37,6 +37,11 @@ A fan who left the sign-up at any point before the passkey was registered SHALL 
 
 A fan whose address is not verified, because they signed up before the code was part of the sign-up, SHALL be able to verify it from Settings with a 6-digit code. Until then a payment and a passkey recovery SHALL be refused. The payment provider SHALL never hold an address nobody verified.
 
+#### Scenario: Stranger at the mistyped address
+
+- **WHEN** a stranger receives the code sent to the mistyped address of such a fan and asks for a passkey recovery link for it
+- **THEN** the address stays unverified and no link is sent
+
 #### Scenario: Verified from Settings
 
 - **WHEN** such a fan taps 「確認する」 in Settings and types the code from the email

@@ -20,21 +20,21 @@ Create SHALL send no email and SHALL start none. The address was confirmed durin
 - **WHEN** User.Create fails with Unavailable because the new User cannot be announced
 - **THEN** Create fails with Unavailable and no User is stored
 
-### Requirement: A new User takes the verified state from the sign-up
+### Requirement: A new User takes the verified state it is given
 
-Create SHALL store whether the new User's email is verified as the caller's sign-in token states it for that address. A token that does not state it SHALL count as not verified. For an existing User, Create SHALL leave the verified state as it is.
+Create SHALL also take whether the email was verified during the sign-up, and SHALL store it with a new User. For an existing User, Create SHALL leave the verified state as it is.
 
 #### Scenario: Confirmed during sign-up
 
-- **WHEN** Create stores a new User and the sign-in token says the email is verified
+- **WHEN** Create stores a new User whose email is given as verified
 - **THEN** the returned User's email is verified
 
-#### Scenario: Token does not say
+#### Scenario: Not confirmed during sign-up
 
-- **WHEN** Create stores a new User and the sign-in token says nothing about the email being verified
+- **WHEN** Create stores a new User whose email is given as not verified
 - **THEN** the returned User's email is not verified
 
 #### Scenario: Existing User
 
-- **WHEN** Create is called for a registered identity whose User's email is not verified, with a token that says it is
+- **WHEN** Create is called for a registered identity whose User's email is not verified, with the email given as verified
 - **THEN** the returned User's email is not verified

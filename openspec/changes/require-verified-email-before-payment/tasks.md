@@ -33,7 +33,7 @@ Each code task lands its tests, one per scenario of the specs it names, marked w
 - [ ] 4.8 Passkey recovery reads the verified state of the User. Verify with one test per scenario of `components/entity/user/send-passkey-registration-link` and `components/usecase/user/send-passkey-recovery-link`, and with a test of `stories/verify-email-address` "Stranger at the mistyped address".
 - [ ] 4.9 The fan API and the worker refuse to start without the key. Verify with one configuration test per process (`components/infrastructure/backend/process/durable-workflows`).
 - [ ] 4.10 Merge (**the migration reaches production at once**) and release. Verify read-only that the migration is applied, that the fan API and the worker run the release, and that the logs show no `workflow needs an admin`.
-- [ ] 4.11 The pre-access-token webhook adds `email_verified`, and `UserService.Create` stores it (design decision 11). Verify with one test per scenario of "A new User takes the verified state from the sign-up", one of the webhook with and without the flag, and release. Verify in production that a throwaway sign-up through the new login gets a verified User.
+- [ ] 4.11 The pre-access-token webhook adds `email_verified`, and `UserService.Create` stores it (design decision 11). Verify with one test per scenario of "A new User takes the verified state it is given" and of "Create takes the verified state from the sign-in token", one per added scenario of the webhook, and release. The tests of v1.207.0 for `components/entity/user` "New User" and "Address verified at the identity provider only" follow the changed scenarios. Verify in production that a throwaway sign-up through the new login gets a verified User.
 
 ## 5. frontend: the sheet, on preview
 

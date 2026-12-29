@@ -1,3 +1,39 @@
+## MODIFIED Requirements
+
+### Requirement: The hosted login offers no way to set a password
+
+No page of the hosted login SHALL let a person set a password on an identity: not on sign-up, when choosing a credential, through a reset code or by changing a password. A page that would do so SHALL show the not-found page, reached by a link or by its address, and a request that reaches the hosted login's server without those pages SHALL be refused. An identity that already has a password SHALL still sign in with it.
+
+#### Scenario: Sign-up offers only a passkey
+
+- **WHEN** a person opens the hosted login's sign-up page from the fan app and fills in their name and email
+- **THEN** the page offers no Password choice, and continuing takes them to the code screen and, after the right code, to passkey registration
+
+#### Scenario: Choosing a credential to set up offers no password
+
+- **WHEN** the hosted login asks a person which credential to set up for their identity
+- **THEN** Passkey is offered and Password is not
+
+#### Scenario: Password pages opened by address
+
+- **WHEN** a person opens the sign-up password step, the set-password page or the change-password page by typing its address, with or without a reset code
+- **THEN** the hosted login shows its not-found page and no password is set
+
+#### Scenario: Password sent to the hosted login without its pages
+
+- **WHEN** a request carrying a new password is sent to the hosted login's server directly, for sign-up, a reset code or a signed-in session, without opening any of its pages
+- **THEN** the hosted login refuses it and no password is set
+
+#### Scenario: No password reset on the password page
+
+- **WHEN** a person reaches the hosted login's password page
+- **THEN** it offers no way to request a password reset
+
+#### Scenario: Existing password still signs in
+
+- **WHEN** an automated end-to-end test fan signs in with their email and password
+- **THEN** sign-in succeeds as before
+
 ## ADDED Requirements
 
 ### Requirement: A passkey sign-in keeps the passkey's name current
