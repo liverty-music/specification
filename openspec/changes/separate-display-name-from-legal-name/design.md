@@ -99,14 +99,15 @@ The people who signed up typed their names into 「姓」 and 「名」. Only Zi
 
 - **A User without a full name** gets `<family name> <given name>`, as in `山田 花子`; when both are written in Latin letters, `<given name> <family name>`.
 - **A User who already has a full name keeps it.** They gave it later, for their tickets. In production 3 of 10 Users have one.
-- **A name that breaks the full name rule** (blank, or over 200 characters) is not moved, and its identity is not overwritten.
+- **A name already `Fan` is no name.** Everyone who signs up after the new login image is live has it in both fields. Both runs skip these identities, so that nobody gets the full name `Fan Fan`.
+- **A User without a full name whose typed name breaks the full name rule** (blank, or over 200 characters) gets none, and the identity is not overwritten, because it holds the only copy.
 
 The fan still confirms the name before it is used: checkout, the lottery entry and the resale entry open with it filled in, and Settings shows it and lets the fan change it. The full name and the phone number are stored independently, so a full name without a phone number is valid.
 
 A one-time backend program does it with the backend's own Zitadel machine user (`ORG_USER_MANAGER` on the product organization), which already reads identities. It has two separate runs, so that the copy is checked before anything is destroyed:
 
 1. **Copy**: writes the full name only where it is absent (`WHERE full_name IS NULL`).
-2. **Overwrite**: sets the three name fields to `Fan`, only for an identity whose User has a full name. The owner approves this run, because it cannot be undone from the current profile.
+2. **Overwrite**: sets the three name fields to `Fan`, only for an identity whose User has a full name, whether copied or given by the fan. The owner approves this run, because it cannot be undone from the current profile.
 
 Both runs can be repeated, and print counts and User ids, never a name. They run after the new login image is live, so that no further name is typed in between. The program is deleted afterwards. An identity without a User has nowhere to move its name to; it is counted, left as it is and reported to the owner.
 
