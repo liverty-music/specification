@@ -4,7 +4,7 @@ Order: cloud-provisioning, then frontend, then specification.
 
 - [x] 1.1 Add the asset store of design.md D3 to `ObjectStorageComponent`, in prod only: a private bucket, a backend bucket with `USE_ORIGIN_HEADERS`, negative caching off and compression `AUTOMATIC`, the reader grant for the load balancer's Google-managed service account, and the URL map path rule `/assets/*`. Grant the `github-actions` service account object create and object read on this bucket only. Verify with a unit test that the path goes to the new bucket, every other path still goes to the image bucket, no other member can write to it, and dev gets no such bucket
 - [x] 1.2 Describe the asset store in `docs/runbooks/prod-image-tag-pinning.md`: what fills it, why a release stops when it cannot, and what a rollout now guarantees ("How a fan never sees a failed request"). Merge
-- [ ] 1.3 Owner step: run the prod `pulumi up`. Verify read-only that `https://cdn.liverty-music.app/assets/none.js` answers 404 and that an existing image under `/cdn/` still loads
+- [x] 1.3 Owner step: run the prod `pulumi up`. Verify read-only that `https://cdn.liverty-music.app/assets/none.js` answers 404 and that an existing image under `/cdn/` still loads
 
 ## 2. frontend: serve and fill (components/infrastructure/fan/web/global/page-delivery, components/infrastructure/fan/web/global/service-worker)
 
