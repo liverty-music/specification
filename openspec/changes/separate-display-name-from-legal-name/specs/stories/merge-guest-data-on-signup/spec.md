@@ -126,3 +126,40 @@ Each action on guest state SHALL have the effect, and come from the origin, that
 | Set home area          | Set home ISO-3166-2 code                                | the area selector, also in Settings |
 | Set display name       | Set the display name, or `null` when it is removed      | the display name sheet  |
 | Clear all guest data   | Reset follows to `[]`, and home and display name to `null` | the merge of a sign-up or a sign-in, or sign-out |
+
+### Requirement: Boot Reconciliation of Unmerged Guest Data
+
+Each store SHALL reconcile leftover guest data, except the home area and the
+display name (each has its own requirement), at application start to heal partial-migration failures, without in-flight retry coordination. A successful
+migration SHALL write a persistent per-account **guest-merge receipt**; the
+receipt — not the mere presence of guest data — SHALL decide whether a
+reconcile migrates, so reverted state is never resurrected.
+
+#### Scenario: Leftover guest data migrated on first authenticated boot
+- **WHEN** the application starts
+- **AND** the user is authenticated
+- **AND** no guest-merge receipt exists for the account
+- **AND** a store finds leftover guest data in localStorage
+- **THEN** the store SHALL run its idempotent migration, then write the
+  per-account receipt (e.g. `guestMerged:<userId>`), then clear the
+  leftover guest data
+
+#### Scenario: Reconciliation does not resurrect reverted state
+- **WHEN** the application starts
+- **AND** a guest-merge receipt already exists for the account
+- **AND** residual guest data is still present (a prior clear failed)
+- **THEN** the store SHALL clear the residual guest data WITHOUT re-running the
+  migration
+- **AND** state the user changed after signup SHALL NOT be resurrected
+
+#### Scenario: Per-item drain for the follow queue
+- **WHEN** the follow store migrates the guest follow queue
+- **THEN** it SHALL remove from `guest.followedArtists` exactly the artists
+  whose migration fully succeeded (`Follow`, and `SetHype` where the fan chose
+  a level), in one write after the migration loop
+- **AND** the leftover queue SHALL therefore contain only items that failed
+- **AND** a subsequent reconcile SHALL retry only those failed items, never
+  re-following an artist the loop migrated
+- **NOTE** The one write replaces a write per artist. A migration cut short
+  before the write (the page closes mid-loop) leaves the whole queue for the
+  next reconcile.
