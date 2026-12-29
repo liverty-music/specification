@@ -8,7 +8,7 @@ Returns the Venue of an admin area that a listed venue name names (Venue, "Same 
 
 ### Requirement: Same listed venue and admin area, both given
 
-GetByListedName SHALL take a listed venue name and an admin area, fail with InvalidArgument when the admin area is empty or the name is missing (see Venue, "Listed venue name normalization"), and return the Venue of that admin area whose listed venue name, or one of whose other listed venue names, names the same venue (see Venue, "Same listed venue"). A Venue whose own listed venue name matches SHALL win over one that matches by another. It SHALL fail with NotFound when there is none.
+GetByListedName SHALL take a listed venue name and an admin area, fail with InvalidArgument when the admin area is empty or the name is missing (see Venue, "When a listed venue name is missing"), and return the Venue of that admin area whose listed venue name, or one of whose other listed venue names, names the same venue (see Venue, "Same listed venue"). A Venue whose own listed venue name matches SHALL win over one that matches by another. It SHALL fail with NotFound when there is none.
 
 #### Scenario: Match
 - **WHEN** a Venue lists "日本武道館" in JP-13 and that pair is given
