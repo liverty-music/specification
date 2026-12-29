@@ -92,9 +92,9 @@ Normalization SHALL remove a leading "〈city〉公演 ＠" prefix, and then a l
 - **WHEN** the listed venue name is "東京文化会館・大ホール"
 - **THEN** the normalized name is "東京文化会館・大ホール"
 
-### Requirement: A blank listed venue name is missing
+### Requirement: When a listed venue name is missing
 
-A listed venue name that is blank after normalization SHALL be treated as missing.
+A listed venue name that is blank after normalization SHALL be treated as missing. This includes a name that normalizes to an empty name because it says the venue is not yet announced (see "A name that says the venue is not yet announced is missing").
 
 #### Scenario: Whitespace-only name is missing
 - **WHEN** the listed venue name is "　 "
