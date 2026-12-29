@@ -76,7 +76,7 @@ Google's SRE book gives the same advice: keep queues short "which results in the
 
 - *Alternative: mark the reads in the proto with `idempotency_level = NO_SIDE_EFFECTS`.* The option also makes the servers accept these calls over HTTP GET, which nobody asked for. The names follow the `rpc-design` rule, and a method with any other name is not resent, so a mistake is on the safe side.
 
-**My Artists.** `my-artists-route.ts` sends a failed `Unfollow` and `SetHype` again at once, on top of the interceptor: up to 8 calls today. Both calls set a state, so they are safe to repeat. The screen keeps its one retry, sent after the same random wait as a read instead of at once: its living spec asks for the retry of a hype level, and this change's delta adds the one of an unfollow. A search of the app on 2026-12-29 found no other retry of a call.
+**My Artists.** `my-artists-route.ts` sends a failed `Unfollow` and `SetHype` again at once, on top of the interceptor: up to 8 calls today. Both calls set a state, so they are safe to repeat. The screen keeps its one retry, sent after the same random wait as a read instead of at once: its living spec asks for the retry of a hype level, and this change's delta adds the one of an unfollow. Because the retry now waits, a later choice for the same artist drops it; otherwise a waiting Away would overwrite the Nearby picked after it. Undo needs no rule: `Unfollow` is sent only after the message with Undo is gone. A search of the app on 2026-12-29 found no other retry of a call.
 
 A 429 without a Connect body, which Cloud Armor will send once it enforces its limit, also reads as Unavailable in Connect-ES. One attempt more is acceptable there.
 
