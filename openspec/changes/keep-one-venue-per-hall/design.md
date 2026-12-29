@@ -52,6 +52,8 @@ The Venue with more Events stays; with equal numbers the older one does.
 | Coliseo GNP Seguros - Zapopan `01a19678-3c44-7e8e-8349-0a053338fbb9`, place `ChIJe9WJIfCuKIQRCDnKc22Z2U0` | Kygo @ Coliseo GNP Seguros - Zapopan `01a26190-ee78-74df-b73e-265683cd91b9`, place `ChIJWYwgNQCvKIQRHbfHlzB8pWM` |
 | BLUE SHELL `01a05c5c-6e60-764d-b1a2-8fa0cc3c7252`, no place | Blue Shell `01a1251d-e9ed-7bad-8782-0eaca65e2807`, no place |
 
+Production was read again on 2026-12-29 after the release of the code (backend v1.206.2), for task 2.1: the sixteen Venues, their place ids and their Events were as above, the names with a radical were the ones counted in Context, and of 970 Venues only the two pairs of Context shared a `ListedVenueKey` within an admin area.
+
 The two Events of 2026-12-02 in Cologne become one: the older keeps its id and takes the start time 21:00 of the newer.
 
 The same migration replaces the radicals in the listed names and names of Venues, the listed names (own, other and draft) of Events, and the listed names of ConcertCandidates, after saving each row to the backup. A name that equals the Venue's or Event's own afterwards is dropped from its other listed names. A ConcertCandidate without a place is identified by its exact name, so a discovery between the release and the migration can stage the same concert again under the normalized name. The migration then deletes the older one and keeps the other, which the later discovery wrote.

@@ -2,9 +2,9 @@ Each code task lands its tests, marked with the scenarios it names.
 
 ## 1. backend: find a Venue under every spelling of its name
 
-- [ ] 1.1 Replace CJK radicals in `NormalizeVenueName` and `tourTitleKey` (design decision 3). Verify with one unit test per scenario of `components/entity/venue` "CJK radicals in a listed venue name" and of "CJK radical in one title" in `components/entity/series`, and with a test that no key of the table is left in a normalized name.
-- [ ] 1.2 Let `GetByListedName` find a Venue by "Same listed venue" (design decision 1). Verify with one repository test per scenario of `components/entity/venue/get-by-listed-name`; "Another letter case matches" fails without the change and passes with it (quote both in the pull request).
-- [ ] 1.3 Run `Create` under the lock of the admin area (design decision 2). Verify with one repository test per scenario of `components/entity/venue/create` "Create is get-or-create"; "Concurrent create under two spellings" runs the two Creates at once against PostgreSQL.
+- [x] 1.1 Replace CJK radicals in `NormalizeVenueName` and `tourTitleKey` (design decision 3). Verify with one unit test per scenario of `components/entity/venue` "CJK radicals in a listed venue name" and of "CJK radical in one title" in `components/entity/series`, and with a test that no key of the table is left in a normalized name.
+- [x] 1.2 Let `GetByListedName` find a Venue by "Same listed venue" (design decision 1). Verify with one repository test per scenario of `components/entity/venue/get-by-listed-name`; "Another letter case matches" fails without the change and passes with it (quote both in the pull request).
+- [x] 1.3 Run `Create` under the lock of the admin area (design decision 2). Verify with one repository test per scenario of `components/entity/venue/create` "Create is get-or-create"; "Concurrent create under two spellings" runs the two Creates at once against PostgreSQL.
 - [ ] 1.4 Merge and release. Read-only in production, verify that the server and the workflow worker run the released image and that the next `search-concerts` runs end with SUCCESS.
 
 ## 2. backend: merge the eight pairs
