@@ -8,7 +8,7 @@ Provides the shared bottom sheet used across the app as the single overlay surfa
 
 ### Requirement: Follow CTA in Concert Sheet
 
-When a signed-in fan views a concert opened from the Concerts view on Discovery, the concert sheet SHALL provide a follow action for artists the fan has not yet followed, placed on the right of the artist name in the sheet's header so that it is seen without scrolling. It SHALL read 「Follow」 in both locales, stand out as the header's only filled button, and change to 「Following」 once the follow is saved. A long artist name SHALL wrap while the button keeps its size. This makes following an artist a natural outcome of finding a concert nearby.
+When a signed-in fan views a concert opened from the Concerts view on Discovery, the concert sheet SHALL provide a follow action for artists the fan has not yet followed, placed on the right of the artist name in the sheet's header so that it is seen without scrolling. This makes following an artist a natural outcome of finding a concert nearby.
 
 #### Scenario: Follow button visible for unfollowed artist in Concerts view context
 
@@ -21,18 +21,6 @@ When a signed-in fan views a concert opened from the Concerts view on Discovery,
 - **WHEN** the user opens the concert sheet for a concert in the timetable
 - **THEN** the follow button SHALL NOT be displayed regardless of follow status
 - **AND** the sheet behavior SHALL be unchanged from the pre-feature state
-
-#### Scenario: Follow action from detail sheet
-
-- **WHEN** the fan taps 「Follow」 in the concert sheet
-- **THEN** `FollowService.Follow` SHALL be called
-- **AND** the button SHALL read 「Following」
-- **AND** the Discovery Orb absorption animation SHALL NOT play (the bubble field and its orb are not shown while the Concerts view is)
-
-#### Scenario: Long artist name
-
-- **WHEN** the concert's artist name does not fit on one line beside the button on a 320 px wide screen
-- **THEN** the name wraps onto more lines and the 「Follow」 button keeps its size and stays on the right of the name
 
 #### Scenario: Follow button absent when artist data is unresolved
 
@@ -52,10 +40,24 @@ When a signed-in fan views a concert opened from the Concerts view on Discovery,
 - **AND** the concert's artist is already followed
 - **THEN** the follow button SHALL NOT be displayed
 
-### Requirement: Bottom Sheet Custom Element
-The system SHALL provide a `<bottom-sheet>` custom element as the single dialog primitive for all overlay content, promoted to the Top Layer via a **non-modal `popover="manual"`** element (NOT `<dialog>.showModal()`), with CSS scroll-snap dismiss via an internal scroll container. The open/closed lifecycle SHALL be driven by an `IntersectionObserver` on the sheet body as the single source of truth: all dismiss paths (swipe, tap-outside, ESC, Android back, programmatic) converge in its callback. Dismissing SHALL be performed by scrolling the container to the closed snap stop; the popover SHALL be hidden (`hidePopover()`) only after the observer confirms the sheet has left the viewport, so the dismiss scroll itself is the (native, momentum-driven, interruptible) close animation. Because a `popover` is non-modal, the CE SHALL manage focus-trap, background `inert`, the Escape key and the platform's close request itself.
+### Requirement: The Follow button's label and state in the concert sheet
 
-The element SHALL take an `owns-history` attribute, `false` by default. A consumer that keeps a history entry of its own for the sheet (one that closes the sheet on `popstate`) SHALL set it to `true`, and no `CloseWatcher` SHALL be held while that sheet is on top, so that each sheet answers the back gesture in exactly one way.
+The concert sheet's follow action SHALL read 「Follow」 in both locales, stand out as the header's only filled button, and change to 「Following」 once the follow is saved. A long artist name SHALL wrap while the button keeps its size.
+
+#### Scenario: Follow action from detail sheet
+
+- **WHEN** the fan taps 「Follow」 in the concert sheet
+- **THEN** `FollowService.Follow` SHALL be called
+- **AND** the button SHALL read 「Following」
+- **AND** the Discovery Orb absorption animation SHALL NOT play (the bubble field and its orb are not shown while the Concerts view is)
+
+#### Scenario: Long artist name
+
+- **WHEN** the concert's artist name does not fit on one line beside the button on a 320 px wide screen
+- **THEN** the name wraps onto more lines and the 「Follow」 button keeps its size and stays on the right of the name
+
+### Requirement: Bottom Sheet Custom Element
+The system SHALL provide a `<bottom-sheet>` custom element as the single dialog primitive for all overlay content, promoted to the Top Layer via a **non-modal `popover="manual"`** element (NOT `<dialog>.showModal()`), with CSS scroll-snap dismiss via an internal scroll container. Because a `popover` is non-modal, the CE SHALL manage focus-trap, background `inert`, the Escape key and the platform's close request itself.
 
 #### Scenario: Basic open/close via bindable
 - **WHEN** `<bottom-sheet open.bind="isOpen">` has `open` set to `true`
@@ -97,12 +99,6 @@ The element SHALL take an `owns-history` attribute, `false` by default. A consum
 - **AND** the app shell's snack bar and every `<confirm-dialog>` SHALL be mounted as such a sibling and carry the attribute: a snack shows above an open sheet and its action must stay pressable, and a confirmation is asked over the sheet
 - **NOTE** A modal `<dialog>` inside an `inert` ancestor is `inert` as well, so a `<confirm-dialog>` mounted beside a sheet (the concert sheet asks a guest to sign up) could not be pressed once Chromium 160 applied the ancestor's `inert` to it. `<confirm-dialog>` sets the attribute on its own host, so no screen has to remember it.
 
-#### Scenario: Background interactive during the close animation
-- **WHEN** the user dismisses the sheet and the close scroll begins
-- **THEN** the CE SHALL lift the background `inert` as soon as the dismiss is underway (not only after the popover is fully hidden)
-- **AND** the user SHALL be able to interact with background content (e.g. tap another concert card) during the close animation without waiting for the sheet to fully close
-- **NOTE** This removes the prior "operation lock", where the modal `<dialog>` `::backdrop` plus `overlay ... allow-discrete` blocked all background pointer events for the entire close animation.
-
 #### Scenario: Layout stability with dynamic sheet content
 - **WHEN** content inside `.sheet-body` changes layout (e.g., a checkbox is checked, an element toggles `display`)
 - **THEN** `.sheet-body` SHALL remain at the bottom of the viewport
@@ -125,6 +121,55 @@ The element SHALL take an `owns-history` attribute, `false` by default. A consum
 - **AND** the dismiss zone SHALL have `scroll-snap-align: var(--_snap-align, start)` (active after the initial-snap animation)
 - **AND** swiping down (physical gesture: finger moves downward, scrollTop decreases) SHALL scroll toward the dismiss zone at the top
 - **AND** `overscroll-behavior: none` SHALL prevent the dismiss swipe from chaining into page scroll
+
+#### Scenario: Non-dismissable mode
+- **WHEN** `dismissable` is `false`
+- **THEN** the popover SHALL be opened with `showPopover()` and the CE SHALL keep the background `inert` for the sheet's whole lifetime (modal-like blocking)
+- **AND** the CE SHALL suppress the Escape close request (the `keydown` Escape handler SHALL NOT close it), and there SHALL be no tap-outside close
+- **AND** `.scroll-area` SHALL have `data-dismissable="false"`
+- **AND** the dismiss zone SHALL remain in the DOM with `aria-hidden="true"` (required for the `initial-snap` animation pattern)
+- **AND** CSS SHALL set `.dismiss-zone` to `scroll-snap-align: none` and `pointer-events: none` via `.scroll-area:not([data-dismissable="true"]) .dismiss-zone`
+- **AND** `.sheet-body` SHALL be the only active snap target, ensuring the sheet body is visible on open
+
+#### Scenario: Dismissable mode with close-request dismiss (ESC / Android back)
+
+- **WHEN** `dismissable` is `true` (default)
+- **THEN** pressing Escape (desktop) SHALL close the sheet, handled by a CE `keydown` listener, which SHALL initiate the scroll-to-closed-stop dismiss, set `open` to `false` and dispatch `sheet-closed`
+
+#### Scenario: Handle bar rendering
+- **WHEN** the sheet is open
+- **THEN** a handle bar (32 px wide, 4 px tall, fully rounded) SHALL be rendered at the top of the sheet body, in the middle of a 48 px tall area
+- **AND** the handle bar SHALL be in the `on-surface-variant` color role
+
+#### Scenario: Sheet body structure
+- **WHEN** the sheet is rendered
+- **THEN** the sheet body (`<section>`) SHALL have the extra-large shape (28 px) on its top corners
+- **AND** its background SHALL be the `surface-container` color role
+- **AND** it SHALL cast the level 1 elevation shadow
+- **AND** it SHALL be at most 640 px wide
+- **AND** `max-block-size` SHALL be `90svh`
+- **AND** overflow-y SHALL be `auto` for scrollable content
+- **AND** `contain` SHALL be `layout` (layout containment boundary — see layout stability scenario)
+
+#### Scenario: Slotted content
+- **WHEN** content is placed inside `<bottom-sheet>`
+- **THEN** it SHALL be projected via `<au-slot>` into the sheet body below the handle bar
+
+#### Scenario: Focus management
+- **WHEN** the sheet opens
+- **THEN** the CE SHALL move focus into the sheet body and trap it there while open (CE-managed, since `popover` provides no native focus trap)
+- **WHEN** the sheet closes
+- **THEN** focus SHALL return to the element that was focused before the sheet opened
+
+#### Scenario: Detach cleanup
+- **WHEN** the CE is detached from the DOM while the sheet is open
+- **THEN** all event listeners and observers (`.dismiss-zone` click, the Escape `keydown` listener and the `IntersectionObserver`) SHALL be removed / disconnected
+- **AND** `hidePopover()` SHALL be called on the popover
+- **AND** any background `inert` applied by the CE SHALL be removed
+- **AND** no memory leaks SHALL occur
+
+### Requirement: An IntersectionObserver drives the bottom sheet's open and closed state
+The `<bottom-sheet>` element's open/closed lifecycle SHALL be driven by an `IntersectionObserver` on the sheet body as the single source of truth: all dismiss paths (swipe, tap-outside, ESC, Android back, programmatic) converge in its callback.
 
 #### Scenario: Responsive swipe-down dismiss detection
 - **WHEN** the user swipes the sheet down so the sheet body scrolls off the viewport (the dismiss zone becomes the settled snap target)
@@ -157,20 +202,6 @@ The element SHALL take an `owns-history` attribute, `false` by default. A consum
 - **THEN** the CE SHALL suppress any dismiss signal, so the sheet cannot close itself before the user interacts
 - **AND** the guard SHALL release once the sheet has settled on `.sheet-body`
 
-#### Scenario: Bounce-back prevention after dismiss-zone snap
-- **WHEN** the user begins a swipe-down dismiss and then reverses direction (scrolls the sheet back up) before it leaves the viewport
-- **THEN** the sheet SHALL settle back to `.sheet-body` and remain open, with no `hidePopover()` call and no `sheet-closed` event
-- **AND** after a genuine dismiss, a subsequent upward page scroll SHALL NOT cause the sheet to reappear
-- **AND** the CE SHALL achieve this WITHOUT setting `pointer-events: none` on `.scroll-area`
-- **NOTE** Because no `close()` is committed mid-gesture and there is no separate opacity/`overlay` fade competing with the scroll, reversing the gesture is honored as ordinary direct manipulation rather than being overridden — eliminating the prior bounce-back defect. (Title retained for spec-delta continuity; the mechanism changes from a pointer-events lock to not committing a premature close.)
-
-#### Scenario: Close animation completes within 160ms
-- **WHEN** the sheet is dismissed by any mechanism (swipe, tap-outside, ESC, Android back, programmatic)
-- **THEN** the visible close SHALL be the scroll of `.scroll-area` to the closed snap stop, coupled with the scroll-driven backdrop fade
-- **AND** `hidePopover()` SHALL be called only after the `IntersectionObserver` confirms the sheet body has left the viewport, so the slide-out is fully visible
-- **AND** the CE SHALL NOT rely on a fixed-duration opacity/`overlay allow-discrete` fade decoupled from the scroll to perform the close
-- **NOTE** Title retained for spec-delta continuity; the close is now the dismiss scroll (native momentum, honoring `prefers-reduced-motion`), not a fixed 160ms fade. The prior 160ms `--_duration` fade is removed.
-
 #### Scenario: Tap-outside dismiss
 - **WHEN** the sheet is open and `dismissable` is `true`
 - **AND** the user taps/clicks the dimmed area above the sheet body (the `.dismiss-zone`)
@@ -179,25 +210,15 @@ The element SHALL take an `owns-history` attribute, `false` by default. A consum
 - **WHEN** `dismissable` is `false`
 - **THEN** the `.dismiss-zone` tap SHALL NOT close the sheet
 
-#### Scenario: Gesture-coupled backdrop fade
-- **WHEN** the browser supports scroll-driven animations (`@supports (animation-timeline: scroll())`)
-- **THEN** the `::backdrop` opacity (and its blur) SHALL be driven by the `.scroll-area` scroll position via `animation-timeline: scroll()`, so the backdrop fades as the user swipes the sheet toward the dismiss zone and is fully cleared by the dismiss threshold
-- **WHEN** the browser does NOT support scroll-driven animations (e.g., Firefox)
-- **THEN** the `::backdrop` SHALL fall back to an opacity `transition` on open/close (the prior behavior)
+#### Scenario: Sheet closed event
+- **WHEN** the user closes the sheet (ESC, tap-outside, scroll-snap swipe)
+- **THEN** the CE SHALL dispatch a `sheet-closed` CustomEvent with `bubbles: true`
+- **AND** the parent component SHALL respond by setting `open` to `false`
+- **WHEN** the parent sets `open` to `false` itself (including a back navigation handled by a consumer that owns a history entry)
+- **THEN** the CE SHALL close without dispatching `sheet-closed`, so the parent's response to that event cannot loop, and SHALL dispatch `sheet-hidden` once the sheet has finished closing, so a parent that opens another sheet next can wait for it
 
-#### Scenario: Non-dismissable mode
-- **WHEN** `dismissable` is `false`
-- **THEN** the popover SHALL be opened with `showPopover()` and the CE SHALL keep the background `inert` for the sheet's whole lifetime (modal-like blocking)
-- **AND** the CE SHALL suppress the Escape close request (the `keydown` Escape handler SHALL NOT close it), and there SHALL be no tap-outside close
-- **AND** `.scroll-area` SHALL have `data-dismissable="false"`
-- **AND** the dismiss zone SHALL remain in the DOM with `aria-hidden="true"` (required for the `initial-snap` animation pattern)
-- **AND** CSS SHALL set `.dismiss-zone` to `scroll-snap-align: none` and `pointer-events: none` via `.scroll-area:not([data-dismissable="true"]) .dismiss-zone`
-- **AND** `.sheet-body` SHALL be the only active snap target, ensuring the sheet body is visible on open
-
-#### Scenario: Dismissable mode with close-request dismiss (ESC / Android back)
-
-- **WHEN** `dismissable` is `true` (default)
-- **THEN** pressing Escape (desktop) SHALL close the sheet, handled by a CE `keydown` listener, which SHALL initiate the scroll-to-closed-stop dismiss, set `open` to `false` and dispatch `sheet-closed`
+### Requirement: A bottom sheet answers the back gesture in exactly one way
+The `<bottom-sheet>` element SHALL take an `owns-history` attribute, `false` by default. A consumer that keeps a history entry of its own for the sheet (one that closes the sheet on `popstate`) SHALL set it to `true`, and no `CloseWatcher` SHALL be held while that sheet is on top, so that each sheet answers the back gesture in exactly one way.
 
 #### Scenario: Back gesture closes the sheet
 
@@ -220,79 +241,15 @@ The element SHALL take an `owns-history` attribute, `false` by default. A consum
 - **WHEN** the consumer sets `owns-history`, as the concert sheet does where it puts its URL in the history
 - **THEN** no `CloseWatcher` is held while it is on top, and going back closes the sheet through the consumer's `popstate` handling, which sets `open` to `false` so that the sheet dispatches `sheet-hidden` and not `sheet-closed`
 
-#### Scenario: Close animation completes within 160ms (legacy duration removed)
-- **WHEN** `prefers-reduced-motion: reduce` is NOT active
-- **THEN** the dismiss scroll SHALL use `scroll-behavior: smooth` for the slide-out
-- **WHEN** `prefers-reduced-motion: reduce` is active
-- **THEN** the close SHALL resolve instantly (jump-scroll), with no smooth animation
-- **NOTE** This scenario documents the replacement of the fixed 160ms `--_duration` close fade; the perceived close latency is now bounded by the native smooth-scroll settle, not a CSS transition duration.
-
-#### Scenario: Sheet closed event
-- **WHEN** the user closes the sheet (ESC, tap-outside, scroll-snap swipe)
-- **THEN** the CE SHALL dispatch a `sheet-closed` CustomEvent with `bubbles: true`
-- **AND** the parent component SHALL respond by setting `open` to `false`
-- **WHEN** the parent sets `open` to `false` itself (including a back navigation handled by a consumer that owns a history entry)
-- **THEN** the CE SHALL close without dispatching `sheet-closed`, so the parent's response to that event cannot loop, and SHALL dispatch `sheet-hidden` once the sheet has finished closing, so a parent that opens another sheet next can wait for it
-
-#### Scenario: Handle bar rendering
-- **WHEN** the sheet is open
-- **THEN** a handle bar (32 px wide, 4 px tall, fully rounded) SHALL be rendered at the top of the sheet body, in the middle of a 48 px tall area
-- **AND** the handle bar SHALL be in the `on-surface-variant` color role
-
-#### Scenario: Sheet body structure
-- **WHEN** the sheet is rendered
-- **THEN** the sheet body (`<section>`) SHALL have the extra-large shape (28 px) on its top corners
-- **AND** its background SHALL be the `surface-container` color role
-- **AND** it SHALL cast the level 1 elevation shadow
-- **AND** it SHALL be at most 640 px wide
-- **AND** `max-block-size` SHALL be `90svh`
-- **AND** overflow-y SHALL be `auto` for scrollable content
-- **AND** `contain` SHALL be `layout` (layout containment boundary — see layout stability scenario)
-
-#### Scenario: Slotted content
-- **WHEN** content is placed inside `<bottom-sheet>`
-- **THEN** it SHALL be projected via `<au-slot>` into the sheet body below the handle bar
-
-#### Scenario: Focus management
-- **WHEN** the sheet opens
-- **THEN** the CE SHALL move focus into the sheet body and trap it there while open (CE-managed, since `popover` provides no native focus trap)
-- **WHEN** the sheet closes
-- **THEN** focus SHALL return to the element that was focused before the sheet opened
-
 #### Scenario: History integration
 - **WHEN** the sheet opens
 - **THEN** a history entry SHALL NOT be pushed by the CE itself
 - **AND** consuming components MAY manage history state independently via `open` binding
 - **AND** a consuming component that keeps a history entry of its own for the sheet SHALL set `owns-history`, as the requirement above says
 
-#### Scenario: Reduced motion
-- **WHEN** `prefers-reduced-motion: reduce` is active
-- **THEN** the sheet SHALL fade in over at most 100 ms with no movement, and the close SHALL resolve at once, with no smooth dismiss scroll animation
-- **AND** the scroll-driven backdrop fade SHALL likewise clear at once on close
-
-#### Scenario: Detach cleanup
-- **WHEN** the CE is detached from the DOM while the sheet is open
-- **THEN** all event listeners and observers (`.dismiss-zone` click, the Escape `keydown` listener and the `IntersectionObserver`) SHALL be removed / disconnected
-- **AND** `hidePopover()` SHALL be called on the popover
-- **AND** any background `inert` applied by the CE SHALL be removed
-- **AND** no memory leaks SHALL occur
-
 ### Requirement: Artist-selection bottom sheet
 
-A bottom sheet SHALL allow the user to select one or more followed artists as a
-filter. Artists SHALL be presented as Material 3 filter chips. Each artist chip
-SHALL be prefixed with the number of that artist's upcoming concerts in the loaded
-timetable set. The artist chips SHALL be ordered by that concert count descending
-(ties broken by artist name ascending), and artists with zero upcoming concerts
-SHALL NOT be listed. A "全て解除" (Clear all) button SHALL appear beside the sheet
-title and allow the user to deselect all pending selections across every facet in
-the sheet before confirming.
-
-The sheet's title SHALL be the bottom sheet's own heading (see "Sheet heading"),
-with the "全て解除" button at the end of the heading row. Each facet's chip list
-SHALL carry `aria-labelledby` referencing that facet's heading. `role="group"`
-SHALL NOT be applied to the `<ul>` element as it overrides the native `list` role
-and causes screen readers to lose item count information.
+A bottom sheet SHALL allow the user to select one or more followed artists as a filter. A "全て解除" (Clear all) button SHALL appear beside the sheet title and allow the user to deselect all pending selections across every facet in the sheet before confirming. The sheet's title SHALL be the bottom sheet's own heading (see "Sheet heading"), with the "全て解除" button at the end of the heading row.
 
 #### Scenario: Opening the bottom sheet
 
@@ -300,30 +257,9 @@ and causes screen readers to lose item count information.
 - **THEN** the bottom sheet SHALL open listing the followed artists (that have upcoming concerts) as selectable chips
 - **AND** the launcher panel SHALL close as the sheet opens
 
-#### Scenario: Artist chip shows upcoming-concert count
-- **WHEN** an artist chip is rendered
-- **THEN** it SHALL display the count of that artist's upcoming concerts in the loaded timetable set as a prefix to the artist name
-
-#### Scenario: Chips ordered by concert count descending
-- **WHEN** the artist chips are listed
-- **THEN** they SHALL be ordered by upcoming-concert count descending
-- **AND** ties SHALL be broken by artist name ascending
-
-#### Scenario: Zero-concert artists hidden
-- **WHEN** a followed artist has no upcoming concerts in the loaded timetable set
-- **THEN** that artist SHALL NOT appear in the chip list
-
-#### Scenario: Counts stable while filtering
-- **WHEN** the user toggles an artist or journey selection
-- **THEN** the per-artist counts SHALL remain computed over the full unfiltered loaded set (they SHALL NOT drop as the active filter narrows the highway)
-
 #### Scenario: Pre-selecting current filter
 - **WHEN** the bottom sheet opens while a filter is already active
 - **THEN** the currently filtered artists SHALL be pre-selected (chips in selected state)
-
-#### Scenario: Chip selected state
-- **WHEN** the user taps an artist chip
-- **THEN** the chip SHALL display a leading checkmark and the `secondary-container` fill to indicate selection
 
 #### Scenario: Clear all pending selections
 - **WHEN** one or more chips are in the pending-selected state (in any facet)
@@ -349,6 +285,35 @@ and causes screen readers to lose item count information.
 - **WHEN** the filter bottom sheet opens
 - **THEN** the sheet body SHALL be snapped flush to the bottom of the viewport via `scroll-snap-align: end` on `.sheet-body`
 - **AND** the section content height SHALL be correctly reported to the scroll container (no `fieldset`/`legend` height anomalies)
+
+### Requirement: Each artist chip counts upcoming concerts and orders the list
+
+Each artist chip SHALL be prefixed with the number of that artist's upcoming concerts in the loaded timetable set. The artist chips SHALL be ordered by that concert count descending (ties broken by artist name ascending), and artists with zero upcoming concerts SHALL NOT be listed.
+
+#### Scenario: Artist chip shows upcoming-concert count
+- **WHEN** an artist chip is rendered
+- **THEN** it SHALL display the count of that artist's upcoming concerts in the loaded timetable set as a prefix to the artist name
+
+#### Scenario: Chips ordered by concert count descending
+- **WHEN** the artist chips are listed
+- **THEN** they SHALL be ordered by upcoming-concert count descending
+- **AND** ties SHALL be broken by artist name ascending
+
+#### Scenario: Zero-concert artists hidden
+- **WHEN** a followed artist has no upcoming concerts in the loaded timetable set
+- **THEN** that artist SHALL NOT appear in the chip list
+
+#### Scenario: Counts stable while filtering
+- **WHEN** the user toggles an artist or journey selection
+- **THEN** the per-artist counts SHALL remain computed over the full unfiltered loaded set (they SHALL NOT drop as the active filter narrows the highway)
+
+### Requirement: Artists are filter chips in labelled lists
+
+Artists SHALL be presented as Material 3 filter chips. Each facet's chip list SHALL carry `aria-labelledby` referencing that facet's heading. `role="group"` SHALL NOT be applied to the `<ul>` element as it overrides the native `list` role and causes screen readers to lose item count information.
+
+#### Scenario: Chip selected state
+- **WHEN** the user taps an artist chip
+- **THEN** the chip SHALL display a leading checkmark and the `secondary-container` fill to indicate selection
 
 ### Requirement: Top-layer Popover Text Color Inheritance
 
@@ -387,7 +352,7 @@ A bottom sheet with a heading SHALL show it directly below the handle bar, in th
 
 ### Requirement: The sheet rises from the bottom edge on entry
 
-A bottom sheet SHALL enter by moving up from below the bottom edge of the screen into its resting place over the `md.sys.motion.duration.medium4` duration (400 ms) with the `md.sys.motion.easing.emphasized-decelerate` easing, and SHALL NOT fade in. The backdrop of a sheet that cannot be dismissed, and of any sheet in a browser without scroll-driven animations, fades in over the same duration; a dismissable sheet's backdrop follows the scroll position. The close stays the dismiss scroll described in "Close animation completes within 160ms". Under reduced motion the sheet fades in over at most 100 ms, with no movement.
+A bottom sheet SHALL enter by moving up from below the bottom edge of the screen into its resting place over the `md.sys.motion.duration.medium4` duration (400 ms) with the `md.sys.motion.easing.emphasized-decelerate` easing, and SHALL NOT fade in. The close stays the dismiss scroll described in "A bottom sheet closes by its dismiss scroll". Under reduced motion the sheet fades in over at most 100 ms, with no movement.
 
 #### Scenario: The sheet enters by moving, not by fading
 
@@ -399,6 +364,15 @@ A bottom sheet SHALL enter by moving up from below the bottom edge of the screen
 
 - **WHEN** a bottom sheet opens while `prefers-reduced-motion: reduce` is active
 - **THEN** the sheet is at its resting place in the first frame and fades in over at most 100 ms
+
+### Requirement: A bottom sheet's backdrop on entry
+
+The backdrop of a sheet that cannot be dismissed, and of any sheet in a browser without scroll-driven animations, SHALL fade in over the `md.sys.motion.duration.medium4` duration (400 ms); a dismissable sheet's backdrop follows the scroll position.
+
+#### Scenario: Backdrop of a sheet that cannot be dismissed
+
+- **WHEN** a bottom sheet with `dismissable` set to `false` opens
+- **THEN** its backdrop fades in over 400 ms
 
 ### Requirement: A long artist name on a filter chip is truncated
 
@@ -441,3 +415,42 @@ A sheet MAY open while another is open, as the follow-limit sheet does over the 
 
 - **WHEN** a second sheet opens while a sheet is open
 - **THEN** the controls of the second sheet work, those of the first take no focus, and Escape closes only the second
+
+### Requirement: A bottom sheet closes by its dismiss scroll
+Dismissing a `<bottom-sheet>` SHALL be performed by scrolling its scroll container to the closed snap stop; the popover SHALL be hidden (`hidePopover()`) only after that scroll has ended or, after a swipe, the observer confirms the sheet has left the viewport, so the dismiss scroll itself is the (native, momentum-driven, interruptible) close animation.
+
+#### Scenario: Background interactive during the close animation
+- **WHEN** the user dismisses the sheet and the close scroll begins
+- **THEN** the CE SHALL lift the background `inert` as soon as the dismiss is underway (not only after the popover is fully hidden)
+- **AND** the user SHALL be able to interact with background content (e.g. tap another concert card) during the close animation without waiting for the sheet to fully close
+- **NOTE** This removes the prior "operation lock", where the modal `<dialog>` `::backdrop` plus `overlay ... allow-discrete` blocked all background pointer events for the entire close animation.
+
+#### Scenario: Bounce-back prevention after dismiss-zone snap
+- **WHEN** the user begins a swipe-down dismiss and then reverses direction (scrolls the sheet back up) before it leaves the viewport
+- **THEN** the sheet SHALL settle back to `.sheet-body` and remain open, with no `hidePopover()` call and no `sheet-closed` event
+- **AND** after a genuine dismiss, a subsequent upward page scroll SHALL NOT cause the sheet to reappear
+- **AND** the CE SHALL achieve this WITHOUT setting `pointer-events: none` on `.scroll-area`
+- **NOTE** Because no `close()` is committed mid-gesture and there is no separate opacity/`overlay` fade competing with the scroll, reversing the gesture is honored as ordinary direct manipulation rather than being overridden — eliminating the prior bounce-back defect.
+
+#### Scenario: The close is the dismiss scroll
+- **WHEN** the sheet is dismissed by any mechanism (swipe, tap-outside, ESC, Android back, programmatic)
+- **THEN** the visible close SHALL be the scroll of `.scroll-area` to the closed snap stop, coupled with the scroll-driven backdrop fade
+- **AND** `hidePopover()` SHALL be called only once the sheet is off screen (the `IntersectionObserver` after a swipe; otherwise the dismiss scroll ending at the closed stop, or staying quiet for 1.5 s), so the slide-out is fully visible
+- **AND** the CE SHALL NOT rely on a fixed-duration opacity/`overlay allow-discrete` fade decoupled from the scroll to perform the close
+
+#### Scenario: Gesture-coupled backdrop fade
+- **WHEN** the browser supports scroll-driven animations (`@supports (animation-timeline: scroll())`)
+- **THEN** the `::backdrop` opacity (and its blur) SHALL be driven by the `.scroll-area` scroll position via `animation-timeline: scroll()`, so the backdrop fades as the user swipes the sheet toward the dismiss zone and is fully cleared by the dismiss threshold
+- **WHEN** the browser does NOT support scroll-driven animations (e.g., Firefox)
+- **THEN** the `::backdrop` SHALL fall back to an opacity `transition` on open/close (the prior behavior)
+
+#### Scenario: The dismiss scroll is smooth unless motion is reduced
+- **WHEN** `prefers-reduced-motion: reduce` is NOT active
+- **THEN** the dismiss scroll SHALL scroll smoothly for the slide-out
+- **WHEN** `prefers-reduced-motion: reduce` is active
+- **THEN** the close SHALL resolve instantly (jump-scroll), with no smooth animation
+
+#### Scenario: Reduced motion
+- **WHEN** `prefers-reduced-motion: reduce` is active
+- **THEN** the sheet SHALL fade in over at most 100 ms with no movement, and the close SHALL resolve at once, with no smooth dismiss scroll animation
+- **AND** the scroll-driven backdrop fade SHALL likewise clear at once on close

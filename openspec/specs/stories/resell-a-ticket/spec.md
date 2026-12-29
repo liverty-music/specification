@@ -63,9 +63,17 @@ After a TicketStock sold out, a signed-in fan holding Issued Tickets of it, boug
 - **WHEN** a fan who won 2 S席 tickets in the event's lottery presale lists one after S席 sold out
 - **THEN** the listing is Listed
 
+### Requirement: A resale listing is drawn to an applying fan, who is charged
+
+After a TicketStock sold out, a signed-in fan holding Issued Tickets of it SHALL be able to list one with ResaleListingUseCase.Create. Another signed-in fan SHALL be able to apply for resale tickets of the stock with ResaleEntryUseCase.AuthorizeCard and ResaleEntryUseCase.Confirm. At the next daily draw (ResaleEntryUseCase.Draw) the listing SHALL be allocated to an applying fan whose ticket count fits, and OrderUseCase.Issue SHALL charge that fan.
+
+#### Scenario: A listing drawn to an applying fan
+- **WHEN** a fan lists an Issued Ticket of a sold-out TicketStock, another fan applies for 1 ticket of the stock, and the next daily draw runs
+- **THEN** the listing is allocated to the applying fan, and that fan is charged
+
 ### Requirement: A ticket is resold and its fan refunded
 
-After a TicketStock sold out, a signed-in fan holding Issued Tickets of it SHALL be able to list one with ResaleListingUseCase.Create. Another signed-in fan SHALL be able to apply for resale tickets of the stock with ResaleEntryUseCase.AuthorizeCard and ResaleEntryUseCase.Confirm. At the next daily draw (ResaleEntryUseCase.Draw) the listing SHALL be allocated to an applying fan whose ticket count fits, and OrderUseCase.Issue SHALL charge that fan. The first fan's listed Ticket SHALL then be Voided, the other fan SHALL hold a new Issued Ticket for the event in TicketUseCase.List and receive the purchase confirmation email, and within 2 minutes of the charge the first fan SHALL be refunded the refund amount and receive the sold email.
+When OrderUseCase.Issue has charged the fan a resale listing was allocated to (the other fan), the listed Ticket of the fan who listed it (the first fan) SHALL then be Voided, the other fan SHALL hold a new Issued Ticket for the event in TicketUseCase.List and receive the purchase confirmation email, and within 2 minutes of the charge the first fan SHALL be refunded the refund amount and receive the sold email.
 
 #### Scenario: One of two tickets resold
 - **WHEN** a fan holding 2 tickets of 5000 yen for a sold-out stock lists one, another fan applies for 1 ticket, and the 12:00 draw runs

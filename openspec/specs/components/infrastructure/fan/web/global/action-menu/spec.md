@@ -8,15 +8,7 @@ Provides a single thumb-reachable floating action launcher that expands into a l
 
 ### Requirement: App shell hosts the global action menu
 
-The app shell SHALL host a single global action menu (see the
-`fab-action-launcher` capability) as a top-layer surface alongside the bottom
-navigation bar. The launcher SHALL be a single instance owned by the shell (not
-re-created per route). The launcher SHALL be shown only when the bottom navigation
-bar is shown; on routes that hide the navigation bar (Landing Page, Auth Callback)
-the launcher SHALL NOT be rendered. So the launcher can sit in the navigation bar's
-centre notch, the shell SHALL make the navigation bar's rendered height available
-to the launcher (e.g. as a CSS custom property) rather than relying on a hard-coded
-offset.
+The app shell SHALL host a single global action menu (see the `fab-action-launcher` capability) as a top-layer surface alongside the bottom navigation bar. The launcher SHALL be a single instance owned by the shell (not re-created per route). The launcher SHALL be shown only when the bottom navigation bar is shown; on routes that hide the navigation bar (Landing Page, Auth Callback) the launcher SHALL NOT be rendered.
 
 #### Scenario: Launcher present with the navigation bar
 
@@ -28,6 +20,10 @@ offset.
 
 - **WHEN** the user is on the Landing Page or Auth Callback route
 - **THEN** the shell SHALL NOT render the action menu
+
+### Requirement: The shell publishes the navigation bar's height to the launcher
+
+So the launcher can sit in the navigation bar's centre notch, the shell SHALL make the navigation bar's rendered height available to the launcher (e.g. as a CSS custom property) rather than relying on a hard-coded offset.
 
 #### Scenario: Navigation height is published for offset
 
@@ -115,41 +111,7 @@ the timetable is shown and the fan is not onboarding.
 
 ### Requirement: Single-tap disclosure of a labeled action list
 
-A single tap on the action menu SHALL toggle the action arc: the contributed actions laid out
-along an arc that follows the dominant thumb's sweep, with the action menu as the arc's tip.
-For a right-handed user the arc SHALL start at the action menu and curve upward and to the
-right in one sweep, along an arc of a circle that rises more than it widens, so that
-each item sits higher and further right than the one before it. Neighbouring items' centres
-SHALL be about 54px apart, whatever their number. The arc SHALL bend as far as the screen
-allows: its last item up to 150px to the side of the action menu, never closer than 16px to the
-screen's edge, and never past 56 degrees. The first contributed action SHALL sit closest to the action menu.
-Long-press or gesture activation SHALL NOT be required. Every action item SHALL be
-presented as a 48px circular icon **and** a short text label together; icon-only
-items SHALL NOT be allowed. Each label SHALL be one line. It SHALL sit on the outer side of
-its icon (away from the thumb) and turn with the arc: beside the icon where the arc starts,
-and higher round the icon the further the arc has bent, so that neighbouring labels never
-change place around their icons abruptly. No label SHALL overlap any other
-item's icon or label. Every item SHALL
-lie within the screen with at least a 16px margin. When collapsed, the action menu SHALL show
-an equalizer glyph (three vertical bars of different heights) 32px tall; when
-expanded it SHALL show a close (`×`) affordance.
-
-#### Scenario: Tapping the action menu expands the action list
-
-- **WHEN** the user taps the collapsed action menu
-- **THEN** every contributed action SHALL be laid out along the arc, each item higher and further toward the dominant-hand side than the previous one
-- **AND** the action menu glyph SHALL change from the equalizer glyph to a close (`×`) affordance
-
-#### Scenario: Items sit close along a curved arc
-
-- **WHEN** a fan opens the launcher with three to six items on a screen 320px to 390px wide
-- **THEN** the centres of neighbouring items are 52px to 56px apart, the first one at most 64px from the action menu
-- **AND** the last item lies at least 0.38px to the dominant-hand side of the action menu for each px it lies above it
-
-#### Scenario: Tapping again collapses the list
-
-- **WHEN** the arc is open and the user taps the action menu (now a close affordance)
-- **THEN** the arc SHALL close and the glyph SHALL return to the equalizer glyph
+A single tap on the action menu SHALL toggle the action arc: the contributed actions laid out along an arc that follows the dominant thumb's sweep, with the action menu as the arc's tip. Long-press or gesture activation SHALL NOT be required. Every action item SHALL be presented as a 48px circular icon **and** a short text label together; icon-only items SHALL NOT be allowed.
 
 #### Scenario: Tapping outside the arc only closes it
 
@@ -163,6 +125,44 @@ expanded it SHALL show a close (`×`) affordance.
 - **THEN** each item SHALL render both an icon and a short text label
 - **AND** no item SHALL be rendered as an icon alone
 
+#### Scenario: Items are comfortably tappable
+
+- **WHEN** the action arc is open
+- **THEN** each item's tappable area SHALL be at least 48px in both directions
+
+### Requirement: The action menu glyph shows whether the arc is open
+
+When collapsed, the action menu SHALL show an equalizer glyph (three vertical bars of different heights) 32px tall; when expanded it SHALL show a close (`×`) affordance.
+
+#### Scenario: Tapping again collapses the list
+
+- **WHEN** the arc is open and the user taps the action menu (now a close affordance)
+- **THEN** the arc SHALL close and the glyph SHALL return to the equalizer glyph
+
+### Requirement: The action arc curves up toward the dominant-hand side
+
+For a right-handed user the action arc SHALL start at the action menu and curve upward and to the right in one sweep, along an arc of a circle that rises more than it widens, so that each item sits higher and further right than the one before it. The first contributed action SHALL sit closest to the action menu.
+
+#### Scenario: Tapping the action menu expands the action list
+
+- **WHEN** the user taps the collapsed action menu
+- **THEN** every contributed action SHALL be laid out along the arc, each item higher and further toward the dominant-hand side than the previous one
+- **AND** the action menu glyph SHALL change from the equalizer glyph to a close (`×`) affordance
+
+### Requirement: Action items sit close and the arc bends as far as the screen allows
+
+Neighbouring items' centres in the action arc SHALL be about 54px apart, whatever their number. The action arc SHALL bend as far as the screen allows: its last item up to 150px to the side of the action menu, never closer than 16px to the screen's edge, and never past 56 degrees.
+
+#### Scenario: Items sit close along a curved arc
+
+- **WHEN** a fan opens the launcher with three to six items on a screen 320px to 390px wide
+- **THEN** the centres of neighbouring items are 52px to 56px apart, the first one at most 64px from the action menu
+- **AND** the last item lies at least 0.38px to the dominant-hand side of the action menu for each px it lies above it
+
+### Requirement: Action item labels turn with the arc and stay clear of each other
+
+Each action item's label SHALL be one line. It SHALL sit on the outer side of its icon (away from the thumb) and turn with the arc: beside the icon where the arc starts, and higher round the icon the further the arc has bent, so that neighbouring labels never change place around their icons abruptly. No label SHALL overlap any other item's icon or label. Every item SHALL lie within the screen with at least a 16px margin.
+
 #### Scenario: Labels turn gradually with the arc
 
 - **WHEN** the action arc is open with three to six items
@@ -174,11 +174,6 @@ expanded it SHALL show a close (`×`) affordance.
 - **WHEN** the action arc is open with the timetable's three actions (beam toggle, filter, help)
 - **THEN** no label's box SHALL intersect another item's icon or label box
 - **AND** every item SHALL lie at least 16px inside the screen edges
-
-#### Scenario: Items are comfortably tappable
-
-- **WHEN** the action arc is open
-- **THEN** each item's tappable area SHALL be at least 48px in both directions
 
 #### Scenario: Labels are one line, diagonal high on the arc
 
@@ -226,19 +221,7 @@ no longer appear.
 
 ### Requirement: Command and toggle action items
 
-An action item SHALL be either a **command** (a one-shot action that, on tap,
-performs its effect — e.g. opening an existing bottom sheet or switching view) or a
-**toggle** (a persistent on/off control shown inline in the panel). A toggle item
-SHALL reflect its current on/off state to assistive technology and SHALL flip that
-state immediately on tap without leaving the panel. Command items that open another
-surface SHALL close the launcher panel as that surface opens, so at most one overlay
-is active at a time.
-
-#### Scenario: Command item opens its surface and closes the panel
-
-- **WHEN** the user taps a command item that opens a bottom sheet (filter or help)
-- **THEN** the corresponding bottom sheet SHALL open
-- **AND** the launcher panel SHALL close so only the sheet remains visible
+An action item SHALL be either a **command** (a one-shot action that, on tap, performs its effect — e.g. opening an existing bottom sheet or switching view) or a **toggle** (a persistent on/off control shown inline in the panel). A toggle item SHALL reflect its current on/off state to assistive technology and SHALL flip that state immediately on tap without leaving the panel.
 
 #### Scenario: Toggle item flips state inline
 
@@ -247,19 +230,19 @@ is active at a time.
 - **AND** the item SHALL reflect the new state (pressed/selected) to assistive technology
 - **AND** the panel SHALL remain open
 
+### Requirement: A command that opens a surface closes the launcher panel
+
+Command items that open another surface SHALL close the launcher panel as that surface opens, so at most one overlay is active at a time.
+
+#### Scenario: Command item opens its surface and closes the panel
+
+- **WHEN** the user taps a command item that opens a bottom sheet (filter or help)
+- **THEN** the corresponding bottom sheet SHALL open
+- **AND** the launcher panel SHALL close so only the sheet remains visible
+
 ### Requirement: Material 3 Expressive expansion and spring motion
 
-Opening and closing the launcher SHALL use physics-based (spring) motion rather than
-a fixed linear ease: on open, each action item SHALL travel from the action menu along the
-arc to its place with a springy, slightly overshooting motion while it fades in, in a
-brief staggered sequence starting with the item closest to the action menu; on close, the
-items SHALL travel back into the action menu. The glyph SHALL morph between the equalizer and
-the close affordance, and the equalizer bars SHALL bounce once at the moment the
-launcher opens. While the action menu is collapsed, the bars SHALL rise and fall gently without end, each over its own period of 3 to 5 seconds so they do not move in step, unless the Animation setting is off (route/settings "The fan can stop the decorative motion"). A scrim SHALL dim the page behind the open arc and SHALL take every tap outside the arc's items: such a tap SHALL only close the arc, never reach the page beneath. The action menu SHALL stay above the scrim as the close affordance.
-All motion SHALL respect the `prefers-reduced-motion: reduce` user preference by
-landing the same end state without overshoot, travel, stagger or bounce. The open
-arc's items and labels SHALL be translucent surfaces with a light edge, and over any page
-content behind them a label SHALL keep a contrast of at least 4.5:1 and an icon 3:1.
+Opening and closing the launcher SHALL use physics-based (spring) motion rather than a fixed linear ease: on open, each action item SHALL travel from the action menu along the arc to its place with a springy, slightly overshooting motion while it fades in, in a brief staggered sequence starting with the item closest to the action menu; on close, the items SHALL travel back into the action menu.
 
 #### Scenario: Expansion uses spring motion
 
@@ -267,6 +250,10 @@ content behind them a label SHALL keep a contrast of at least 4.5:1 and an icon 
 - **THEN** each item SHALL start at the action menu and travel along the arc to its place with a springy (overshooting) motion while fading in
 - **AND** the items SHALL enter in a short staggered sequence, closest to the action menu first
 - **AND** the glyph SHALL morph from the equalizer to the close affordance, the bars bouncing once
+
+### Requirement: The equalizer glyph morphs on open and sways while idle
+
+The glyph SHALL morph between the equalizer and the close affordance, and the equalizer bars SHALL bounce once at the moment the launcher opens. While the action menu is collapsed, the bars SHALL rise and fall gently without end, each over its own period of 3 to 5 seconds so they do not move in step, unless the Animation setting is off (route/settings "The fan can stop the decorative motion").
 
 #### Scenario: Idle glyph sways
 
@@ -278,12 +265,20 @@ content behind them a label SHALL keep a contrast of at least 4.5:1 and an icon 
 - **WHEN** the action menu is collapsed and Animation is off
 - **THEN** the equalizer bars SHALL NOT move
 
+### Requirement: Launcher motion respects reduced motion
+
+All motion of the launcher SHALL respect the `prefers-reduced-motion: reduce` user preference by landing the same end state without overshoot, travel, stagger or bounce.
+
 #### Scenario: Reduced motion lands the end state without bounce
 
 - **WHEN** the user has `prefers-reduced-motion: reduce` enabled
 - **AND** the user opens or closes the launcher
 - **THEN** the items SHALL appear in or disappear from their places without travel, overshoot, stagger or bounce
 - **AND** the launcher SHALL remain fully functional
+
+### Requirement: The open arc sits over a scrim and stays readable
+
+A scrim SHALL dim the page behind the open arc and SHALL take every tap outside the arc's items: such a tap SHALL only close the arc, never reach the page beneath. The action menu SHALL stay above the scrim as the close affordance. The open arc's items and labels SHALL be translucent surfaces with a light edge, and over any page content behind them a label SHALL keep a contrast of at least 4.5:1 and an icon 3:1.
 
 #### Scenario: Expanded panel keeps strong contrast
 
@@ -331,7 +326,7 @@ SHALL persist across sessions. The default SHALL be right-handed.
 
 ### Requirement: The launcher ends with Settings on the tab pages
 
-On the pages of the four navigation tabs (Home, Discover, My Artists, Tickets), the launcher SHALL offer a Settings item (icon and the label 「設定」 / "Settings") after the actions the page contributes, as the item farthest from the action menu along the arc. Choosing Settings SHALL close the launcher and display the Settings route. While the fan is offered installing (home-screen-install, "Who is offered installing"), the launcher SHALL also offer an item 「ホーム画面に追加」 / "Add to home screen" with the add-to-home-screen icon, directly before Settings; choosing it SHALL close the launcher and start installing as home-screen-install "Installing by platform" describes. The launcher SHALL NOT offer the Settings item on any other route, including Settings itself. The Settings item is the only way into Settings from the tab pages.
+On the pages of the four navigation tabs (Home, Discover, My Artists, Tickets), the launcher SHALL offer a Settings item (icon and the label 「設定」 / "Settings") after the actions the page contributes, as the item farthest from the action menu along the arc. Choosing Settings SHALL close the launcher and display the Settings route. The launcher SHALL NOT offer the Settings item on any other route, including Settings itself. The Settings item is the only way into Settings from the tab pages.
 
 #### Scenario: Settings is the last item on the timetable
 
@@ -353,6 +348,10 @@ On the pages of the four navigation tabs (Home, Discover, My Artists, Tickets), 
 
 - **WHEN** the Settings route, a Concert page or an order detail is displayed
 - **THEN** the launcher offers no Settings item
+
+### Requirement: The launcher offers installing before Settings
+
+While the fan is offered installing (home-screen-install, "Who is offered installing"), the launcher SHALL also offer an item 「ホーム画面に追加」 / "Add to home screen" with the add-to-home-screen icon, directly before Settings; choosing it SHALL close the launcher and start installing as home-screen-install "Installing by platform" describes.
 
 #### Scenario: Add to home screen before Settings
 
@@ -380,13 +379,7 @@ The launcher (the FAB) SHALL grow from nothing when it first shows (the screen's
 
 ### Requirement: The launcher is an accessible disclosure that keeps focus
 
-The action menu SHALL be an accessible disclosure control, not an ARIA menu: it SHALL expose
-its expanded/collapsed state and reference the panel it controls. When the panel
-opens, keyboard focus SHALL stay on the action menu, which is then the close control,
-and the panel's items SHALL come next in the focus order (M3 FAB menu: focus stays on
-the close button; the disclosure pattern keeps focus on its button); when it closes,
-focus SHALL return to the action menu. The panel SHALL be dismissible by pressing Escape and by activating
-outside it (light dismiss).
+The action menu SHALL be an accessible disclosure control, not an ARIA menu: it SHALL expose its expanded/collapsed state and reference the panel it controls. When the panel opens, keyboard focus SHALL stay on the action menu, which is then the close control, and the panel's items SHALL come next in the focus order (M3 FAB menu: focus stays on the close button; the disclosure pattern keeps focus on its button); when it closes, focus SHALL return to the action menu.
 
 #### Scenario: action menu exposes disclosure state
 
@@ -403,6 +396,10 @@ outside it (light dismiss).
 - **WHEN** the user closes the launcher
 - **THEN** focus SHALL return to the action menu
 
+### Requirement: Escape and outside activation dismiss the launcher panel
+
+The action menu's panel SHALL be dismissible by pressing Escape and by activating outside it (light dismiss).
+
 #### Scenario: Escape and outside activation dismiss the panel
 
 - **WHEN** the panel is open and the user presses Escape or activates outside the panel
@@ -410,7 +407,7 @@ outside it (light dismiss).
 
 ### Requirement: The action menu yields to a snack bar
 
-While any snack bar is open, the action menu SHALL sink into the navigation bar's centre slot so the snack bar can sit directly above the navigation bar without covering the action menu. Sunk, the action menu SHALL be 40px across and SHALL lie entirely within the navigation bar's height, and it SHALL stay tappable. When no snack bar is open, the action menu SHALL return to its normal size and position. The movement SHALL use spring motion and SHALL respect `prefers-reduced-motion: reduce` by landing the end state without overshoot.
+While any snack bar is open, the action menu SHALL sink into the navigation bar's centre slot so the snack bar can sit directly above the navigation bar without covering the action menu. Sunk, the action menu SHALL be 40px across and SHALL lie entirely within the navigation bar's height, and it SHALL stay tappable.
 
 #### Scenario: A snack bar opens
 - **WHEN** a snack bar opens on a route where the action menu is shown
@@ -422,26 +419,17 @@ While any snack bar is open, the action menu SHALL sink into the navigation bar'
 - **WHEN** a snack bar is open and the user taps the sunk action menu
 - **THEN** the action arc SHALL open as it does from the normal action menu
 
+### Requirement: The action menu springs back when no snack bar is open
+
+When no snack bar is open, the action menu SHALL return to its normal size and position. The action menu's movement as it sinks into the navigation bar and returns SHALL use spring motion and SHALL respect `prefers-reduced-motion: reduce` by landing the end state without overshoot.
+
 #### Scenario: The last snack bar closes
 - **WHEN** the last open snack bar closes
 - **THEN** the action menu SHALL return to 56px across, protruding from the notch
 
 ### Requirement: One floating launcher in the thumb zone
 
-The system SHALL render a single 56px circular floating action button (action menu),
-horizontally centred on the screen, whose centre lies on the top edge of the bottom
-navigation bar so that it protrudes from a notch cut into the bar, on every route
-where the launcher has at least one item: an action the route contributes, or the
-Settings item of the tab pages. The notch SHALL leave a gap of at least
-6px around the action menu. The action menu SHALL be filled with the brand gradient (primary to
-secondary) and SHALL carry a brand-coloured glow. The action menu SHALL be promoted to the
-browser top layer (not stacked via `z-index`), so it stays above and receives taps
-over any route content, including canvases. The action menu SHALL NOT cover any navigation
-tab. The action menu SHALL be hidden whenever the navigation bar is hidden (e.g. landing
-page, auth callback), when the launcher has no item, or while the displayed route
-hides the launcher (My Artists in edit mode). While a
-snack bar is open, the action menu SHALL sink into
-the navigation bar (see "The action menu yields to a snack bar"). While a bottom sheet or the concert sheet is open, the action menu SHALL NOT be shown, so it never covers the sheet.
+The system SHALL render a single 56px circular floating action button (action menu), horizontally centred on the screen, whose centre lies on the top edge of the bottom navigation bar so that it protrudes from a notch cut into the bar, on every route where the launcher has at least one item: an action the route contributes, or the Settings item of the tab pages. The notch SHALL leave a gap of at least 6px around the action menu. The action menu SHALL NOT cover any navigation tab.
 
 #### Scenario: action menu floats in the thumb zone above content
 
@@ -450,11 +438,19 @@ the navigation bar (see "The action menu yields to a snack bar"). While a bottom
 - **AND** the navigation bar SHALL show a notch around the action menu with a gap of at least 6px
 - **AND** no navigation tab's icon or label SHALL be covered by the action menu
 
+### Requirement: The action menu glows in brand colours above all route content
+
+The action menu SHALL be filled with the brand gradient (primary to secondary) and SHALL carry a brand-coloured glow. The action menu SHALL be promoted to the browser top layer (not stacked via `z-index`), so it stays above and receives taps over any route content, including canvases.
+
 #### Scenario: action menu stays above the Discovery orb
 
 - **WHEN** the Discovery route is displayed and the discovery orb extends behind the action menu
 - **THEN** the action menu SHALL be in the browser top layer
 - **AND** a tap at the action menu's centre SHALL reach the action menu, not the orb
+
+### Requirement: The action menu is hidden or sunk out of the way
+
+The action menu SHALL be hidden whenever the navigation bar is hidden (e.g. landing page, auth callback), when the launcher has no item, or while the displayed route hides the launcher (My Artists in edit mode). While a snack bar is open, the action menu SHALL sink into the navigation bar (see "The action menu yields to a snack bar"). While a bottom sheet or the concert sheet is open, the action menu SHALL NOT be shown, so it never covers the sheet.
 
 #### Scenario: action menu hidden when navigation is hidden
 

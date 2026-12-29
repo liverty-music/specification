@@ -8,9 +8,20 @@ How the fan app chooses its language and renders localized text: resolving and d
 
 ### Requirement: Anonymous Locale is a Single Source of Truth
 
-For an anonymous (unauthenticated) session, the active i18n locale SHALL be derived from exactly one persisted source — `localStorage['language']` (the i18next detector cache). No secondary `localStorage` key SHALL shadow, mirror, or override the anonymous locale. Any reactive projection of the anonymous locale (e.g. the value a language selector binds to for its highlight) SHALL be derived from the active i18n locale, NOT from a separate persisted key, so the selector highlight can never disagree with the rendered UI.
+For an anonymous (unauthenticated) session, the active i18n locale SHALL be derived from exactly one persisted source — `localStorage['language']` (the i18next detector cache).
 
 This requirement makes the selector's data source explicit: prior to this change the selector highlight was driven by a separate `guest.language` key that could drift from the detector's `language` key, producing a UI that rendered in one locale while the selector highlighted another.
+
+#### Scenario: Resetting guest state does not change the rendered locale
+
+- **WHEN** a sign-in or sign-up completes and the guest state is reset
+- **THEN** the guest home and the record of shown hype snacks SHALL be cleared
+- **AND** `localStorage['language']` SHALL be left intact
+- **AND** the rendered locale SHALL NOT change as a result of the reset
+
+### Requirement: No second key shadows the anonymous locale
+
+No secondary `localStorage` key SHALL shadow, mirror, or override the anonymous locale. Any reactive projection of the anonymous locale (e.g. the value a language selector binds to for its highlight) SHALL be derived from the active i18n locale, NOT from a separate persisted key, so the selector highlight can never disagree with the rendered UI.
 
 #### Scenario: Selector highlight matches the rendered locale for an anonymous user
 
@@ -24,25 +35,12 @@ This requirement makes the selector's data source explicit: prior to this change
 - **THEN** the only `localStorage` key that persists the anonymous locale SHALL be `language`
 - **AND** the system SHALL NOT write a separate `guest.language` (or equivalent shadow) key
 
-#### Scenario: Resetting guest state does not change the rendered locale
-
-- **WHEN** anonymous guest state is reset (e.g. on tapping Login, before sign-in begins)
-- **THEN** the guest home and per-page help-seen flags SHALL be cleared
-- **AND** `localStorage['language']` SHALL be left intact
-- **AND** the rendered locale SHALL NOT change as a result of the reset
-
----
-
 ### Requirement: Language Switching
 
 The system SHALL re-render all translated strings when the active locale
 changes without requiring a page reload, using a shared utility for changing
 the active locale that selects the correct persistence path based on the
 caller's authentication state, so components do not duplicate this logic.
-The persistence target SHALL depend on the authentication state: anonymous
-changes are saved on this device only; authenticated changes are saved to the
-account via `UserService.SetPreferredLanguage` and, once applied, also on this
-device per "Language Kept Across Sign-in and Sign-out".
 
 #### Scenario: Switching language mid-session as an anonymous user
 - **WHEN** an unauthenticated user changes the language preference (e.g., from the Welcome page language selector)
@@ -50,6 +48,18 @@ device per "Language Kept Across Sign-in and Sign-out".
 - **AND** the language saved on this device SHALL be updated
 - **AND** the system SHALL NOT issue any backend RPC for the change
 - **AND** date/number formatters SHALL use the new locale for subsequent renders
+
+#### Scenario: Used by both Welcome and Settings
+- **WHEN** the Welcome page (anonymous context) and Settings page (authenticated context) both change language
+- **THEN** they SHALL both call the same shared utility
+- **AND** the utility SHALL route persistence appropriately for each context
+
+### Requirement: Where a language change is saved depends on authentication
+
+The persistence target of a language change SHALL depend on the authentication state: anonymous
+changes are saved on this device only; authenticated changes are saved to the
+account via `UserService.SetPreferredLanguage` and, once applied, also on this
+device per "Language Kept Across Sign-in and Sign-out".
 
 #### Scenario: Switching language mid-session as an authenticated user
 - **WHEN** an authenticated user changes the language preference (e.g., from the Settings page)
@@ -73,11 +83,6 @@ device per "Language Kept Across Sign-in and Sign-out".
 - **WHEN** any component calls the shared language-change utility while authenticated
 - **THEN** the utility SHALL call `UserService.SetPreferredLanguage` first
 - **AND** on success, the utility SHALL apply the new locale
-
-#### Scenario: Used by both Welcome and Settings
-- **WHEN** the Welcome page (anonymous context) and Settings page (authenticated context) both change language
-- **THEN** they SHALL both call the same shared utility
-- **AND** the utility SHALL route persistence appropriately for each context
 
 ### Requirement: Apply Preferred Language to i18n After Hydration
 
@@ -177,7 +182,7 @@ The system SHALL allow JA and EN entries under the same `entity.*` key to use di
 
 The system SHALL maintain a registry of colloquial Japanese terms whose use in user-facing copy is forbidden in favor of entity-grounded vocabulary, and SHALL provide the canonical replacement guidance for each.
 
-> **Enforcement model**: This requirement is normative (the `SHALL NOT` clauses below are binding on any change to JA user-facing copy). `make lint` SHALL fail when `推し` or `地元` appears in Japanese copy or in the web app manifest. For any other registered term, enforcement relies on the registry below as the single source of truth and on reviewer attention during PR review.
+> **Enforcement model**: This requirement is normative (the `SHALL NOT` clauses below are binding on any change to JA user-facing copy).
 
 #### Scenario: 推し is deprecated in favor of entity-grounded vocabulary
 
@@ -195,6 +200,10 @@ The system SHALL maintain a registry of colloquial Japanese terms whose use in u
 - **WHEN** authoring or reviewing JA user-facing copy or the web app manifest
 - **THEN** the token `地元` SHALL NOT appear
 - **AND** the home area SHALL be named with `HOME`, as in 「HOMEエリア」
+
+### Requirement: Lint and review enforce the deprecated terms
+
+`make lint` SHALL fail when `推し` or `地元` appears in Japanese copy or in the web app manifest. For any other registered term, enforcement relies on the registry below as the single source of truth and on reviewer attention during PR review.
 
 #### Scenario: The lint rejects a deprecated term
 
@@ -241,7 +250,6 @@ The system SHALL maintain a single registry table in this spec listing every Lay
   - `Screen title — Can't Sign In` — JA: `Can't Sign In` / EN: `Can't Sign In` (key `nav.signInHelp`)
   - `Screen title — Verify Email` — JA: `Verify Email` / EN: `Verify Email` (key `nav.verifyEmail`)
   - `Screen title — Welcome` — JA: `Welcome` / EN: `Welcome` (key `nav.welcome`)
-  - `Screen title — About` — JA: `About` / EN: `About` (key `nav.about`)
   - `Screen title — Privacy & Analytics` — JA: `Privacy & Analytics` / EN: `Privacy & Analytics` (key `nav.consent`)
   - `Screen title — Terms of Service` — JA: `Terms of Service` / EN: `Terms of Service` (key `nav.legalTerms`)
   - `Screen title — Privacy Policy` — JA: `Privacy Policy` / EN: `Privacy Policy` (key `nav.legalPrivacy`)
@@ -451,19 +459,12 @@ The fan app's page SHALL always declare the language it is showing, so that scre
 - **THEN** the page declares Japanese once the account is loaded
 
 ### Requirement: Language Chosen on First Open
-The system SHALL choose the language on first open with one rule: the language chosen in the app and saved on this device, else the browser's preferred language when it is Japanese or English, else English. A `?lang=` URL parameter SHALL override the rule for that open. The chosen language SHALL be saved on this device so that later opens do not re-detect. The rule runs before a signed-in user's account is loaded, so its result is a TENTATIVE initial language for a signed-in session: once the account is loaded, its preferred language replaces it per "Account Language Wins While Signed In".
+The system SHALL choose the language on first open with one rule: the language chosen in the app and saved on this device, else the browser's preferred language when it is Japanese or English, else English. A `?lang=` URL parameter SHALL override the rule for that open. The chosen language SHALL be saved on this device so that later opens do not re-detect.
 
 #### Scenario: URL parameter override
 - **WHEN** the URL contains a `?lang=en` query parameter
 - **THEN** the system SHALL set the active locale to EN regardless of other settings
 - **AND** the system SHALL save `en` on this device
-
-#### Scenario: Saved language (tentative initial locale)
-- **WHEN** no `?lang=` URL parameter is present
-- **AND** the language saved on this device is `en`
-- **THEN** the system SHALL set the active locale to EN as the tentative initial value
-- **AND** for an anonymous session, this tentative value SHALL be the final active locale
-- **AND** for an authenticated session, this tentative value SHALL be replaced by the account's preferred language as soon as the account is loaded
 
 #### Scenario: Browser language detection is saved
 - **WHEN** no `?lang=` URL parameter is present
@@ -482,6 +483,16 @@ The system SHALL choose the language on first open with one rule: the language c
 #### Scenario: New account from an unsupported browser language
 - **WHEN** a guest who never chose a language, on a browser whose preferred language is French, signs up
 - **THEN** the new account's preferred language is `en`
+
+### Requirement: The first-open language is tentative for a signed-in session
+The rule that chooses the language on first open runs before a signed-in user's account is loaded, so its result SHALL be a TENTATIVE initial language for a signed-in session: once the account is loaded, its preferred language replaces it per "Account Language Wins While Signed In".
+
+#### Scenario: Saved language (tentative initial locale)
+- **WHEN** no `?lang=` URL parameter is present
+- **AND** the language saved on this device is `en`
+- **THEN** the system SHALL set the active locale to EN as the tentative initial value
+- **AND** for an anonymous session, this tentative value SHALL be the final active locale
+- **AND** for an authenticated session, this tentative value SHALL be replaced by the account's preferred language as soon as the account is loaded
 
 ### Requirement: Account Language Wins While Signed In
 While the user is authenticated and the account's preferred language is set, the active i18n locale SHALL be the account's preferred language. The language saved on this device MAY decide the tentative locale shown before the account is loaded, but SHALL NOT override the account's preferred language once it is loaded.
@@ -514,15 +525,18 @@ The fan app's current language SHALL come from one source for each sign-in state
 
 ### Requirement: Each kind of time is shown in the zone it belongs to
 
-Every date and time the fan app shows SHALL be formatted for the display language in the time zone its kind belongs to, whatever the zone a page or screen is opened from:
+Every date and time the fan app shows SHALL be formatted for the display language in the time zone its kind belongs to, as the table in the scenario "Zone and label of each kind of time" gives it with its label, whatever the zone a page or screen is opened from. A date shown without a time is the date at the event's Venue and carries no label. Notification texts are not screens and keep their own rule.
+
+#### Scenario: Zone and label of each kind of time
+
+- **WHEN** the fan app shows a date or time
+- **THEN** it is shown in the zone and with the label of its kind, as this table says:
 
 | time | shown in | label |
 |---|---|---|
 | an Event's date, open time and start time; a resale draw and the resale deadline of an Event | the local time of the event's Venue | when the browser's time zone has another offset from UTC than the Venue's zone at that moment: the Venue zone's name, and in parentheses the browser zone's name and the time there, with its date when it falls on another date; otherwise none |
 | a TicketSale's start and end | the browser's time zone | when the browser's time zone is not the sale's time zone: the browser zone's name; otherwise none |
 | a moment in the past (an admission, a passkey's creation, a refund) | the browser's time zone | none |
-
-The name of a time zone, whether a Venue's, a sale's or the browser's own, SHALL be the zone's city name in the display language as Unicode CLDR gives it (ロンドン, 台北; London, Taipei), except Asia/Tokyo, which is named 日本 in Japanese and Japan in English. The app SHALL name a zone from the IANA name alone, without asking the server for a name. Every zone name SHALL be followed by 時間 in Japanese and `time` in English. When several times of one Event are shown together, the Venue zone's name SHALL be shown once after them, followed by the browser zone's times in the same order. A date shown without a time is the date at the event's Venue and carries no label. Notification texts are not screens and keep their own rule.
 
 #### Scenario: Event and fan in Japan
 
@@ -539,20 +553,10 @@ The name of a time zone, whether a Venue's, a sale's or the browser's own, SHALL
 - **WHEN** a fan whose browser is set to London time opens an event that starts on 2026-11-03 at 18:00 at a Venue in Tokyo
 - **THEN** the start is shown as 11月3日(火) 18:00 日本時間（ロンドン時間 09:00）
 
-#### Scenario: Event in Taipei seen from Japan
-
-- **WHEN** a fan whose browser is set to Japan time opens an event that starts at 19:00 at a Venue in Taipei
-- **THEN** the start is shown as 19:00 台北時間（日本時間 20:00）
-
 #### Scenario: Another zone with the same offset
 
 - **WHEN** a fan whose browser is set to Japan time opens an event that starts at 18:30 at a Venue in Seoul
 - **THEN** the start is shown as 18:30 with no zone, because Seoul and Japan have the same offset at that moment
-
-#### Scenario: English display language
-
-- **WHEN** the display language is English and a fan whose browser is set to Japan time opens an event that starts on 2027-02-20 at 19:30 at a Venue in London
-- **THEN** the start is shown as Sat, Feb 20, 19:30 London time (Japan time Feb 21, 04:30)
 
 #### Scenario: Sale abroad seen from Japan
 
@@ -574,9 +578,31 @@ The name of a time zone, whether a Venue's, a sale's or the browser's own, SHALL
 - **WHEN** a fan whose browser is set to Japan time was admitted at an event in London at 18:10 London time on 2027-02-20
 - **THEN** the admission time is shown as 2月21日(日) 03:10 with no zone
 
+### Requirement: A time zone is named by its CLDR city name
+
+The name of a time zone, whether a Venue's, a sale's or the browser's own, SHALL be the zone's city name in the display language as Unicode CLDR gives it (ロンドン, 台北; London, Taipei), except Asia/Tokyo, which is named 日本 in Japanese and Japan in English. The app SHALL name a zone from the IANA name alone, without asking the server for a name.
+
+#### Scenario: Event in Taipei seen from Japan
+
+- **WHEN** a fan whose browser is set to Japan time opens an event that starts at 19:00 at a Venue in Taipei
+- **THEN** the start is shown as 19:00 台北時間（日本時間 20:00）
+
+### Requirement: Where zone names appear and the word that follows them
+
+Every zone name SHALL be followed by 時間 in Japanese and `time` in English. When several times of one Event are shown together, the Venue zone's name SHALL be shown once after them, followed by the browser zone's times in the same order.
+
+#### Scenario: English display language
+
+- **WHEN** the display language is English and a fan whose browser is set to Japan time opens an event that starts on 2027-02-20 at 19:30 at a Venue in London
+- **THEN** the start is shown as Sat, Feb 20, 19:30 London time (Japan time Feb 21, 04:30)
+
 ### Requirement: Empty screens speak in the friend voice
 
-The empty states of the Timetable, My Artists, Notifications and Discovery's Concerts view SHALL use these texts, in the short friend voice the app uses for guides and celebrations. The buttons and links of these empty states keep their labels, and the texts follow "Deprecated Colloquial Terms": an artist the fan follows is an アーティスト, never 推し.
+The empty states of the Timetable, My Artists, Notifications and Discovery's Concerts view SHALL use the texts of the table in the scenario "Texts of the empty states", in the short friend voice the app uses for guides and celebrations. The buttons and links of these empty states keep their labels, and the texts follow "Deprecated Colloquial Terms": an artist the fan follows is an アーティスト, never 推し.
+
+#### Scenario: Texts of the empty states
+- **WHEN** one of these empty states is shown
+- **THEN** it reads the text of its display language, as this table says:
 
 | empty state | Japanese | English |
 |---|---|---|

@@ -21,7 +21,7 @@ The system SHALL provide satisfying visual feedback when users select artists by
 #### Scenario: Color injection uses bubble's existing hue
 - **WHEN** a bubble is absorbed into the orb
 - **THEN** the orb SHALL absorb the same hue used to render that bubble's gradient
-- **AND** 10-15 particles SHALL be replaced with the injected hue (with +/- 20 degree random variance)
+- **AND** 10-15 particles SHALL be replaced with the injected hue (each within 10 degrees of it, at random)
 - **AND** `swirlIntensity` SHALL spike to 1.0 for a transient visual burst
 - **AND** the hue SHALL be appended to the color palette for use by orbital particles and light rays
 
@@ -66,9 +66,18 @@ The system SHALL expose a combined action that spawns a temporary bubble and imm
 
 ### Requirement: Orb Activation Separates Gesture Celebration From Follow-Count State
 
-The discovery orb's activation SHALL be gesture-driven: the orb SHALL enter Discovery dormant (its unobtrusive baseline) and SHALL advance its stage level and fire its celebration ONLY in response to a genuine follow gesture's bubble absorption completing on this screen. The orb's stage level SHALL be a function of the follow gestures completed during the current Discovery session — NOT of the user's total/historical follow count — so the orb never reads as "activated" before a genuine follow, regardless of how many artists the user already follows. Non-gesture follow-count changes (guest-follow hydration, guest→account migration, unfollow, optimistic-update rollback) SHALL NOT move the orb or fire the celebration. A stage-level update SHALL NOT reset in-flight transient effects.
+The discovery orb's activation SHALL be gesture-driven: the orb SHALL enter Discovery dormant (its unobtrusive baseline) and SHALL advance its stage level and fire its celebration ONLY in response to a genuine follow gesture's bubble absorption completing on this screen. The mapping from stage level to visual parameters is itself unchanged by this requirement; this requirement governs WHEN and HOW that mapping is applied and WHEN the celebration fires, not the mapping's values.
 
-The mapping from stage level to visual parameters is itself unchanged by this requirement; this requirement governs WHEN and HOW that mapping is applied and WHEN the celebration fires, not the mapping's values.
+#### Scenario: A genuine follow both advances the stage and celebrates
+
+- **WHEN** a user follows an artist and the bubble absorption into the orb completes
+- **THEN** the orb SHALL advance its stage level by one step (session-scoped) toward the new stage's targets
+- **AND** the orb SHALL fire the celebratory activation together with the color injection, the shockwave (if enabled by the current stage level), and the landing tone on the same completion
+- **AND** the follow-absorption completion SHALL be the only path that advances the stage or triggers the celebratory activation
+
+### Requirement: The orb's stage level counts only this session's follow gestures
+
+The orb's stage level SHALL be a function of the follow gestures completed during the current Discovery session — NOT of the user's total/historical follow count — so the orb never reads as "activated" before a genuine follow, regardless of how many artists the user already follows. Non-gesture follow-count changes (guest-follow hydration, guest→account migration, unfollow, optimistic-update rollback) SHALL NOT move the orb or fire the celebration.
 
 #### Scenario: Orb enters dormant regardless of total follow count
 
@@ -83,30 +92,27 @@ The mapping from stage level to visual parameters is itself unchanged by this re
 - **THEN** the orb SHALL NOT change its stage level
 - **AND** no celebratory activation flash SHALL fire
 
-#### Scenario: A genuine follow both advances the stage and celebrates
-
-- **WHEN** a user follows an artist and the bubble absorption into the orb completes
-- **THEN** the orb SHALL advance its stage level by one step (session-scoped) toward the new stage's targets
-- **AND** the orb SHALL fire the celebratory activation together with the color injection, the shockwave (if enabled by the current stage level), and the landing tone on the same completion
-- **AND** the follow-absorption completion SHALL be the only path that advances the stage or triggers the celebratory activation
-
 #### Scenario: Unfollow does not move the orb or celebrate
 
 - **WHEN** the follow count decreases because the user unfollows an artist
 - **THEN** the orb SHALL NOT change its stage level
 - **AND** no celebratory activation flash SHALL fire
 
-#### Scenario: Stage transitions are eased and preserve transient effects
-
-- **WHEN** a genuine follow advances the stage level
-- **THEN** the orb's continuous visual quantities (e.g. radius, base intensity) SHALL transition smoothly toward the new stage's targets rather than snapping instantaneously
-- **AND** in-flight transient effects such as particle trails SHALL NOT be reset by the stage-level change
-
 #### Scenario: Zero follows this session is dormant with no spurious activation
 
 - **WHEN** the user has not completed a follow on this screen this session
 - **THEN** the orb SHALL present its unobtrusive baseline (the level-0 "small seed radius / unobtrusive" look), regardless of the user's total follow count
 - **AND** no celebratory activation flash SHALL fire
+
+### Requirement: A stage-level update keeps in-flight transient effects
+
+A stage-level update SHALL NOT reset in-flight transient effects.
+
+#### Scenario: Stage transitions are eased and preserve transient effects
+
+- **WHEN** a genuine follow advances the stage level
+- **THEN** the orb's continuous visual quantities (e.g. radius, base intensity) SHALL transition smoothly toward the new stage's targets rather than snapping instantaneously
+- **AND** in-flight transient effects such as particle trails SHALL NOT be reset by the stage-level change
 
 ### Requirement: Bubble Hue Injection into Orb Particles
 
@@ -115,9 +121,9 @@ When an artist bubble is absorbed into the discovery orb, the orb's particle sys
 #### Scenario: Follow triggers color injection
 
 - **WHEN** an artist bubble completes its absorption animation into the orb center
-- **THEN** the orb's particle system SHALL replace 5-8 existing particles with new particles at the absorbed bubble's hue
+- **THEN** the orb's particle system SHALL give 10-15 of its existing particles the absorbed bubble's hue, each within 10 degrees of it
 - **AND** the replacement SHALL keep the total particle count constant (no net growth)
-- **AND** the new particles SHALL have randomized angle, radius, speed, size, and opacity within normal ranges
+- **AND** those particles SHALL keep their angle, radius, speed, size and opacity
 
 #### Scenario: Accumulated follows produce diverse orb colors
 
@@ -157,7 +163,7 @@ The orb SHALL play a swirl animation when a new artist color is injected, making
 - **AND** the particle count SHALL remain constant
 
 ### Requirement: Stage-level escalation system
-The system SHALL calculate visual effect parameters from the follow count using a stage-level model, where each follow advances the stage by one level. The calculation SHALL be implemented as a pure function of the follow count and the bubble field's height, separate from rendering logic. Full visual intensity SHALL be reached at follow 5. The orb's radius SHALL follow one curve at every screen width: 24 px at zero follows, rising by the same step with each follow to its largest radius at follow 5, and staying there after. The largest radius SHALL be 11 % of the bubble field's height, and never less than 24 px.
+The system SHALL calculate visual effect parameters from the follow count using a stage-level model, where each follow advances the stage by one level. The follow count is this Discovery session's follow gestures ("The orb's stage level counts only this session's follow gestures"). The calculation SHALL be implemented as a pure function of the follow count and the bubble field's height, separate from rendering logic. Full visual intensity SHALL be reached at follow 5.
 
 #### Scenario: Stage parameters at zero follows
 - **WHEN** the follow count is 0
@@ -187,13 +193,16 @@ The system SHALL calculate visual effect parameters from the follow count using 
 - **WHEN** the follow count is 6 or more
 - **THEN** the stage parameters SHALL be the same maximum intensity values as follow 5 (all effects capped at full show level)
 
-#### Scenario: Orb radius growth ceiling
-- **WHEN** the bubble field is 600 px tall and the follow count is 5 or more
-- **THEN** the orb radius SHALL be 66 px, whatever the screen width
-
 #### Scenario: Stage params are deterministic
 - **WHEN** the stage parameters are calculated multiple times with the same follow count and bubble field height
 - **THEN** the result SHALL be identical each time (pure function, no side effects)
+
+### Requirement: The orb radius follows one curve at every screen width
+The orb's radius SHALL follow one curve at every screen width: 24 px at zero follows, rising by the same step with each follow to its largest radius at follow 5, and staying there after. The largest radius SHALL be 11 % of the bubble field's height, and never less than 24 px.
+
+#### Scenario: Orb radius growth ceiling
+- **WHEN** the bubble field is 600 px tall and the follow count is 5 or more
+- **THEN** the orb radius SHALL be 66 px, whatever the screen width
 
 ### Requirement: Breathing pulse animation
 The orb SHALL exhibit a continuous breathing animation that increases in amplitude and speed with the stage level.
@@ -501,7 +510,7 @@ The central Music discovery orb SHALL pulse each time an artist is followed, pro
 - **AND** the orb's base glow intensity SHALL increase according to the easing curve
 
 ### Requirement: Growing orb behind a fixed bubble floor
-The orb SHALL grow in radius as the user follows more artists, upward from its baseline at the bottom of the bubble field. The floor that bubbles never cross SHALL be set once for a bubble field size: 20 px above the top of the orb at its 3-follow radius, or higher when the page keeps a band at the field's bottom edge clear for a control of its own, so that the floor never lies inside that band. It SHALL NOT move as the orb grows. The orb, its orbitals and its light rays SHALL be drawn behind the bubbles, so a larger orb passes behind the lowest bubbles; the burst, the comet trail and the absorption of a tapped bubble SHALL be drawn in front of the bubbles.
+The orb SHALL grow in radius as the user follows more artists, upward from its baseline at the bottom of the bubble field. The floor that bubbles never cross SHALL be set once for a bubble field size: 20 px above the top of the orb at its 3-follow radius, or higher when the page keeps a band at the field's bottom edge clear for a control of its own, so that the floor never lies inside that band. It SHALL NOT move as the orb grows.
 
 #### Scenario: Orb radius increases on follow
 - **WHEN** the follow count increases from N to N+1
@@ -512,11 +521,6 @@ The orb SHALL grow in radius as the user follows more artists, upward from its b
 - **WHEN** the orb grows from its zero-follow radius to its largest radius
 - **THEN** the bubble floor does not move and no bubble at rest is pushed by the orb's growth
 
-#### Scenario: A grown orb passes behind the bubbles
-- **WHEN** the orb has grown past the bubble floor
-- **THEN** the bubbles above the floor are drawn over the orb
-- **AND** a tap on such a bubble follows that bubble's artist
-
 #### Scenario: The floor moves with the field's size
 - **WHEN** the bubble field changes size
 - **THEN** the floor is set again from the new field's height, and bubbles below it are moved back above it
@@ -524,3 +528,11 @@ The orb SHALL grow in radius as the user follows more artists, upward from its b
 #### Scenario: Bubble area remains usable
 - **WHEN** the bubble field is at least 400 px tall
 - **THEN** at least 65 % of its height lies above the bubble floor
+
+### Requirement: The orb is drawn behind the bubbles and tap effects in front
+The orb, its orbitals and its light rays SHALL be drawn behind the bubbles, so a larger orb passes behind the lowest bubbles; the burst, the comet trail and the absorption of a tapped bubble SHALL be drawn in front of the bubbles.
+
+#### Scenario: A grown orb passes behind the bubbles
+- **WHEN** the orb has grown past the bubble floor
+- **THEN** the bubbles above the floor are drawn over the orb
+- **AND** a tap on such a bubble follows that bubble's artist

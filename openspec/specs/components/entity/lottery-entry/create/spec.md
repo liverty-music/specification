@@ -62,7 +62,7 @@ Create SHALL fail, storing nothing:
 
 ### Requirement: A repeated card authorization returns the first entry
 
-When an Order already holds the given card authorization, Create SHALL return that Order and its entry and store nothing, also after the end time.
+When an Order already holds the given card authorization, Create SHALL return that Order and its entry and store nothing, also when a new entry would be refused, as after the end time.
 
 #### Scenario: Same card authorization again
 - **WHEN** Create is called with a card authorization an Order already holds, before or after the end time, or twice at the same time

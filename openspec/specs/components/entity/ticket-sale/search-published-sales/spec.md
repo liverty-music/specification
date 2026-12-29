@@ -7,7 +7,15 @@ SearchPublishedSales looks up, in one search per artist, the ticket sales that h
 
 ### Requirement: One search covers all of an artist's upcoming series
 
-SearchPublishedSales SHALL take the artist, the artist's official site, and the series to search. Each series SHALL be given with its title, its event period (the dates of its first and last events), its upcoming events, each with its id, date, listed venue name and admin area, and, when the Venues of its upcoming events all have the same time zone, that time zone. SearchPublishedSales SHALL return discovered sales, each attributed to exactly one of the given series. A sale that cannot be attributed to one of the given series SHALL be discarded. When no series is given, SearchPublishedSales SHALL return no sales without searching.
+SearchPublishedSales SHALL take the artist, the artist's official site, and the series to search. Each series SHALL be given with its title, its event period (the dates of its first and last events), its upcoming events, each with its id, date, listed venue name and admin area, and, when the Venues of its upcoming events all have the same time zone, that time zone. When no series is given, SearchPublishedSales SHALL return no sales without searching.
+
+#### Scenario: No series given
+- **WHEN** SearchPublishedSales is called with no series
+- **THEN** it returns no sales
+
+### Requirement: Each discovered sale belongs to one of the given series
+
+SearchPublishedSales SHALL return discovered sales, each attributed to exactly one of the given series. A sale that cannot be attributed to one of the given series SHALL be discarded.
 
 #### Scenario: Artist with two tours
 - **WHEN** SearchPublishedSales runs for an artist with two series and the pages announce an upcoming presale for one of them
@@ -16,10 +24,6 @@ SearchPublishedSales SHALL take the artist, the artist's official site, and the 
 #### Scenario: Unattributable sale
 - **WHEN** the pages announce an upcoming sale that matches none of the given series
 - **THEN** that sale is not returned
-
-#### Scenario: No series given
-- **WHEN** SearchPublishedSales is called with no series
-- **THEN** it returns no sales
 
 ### Requirement: Only sales that have not closed are returned
 
@@ -47,7 +51,7 @@ SearchPublishedSales SHALL return only sales whose end time is after the current
 
 ### Requirement: Times are read in the time zone of the page
 
-Every milestone time SHALL be returned as the local date-time the source page states, with the IANA time zone the page states or implies, such as Asia/Taipei for a time given as Taipei time; it SHALL NOT be converted to another zone. The sale's time zone SHALL be chosen by the TicketSale rule "Time zone of a discovered sale" from the zone the search reports for the page: when the search reports none, the sale SHALL take the time zone given with its series; when the series was given without one, the sale SHALL be discarded; when the search reports a value that is not an IANA time zone (such as JST), the sale SHALL be discarded rather than given the series' zone. Whether a sale has opened SHALL be judged by the instant of its start time in its time zone. When a page omits the year of a date, the year SHALL be the one that places the date before the end of the series' event period. A time the page states with seconds SHALL be returned cut to the minute.
+Every milestone time SHALL be returned as the local date-time the source page states, with the IANA time zone the page states or implies, such as Asia/Taipei for a time given as Taipei time; it SHALL NOT be converted to another zone. Whether a sale has opened SHALL be judged by the instant of its start time in its time zone. A time the page states with seconds SHALL be returned cut to the minute.
 
 #### Scenario: Seconds are cut
 - **WHEN** a page states that a sale ends at 20:00:30
@@ -56,6 +60,10 @@ Every milestone time SHALL be returned as the local date-time the source page st
 #### Scenario: Sale abroad
 - **WHEN** a page for a Taipei show states that a sale opens on 1 November at 12:00 local time
 - **THEN** the discovered sale opens on 1 November 12:00 in the time zone Asia/Taipei
+
+### Requirement: A searched sale takes its time zone from the page or the series
+
+A discovered sale's time zone SHALL be chosen by the TicketSale rule "Time zone of a discovered sale" from the zone the search reports for the page: when the search reports none, the sale SHALL take the time zone given with its series; when the series was given without one, the sale SHALL be discarded; when the search reports a value that is not an IANA time zone (such as JST), the sale SHALL be discarded rather than given the series' zone.
 
 #### Scenario: Zone taken from the series
 - **WHEN** a page states that a sale opens on 1 November at 12:00 and implies no time zone, and the series was given with the time zone Europe/London
@@ -68,6 +76,10 @@ Every milestone time SHALL be returned as the local date-time the source page st
 #### Scenario: Zone reported that is not an IANA name
 - **WHEN** the search reports the zone JST for a sale's times, and the series was given with the time zone Asia/Tokyo
 - **THEN** that sale is not returned
+
+### Requirement: A missing year is placed before the series' event period ends
+
+When a page omits the year of a date, the year SHALL be the one that places the date before the end of the series' event period.
 
 #### Scenario: Year omitted
 - **WHEN** the series' events run from February to March 2027 and the page states a sale opening on 10 November without a year
@@ -91,21 +103,12 @@ A sale SHALL be discarded when its times break the TicketSale rules for a discov
 
 ### Requirement: A failed search fails
 
-SearchPublishedSales SHALL call the search service once per search, and a second time only when the service rejects the first request as invalid: that second request SHALL be the same request without the optional report of the search service's own tool calls. SearchPublishedSales SHALL fail with an error, and return no sales, in these cases:
+SearchPublishedSales SHALL fail with an error, and return no sales, in these cases:
 
-- The service is unreachable or overloaded: Unavailable.
-- The service rejects the request: the matching error (InvalidArgument when the request without the tool-call report is rejected as invalid too, Unauthenticated, PermissionDenied when the service denies access, as it does once a spending limit has stopped it, ResourceExhausted when it refuses for a rate or spending limit, or DeadlineExceeded).
-- The service returns no result, or a result that cannot be read: Internal.
+- The search service is unreachable or overloaded: Unavailable.
+- The search service returns no result, or a result that cannot be read: Internal.
 
 A readable result that lists no sale SHALL return no sales without an error.
-
-#### Scenario: Spend cap reached
-- **WHEN** the search service denies access to the request because the monthly spend cap has stopped it
-- **THEN** SearchPublishedSales fails with PermissionDenied
-
-#### Scenario: Refused for a limit
-- **WHEN** the search service refuses the request because a rate or spending limit is reached
-- **THEN** SearchPublishedSales fails with ResourceExhausted
 
 #### Scenario: No result
 - **WHEN** the search service answers without a result
@@ -115,17 +118,41 @@ A readable result that lists no sale SHALL return no sales without an error.
 - **WHEN** the search service is unreachable
 - **THEN** SearchPublishedSales fails with Unavailable
 
-#### Scenario: Invalid request recovered without the tool report
-- **WHEN** the search service rejects the request as invalid and accepts it without the tool-call report
-- **THEN** SearchPublishedSales returns the sales of the second request
+### Requirement: A rejected search request fails with the matching error
+
+When the search service rejects the request, SearchPublishedSales SHALL fail with the matching error, and return no sales (InvalidArgument when the request without the optional tool-call report is rejected as invalid too, Unauthenticated, PermissionDenied when the service denies access, as it does once a spending limit has stopped it, ResourceExhausted when it refuses for a rate or spending limit, or DeadlineExceeded).
+
+#### Scenario: Spend cap reached
+- **WHEN** the search service denies access to the request because the monthly spend cap has stopped it
+- **THEN** SearchPublishedSales fails with PermissionDenied
+
+#### Scenario: Refused for a limit
+- **WHEN** the search service refuses the request because a rate or spending limit is reached
+- **THEN** SearchPublishedSales fails with ResourceExhausted
 
 #### Scenario: Invalid request rejected twice
 - **WHEN** the search service rejects the request as invalid with and without the tool-call report
 - **THEN** SearchPublishedSales fails with InvalidArgument after those two requests
 
+### Requirement: A search sends a second request only after an invalid one
+
+SearchPublishedSales SHALL call the search service once per search, and a second time only when the service rejects the first request as invalid: that second request SHALL be the same request without the optional report of the search service's own tool calls.
+
+#### Scenario: Invalid request recovered without the tool report
+- **WHEN** the search service rejects the request as invalid and accepts it without the tool-call report
+- **THEN** SearchPublishedSales returns the sales of the second request
+
 ### Requirement: Each external call reports its usage
 
-Every request SearchPublishedSales sends to the search service, including the second request after an invalid one and one that fails, SHALL be reported once for product analytics as an LLM generation under the caller's trace, with the same contents as for Concert.Search, except that it carries the series searched instead of a start date, and the numbers of sales returned and kept, the number discarded per reason and the number of kept sales whose events were not read from the pages, instead of parsed series and events. The prompt text and the response body SHALL NOT be reported. A failure to report SHALL NOT change what SearchPublishedSales returns.
+Every request SearchPublishedSales sends to the search service, including the second request after an invalid one and one that fails, SHALL be reported once for product analytics as an LLM generation under the caller's trace. A failure to report SHALL NOT change what SearchPublishedSales returns.
+
+#### Scenario: Usage report fails
+- **WHEN** the service returns 2 sales that are kept and the report of that request for product analytics fails
+- **THEN** SearchPublishedSales still returns the 2 sales
+
+### Requirement: A usage report carries what was searched and counted, not the texts
+
+The LLM generation reported for a request SearchPublishedSales sends to the search service SHALL have the same contents as for Concert.Search, except that it carries the series searched instead of a start date, and the numbers of sales returned and kept, the number discarded per reason and the number of kept sales whose events were not read from the pages, instead of parsed series and events. The prompt text and the response body SHALL NOT be reported.
 
 #### Scenario: Discarded sale
 - **WHEN** the service returns 3 sales and 1 is discarded because it has closed
@@ -157,7 +184,7 @@ Every value in a discovered sale SHALL come from the searched pages; a value SHA
 
 ### Requirement: A lottery's result date is returned when the pages state it
 
-For a discovered Lottery sale, SearchPublishedSales SHALL return the result date when the searched pages state the day the lottery's results are announced, as the calendar day the page states, without converting it to another zone. It SHALL return no result date when the pages do not state that day, and, as the TicketSale rule "Result date kept from the pages" decides, for a first-come sale and when the stated day is before the day of the sale's end time; in each of these cases the sale itself SHALL still be returned.
+For a discovered Lottery sale, SearchPublishedSales SHALL return the result date when the searched pages state the day the lottery's results are announced, as the calendar day the page states, without converting it to another zone.
 
 #### Scenario: Lottery page states the result day
 
@@ -174,6 +201,10 @@ For a discovered Lottery sale, SearchPublishedSales SHALL return the result date
 - **WHEN** a lottery's page states 「当落発表：11月3日(月)〜11月5日(水)」
 - **THEN** the discovered sale has the result date 3 November
 
+### Requirement: A sale without a usable result day is still returned
+
+SearchPublishedSales SHALL return no result date when the pages do not state the day the lottery's results are announced, and, as the TicketSale rule "Result date kept from the pages" decides, for a first-come sale and when the stated day is before the day of the sale's end time; in each of these cases the sale itself SHALL still be returned.
+
 #### Scenario: No result day on the page
 
 - **WHEN** a lottery's page states its application period and no result day
@@ -186,15 +217,11 @@ For a discovered Lottery sale, SearchPublishedSales SHALL return the result date
 
 ### Requirement: A sale names the events its pages say it is for
 
-SearchPublishedSales SHALL return each discovered sale naming the events of its series the pages say the sale is for, chosen only from the upcoming events given with that series, such as the dates or the cities a presale lists. When the pages do not say which events the sale is for, or the events they name match none of the given events, the sale SHALL be series-wide and name no event (TicketSale, "The events a sale is for"); a sale is never dropped for its events. An event the search returns that was not given with the sale's series SHALL be ignored, and the sale SHALL be series-wide when no other event remains. When the events the sale names are every event given with its series, the sale SHALL be series-wide instead and name no event, because both mean every event of the series, so that an event added to the series later is covered and no row per event is stored.
+SearchPublishedSales SHALL return each discovered sale naming the events of its series the pages say the sale is for, chosen only from the upcoming events given with that series, such as the dates or the cities a presale lists. An event the search returns that was not given with the sale's series SHALL be ignored, and the sale SHALL be series-wide when no other event remains.
 
 #### Scenario: Presale for two cities
 - **WHEN** a series is given with events in Miyagi, Kanagawa and Fukuoka and the page announces 「FC先行 [宮城・神奈川公演]」
 - **THEN** the discovered sale names the Miyagi and Kanagawa events and is not series-wide
-
-#### Scenario: Pages do not say
-- **WHEN** a series is given with three events and the page announces a general on-sale without naming any date or city
-- **THEN** the discovered sale is series-wide and names no event
 
 #### Scenario: Two shows on one day
 - **WHEN** a series is given with two events in Tokyo on 7 February and the page announces a presale for the 7 February Tokyo show
@@ -203,6 +230,18 @@ SearchPublishedSales SHALL return each discovered sale naming the events of its 
 #### Scenario: Event not given
 - **WHEN** the search returns, for a sale of series A, an event that was given with series B
 - **THEN** that event is ignored, and the sale is series-wide when no other event remains
+
+### Requirement: A sale whose events the pages do not say is series-wide
+
+When the pages do not say which events a discovered sale is for, or the events they name match none of the given events, the sale SHALL be series-wide and name no event (TicketSale, "The events a sale is for"); a sale is never dropped for its events.
+
+#### Scenario: Pages do not say
+- **WHEN** a series is given with three events and the page announces a general on-sale without naming any date or city
+- **THEN** the discovered sale is series-wide and names no event
+
+### Requirement: A sale naming every given event is series-wide
+
+When the events the sale names are every event given with its series, the sale SHALL be series-wide instead and name no event, because both mean every event of the series, so that an event added to the series later is covered and no row per event is stored.
 
 #### Scenario: Pages say every show
 - **WHEN** a series is given with three events and the search returns all three events for a sale

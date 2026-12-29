@@ -1,0 +1,60 @@
+Each code task lands its tests, one per scenario of the specs it names, marked with the scenario.
+
+## 1. backend: answer the two open questions
+
+- [x] 1.1 Run Zitadel v4.23.2 in a local container and change a passkey user's username and email with `UpdateUser`. Record in design.md whether the session, the access token and the refresh token still work, whether the old name signs in nobody, and that Zitadel sent no email. Record too that the ID token of a sign-up requested with `max_age` carries `auth_time` (design decision 5). If the session ends, stop and ask the owner (design, Risks).
+- [ ] 1.2 On the same container, send an assertion created on another listed origin and record that Zitadel refuses it. Serve `/.well-known/webauthn` for a test RP ID and call `signalCurrentUserDetails` from another origin in Chrome; record whether the passkey is renamed. Decide where the call lives (design decision 8).
+
+## 2. specification: add the RPCs and the analytics events
+
+- [ ] 2.1 Add `EmailVerification`, a 6-digit code type and `email_verified` on `User`; `EmailVerificationService` (`Create`, `Get`, `Confirm`); `SetIdentityEmail` in `rpc.backend.user.v1` (design decision 5, `rpc-design` skill). Remove nothing yet. Verify that CI reports no breaking change.
+- [ ] 2.2 Add the three events of design decision 10 to `docs/analytics/event-catalog.md` as dormant.
+- [ ] 2.3 Cut the proto Release. Verify that the generated Go and TypeScript packages of that version can be installed.
+
+## 3. cloud-provisioning: the key, the login image and the route
+
+- [ ] 3.1 Create `email-verification-code-key` in Pulumi (design decision 9). Verify in the pull request's preview that it creates only this secret and its version.
+- [ ] 3.2 Owner: run the prod `pulumi up` for 3.1. Verify read-only that the secret has an enabled version.
+- [ ] 3.3 After 3.2, sync the key to the fan API, its candidate and the workflow worker with their ExternalSecrets. Verify that all three report Ready in production.
+- [ ] 3.4 Patch the login image to serve the related origins from a setting, build it, set the origins per overlay and route `/.well-known/webauthn` to it with a path rewrite. If 1.2 chose the fallback, add the call after sign-in. Verify with `curl` in production that the file is `application/json` and lists exactly `https://liverty-music.app` and `https://preview.liverty-music.app`, and that signing in still works.
+
+## 4. backend: verification, change and the gates
+
+- [ ] 4.1 Migration: `users.email_verified`, `email_verifications`, `app.start_send_email_verification`, `app.start_notify_email_change`, `app.start_apply_email_change` and their grants. Verify with a migration test that every existing User is unverified and that only the fan API and the worker may start the workflows they start.
+- [ ] 4.2 Entity `EmailVerification` with its code and its repository behaviors (Create, Get, GetByUserID, CountAttempt, Confirm), and the verified state of `User`. Verify with one unit or repository test per scenario of `components/entity/email-verification`, its behaviors, `components/entity/user` and `components/entity/user/delete`; "Ten attempts at once" runs against PostgreSQL.
+- [ ] 4.3 The four emails (SendCode, SendAddressTakenEmail, SendEmailChangeNotice requested and done), in Japanese and English. Verify with one test per scenario of their specs and with a rendered sample of each in the pull request.
+- [ ] 4.4 `SetIdentityEmail` in the identity service, allowed for the workflow worker only. Verify with one test per scenario of `components/entity/user/set-identity-email` and with a test that the admin console API is refused.
+- [ ] 4.5 Usecases and workflows of design decision 4, with the locks of decision 3. Empty the subjects of `verify-user-email`; keep the old workflows registered. Verify with one test per scenario of `components/usecase/email-verification/*`, `components/usecase/user/{notify-email-change,apply-email-change,create}`, and per added or changed scenario of `components/usecase/email/send` and `components/infrastructure/backend/process/durable-workflows` "Every workflow ends by a deadline".
+- [ ] 4.6 `EmailVerificationService`, and `email_verified` on every returned User. Verify with one handler test per scenario of `components/adapter/fan/api/rpc/email-verification` and of `components/adapter/fan/api/rpc/user` "A returned User says whether its email is verified".
+- [ ] 4.7 The gates in `Subscribe` and the three `AuthorizeCard`. Verify with one test per added scenario; "Email changed while Subscribe runs" runs against PostgreSQL. Update the Stripe Sandbox E2E to verify the address first, and run it.
+- [ ] 4.8 Passkey recovery reads the verified state of the User. Verify with one test per scenario of `components/entity/user/send-passkey-registration-link` and `components/usecase/user/send-passkey-recovery-link`, and with a test of `stories/verify-email-address` "Stranger at the mistyped address".
+- [ ] 4.9 The fan API and the worker refuse to start without the key. Verify with one configuration test per process (`components/infrastructure/backend/process/durable-workflows`).
+- [ ] 4.10 Merge (**the migration reaches production at once**) and release. Verify read-only that the migration is applied, that the fan API and the worker run the release, and that the logs show no `workflow needs an admin`.
+
+## 5. frontend: the sheet, on preview
+
+- [ ] 5.1 `email-verification-sheet` with both steps, the errors, the resend countdown and the analytics events (design decisions 7, 8 and 10). `FreshSignInService` also takes the path to return to and accepts only paths of the app. Verify with one component test per scenario of its spec, and with a Storybook story per step and error in both languages.
+- [ ] 5.2 Open it after sign-up, before the post-signup sequence, and add `max_age` to the sign-up request (design decision 5). Verify with a unit test that the request carries it, and with "Right after sign-up" of the sheet's spec. Verify with Playwright on a local build: the scenarios of `components/infrastructure/fan/web/global/post-signup-dialog` "The email verification sheet comes before the post-signup sequence", and sign-up from a Concert page and from the Plan screen.
+- [ ] 5.3 Open it before a payment, in the plan list, the checkout, the lottery entry and the resale entry. Verify with one test per added scenario, and with Playwright on a local build for each of the four flows.
+- [ ] 5.4 Settings: the email row reads the User, and opens the sheet. Remove `/verify-email`, its strings and title, and every use of the token's email. Verify with one test per scenario of the changed Settings requirements, and that no source file reads `profile.email` or `emailVerified`.
+- [ ] 5.5 The E2E tests of `stories/verify-email-address` and `stories/change-email-address`, one per scenario.
+- [ ] 5.6 Set the three events to active in `docs/analytics/event-catalog.md` with a specification pull request, because the preview already sends them. Then publish the pre-release. Verify on preview, in Chrome, the sign-up with a code, a payment that stops for the code (up to the card form, without paying), and an address change with the passkey's new name.
+- [ ] 5.7 Owner: check on `https://preview.liverty-music.app` with an Android phone and approve: sign up, read the code in the mail app and come back, tap 「あとで」, verify from Settings, change the address, sign in with the new one.
+- [ ] 5.8 Promote. Verify that the stable fan app serves the release and that the three events arrive in PostHog.
+
+## 6. specification: remove the old RPCs
+
+- [ ] 6.1 Remove what design decision 5 lists, with the label `buf skip breaking`, and cut the proto Release.
+- [ ] 6.2 In the open change `withstand-launch-traffic-spike`, or in the main spec once it is archived, replace what names `UserService.VerifyEmail` (design, Risks). Tell that change's session. Verify that no spec or design names the removed calls.
+
+## 7. backend and cloud-provisioning: remove what is left
+
+- [ ] 7.1 backend: after a read-only check that no run of `verify-user-email`, `send-verification` or `reissue-email-verification` is left, remove them, their `app.start_` functions, `UserService.ResendEmailVerification` and `VerifyEmail`, the identity service's verification procedures and its fan API listener. Release. Verify read-only that the fan API and the identity service run it.
+- [ ] 7.2 cloud-provisioning: after 7.1, remove the fan API's `IDENTITY_SERVICE_URL` (stable and candidate) and the network rule and port 9102 of the identity service. Verify in production that a connection from the fan API to the identity service fails, and that the worker's still works.
+- [ ] 7.3 cloud-provisioning: runbooks. In `support-email.md`, what to do when a fan writes that they did not change their address (find the previous one, move the account back, remove unknown passkeys). In `workflow-needs-admin.md`, `apply-email-change` ending before the sign-in name is set (AlreadyExists, another failure, or 24 hours of Unavailable). Verify that every read-only query in them runs against production.
+- [ ] 7.4 frontend: update the generated package to the version of 6.1. Verify that the build has no use of the removed calls.
+
+## 8. specification: Purposes and documents
+
+- [ ] 8.1 In the main specs, to be committed with the archive, edit the Purposes: `components/entity/user` (attribute "email verified", event User.EmailChanged, the relation to EmailVerification); the diagrams of `components/usecase/follow-plan/subscribe`, `components/usecase/checkout/authorize-card` and `components/usecase/lottery-entry/authorize-card` (User.Get and the refusal); `stories/verify-email-address` (code in the app, new diagram). Verify that the spec checks of the commit hook pass on the archive commit.
+- [ ] 8.2 Update `docs/stories-index.md`, `docs/index.html` and `docs/topics/auth-tenancy.html`. Verify that none of them mentions a verification link or the removed calls.

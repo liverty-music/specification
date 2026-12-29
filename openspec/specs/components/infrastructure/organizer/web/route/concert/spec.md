@@ -7,12 +7,16 @@ The organizer console page of one concert (one Series): its summary, performers 
 
 ### Requirement: The concert's summary and its event dates
 
-The page SHALL show the concert's title, type, visibility, cover image and performers, with 編集 (edit) opening the concert editor, and SHALL list its events in date order as items that are each one target, each with its date and start time at its Venue's local time, labelled with the name of the Venue's time zone and, when that zone is not Asia/Tokyo, the Japan time in parentheses (global/i18n "Dates and times in the zone they belong to"), its venue, its publish state as a labelled badge, and the state of its current or next TicketSale (none, scheduled, open or drawn). Selecting an event SHALL open that event's page. From 840 px the summary SHALL sit beside the list of events, and below it on narrower windows. A concert of another Organizer, or one that does not exist, SHALL show that the concert was not found with a link to Concerts.
+The page SHALL show the concert's title, type, visibility, cover image and performers, with 編集 (edit) opening the concert editor, and SHALL list its events in date order as items that are each one target. Selecting an event SHALL open that event's page. From 840 px the summary SHALL sit beside the list of events, and below it on narrower windows.
 
 #### Scenario: Tour with three dates
 
 - **WHEN** a member opens XX Tour 2026 with events on 3, 10 and 17 November
 - **THEN** the three events are listed in that order with their venues and states, and selecting 3 November opens its event page
+
+### Requirement: Each event item on the concert page shows its local date, venue and states
+
+Each event the concert page lists SHALL show its date and start time at its Venue's local time, labelled with the name of the Venue's time zone and, when that zone is not Asia/Tokyo, the Japan time in parentheses (global/i18n "Dates and times in the zone they belong to"), its venue, its publish state as a labelled badge, and the state of its current or next TicketSale (none, scheduled, open or drawn).
 
 #### Scenario: Date in Japan
 
@@ -24,6 +28,10 @@ The page SHALL show the concert's title, type, visibility, cover image and perfo
 - **WHEN** a member opens a concert with an event on 2027-02-20 at 19:30 at a Venue in London
 - **THEN** the event is listed as 2月20日(土) 19:30 ロンドン時間（日本時間 2月21日(日) 04:30）
 
+### Requirement: Another Organizer's or a missing concert shows as not found
+
+A concert of another Organizer, or one that does not exist, SHALL show that the concert was not found with a link to Concerts.
+
 #### Scenario: Unknown concert
 
 - **WHEN** a member opens a concert address whose concert is not among the Organizer's concerts
@@ -31,12 +39,25 @@ The page SHALL show the concert's title, type, visibility, cover image and perfo
 
 ### Requirement: The concert's seat types
 
-The page SHALL show a section 席種 (seat types) listing the concert's SeatTypes, read with SeatTypeService.ListBySeries, each with its name and price 税込 (tax-inclusive), and SHALL say that every date of the concert sells from these seat types and that the quantity of each is set on each date's Sales tab. It SHALL offer 席種を追加 (add a seat type), which asks for a name of 1 to 50 characters and a price of 1 to 1,000,000 yen and creates the SeatType with SeatTypeService.Create after a confirmation saying that the name and price cannot be changed afterwards. A SeatType that no date stocks SHALL offer 削除 (delete), which deletes it with SeatTypeService.Delete after confirmation; one that a date stocks SHALL offer no delete. A name already used by another seat type of the concert SHALL be shown as an error next to the name, and nothing is saved. A concert whose dates are all cancelled SHALL offer neither action.
+The page SHALL show a section 席種 (seat types) listing the concert's SeatTypes, read with SeatTypeService.ListBySeries, each with its name and price 税込 (tax-inclusive), and SHALL say that every date of the concert sells from these seat types and that the quantity of each is set on each date's Sales tab.
 
 #### Scenario: Dome tour seat types
 
 - **WHEN** a member adds S席 at 12,000 yen, A席 at 9,000 yen and B席 at 7,000 yen to XX Dome Tour 2026
 - **THEN** the section lists the three seat types with 12,000円, 9,000円 and 7,000円, and says the quantities are set on each date
+
+### Requirement: A member adds a seat type with a name and a price
+
+The section 席種 SHALL offer 席種を追加 (add a seat type), which asks for a name of 1 to 50 characters and a price of 1 to 1,000,000 yen and creates the SeatType with SeatTypeService.Create after a confirmation saying that the name and price cannot be changed afterwards. A name already used by another seat type of the concert SHALL be shown as an error next to the name, and nothing is saved. A concert whose dates are all cancelled SHALL NOT offer 席種を追加.
+
+#### Scenario: Name already used
+
+- **WHEN** the concert has S席 and the member adds another seat type named S席
+- **THEN** an error is shown next to the name and nothing is saved
+
+### Requirement: Only a seat type that no date stocks can be deleted
+
+A SeatType that no date stocks SHALL offer 削除 (delete), which deletes it with SeatTypeService.Delete after confirmation; one that a date stocks SHALL offer no delete. A concert whose dates are all cancelled SHALL NOT offer 削除.
 
 #### Scenario: Price mistake before stocking
 
@@ -47,11 +68,6 @@ The page SHALL show a section 席種 (seat types) listing the concert's SeatType
 
 - **WHEN** the 3 November date stocks S席
 - **THEN** S席 offers no delete and no way to change its name or price
-
-#### Scenario: Name already used
-
-- **WHEN** the concert has S席 and the member adds another seat type named S席
-- **THEN** an error is shown next to the name and nothing is saved
 
 ### Requirement: The concert's dates are published or cancelled together
 

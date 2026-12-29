@@ -15,9 +15,9 @@ import "liverty_music/entity/v1/user.proto";
 // outside the cluster and carries no sign-in. Each calling workload reaches
 // only the procedures it uses; the workflow worker calls
 // SendEmailVerification, ResendEmailVerification,
-// IssuePasskeyRegistrationLink and DeleteIdentity, and the fan API calls
-// VerifyEmail. A call to any other procedure is refused with PERMISSION_DENIED
-// and changes nothing.
+// IssuePasskeyRegistrationLink, SetIdentityEmail and DeleteIdentity, and the
+// fan API calls VerifyEmail. A call to any other procedure is refused with
+// PERMISSION_DENIED and changes nothing.
 //
 // Every request names the identity by the identity provider's ID for the
 // User, because the caller is a workload, not the fan.
@@ -85,6 +85,22 @@ service UserService {
   //   succeed.
   // - INTERNAL: The identity provider failed to issue the link.
   rpc IssuePasskeyRegistrationLink(IssuePasskeyRegistrationLinkRequest) returns (IssuePasskeyRegistrationLinkResponse);
+
+  // SetIdentityEmail gives the identity the User's email, as its address and as
+  // its sign-in name, together or not at all. The address is marked verified
+  // there, so the identity provider asks for no confirmation and sends no
+  // email. The identity's passkeys stay registered. Setting the same address
+  // again succeeds.
+  //
+  // Possible errors:
+  // - PERMISSION_DENIED: The calling workload may not call this procedure.
+  // - INVALID_ARGUMENT: The provider user id or email is missing or malformed.
+  // - NOT_FOUND: The identity does not exist.
+  // - ALREADY_EXISTS: Another identity has the sign-in name; nothing changes.
+  // - UNAVAILABLE: The identity provider cannot be reached; a retry may
+  //   succeed.
+  // - INTERNAL: The identity provider failed to set the address.
+  rpc SetIdentityEmail(SetIdentityEmailRequest) returns (SetIdentityEmailResponse);
 
   // DeleteIdentity removes the identity, so it can no longer sign in. An
   // identity that no longer exists counts as removed, so a repeated call
@@ -163,6 +179,18 @@ message IssuePasskeyRegistrationLinkResponse {
   // single-use code and must not be logged.
   entity.v1.Url link = 2 [(buf.validate.field).required = true];
 }
+
+// SetIdentityEmailRequest names the identity and the address to give it.
+message SetIdentityEmailRequest {
+  // Required. The identity provider's ID for the User.
+  entity.v1.User.ProviderUserId provider_user_id = 1 [(buf.validate.field).required = true];
+
+  // Required. The address the identity gets, also as its sign-in name.
+  entity.v1.Email email = 2 [(buf.validate.field).required = true];
+}
+
+// SetIdentityEmailResponse is returned once the identity has the address.
+message SetIdentityEmailResponse {}
 
 // DeleteIdentityRequest identifies the identity to remove.
 message DeleteIdentityRequest {

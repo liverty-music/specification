@@ -215,11 +215,15 @@ A TicketSale's result date SHALL be the calendar day on which the lottery's resu
 
 ### Requirement: Every sale has a time zone
 
-Every TicketSale SHALL have a time zone, the IANA time zone name in which its start and end are announced, such as Asia/Taipei. A sale without a time zone, or with a name that is not a time zone of the IANA time zone database, SHALL be invalid; an abbreviation or a UTC offset is not a time zone. A stored sale's time zone SHALL be one the time zone reference data lists (the names of the IANA zone.tab), so a discovered sale that names another IANA name, such as a backward-compatibility alias, is not stored.
+Every TicketSale SHALL have a time zone, the IANA time zone name in which its start and end are announced, such as Asia/Taipei.
 
 #### Scenario: Sale in Taipei
 - **WHEN** a sale's time zone is Asia/Taipei
 - **THEN** the time zone is valid
+
+### Requirement: A sale needs a time zone of the IANA database
+
+A sale without a time zone, or with a name that is not a time zone of the IANA time zone database, SHALL be invalid; an abbreviation or a UTC offset is not a time zone. A stored sale's time zone SHALL be one the time zone reference data lists (the names of the IANA zone.tab), so a discovered sale that names another IANA name, such as a backward-compatibility alias, is not stored.
 
 #### Scenario: Abbreviation instead of a zone
 - **WHEN** a sale's time zone is JST or +09:00
@@ -231,7 +235,7 @@ Every TicketSale SHALL have a time zone, the IANA time zone name in which its st
 
 ### Requirement: The window is local date-times in the sale's time zone
 
-A TicketSale's start time and end time SHALL each be a local date-time, a calendar date and a time of day without an offset, read in the sale's time zone. The instant of each SHALL be computed from the local date-time and the sale's time zone whenever a rule needs one, so a change of the zone's rules before the sale moves the instant and keeps the announced wall-clock time. Every rule that compares a sale's start or end with an instant, with another sale's window or with an event's start SHALL use these instants; the length of an Organizer's Lottery window is measured on the local date-times instead ("A lottery window lasts 1 to 14 days"). A local date-time that does not exist in the sale's time zone, because the clocks skip it when daylight saving time starts, SHALL be invalid. A local date-time that occurs twice, because the clocks repeat it when daylight saving time ends, SHALL stand for the earlier of the two instants. A start time and an end time SHALL be in whole minutes, with no seconds or fraction.
+A TicketSale's start time and end time SHALL each be a local date-time, a calendar date and a time of day without an offset, read in the sale's time zone. The instant of each SHALL be computed from the local date-time and the sale's time zone whenever a rule needs one, so a change of the zone's rules before the sale moves the instant and keeps the announced wall-clock time. A start time and an end time SHALL be in whole minutes, with no seconds or fraction.
 
 #### Scenario: Times are whole minutes
 - **WHEN** a sale is stored with an end time of 2026-11-10 20:00:30
@@ -241,6 +245,18 @@ A TicketSale's start time and end time SHALL each be a local date-time, a calend
 - **WHEN** a sale's time zone is Asia/Taipei and its start time is 2026-11-01 12:00
 - **THEN** the sale opens at the instant 2026-11-01 04:00 UTC, which is 13:00 in Japan time
 
+### Requirement: Rules compare sale windows by their instants
+
+Every rule that compares a TicketSale's start or end with an instant, with another sale's window or with an event's start SHALL use the instants of the start time and end time; the length of an Organizer's Lottery window is measured on the local date-times instead ("A lottery window lasts 1 to 14 days").
+
+#### Scenario: Windows in two time zones
+- **WHEN** one sale in Asia/Tokyo ends at 2026-11-10 20:00 and another sale in Asia/Taipei starts at 2026-11-10 19:30, which is 20:30 in Japan time
+- **THEN** the windows do not overlap
+
+### Requirement: A skipped local time is invalid and a repeated one is earlier
+
+A local date-time that does not exist in a TicketSale's time zone, because the clocks skip it when daylight saving time starts, SHALL be invalid. A local date-time that occurs twice, because the clocks repeat it when daylight saving time ends, SHALL stand for the earlier of the two instants.
+
 #### Scenario: Start in the spring-forward gap
 - **WHEN** a sale's time zone is America/New_York and its start time is 2027-03-14 02:30, which the clocks skip that night
 - **THEN** the sale is invalid
@@ -248,10 +264,6 @@ A TicketSale's start time and end time SHALL each be a local date-time, a calend
 #### Scenario: End in the repeated hour
 - **WHEN** a sale's time zone is America/New_York and its end time is 2026-11-01 01:30, which occurs twice that night
 - **THEN** the sale closes at the instant 2026-11-01 05:30 UTC, the first 01:30
-
-#### Scenario: Windows in two time zones
-- **WHEN** one sale in Asia/Tokyo ends at 2026-11-10 20:00 and another sale in Asia/Taipei starts at 2026-11-10 19:30, which is 20:30 in Japan time
-- **THEN** the windows do not overlap
 
 ### Requirement: Due for its draw
 
@@ -303,7 +315,7 @@ A TicketSale SHALL have a pending milestone at an instant, within a lookahead an
 
 ### Requirement: Time zone of a discovered sale
 
-A sale found on an artist's pages SHALL take, given the time zone read from its pages (stated or implied, as the search reports it) and the time zone given with its Series, the time zone read from its pages, and only when the pages give none, the time zone given with its Series. A zone read from the pages that is not a time zone (such as "JST") SHALL NOT fall back to the Series' time zone. When neither gives one, or the one taken is not a time zone ("Every sale has a time zone"), the sale SHALL have no time zone and SHALL NOT be kept.
+A sale found on an artist's pages SHALL take, given the time zone read from its pages (stated or implied, as the search reports it) and the time zone given with its Series, the time zone read from its pages, and only when the pages give none, the time zone given with its Series. A zone read from the pages that is not a time zone (such as "JST") SHALL NOT fall back to the Series' time zone.
 
 #### Scenario: Zone the page implies
 
@@ -315,14 +327,18 @@ A sale found on an artist's pages SHALL take, given the time zone read from its 
 - **WHEN** a page implies no time zone and the Series was given with Europe/London
 - **THEN** the sale's time zone is Europe/London
 
-#### Scenario: No zone anywhere
-
-- **WHEN** a page implies no time zone and the Series was given without one
-- **THEN** the sale is not kept
-
 #### Scenario: Zone read that is not a time zone
 
 - **WHEN** the zone read from the pages is "JST" and the Series was given with Asia/Tokyo
+- **THEN** the sale is not kept
+
+### Requirement: A discovered sale without a usable time zone is not kept
+
+When neither the pages of a discovered sale nor its Series gives a time zone, or the one taken (the pages', and the Series' only when the pages give none) is not a time zone ("A sale needs a time zone of the IANA database"), the sale SHALL have no time zone and SHALL NOT be kept.
+
+#### Scenario: No zone anywhere
+
+- **WHEN** a page implies no time zone and the Series was given without one
 - **THEN** the sale is not kept
 
 ### Requirement: Result date kept from the pages
@@ -365,15 +381,7 @@ A sale found by discovery SHALL be storable only when both its start time and it
 
 ### Requirement: The events a sale is for
 
-An Organizer's sale SHALL name at least one event, each an event of its Series: the events it sells. It SHALL sell every TicketStock of those events, SHALL have no find time and SHALL NOT be series-wide. A discovered sale SHALL either name the events of its Series its pages say it is for, or be series-wide, which says the pages do not say which events it is for and so it is for every event of its Series; it SHALL NOT be both. A discovered sale SHALL sell no TicketStock, SHALL have a find time and SHALL have the verification requirement None. A sale SHALL be for an event when it names that event, or when it is series-wide and the event belongs to its Series. A discovered sale that names no event and is not series-wide, which is what deleting or merging away all the events it named leaves, SHALL be for no event. Naming or not naming an event SHALL NOT change whether a sale is series-wide: deleting or merging an event never makes a sale series-wide. No sale SHALL name an event of another Series.
-
-#### Scenario: Organizer's presale
-- **WHEN** a sale belongs to a Series owned by an Organizer and names two of its events
-- **THEN** it is the Organizer's sale, it is for those two events and sells every TicketStock of them
-
-#### Scenario: Discovered sale for two dates of a tour
-- **WHEN** a sale belongs to a Series that has no Organizer and names its Miyagi and Kanagawa events out of five
-- **THEN** it is a discovered sale for those two events only and sells no TicketStock
+A discovered sale SHALL be stored either naming the events of its Series its pages say it is for, or series-wide, when the pages do not say which, and then it is for every event of its Series; it SHALL NOT be both. It is neither only after every event it named was deleted or merged away. A sale SHALL be for an event when it names that event, or when it is series-wide and the event belongs to its Series. No sale SHALL name an event of another Series.
 
 #### Scenario: Series-wide discovered sale
 - **WHEN** a discovered sale of a Series with five events is series-wide
@@ -383,9 +391,17 @@ An Organizer's sale SHALL name at least one event, each an event of its Series: 
 - **WHEN** a discovered sale names an event and is series-wide
 - **THEN** the sale is invalid
 
-#### Scenario: Discovered sale left for no event
-- **WHEN** the only event a discovered sale named is deleted and the sale is not series-wide
-- **THEN** the sale is for no event and is not for the other events of its Series
+#### Scenario: Event of another Series
+- **WHEN** an Organizer's sale or a discovered sale names an event of another Series
+- **THEN** the sale is invalid
+
+### Requirement: An Organizer's sale names the events it sells
+
+An Organizer's sale SHALL name at least one event, each an event of its Series: the events it sells. It SHALL sell every TicketStock of those events, SHALL have no find time and SHALL NOT be series-wide.
+
+#### Scenario: Organizer's presale
+- **WHEN** a sale belongs to a Series owned by an Organizer and names two of its events
+- **THEN** it is the Organizer's sale, it is for those two events and sells every TicketStock of them
 
 #### Scenario: Organizer's sale without an event
 - **WHEN** a sale of a Series with an Organizer names no event
@@ -395,6 +411,18 @@ An Organizer's sale SHALL name at least one event, each an event of its Series: 
 - **WHEN** a sale of a Series with an Organizer is series-wide
 - **THEN** the sale is invalid
 
-#### Scenario: Event of another Series
-- **WHEN** an Organizer's sale or a discovered sale names an event of another Series
-- **THEN** the sale is invalid
+### Requirement: A discovered sale sells no TicketStock
+
+A discovered sale SHALL sell no TicketStock, SHALL have a find time and SHALL have the verification requirement None.
+
+#### Scenario: Discovered sale for two dates of a tour
+- **WHEN** a sale belongs to a Series that has no Organizer and names its Miyagi and Kanagawa events out of five
+- **THEN** it is a discovered sale for those two events only and sells no TicketStock
+
+### Requirement: Deleting or merging events never makes a sale series-wide
+
+A discovered sale that names no event and is not series-wide, which is what deleting or merging away all the events it named leaves, SHALL be for no event. Naming or not naming an event SHALL NOT change whether a sale is series-wide: deleting or merging an event never makes a sale series-wide.
+
+#### Scenario: Discovered sale left for no event
+- **WHEN** the only event a discovered sale named is deleted and the sale is not series-wide
+- **THEN** the sale is for no event and is not for the other events of its Series
