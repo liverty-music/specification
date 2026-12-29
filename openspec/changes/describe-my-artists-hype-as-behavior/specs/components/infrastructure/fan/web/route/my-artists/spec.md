@@ -56,7 +56,7 @@ Each artist row of the list SHALL show the artist's name and, on the same row, t
 
 ### Requirement: The marked dot shows how strong the level is
 
-The dot of the artist's current level SHALL be 14 px across, the others 8 px. It SHALL look stronger the higher the level: Watch a plain ring, Home an 8 px glow in the artist's colour, Nearby a 16 px glow that pulses every 2 s, Away a 48 px glow that pulses every 1.5 s. Under reduced motion nothing pulses.
+The dot of the artist's current level SHALL be 14 px across, the others 8 px. It SHALL look stronger the higher the level: Watch a plain ring, Home an 8 px glow at 30% in the artist's colour, Nearby a 16 px glow at 50% that pulses every 2 s, Away a 24 px glow at 60% inside a 48 px one at 20% that pulses every 1.5 s. Under reduced motion nothing pulses.
 
 #### Scenario: Each level has its own look
 
