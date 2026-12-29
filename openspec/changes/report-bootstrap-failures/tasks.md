@@ -13,4 +13,4 @@ Order: frontend, then cloud-provisioning.
 
 ## 2. cloud-provisioning: the runbook
 
-- [ ] 2.1 In `docs/runbooks/frontend-error-tracking.md`, add to "What runs where" what the start guard sends in place of the SDK (a failed start, and the errors of a fan with analytics off, without IDs, steps and trace ID), say how to read a failed start (`error_source`, one issue per release for an entry script, the count as a lower bound), and correct "Alerts to `#alert-frontend-prod`": the code declares three alerts, the spiking one included. Verify against `error-tracking-alerts-list` in PostHog, and merge
+- [x] 2.1 In `docs/runbooks/frontend-error-tracking.md`, add to "What runs where" what the start guard sends in place of the SDK (a failed start, and the errors of a fan with analytics off, without IDs, steps and trace ID), say how to read a failed start (`error_source`, one issue per release for an entry script, the count as a lower bound), and correct "Alerts to `#alert-frontend-prod`": the code declares three alerts, the spiking one included. Verify against `error-tracking-alerts-list` in PostHog, and merge
