@@ -47,6 +47,11 @@ Together with the Organizer, Delete SHALL remove:
 - **WHEN** an Event of the Organizer has one Order Refunded with the reason Dispute and its settled Lost Dispute
 - **THEN** the Order and the Dispute are removed with the Event
 
+#### Scenario: Scanner used at the door
+
+- **WHEN** an Event of the Organizer has a Scanner with one Admission and one RejectedScan
+- **THEN** the Scanner, the Admission and the RejectedScan are removed with the Event
+
 ### Requirement: Delete keeps the Artists' followers and unrelated records
 
 Fans' follows of the Artists, and every record unrelated to the Organizer, SHALL remain when Delete removes the Organizer.
