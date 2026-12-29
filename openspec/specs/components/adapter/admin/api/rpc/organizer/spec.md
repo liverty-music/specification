@@ -76,22 +76,26 @@ Each call SHALL run one usecase method:
 - Get and List SHALL run OrganizerUseCase.Get and OrganizerUseCase.List for any Organizer the admin names.
 - AssociateArtist, DisassociateArtist, Deactivate, Delete, SetBusinessDetails and SetPlatformFeeRate SHALL run the usecase method of the same name.
 
-An Organizer is returned with its short name. Errors from the usecase SHALL be returned unchanged.
+An Organizer is returned with its short name.
 
 #### Scenario: Admin deletes a deactivated Organizer
 
 - **WHEN** an admin calls Delete for a deactivated Organizer
 - **THEN** OrganizerUseCase.Delete runs and the call succeeds with an empty response
 
-#### Scenario: Delete refused
-
-- **WHEN** OrganizerUseCase.Delete fails with FailedPrecondition
-- **THEN** Delete fails with FailedPrecondition
-
 #### Scenario: Admin records business details
 
 - **WHEN** an admin calls SetBusinessDetails with all five business details
 - **THEN** OrganizerUseCase.SetBusinessDetails runs and the Organizer is returned with them
+
+### Requirement: Errors from the OrganizerUseCase are returned unchanged
+
+Errors from the usecase SHALL be returned unchanged.
+
+#### Scenario: Delete refused
+
+- **WHEN** OrganizerUseCase.Delete fails with FailedPrecondition
+- **THEN** Delete fails with FailedPrecondition
 
 #### Scenario: Short name already used
 
