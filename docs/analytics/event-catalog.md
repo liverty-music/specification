@@ -32,6 +32,15 @@ The `distinct_id` on every event is the platform-internal `UserId` (UUID), never
 
 Conversion-critical events MAY include a `trace_id` property carrying the active OTel trace ID at emission time. This is the single permitted bridge between the analytics and observability tools.
 
+## Properties of every page event
+
+Every event that the fan app sends from a page carries the properties below, so the rows of the [Event catalogue](#event-catalogue) do not list them. Events the service worker sends, which run outside any page, carry neither.
+
+| Property | Value | Spec requirement |
+| --- | --- | --- |
+| `display_mode` | `standalone` (the installed app) or `browser` (a browser tab) | components/infrastructure/fan/web/global/analytics "Events state how the app is running" |
+| `release_version` | The release of the app that sent the event, as Settings shows it, such as `v1.214.0`. Absent when the app has no release version, and from events sent before the release of `smooth-first-bubble-field` | components/infrastructure/fan/web/global/analytics "Events state the app's release" |
+
 ## Event catalogue
 
 The `Repository` column names the repository whose code emits the event, and `Spec requirement` the requirement an event measures where a spec states one. The `Collection status` column records whether an event is currently collected:
@@ -71,7 +80,7 @@ Events that were removed (never fired, duplicated another event, or double-count
 | `my_artists.view.changed` | frontend | my_artists | active | `view`, `source`, `trace_id?` | How fans reach the Tier view. `view` is `list` or `tier`, `source` is `swap_tile` or `onboarding` | — |
 | `onboarding.started` | frontend | onboarding | active | `trace_id?` | Acquisition funnel: `[Get Started]` tapped | — |
 | `onboarding.timetable.ready` | frontend | onboarding | active | `followed_count`, `artists_with_concerts_count`, `trace_id?` | Onboarding completion | — |
-| `perf.discovery_frames` | frontend | perf | active | `frames`, `interval_p50_ms`, `interval_p95_ms`, `longest_ms`, `over_50ms`, `bubbles`, `names_off_main_thread` | Smoothness of the artist bubbles | — |
+| `perf.discovery_frames` | frontend | perf | active | `frames`, `interval_p50_ms`, `interval_p95_ms`, `longest_ms`, `over_50ms`, `bubbles`, `names_off_main_thread`, `entrance_frames?`, `entrance_p95_ms?`, `entrance_longest_ms?` | Smoothness of the artist bubbles. The `entrance_*` properties cover the entrance of the first bubble field, the first 2.2 s after its first bubble is drawn. They are absent when no field bled in on the visit, or when the visit ended or the field was paused before those 2.2 s were over | components/infrastructure/fan/web/route/discovery "Discovery frame timings are reported", "The entrance's frames are reported" |
 | `perf.discovery_reveal` | frontend | perf | active | `entry`, `path`, `seed_count`, `ghosts_ms`, `first_name_ms`, `all_names_ms` | Time until Discovery shows artist names | — |
 | `perf.long_animation_frame` | frontend | perf | active | `duration_ms`, `top_function`, `top_script`, `route` | Main-thread jank by route | — |
 | `perf.rpc_call_telemetry` | frontend | perf | active | `window_ms`, `total`, `ok`, `deadline_exceeded`, `canceled`, `error`, `buckets`, `methods` | Client-observed RPC latency and deadline rate | — |
