@@ -2,8 +2,8 @@
 
 ## 1. frontend: lists
 
-- [ ] 1.1 Add `scripts/template-accessibility.spec.ts` with the list rule of design D2, covering `@spec components/infrastructure/fan/web/global/app-shell` "A list that shows no bullets" and "Filter sheet choices", `organizer/web/global/organizer-shell` "A console list that shows no bullets" and "Steps in the guide", `organizer/web/route/scanner` "Reasons of a refused admission" and "Steps in the reception guide", `admin/web/global/app-shell` "A list that shows no bullets"; verify it fails on `main` naming the 71 lists
-- [ ] 1.2 Add `role="list"` to every list the test names, in all four apps and both guides; verify the test passes
+- [x] 1.1 Add `scripts/template-accessibility.spec.ts` with the list rule of design D2, covering `@spec components/infrastructure/fan/web/global/app-shell` "A list that shows no bullets" and "Filter sheet choices", `organizer/web/global/organizer-shell` "A console list that shows no bullets" and "Steps in the guide", `organizer/web/route/scanner` "Reasons of a refused admission" and "Steps in the reception guide", `admin/web/global/app-shell` "A list that shows no bullets"; verify it fails on `main` naming the 71 lists
+- [x] 1.2 Add `role="list"` to every list the test names, in all four apps and both guides; verify the test passes
 
 ## 2. frontend: text and accessible names
 
