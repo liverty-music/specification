@@ -7,7 +7,7 @@ Looks up an MBID in the music catalog and returns the catalog's canonical name a
 ## Requirements
 
 ### Requirement: GetArtist returns the canonical artist
-GetArtist SHALL return, from Liverty Music's copy of the music catalog, the catalog's canonical name and MBID for the given MBID, and whether the catalog marks the artist's activity as ended: true when the catalog records that the group dissolved or the solo artist died, whether or not it records the end date; false when it records no end. An MBID the catalog merged into another SHALL return the artist it was merged into, with that artist's MBID. It SHALL fail with NotFound when the copy has no artist for the MBID, and with Unavailable when the copy cannot be read, because the store cannot be reached or because no dump has been applied yet.
+GetArtist SHALL return, from Liverty Music's copy of the music catalog, the catalog's canonical name and MBID for the given MBID, and whether the catalog marks the artist's activity as ended: true when the catalog records that the group dissolved or the solo artist died, whether or not it records the end date; false when it records no end. An MBID the catalog merged into another SHALL return the artist it was merged into, with that artist's MBID.
 
 #### Scenario: Known MBID
 - **WHEN** GetArtist is called with an MBID the catalog knows
@@ -28,6 +28,9 @@ GetArtist SHALL return, from Liverty Music's copy of the music catalog, the cata
 #### Scenario: Activity not ended
 - **WHEN** the catalog records a start date and no end for the artist
 - **THEN** GetArtist returns activity ended false
+
+### Requirement: GetArtist fails when the copy lacks the artist or cannot be read
+GetArtist SHALL fail with NotFound when the copy has no artist for the MBID, and with Unavailable when the copy cannot be read, because the store cannot be reached or because no dump has been applied yet.
 
 #### Scenario: Unknown MBID
 - **WHEN** GetArtist is called with an MBID the catalog does not know
