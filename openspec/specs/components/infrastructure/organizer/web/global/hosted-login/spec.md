@@ -73,7 +73,6 @@ The login policy SHALL set:
 The login policy SHALL set:
 
 - `allowExternalIDP = true` — permit OIDC federation so an Organizer that already has a workspace IdP can federate.
-- `allowDomainDiscovery` — **NOT required (off).**
 
 #### Scenario: Organizer with a workspace IdP
 
@@ -102,10 +101,10 @@ What reporting an unknown email makes visible SHALL be only whether an email has
 
 The login policy SHALL have its check lifetimes set explicitly to the identity provider's instance defaults (Zitadel v4.19.4 `cmd/defaults.yaml`): password check 240h, external login check 240h, MFA init skip 720h, second factor check 18h, multi-factor check 12h. Omitted lifetimes are stored as 0, and the identity provider's console then refuses to save the policy ("Form contains invalid value(s).").
 
-#### Scenario: Login policy saved in the identity provider's console
+#### Scenario: Lifetimes of an Organization's login policy
 
-- **WHEN** an admin saves the login policy in the identity provider's console
-- **THEN** the console does not refuse it with "Form contains invalid value(s)."
+- **WHEN** an Organizer's Organization is given its login policy
+- **THEN** the policy's check lifetimes are 240h for the password check, 240h for the external login check, 720h for the MFA init skip, 18h for the second factor check and 12h for the multi-factor check
 
 ### Requirement: Recovery of a lost passkey is admin-initiated
 
@@ -129,6 +128,15 @@ Synced passkeys (iCloud Keychain / Google Password Manager) survive single-devic
 - **THEN** that enhancement MAY route from the find-organizer screen by the verified domain
 - **AND** it SHALL remain additive — the Organization named by the console stays the baseline
 - **AND** this change neither requires nor implements domain discovery
+
+### Requirement: The login policy leaves email-domain discovery off
+
+The login policy SHALL leave `allowDomainDiscovery` off: email-domain discovery is **NOT required**.
+
+#### Scenario: Domain discovery of a provisioned Organization
+
+- **WHEN** an Organizer's Organization is provisioned
+- **THEN** its login policy has `allowDomainDiscovery` off
 
 ### Requirement: A person is never routed or admitted to a different Organization
 
