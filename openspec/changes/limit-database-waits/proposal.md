@@ -6,7 +6,7 @@ Every backend process and Zitadel share one small PostgreSQL instance (`db-f1-mi
 
 - **Whoever holds a lock is limited, in every backend process.** The database ends a transaction in which the process has sent nothing for 60 seconds, and stops a statement within 10 seconds after the connection of its process closed.
 - **Whoever waits for a lock is limited where a person waits.** A call of an API, or an event at the webhook server, waits at most 5 seconds for a lock and then fails with Unavailable. The workflow worker and the jobs get no such limit: their work is tried again or runs at night, and every holder is limited.
-- **A migration waits at most 5 seconds for a lock**, through the connection settings of the migration tool, so no migration has to remember it.
+- **A migration waits at most 5 seconds for a lock**, through the connection settings of the migration tool, so no migration has to remember it. A migration that builds an index beside running calls waits without that limit, and fails when it leaves an index the database cannot use.
 - **A call to the payment provider under a User's lock ends after 30 seconds.** Two such calls exist. The spec names only one, so it gains the other.
 - **The music catalog import refuses a dump that would change more than 100,000 artists**, before it writes anything. The largest dump so far changed 13,631.
 - **An admin is alerted of a deadlock** in the backend's database. None happened in the 30 days to 2026-12-30.

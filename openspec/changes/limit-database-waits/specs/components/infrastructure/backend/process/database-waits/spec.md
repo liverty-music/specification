@@ -50,9 +50,23 @@ A database change or read that serves a call of an API or an event at the webhoo
 
 ### Requirement: A migration does not hold up the calls behind it
 
-A migration SHALL wait at most 5 seconds for each lock. After that it SHALL fail, change nothing in the transaction it was in, and be tried again.
+A migration that runs in a transaction SHALL wait at most 5 seconds for each lock. After that it SHALL fail, change nothing, and be tried again.
 
 #### Scenario: Table in use during a migration
 
 - **WHEN** a migration changes a table that another change keeps locked for longer than 5 seconds
 - **THEN** the migration fails, and the calls that waited behind it go on
+
+### Requirement: An index built beside running calls is complete
+
+A migration that builds or drops an index while calls go on changing the table SHALL wait without a limit for the changes that are open, because no call waits behind it. When an index is left that the database cannot use, the migration SHALL fail and name the index.
+
+#### Scenario: Index built while a change is open
+
+- **WHEN** a migration builds an index in this way on a table that another change has held open for 6 seconds
+- **THEN** the migration goes on after those 6 seconds and the index is complete
+
+#### Scenario: Index build that was interrupted
+
+- **WHEN** the build of an index was interrupted and the migration is tried again
+- **THEN** the migration fails and names the index

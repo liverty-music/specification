@@ -83,7 +83,14 @@ PostgreSQL reports the end of an idle transaction as 25P03. `pgErrorCodes` (back
 
 `spec.credentials.parameters` of both `AtlasMigration` resources (backend `k8s/atlas/base/atlas-migration.yaml` and `reference-data-migration.yaml`) gains `lock_timeout: 5s`. The Atlas Operator puts the parameters into the query of the connection URL (v0.8.0, `api/v1alpha1/target.go`), and `atlas migrate apply` with such a URL ran a migration whose session showed 5 s (2026-12-30). The Operator tries a failed migration again, up to 20 times by default (`backoffLimit`).
 
-A migration that needs longer sets `SET LOCAL lock_timeout` itself. Alternative: the rule and the CI check the issue proposes. They would check for a line that no migration needs any more.
+A migration in a transaction that needs longer sets `SET LOCAL lock_timeout` itself. Alternative: the rule and the CI check the issue proposes for every migration. They would check for a line that these migrations do not need any more.
+
+**Migrations without a transaction** (`-- atlas:txmode none`) build and drop indexes with `CONCURRENTLY`, and the limit does harm there. Such a build waits for every open transaction on the table, but nothing queues behind it, so it can wait as long as it needs. A build that is cut leaves an index marked invalid: queries do not use it, and a unique one does not prove that the values already stored are unique. A test on PostgreSQL 18 with Atlas 1.3.0 (2026-12-30) showed what follows. The build failed after 5 s. The next try found the name taken, skipped `CREATE INDEX CONCURRENTLY IF NOT EXISTS`, dropped the old index and reported success, with only the invalid index left. `SET LOCAL` has no effect outside a transaction.
+
+Such a file therefore has two fixed parts, and a test in `migrationtest` requires both in every file newer than this change:
+
+- It starts with `SET lock_timeout = 0;`. The other statements of the file then wait without a limit too, as they do today. The SQL that DBOS prints mixes both kinds and has to stay as printed.
+- It ends with a `DO` block that raises an exception when `pg_index` holds an index with `indisvalid = false`, and names it. This catches a build cut for any reason, also a closed connection: Atlas then went on by itself in a new connection, and only this block stopped it. The migration keeps failing until someone drops the index and builds it again. Production holds no invalid index today (429 indexes, 2026-12-30), so the check does not fail on an old one.
 
 ### D7. The import counts the changes before it writes
 
@@ -120,6 +127,7 @@ The runbook `docs/runbooks/workflow-needs-admin.md` says that a failed workflow 
 - [A call that would have succeeded after 6 to 30 seconds of waiting now fails] → No backend wait passed 1 second in 30 days. The call stores nothing and can be made again.
 - [The comparison in the import grows past 60 seconds, and D1 ends every run] → The largest whole write took 54 s with the comparison in it, and the alert on failed jobs reports it. The remedy is to move the comparison out of the transaction, not a longer limit.
 - [A node disappears without closing its connections during a `COPY`] → Neither limit of D1 sees it: the server waits for data, not for a transaction. Only the import jobs use `COPY`, on tables that no other process writes, and the next run fails with an alert.
+- [A migration without a transaction waits without a limit for a table lock] → Only its statements other than `CONCURRENTLY` can hold up calls, and this is how all migrations behave today. A schema change of our own tables belongs in a file with a transaction.
 - [A migration on a busy table fails several times] → It is tried again. A release does not depend on the moment a migration runs, because the code of the release before it still serves.
 
 ## Migration Plan

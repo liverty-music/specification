@@ -20,7 +20,8 @@
 ## 4. backend: limit of the migrations (components/infrastructure/backend/process/database-waits)
 
 - [ ] 4.1 Add `lock_timeout: 5s` to the connection parameters of both `AtlasMigration` resources and to the local URL in `atlas.hcl` (D6). Cover `@spec` "Table in use during a migration" in `migrationtest`: it takes the parameters from the manifest, keeps `venues` locked, applies `20261228064749_add_venue_other_listed_venue_names.sql`, and sees the migration fail and a waiting read go on. Verify it does not end without the parameter
-- [ ] 4.2 State in the `db-migration-workflow` skill that the connection limits the wait for a lock, and when a migration sets `SET LOCAL lock_timeout` itself
+- [ ] 4.2 Add a test in `migrationtest` that requires `SET lock_timeout = 0;` at the start and the check for invalid indexes at the end of every `-- atlas:txmode none` file newer than this change (D6). Cover on PostgreSQL, with the parameters of the manifest and a migration written in that form, `@spec` "Index built while a change is open" and "Index build that was interrupted". Verify that without the first part the build fails after 5 seconds, and that without the second the repeated migration reports success with an invalid index
+- [ ] 4.3 State in the `db-migration-workflow` skill that the connection limits the wait for a lock, when a migration sets `SET LOCAL lock_timeout` itself, the two parts of a file without a transaction, and how to repair an invalid index. Name the two parts in the paragraph of `AGENTS.md` on upgrading DBOS
 
 ## 5. backend: release
 
