@@ -27,6 +27,10 @@ See proposal.md for the motivation. What the code does today, read on 2026-12-29
 
 For the passkey recovery this moves the check from the identity service to the worker: `IssuePasskeyRegistrationLink` no longer refuses an identity Zitadel calls unverified, and the worker's sender issues no link for a User whose email is not verified and sends the link to `User.email`.
 
+@spec-manual components/entity/user/send-passkey-registration-link "Link opened on a new device" -- unchanged by this change (the identity service builds and limits the link as before); walked through in production in task 7.1 of the archived change `fan-passkey-recovery-and-management`
+@spec-manual components/entity/user/send-passkey-registration-link "Link older than 1 hour" -- unchanged by this change (the identity service builds and limits the link as before); walked through in production in task 7.1 of the archived change `fan-passkey-recovery-and-management`
+@spec-manual components/entity/user/send-passkey-registration-link "Link used twice" -- unchanged by this change (the identity service builds and limits the link as before); walked through in production in task 7.1 of the archived change `fan-passkey-recovery-and-management`
+
 Why: the product now checks the code itself, so a copy at Zitadel could only disagree. The gates read their own database and cannot fail because Zitadel is slow. The fan API loses its last use of the identity service, so its listener, network rule and setting go away.
 
 Alternatives: keep Zitadel's code and flag, with a sign-in in front of `VerifyEmail`. Zitadel cannot hold a new address until it is confirmed, so a change would need a second mechanism next to it.
