@@ -19,7 +19,7 @@ When all database connections of an API server are in use, a call SHALL wait at 
 #### Scenario: Work that has to finish
 
 - **WHEN** work that has to finish although its caller may be gone needs the database while every connection stays in use for more than 3 seconds
-- **THEN** it goes on waiting and is done when a connection is free
+- **THEN** it goes on waiting, within a time limit of its own, and is done when a connection is free
 
 #### Scenario: Slow query
 
