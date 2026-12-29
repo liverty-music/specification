@@ -16,22 +16,17 @@
 
 ### Requirement: An empty screen or section says so in its place
 
-A screen or section of the fan app that has nothing to show SHALL say so where the content would be, in one centred column. It MAY show an icon, 40 px large, above the words, and under them what the fan can do next, such as a button or a link.
+When the Timetable, My Artists or the Concerts view has nothing to show, it SHALL say so where the content would be, in one centred column: a 40 px icon, a title and supporting text, and under them a button or link where the fan can do something about it.
 
-#### Scenario: A message with an icon
+#### Scenario: An empty screen's message
 
-- **WHEN** an empty screen has an icon for its message
-- **THEN** the icon is shown 40 px large with the words under it, centred in the content's place
-
-#### Scenario: A message without an icon
-
-- **WHEN** an empty screen or section has no icon
-- **THEN** only its words and controls are shown, and no space is kept for an icon
+- **WHEN** one of these screens has nothing to show
+- **THEN** the icon, the title and the text are centred in the content's place, the icon 40 px large
 
 #### Scenario: A message that offers what to do next
 
 - **WHEN** the fan can do something about the empty screen
-- **THEN** the title, the text and the button or link are shown in the same column, in that order
+- **THEN** the button or link is shown in the same column, under the text
 
 ### Requirement: Destructive actions and buttons on coloured surfaces have their own variants
 

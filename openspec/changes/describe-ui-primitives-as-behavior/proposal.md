@@ -5,7 +5,7 @@ Requirements of the fan web `ui-primitives` spec describe custom elements (`<svg
 ## What Changes
 
 - The icon requirement moves to `design-tokens` as a rule about icon sizes and colour.
-- The state placeholder requirement becomes "An empty screen or section says so in its place".
+- The state placeholder requirement becomes "An empty screen or section says so in its place", for the three screens that use it.
 - The circular progress and button variant requirements drop element names and the screenshot scenario.
 - No fan-visible change and no code change; only `@spec` annotations move.
 
