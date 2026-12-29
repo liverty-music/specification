@@ -259,7 +259,35 @@ test.describe('a failed start of the fan app', () => {
 	})
 })
 
-test('a config.json that cannot be read leaves the page as it is', async ({
+// What a bad edit of the ConfigMap does to every fan: the page's own request
+// gets the file, and the server's template reads the same text.
+test('a failed start is reported when the mounted config.json is not JSON', async ({
+	page,
+}) => {
+	test.setTimeout(5 * 60 * 1000)
+	const web = await startFan((own) =>
+		JSON.stringify({
+			...JSON.parse(own),
+			...ANALYTICS_CONFIG,
+			releaseVersion: RELEASE,
+		}).replace(/}$/, ',}'),
+	)
+	try {
+		const events = await open(page, web.base)
+		await page.goto(`${web.base}/welcome`)
+		await expect(heading(page)).toBeVisible()
+		const { properties, exception } = await theReport(events)
+		expect(properties).toMatchObject({
+			error_source: 'bootstrap_error',
+			release_version: RELEASE,
+		})
+		expect(exception.value).toContain('config.json')
+	} finally {
+		web.stop()
+	}
+})
+
+test('a config.json that names no PostHog leaves the page as it is', async ({
 	page,
 }) => {
 	test.setTimeout(5 * 60 * 1000)

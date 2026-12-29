@@ -16,7 +16,7 @@ Measured on 2026-12-29 on frontend `main` (9737d1d8): the production build behin
 | --- | --- | --- |
 | The entry script cannot be loaded | One reload by the start guard, then the startup error screen naming the file | Nothing |
 | The entry script throws while it runs, or cannot be parsed | **A blank page** | Nothing |
-| The bootstrap throws (`/config.json` answers 404) | The startup error screen | Nothing |
+| The bootstrap throws (`/config.json` answers 404, or is not JSON) | The startup error screen | Nothing |
 | The opened screen's file cannot be loaded (the bootstrap throws too) | One reload by the app, then the startup error screen | Nothing |
 
 PostHog confirms it for the real outage: project 190464 holds no event between 13:15 and 13:30 UTC on 2026-12-28, which includes the outage (13:24:22 to 13:26:10), and none of its 24 exceptions of the last 60 days is a failed start.
@@ -37,14 +37,15 @@ For the other three apps no spec, notice or setting exists. That is the [decisio
 
 **Goals:**
 
-- Each of the four failures in the table sends one error report, and the entry script that throws shows the startup error screen.
-- The report needs nothing that may be what failed: not `/config.json`, not the SDK, not another built file.
+- Each failure in the table sends one error report, and the entry script that throws shows the startup error screen.
+- The report needs nothing that may be what failed: not the page's request for `/config.json` or a file that is valid JSON, not the SDK, not another built file.
 - One implementation of each rule (consent, address, redaction, error screen, reload), not a second copy in the start guard.
 
 **Non-Goals:**
 
 - **A page that never arrives**: the server or the network is down. The uptime check of the fan web app (cloud-provisioning, `PublicEndpointMonitoring`) alerts on the server; nothing in a page can.
 - **A device that is offline**: the report cannot leave it, and it is no outage. The report is not kept for later.
+- **A `config.json` that does not name PostHog's address or key.** The running app sends nothing either then.
 - **A start guard that cannot be loaded** while the entry script fails too. The spec already leaves that page to the browser's own reload.
 - **Reports from the admin console, the organizer console and the venue scanner**, unless the owner decides otherwise.
 
@@ -71,7 +72,9 @@ flowchart TD
 
 `index.html` already runs through Caddy's templates. The template reads the mounted `/config.json` and writes three `<meta>` elements: `posthog-api-host`, `posthog-project-key` and `release-version`. The start guard reads them from the page it is on, so a failed request for `/config.json` does not stop the report, and the values keep one source, the ConfigMap.
 
-The page must survive a broken `config.json`: that is a failure to report, and a template error would answer 500 for every page. The template therefore uses `fileExists`, `fromJson` (which returns nothing on a parse error), `kindIs "map"` and `html`. Tried on the shipped Caddy image with a valid file, `{}`, text that is not JSON, an array, `null`, a string, a number as the address and no file at all: every page answered 200, and markup in a value was escaped.
+The template takes each value out of the file's text with a pattern (`"posthogApiHost": "…"`) and does not parse the file as JSON. A bad edit of the ConfigMap, such as a comma too many, stops the start for every fan; a template that parsed the file would find no address in it either, and the worst failure would stay silent.
+
+A template error would answer 500 for every page, so the template must accept any file. Tried on the shipped Caddy image on 2026-12-29: a valid file, one with a comma too many, one cut off at its end, `{}`, `not json`, an array, `null`, a number as the address, an empty file and no file. Every page answered 200, the first three held all three values, and markup in a value was escaped.
 
 Without Caddy (the Vite servers) and in the offline page, whose template lines the build removes, there are no such elements and nothing is sent.
 
@@ -79,6 +82,7 @@ Without Caddy (the Vite servers) and in the offline page, whose template lines t
 | --- | --- |
 | Take the values from the page's own request for `/config.json` | That request is one of the things that fail |
 | Write them into the script or the page at build time | One image serves every environment, and the release is not known when it is built |
+| Give the web server the values a second time, as environment variables | Two places to change, and the release would have to be bumped in both |
 | Send to our own server, which passes the report on | A new public endpoint to run and protect; it also fails with our server, while PostHog's address does not |
 
 ### D2. The start guard sends the report, for the bootstrap too
@@ -176,9 +180,10 @@ The recommendation rests on who is affected. A fan whose app does not start leav
 | is reported when the entry script throws while it runs | **fails**: the startup error screen is not shown | passes |
 | is reported when the bootstrap throws | **fails**: expected 1, received 0 | passes |
 | is reported when the opened screen's file cannot be loaded | **fails**: expected 1, received 0 | passes |
+| is reported when the mounted config.json is not JSON | **fails**: expected 1, received 0 | passes |
 | is not reported when a reload loads the entry script | passes | passes |
 | is not reported when a reload loads the opened screen's file | passes | passes; fails without the check of D5 |
 | is not reported when the fan turned analytics off | passes | passes |
-| a config.json that cannot be read leaves the page as it is | passes | passes |
+| a config.json that names no PostHog leaves the page as it is | passes | passes |
 
 The prototype (`reproduction/prototype.patch`) shows that the decisions work together. It is not the implementation: it leaves the modules in `src/`, has no unit tests and does not serve the Vite dev server.

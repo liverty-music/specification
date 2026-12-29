@@ -9,7 +9,7 @@ cp <change>/reproduction/failed-start-report.spec.ts e2e/caddy/
 bun run build && bun run test:caddy failed-start-report
 ```
 
-On `main` (9737d1d8) four tests fail and four pass. With the prototype all eight pass:
+On `main` (9737d1d8) five tests fail and four pass. With the prototype all nine pass:
 
 ```bash
 git apply <change>/reproduction/prototype.patch

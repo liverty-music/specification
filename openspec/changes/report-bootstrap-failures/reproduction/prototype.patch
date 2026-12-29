@@ -1,25 +1,23 @@
 diff --git i/index.html w/index.html
-index db180ddd..769c9194 100644
+index db180ddd..1bb2ae07 100644
 --- i/index.html
 +++ w/index.html
-@@ -42,6 +42,21 @@
+@@ -42,6 +42,19 @@
    <meta property="og:locale" content="ja_JP">
    <meta property="og:locale:alternate" content="en_US">
    <meta name="twitter:card" content="summary_large_image">
-+  <!--{{$config := dict}}-->
++  <!--{{$config := ""}}-->
 +  <!--{{if fileExists "/config.json"}}-->
-+  <!--{{$config = fromJson (readFile "/config.json")}}-->
++  <!--{{$config = readFile "/config.json"}}-->
 +  <!--{{end}}-->
-+  <!--{{if kindIs "map" $config}}-->
-+  <!--{{with $config.posthogApiHost}}-->
-+  <!--{{printf `<meta name="posthog-api-host" content="%s">` (html .)}}-->
++  <!--{{with regexFind `"posthogApiHost"\s*:\s*"[^"]+"` $config}}-->
++  <!--{{printf `<meta name="posthog-api-host" content="%s">` (regexReplaceAll `^.*"([^"]+)"$` . "${1}" | html)}}-->
 +  <!--{{end}}-->
-+  <!--{{with $config.posthogProjectKey}}-->
-+  <!--{{printf `<meta name="posthog-project-key" content="%s">` (html .)}}-->
++  <!--{{with regexFind `"posthogProjectKey"\s*:\s*"[^"]+"` $config}}-->
++  <!--{{printf `<meta name="posthog-project-key" content="%s">` (regexReplaceAll `^.*"([^"]+)"$` . "${1}" | html)}}-->
 +  <!--{{end}}-->
-+  <!--{{with $config.releaseVersion}}-->
-+  <!--{{printf `<meta name="release-version" content="%s">` (html .)}}-->
-+  <!--{{end}}-->
++  <!--{{with regexFind `"releaseVersion"\s*:\s*"[^"]+"` $config}}-->
++  <!--{{printf `<meta name="release-version" content="%s">` (regexReplaceAll `^.*"([^"]+)"$` . "${1}" | html)}}-->
 +  <!--{{end}}-->
    <!-- Before the stylesheets, which would hold it back, and the entry script it watches. -->
    <script src="/start-guard.js"></script>

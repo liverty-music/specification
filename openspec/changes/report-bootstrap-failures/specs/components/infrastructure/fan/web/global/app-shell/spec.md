@@ -15,7 +15,7 @@ When the entry script (the script the page names to start the app) is loaded but
 - **THEN** the error page says アプリを起動できませんでした and offers a button that reloads the page
 
 ### Requirement: A failed start is reported to the team
-When the app shows the static error page, it SHALL send one error report, unless the fan turned analytics off in Settings. Sending it SHALL need no further file of the app, and a report that cannot be sent SHALL leave the error page as it is. While the app reloads itself for a file that could not be loaded, it SHALL show no error page and send no report. An app that names no error-reporting service (a local build) SHALL send nothing.
+When the app shows the static error page, it SHALL send one error report, unless the fan turned analytics off in Settings. Sending it SHALL need no further file of the app, and a report that cannot be sent SHALL leave the error page as it is. While the app reloads itself for a file that could not be loaded, it SHALL show no error page and send no report. An app whose configuration names no error-reporting service (a local build) SHALL send nothing.
 
 #### Scenario: The entry script cannot be loaded
 - **WHEN** the entry script cannot be loaded, and again after the app's own reload
@@ -28,6 +28,10 @@ When the app shows the static error page, it SHALL send one error report, unless
 #### Scenario: The configuration cannot be loaded
 - **WHEN** the request for `/config.json` is answered with status 404
 - **THEN** one error report is sent, and its message names `config.json` and the status
+
+#### Scenario: The configuration is not valid JSON
+- **WHEN** `/config.json` holds a comma too many, so that no fan's app can read it, and still names the error-reporting service
+- **THEN** one error report is sent, and its message names `config.json`
 
 #### Scenario: The opened screen's file cannot be loaded
 - **WHEN** the file of the screen the fan opens the app on cannot be loaded, and again after the app's own reload
