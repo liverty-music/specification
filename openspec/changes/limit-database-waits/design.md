@@ -41,8 +41,8 @@ Terms used throughout:
 
 | Parameter | Value | Why this value |
 | --- | --- | --- |
-| `idle_in_transaction_session_timeout` | 60 s | Longer than the longest pause a transaction makes on purpose: a call to the payment provider (30 s, D4), and the comparison of two catalog dumps, where a whole write took 25 to 54 s. DBOS uses the same value for the pools it creates itself |
-| `client_connection_check_interval` | 10 s | How often the server looks whether the client is still there while it runs a statement. 10 s keeps the number of checks small |
+| `idle_in_transaction_session_timeout` | 60 s | Longer than the longest pause a transaction makes on purpose, a call to the payment provider (30 s, D4). DBOS uses the same value for the pools it creates itself |
+| `client_connection_check_interval` | 5 s | How often the server looks whether the client is still there while it runs a statement. With 2 s, the statement of a killed client was gone after 6 s, about 4 s more than the interval, so 5 s keeps the spec's 10 s |
 
 The API servers also pass a new pool option beside `WithConnectionWaitLimit`, which sets `lock_timeout` to 5 s. That is longer than the longest wait of the last 30 days and shorter than the 10 seconds after which the apps give up on a call.
 
@@ -94,7 +94,7 @@ Such a file therefore has two fixed parts, and a test in `migrationtest` require
 
 ### D7. The import counts the changes before it writes
 
-`CatalogArtistRepository.Sync` compares the dump with the copy in one transaction, under the lock that lets one Sync run at a time, and knows the three counts before the first write. It returns FailedPrecondition there. Import passes the limit, a constant beside the one of the existing check that refuses a dump that would shrink the copy.
+`CatalogArtistRepository.Sync` compares the dump with the copy and knows the three counts before the first write. It returns FailedPrecondition there. The comparison moves out of the transaction that writes, so no transaction is open while the process compares 3 million artists in memory. It stays correct, because only Sync writes the copy and Sync holds a lock of its session from before the comparison to the end; a first import already works this way. Import passes the limit, a constant beside the one of the existing check that refuses a dump that would shrink the copy.
 
 The limit is about time. The writes of three dumps took 25 s (1,436 changes), 33 s (4,476) and 54 s (13,631), which gives about 21 s plus 2.4 ms for each change:
 
@@ -125,7 +125,6 @@ The runbook `docs/runbooks/workflow-needs-admin.md` says that a failed workflow 
 ## Risks / Trade-offs
 
 - [A call that would have succeeded after 6 to 30 seconds of waiting now fails] → No backend wait passed 1 second in 30 days. The call stores nothing and can be made again.
-- [The comparison in the import grows past 60 seconds, and D1 ends every run] → The largest whole write took 54 s with the comparison in it, and the alert on failed jobs reports it. The remedy is to move the comparison out of the transaction, not a longer limit.
 - [A node disappears without closing its connections during a `COPY`] → Neither limit of D1 sees it: the server waits for data, not for a transaction. Only the import jobs use `COPY`, on tables that no other process writes, and the next run fails with an alert.
 - [A migration without a transaction waits without a limit for a table lock] → Only its statements other than `CONCURRENTLY` can hold up calls, and this is how all migrations behave today. A schema change of our own tables belongs in a file with a transaction.
 - [A migration on a busy table fails several times] → It is tried again. A release does not depend on the moment a migration runs, because the code of the release before it still serves.

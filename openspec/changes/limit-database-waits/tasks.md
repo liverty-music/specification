@@ -14,7 +14,7 @@
 
 ## 3. backend: limit of the catalog import (components/entity/catalog-artist/sync, components/usecase/catalog-artist/import)
 
-- [ ] 3.1 Give `CatalogArtistRepository.Sync` the limit and refuse before the first write (D7). Cover on PostgreSQL, with a small limit, `@spec` "More changes than the limit" (added, changed and removed artists all count), "As many changes as the limit" and "First import above the limit". Verify the first fails without the check
+- [ ] 3.1 Give `CatalogArtistRepository.Sync` the limit, compare outside the transaction and refuse before the first write (D7). Cover on PostgreSQL, with a small limit, `@spec` "More changes than the limit" (added, changed and removed artists all count), "As many changes as the limit" and "First import above the limit". Verify the first fails without the check
 - [ ] 3.2 Pass 100,000 from Import. Cover `@spec` "Dump that changes most artists": the error is returned unchanged and logged at ERROR with the counts and the limit
 
 ## 4. backend: limit of the migrations (components/infrastructure/backend/process/database-waits)
@@ -26,7 +26,7 @@
 ## 5. backend: release
 
 - [ ] 5.1 Merge, with `Closes` for backend#1197 and backend#1189. Verify that both `AtlasMigration` resources are Ready in production with the new parameter
-- [ ] 5.2 Release. Verify in the production log that the start-up line of each API server names 60 s, 10 s and 5 s, that the ones of the workflow worker and of the next job name 60 s, 10 s and 0, and that no entry at ERROR names 55P03 or 25P03 in the first hour
+- [ ] 5.2 Release. Verify in the production log that the start-up line of each API server names 60 s, 5 s and 5 s, that the ones of the workflow worker and of the next job name 60 s, 5 s and 0, and that no entry at ERROR names 55P03 or 25P03 in the first hour
 - [ ] 5.3 Verify that the `musicbrainz-import` run that applies the next dump succeeds, or, when none is published within a day, that a run of the released job ends without an error
 
 ## 6. cloud-provisioning: alert, log flag and runbook (components/infrastructure/backend/process/database-conflicts, database-logs)
