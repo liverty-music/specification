@@ -192,3 +192,12 @@ The default was set on the one human login after the owner's OK. A new session o
 
 Both fan API pods ran v1.206.5, ready with 0 restarts, at 11:06 UTC, and no alert had opened. The commit review found that the first version gave the code to any error that wraps a deadline, which also turned the pool's Unavailable for a connection that could not be made into DeadlineExceeded; `toAppErr` now leaves an error that already has a code alone. The same pull request takes the connections that tests set up with outside the wait limit: on a slow CI runner the limit was reached before the test began (backend#1194, CI run 52495283017).
 
+### The frontend, v1.217.2 (released 2026-12-29, frontend#1439)
+
+The four web apps ran v1.217.2, ready with 0 restarts. On `https://liverty-music.app`, asked with `accept-encoding: br`:
+
+- `sw.js` answered with `content-encoding: br` in 14,203 bytes instead of the 46,240 it was served in before the release. `manifest.webmanifest` and `robots.txt` answered with brotli too. All three decompress to the files of the released image.
+- `config.json` answered uncompressed with `apiBaseUrl` `https://api.liverty-music.app`.
+
+Without the change, the test of "The service worker is requested" failed with `Error: sw.js / Expected: "br" / Received: null`.
+
