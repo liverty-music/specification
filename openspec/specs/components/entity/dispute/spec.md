@@ -66,7 +66,11 @@ A Dispute SHALL be unsettled when it is Lost or Accepted and has no settle time:
 
 ### Requirement: Response to a dispute
 
-Given whether the Order's own refund was made (recorded on the Order, or made at the payment provider and not yet recorded), the publish state of the Order's Event, whether the Event's cancellation limit (24 hours after its start) has passed, whether any Ticket of the Event was admitted, and whether the cardholder verified the payment, a Dispute SHALL be answered by the first of these rules that applies. The cardholder verified the payment when the card issuer authenticated them for it (3D Secure) or the payment was made with a device wallet that authenticated them with a cryptogram; an authentication attempt the issuer only acknowledged does not count, because no one authenticated the cardholder.
+Given whether the Order's own refund was made (recorded on the Order, or made at the payment provider and not yet recorded), the publish state of the Order's Event, whether the Event's cancellation limit (24 hours after its start) has passed, whether any Ticket of the Event was admitted, and whether the cardholder verified the payment, a Dispute SHALL be answered by the first of the response rules that applies, in the order the scenario "Response rules in their order" lists them.
+
+#### Scenario: Response rules in their order
+- **WHEN** a Dispute is answered
+- **THEN** it is answered by the first rule that applies, as this list says:
 
 1. Accept it when it has no evidence due time: the payment provider accepts no evidence, so it cannot be contested.
 2. Contest it when the Order's own refund was made: the money the fan is owed was already returned, and the refund is the evidence.
@@ -75,8 +79,6 @@ Given whether the Order's own refund was made (recorded on the Order, or made at
 5. For the reason Fraud, contest it when the cardholder verified the payment and accept it when they did not: only the verification shows that the cardholder authorized the payment.
 6. Review it for the reasons Duplicate, NotAsDescribed and Compliance: whether the fan was charged twice, got something other than what was sold, or a network rule was broken is a fact the records do not settle.
 7. Contest it for every other reason: the cardholder authorized the payment, the Tickets were delivered to their account, and the sale allows no returns except 中止 (返品特約, the no-returns term).
-
-Whether a Ticket of this Order was admitted SHALL NOT change the answer: a fan who did not come is not entitled to a refund under the sale.
 
 #### Scenario: Cannot be contested
 - **WHEN** a chargeback has no evidence due time
@@ -102,18 +104,6 @@ Whether a Ticket of this Order was admitted SHALL NOT change the answer: a fan w
 - **WHEN** a Dispute with the reason Fraud on a verified payment is on a Paid Order of a PUBLISHED Event whose cancellation limit has passed with no Ticket of the Event admitted
 - **THEN** it is reviewed by an admin
 
-#### Scenario: Fraud claim on a verified payment
-- **WHEN** a Dispute with the reason Fraud is on a Paid Order of a PUBLISHED Event whose cardholder passed the card issuer's authentication
-- **THEN** it is contested
-
-#### Scenario: Fraud claim on a wallet payment
-- **WHEN** a Dispute with the reason Fraud is on a Paid Order of a PUBLISHED Event paid with a device wallet that authenticated the cardholder
-- **THEN** it is contested
-
-#### Scenario: Attempt acknowledged without authentication
-- **WHEN** a Dispute with the reason Fraud is on a Paid Order whose card issuer only acknowledged an authentication attempt
-- **THEN** it is accepted
-
 #### Scenario: Fraud claim without verification
 - **WHEN** a Dispute with the reason Fraud is on a Paid Order of a PUBLISHED Event whose cardholder did not verify the payment
 - **THEN** it is accepted
@@ -126,29 +116,53 @@ Whether a Ticket of this Order was admitted SHALL NOT change the answer: a fan w
 - **WHEN** a Dispute with the reason NotReceived is on a Paid Order whose PUBLISHED Event is next week and whose Tickets are Issued
 - **THEN** it is contested
 
+### Requirement: Cardholder verification needs the cardholder to be authenticated
+
+The cardholder SHALL count as having verified the payment when the card issuer authenticated them for it (3D Secure) or the payment was made with a device wallet that authenticated them with a cryptogram; an authentication attempt the issuer only acknowledged does not count, because no one authenticated the cardholder.
+
+#### Scenario: Fraud claim on a verified payment
+- **WHEN** a Dispute with the reason Fraud is on a Paid Order of a PUBLISHED Event whose cardholder passed the card issuer's authentication
+- **THEN** it is contested
+
+#### Scenario: Fraud claim on a wallet payment
+- **WHEN** a Dispute with the reason Fraud is on a Paid Order of a PUBLISHED Event paid with a device wallet that authenticated the cardholder
+- **THEN** it is contested
+
+#### Scenario: Attempt acknowledged without authentication
+- **WHEN** a Dispute with the reason Fraud is on a Paid Order whose card issuer only acknowledged an authentication attempt
+- **THEN** it is accepted
+
+### Requirement: The order's own admissions do not change the response to a dispute
+
+Whether a Ticket of the Dispute's Order was admitted SHALL NOT change the answer to the Dispute: a fan who did not come is not entitled to a refund under the sale.
+
 #### Scenario: No-show after the event
 - **WHEN** a Dispute with the reason CreditNotProcessed is on a Paid Order whose PUBLISHED Event's cancellation limit has passed, other fans' Tickets were admitted, and none of this Order's Tickets was
 - **THEN** it is contested
 
-### Requirement: Whole or partial dispute
+### Requirement: The fan's remaining claim excludes resold tickets and settled amounts
 
-The fan's remaining claim on an Order SHALL be the price of its Tickets that were not resold (the Order's amount divided by its number of Tickets, times the Tickets not Voided by a resale) less the amounts of its settled partial Disputes. A resold Ticket was paid back to the fan through the resale, and a settled partial Dispute already returned its amount, so neither is the fan's to claim again. A Dispute SHALL cover the whole Order when its amount is at least the fan's remaining claim, and be partial otherwise.
-
-#### Scenario: Whole order disputed
-- **WHEN** a Dispute of 10000 yen is on an Order of 10000 yen for 2 Tickets, none resold
-- **THEN** it covers the whole Order
+The fan's remaining claim on an Order SHALL be the price of its Tickets that were not resold (the Order's amount divided by its number of Tickets, times the Tickets not Voided by a resale) less the amounts of its settled partial Disputes. A resold Ticket was paid back to the fan through the resale, and a settled partial Dispute already returned its amount, so neither is the fan's to claim again.
 
 #### Scenario: Rest of a partly resold order
 - **WHEN** a Dispute of 5000 yen is on an Order of 10000 yen for 2 Tickets, one of which was resold
 - **THEN** it covers the whole Order
 
-#### Scenario: Part of an order disputed
-- **WHEN** a Dispute of 5000 yen is on an Order of 10000 yen for 2 Tickets, none resold
-- **THEN** it is partial
-
 #### Scenario: Rest after a settled partial dispute
 - **WHEN** a Dispute of 5000 yen is on an Order of 10000 yen for 2 Tickets, none resold, that already has a settled partial Dispute of 5000 yen
 - **THEN** it covers the whole Order
+
+### Requirement: Whole or partial dispute
+
+A Dispute SHALL cover the whole Order when its amount is at least the fan's remaining claim, and be partial otherwise.
+
+#### Scenario: Whole order disputed
+- **WHEN** a Dispute of 10000 yen is on an Order of 10000 yen for 2 Tickets, none resold
+- **THEN** it covers the whole Order
+
+#### Scenario: Part of an order disputed
+- **WHEN** a Dispute of 5000 yen is on an Order of 10000 yen for 2 Tickets, none resold
+- **THEN** it is partial
 
 ### Requirement: Organizer's share of a partial dispute
 
