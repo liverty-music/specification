@@ -53,7 +53,7 @@ A URL map needs a default: a backend service, a backend bucket or a redirect. Th
 | Answer 404 with the URL map's fault injection (abort 100% of requests) | The API accepts it, but the feature exists "to test the resiliency of clients to backend service failure", and the default would still name the image bucket behind it: if the abort did not apply, the list would be back |
 | Answer 404 from a backend of its own | One more bucket or service to keep, only to say "nothing here" |
 
-**Checked against the real API.** `gcloud compute url-maps validate`, which changes nothing, ran seven routing tests against the proposed URL map: `/`, `/?prefix=cdn/`, `/?list-type=2`, `/none`, `/cdn` and `Host: other.example` redirect with 302, and an image under `/cdn/` reaches the image bucket. It answered `testPassed: true`. For today's URL map the same tests fail.
+**Checked against the real API.** `gcloud compute url-maps validate`, which changes nothing, ran seven routing tests against the proposed URL map: `/`, `/?prefix=cdn/`, `/?list-type=2`, `/none`, `/cdn` and `Host: other.example` redirect with 302, and an image under `/cdn/` reaches the image bucket. It answered `testPassed: true`. For today's URL map the six redirect tests fail.
 
 ### D3: One requirement, on SeriesImage
 
