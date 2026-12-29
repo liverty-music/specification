@@ -58,11 +58,11 @@ Rejected:
 
 ### 2. The canvas contains one button per artist bubble
 
-The canvas gets the role `group`, keeps its label, and loses its `tabindex`. Inside it, the template renders one `<button>` for each artist bubble in the field, with the artist's name as its text. Browsers do not draw this content, but expose it to assistive technology and let it take the focus. Checked in Chromium on 2026-12-29: the accessibility tree lists each button with its name, Tab reaches the first, and Enter and Space send a `click`.
+The canvas gets the role `group`, keeps its label, and loses its `tabindex`. Inside it, the template renders one `<button>` for each artist bubble shown on the screen, with the artist's name as its text. A member of the field that waits behind the shown bubbles has no bubble, so it gets no button. Browsers do not draw this content, but expose it to assistive technology and let it take the focus. Checked in Chromium on 2026-12-29: the accessibility tree lists each button with its name, Tab reaches the first, and Enter and Space send a `click`.
 
 One button at a time has `tabindex="0"`, the others `-1` (a roving tabindex), so the field stays one tab stop. The arrow keys move the real focus. `focusedBubbleIndex` goes away: the ring is drawn around the bubble whose button has the focus. A button's `click` calls the code a tap calls, at the place where its bubble is shown. Enter and Space need no code of their own any more.
 
-The list of buttons changes when the field changes, never per frame. When the focused bubble leaves, the focus moves to the next button, or to the first when it was the last.
+The list of buttons changes when the shown bubbles change, never per frame. When the focused bubble leaves, the focus moves to the next button, or to the first when it was the last.
 
 Rejected:
 

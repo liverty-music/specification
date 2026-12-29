@@ -29,7 +29,7 @@ An artist's bubble SHALL show the artist's whole name in at most 5 centred lines
 - **THEN** the name is on one line, in a font size of 38% of the radius
 
 ### Requirement: Artist bubbles are buttons for assistive technology
-Assistive technology SHALL find each artist's bubble as a button named by the artist's whole name, also when the bubble shows it shortened. A ghost placeholder or a bubble that is leaving SHALL NOT be a button. The bubble field SHALL be one tab stop, in which the arrow keys move the focus from bubble to bubble; the focused bubble SHALL have a visible ring. Pressing the button SHALL do what a tap on the bubble does. When the focused bubble leaves the field, the focus SHALL move to another bubble.
+Assistive technology SHALL find each shown artist's bubble as a button named by the artist's whole name, also when the bubble shortens it. A ghost placeholder, a leaving bubble and an artist waiting out of sight SHALL have no button. The field SHALL be one tab stop, in which the arrow keys move the focus; the focused bubble SHALL have a visible ring. Pressing the button SHALL do what a tap on the bubble does. When the focused bubble leaves the field, the focus SHALL move to another bubble.
 
 #### Scenario: Moving through the bubbles
 - **WHEN** a fan reaches the bubble field with the Tab key and presses the right arrow key
@@ -48,6 +48,11 @@ Assistive technology SHALL find each artist's bubble as a button named by the ar
 #### Scenario: Following from a screen reader
 - **WHEN** a screen reader activates Vaundy's button without a key press or a touch on the bubble
 - **THEN** Vaundy is followed as after a tap
+
+#### Scenario: Artists waiting out of sight
+- **WHEN** the field holds 50 artists and shows 30 bubbles
+- **THEN** the bubble field has 30 buttons, one for each artist shown
+- **AND** when an artist waiting out of sight gets a bubble, that artist's button is added
 
 #### Scenario: Ghost placeholders
 - **WHEN** a cold visit shows ghost placeholder bubbles

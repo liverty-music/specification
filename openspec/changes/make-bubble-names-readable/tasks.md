@@ -8,8 +8,8 @@
 
 ## 2. frontend: the buttons (route/discovery "Artist bubbles are buttons for assistive technology"; design.md decision 2)
 
-- [ ] 2.1 Render the buttons in the canvas and replace `focusedBubbleIndex` and the key handling of Enter and Space as decision 2 says. Test every scenario of the requirement; quote in the PR that "Moving through the bubbles" fails on today's code and passes on the new one.
-- [ ] 2.2 Verify on a local server, at 412 × 915, with Chrome's accessibility tree: the field lists one button per artist bubble and none for a ghost, Tab enters and leaves the field in one step each, 10 follows with Enter keep the focus inside the field, and a touch on a bubble still follows exactly once. Check in PostHog's autocapture settings and `session-recording.ts` that the new buttons send no additional event.
+- [ ] 2.1 Render one button per shown artist bubble in the canvas and replace `focusedBubbleIndex` and the key handling of Enter and Space as decision 2 says. Test every scenario of the requirement; quote in the PR that "Moving through the bubbles" fails on today's code and passes on the new one.
+- [ ] 2.2 Verify on a local server, at 412 × 915, with Chrome's accessibility tree: the field lists one button per shown artist bubble and none for a ghost or a waiting member of the field, Tab enters and leaves the field in one step each, 10 follows with Enter keep the focus inside the field, and a touch on a bubble still follows exactly once. Check in PostHog's autocapture settings and `session-recording.ts` that the new buttons send no additional event.
 - [ ] 2.3 Search the fan app, the organizer console and the admin console for other canvases that take input without a named element for each target (the class of this bug), and fix or report each in the PR.
 
 ## 3. frontend: release
