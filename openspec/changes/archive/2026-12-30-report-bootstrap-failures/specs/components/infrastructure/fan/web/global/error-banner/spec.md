@@ -46,7 +46,7 @@ No error report, with analytics on or off, SHALL contain authentication tokens, 
 - **THEN** the error report contains `Bearer [REDACTED]` or `[JWT_REDACTED]` in its place
 
 ### Requirement: The report of a fan with analytics off identifies nobody
-With analytics off, an error report SHALL carry the error's type, message, stack and cause, the Error ID, the source, the current address without its query, the release and whether the app runs installed or in a browser tab. It SHALL carry no ID of the fan, the device or the visit, no steps and no trace ID, and two reports SHALL have no ID in common. Steps taken while analytics is off SHALL never be sent. One page SHALL send at most 10 such reports within one minute.
+With analytics off, an error report SHALL carry the error's type, message, stack and cause, the Error ID, the source, the current address without its query or order ID, the release and whether the app runs installed or in a tab. It SHALL carry no ID of the fan, device or visit, no steps and no trace ID, and no two reports SHALL share an ID. Steps taken while analytics is off SHALL never be sent. One page SHALL send at most 10 such reports within one minute.
 
 #### Scenario: Error with analytics off
 - **WHEN** a signed-in fan with analytics off opens the timetable, then the event detail, and a request to the backend fails with an unhandled error
@@ -56,6 +56,10 @@ With analytics off, an error report SHALL carry the error's type, message, stack
 #### Scenario: Error on a filtered timetable with analytics off
 - **WHEN** a fan with analytics off hits an unhandled error on `/timetable?artists=a1,a2&journey=tour`
 - **THEN** the error report's current address is `/timetable`, and the report contains neither `a1` nor `a2`
+
+#### Scenario: Error on an order's page with analytics off
+- **WHEN** a fan with analytics off hits an unhandled error on `/orders/<orderId>`
+- **THEN** the report contains no `<orderId>`
 
 #### Scenario: Two errors of one fan with analytics off
 - **WHEN** a fan with analytics off hits two unhandled errors on one visit
