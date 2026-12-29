@@ -9,11 +9,11 @@ The bubble field is a `<canvas role="application" tabindex="0">` with a translat
 | | Names cut at 30 px | 36 px | 45 px | Pairs of name and radius with a word split | Mean font size |
 |---|---|---|---|---|---|
 | Today | 45 (8 Japanese, 37 other) | 12 | 2 | 13.0% | 14.21 px |
-| Decision 1 | 6 (1 Japanese, 5 other) | 1 | 0 | 0.6% | 14.16 px |
+| Decision 1 | 7 (1 Japanese, 6 other) | 1 | 0 | 1.5% | 14.08 px |
 
-- A guest in Japan sees the 100 top artists. Today one of them is cut, ASIAN KUNG-FU GENERATION, at radii up to 36 px, about 4 in 10 of its bubbles. With decision 1 none is cut.
-- The 6 names left at 30 px: Morgan Adams Quartet Plus Two, Aperture Science Psychoacoustics Laboratory, The Jon Spencer Blues Explosion, ビクター・ファンタスティック・オーケストラ, MASS OF THE FERMENTING DREGS, Original StarKid Cast of Cinderella's Castle.
-- With Segoe UI Bold (Windows) the counts at 30 px are 68 today and 7 with decision 1. San Francisco (iPhone) was not measured, because the font is not available here.
+- A guest in Japan sees the 100 top artists. Today one of them is cut, ASIAN KUNG-FU GENERATION, at radii up to 36.8 px, which is 45% of its bubbles. With decision 1 none is cut.
+- The 7 names left at 30 px: Morgan Adams Quartet Plus Two, Aperture Science Psychoacoustics Laboratory, The Jon Spencer Blues Explosion, The Temperance Movement, ビクター・ファンタスティック・オーケストラ, MASS OF THE FERMENTING DREGS, Original StarKid Cast of Cinderella's Castle.
+- With Segoe UI Bold (Windows) the counts at 30 px are 68 today and 9 with decision 1. San Francisco (iPhone) was not measured, because the font is not available here.
 
 **What the guidelines say** (read on 2026-12-29):
 
@@ -40,20 +40,20 @@ No source covers a label inside a small circle; decision 1 applies the rule "wra
 
 ### 1. The lines follow the circle
 
-A line's width is the chord of a circle of 97% of the radius, at the edge of the line's letters that is farther from the centre. 97% is where the corners of today's text rectangle already lie. `paintLabel` also hands the canvas a maximum width of 1.6 radii, which squeezes the letters of a wider line; that limit goes, because the layout already keeps every line inside the circle. The line height is 1.15 times the font size (1.25 today). A name takes at most 5 lines.
+A line's width is the chord of a circle of 97% of the radius, at the edge of the line's letters that is farther from the centre, and at most 1.7 radii (85% of the bubble's width). 97% is where the corners of today's text rectangle already lie. Without the limit of 1.7 radii, a name on one line, such as T.M.Revolution, would reach the bubble's faded edge. `paintLabel` also hands the canvas a maximum width of 1.6 radii, which squeezes the letters of a wider line; that limit goes, because the layout already keeps every line inside the circle. The line height is 1.15 times the font size (1.25 today). A name takes at most 5 lines.
 
 One search finds the layout: for each font size from the largest to 10 px, and for 1 to 5 lines, fill the lines with whole words; the first that fits wins. Only when none does, the same search runs again with words allowed to split. A name that still does not fit is filled at 10 px with whole words (or split ones, when the first word alone is too long), and its last line ends in "…". The found layout is then narrowed evenly while it keeps its number of lines, so the lines come out balanced; this replaces the "anti-orphan" rule of `wrapText`, which splits words and loses the space in PEOPLE 1.
 
-A Latin word may also break after its own hyphen, slash or ampersand. Japanese text breaks between characters, as is usual for Japanese, but closing punctuation, small kana and 「ー」 stay with the character before them.
+Latin text breaks at spaces, and only there unless a word has to be split. Japanese text breaks between characters, as is usual for Japanese, but closing punctuation, small kana and 「ー」 stay with the character before them.
 
-The layout runs in the sprite worker as today. It measures less text than today (386 measurements instead of 476 for the 100 top artists) and takes about 2 ms for all 100 on a laptop, so the timing bounds of "Revealed bubble names fade in on real time" are not at risk; task 1.3 confirms it.
+The layout runs in the sprite worker as today. It measures less text than today (381 measurements instead of 476 for the 100 top artists) and takes about 2 ms for all 100 on a laptop, so the timing bounds of "Revealed bubble names fade in on real time" are not at risk; task 1.3 confirms it.
 
 Rejected:
 
 - **Only add "…" to today's layout.** 45 names stay cut although there is room in the bubble, and Material 3 asks for another way to see a truncated text, which a bubble does not offer: a tap follows at once.
-- **A smaller font.** With decision 1 and a floor of 9 or 8 px, one name would still be cut instead of 6. Material 3's smallest style is 11 px, and today's 10 px is already below it.
-- **A floor of 11 px**, Material 3's smallest. 67 names would be cut at 30 px instead of 6. Kept at 10 px for that reason.
-- **Larger bubbles for long names.** A ghost's size is chosen before its artist is known, so a bubble would have to grow and push its neighbours when the artist arrives, for 6 names in 6,012.
+- **A smaller font.** With decision 1, a floor of 9 px would leave 2 names cut instead of 7, and 8 px none. Material 3's smallest style is 11 px, and today's 10 px is already below it.
+- **A floor of 11 px**, Material 3's smallest. 47 names would be cut at 30 px instead of 7. Kept at 10 px for that reason.
+- **Larger bubbles for long names.** A ghost's size is chosen before its artist is known, so a bubble would have to grow and push its neighbours when the artist arrives, for 7 names in 6,012.
 - **Breaking Japanese at word boundaries with `Intl.Segmenter`.** It improves some names (「交響楽団」 stays whole) and worsens others (「に。」 alone on a line), and its dictionary differs between browsers.
 
 ### 2. The canvas contains one button per artist bubble
@@ -69,6 +69,10 @@ Rejected:
 - **Announce the name in the page's status region when the arrow keys move.** It serves only fans with a keyboard. TalkBack and VoiceOver on phones move by swiping from element to element and would still find no bubble.
 - **`aria-activedescendant` on the canvas.** It has the same gap on phones and keeps a second notion of focus next to the browser's.
 
+### Analytics
+
+No new event. The change adds no fan action: a follow from a bubble, by touch, key or screen reader, runs the code of a tap, so `artist.follow.guest` (emitted by the frontend, `source` = `discovery`) and `follow.created` (emitted by the backend) count it as today. `perf.discovery_reveal` keeps measuring when the names appear.
+
 ### Preview
 
 No preview. The change is a bug fix with no new screen, and the owner approves its look from the pictures of the plan. It is released directly.
@@ -80,7 +84,7 @@ Needed, because the look of the names changes. The owner looks at Discovery in p
 ## Risks / Trade-offs
 
 - [In a name with 4 or 5 lines the text fills the bubble closely] → only names that would otherwise be cut or have a split word take that many lines at a small size; the pictures in the plan show the tightest cases.
-- [A name of one long word, such as T.M.Revolution, is drawn smaller than today instead of being split] → its font size stays at 10 px or more, and over all names the mean size changes by 0.05 px.
+- [A name of one long word, such as go!go!vanillas, is drawn smaller than today instead of being split] → its font size stays at 10 px or more, and over all names the mean size changes by 0.13 px.
 - [Some names change their line breaks although they fit today] → intended: one rule for all names instead of a special case for long ones.
 - [A long word such as GENERATION is still split on the smallest bubble] → every letter is shown; the alternative is a font below 10 px.
 - [A screen reader's focus rectangle does not surround the bubble, because the buttons have no place on the page] → the ring on the canvas marks the bubble.

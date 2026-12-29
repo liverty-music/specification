@@ -1,11 +1,11 @@
 ## ADDED Requirements
 
 ### Requirement: A bubble shows the whole artist name
-An artist's bubble SHALL show the artist's whole name in at most 5 centred lines, each as wide as the round bubble allows at its height, in the largest font size that fits, from 38% of the bubble's radius down to 10 px. A word SHALL be broken over two lines only when the name does not fit otherwise at 10 px; Japanese text may break between any two characters, but no line SHALL start with a small kana, 「ー」 or closing punctuation. A name that still does not fit SHALL end in "…".
+An artist's bubble SHALL show the artist's whole name in at most 5 centred lines that stay inside the round bubble and take at most 85% of its width, in the largest font size that fits, from 38% of the radius down to 10 px. A word SHALL be split only when the name does not fit otherwise at 10 px; Japanese text may break between any two characters, but no line SHALL start with a small kana, 「ー」 or closing punctuation. A name that still does not fit SHALL end in "…".
 
 #### Scenario: A long name on the smallest bubble
 - **WHEN** Discovery shows ASIAN KUNG-FU GENERATION on a bubble with a radius of 30 px
-- **THEN** every letter of the name is shown, at 10 px or larger, and no line runs past the bubble's edge
+- **THEN** every letter of the name is shown, at 10 px or larger, and no line is wider than 85% of the bubble
 
 #### Scenario: A long Japanese name on the smallest bubble
 - **WHEN** Discovery shows 東京フィルハーモニー交響楽団 on a bubble with a radius of 30 px

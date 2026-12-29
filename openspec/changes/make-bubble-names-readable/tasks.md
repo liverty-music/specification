@@ -3,7 +3,7 @@
 ## 1. frontend: the names (route/discovery "A bubble shows the whole artist name"; design.md decision 1)
 
 - [ ] 1.1 Replace the layout in `sprite-paint.ts` as decision 1 says, and remove `wrapText`'s rectangle, its anti-orphan rule and the parity test against the old per-frame code. Test all six scenarios of the requirement in a real browser canvas (`sprite-paint.browser.spec.ts`), with the whole name compared to the drawn lines, and quote in the PR that "A long name on the smallest bubble" and "A name that cannot fit" fail on today's code and pass on the new one.
-- [ ] 1.2 Count the cut names of the 6,012 again with the shipped code, as design.md "Context" describes, and record the result there. At a radius of 30 px at most 6 are shortened with Roboto and Noto Sans JP, and every shortened one ends in "…".
+- [ ] 1.2 Count the cut names of the 6,012 again with the shipped code, as design.md "Context" describes, and record the result there. At a radius of 30 px at most 7 are shortened with Roboto and Noto Sans JP, and every shortened one ends in "…".
 - [ ] 1.3 Run `scripts/measure-discovery-frames.ts` on `main` and on the new build. "Fifty artists arrive at once" and "Frame budget holds" stay within their bounds. Record the medians in design.md.
 
 ## 2. frontend: the buttons (route/discovery "Artist bubbles are buttons for assistive technology"; design.md decision 2)

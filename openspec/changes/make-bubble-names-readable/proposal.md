@@ -6,8 +6,8 @@ Fans who use a screen reader get no name at all: the bubble field is one element
 
 ## What Changes
 
-- **Names follow the bubble's round shape.** A name may take up to 5 lines, wide in the middle and narrow at the top and bottom, instead of 3 lines of equal width. It keeps today's font sizes, 38% of the radius down to 10 px. On the smallest bubble 6 of the 6,012 names are still too long, instead of 45.
-- **Words stay whole where they can.** A word is broken over two lines only when the name does not fit otherwise at 10 px. Today it happens in 13% of the measured pairs of a name and a bubble size ("BIGM / AMA", "UVERwo / rld"), afterwards in 0.6%.
+- **Names follow the bubble's round shape.** A name may take up to 5 lines, wide in the middle and narrow at the top and bottom, instead of 3 lines of equal width. It keeps today's font sizes, 38% of the radius down to 10 px. On the smallest bubble 7 of the 6,012 names are still too long, instead of 45.
+- **Words stay whole where they can.** A word is broken over two lines only when the name does not fit otherwise at 10 px. Today it happens in 13% of the measured pairs of a name and a bubble size ("BIGM / AMA", "UVERwo / rld"), afterwards in 1.5%.
 - **A name that still does not fit ends in "…"**, so the fan sees that it goes on.
 - **Every artist bubble is a button for assistive technology**, named by the whole artist name. A screen reader reads the name of the bubble the fan moves to, and the fan can follow the artist from there.
 - **Unchanged:** the size, number, colours and movement of the bubbles, what a tap does, and when a name fades in.
