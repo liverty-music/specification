@@ -52,7 +52,19 @@ The layout is in `label-layout.ts`, apart from the painting, and it measures eac
 
 Latin text breaks at spaces, and only there unless a word has to be split. Japanese text breaks between characters, as is usual for Japanese, but closing punctuation, small kana and 「ー」 stay with the character before them.
 
-The layout runs in the sprite worker as today. It measures less text than today (381 measurements instead of 476 for the 100 top artists) and takes about 2 ms for all 100 on a laptop, so the timing bounds of "Revealed bubble names fade in on real time" are not at risk; task 1.3 confirms it.
+The layout runs in the sprite worker as today. It measures less text than today (381 measurements instead of 476 for the 100 top artists) and takes about 2 ms for all 100 on a laptop, so the timing bounds of "Revealed bubble names fade in on real time" are not at risk.
+
+The frames confirm it. `scripts/measure-discovery-frames.ts` ran on 2026-12-30 in Chrome on a Windows laptop (Intel GPU, mains power), alternating a build of `main` without the change (fdc9a131) and a build with it. Medians of 5 runs:
+
+| | Bound | Without the change | With the change |
+|---|---|---|---|
+| Fifty artists: all names shown after | 600 ms | 420 ms | 455 ms |
+| Fifty artists: entrance frame interval, p95 | 34 ms | 17.8 ms | 21.4 ms |
+| Idle field: frame interval, median / p95 | 17 / 34 ms | 16.7 / 16.8 ms | 16.7 / 16.8 ms |
+| After a tap: longest frame | 200 ms | 184 ms | 67 ms |
+| After a tap: frames over 50 ms | 5 | 2 | 1 |
+
+Every median is within its bound. Single runs vary widely (entrance p95 17 to 33 ms in both builds, longest frame after a tap up to 234 ms with the change), so the differences between the two builds are not evidence of a change in speed.
 
 Rejected:
 
