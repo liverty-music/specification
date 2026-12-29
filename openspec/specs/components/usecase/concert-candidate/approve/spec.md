@@ -105,7 +105,7 @@ When the ConcertCandidate does not exist (ConcertCandidate.GetByID NotFound) —
 
 ### Requirement: The admin area and time zone of the Venue are decided first
 
-Approve SHALL take an optional admin area (a code or a name) and an optional time zone from the admin, and decide the Venue's before any change:
+Approve SHALL take an optional admin area (a code or a name) and an optional time zone from the admin, and decide both for the Venue before any change:
 
 - the admin area SHALL be the first-level Area that the admin's area resolves to (Area.Resolve) when given, and the one the ConcertCandidate's admin area resolves to otherwise;
 - the time zone SHALL be the admin's when given; otherwise that Area's when it has one; otherwise the ConcertCandidate's when it is one of the time zones of the Area's country.

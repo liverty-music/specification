@@ -163,7 +163,7 @@ A TOUR series that no Event on its dates gives a Series SHALL go under the Serie
 
 ### Requirement: Re-discovery of the artist's own event
 
-When the Artist has an Event on an event's date listed under the event's listed venue name (see Event, "Listed under a name"), CreateFromDiscovered SHALL NOT look up the venue and SHALL use that Event's Venue; otherwise the event's Venue comes from "Venue resolution". It SHALL then compare the event with the Artist's Events at that Venue and date, under whatever name (see "The start time of the artist's own Event" and the four requirements after it).
+When the Artist has an Event on an event's date listed under the event's listed venue name (see Event, "Listed under a name"), CreateFromDiscovered SHALL NOT look up the venue and SHALL use that Event's Venue; otherwise the event's Venue comes from "Venue resolution". It SHALL then compare the event with the Artist's Events at that Venue and date, under whatever name (see "The start time of the artist's own Event" and the five requirements after it).
 
 #### Scenario: Name kept from an earlier review
 
