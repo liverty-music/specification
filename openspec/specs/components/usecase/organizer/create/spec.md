@@ -64,7 +64,7 @@ When the Organizer was deactivated while its Organization was being provisioned,
 
 ### Requirement: A provisioning that fails after a deactivation still turns off identities
 
-When the provisioning fails after the Organizer was deactivated meanwhile, Create SHALL leave it deactivated and SHALL turn off the identities of its Organization through Organization.DeactivateIdentities, since it may have created identities before it failed; Create then fails with the error of the provisioning. When turning them off fails, an admin turns them off by calling OrganizerUseCase.Deactivate again.
+When the provisioning fails after the Organizer was deactivated meanwhile, Create SHALL leave it deactivated and SHALL turn off the identities of its Organization through Organization.DeactivateIdentities, since it may have created identities before it failed; Create then fails with the error of the provisioning, joined by the error of turning them off when that fails too, and an admin then turns them off by calling OrganizerUseCase.Deactivate again.
 
 #### Scenario: Provisioning fails after a deactivation
 
@@ -80,6 +80,11 @@ Create SHALL take a name, a short name and an owner email. It SHALL then first s
 - **WHEN** Create runs with the short name of an existing Organizer
 - **THEN** it fails with AlreadyExists and no Organizer or Organization is created
 
+#### Scenario: Same name again
+
+- **WHEN** Create runs twice with the same name and two different short names
+- **THEN** two Organizers exist, each with its own Organization named by its short name
+
 #### Scenario: Owner email of a fan account
 
 - **WHEN** Create runs with an owner email that a fan account already uses
@@ -92,10 +97,10 @@ After storing the Organizer, Create SHALL:
 2. record the Organization at once through Organizer.SetProviderOrganizerID;
 3. complete the Organization through Organization.Provision.
 
-#### Scenario: Same name again
+#### Scenario: Organization left unrecorded by an earlier attempt
 
-- **WHEN** Create runs twice with the same name and two different short names
-- **THEN** two Organizers exist, each with its own Organization named by its short name
+- **WHEN** Organization.Create fails with AlreadyExists because an earlier attempt created the Organization but did not record it
+- **THEN** Create resolves the Organization through Organization.GetByName and records it
 
 ### Requirement: Create stores, provisions and activates the Organizer
 

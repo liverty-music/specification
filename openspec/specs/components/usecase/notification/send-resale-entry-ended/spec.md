@@ -23,7 +23,7 @@ UC->>UC: Deliver "resale_entry_lapsed or resale_entry_lost, once per entry"
 
 ### Requirement: Lapse and loss messages
 
-SendResaleEntryEnded SHALL run for each ResaleEntry that became Lapsed or Lost. It SHALL send the email of ResaleEntry.SendEndedEmail through EmailUseCase.Send, so a repeated announcement or run sends no second email. When Send fails, it SHALL end with that failure, which is reported for an admin.
+SendResaleEntryEnded SHALL run for each ResaleEntry that became Lapsed or Lost. It SHALL send the email of ResaleEntry.SendEndedEmail in the user's preferred language (Japanese when none), through EmailUseCase.Send, so a repeated announcement or run sends no second email. When Send fails, it SHALL end with that failure, which is reported for an admin.
 
 #### Scenario: Mail unavailable
 

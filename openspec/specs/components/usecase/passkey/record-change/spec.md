@@ -25,7 +25,7 @@ The business key of a RecordChange run SHALL be the provider passkey id and the 
 
 ### Requirement: An added passkey is stored for its User
 
-For an added passkey RecordChange SHALL read the User with User.GetByProviderUserID and store the Passkey with Passkey.Create with that name, using the time of the change as its create time and the all-zero AAGUID when none was given. When Passkey.Create fails with NotFound because the User was deleted after it was read, RecordChange SHALL finish without recording.
+For an added passkey RecordChange SHALL read the User with User.GetByProviderUserID and store the Passkey with Passkey.Create with the name of the added passkey, using the time of the change as its create time and the all-zero AAGUID when none was given. When Passkey.Create fails with NotFound because the User was deleted after it was read, RecordChange SHALL finish without recording.
 
 #### Scenario: Passkey added
 
