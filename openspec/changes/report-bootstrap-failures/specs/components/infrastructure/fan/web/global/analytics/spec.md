@@ -28,6 +28,10 @@ An error report (`components/infrastructure/fan/web/global/error-banner`) sent w
 - **WHEN** an error is reported while a fan with analytics on is on `/timetable?artists=a1,a2&journey=tour&from=welcome&utm_source=x#top`
 - **THEN** the error report's current address is `/timetable?artists=a1,a2&journey=tour&from=welcome` on the app's origin
 
+#### Scenario: Report of a failed start keeps no query
+- **WHEN** a fan with analytics on opens `/timetable?artists=a1,a2&from=welcome` and the app fails to start (`components/infrastructure/fan/web/global/app-shell`)
+- **THEN** the report's current address is `/timetable` on the app's origin
+
 #### Scenario: Error report on a referral link
 - **WHEN** an error is reported while the fan is on `/concerts/<id>?ref=member-a`
 - **THEN** the error report's current address is `/concerts/<id>`, no address in the report contains `member-a`, and the report states that a `ref` key was present
