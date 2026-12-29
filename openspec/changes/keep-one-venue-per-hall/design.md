@@ -54,6 +54,8 @@ The Venue with more Events stays; with equal numbers the older one does.
 
 Production was read again on 2026-12-29 after the release of the code (backend v1.206.2), for task 2.1: the sixteen Venues, their place ids and their Events were as above, the names with a radical were the ones counted in Context, and of 970 Venues only the two pairs of Context shared a `ListedVenueKey` within an admin area.
 
+The migration `20261229042503_merge_same_hall_venues.sql` (backend#1190) was applied in production on 2026-12-29 at 10:30:58 UTC. A read after it found all eight merged Venues gone and their Events at the Venues that stay, one Event at Cologne on 2026-12-02 with the start time 21:00, no CJK radical in a name of a Venue, Event or ConcertCandidate, and no two of 974 Venues sharing a `ListedVenueKey` within an admin area. No row was skipped.
+
 The two Events of 2026-12-02 in Cologne become one: the older keeps its id and takes the start time 21:00 of the newer.
 
 The same migration replaces the radicals in the listed names and names of Venues, the listed names (own, other and draft) of Events, and the listed names of ConcertCandidates, after saving each row to the backup. A name that equals the Venue's or Event's own afterwards is dropped from its other listed names. A ConcertCandidate without a place is identified by its exact name, so a discovery between the release and the migration can stage the same concert again under the normalized name. The migration then deletes the older one and keeps the other, which the later discovery wrote.
