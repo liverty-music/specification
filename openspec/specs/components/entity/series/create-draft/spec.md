@@ -8,12 +8,16 @@ Stores a new first-party Series together with its dates, each a DRAFT Event whos
 
 ### Requirement: Draft stored whole
 
-CreateDraft SHALL store the first-party Series with its Organizer, title, type, source page, description and visibility, and its Events, each DRAFT with its details in an EventDraft, each with its per-account limit, 4 when none is given, and each with the given performers, all or none of them. It SHALL fail with InvalidArgument when a per-account limit breaks the Event rules, with FailedPrecondition when a referenced Organizer, Venue or Artist does not exist, and with AlreadyExists when a Series with the given id already exists; in every failure it stores nothing, so no Event is added to an existing Series.
+CreateDraft SHALL store the first-party Series with its Organizer, title, type, source page, description and visibility, and its Events, each DRAFT with its details in an EventDraft, each with its per-account limit, 4 when none is given, and each with the given performers, all or none of them.
 
 #### Scenario: Draft with two events
 
 - **WHEN** a draft with two events and one performer is created, one event with a per-account limit of 2 and one without
 - **THEN** the Series and two DRAFT Events, each with the performer, are stored, with per-account limits of 2 and 4
+
+### Requirement: CreateDraft stores nothing when it fails
+
+CreateDraft SHALL fail with InvalidArgument when a per-account limit breaks the Event rules, with FailedPrecondition when a referenced Organizer, Venue or Artist does not exist, and with AlreadyExists when a Series with the given id already exists; in every failure it stores nothing, so no Event is added to an existing Series.
 
 #### Scenario: Limit above one admission code
 

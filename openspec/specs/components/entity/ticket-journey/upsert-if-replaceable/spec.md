@@ -7,12 +7,21 @@ Stores a status that the platform or the app sets for a fan's journey only when 
 
 ### Requirement: UpsertIfReplaceable stores the status only over a replaceable journey
 
-UpsertIfReplaceable SHALL take a fan, an event, a status and who sets it (platform or inference), and SHALL store that status and its set by for the fan's journey for the event when the fan has no journey for it or when the fan's journey is replaceable by it (components/entity/ticket-journey, "Which journeys the platform and the app may replace"). Otherwise, and also when the journey already has the given status and status set by, it SHALL leave the journey unchanged. It SHALL report whether it stored the status. Checking and storing SHALL be one indivisible step with every other write of the same journey, so a status the fan stores at the same moment is never replaced. It SHALL fail with FailedPrecondition, storing nothing, when the event or the fan does not exist.
+UpsertIfReplaceable SHALL take a fan, an event, a status and who sets it (platform or inference), and SHALL store that status and its set by for the fan's journey for the event when the fan has no journey for it or when the fan's journey is replaceable by it (components/entity/ticket-journey, "Which journeys the platform and the app may replace" and "Lost set by the platform replaces only Tracking or Applied").
 
 #### Scenario: No journey yet
 
 - **WHEN** the fan has no journey for the event and UpsertIfReplaceable is called with Tracking set by inference
 - **THEN** the fan's journey for the event is Tracking set by inference and the call reports that it stored the status
+
+#### Scenario: Entry over Tracking
+
+- **WHEN** the fan's journey for the event is Tracking set by inference and UpsertIfReplaceable is called with Applied set by the platform
+- **THEN** the journey is Applied set by the platform
+
+### Requirement: UpsertIfReplaceable leaves any other journey unchanged and reports it
+
+When the fan's journey is not replaceable, and also when it already has the given status and status set by, UpsertIfReplaceable SHALL leave the journey unchanged. It SHALL report whether it stored the status. It SHALL fail with FailedPrecondition, storing nothing, when the event or the fan does not exist.
 
 #### Scenario: Journey not replaceable
 
@@ -24,20 +33,19 @@ UpsertIfReplaceable SHALL take a fan, an event, a status and who sets it (platfo
 - **WHEN** the fan's journey for the event is Applied set by the platform and UpsertIfReplaceable is called with Applied set by the platform
 - **THEN** the journey is unchanged and the call reports that it stored nothing
 
-#### Scenario: Entry over Tracking
+#### Scenario: Unknown event
 
-- **WHEN** the fan's journey for the event is Tracking set by inference and UpsertIfReplaceable is called with Applied set by the platform
-- **THEN** the journey is Applied set by the platform
+- **WHEN** UpsertIfReplaceable is called for an event that does not exist
+- **THEN** it fails with FailedPrecondition and no journey is stored
+
+### Requirement: A status the fan stores at the same moment is kept
+
+UpsertIfReplaceable's checking and storing SHALL be one indivisible step with every other write of the same journey, so a status the fan stores at the same moment is never replaced.
 
 #### Scenario: Fan writes at the same moment
 
 - **WHEN** UpsertIfReplaceable is called with Applied set by the platform while the fan stores Paid for the same journey
 - **THEN** the journey ends at Paid set by the fan
-
-#### Scenario: Unknown event
-
-- **WHEN** UpsertIfReplaceable is called for an event that does not exist
-- **THEN** it fails with FailedPrecondition and no journey is stored
 
 ### Requirement: A stored status is announced with the change
 

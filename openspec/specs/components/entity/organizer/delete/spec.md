@@ -7,7 +7,12 @@ Organizer.Delete permanently removes an Organizer's records: the Organizer with 
 
 ### Requirement: Delete removes the Organizer and everything recorded for it
 
-Delete SHALL remove, together or not at all:
+Delete SHALL remove, together or not at all, the Organizer and everything recorded for it: the records the scenario "What Delete removes" lists. Fans' follows of the Artists, and every record unrelated to the Organizer, SHALL remain.
+
+#### Scenario: What Delete removes
+
+- **WHEN** Delete runs for an Organizer and does not refuse
+- **THEN** it removes, together or not at all, as this list says:
 
 - the Organizer;
 - its first-party Series with their SeatTypes and TicketSales, and their Events, with each Event's TicketStocks, ticket journeys and performers;
@@ -15,8 +20,6 @@ Delete SHALL remove, together or not at all:
 - the Scanners of those Events, with their Admissions and RejectedScans;
 - its SeriesImage records and the Series' cover links;
 - its Artist associations and its payout-account record.
-
-Fans' follows of the Artists, and every record unrelated to the Organizer, SHALL remain.
 
 #### Scenario: Organizer with a published Series
 
@@ -59,11 +62,8 @@ Delete SHALL fail with FailedPrecondition and remove nothing when, at the moment
 - the Organizer is not deactivated;
 - any of its Events has an Order that is Paid;
 - any of its Events has a Settlement that is not Reversed;
-- any of its Events has a purchase in progress: a Pending Order;
 - any of its Events has an Order with an open or unsettled Dispute;
 - the Organizer has a payout-account record.
-
-A purchase started while Delete runs SHALL either be seen by these checks or be refused; it SHALL NOT be removed.
 
 #### Scenario: Active Organizer
 
@@ -80,16 +80,6 @@ A purchase started while Delete runs SHALL either be seen by these checks or be 
 - **WHEN** an Event of the Organizer has a Held or Released Settlement
 - **THEN** it fails with FailedPrecondition and nothing is removed
 
-#### Scenario: Purchase in progress
-
-- **WHEN** an Event of the Organizer has a Pending Order of an Entered lottery entry
-- **THEN** it fails with FailedPrecondition and nothing is removed
-
-#### Scenario: Won entry awaiting its order
-
-- **WHEN** an Event of the Organizer has a Won lottery entry whose Order is still Pending
-- **THEN** it fails with FailedPrecondition and nothing is removed
-
 #### Scenario: Contested dispute
 
 - **WHEN** an Event of the Organizer has a Refunded Order with a Contested Dispute
@@ -98,4 +88,20 @@ A purchase started while Delete runs SHALL either be seen by these checks or be 
 #### Scenario: Payout account
 
 - **WHEN** the Organizer has a payout-account record
+- **THEN** it fails with FailedPrecondition and nothing is removed
+
+### Requirement: Delete refuses while a purchase is in progress
+
+Delete SHALL fail with FailedPrecondition and remove nothing when, at the moment it runs, any of the Organizer's Events has a purchase in progress: a Pending Order.
+
+A purchase started while Delete runs SHALL either be seen by Delete's checks or be refused; it SHALL NOT be removed.
+
+#### Scenario: Purchase in progress
+
+- **WHEN** an Event of the Organizer has a Pending Order of an Entered lottery entry
+- **THEN** it fails with FailedPrecondition and nothing is removed
+
+#### Scenario: Won entry awaiting its order
+
+- **WHEN** an Event of the Organizer has a Won lottery entry whose Order is still Pending
 - **THEN** it fails with FailedPrecondition and nothing is removed
