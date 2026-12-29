@@ -113,6 +113,20 @@ When the fan's last sign-in is older than 5 minutes, sending from the address st
 - **WHEN** the fan signs in again as another account
 - **THEN** the sheet says so and nothing is sent
 
+### Requirement: The sign-in returns only to a screen of the app
+
+The sign-in the address step asks for SHALL return the fan to the exact screen they left, with the ids and the query in its address. A place to return to that is not a screen of the fan app SHALL NOT be opened; the fan SHALL come back to the app's first screen instead.
+
+#### Scenario: From a checkout
+
+- **WHEN** a fan sends another address from the checkout of one ticket sale and signs in again
+- **THEN** the checkout of that same ticket sale opens with the sheet in the address step
+
+#### Scenario: Place outside the app
+
+- **WHEN** the place to return to was altered to `https://example.com` or `//example.com`
+- **THEN** that page is not opened and the app's first screen is
+
 ### Requirement: The sheet opens once after sign-up
 
 After a sign-up from any screen that ends with a User whose email is not verified, the sheet SHALL open over the screen the fan returns to, with 「あとで」 to close it and a line saying that a verified address is needed for payments and for getting back into the account. It SHALL open again after a reload until the fan verifies the address or taps 「あとで」, and never after that by itself. A sign-in SHALL NOT open it.

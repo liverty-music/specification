@@ -2,7 +2,7 @@ Each code task lands its tests, one per scenario of the specs it names, marked w
 
 ## 1. backend: answer the two open questions
 
-- [ ] 1.1 Run Zitadel v4.23.2 in a local container and change a passkey user's username and email with `UpdateUser`. Record in design.md whether the session, the access token and the refresh token still work, whether the old name signs in nobody, and that Zitadel sent no email. Record too whether the ID token of a sign-up without `max_age` carries `auth_time` (design decision 5). If the session ends, stop and ask the owner (design, Risks).
+- [ ] 1.1 Run Zitadel v4.23.2 in a local container and change a passkey user's username and email with `UpdateUser`. Record in design.md whether the session, the access token and the refresh token still work, whether the old name signs in nobody, and that Zitadel sent no email. Record too that the ID token of a sign-up requested with `max_age` carries `auth_time` (design decision 5). If the session ends, stop and ask the owner (design, Risks).
 - [ ] 1.2 On the same container, send an assertion created on another listed origin and record that Zitadel refuses it. Serve `/.well-known/webauthn` for a test RP ID and call `signalCurrentUserDetails` from another origin in Chrome; record whether the passkey is renamed. Decide where the call lives (design decision 8).
 
 ## 2. specification: add the RPCs and the analytics events
@@ -33,8 +33,8 @@ Each code task lands its tests, one per scenario of the specs it names, marked w
 
 ## 5. frontend: the sheet, on preview
 
-- [ ] 5.1 `email-verification-sheet` with both steps, the errors, the resend countdown, the fresh sign-in and the analytics events (design decisions 7, 8 and 10). Verify with one component test per scenario of its spec, and with a Storybook story per step and error in both languages.
-- [ ] 5.2 Open it after sign-up, before the post-signup sequence. Verify with Playwright on a local build: the scenarios of `components/infrastructure/fan/web/global/post-signup-dialog` "The email verification sheet comes before the post-signup sequence", and sign-up from a Concert page and from the Plan screen.
+- [ ] 5.1 `email-verification-sheet` with both steps, the errors, the resend countdown and the analytics events (design decisions 7, 8 and 10). `FreshSignInService` also takes the path to return to and accepts only paths of the app. Verify with one component test per scenario of its spec, and with a Storybook story per step and error in both languages.
+- [ ] 5.2 Open it after sign-up, before the post-signup sequence, and add `max_age` to the sign-up request (design decision 5). Verify with a unit test that the request carries it, and with "Right after sign-up" of the sheet's spec. Verify with Playwright on a local build: the scenarios of `components/infrastructure/fan/web/global/post-signup-dialog` "The email verification sheet comes before the post-signup sequence", and sign-up from a Concert page and from the Plan screen.
 - [ ] 5.3 Open it before a payment, in the plan list, the checkout, the lottery entry and the resale entry. Verify with one test per added scenario, and with Playwright on a local build for each of the four flows.
 - [ ] 5.4 Settings: the email row reads the User, and opens the sheet. Remove `/verify-email`, its strings and title, and every use of the token's email. Verify with one test per scenario of the changed Settings requirements, and that no source file reads `profile.email` or `emailVerified`.
 - [ ] 5.5 The E2E tests of `stories/verify-email-address` and `stories/change-email-address`, one per scenario.
