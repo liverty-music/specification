@@ -6,7 +6,7 @@ ArtistUseCase.ChooseNamesake turns a fan's choice among an Ambiguous artist's re
 ## Requirements
 
 ### Requirement: ChooseNamesake returns the artist of the chosen namesake
-ArtistUseCase.ChooseNamesake SHALL take an artist id and an MBID, get the artist with Artist.Get, and pass the chosen namesake to Artist.Create with the recorded CatalogArtist's name, the MBID as its MBID, no listening MBID, mbid_status Verified and the recorded activity status, returning the artist Artist.Create returns: the registered artist whose mbid or listening_mbid is the MBID, unchanged, when there is one (also one a concurrent call registered first), otherwise the newly registered one. Artist.Create announces a new artist, so its images are looked up as for any new artist.
+ArtistUseCase.ChooseNamesake SHALL take an artist id and an MBID, get the artist with Artist.Get, and pass the chosen namesake to Artist.Create with the recorded CatalogArtist's name, the MBID, no listening MBID, mbid_status Verified and the recorded activity status. It SHALL return the artist Artist.Create returns: a registered one, unchanged (also one a concurrent call registered first), or the newly registered one. Artist.Create resolves a merged MBID and announces a new artist.
 
 #### Scenario: Namesake not registered yet
 - **WHEN** a fan chooses LiSA among the recorded namesakes of the Ambiguous artist "Lisa", and no registered artist has LiSA's MBID

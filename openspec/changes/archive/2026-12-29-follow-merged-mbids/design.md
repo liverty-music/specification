@@ -53,13 +53,16 @@ Refresh logs at WARNING, not ERROR: an ERROR pages an admin every day until some
 
 After taking the lock, Create reads the redirect of the mbid of each given artist that was not found under its MBIDs, and replaces that mbid with the surviving one, before it removes duplicates within the call. The given listening MBID is stored as it is. An artist found under the given MBID is returned as it is: an Ambiguous artist whose own merged MBID a fan chooses must still be returned itself. Doing it in Create covers both callers of Context with one rule, and future ones. The two roles that may insert artists, `fan_api` and `admin_console_api`, already may read `artist_redirects`.
 
+Implemented: duplicates are removed only among the artists Create is about to register. Removing them among all given artists, as before, would drop a new artist that shares an MBID with a registered one of the same call.
+
 ### 6. ListSimilar also finds the list of a merged MBID
 
-The similar-artist lists keep the MBIDs of the listening dump, which can be older than the catalog. When the refresh moves an artist from A to B, a list that exists only under A would no longer be found: ListSimilar follows a merge from the artist's MBID to the surviving one, not back. On 2026-12-29, 179 of the 132,235 lists were stored under a merged MBID, and 61 of those had no list under the surviving one. ListSimilar therefore also looks, last, for a list under an MBID merged into the artist's.
+The similar-artist lists keep the MBIDs of the listening dump, which can be older than the catalog. When the refresh moves an artist from A to B, a list that exists only under A would no longer be found: ListSimilar follows a merge from the artist's MBID to the surviving one, not back. On 2026-12-29, 179 of the 132,235 lists were stored under a merged MBID, and 61 of those had no list under the surviving one. ListSimilar therefore also looks, last, for a list under an MBID merged into the artist's. When several merged MBIDs have a list, it takes the longest one, and among equally long ones the one stored under the smallest MBID, so the answer does not depend on the order of the rows.
 
 *Not when the lists are stored:* the catalog is updated on other days than the lists, so a merge that arrives later would be missed again.
 
 The lookup scans `artist_redirects` by `mbid`, which has no index, and only for an artist without a list of its own. On production data the scan takes 12 ms (`EXPLAIN ANALYZE`, 91,278 rows), so no index is added.
+`ListSimilar` reads the three places with one `COALESCE`, so PostgreSQL runs a later lookup only when the earlier ones found no list.
 
 ### 7. Preview and approval before archive
 
@@ -75,3 +78,5 @@ The lookup scans `artist_redirects` by `mbid`, which has no index, and only for 
 ## Migration Plan
 
 One backend release; no migration. Rolling back leaves the stored MBIDs valid, since they are the surviving ones.
+
+Released as backend v1.206.0. Production was read before and after one run of `artist-refresh` started by hand on 2026-12-29: artist `019e7cca-1ad4-7245-9034-29b294dbe14b` moved from mbid `989b71b9-2b24-4cad-8390-b8ffd3c25e7b` to `3f6ee55e-d523-4dd8-a027-7a6af9909ae1` with the same images, no artist has a merged mbid, and the job logged no ERROR or WARNING (214 artists refreshed, 0 failures).
