@@ -56,6 +56,7 @@ A MODIFIED requirement cannot rename or drop a scenario, so `bottom-sheet` and t
 - `sign-up-or-sign-in` says an existing account is found by calling Create; the guest data story and `user-store.ts` (`getOrCreate`) read it first and call Create only on NotFound. The result for the fan is the same.
 - `artist-bubbles` gives 10-15 particles in one requirement and 5-8 in another, and a hue spread of 20 degrees; the code colors 10-15 within 10 degrees (`orb-renderer.ts`, `injectColor`).
 - The guest data story says the `language` key is removed after a merge. The `i18n` spec keeps it, because it holds the language last applied on the device, and so does the code. A fan who signs out sees Welcome in the account's language.
+- `i18n` says tapping Login clears the guest home area before sign-in begins, the same bug that was fixed on 2026-12-09.
 - `snack-bar` points to "Snack Bar Component" for the display times, which are now in another requirement.
 
 ### D4. Four entries wait for open changes
@@ -71,6 +72,17 @@ Their specs are modified by an open change, so they go into one issue with these
 
 `route/discovery` also has the broken reference "action menu Menu". Alternative considered: adding these deltas here. Two open changes that modify one requirement overwrite each other at archive.
 
+Four more specs are shared with an open change, which modifies other requirements than this one does:
+
+| Spec | Shared with |
+|---|---|
+| `stories/merge-guest-data-on-signup` | `separate-display-name-from-legal-name` (adds the guest's display name) |
+| `components/infrastructure/backend/process/event-delivery` | `separate-display-name-from-legal-name` |
+| `components/infrastructure/fan/web/global/bottom-nav-bar` | `remove-fan-about-screen` |
+| `components/infrastructure/fan/web/global/i18n` | `remove-fan-about-screen`, `require-verified-email-before-payment` |
+
+Their corrections stay in this change, because the requirements do not collide and the bug of D7 should not wait. The main specs are written only at the archive, so this change is archived after those three.
+
 ### D5. Preview and approval before archive
 
 - **Preview:** none. The only production change is the bug fix of D7, and unit tests can check it.
@@ -78,7 +90,7 @@ Their specs are modified by an open change, so they go into one issue with these
 
 ### D6. Tests
 
-Every scenario of a modified requirement needs an `@spec` test before the archive. 28 have none under their current name. Most have an unannotated test; the frontend session annotates it when it checks the scenario, and writes one otherwise. The tests of D7 fail before the fix. The other new tests pass without a code change, because the behavior exists: each is run once against a deliberately broken copy of the behavior to show that it can fail.
+Every scenario of a modified requirement needs an `@spec` test before the archive. 30 have none under their current name. Most have an unannotated test; the frontend session annotates it when it checks the scenario, and writes one otherwise. The tests of D7 fail before the fix. The other new tests pass without a code change, because the behavior exists: each is run once against a deliberately broken copy of the behavior to show that it can fail.
 
 ### D7. A home area left by a failed sign-in
 

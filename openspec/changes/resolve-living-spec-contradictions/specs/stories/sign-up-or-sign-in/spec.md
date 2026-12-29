@@ -51,6 +51,10 @@ After hosted login returns to `/auth/callback`, the app SHALL resolve the accoun
 
 #### Scenario: Registration Callback for an already registered identity
 
-- **WHEN** the signed-in identity already has an account and `Create` is called during the callback
-- **THEN** `Create` returns the existing account unchanged
-- **AND** the system SHALL continue exactly as for a newly created account
+- **WHEN** the signed-in identity already has an account
+- **THEN** `Get` returns that account, `Create` is not called, and the account is used unchanged
+
+#### Scenario: Account registered while the callback runs
+
+- **WHEN** `Get` finds no account, and another device registers the identity before `Create` is called
+- **THEN** `Create` returns the registered account, which is used unchanged

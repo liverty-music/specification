@@ -6,12 +6,13 @@ Every entry was checked against the spec on `origin/main`, the code, its tests a
 
 ## What Changes
 
-- 20 entries are corrected in 18 specs. Three of them touch money or a fan's data in a way worth reading: `merge-guest-data-on-signup` (Welcome keeps a guest's follows and home area), `follow-plan/change-subscription` (an upgrade that is not paid yet leaves a scheduled change in place) and `lottery-entry/create` (a repeated card authorization returns the first entry even when a new entry would be refused).
+- 20 entries are corrected. Three of them touch money or a fan's data in a way worth reading: `merge-guest-data-on-signup` (Welcome keeps a guest's follows and home area), `follow-plan/change-subscription` (an upgrade that is not paid yet leaves a scheduled change in place) and `lottery-entry/create` (a repeated card authorization returns the first entry even when a new entry would be refused).
 - One new scenario, "Representation check fails for good", states what the background concert search already does; a new backend test covers it.
 - The fan app removes a home area left by a failed sign-in, at the next start or at sign-out (bug fix; design.md D7).
-- Six more contradictions found while checking are corrected: five in the same specs and one in `stories/sign-up-or-sign-in` (design.md D3).
+- Seven more contradictions found while checking are corrected: five in the same specs, one in `stories/sign-up-or-sign-in` and one in `global/i18n` (design.md D3).
 - 3 entries are dropped, because the spec is right as it stands (design.md D2).
 - 4 entries wait: their specs are being modified by `make-bubble-names-readable` and `require-verified-email-before-payment`. An issue keeps them, with the corrected texts (design.md D4).
+- The specs are updated after `separate-display-name-from-legal-name`, `remove-fan-about-screen` and `require-verified-email-before-payment` are archived, because they share four of them (design.md D4).
 - Stale code comments that repeat the wrong guest data rule are corrected in the frontend.
 
 No screen, fan action or RPC changes, so no analytics event is needed.
@@ -40,6 +41,7 @@ None.
 - `components/infrastructure/fan/web/global/bottom-nav-bar`: references to the action menu's requirements
 - `components/infrastructure/fan/web/global/bottom-sheet`: scenario names that match the dismiss scroll
 - `components/infrastructure/fan/web/global/concert-sheet`: no notification button with Paid
+- `components/infrastructure/fan/web/global/i18n`: guest data is reset when a sign-in or sign-up completes, not when Login is tapped
 - `components/infrastructure/fan/web/global/snack-bar`: the app update snack is the exception to the display time; two references
 - `components/infrastructure/fan/web/global/ui-primitives`: the prompt card's gradient line is the one exception to the card style
 - `components/infrastructure/organizer/web/global/design-tokens`: line heights come from the Japanese column of the type style table

@@ -6,4 +6,4 @@ A screen SHALL NOT give a card its own corner radius, border colour or fill, exc
 
 #### Scenario: Cards on different screens
 - **WHEN** the prompt card on the Timetable is compared with any card on another screen
-- **THEN** both have 12 px corners and use the outlined or filled variant's fill and border
+- **THEN** both have 12 px corners and use the outlined or filled variant's fill and border, except that the prompt card has the brand gradient line in place of its top border

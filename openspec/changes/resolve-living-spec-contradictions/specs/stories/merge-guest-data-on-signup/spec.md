@@ -57,7 +57,7 @@ completes.
 - **THEN** the sign-up flow SHALL read home and language from the user
   store's guest view and pass them to the user-create call as inputs
 - **AND** the user store SHALL persist them, switch its current user to the
-  authenticated entity, and empty `guest.home`
+  authenticated entity, and remove the guest home area from the device
 - **AND** no post-creation event SHALL be required to migrate home or language
 
 #### Scenario: Follows migrate after a guest authenticates
@@ -109,9 +109,9 @@ exists, reading hype and who set it from the unified `guest.followedArtists` ent
   account, `UserService.Create` with the user's email, home, and preferred
   language (home/language read from the guest's stored preferences)
 - **AND** on sign-up the system SHALL switch to the authenticated entity and
-  empty `guest.home`
+  remove the guest home area from the device
 - **AND** on a returning sign-in the system SHALL also switch to the
-  authenticated entity and empty `guest.home` — guest
+  authenticated entity and remove the guest home area from the device — guest
   preferences are discarded, the existing account's saved values win
 - **AND** on **every** successful authentication (sign-up AND returning sign-in)
   the system SHALL publish a `GuestMigrationRequested` event
@@ -171,7 +171,7 @@ follow store SHALL clear `guest.followedArtists` as part of this cleanup. Partia
 #### Scenario: Guest data cleared after merge
 
 - **WHEN** the data merge completes
-- **THEN** `guest.followedArtists` SHALL hold no artist that was migrated
+- **THEN** the guest follows on the device SHALL hold no artist that was merged
 
 #### Scenario: Follow call fails during merge
 
@@ -188,26 +188,21 @@ follow store SHALL clear `guest.followedArtists` as part of this cleanup. Partia
 
 ### Requirement: Guest data is removed after a merge and at sign-out, never on Welcome
 
-Each store SHALL remove its own guest data from LocalStorage after its
-migration succeeds, and at sign-out on the `SignedOut` event, idempotently and in
-any order across stores. Opening Welcome, tapping [Get Started] and starting
+The app SHALL remove a guest's follows and home area from the device once they are
+merged into an account, and whatever is left of them at sign-out. Opening Welcome, tapping [Get Started] and starting
 sign-up or sign-in SHALL NOT remove any guest data: the guest who signs in from
 Welcome keeps their follows, which are merged into the account.
 
 #### Scenario: Cleanup after successful migration
 
-- **WHEN** a store's migration completes successfully
-- **THEN** that store SHALL remove what it migrated: the user store empties
-  `guest.home`, the follow store takes the migrated artists out of
-  `guest.followedArtists`
-- **AND** the `language` key stays, because it holds the language last applied on
-  this device
+- **WHEN** a guest's follows and home area have been merged into an account
+- **THEN** the device holds neither the merged follows nor the home area
+- **AND** the language last applied on the device is kept
 
 #### Scenario: Cleanup on sign-out
 
 - **WHEN** the user signs out
-- **THEN** a `SignedOut` event SHALL be published
-- **AND** each store SHALL clear its own state idempotently, independent of order
+- **THEN** the device holds no guest follows and no guest home area
 
 #### Scenario: Home area left by a failed sign-in is gone after sign-out
 
@@ -241,14 +236,14 @@ Guest state SHALL be a simple data bag of what a guest chose before signing in (
 
 ### Requirement: A home area left by a failed sign-in is settled at the next start
 
-When the app starts with a signed-in fan while a guest home area is still stored, the user store SHALL create a missing account with that home area and SHALL leave the home area of an existing account unchanged. Once the account is loaded, it SHALL remove the stored home area.
+When a fan is signed in and the device still holds the home area they chose as a guest, the next start of the app SHALL create a missing account with that home area and SHALL leave the home area of an existing account unchanged. Once the account is loaded, the app SHALL remove the home area from the device.
 
 #### Scenario: Account created at the next start
 
 - **WHEN** a guest who chose home JP-13 signs up, creating the account fails, and the app starts again
-- **THEN** the account is created with home JP-13 and no guest home area is stored
+- **THEN** the account is created with home JP-13 and the device holds no guest home area
 
 #### Scenario: Existing account keeps its home area
 
 - **WHEN** a guest who chose home JP-13 signs in to an account with home JP-27, loading it fails, and the app starts again
-- **THEN** the account's home is still JP-27 and no guest home area is stored
+- **THEN** the account's home is still JP-27 and the device holds no guest home area
