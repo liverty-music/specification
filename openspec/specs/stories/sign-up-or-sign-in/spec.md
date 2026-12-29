@@ -7,8 +7,9 @@ Defines user authentication behavior: sign up / sign in, session restoration on 
 ```mermaid
 eventmodeling
 tf 01 ui Fan_HostedLogin
-tf 02 cmd UserUseCase_Create
-tf 03 evt User_Created
+tf 02 rmo UserUseCase_Get
+tf 03 cmd UserUseCase_Create
+tf 04 evt User_Created
 ```
 
 ## Requirements
