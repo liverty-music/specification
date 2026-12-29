@@ -46,7 +46,7 @@
 
 ### Requirement: The app starts only with a complete configuration
 
-The app SHALL start only when its configuration is complete and well formed: the environment, the addresses of the API and of the sign-in provider, the sign-in identifiers, the push key, the log level and the preview artists. Otherwise the fan sees the page that says the app could not start.
+The app SHALL start only when its configuration is complete and well formed: the environment, the addresses of the API and of the sign-in provider, the sign-in identifiers, the push key and the log level, with matching lists of preview artist IDs and names that may be empty. Otherwise the fan sees the page that says the app could not start.
 
 #### Scenario: A required value is missing or not allowed
 
@@ -60,7 +60,7 @@ The app SHALL start only when its configuration is complete and well formed: the
 
 ### Requirement: An overlay does not move the screen
 
-An install prompt, a snack, the error banner or a sheet SHALL appear over the screen and take no room in its layout: the page header, the navigation bar and the content stay where they were.
+A snack, the error banner or a sheet SHALL appear over the screen and take no room in its layout: the page header, the navigation bar and the content stay where they were.
 
 #### Scenario: A snack appears
 

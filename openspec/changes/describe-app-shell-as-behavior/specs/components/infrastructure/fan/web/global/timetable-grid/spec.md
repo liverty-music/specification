@@ -2,7 +2,7 @@
 
 ### Requirement: The stage header stays in place while concerts scroll
 
-While the concert list scrolls, the HOME STAGE, NEAR STAGE and AWAY STAGE headers SHALL stay above it, each over its own lane.
+While the concert list scrolls, the stage headers of the screen SHALL stay above it, each over its own lane.
 
 #### Scenario: The concert list is scrolled
 
