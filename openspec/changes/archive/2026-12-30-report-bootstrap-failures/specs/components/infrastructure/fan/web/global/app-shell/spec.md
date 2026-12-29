@@ -50,7 +50,7 @@ When the app shows the static error page, it SHALL send one error report, whethe
 - **THEN** the error page is shown with its reload button
 
 ### Requirement: The report of a failed start says what failed and identifies nobody
-The report SHALL carry the error's type, message and stack, its source ("entry script error" or "bootstrap error", which is every later failure), the app's release, whether the app runs installed or in a browser tab, and the current address without its query and fragment, with whether it had a `ref` key. Tokens SHALL be redacted as in every error report. It SHALL carry no ID of the fan or the device, and the app SHALL store nothing for it.
+The report SHALL carry the error's type, message and stack, its source ("entry script error" or "bootstrap error", which is every later failure), the app's release, whether the app runs installed or in a browser tab, and the current address without its query, fragment and the ID of an order, with whether it had a `ref` key. Tokens SHALL be redacted as in every error report. It SHALL carry no ID of the fan or the device, and the app SHALL store nothing for it.
 
 #### Scenario: Report of a released app
 - **WHEN** release v1.216.0 fails to start in a browser tab because its entry script cannot be loaded

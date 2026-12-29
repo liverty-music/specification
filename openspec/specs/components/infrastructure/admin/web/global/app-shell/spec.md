@@ -37,3 +37,11 @@ Every list on every screen of the admin console SHALL be exposed to a screen rea
 #### Scenario: A list that shows no bullets
 - **WHEN** an admin reaches a list of the admin console that shows no bullets or numbers, such as the Organizers list, with a screen reader
 - **THEN** it is announced as a list, in Safari too
+
+### Requirement: A script that throws is a failure to start
+When the script the admin console starts with is loaded but throws while it runs, or the browser cannot parse it, the admin console SHALL show the static error screen of "A failure to start is readable and can be retried". It SHALL NOT reload itself for it, because the same script would throw again.
+
+#### Scenario: The script throws
+- **WHEN** the script the admin console starts with is loaded and throws before the admin console starts
+- **THEN** the screen says アプリを起動できませんでした and offers a button that reloads the page
+- **AND** the admin console does not reload by itself
