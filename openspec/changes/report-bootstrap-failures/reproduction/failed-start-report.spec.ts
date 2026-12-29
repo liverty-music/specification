@@ -1,6 +1,6 @@
 /**
- * A start of the fan app that fails is reported to PostHog (OpenSpec change
- * report-bootstrap-failures). The app runs as production serves it: the build
+ * A start of the fan app that fails is reported to PostHog, and so is every
+ * error of a fan with analytics off (OpenSpec change report-bootstrap-failures). The app runs as production serves it: the build
  * in `dist/` behind the shipped Caddy image, whose template writes PostHog's
  * address into the page. PostHog itself is answered locally.
  *
@@ -94,7 +94,16 @@ async function open(page: Page, base: string): Promise<SentEvent[]> {
 
 const reports = (events: SentEvent[]) => named(events, '$exception')
 
-/** The one report of the failed start. */
+/** The fan turned 利用状況を共有する off in Settings. */
+const analyticsOff = (page: Page) =>
+	page.addInitScript(() =>
+		localStorage.setItem(
+			'consent.state',
+			JSON.stringify({ version: 2, analytics: false, sessionReplay: false }),
+		),
+	)
+
+/** The one error report. */
 async function theReport(events: SentEvent[]) {
 	await expect
 		.poll(() => reports(events).length, { message: 'error reports sent' })
@@ -239,23 +248,62 @@ test.describe('a failed start of the fan app', () => {
 		})
 	}
 
-	test('is not reported when the fan turned analytics off', async ({
-		page,
-	}) => {
+	test('is reported when the fan turned analytics off', async ({ page }) => {
 		const events = await open(page, web.base)
-		await page.addInitScript(() =>
-			localStorage.setItem(
-				'consent.state',
-				JSON.stringify({ version: 2, analytics: false, sessionReplay: false }),
-			),
-		)
+		await analyticsOff(page)
 		await page.route(`**${entry}`, (route) => route.fulfill({ status: 404 }))
 
 		await page.goto(`${web.base}/welcome`)
 
 		await expect(heading(page)).toBeVisible()
-		await page.waitForTimeout(1500)
-		expect(events).toEqual([])
+		const { properties } = await theReport(events)
+		expect(properties).toMatchObject({
+			error_source: 'entry_script_error',
+			$process_person_profile: false,
+		})
+	})
+
+	test('an error of the running app is reported without IDs and steps when the fan turned analytics off', async ({
+		page,
+	}) => {
+		const events = await open(page, web.base)
+		await analyticsOff(page)
+		await page.goto(`${web.base}/welcome?from=push&ref=member-a`)
+		await expect(page.getByTestId('welcome-get-started')).toBeVisible()
+		const fail = () =>
+			page.evaluate(() => {
+				setTimeout(() => {
+					throw new TypeError('boom Bearer abc.def')
+				})
+			})
+
+		await fail()
+
+		const { properties, exception } = await theReport(events)
+		expect(exception.value).toBe('boom Bearer [REDACTED]')
+		expect(properties).toMatchObject({
+			error_source: 'unhandled_error',
+			release_version: RELEASE,
+			has_ref: true,
+			$current_url: `${web.base}/welcome?from=push`,
+			$process_person_profile: false,
+		})
+		expect(properties.error_id).toEqual(expect.any(String))
+		for (const name of ['$exception_steps', '$device_id', '$session_id', '$trace_id']) {
+			expect(properties, name).not.toHaveProperty(name)
+		}
+
+		// Nothing links the fan's two reports, and nothing else is sent.
+		await fail()
+		await expect.poll(() => reports(events).length).toBe(2)
+		const ids = events.map(
+			(event) =>
+				(event as unknown as { distinct_id?: string }).distinct_id ??
+				event.properties.distinct_id,
+		)
+		expect(ids[0]).toEqual(expect.any(String))
+		expect(ids[0]).not.toBe(ids[1])
+		expect(events.map(({ event }) => event)).toEqual(['$exception', '$exception'])
 	})
 })
 

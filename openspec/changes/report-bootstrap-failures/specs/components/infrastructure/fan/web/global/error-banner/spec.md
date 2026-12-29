@@ -1,0 +1,72 @@
+# Spec Delta
+
+## ADDED Requirements
+
+### Requirement: Every captured error is reported to the team
+Every error the `ErrorBoundaryService` captures SHALL be sent as an error report to the error-reporting service of the app's usage analytics, with analytics on or off, unless the error came from a browser extension. Failing to send a report SHALL NOT throw and SHALL NOT stop the banner from opening.
+
+#### Scenario: Error is reported with its Error ID and steps
+- **WHEN** a fan with analytics on opens the timetable, then the event detail, and an unhandled error occurs
+- **THEN** one error report is sent with the banner's Error ID, the source "unhandled error" and the navigation steps for the timetable and the event detail
+
+#### Scenario: Analytics off still sends the report
+- **WHEN** a fan who turned analytics off in Settings hits an unhandled error
+- **THEN** one error report is sent, as "The report of a fan with analytics off identifies nobody" says
+- **AND** once it is accepted, the report email carries no 調査用の情報 block
+
+#### Scenario: Reporting failure does not break the banner
+- **WHEN** sending the error report throws
+- **THEN** the banner still opens, and the report email carries the 調査用の情報 block
+
+#### Scenario: Report accepted after the banner opened
+- **WHEN** an error is captured before error reporting has finished loading, and the report is accepted once it loads
+- **THEN** a report email built before the report is accepted carries the 調査用の情報 block, and one built after it does not
+
+### Requirement: An error report says what failed and what led to it
+With analytics on, an error report SHALL carry the error's type, message and stack resolved to the app's source; its cause, or a rejection value that is not an error object as it was; the Error ID; the error's source (unhandled error, unhandled rejection, navigation error, or the place that captured it); the steps before it; the current address under the query rule of `components/infrastructure/fan/web/global/analytics`; the app release; and the trace ID of the backend request it came from.
+
+#### Scenario: Failed request carries its trace ID
+- **WHEN** a request to the backend fails with Internal and the error reaches the `ErrorBoundaryService`
+- **THEN** the error report carries the trace ID the request sent to the backend
+- **AND** its steps include a failed-request step with the method name and the code Internal
+
+#### Scenario: Error with a cause
+- **WHEN** an error whose cause is another error is captured
+- **THEN** the error report contains both errors
+
+#### Scenario: Rejection with a plain value
+- **WHEN** a promise is rejected with the object `{ code: 3 }` and nothing handles it
+- **THEN** the error report records that value as the rejection, not the text `[object Object]`
+
+### Requirement: An error report holds no token
+No error report, with analytics on or off, SHALL contain authentication tokens, JWTs or OIDC `code`/`state` values; they are redacted before the report leaves the device.
+
+#### Scenario: Tokens are redacted from the report
+- **WHEN** an error whose message contains `Bearer abc.def` or a JWT is reported
+- **THEN** the error report contains `Bearer [REDACTED]` or `[JWT_REDACTED]` in its place
+
+### Requirement: The report of a fan with analytics off identifies nobody
+With analytics off, an error report SHALL carry the error's type, message, stack and cause, the Error ID, the source, the current address, the release and whether the app runs installed or in a browser tab. It SHALL carry no ID of the fan, the device or the visit, no steps and no trace ID, and two reports SHALL have no ID in common. Steps taken while analytics is off SHALL never be sent. One page SHALL send at most 10 such reports of one error type at once, then one more every 10 seconds.
+
+#### Scenario: Error with analytics off
+- **WHEN** a signed-in fan with analytics off opens the timetable, then the event detail, and a request to the backend fails with an unhandled error
+- **THEN** the error report carries the banner's Error ID and the source "unhandled error"
+- **AND** it carries no user ID, no device ID, no steps and no trace ID
+
+#### Scenario: Two errors of one fan with analytics off
+- **WHEN** a fan with analytics off hits two unhandled errors on one visit
+- **THEN** two error reports are sent, and they have no ID in common
+
+#### Scenario: Analytics turned on after some steps
+- **WHEN** a fan with analytics off opens the timetable, turns analytics on in Settings and then hits an unhandled error
+- **THEN** the error report's steps do not include the timetable
+
+#### Scenario: An error that repeats without end
+- **WHEN** the same error occurs 100 times within a second for a fan with analytics off
+- **THEN** 10 error reports are sent
+
+## REMOVED Requirements
+
+### Requirement: Captured errors are reported to the team
+**Reason**: It stopped error reports when the fan turned analytics off, which the owner decided against on 2026-12-29, and it was longer than one requirement may be.
+**Migration**: Its behavior continues in "Every captured error is reported to the team", "An error report says what failed and what led to it" and "An error report holds no token", with every scenario under its name except "Analytics off sends no report". "The report of a fan with analytics off identifies nobody" says what such a report may carry.

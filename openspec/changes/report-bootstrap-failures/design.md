@@ -1,12 +1,13 @@
 ## Context
 
-This document says how a failed start of the fan app reaches PostHog. It first shows how a start fails today and what the specs already settle, then the decisions (D1 to D7), then what is left to the owner.
+This document says how a failed start of the fan app reaches PostHog, and how the errors of a fan with analytics off do. It first shows how a start fails today and why analytics off stops error reports, then the decisions (D1 to D8).
 
-Three names are used throughout:
+Four names are used throughout:
 
 - **Entry script**: the module script `index.html` names (`/assets/index-<hash>.js`). It holds the app.
 - **Bootstrap**: `bootstrap()` in `src/main.ts`, which the entry script calls. It reads `/config.json`, starts Aurelia and opens the first screen.
 - **Start guard**: `public/start-guard.js`, a small classic script that the page loads before the entry script in all four apps (fan app, admin console, organizer console, venue scanner). It sees an entry script that cannot be loaded.
+- **Analytics off**: the fan turned 「利用状況を共有する」 off in Settings.
 
 ### How a start fails today
 
@@ -23,23 +24,28 @@ PostHog confirms it for the real outage: project 190464 holds no event between 1
 
 The reason is the order of the start. The SDK is loaded when the app is idle, after the bootstrap, and takes PostHog's address from `/config.json`. A failed start has neither.
 
-### What the specs settle about consent
+### Why analytics off stops error reports today
 
-The specs settle it for the fan app, so there is nothing to ask:
+Our own texts say so, and nothing else does:
 
-- `fan/web/global/error-banner`, "Captured errors are reported to the team": an error report is sent "unless the fan turned analytics off in Settings". Analytics is on until the fan turns it off, and the app collects before any choice is made.
-- `fan/web/global/legal-document`: the Privacy Policy names error information (what failed, the screen, the steps before it), PostHog as its recipient and the setting that stops it.
-- `fan/web/global/analytics`: which part of the address an error report may keep.
+- The Privacy Policy, section 7: 「利用状況を共有する」をオフにすると、エラー情報の送信も停止します。
+- Settings, under the switch: オフにすると、利用状況とエラーの情報を送らなくなります。
+- The specs `fan/web/global/error-banner` and `fan/web/global/legal-document`, which these texts follow.
 
-For the other three apps no spec, notice or setting exists. That is the [decision for the owner](#decision-for-the-owner).
+They came with the change that first sent error reports (`capture-client-errors`, 2026-10-23). Its proposal says only that "the fan's analytics opt-out still applies".
+
+The rule for data an app sends from the user's device (外部送信規律, Telecommunications Business Act, article 27-12) asks for one of three things. In the [ministry's words](https://www.soumu.go.jp/main_sosiki/joho_tsusin/d_syohi/gaibusoushin_kiritsu.html): 「通知又は公表…、同意取得、オプトアウト措置のいずれか」. The Privacy Policy already publishes that error information goes to PostHog and why, so a way to turn it off is not required by this rule. This is our reading; no lawyer has confirmed it, and the Act on the Protection of Personal Information was not reviewed for it.
+
+**The owner decided on 2026-12-29 that error reports are sent with analytics off too**, for failed starts and for every other error. Sharing usage and reporting a defect are different purposes, and a defect that only hits fans with analytics off would otherwise stay unseen.
 
 ## Goals / Non-Goals
 
 **Goals:**
 
 - Each failure in the table sends one error report, and the entry script that throws shows the startup error screen.
+- An error of a fan with analytics off reaches the team, without anything that says who the fan is or what they did before.
 - The report needs nothing that may be what failed: not the page's request for `/config.json` or a file that is valid JSON, not the SDK, not another built file.
-- One implementation of each rule (consent, address, redaction, error screen, reload), not a second copy in the start guard.
+- One implementation of each rule (sending without IDs, address, redaction, error screen, reload), not a second copy in the start guard.
 
 **Non-Goals:**
 
@@ -47,7 +53,7 @@ For the other three apps no spec, notice or setting exists. That is the [decisio
 - **A device that is offline**: the report cannot leave it, and it is no outage. The report is not kept for later.
 - **A `config.json` that does not name PostHog's address or key.** The running app sends nothing either then.
 - **A start guard that cannot be loaded** while the entry script fails too. The spec already leaves that page to the browser's own reload.
-- **Reports from the admin console, the organizer console and the venue scanner**, unless the owner decides otherwise.
+- **Reports from the admin console, the organizer console and the venue scanner.** The owner decided on 2026-12-29 that only the fan app reports. No spec, notice or setting covers sending from the other three, and the people who use them can call us. They do get the startup error screen of D4.
 
 ## Decisions
 
@@ -63,9 +69,7 @@ flowchart TD
   R -->|no| S["The app shows the<br/>startup error screen"]
   S --> P{"Does the page name<br/>PostHog's address?"}
   P -->|no| X["Nothing is sent"]
-  P -->|yes| O{"Did the fan turn<br/>analytics off?"}
-  O -->|yes| X
-  O -->|no| T["The start guard sends<br/>one $exception to PostHog"]
+  P -->|yes| T["The start guard sends<br/>one $exception to PostHog"]
 ```
 
 ### D1. The web server writes PostHog's address into the page
@@ -85,24 +89,24 @@ Without Caddy (the Vite servers) and in the offline page, whose template lines t
 | Give the web server the values a second time, as environment variables | Two places to change, and the release would have to be bumped in both |
 | Send to our own server, which passes the report on | A new public endpoint to run and protect; it also fails with our server, while PostHog's address does not |
 
-### D2. The start guard sends the report, for the bootstrap too
+### D2. The start guard holds the sender
 
-The start guard is the only script that runs in all four failures, so it holds the one sender. It offers the page a function (`window.__reportFailedStart`, in the way `config-prefetch.js` offers `__buildConfigAnswer`), and `showStaticErrorPage` in `src/main.ts` calls it with the error when the bootstrap throws. Where the guard is missing, the call does nothing and the screen still shows.
+The start guard is the only script that runs in all four failures, so it holds the one sender. It offers the page a function (`window.__sendErrorReport`, in the way `config-prefetch.js` offers `__buildConfigAnswer`), and `showStaticErrorPage` in `src/main.ts` calls it with the error when the bootstrap throws. The running app calls it for a fan with analytics off (D8). Where the guard is missing, the call does nothing and the screen or the error banner still shows.
 
 The SDK cannot do this: it is a file of its own that would have to load at the moment files do not load.
 
 ### D3. The start guard is built from the app's own modules
 
-Today the start guard is written by hand and repeats two pieces of the app, the error screen and the record of the last reload, with a test that compares the copies. This change would add four more: reading the consent state, the address rule, the redaction and the error parser. Six copies of rules, two of them about privacy, will drift.
+Today the start guard is written by hand and repeats two pieces of the app, the error screen and the record of the last reload, with a test that compares the copies. This change would add three more: the address rule, the redaction and the error parser. Five copies of rules, two of them about privacy, will drift.
 
 So the start guard becomes a TypeScript entry that imports these modules, built into one self-contained classic script, as `src/sw.ts` and the workers already are. It still needs nothing of the app at run time. The modules it needs move to `shared/`, since all four apps load the guard and `shared/` may not import `src/` (`lint:boundaries`). The builds that ship it (`scripts/build.ts`, `vite.reception.config.ts`) and the Vite dev server call one build function.
 
 | | Copies of a rule | Tests that compare copies | Build steps |
 | --- | --- | --- | --- |
-| Written by hand | 6 | 6 | 0 |
+| Written by hand | 5 | 5 | 0 |
 | Built | 0 | 0 | 1 |
 
-The cost is weight: the fan app's start-up JavaScript goes from 378.2 kB to 384.7 kB brotli (budget 430 kB). Most of it is PostHog's error parser (`@posthog/core/error-tracking`, 5.4 kB). It is part of the guard, not loaded when needed, because a server that does not answer would hold the report back. The parser turns the stack into the frames PostHog matches with our source maps, which is what makes an unexpected error in the bootstrap readable.
+The cost is weight: the fan app's start-up JavaScript goes from 378.2 kB to 385.1 kB brotli (budget 430 kB). Most of it is PostHog's error parser (`@posthog/core/error-tracking`, 5.4 kB). It is part of the guard, not loaded when needed, because a server that does not answer would hold the report back. The parser turns the stack into the frames PostHog matches with our source maps, which is what makes an unexpected error in the bootstrap readable.
 
 ### D4. An entry script that throws is a failed start
 
@@ -124,13 +128,14 @@ A `POST` to `<posthog-api-host>/i/v0/e/` with `keepalive`. PostHog documents thi
 | --- | --- |
 | `$exception_list` | The error's type, redacted message and stack frames. For an entry script that cannot be loaded: `StartupError`, `index-<hash>.js: could not be loaded` |
 | `error_source` | `entry_script_error` or `bootstrap_error`, next to today's `unhandled_error`, `router_navigation_error` and others |
-| `release_version`, `$release_id` | The release Settings shows, and the ID PostHog knows the build by |
+| `error_id` | The Error ID, for an error of the running app (D8). A failed start has none |
+| `release_version`, `$release_id` | The release Settings shows, and the ID PostHog knows the build by. The build already writes that ID into the page (`posthog-release-id`, `scripts/build.ts`) |
 | `$current_url`, `has_ref` | The address by the rule for error reports, through the same filter as the SDK's reports |
 | `display_mode` | `standalone` or `browser` |
 | `$raw_user_agent` | The browser, as the SDK sends it. An entry script that cannot be parsed is explained by nothing else |
 | `$process_person_profile`, `distinct_id` | `false` and a random UUID made for this one report |
 
-**Nothing personal.** PostHog's [capture API page](https://posthog.com/docs/api/capture) says of anonymous events: "add the `$process_person_profile` property to the event and set it to `false`. Use a random distinct ID that isn't linked to a person profile, such as a UUID". Reading the fan's own PostHog ID from storage would show how many fans an outage hit, but it would tie the report to a person, and the task is to know that the app does not start. The project discards IP addresses (`anonymize_ips: true`, checked on 2026-12-29).
+**Nothing personal.** PostHog's [capture API page](https://posthog.com/docs/api/capture) says of anonymous events: "add the `$process_person_profile` property to the event and set it to `false`. Use a random distinct ID that isn't linked to a person profile, such as a UUID". Reading the fan's own PostHog ID from storage would show how many fans an outage hit, but it would tie the report to a person, and the report has to say what broke, not for whom. The project discards IP addresses (`anonymize_ips: true`, checked on 2026-12-29).
 
 **Browsers driven by automation** (`navigator.webdriver`) send nothing, as with the SDK.
 
@@ -144,27 +149,41 @@ PostHog groups by "the exception type" and, "if there's no resolved stack trace,
 
 The limits are far above what an alert needs: 100 exceptions an hour for the project and 20 for one issue. During an outage the count of reports is therefore a lower bound of the failed starts.
 
+### D8. Analytics off no longer stops error reports
+
+With analytics off, the SDK stays opted out (`opt_out_capturing`), and `AnalyticsService.captureException` hands the error to the sender of D2 in its place. The report is the one of D6: the same properties, a new random ID each time, plus the Error ID. The SDK cannot send it, because its opt-out stops every event and its own ID would link the fan's reports.
+
+| | Analytics on (as today) | Analytics off |
+| --- | --- | --- |
+| Error, address, release, Error ID | Sent | Sent |
+| ID of the fan or the device | Sent | Not sent; a new random ID for each report |
+| The steps before the error | Sent | Not sent: they are usage |
+| Trace ID | Sent | Not sent: it leads to backend logs that name the signed-in fan |
+
+- **The report email.** `onAccepted` is called once PostHog has answered with success. Until then, or when it does not, the email carries the 調査用の情報 block, as for any report that was not accepted.
+- **Steps are not recorded while analytics is off.** Today `addExceptionStep` passes them to the SDK's buffer even then, and a report sent after the fan turns analytics on would carry them.
+- **An error that repeats without end.** The sender lets 10 reports of one error type through at once and then one every 10 seconds, with the limiter of `@posthog/core/utils` and the SDK's default numbers. The limit is per page.
+- **The texts change in the same release as the sending.** Until then both the Privacy Policy and Settings promise that nothing is sent. The Privacy Policy takes effect when it is shown in the app (its section 11).
+
+| Text | Japanese (the English follows it) |
+| --- | --- |
+| Settings, description of 「利用状況を共有する」, last line | オフにすると、利用状況を送らなくなります。エラーの情報はオフでも送りますが、アカウントや直前の操作の情報は付けません。 |
+| Privacy Policy, section 7, in place of 「…エラー情報の送信も停止します。」 | 「利用状況を共有する」がオフの間も、不具合の検出と修正のため、エラー情報は送信します。このエラー情報には、利用者または端末を識別する情報と、直前の操作を含めません。 |
+
+| Alternative | Why not |
+| --- | --- |
+| Report only failed starts with analytics off | "Off, but this one error is sent" is one exception more to explain, and an error only these fans have stays unseen |
+| Send the SDK's own report with analytics off | It carries the steps and an ID that links the reports |
+| A setting of its own for error reports | Nobody asked for it, and nothing requires it |
+
 ## Preview and approval
 
-- **Preview:** no. The only visible change is an error screen that already exists, now shown in place of a blank page, and CI drives every failure in a browser behind the shipped web server.
-- **Approval before archive:** no. No stored data, payment, sign-in or infrastructure changes, and a revert is one release.
-
-## Decision for the owner
-
-**Should the admin console, the organizer console and the venue scanner report a failed start too?**
-
-They fail in the same silent way, and with D2 and D3 they already load the sender. Turning one on takes the three `<meta>` elements, its config values and, for the venue scanner, one more address in its Content-Security-Policy. What is missing is permission: the people who use them (admins, members of an Organizer, venue staff) are told nowhere that anything goes to PostHog, and have no setting to stop it.
-
-| | Fan app only (recommended, and what this plan does) | All four apps |
-| --- | --- | --- |
-| Gain | Nothing is sent that nobody was told about | A failure at the venue door or in a console arrives in Slack by itself |
-| Loss | We learn of such a failure from the person it happens to | Data goes to PostHog from people who were not told, or a notice has to be written for them first |
-
-The recommendation rests on who is affected. A fan whose app does not start leaves without a word. The users of the other three apps work with us and have someone to call. When the first Organizers are signed up with a notice that names error reports, the other apps can follow in a change of their own.
+- **Preview:** no. The visible changes are an error screen that already exists, now shown in place of a blank page, and two sentences the owner sees in the plan. CI drives every failure in a browser behind the shipped web server.
+- **Approval before archive:** no. The owner approves the two texts with the plan. No stored data, payment, sign-in or infrastructure changes, and a revert is one release.
 
 ## Risks / Trade-offs
 
-- [The fan app's start guard grows from about 1 kB to 7.5 kB, and the page waits for it] → It loads beside the entry script, which is about fifty times larger, and the page shows nothing before that one has run. `verify:bundle-size` keeps the total within its budget.
+- [The fan app's start guard grows from about 1 kB to about 8 kB, and the page waits for it] → It loads beside the entry script, which is about fifty times larger, and the page shows nothing before that one has run. `verify:bundle-size` keeps the total within its budget.
 - [A bug in the larger start guard breaks a healthy start] → It only registers listeners when it runs; everything else runs after a failure. The prod-build tests start all four apps with it.
 - [Safari's message for a missing screen file may not name the file] → Not checked: WebKit does not run on the planning machine. The report's address names the screen. Task 1.4 checks D4 and this message in WebKit.
 - [A crawler that cannot load a file sends a report and posts an alert] → `$raw_user_agent` shows it, and the runbook's suppression rules apply.
@@ -172,7 +191,7 @@ The recommendation rests on who is affected. A fan whose app does not start leav
 
 ## Tests that fail today
 
-`reproduction/failed-start-report.spec.ts` starts the production build behind the shipped Caddy image and makes each start fail in Chromium. On frontend `main` (9737d1d8), 2026-12-29:
+`reproduction/failed-start-report.spec.ts` starts the production build behind the shipped Caddy image and makes each start fail in Chromium; one test lets the running app throw. On frontend `main` (9737d1d8), 2026-12-29:
 
 | Test | `main` | Prototype |
 | --- | --- | --- |
@@ -183,7 +202,8 @@ The recommendation rests on who is affected. A fan whose app does not start leav
 | is reported when the mounted config.json is not JSON | **fails**: expected 1, received 0 | passes |
 | is not reported when a reload loads the entry script | passes | passes |
 | is not reported when a reload loads the opened screen's file | passes | passes; fails without the check of D5 |
-| is not reported when the fan turned analytics off | passes | passes |
+| is reported when the fan turned analytics off | **fails**: expected 1, received 0 | passes |
+| an error of the running app is reported without IDs and steps when the fan turned analytics off | **fails**: expected 1, received 0 | passes |
 | a config.json that names no PostHog leaves the page as it is | passes | passes |
 
 The prototype (`reproduction/prototype.patch`) shows that the decisions work together. It is not the implementation: it leaves the modules in `src/`, has no unit tests and does not serve the Vite dev server.
