@@ -77,3 +77,8 @@ Only `fan-web` and `fan-api` have a preview. The change is one resource updated 
 1. Merge the cloud-provisioning pull request. Merging changes nothing in prod.
 2. The owner runs the prod `pulumi up`. The one of `keep-every-release-loadable` (task 1.3) is still pending, and one run from `main` applies both.
 3. Check production as task 1.3 says. To go back, revert the commit and run `pulumi up` again.
+
+## Findings
+
+- **Tests of task 1.1** (liverty-music/cloud-provisioning#994). Without the fix: `Tests  4 failed | 7 passed (11)`, the failures being the root and paths without a rule, and another `Host` header, each in prod and dev. With it: `Tests  11 passed (11)`.
+- **Prod preview.** `object-storage-url-map` is updated in place: both `defaultService` entries are removed and `defaultUrlRedirect` takes their place. Dev shows no change, because its load balancer does not exist while dev is stopped.
