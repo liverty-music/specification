@@ -50,8 +50,9 @@ completes.
 
 ### Requirement: Boot Reconciliation of Unmerged Guest Data
 
-Each store SHALL reconcile leftover guest data at application start to heal
-partial-migration failures, without in-flight retry coordination. A successful
+Each store SHALL reconcile leftover guest data at application start (for the
+home area, see "A home area left by a failed sign-in is settled at the next
+start") to heal partial-migration failures, without in-flight retry coordination. A successful
 migration SHALL write a persistent per-account **guest-merge receipt**; the
 receipt — not the mere presence of guest data — SHALL decide whether a
 reconcile migrates, so reverted state is never resurrected.

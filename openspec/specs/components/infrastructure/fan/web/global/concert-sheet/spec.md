@@ -170,7 +170,7 @@ The ticket sale notification button and each status in the row SHALL be a button
 
 ### Requirement: The ticket section follows the venue and holds the official site button
 
-The ticket section, which comes after the venue in the concert sheet, SHALL hold, in this order, the ticket sale notification button (not with Paid), the row of the other four statuses for a signed-in fan, the push line when the status has one, and the button that opens the concert's official page (「公式サイトでチケットを見る」, EN "See tickets on the official site"). The sheet SHALL show no other button that opens the official page.
+The ticket section, which comes after the venue in the concert sheet, SHALL hold, in this order, the ticket sale notification button (not with Paid or on Welcome's demo), the row of the other four statuses for a signed-in fan, the push line when the status has one, and the button that opens the concert's official page (「公式サイトでチケットを見る」, EN "See tickets on the official site"). The sheet SHALL show no other button that opens the official page.
 
 #### Scenario: Back from the official site
 
