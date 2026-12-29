@@ -105,6 +105,11 @@ Google's SRE book gives the same advice: keep queues short "which results in the
 
 **My Artists.** `my-artists-route.ts` sends a failed `Unfollow` and `SetHype` again at once, on top of the interceptor: up to 8 calls today. Both calls set a state, so they are safe to repeat. The screen keeps its one retry, sent after the same random wait as a read instead of at once: its living spec asks for the retry of a hype level, and this change's delta adds the one of an unfollow. Because the retry now waits, a later choice for the same artist drops it; otherwise a waiting Away would overwrite the Nearby picked after it. Undo needs no rule: `Unfollow` is sent only after the message with Undo is gone. A search of the app on 2026-12-29 found no other retry of a call.
 
+**Where the retry lives.** `FollowStore`, which every screen follows, unfollows and sets a hype level through, holds the retry of My Artists (`secondAttempt`) and sends one artist's calls one at a time.
+
+- **Why the store:** its `unfollow` puts the artist back as soon as the call fails, so during a wait held by the screen the artist would count as followed, and following it again in Discovery would do nothing. The store is also there after the fan left My Artists, which is when an unfollow is usually sent.
+- **Why one at a time:** two calls of one artist on their way at once are applied by the server, and answered, in either order. The server could keep the level the fan replaced, and a failed save could not know what the server held.
+
 A 429 without a Connect body, which Cloud Armor will send once it enforces its limit, also reads as Unavailable in Connect-ES. One attempt more is acceptable there.
 
 ### 4. The build compresses everything that is served unchanged
@@ -114,7 +119,7 @@ A 429 without a Connect body, which Cloud Armor will send once it enforces its l
 - **Pages (`*.html`)**, because Caddy writes them per request (`templates`).
 - **`config.json`**, because each environment mounts its own file over it. Caddy would prefer the build's `config.json.br` and serve the build's configuration in production.
 
-The Caddyfiles already have `precompressed br` on the file server, so they do not change. Change `keep-every-release-loadable` moves `start-guard.js` and `config-prefetch.js` under `/assets/`; the rule holds before and after it.
+The Caddyfiles already have `precompressed br` on the file server, so only their comments change. Images, fonts and brotli copies are left out as well, because they are compressed or binary already; any other file counts as text, so that a new kind of text file is not missed. Since change `keep-every-release-loadable` moved `start-guard.js` and `config-prefetch.js` under `/assets/`, only the fan app holds text files outside `/assets/` other than pages and `config.json` (`sw.js`, `manifest.webmanifest`, `robots.txt`), so the test of "The service worker is requested" covers the fan app.
 
 ### 5. One load test, against production
 
@@ -153,6 +158,7 @@ The change alters no screen, no stored data and no sign-in rule, and going back 
 - **Many fans of one mobile carrier can share an address.** The limits then count them together, and production is reachable over IPv4 only. → Better than today, when all fans share one. The launch issue has a step to read the number of refused calls per limit before and after the launch, and to raise a limit that refuses fans.
 - **Calls fail after 3 seconds that would have succeeded after 10.** → Under a lasting overload the number of answered calls is the same (422 against 434 in the test), and the app tries once more.
 - **An unreachable database is noticed later while every connection is in use.** → The calls that hold the connections end after at most 30 seconds, and the next check then has to connect and fails within its 10 seconds, so 45 seconds at most. An idle server notices as fast as today.
+- **A later choice for an artist is sent only after the call on its way has answered,** so closing the app in between loses it. → Normally well under a second, at most the 10 seconds of the call. Sent at once, the server could keep the earlier choice instead.
 - **A write that meets a glitch now shows an error where the app used to resend it.** → The fan can repeat it. The change may already have been made, which only the fan's next look at the screen shows; that was so before, too, when the last attempt failed.
 - **A glitch longer than 2 seconds now shows an error where a third or fourth attempt might have helped.** → Today's attempts end after 1.4 seconds, so this case does not get worse.
 - **The load test makes production slow or unavailable for the few people who use it.** → Until the launch these are the owner and one tester. The run that looks for the limit happens once, stops at the first failure and is followed by a check of every Pod. After the launch the nightly amount is lower and the hour is quiet.
