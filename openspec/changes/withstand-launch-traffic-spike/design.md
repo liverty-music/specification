@@ -135,6 +135,8 @@ A capacity test answers whether production carries the launch, and only producti
 - **Several senders.** One client address may send 30 calls a second without a sign-in, and the load balancer now writes that address, so a script cannot pretend to be many guests. The workflow splits the calls over parallel jobs of at most 25 a second: 2 jobs at night, 8 for the full load. GitHub does not promise that two jobs have different addresses; task 5.2 checks it in the load balancer's log. A call refused with ResourceExhausted is reported apart from other failures, because it means that the senders shared an address.
 - **k6**, with the `constant-arrival-rate` executor: its iterations "start independently of system response" ([k6 documentation](https://grafana.com/docs/k6/latest/using-k6/scenarios/executors/constant-arrival-rate/)), so a slow server does not lower the load it is tested with. Thresholds in the script decide pass or fail.
 - **What it calls.** The artists that `ArtistService.ListTop` returns, as a guest would, and the page and files the live page asks for. `ArtistService.Search` is left out, because it calls another company's API.
+- **The files of a first visit** are the page, what its markup names (two favicons, the touch icon, the manifest), `/config.json` and `/sw.js`, less what the edge cache holds (`Cache-Control: immutable`): 7 requests on 2026-12-30. The 9 of the measurement in Context included `start-guard.js` and `config-prefetch.js`, which now have hashed names under `/assets/`. The app's code asks for `/config.json` and `/sw.js`, so the script names these two.
+- **What the times include.** k6 measures on a GitHub runner, so a p95 includes the network to the load balancer. Each job has to pass the thresholds by itself, which also holds them for all calls together.
 - **What it leaves behind.** `ArtistService.ListSimilar` registers a similar artist that production does not know yet, as for any guest. The top artists change little from night to night, so this happens mostly in the first run. k6 runs no app code, so product analytics does not count it. The logs grow by about 2 GB a month (2.5 KB for each of 30,000 calls a night).
 - **Alerts stay on.** The alerts for 5xx responses and slow answers can fire during a run. Until the launch that is the news the test exists for.
 - **After the launch** the test compares nights and does not look for the limit. k6 recommends for production tests "when the system handles less traffic" and gives "half of the average traffic level on a weekly basis" as an example ([automated performance testing](https://grafana.com/docs/k6/latest/testing-guides/automated-performance-testing/)). The full load is sent before a large sale only.
@@ -200,4 +202,23 @@ The four web apps ran v1.217.2, ready with 0 restarts. On `https://liverty-music
 - `config.json` answered uncompressed with `apiBaseUrl` `https://api.liverty-music.app`.
 
 Without the change, the test of "The service worker is requested" failed with `Error: sw.js / Expected: "br" / Received: null`.
+
+### The load test (2026-12-29 UTC, cloud-provisioning#1011)
+
+**The senders.** Two jobs had different client addresses in the load balancer's log, and no call was refused with ResourceExhausted (task 5.2; all 3,003 calls answered 200).
+
+**50 guest calls a second do not hold at today's size.** The run of 10 minutes with the nightly amounts started at 21:57:00 UTC (run 52622134824; 2 senders of 25 calls and 8.5 first visits a second each):
+
+- Every call succeeded for the first 50 seconds. From 21:57:50 most failed: 24,607 of 30,004 calls answered 503 and 175 got no answer within 10 seconds. The fan API logged 19,961 times `no database connection became free`. Successful calls then took about 6 seconds.
+- The CPU of Cloud SQL (`db-f1-micro`) rose to 39% and then stayed at about 23%, with its memory at 100%. That looks like a shared core that has used up its burst, which is an inference. It served 80 to 100 calls every 10 seconds from then on.
+- CPU of fan-api: 30% to 54% of its 200m. CPU of the 2 fan-web Pods: 65% to 82% of their 100m. Database connections of `liverty-music`: 9 to 11, of which the fan API's pool has 2.
+- Sign-in was affected, because Zitadel shares the database: the sign-in token probe failed 30 times between 22:02:40 and 22:09:10 UTC. The alerts "Fan API Server Errors", "Fan API Slow Responses" and "Fan API ERROR Log" opened. No Pod restarted. At 22:09:55 the fan API and `auth.liverty-music.app` answered in under 0.2 seconds again.
+- First visits passed: p95 256 ms and 184 ms in the two jobs, no failures.
+- Database time during the run (Query Insights): the query of `ArtistService.ListTop` 30%, the stored similar list of `ArtistService.ListSimilar` 21%, the concerts 12%, and the queries of Zitadel about 25%.
+
+This run stands for task 5.3: 50 calls a second is the first amount that fails, and the database is what gives way first. It ran at 06:57 in Japan and for 10 minutes, not at 04:05 for 2. It was not repeated at 04:05, which would have taken sign-in down again without telling anything new.
+
+**What the times from a GitHub runner include.** The runners are in the United States, so a request takes about 180 ms at the median. The first requests of a new connection took about 640 ms, whatever the file. In a run of 1 minute they are more than 5% of the requests and decide the p95 (first visits 600 to 790 ms at 1 and at 17 visits a second); in a run of 10 minutes they are not (184 and 256 ms). So a run shorter than 10 minutes overstates the p95.
+
+**What follows** (the order of decision 5): the query first, which is task 3.6, then the size. A shared core cannot carry 50 calls a second for long, so the database tier goes into [cloud-provisioning#991](https://github.com/liverty-music/cloud-provisioning/issues/991), and the nightly amount of calls is the highest one that passes until then.
 
