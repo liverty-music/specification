@@ -185,3 +185,8 @@ The quiet hour passed: from 09:21:36 to 10:23 UTC no `Fan API Server Errors` ale
 ### The limit on queries by hand (checked in production 2026-12-29, cloud-provisioning#1001)
 
 The default was set on the one human login after the owner's OK. A new session of that login, without `statement_timeout` in its options, showed `30s`; a 40-second query was cancelled after 30.0 seconds; after `SET statement_timeout = '1min'` a 35-second query ran to its end. None of the 16 logins of processes has a setting of its own.
+
+### DeadlineExceeded when the caller's time ends, v1.206.5 (rolled out 2026-12-29 10:51 UTC, backend#1195)
+
+Both fan API pods ran v1.206.5, ready with 0 restarts, at 11:06 UTC, and no alert had opened. The commit review found that the first version gave the code to any error that wraps a deadline, which also turned the pool's Unavailable for a connection that could not be made into DeadlineExceeded; `toAppErr` now leaves an error that already has a code alone. The same pull request takes the connections that tests set up with outside the wait limit: on a slow CI runner the limit was reached before the test began (backend#1194, CI run 52495283017).
+
