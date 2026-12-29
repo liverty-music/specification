@@ -355,13 +355,17 @@ Similar artists SHALL keep priority. Whether global top artists are appended SHA
 ### Requirement: Physics layer is a pure projection of the field
 The physics/canvas layer SHALL render the leading members of the field it is given, up to the number of bubbles the bubble field's size allows, and SHALL NOT own any other bubble policy. It SHALL NOT apply the 50-bubble capacity cap, deduplication, or followed-artist exclusion; those are guaranteed upstream by the field owner.
 
+#### Scenario: Field with more members than the bubble field's size allows
+- **WHEN** the physics layer is given a field with more artists than the bubble field's size allows
+- **THEN** it renders the leading members up to that number, and no others
+
+### Requirement: The physics layer reconciles its bodies to a target list
+The physics layer SHALL expose a reconcile operation that diffs its current bodies against a target `Artist[]` and applies only the additions and removals needed to match it.
+
 #### Scenario: Reconcile to a target list
 - **WHEN** the physics layer is asked to reconcile to a target field
 - **THEN** it SHALL keep bodies whose artist is still among the members shown, remove bodies no longer among them, and add bodies for new artists among them
 - **AND** the resulting body set SHALL equal the target's members shown
-
-### Requirement: The physics layer reconciles its bodies to a target list
-The physics layer SHALL expose a reconcile operation that diffs its current bodies against a target `Artist[]` and applies only the additions and removals needed to match it.
 
 #### Scenario: Fading-out bodies do not block replacements
 - **WHEN** bodies are fading out while new artists are being added in the same reconcile
@@ -736,13 +740,17 @@ On the reference setup, a cold load of Discovery SHALL draw the first artist nam
 - **THEN** the median time from the start of the page load to the first artist name is at most 6.0 s
 - **AND** the median times to the first bubble and from the first bubble to the first name are recorded
 
-### Requirement: Cold-load times are measured and recorded with each release
-The time to the first bubble and from the first bubble to the first name SHALL be measured and recorded with each release of this work, but are not held to a bound: drawing the ghost bubbles sooner lengthens the second without making the fan wait longer. The times, bounded and recorded, are those reported by the cold-load reveal timings (`ghosts_ms`, `first_name_ms`). A first visit, which downloads the app's code, is reported but not held to the bounds of the cold-load time budget.
-
 #### Scenario: Guest
 - **WHEN** a guest who follows no artists opens Discovery about 10 times on the reference setup
 - **THEN** the median time from the start of the page load to the first artist name is at most 3.0 s
 - **AND** the median times to the first bubble and from the first bubble to the first name are recorded
+
+### Requirement: Cold-load times are measured and recorded with each release
+The time to the first bubble and from the first bubble to the first name SHALL be measured and recorded with each release of this work, but are not held to a bound: drawing the ghost bubbles sooner lengthens the second without making the fan wait longer. The times, bounded and recorded, are those reported by the cold-load reveal timings (`ghosts_ms`, `first_name_ms`). A first visit, which downloads the app's code, is reported but not held to the bounds of the cold-load time budget.
+
+#### Scenario: First visit
+- **WHEN** a first visit to Discovery downloads the app's code on the reference setup
+- **THEN** its times are reported, and no bound of the cold-load time budget applies to them
 
 ### Requirement: A guest's follows and the ready timetable are reported
 
@@ -1705,6 +1713,11 @@ The orb SHALL sit at the bottom centre of the field on one baseline at every scr
 
 When Discovery draws a field for the first time on a visit (the ghost bubbles of a cold load, or the artists when they arrive before any ghost is drawn), each bubble SHALL bleed into the field: a soft glow in the bubble's colour SHALL spread from its centre first, then the bubble's body SHALL fade in over 700 ms without overshoot while it rises about 10 px into place and grows from 82% to its full size with a slight overshoot, over 900 ms.
 
+#### Scenario: Cold visit
+- **WHEN** a guest opens Discovery with no cached field
+- **THEN** each bubble's glow appears before its body, the bodies fade in and rise into place over about 700 to 900 ms, and the bubbles do not all start in the same frame
+- **AND** every bubble has started within 650 ms of the first
+
 #### Scenario: First field starts with artists
 - **WHEN** the page is opened on Discovery and the artists arrive before any ghost bubble is drawn
 - **THEN** the artist bubbles bleed in as the ghosts of a cold visit do
@@ -1713,10 +1726,9 @@ When Discovery draws a field for the first time on a visit (the ghost bubbles of
 
 When Discovery draws a field for the first time on a visit, bubbles SHALL start in a scattered order, all within 650 ms of the first.
 
-#### Scenario: Cold visit
-- **WHEN** a guest opens Discovery with no cached field
-- **THEN** each bubble's glow appears before its body, the bodies fade in and rise into place over about 700 to 900 ms, and the bubbles do not all start in the same frame
-- **AND** every bubble has started within 650 ms of the first
+#### Scenario: Starts of a full first field
+- **WHEN** a first field of 50 bubbles bleeds in
+- **THEN** the bubbles start in a scattered order, and the last starts within 650 ms of the first
 
 ### Requirement: Names, joining bubbles and a cached field keep their own entrance
 
