@@ -34,6 +34,10 @@ A release SHALL replace no web server in production before the built files of al
 - **WHEN** a release is published and one of its built files cannot be loaded, or is served as another type
 - **THEN** the release does not roll out and names the file
 
+#### Scenario: A name already holds other content
+- **WHEN** a release is published and one of its built files has the name of a file published before, with other content
+- **THEN** the release does not roll out and names the file
+
 ### Requirement: The running app reloads once for a screen it cannot load
 
 When the file of a screen the fan opens in the running app cannot be loaded and the device is online, the app SHALL reload itself, at most once in 1 minute. When it may not reload again, the app SHALL keep the screen that is shown. A file fetched ahead that cannot be loaded SHALL NOT make the app reload.

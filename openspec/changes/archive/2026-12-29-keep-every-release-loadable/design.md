@@ -132,6 +132,15 @@ It still helps when a request fails for another reason or the store is unreachab
 - **Preview: no.** The screens do not change, CI verifies every part, and when the store fails to answer, a fan gets what they get today.
 - **Approval before archive: no.** Nothing visible changes and every step can be undone by reverting it. The owner's one step is the prod `pulumi up`.
 
+### D9. A name under `/assets/` holds one content, in every app and every release
+
+The store keeps one file per name and never replaces it (D3), so a name has to mean the same bytes wherever it comes from. Two steps of today's image build break that (measured, see "Found while implementing"), and both are removed:
+
+- **The build writes nothing about the release into a built file.** `hog error-tracking inject` runs without `--release-name` and `--release-version`: it then adds only the chunk ID, which it derives from the file's content. The release still reaches every error report: the build finds or creates the PostHog release for the commit (`hog error-tracking release`), writes its ID into `index.html`, which is not a built file, and the app passes it to the SDK (`error_tracking.release`), which sends the same `$release_id` as before. The build fails when a built file holds a release ID.
+- **Each image holds the files of its own app.** The admin and organizer images copied all of `dist/assets/`, with the fan app's files, which neither console loads; the fan image held the consoles' files. Each now takes only what its own page loads.
+
+`--release-mode symbol-set`, which also keeps the release out of the bundle, gives every chunk a new random ID in each build, so it breaks the same rule.
+
 ## Risks / Trade-offs
 
 - [The release that brings D2 still rolls out over Pods without it] → One last window with today's behaviour. It is cut when PostHog shows no active session.
@@ -147,3 +156,62 @@ It still helps when a request fails for another reason or the store is unreachab
 3. Measure the rollout of the next release after that one: it is the first with the rule on both sides.
 
 Rollback: release a revert of the frontend change. The store can stay.
+
+## Found while implementing
+
+### The asset store (cloud-provisioning)
+
+- **Its names, for the upload of D4.** The bucket is `liverty-music-prod-asset-store` (`vars.PROJECT_ID` followed by `-asset-store`). The URL path is the object name, so `https://cdn.liverty-music.app/assets/<file>` is the object `assets/<file>`.
+- **Who can write it** (prod IAM read on 2026-12-29). `github-actions` can add files but not replace or delete them. That account is used by the workflows of `backend`, `frontend` and `cloud-provisioning`, not by the release workflow alone; each of them can already push images to the prod Artifact Registry with it, so this adds no new power. Besides it, only the owner, `pulumi-cloud` and the Google APIs service agent (project `roles/editor`) can write. No workload can.
+- **Applied** by the prod `pulumi up` of 2026-12-29 (update 355, succeeded at 05:58:51 UTC). The load balancer took up the new URL map about a minute later. `https://cdn.liverty-music.app/assets/none.js` answered 404 before the apply too, from the image bucket; the answer from the asset store is told apart by the missing `access-control-allow-origin` header, which only the image bucket's backend adds. An existing image under `/cdn/` still answered 200.
+
+### Built files with one name and two contents (frontend)
+
+Measured on 2026-12-29 by extracting `/srv/assets` from the production images and comparing files of one name. The upload of D4 would have stopped the first release that used it.
+
+- **Across releases.** 12 files of `fan-web` kept their name from v1.214.5 to v1.214.6 and changed content. In all 12 only the PostHog release ID differed, which `hog error-tracking inject` writes into each file after the build has named it.
+- **Across apps.** Within one release, 91 files had one content in `fan-web` and another in `admin-console-web` and `organizer-console-web`: only the fan image build has the key that runs the injection, and the console images also held the fan app's files. Each console's page loads two files, its own.
+- **The names themselves are sound.** Across nine releases (v1.180.0 to v1.214.6), 296 names found in more than one release of the console images, whose files nothing rewrites after the build, all held one content.
+
+### As implemented (frontend, 2026-12-29)
+
+- **D2, two differences.** The rule sends no `header_up Host`: Caddy sets it for an HTTPS upstream and warned that the line is unnecessary. The proposed rule answered 502 when the store could not be reached, not the 404 of the spec, so each `Caddyfile` also answers 404 with `Cache-Control: no-store` for `/assets/*` in `handle_errors`.
+- **D4.** `scripts/publish-assets.ts` creates objects through the Cloud Storage JSON API with `ifGenerationMatch=0`, so an upload never replaces a file, and loads every file from `https://cdn.liverty-music.app` afterwards. A name that already holds other content is found there.
+- **D9.** `hog` also takes a release from the git checkout it runs in, so the build runs it outside the checkout. The image build never saw one (`.git` is not in its context), a local build with the key would have.
+- **Rollout check.** `scripts/check-rollout.ts` replaces the shell loop of "Wait until production serves the release". It goes on until 30 rounds in a row serve the new release and fails on any page or file that could not be used.
+- **The first rollout.** A page of the previous release names `/start-guard.js` and `/config-prefetch.js` at the root. A new server without them would answer with the page, and a failing entry script would leave a blank screen without a reload. This release therefore ships both at the root as well; 2.7a removes them once it is served.
+
+### Verified before the merge (frontend)
+
+- **Server and screen tests** on `main`'s four Caddyfiles: 9 failed (`Expected: 200, Received: 404` for the built file of another release; the two screen tests found no screen). With D2: all pass.
+- **Service worker test** (`e2e/pwa`): both scenarios failed before (the offline page named `index-…-other` files; the app did not start offline) and pass after.
+- **One name, one content.** Two builds for two commit values, with a stand-in for PostHog, differ under `assets/` in the offline page only, which has another name. The four images built from the branch, and a second fan image with changed sources, share 92 names, none with two contents. Each console image holds 3 files under `assets/`.
+- **`reproduction/run.sh`** with those two fan images, 30 loads per address:
+
+  | Address | Result |
+  |---|---|
+  | one release | 30 shown |
+  | rollout without the asset store | 26 ended on the error page |
+  | rollout with the asset store | 30 shown without a reload, no 404 |
+
+  The offline start succeeded 3 of 3 times with one release and 3 of 3 times in the rollout with the asset store. `check-rollout.ts` passed against one release, failed naming four files against the rollout without the store, and found no unusable answer in 624 files against the rollout with it (that mixed setup never finishes rolling out, so the wait itself times out).
+
+### The first release with the asset store (v1.215.1, 2026-12-29)
+
+- **Published.** 173 files were uploaded and 3 were already there (fan 163 + 1, organizer 2 + 1, reception 5 + 1, admin 3), and all were loaded back before the images were promoted.
+- **Rollout check** (07:44:37 to 07:50:42 UTC): 544 pages and 3728 files loaded, and it failed, as expected for this one rollout, because the servers of v1.215.0 had neither the rule nor published files:
+
+  | File | 404 answers | Why |
+  |---|---|---|
+  | fan `index-qxm30p50.js`, `start-guard-1b234da6.js`, `config-prefetch-60f6176f.js`; organizer `start-guard-1b234da6.js` | 18, 18, 22, 13 | files of v1.215.1 asked of a server of v1.215.0, which has no rule |
+  | fan `index-6qcrcr55.js` | 9 | the entry of v1.215.0 asked of a server of v1.215.1; v1.215.0 published nothing |
+
+  The smoke test ran after it and passed (5 tests).
+- **Production afterwards** (read-only): `https://cdn.liverty-music.app/assets/index-qxm30p50.js` answers with `content-encoding: br` and `cache-control: public, max-age=31536000, immutable`. `https://liverty-music.app` answers the organizer's entry script, which only the asset store has for that server, the same way (`server: UploadServer`, `via: … Caddy`). A file no release built is 404 with `no-store`.
+
+### The first rollout with the rule on both sides (v1.215.2, 2026-12-29)
+
+- **Published.** 72 fan files were uploaded and 92 were already there; the other three images changed none of their 12.
+- **Rollout check:** 500 pages and 3500 files loaded with no unusable answer, and the smoke test passed (5 tests).
+- **A file only the asset store has** (read-only, after the rollout): `https://liverty-music.app/assets/index-qxm30p50.js`, the fan entry of v1.215.1, answers 200 with `content-encoding: br` and `cache-control: public, max-age=31536000, immutable` (`server: UploadServer`, `via: … Caddy`).
+- **2.7a.** `start-guard.js` and `config-prefetch.js` are no longer at the root; those paths answer with the page again, and no served page names them.

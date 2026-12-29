@@ -3,10 +3,13 @@
 # browser gets. Everything stays on this machine: the browsers may not reach any other origin.
 # Needs Docker, and read access to the production image registry (docker login).
 # Usage: run.sh <frontend-checkout with node_modules> [old-tag] [new-tag]
+# IMAGE names another image repository, such as two builds of a branch.
+# A checkout with scripts/check-rollout.ts also runs the release workflow's check against the servers.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-export PLAYWRIGHT="$(cd "$1" && pwd)/node_modules/@playwright/test/index.mjs"
-image=asia-northeast2-docker.pkg.dev/liverty-music-prod/frontend/fan-web
+checkout=$(cd "$1" && pwd)
+export PLAYWRIGHT="$checkout/node_modules/@playwright/test/index.mjs"
+image=${IMAGE:-asia-northeast2-docker.pkg.dev/liverty-music-prod/frontend/fan-web}
 old=${2:-v1.213.0} new=${3:-v1.213.1}
 work=$(mktemp -d) net="skew-$$"
 containers=()
@@ -47,11 +50,17 @@ CADDY
 chmod -R a+rX "$work"
 conf=/etc/caddy/Caddyfile
 start store -v "$work/assets:/srv/assets:ro" -v "$work/store:$conf:ro" caddy:2-alpine
-start old "$image:$old"
-start new "$image:$new"
-start new-keeps -v "$work/assets:/srv/assets:ro" "$image:$new"
+# An image whose Caddyfile already asks the asset store gets no store here, so
+# nothing leaves this machine.
+none=ASSET_STORE=http://127.0.0.1:9
+start old -e "$none" "$image:$old"
+start new -e "$none" "$image:$new"
+start new-keeps -e "$none" -v "$work/assets:/srv/assets:ro" "$image:$new"
 for tag in old new; do
-	start "$tag-store" -e "ASSET_STORE=http://$net-store:80" -v "$here/Caddyfile.proposed:$conf:ro" "$image:${!tag}"
+	# An image without the rule gets the proposed Caddyfile.
+	proposed=(-v "$here/Caddyfile.proposed:$conf:ro")
+	if docker run --rm --entrypoint grep "$image:${!tag}" -q ASSET_STORE "$conf"; then proposed=(); fi
+	start "$tag-store" -e "ASSET_STORE=http://$net-store:80" "${proposed[@]}" "$image:${!tag}"
 done
 balance() { # <port> <servers>
 	start "balancer-$1" -p "127.0.0.1:$1:80" -e "SERVERS=$2" -v "$work/balancer:$conf:ro" caddy:2-alpine
@@ -67,3 +76,15 @@ for port in 18080 18081 18082 18083; do node "$here/first-load.mjs" "$port" 30 >
 wait
 cat "$work"/out.*
 for port in 18080 18083; do node "$here/service-worker.mjs" "$port"; done
+
+if [ -f "$checkout/scripts/check-rollout.ts" ]; then
+	entry=$(docker run --rm --entrypoint cat "$image:$new" /srv/index.html | grep -oE 'assets/index-[A-Za-z0-9_-]+\.js' | head -1)
+	for port in 18080 18081 18083; do
+		echo "== check-rollout.ts against $port"
+		# The one server stands for both apps the workflow watches. A rollout that
+		# never ends here, so the wait is cut at 40 s.
+		ROLLOUT_TIMEOUT_SECONDS=40 FAN_URL="http://localhost:$port" EXPECTED_FAN="$entry" \
+			ORGANIZER_URL="http://localhost:$port" EXPECTED_ORGANIZER="$entry" \
+			bun "$checkout/scripts/check-rollout.ts" | tail -8 && echo "exit 0" || echo "exit $?"
+	done
+fi

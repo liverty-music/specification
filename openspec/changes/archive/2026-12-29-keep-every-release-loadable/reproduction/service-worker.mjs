@@ -12,7 +12,9 @@ const run = async (i) => {
 		const name = (await caches.keys()).find((k) => k.includes('precache'))
 		const cache = await caches.open(name)
 		const keys = (await cache.keys()).map((k) => new URL(k.url).pathname)
-		const shell = (await cache.keys()).find((k) => new URL(k.url).pathname === '/index.html')
+		// The offline page; a release before keep-every-release-loadable stored /index.html.
+		const offlinePage = keys.find((k) => k.startsWith('/assets/offline-')) ?? '/index.html'
+		const shell = (await cache.keys()).find((k) => new URL(k.url).pathname === offlinePage)
 		const html = await (await cache.match(shell)).text()
 		const entry = html.match(/<script type="module"[^>]*src="([^"]+)"/)[1]
 		return `installed; kept shell names ${entry}; kept ahead: ${keys.includes(entry)}`
