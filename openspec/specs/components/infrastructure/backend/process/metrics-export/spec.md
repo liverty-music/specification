@@ -30,9 +30,9 @@ A backend process SHALL export its metrics every minute, and an export SHALL NOT
 
 ### Requirement: Alerts find a metric under its own name
 
-The monitoring service SHALL record each metric that a backend process exports under the same name, with the same labels and on the same kind of monitored resource as the alerts that read it expect. A change to the way metrics travel to the monitoring service SHALL NOT alter any of the three, because an alert whose metric is renamed stops firing without an error.
+The monitoring service SHALL record each metric that a backend process exports as `workload.googleapis.com/` followed by the name the process gave it, with the labels the process gave it, on the monitored resource `generic_task`. The alerts read metrics by these values, and an alert whose metric is recorded under any other stops firing without an error.
 
 #### Scenario: Alert on undelivered announcements
 
-- **WHEN** a backend process exports the age of the oldest undelivered announcement
-- **THEN** the alert on undelivered announcements reads that value
+- **WHEN** a backend process exports the age of the oldest undelivered announcement as `event_delivery.oldest_undelivered_age_seconds`
+- **THEN** the monitoring service records it as `workload.googleapis.com/event_delivery.oldest_undelivered_age_seconds` on `generic_task`, where the alert on undelivered announcements reads it
