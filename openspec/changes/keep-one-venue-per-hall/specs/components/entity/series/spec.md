@@ -2,7 +2,7 @@
 
 ### Requirement: Same tour title
 
-Two Series titles SHALL be the same tour title when they are equal once full-width and half-width forms are folded to one form (a half-width katakana with a voicing mark becoming the one voiced katakana), CJK radicals are replaced by their ideographs (see Venue, "CJK radicals in a listed venue name"), the case of Latin-script letters is ignored, and every character that is neither a letter nor a number is removed. Numbers of every form SHALL be kept as they are. No other rule SHALL make two titles the same.
+Two Series titles SHALL be the same tour title when they are equal once full-width and half-width forms are folded to one form (a half-width katakana and its voicing mark become one katakana), CJK radicals are replaced by their ideographs (see Venue, "CJK radicals in a listed venue name"), the case of Latin-script letters is ignored, and every character that is neither a letter nor a number is removed. Numbers of every form SHALL be kept as they are. No other rule SHALL make two titles the same.
 
 #### Scenario: Quotation marks and case differ
 
