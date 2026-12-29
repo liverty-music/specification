@@ -69,7 +69,7 @@ The code is released first. If the data were corrected first, a discovery in bet
 ### 6. How it ships
 
 - **Preview:** none. No screen changes, the preview runs no discovery, and migrations do not go through it.
-- **Approval before archive:** needed, because the change rewrites stored data. The owner agreed on 2026-12-29 that the eight pairs are merged in production without a further question; the approval before the archive looks at the result.
+- **Approval before archive:** needed, because the change rewrites stored data. The owner agreed on 2026-12-29 that the eight pairs are merged in production without a further question; the approval before the archive looks at the result. The owner gave it on 2026-12-29 after a read-only check of the eight Venues in production.
 
 ## Risks / Trade-offs
 

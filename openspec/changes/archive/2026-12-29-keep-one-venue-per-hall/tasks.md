@@ -18,4 +18,4 @@ Each code task lands its tests, marked with the scenarios it names.
 
 ## 4. specification: Purposes of the changed specs
 
-- [ ] 4.1 In the main specs, to be committed with the archive, correct the Purposes of `components/entity/venue/get-by-listed-name` and `components/entity/venue/create`. Verify that the spec checks of the commit hook pass on the archive commit.
+- [x] 4.1 In the main specs, to be committed with the archive, correct the Purposes of `components/entity/venue/get-by-listed-name` and `components/entity/venue/create`. Verify that the spec checks of the commit hook pass on the archive commit.
