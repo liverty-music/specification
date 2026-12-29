@@ -83,7 +83,7 @@ The English locale SHALL show equivalent texts.
 
 ### Requirement: Celebration Reveals the Timetable Behind the Text
 
-The celebration overlay SHALL make its own text the only text the fan can read. Behind the overlay, the timetable or the Timetable empty state SHALL be dimmed and blurred so that none of its text can be read through the overlay, while the shapes and colors of the timetable stay faintly visible. The headline SHALL enter by scaling up past its full size and settling back to it. With a reduced-motion preference, "Reduced motion calms the celebration" applies.
+The celebration overlay SHALL make its own text the only text the fan can read. Behind the overlay, the timetable or the Timetable empty state SHALL be dimmed and blurred so that none of its text can be read through the overlay, while the shapes and colors of the timetable stay faintly visible. The headline SHALL enter by scaling up past its full size and settling back to it. Tier gating, once-per-tier behaviour and tap-to-dismiss are defined by "Two-Tier Celebration Overlay".
 
 #### Scenario: Empty-state text behind the post-signup celebration cannot be read
 
@@ -103,6 +103,11 @@ The celebration overlay SHALL make its own text the only text the fan can read. 
 - **WHEN** the celebration overlay is displayed over the loaded timetable
 - **THEN** the timetable's card colors SHALL remain faintly visible at the screen edges
 - **AND** no timetable text SHALL be readable through the overlay
+
+#### Scenario: Existing celebration behavior is preserved
+
+- **WHEN** the celebration overlay is shown in either tier
+- **THEN** tier gating, at-most-once-per-tier behaviour and tap-to-dismiss SHALL follow "Two-Tier Celebration Overlay"
 
 ### Requirement: The post-signup celebration adds confetti, sound and vibration
 
@@ -138,18 +143,13 @@ The sound and the vibration of the post-signup celebration SHALL be given only w
 
 ### Requirement: Reduced motion calms the celebration
 
-With a reduced-motion preference the overlay SHALL show no confetti, no scaling and no vibration, and SHALL fade in and out over at most 100 ms. Tier gating, once-per-tier behaviour and tap-to-dismiss are defined by "Two-Tier Celebration Overlay".
+With a reduced-motion preference the overlay SHALL show no confetti, no scaling and no vibration, and SHALL fade in and out over at most 100 ms.
 
 #### Scenario: Reduced motion preference
 
 - **WHEN** the user has a reduced-motion preference
 - **THEN** no confetti, no headline scaling and no vibration SHALL occur
 - **AND** the overlay SHALL fade in and out over at most 100 ms, without movement
-
-#### Scenario: Existing celebration behavior is preserved
-
-- **WHEN** the celebration overlay is shown in either tier
-- **THEN** tier gating, at-most-once-per-tier behaviour and tap-to-dismiss SHALL follow "Two-Tier Celebration Overlay"
 
 ### Requirement: The celebration opens once no sheet is on screen
 

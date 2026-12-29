@@ -48,11 +48,19 @@ The guide's line SHALL be announced to assistive technology as a status message.
 
 ### Requirement: The tutorial screen holds still under reduced motion
 
-On the tutorial screen, with a reduced-motion preference the target's glow SHALL be steady and nothing SHALL move, bounce, shake or light up in sequence; the line SHALL still show. The requirements of this surface about the look, the words and the sound apply to the home-area prompt as well.
+On the tutorial screen, with a reduced-motion preference the target's glow SHALL be steady and nothing SHALL move, bounce, shake or light up in sequence; the line SHALL still show.
 
 #### Scenario: Reduced motion
 - **WHEN** a fan with a reduced-motion preference gets a guide moment
 - **THEN** the dim layer, the steady glow, the LED wall and the whole line appear at once, with no movement and no sound
+
+### Requirement: The home-area prompt has the look, the words and the sound of a guide
+
+The requirements of this surface about the look, the words and the sound SHALL apply to the home-area prompt as well.
+
+#### Scenario: Home-area prompt under reduced motion
+- **WHEN** the home-area prompt opens for a person with a reduced-motion preference
+- **THEN** its line shows on the LED wall at once, with no movement and no sound
 
 ### Requirement: One guide moment at a time, never over another interruption
 

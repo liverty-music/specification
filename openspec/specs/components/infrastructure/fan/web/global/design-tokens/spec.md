@@ -460,6 +460,10 @@ Each artist SHALL have one set of artist colours, derived from the artist's hue 
 - **WHEN** Vaundy is shown on the Timetable, in the Tier view, on the list view's 🔥 dots, in the tier list image and in the live lineup images
 - **THEN** each takes its colours from Vaundy's one set, and the card fill of the Tier view equals that of the Timetable's unmatched card
 
+#### Scenario: Images use the same colours
+- **WHEN** the tier list image draws Vaundy's card
+- **THEN** its fill and halo are the colours the Tier view draws, and the name is white
+
 ### Requirement: The artist colours of the cards and the list view
 
 The set of artist colours SHALL name, by what each is used for: the card fill (the timetable's unmatched card, the Tier view's card, the tier list image's card and the live lineup timetable image's card), the lit card fill (the timetable's matched card) and the lit card's border, glow, beam and laser beam, the accent (the list view's 🔥 dots and the light that spreads from them).
@@ -480,9 +484,9 @@ The set of artist colours SHALL also name, by what each is used for: the poster 
 
 The card fill SHALL run diagonally from `oklch(80% 0.26 h)` to `oklch(74% 0.26 h+40)`, where h is the artist's hue; the timetable's matched card's border and beam and the virtual ticket SHALL keep the colours they have now.
 
-#### Scenario: Images use the same colours
-- **WHEN** the tier list image draws Vaundy's card
-- **THEN** its fill and halo are the colours the Tier view draws, and the name is white
+#### Scenario: Card fill of one hue
+- **WHEN** the card fill of an artist whose hue is 40 is drawn
+- **THEN** it runs diagonally from `oklch(80% 0.26 40)` to `oklch(74% 0.26 80)`
 
 ### Requirement: White text on artist cards carries a dark halo
 
