@@ -334,7 +334,7 @@ A sale found on an artist's pages SHALL take, given the time zone read from its 
 
 ### Requirement: A discovered sale without a usable time zone is not kept
 
-When neither the pages of a discovered sale nor its Series gives a time zone, or the one taken (the pages', and the Series' only when the pages give none) is not a time zone ("Every sale has a time zone"), the sale SHALL have no time zone and SHALL NOT be kept.
+When neither the pages of a discovered sale nor its Series gives a time zone, or the one taken (the pages', and the Series' only when the pages give none) is not a time zone ("A sale needs a time zone of the IANA database"), the sale SHALL have no time zone and SHALL NOT be kept.
 
 #### Scenario: No zone anywhere
 
