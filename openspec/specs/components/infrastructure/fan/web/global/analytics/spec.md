@@ -9,7 +9,7 @@ How the fan app's usage analytics treats the addresses of the app's own pages: a
 
 Before any usage analytics event leaves the device, the fan app SHALL remove the query string and the fragment from every address in the event that points at the app's own origin, including the current address, the first address of the visit and the address the fan came from inside the app. Addresses of other sites SHALL be sent as they are. This SHALL apply to every event the app sends, whether or not the fan is signed in, and SHALL NOT change which events are sent or when.
 
-An error report (`components/infrastructure/fan/web/global/error-banner`) is the one exception, and it applies to its current address only. On that address the query keys `artists`, `journey` and `from` SHALL be kept with their values, because the timetable they configure cannot be reproduced without them. Every other key and the fragment SHALL be removed. The value of `ref` SHALL never be sent; the error report SHALL state only whether the current address had a `ref` key. The first address of the visit and the address the fan came from SHALL be stripped as for every other event.
+An error report (`components/infrastructure/fan/web/global/error-banner`) sent with analytics on is the one exception, for its current address only. There the query keys `artists`, `journey` and `from` SHALL be kept with their values, because the timetable they configure cannot be reproduced without them. Every other key and the fragment SHALL be removed. The value of `ref` SHALL never be sent; the error report SHALL state only whether the current address had a `ref` key. The first address of the visit and the address the fan came from SHALL be stripped as for every other event.
 
 #### Scenario: Event on a referral link
 - **WHEN** a fan opens `/concerts/<id>?ref=member-a` with analytics on and the page sends an analytics event
@@ -25,11 +25,15 @@ An error report (`components/infrastructure/fan/web/global/error-banner`) is the
 
 #### Scenario: Analytics off
 - **WHEN** the fan has turned analytics off in Settings
-- **THEN** no analytics event is sent, as before
+- **THEN** no analytics event is sent, except an error report under the rules of `components/infrastructure/fan/web/global/error-banner`
 
 #### Scenario: Error report on a filtered timetable
-- **WHEN** an error is reported while the fan is on `/timetable?artists=a1,a2&journey=tour&from=welcome&utm_source=x#top`
+- **WHEN** an error is reported while a fan with analytics on is on `/timetable?artists=a1,a2&journey=tour&from=welcome&utm_source=x#top`
 - **THEN** the error report's current address is `/timetable?artists=a1,a2&journey=tour&from=welcome` on the app's origin
+
+#### Scenario: Report of a failed start keeps no query
+- **WHEN** a fan with analytics on opens `/timetable?artists=a1,a2&from=welcome` and the app fails to start (`components/infrastructure/fan/web/global/app-shell`)
+- **THEN** the report's current address is `/timetable` on the app's origin
 
 #### Scenario: Error report on a referral link
 - **WHEN** an error is reported while the fan is on `/concerts/<id>?ref=member-a`

@@ -613,12 +613,12 @@ When the identity verification (本人確認, identity check) row shows how stro
 
 ### Requirement: Consent toggles invite the fan to help, in plain words
 
-The Settings page SHALL present the analytics consent toggles using labels and descriptions that name the consent *purpose* (what the data is used for) in words a fan without technical knowledge understands, and that invite the fan to help improve the service. They SHALL NOT name the data's processing *geography*, and SHALL NOT call the data anonymous, because a signed-in fan's data is tied to their account. The onboarding consent notice SHALL follow the same rule: its introduction SHALL be true for a guest and for a signed-in fan, so it SHALL NOT call the analytics anonymous and SHALL say that they are linked to the account while the fan is signed in. Each consent toggle on the Settings page SHALL remain a persistent, user-controlled opt-out for the corresponding consent purpose. The Settings page SHALL NOT present a per-region ("domestic" vs "overseas") processing toggle, and SHALL NOT remove a consent purpose's Settings opt-out while that purpose can be granted at signup.
+The Settings page SHALL present the analytics consent toggles using labels and descriptions that name the consent *purpose* (what the data is used for) in words a fan without technical knowledge understands, and that invite the fan to help improve the service. They SHALL NOT name the data's processing *geography*, and SHALL NOT call the data anonymous, because a signed-in fan's data is tied to their account. The onboarding consent notice SHALL follow the same rule: its introduction SHALL be true for a guest and for a signed-in fan, so it SHALL NOT call the analytics anonymous and SHALL say that they are linked to the account while the fan is signed in. Each toggle SHALL remain a persistent, user-controlled opt-out for its purpose. The Settings page SHALL NOT present a per-region ("domestic" vs "overseas") processing toggle, and SHALL NOT remove a consent purpose's Settings opt-out while that purpose can be granted at signup.
 
 In Japanese the section and toggles SHALL read:
 
 - Section 「サービス改善の協力」, introduced by 「Liverty Music はユーザーの皆さんと共に進化していきます。あなたの使い方が、次のアップデートを決める一番の手がかりになります。」
-- Analytics: label 「利用状況を共有する」, description 「どの画面で迷ったか、どこでエラーが起きたかを知って、改善に役立てます。名前・メールアドレス・電話番号などは送りません。オフにすると、利用状況とエラーの情報を送らなくなります。」
+- Analytics: label 「利用状況を共有する」, description 「どの画面で迷ったか、どこでエラーが起きたかを知って、改善に役立てます。名前・メールアドレス・電話番号などは送りません。オフにすると、利用状況を送らなくなります。エラーの情報はオフでも送りますが、アカウントや直前の操作の情報は付けません。」
 - Session replay: label 「画面操作ログを共有する」, description 「タップやスクロールの流れを、入力内容や画面の文字を伏せて記録します。わかりにくいボタンや迷いやすい手順を見つけるために使います。オフにしても、他の設定には影響しません。」
 
 #### Scenario: Analytics toggle is labeled by its purpose
@@ -626,7 +626,7 @@ In Japanese the section and toggles SHALL read:
 - **WHEN** the サービス改善の協力 section is rendered
 - **THEN** the product-analytics toggle SHALL be bound to the product-analytics consent purpose
 - **AND** its label SHALL read 「利用状況を共有する」 in Japanese
-- **AND** its description SHALL say that it is used to find where fans get lost and where errors occur, that name, email address and phone number are not sent, and what turning it off stops
+- **AND** its description SHALL say that it is used to find where fans get lost and where errors occur, that name, email address and phone number are not sent, that turning it off stops the usage information, and that error information is still sent then, without the account and the steps before the error
 
 #### Scenario: Session-replay toggle is labeled by its purpose
 
