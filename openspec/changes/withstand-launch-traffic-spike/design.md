@@ -77,7 +77,23 @@ When no connection is given back within the check's 10 seconds, because long que
 - *Alternative: a connection of its own for the readiness check.* It answers the readiness check but leaves fans waiting 30 seconds for a failure. It also takes one more connection for each of 5 API Pods, twice that during a release, when the budget in `postgres.ts` already reaches 30 of 37.
 - *Alternative: limit the calls in progress per server.* The right number depends on how much of each call is database work, so it would need tuning per API; the wait for a connection measures the shortage itself.
 
+**A call whose caller's time ends during a query answers DeadlineExceeded** (task 3.4). `toAppErr` returned the context error without an apperr code, which the RPC interceptor answers as Unknown; three such calls were seen on 2026-12-29 (see Production results).
+
+- It is still a 5xx at the load balancer, so it does not quiet the alert.
+- Every exported repository method returns database errors through `toAppErr` (checked with a data-flow analysis of `rdb`), and the other adapters a call passes through already give a context error a code.
+- A workflow step tries DeadlineExceeded again. No step runs a second time because of this: a step's context ends by the workflow's deadline, where DBOS ends the wait for the next try at once, or by `variantTimeout`, which covers no database call.
+- context.Canceled keeps no code: the interceptor already answers Canceled when the caller left, and logs the error when the server cancelled a context of its own.
+- The API's own 30 seconds still answer Unavailable.
+
 Google's SRE book gives the same advice: keep queues short "which results in the server rejecting requests early" ([Addressing Cascading Failures](https://sre.google/sre-book/addressing-cascading-failures/)).
+
+**A query a person runs by hand ends after 30 seconds** (task 3.5). On 2026-12-29 one analysis query by hand ran 4 minutes on the `db-f1-micro` instance and slowed sign-in and the fan API (see Production results).
+
+- Each developer sets the default on their own login, `ALTER ROLE CURRENT_USER SET statement_timeout = '30s'`, when they are added. It holds however they connect. The `psql` line of the runbook also passes the option, which covers a login whose default is not set yet.
+- **Why not a migration:** `postgres` has CREATEROLE but no ADMIN OPTION on the IAM users, which Cloud SQL creates, so PostgreSQL 16 and later refuses `ALTER ROLE ... SET` on them (read in production, PostgreSQL 18.7; reproduced on a PostgreSQL 18 container). A role may set its own default.
+- **Why 30 seconds:** of 54 queries by hand that took over 1 second in the 30 days before, 5 took over 30 seconds (the longest 54 seconds).
+- No backend test can show this; a read-only check in production does.
+- *Alternative: a database flag or a database-wide setting.* It would also end the queries of the backend processes, among them the catalog Sync.
 
 ### 3. One second attempt for reads, none for writes
 

@@ -28,13 +28,14 @@ No screen or fan action is added or changed, so no analytics event is needed.
 ### New Capabilities
 
 - `components/infrastructure/backend/process/client-address`: which address identifies the caller of an API, for limits and for the access log.
+- `components/infrastructure/backend/process/database-manual-queries`: how long a query a person runs by hand on the database may take.
 - `components/infrastructure/fan/api/server/load-capacity`: how many guest calls the fan API answers in production.
 
 ### Modified Capabilities
 
 - `components/infrastructure/fan/api/server/rate-limiting`: the per-IP limit counts the client address, so guests no longer share it.
 - `components/infrastructure/backend/process/health-probes`: a server whose database connections are all in use stays ready, and recovers from an overload without a restart.
-- `components/infrastructure/backend/process/request-time-limits`: the longest wait for a database connection.
+- `components/infrastructure/backend/process/request-time-limits`: the longest wait for a database connection, and the answer to a call whose caller's time ends.
 - `components/infrastructure/fan/web/global/page-delivery`: files compressed in advance, and the first visits production serves.
 - `components/usecase/user/delete`: a busy database during the wait counts as a removal that has not ended. Its longest requirement is split into four, with no other change in behavior.
 - `components/infrastructure/fan/web/route/my-artists`: the one retry of a failed unfollow, which the app has today without a spec, and a later choice that replaces a waiting retry.
