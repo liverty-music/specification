@@ -15,9 +15,9 @@ Order: cloud-provisioning, then frontend, then specification.
 - [x] 2.4 Make "Wait until production serves the release" load the page and every file it names throughout the rollout, past the edge cache, for the fan and the organizer app, and fail on any answer other than 200. Verify against `reproduction/run.sh`'s mixed setup that it fails, and that it passes with one release
 - [x] 2.5 Rename the first citation in `e2e/prod-build/missing-chunk.spec.ts` to "The file of the opened screen cannot be loaded", and correct the comments that say a release removes the previous files (`reload-for-missing-files.ts`, `start-guard.js`, the Caddyfiles, `verify-precache.lib.ts`)
 - [x] 2.6 Run `reproduction/run.sh` with two images built from this branch and record in design.md that no load ends on the error page and every offline start works
-- [ ] 2.7 Merge and release when PostHog shows no active session. This rollout still has servers without the rule, so the check of 2.4 may fail once; record what it saw. Verify read-only that a file of this release answers from `https://cdn.liverty-music.app/assets/` with brotli and a year of caching, and that `https://liverty-music.app` serves a file of an older release that only the asset store has, once one exists
+- [x] 2.7 Merge and release when PostHog shows no active session. This rollout still has servers without the rule, so the check of 2.4 may fail once; record what it saw. Verify read-only that a file of this release answers from `https://cdn.liverty-music.app/assets/` with brotli and a year of caching
 - [ ] 2.7a Once the release of 2.7 is served, remove the root copies of `start-guard.js` and `config-prefetch.js` (`scripts/build.ts`, `Dockerfile.admin`, `Dockerfile.organizer`, `vite.reception.config.ts`), the two tests that check them and the sentence about them in `public/config-prefetch.js`; merge before the release of 2.8
-- [ ] 2.8 At the next release, the first with the rule on both sides, verify that the check of 2.4 passes over the whole rollout and record its counts in design.md
+- [ ] 2.8 At the next release, the first with the rule on both sides, verify that the check of 2.4 passes over the whole rollout and record its counts in design.md, and that `https://liverty-music.app` serves a file of an older release that only the asset store has
 
 ## 3. specification: the Purpose of one spec
 
