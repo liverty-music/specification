@@ -2,7 +2,7 @@
 
 ## 1. specification: the event catalogue (global/analytics; design.md decision 6)
 
-- [ ] 1.1 In `docs/analytics/event-catalog.md`, add `entrance_frames?`, `entrance_p95_ms?` and `entrance_longest_ms?` to the row of `perf.discovery_frames`, name the requirement "The entrance's frames are reported" there, and describe the properties that every page event carries (`display_mode`, `release_version`) in a short section. Verify that `origin/main` holds them before the frontend code merges.
+- [x] 1.1 In `docs/analytics/event-catalog.md`, add `entrance_frames?`, `entrance_p95_ms?` and `entrance_longest_ms?` to the row of `perf.discovery_frames`, name the requirement "The entrance's frames are reported" there, and describe the properties that every page event carries (`display_mode`, `release_version`) in a short section. Verify that `origin/main` holds them before the frontend code merges.
 
 ## 2. frontend: the names and the entrance (route/discovery; design.md decisions 1 to 3)
 
