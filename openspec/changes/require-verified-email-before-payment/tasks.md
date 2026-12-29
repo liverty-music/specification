@@ -2,7 +2,7 @@ Each code task lands its tests, one per scenario of the specs it names, marked w
 
 ## 1. backend: answer the two open questions
 
-- [ ] 1.1 Run Zitadel v4.23.2 in a local container and change a passkey user's username and email with `UpdateUser`. Record in design.md whether the session, the access token and the refresh token still work, whether the old name signs in nobody, and that Zitadel sent no email. If the session ends, stop and ask the owner (design, Risks).
+- [ ] 1.1 Run Zitadel v4.23.2 in a local container and change a passkey user's username and email with `UpdateUser`. Record in design.md whether the session, the access token and the refresh token still work, whether the old name signs in nobody, and that Zitadel sent no email. Record too whether the ID token of a sign-up without `max_age` carries `auth_time` (design decision 5). If the session ends, stop and ask the owner (design, Risks).
 - [ ] 1.2 On the same container, send an assertion created on another listed origin and record that Zitadel refuses it. Serve `/.well-known/webauthn` for a test RP ID and call `signalCurrentUserDetails` from another origin in Chrome; record whether the passkey is renamed. Decide where the call lives (design decision 8).
 
 ## 2. specification: add the RPCs and the analytics events
@@ -24,7 +24,7 @@ Each code task lands its tests, one per scenario of the specs it names, marked w
 - [ ] 4.2 Entity `EmailVerification` with its code and its repository behaviors (Create, Get, GetByUserID, CountAttempt, Confirm), and the verified state of `User`. Verify with one unit or repository test per scenario of `components/entity/email-verification`, its behaviors, `components/entity/user` and `components/entity/user/delete`; "Ten attempts at once" runs against PostgreSQL.
 - [ ] 4.3 The four emails (SendCode, SendAddressTakenEmail, SendEmailChangeNotice requested and done), in Japanese and English. Verify with one test per scenario of their specs and with a rendered sample of each in the pull request.
 - [ ] 4.4 `SetIdentityEmail` in the identity service, allowed for the workflow worker only. Verify with one test per scenario of `components/entity/user/set-identity-email` and with a test that the admin console API is refused.
-- [ ] 4.5 Usecases and workflows of design decision 4, with the locks of decision 3. Empty the subjects of `verify-user-email`; keep the old workflows registered. Verify with one test per scenario of `components/usecase/email-verification/*`, `components/usecase/user/{notify-email-change,apply-email-change,create}`.
+- [ ] 4.5 Usecases and workflows of design decision 4, with the locks of decision 3. Empty the subjects of `verify-user-email`; keep the old workflows registered. Verify with one test per scenario of `components/usecase/email-verification/*`, `components/usecase/user/{notify-email-change,apply-email-change,create}`, and per added or changed scenario of `components/usecase/email/send` and `components/infrastructure/backend/process/durable-workflows` "Every workflow ends by a deadline".
 - [ ] 4.6 `EmailVerificationService`, and `email_verified` on every returned User. Verify with one handler test per scenario of `components/adapter/fan/api/rpc/email-verification` and of `components/adapter/fan/api/rpc/user` "A returned User says whether its email is verified".
 - [ ] 4.7 The gates in `Subscribe` and the three `AuthorizeCard`. Verify with one test per added scenario; "Email changed while Subscribe runs" runs against PostgreSQL. Update the Stripe Sandbox E2E to verify the address first, and run it.
 - [ ] 4.8 Passkey recovery reads the verified state of the User. Verify with one test per scenario of `components/entity/user/send-passkey-registration-link` and `components/usecase/user/send-passkey-recovery-link`, and with a test of `stories/verify-email-address` "Stranger at the mistyped address".
@@ -38,13 +38,13 @@ Each code task lands its tests, one per scenario of the specs it names, marked w
 - [ ] 5.3 Open it before a payment, in the plan list, the checkout, the lottery entry and the resale entry. Verify with one test per added scenario, and with Playwright on a local build for each of the four flows.
 - [ ] 5.4 Settings: the email row reads the User, and opens the sheet. Remove `/verify-email`, its strings and title, and every use of the token's email. Verify with one test per scenario of the changed Settings requirements, and that no source file reads `profile.email` or `emailVerified`.
 - [ ] 5.5 The E2E tests of `stories/verify-email-address` and `stories/change-email-address`, one per scenario.
-- [ ] 5.6 Publish the pre-release. Verify on preview, in Chrome, the sign-up with a code, a payment that stops for the code (up to the card form, without paying), and an address change with the passkey's new name.
+- [ ] 5.6 Set the three events to active in `docs/analytics/event-catalog.md` with a specification pull request, because the preview already sends them. Then publish the pre-release. Verify on preview, in Chrome, the sign-up with a code, a payment that stops for the code (up to the card form, without paying), and an address change with the passkey's new name.
 - [ ] 5.7 Owner: check on `https://preview.liverty-music.app` with an Android phone and approve: sign up, read the code in the mail app and come back, tap 「あとで」, verify from Settings, change the address, sign in with the new one.
 - [ ] 5.8 Promote. Verify that the stable fan app serves the release and that the three events arrive in PostHog.
 
 ## 6. specification: remove the old RPCs
 
-- [ ] 6.1 Remove what design decision 5 lists, with the label `buf skip breaking`, set the three analytics events to active, and cut the proto Release.
+- [ ] 6.1 Remove what design decision 5 lists, with the label `buf skip breaking`, and cut the proto Release.
 - [ ] 6.2 In the open change `withstand-launch-traffic-spike`, or in the main spec once it is archived, replace what names `UserService.VerifyEmail` (design, Risks). Tell that change's session. Verify that no spec or design names the removed calls.
 
 ## 7. backend and cloud-provisioning: remove what is left

@@ -41,17 +41,18 @@ The emailed verification link makes a mistyped address worse. It works without s
 ### Modified Capabilities
 
 - `components/entity/user` (also Purpose): whether the email is verified; the event User.EmailChanged
-- `components/entity/user/delete`: the EmailVerification goes with the User
+- `components/entity/user/delete`: the EmailVerification goes with the User; one long requirement becomes three
 - `components/entity/user/send-verification`, `components/entity/user/resend-verification`, `components/entity/user/verify-email`: removed
 - `components/entity/user/send-passkey-registration-link`: reads the verified state from the User
 - `components/usecase/user/verify-email`, `components/usecase/user/resend-email-verification`, `components/usecase/user/reissue-email-verification`: removed
+- `components/usecase/email/send`: the email of an EmailVerification is given up after 1 hour instead of 24
 - `components/usecase/user/create`: sends no verification email
 - `components/usecase/user/send-passkey-recovery-link`: the verified state is the User's
 - `components/usecase/follow-plan/subscribe` (also Purpose): refuses an unverified email
 - `components/usecase/checkout/authorize-card` (also Purpose), `components/usecase/lottery-entry/authorize-card` (also Purpose), `components/usecase/resale-entry/authorize-card`: refuse an unverified email
 - `components/adapter/fan/api/rpc/user`: without the two removed calls; a returned User says whether its email is verified
 - `components/infrastructure/backend/process/identity-provider-credentials`: the fan API reaches no identity-service operation
-- `components/infrastructure/backend/process/durable-workflows`: the fan API too starts only with the key of the codes
+- `components/infrastructure/backend/process/durable-workflows`: the fan API too starts only with the key of the codes; the email of an EmailVerification is given up after 1 hour instead of 24
 - `components/infrastructure/fan/web/route/verify-email`: removed
 - `components/infrastructure/fan/web/route/settings`: the email row verifies or changes the address
 - `components/infrastructure/fan/web/global/post-signup-dialog`: waits for the email verification sheet

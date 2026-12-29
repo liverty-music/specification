@@ -57,8 +57,13 @@ For a signed-in fan, the email row SHALL show the User's email and one action th
 
 #### Scenario: Verified
 
-- **WHEN** a fan whose email is verified taps 「変更」
+- **WHEN** a fan whose email is verified, and who has no EmailVerification, taps 「変更」
 - **THEN** the sheet opens in the address step
+
+#### Scenario: Change already asked for
+
+- **WHEN** a fan whose email is verified asked to change to `new@example.com`, closed the sheet and taps 「変更」 again
+- **THEN** the sheet opens in the code step for `new@example.com` and nothing is sent
 
 #### Scenario: Changed
 

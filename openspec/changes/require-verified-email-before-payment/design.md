@@ -62,6 +62,8 @@ The limit of 3 per 10 minutes stays the in-memory limiter of today's resend (`re
 | `notify-email-change` | `Create` (requested); a new receiver of `USER.email_changed` (done) | the one of every email workflow |
 | `apply-email-change` | a new receiver of `USER.email_changed`, `InOrderOf(<user id>)` | 24 hours |
 
+`send-email-verification` is the one email workflow that ends before 24 hours, because the code stops working after 1 hour. `components/usecase/email/send` and `components/infrastructure/backend/process/durable-workflows` say so.
+
 `apply-email-change` has two steps, Zitadel first and Stripe second, and each reads the User's current email inside the step. A sign-in name held by an identity without a User ends the run with AlreadyExists after the Stripe step, and pages an admin (runbook in task 7.3).
 
 `EmailUseCase.Send` reads what an email is about once and then only repeats the send. So `SendCode` itself reads the row again before each try and gives up with FailedPrecondition when it was replaced, as `SendPasskeyRegistrationLink` does for an unverified address.
@@ -70,7 +72,7 @@ The limit of 3 per 10 minutes stays the in-memory limiter of today's resend (`re
 
 ### 5. RPCs: add first, remove last
 
-Added to `rpc.email_verification.v1`: `EmailVerificationService` with `Create(email?, id_token?)`, `Get()` and `Confirm(code)`. `Create` without an address sends another code to the address of the current EmailVerification, or to the User's email when there is none. Naming an address needs a fresh sign-in; asking for another code to it does not, because the fan proved it when naming it. `EmailVerification` carries `email` and `create_time`. `User` gets `email_verified`. The id token is checked by `VerifyFreshSignIn`, as `UserService.Delete` does; right after a sign-up the token of that sign-up is fresh enough.
+Added to `rpc.email_verification.v1`: `EmailVerificationService` with `Create(email?, id_token?)`, `Get()` and `Confirm(code)`. `Create` without an address sends another code to the address of the current EmailVerification, or to the User's email when there is none. Naming an address needs a fresh sign-in; asking for another code to it does not, because the fan proved it when naming it. `EmailVerification` carries `email` and `create_time`. `User` gets `email_verified`. The id token is checked by `VerifyFreshSignIn`, as `UserService.Delete` does; right after a sign-up the token of that sign-up is fresh enough. The check needs the claim `auth_time`, which OpenID Connect guarantees only when the request carries `max_age`, and today's sign-up request does not. Task 1.1 looks whether Zitadel sends it anyway; if not, the sign-up request gets `max_age`, as `FreshSignInService` has it.
 
 Added to `rpc.backend.user.v1`: `SetIdentityEmail(provider_user_id, email)` for the worker. It calls Zitadel's `UpdateUser` with the username and the email, `is_verified: true`, in one request.
 
@@ -97,7 +99,7 @@ The notice to the old address follows the OWASP Authentication Cheat Sheet, "Cha
 
 The code field is one `<input inputmode="numeric" autocomplete="one-time-code">`, not six boxes, so paste, autofill and screen readers work.
 
-After a sign-up a marker on the device (as the one of the post-signup dialog) opens the sheet until the fan verifies or taps 「あとで」. For the address step the fan returns from the hosted login through `FreshSignInService` with a new screen id; the typed address waits in `sessionStorage`.
+After a sign-up a marker on the device (as the one of the post-signup dialog) opens the sheet until the fan verifies or taps 「あとで」. For the address step the fan returns from the hosted login through `FreshSignInService`. Its screens are fixed paths today; the sheet opens over many, some with ids in them (a checkout), so the service also takes the path to return to and accepts only paths of the app. The typed address waits in `sessionStorage`.
 
 ### 8. Renaming passkeys with the WebAuthn Signal API
 
