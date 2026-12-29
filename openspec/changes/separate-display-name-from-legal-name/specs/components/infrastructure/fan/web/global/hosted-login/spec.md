@@ -8,9 +8,9 @@ The hosted login's sign-up page SHALL ask for the email address and for no name.
 - **WHEN** a person opens the sign-up page from the fan app
 - **THEN** the page has one field, the email address, and no field for a first name, a last name or any other name
 
-#### Scenario: Continue to the passkey
+#### Scenario: Identity without a name
 - **WHEN** the person enters `fan@example.com` and continues
-- **THEN** their identity is created and passkey registration follows
+- **THEN** their identity is created with no name of theirs, and the sign-up goes on with the code sent to that address
 
 ### Requirement: A passkey carries the email and no second name
 
@@ -28,19 +28,12 @@ A passkey registered at the hosted login SHALL be given the person's sign-in nam
 
 ### Requirement: The hosted login offers no way to set a password
 
-No page of the hosted login SHALL let a person set a password on an identity:
-not on sign-up, not when choosing which credential to set up, not through a
-reset code, and not by changing a password after signing in. A page that
-would set a password SHALL instead show the hosted login's not-found page,
-whether it is reached by a link or by typing its address. A request that
-reaches the hosted login's server without going through those pages SHALL be
-refused in the same way, so no request to the hosted login sets a password.
-An identity that already has a password SHALL still sign in with it.
+No page of the hosted login SHALL let a person set a password on an identity: not on sign-up, when choosing a credential, through a reset code or by changing a password. A page that would do so SHALL show the not-found page, reached by a link or by its address, and a request that reaches the hosted login's server without those pages SHALL be refused. An identity that already has a password SHALL still sign in with it.
 
 #### Scenario: Sign-up offers only a passkey
 
 - **WHEN** a person opens the hosted login's sign-up page from the fan app and fills in their email
-- **THEN** the page offers no Password choice, and continuing takes them to passkey registration
+- **THEN** the page offers no Password choice, and continuing takes them to the code screen and, after the right code, to passkey registration
 
 #### Scenario: Choosing a credential to set up offers no password
 
@@ -66,3 +59,22 @@ An identity that already has a password SHALL still sign in with it.
 
 - **WHEN** an automated end-to-end test fan signs in with their email and password
 - **THEN** sign-in succeeds as before
+
+### Requirement: A passkey sign-in keeps the passkey's name current
+
+After a fan signed in with a passkey, the hosted login SHALL give the browser the current sign-in name of that identity and an empty display name, so the device's password manager shows the sign-in name alone on the fan's passkeys. Where the browser or the password manager does not support this, the sign-in SHALL go on as before, without an error.
+
+#### Scenario: Name after a change
+
+- **WHEN** a fan who changed `fan@example.com` to `new@example.com` signs in with `new@example.com` and their passkey in a browser that supports it
+- **THEN** the password manager shows the passkey under `new@example.com`
+
+#### Scenario: Browser without support
+
+- **WHEN** the browser cannot rename passkeys
+- **THEN** the fan signs in and returns to the app as usual
+
+#### Scenario: Passkey from before
+
+- **WHEN** a fan whose passkey still has a second name from an earlier sign-up signs in with it in a browser that supports it
+- **THEN** the passkey has no second name any more
