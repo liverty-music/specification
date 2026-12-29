@@ -11,7 +11,7 @@ The emailed verification link makes a mistyped address worse. It works without s
 - **Code instead of link**: the email carries a 6-digit code that only the signed-in fan can use in the app. **BREAKING**: the `/verify-email` screen, `UserService.VerifyEmail` and `UserService.ResendEmailVerification` are removed.
 - **The product keeps the verified state** on the User, instead of asking the identity provider. The fan API no longer reaches the identity service.
 - **Email change**: a fan can change the address before and after it is verified, after signing in again. The old address stays in use until the new one is confirmed with a code.
-- **After a change**, the sign-in name, the payment provider's customer record and the name the fan's passkeys show follow the new address.
+- **After a change**, the sign-in name and the payment provider's customer record follow the new address. A passkey shows it after the fan next signs in with one.
 - **Notices to a verified old address**: one when a change is requested, one when it is done, each with the support address for a fan who did not ask for it.
 
 ## Capabilities
@@ -56,7 +56,7 @@ The emailed verification link makes a mistyped address worse. It works without s
 - `components/infrastructure/fan/web/route/verify-email`: removed
 - `components/infrastructure/fan/web/route/settings`: the email row verifies or changes the address
 - `components/infrastructure/fan/web/global/post-signup-dialog`: waits for the email verification sheet
-- `components/infrastructure/fan/web/global/hosted-login`: passkeys show the new address
+- `components/infrastructure/fan/web/global/hosted-login`: a passkey sign-in keeps the passkey's name current; the changed address is the sign-in name; no other origin may use the passkeys
 - `components/infrastructure/fan/web/global/plan-list`, `components/infrastructure/fan/web/route/checkout`, `components/infrastructure/fan/web/route/new-lottery-entry`, `components/infrastructure/fan/web/route/new-resale-entry`: ask for the code before a payment
 - `components/infrastructure/fan/web/global/i18n`: without the title of the removed screen
 - `stories/verify-email-address` (also Purpose): verification in the app with a code
@@ -67,6 +67,6 @@ The emailed verification link makes a mistyped address worse. It works without s
 
 - **specification**: a new `EmailVerificationService` for fans, `email_verified` on `User`, removed calls in `rpc.user.v1` and `rpc.backend.user.v1`, three analytics events.
 - **backend**: fan API, workflow worker and identity service; one table, one column; three workflows replace two.
-- **cloud-provisioning**: one new secret, the related-origins file of the sign-in host (in the patched login image), the fan API's access to the identity service removed, a runbook. Needs a prod `pulumi up` by the owner.
+- **cloud-provisioning**: one new secret, the passkey rename after a sign-in (in the patched login image), the fan API's access to the identity service removed, a runbook. Needs a prod `pulumi up` by the owner.
 - **frontend**: the sheet, the four payment entries, Settings, sign-up.
 - **Analytics**: `email_verification.opened`, `email_verification.dismissed` and `email_verification.verified` measure how many fans verify at sign-up and how many stop at a payment.

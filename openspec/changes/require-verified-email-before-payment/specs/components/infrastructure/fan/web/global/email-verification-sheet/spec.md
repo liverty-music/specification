@@ -165,20 +165,6 @@ When a fan whose email is not verified starts a payment, the sheet SHALL open in
 - **WHEN** the fan verified the address on another device before starting the payment
 - **THEN** the sheet does not open
 
-### Requirement: The fan's passkeys show the new address
-
-After a changed address was confirmed, the app SHALL tell the browser the fan's new sign-in name, so the passkeys the device's password manager keeps for the fan show the new address. Where the browser or the password manager does not support this, the passkeys SHALL keep working under the old name, and the app SHALL show no error.
-
-#### Scenario: Supported
-
-- **WHEN** a fan changes their address in a browser that supports it
-- **THEN** the next sign-in on that device offers the passkey under the new address
-
-#### Scenario: Not supported
-
-- **WHEN** the browser cannot rename passkeys
-- **THEN** the message says the address was changed, and the passkey still signs the fan in
-
 ### Requirement: Opening, putting off and verifying are recorded
 
 The app SHALL record one analytics event each time the sheet opens, is closed without verifying, and verifies an address. Each SHALL state what opened the sheet (sign-up, a payment or Settings). Closing SHALL also state the step it was closed at, and verifying whether the address was a changed one. None SHALL carry an address or a code. The events SHALL obey the analytics opt-out.

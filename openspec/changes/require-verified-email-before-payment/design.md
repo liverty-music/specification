@@ -10,7 +10,7 @@ See proposal.md for the motivation. What the code does today, read on 2026-12-29
 
 ## Goals / Non-Goals
 
-**Goals:** no payment starts with an address nobody confirmed; only the signed-in fan can confirm one; a changed address reaches Zitadel, Stripe and the passkeys by itself.
+**Goals:** no payment starts with an address nobody confirmed; only the signed-in fan can confirm one; a changed address reaches Zitadel and Stripe by itself, and each passkey at the next sign-in with it.
 
 **Non-Goals:**
 
@@ -120,11 +120,18 @@ The code field is one `<input inputmode="numeric" autocomplete="one-time-code">`
 
 After a sign-up a marker on the device (as the one of the post-signup dialog) opens the sheet until the fan verifies or taps 「あとで」. For the address step the fan returns from the hosted login through `FreshSignInService`. Its screens are fixed paths today; the sheet opens over many, some with ids in them (a checkout), so the service also takes the path to return to and accepts only paths of the app. The typed address waits in `sessionStorage`.
 
-### 8. Renaming passkeys with the WebAuthn Signal API
+### 8. The hosted login renames passkeys at each sign-in
 
-A passkey keeps the name it was registered with. `PublicKeyCredential.signalCurrentUserDetails`, with the RP ID of the hosted login (`auth.liverty-music.app`), the user id (`sub`, base64url; it is the `userHandle` Zitadel registered) and the new address, renames it. Chrome 132 and Safari 26 support it; the caller checks for the method and stays silent without it.
+A passkey keeps the name it was registered with. After a passkey sign-in, and before it returns to the app, the patched login image calls `PublicKeyCredential.signalCurrentUserDetails` with its own host as the RP ID, the user id as `userId` (base64url; it is the `userHandle` Zitadel registered), the sign-in name as `name` and the identity's display name. `sendPasskey` returns these from the session it verified, and `LoginPasskey` makes the call before it follows the redirect. A browser without the method, or one that refuses the call, changes nothing for the sign-in. Chrome 132 and Safari 26 have the method; Safari was not tested.
 
-**Where the call runs is open (the owner decides).** The plan put it in the fan app: WebAuthn Level 3 lets another origin use the RP ID when the RP ID serves `/.well-known/webauthn` listing that origin. Measured on 2026-12-29 (Chrome 158, Zitadel v4.23.2; Safari was not tested):
+Why at the hosted login, and at every sign-in:
+
+- It is the RP ID's own origin, so no other origin gets access to the passkeys.
+- Chrome's Signal API guidance is to call it after a user's name changes and on every sign-in. WebAuthn Level 3 (5.1.10.4) notes that an authenticator may not be attached at the time of a call, so a later sign-in reaches the ones present then.
+
+A passkey therefore shows the old address until the fan next signs in with one. The owner accepted this on 2026-12-29.
+
+The plan first had the fan app make the call, which needs `https://auth.liverty-music.app/.well-known/webauthn` to list the fan app as a related origin. Measured on 2026-12-29 (Chrome 158, Zitadel v4.23.2):
 
 | Test | Result |
 |---|---|
@@ -134,16 +141,16 @@ A passkey keeps the name it was registered with. `PublicKeyCredential.signalCurr
 | an assertion created on a listed origin, sent to Zitadel's Session API | **Zitadel accepts it** (200, a verified `webAuthN` factor) |
 | the session token of that session, sent as bearer to Zitadel | it registers a new passkey for the user and changes their email (200) |
 
-The plan assumed Zitadel would refuse that assertion. It does not: with a stored RP ID, `internal/webauthn/webauthn.go` (`serverFromContext`) takes the allowed origin from the assertion's own `clientDataJSON`. So with the file in place, a script running on the fan app (an XSS) that gets one passkey approval from the fan could take the account over for good, through the hosted login, which creates challenges and takes assertions (only `IAM_LOGIN_CLIENT` and `IAM_OWNER` may call the Session API). The relay through the hosted login was not reproduced. Today only a page of `auth.liverty-music.app` can ask for such an assertion.
+With a stored RP ID, Zitadel's `internal/webauthn/webauthn.go` (`serverFromContext`) takes the allowed origin from the assertion's own `clientDataJSON`, although WebAuthn Level 3 (13.4.9) requires the RP to validate it. With the file in place, a script running on the fan app (an XSS) that got one passkey approval from the fan could have taken the account over for good, through the hosted login, which creates challenges and takes assertions (only `IAM_LOGIN_CLIENT` and `IAM_OWNER` may call the Session API). That relay was not reproduced.
 
-| Where the call runs | Gains | Loses |
-|---|---|---|
-| The hosted login, at the next sign-in (recommended) | no file, no route, no origin gains access to the passkeys; each device renames its passkeys when the fan signs in on it | the passkey shows the old address until the fan next signs in |
-| A page of the hosted login that the fan app passes through right after the code | the passkey shows the new address at once, and no origin gains access | one redirect after the code, and one more page in the patched login image |
-| The fan app, with the file, and an origin check added to the patched login image | the plan's behaviour | safety depends on every path that accepts an assertion being checked (Login V1 would have to be blocked at the Gateway), and a Zitadel upgrade can add one |
-| The fan app, with the file, as planned | the plan's behaviour, no more work | the takeover above |
+Alternatives:
 
-The first one is recommended: it is the fallback the plan already held, it adds nothing that can be attacked, and it has the fewest parts.
+- The fan app with the file, and an origin check in the patched login image: safety would depend on covering every path that accepts an assertion (Login V1 too), and a Zitadel upgrade can add one.
+- A page of the hosted login that the fan app passes through right after the code: the name would change at once, at the price of a redirect right after the success and a wait for `apply-email-change`. No official guidance covers this.
+
+@spec-manual components/infrastructure/fan/web/global/hosted-login "Name after a change" -- a unit test of the passkey sign-in in the login image patch, run by `zitadel-login/build.sh`, and the owner's check on preview (task 5.7)
+@spec-manual components/infrastructure/fan/web/global/hosted-login "Browser without support" -- a unit test of the passkey sign-in in the login image patch, run by `zitadel-login/build.sh`
+@spec-manual components/infrastructure/fan/web/global/hosted-login "Another origin" -- `curl https://auth.liverty-music.app/.well-known/webauthn` answers 404 (task 3.4)
 
 ### 9. The key
 
@@ -161,7 +168,7 @@ Emitted by the frontend, added to `docs/analytics/event-catalog.md` first. None 
 
 ### Preview
 
-**The fan app goes to preview first.** The change reworks the sign-up flow, stands in front of every payment, and depends on what only a real phone shows (switching to the mail app, the code suggestion, the passkey name). The backend is released directly before it, because the workflow worker has no preview and the stable fan app keeps its calls.
+**The fan app goes to preview first.** The change reworks the sign-up flow, stands in front of every payment, and depends on what only a real phone shows (switching to the mail app, the code suggestion). The backend is released directly before it, because the workflow worker has no preview and the stable fan app keeps its calls.
 
 ### Approval before archive
 
@@ -169,7 +176,8 @@ Emitted by the frontend, added to `docs/analytics/event-catalog.md` first. None 
 
 ## Risks / Trade-offs
 
-- [A related-origins file would let the fan app ask for passkeys of the hosted login, and Zitadel does not check the origin of an assertion] → Open in decision 8.
+- [Zitadel does not check the origin of an assertion (decision 8)] → The hosted login serves no related origins, so a browser lets only `auth.liverty-music.app` ask for one. A related origin may be added only after Zitadel checks origins.
+- [A passkey shows the old address until the next sign-in] → The fan signs in with the new address and the same passkey; nothing depends on the passkey's name.
 - [A Zitadel upgrade starts ending sessions when a username changes, as its proto comment says] → The fan would sign in again with the new address and the same passkey; nothing is lost. Check decision 5's table when upgrading.
 - [Between Confirm and `SetIdentityEmail`, `User.email` is not yet the sign-in name, so a `login_hint` taken from it leads to the password screen] → Only a signed-in fan's fresh sign-in sends a `login_hint` (the address step, passkeys, account deletion). The window ends when `SetIdentityEmail` succeeds, normally within seconds. It stays open while `apply-email-change` retries an Unavailable, and after a run that ends without setting the name (AlreadyExists, any other failure, or 24 hours of Unavailable) until an admin acts: each of these pages one (runbook in task 7.3).
 - [Between the backend release and the promotion, the stable fan app cannot take a first payment from an unverified fan, and sends no email at sign-up] → The product has no users yet; the window lasts as long as the owner's check on preview.
@@ -179,7 +187,7 @@ Emitted by the frontend, added to `docs/analytics/event-catalog.md` first. None 
 
 ## Migration Plan
 
-1. The key in GSM (a `pulumi up` by the owner), then its ExternalSecret, the login image and the route.
+1. The key in GSM (a `pulumi up` by the owner), then its ExternalSecret and the login image.
 2. The proto Release that only adds.
 3. The backend release. Its migration, which applies on merge, adds the table, the column and the three `app.start_` functions; the running release ignores them.
 4. The fan app as a pre-release, the owner's approval on preview, the promotion.

@@ -3,7 +3,7 @@ Each code task lands its tests, one per scenario of the specs it names, marked w
 ## 1. backend: answer the two open questions
 
 - [x] 1.1 Run Zitadel v4.23.2 in a local container and change a passkey user's username and email with `UpdateUser`. Record in design.md whether the session, the access token and the refresh token still work, whether the old name signs in nobody, and that Zitadel sent no email. Record too that the ID token of a sign-up requested with `max_age` carries `auth_time` (design decision 5). If the session ends, stop and ask the owner (design, Risks).
-- [ ] 1.2 On the same container, send an assertion created on another listed origin and record that Zitadel refuses it. Serve `/.well-known/webauthn` for a test RP ID and call `signalCurrentUserDetails` from another origin in Chrome; record whether the passkey is renamed. Decide where the call lives (design decision 8).
+- [x] 1.2 On the same container, send an assertion created on another listed origin and record whether Zitadel refuses it. Serve `/.well-known/webauthn` for a test RP ID and call `signalCurrentUserDetails` from another origin in Chrome; record whether the passkey is renamed. Decide where the call lives (design decision 8).
 
 ## 2. specification: add the RPCs and the analytics events
 
@@ -11,12 +11,12 @@ Each code task lands its tests, one per scenario of the specs it names, marked w
 - [ ] 2.2 Add the three events of design decision 10 to `docs/analytics/event-catalog.md` as dormant.
 - [ ] 2.3 Cut the proto Release. Verify that the generated Go and TypeScript packages of that version can be installed.
 
-## 3. cloud-provisioning: the key, the login image and the route
+## 3. cloud-provisioning: the key and the login image
 
 - [ ] 3.1 Create `email-verification-code-key` in Pulumi (design decision 9). Verify in the pull request's preview that it creates only this secret and its version.
 - [ ] 3.2 Owner: run the prod `pulumi up` for 3.1. Verify read-only that the secret has an enabled version.
 - [ ] 3.3 After 3.2, sync the key to the fan API, its candidate and the workflow worker with their ExternalSecrets. Verify that all three report Ready in production.
-- [ ] 3.4 Patch the login image to serve the related origins from a setting, build it, set the origins per overlay and route `/.well-known/webauthn` to it with a path rewrite. If 1.2 chose the fallback, add the call after sign-in. Verify with `curl` in production that the file is `application/json` and lists exactly `https://liverty-music.app` and `https://preview.liverty-music.app`, and that signing in still works.
+- [ ] 3.4 Patch the login image to call `signalCurrentUserDetails` after a passkey sign-in (design decision 8), build it and set its tag. Verify with a unit test in the patch per scenario of `components/infrastructure/fan/web/global/hosted-login` "A passkey sign-in keeps the passkey's name current", and with `curl` in production that `https://auth.liverty-music.app/.well-known/webauthn` answers 404 and that signing in still works.
 
 ## 4. backend: verification, change and the gates
 
@@ -33,13 +33,13 @@ Each code task lands its tests, one per scenario of the specs it names, marked w
 
 ## 5. frontend: the sheet, on preview
 
-- [ ] 5.1 `email-verification-sheet` with both steps, the errors, the resend countdown and the analytics events (design decisions 7, 8 and 10). `FreshSignInService` also takes the path to return to and accepts only paths of the app. Verify with one component test per scenario of its spec, and with a Storybook story per step and error in both languages.
+- [ ] 5.1 `email-verification-sheet` with both steps, the errors, the resend countdown and the analytics events (design decisions 7 and 10). `FreshSignInService` also takes the path to return to and accepts only paths of the app. Verify with one component test per scenario of its spec, and with a Storybook story per step and error in both languages.
 - [ ] 5.2 Open it after sign-up, before the post-signup sequence, and add `max_age` to the sign-up request (design decision 5). Verify with a unit test that the request carries it, and with "Right after sign-up" of the sheet's spec. Verify with Playwright on a local build: the scenarios of `components/infrastructure/fan/web/global/post-signup-dialog` "The email verification sheet comes before the post-signup sequence", and sign-up from a Concert page and from the Plan screen.
 - [ ] 5.3 Open it before a payment, in the plan list, the checkout, the lottery entry and the resale entry. Verify with one test per added scenario, and with Playwright on a local build for each of the four flows.
 - [ ] 5.4 Settings: the email row reads the User, and opens the sheet. Remove `/verify-email`, its strings and title, and every use of the token's email. Verify with one test per scenario of the changed Settings requirements, and that no source file reads `profile.email` or `emailVerified`.
 - [ ] 5.5 The E2E tests of `stories/verify-email-address` and `stories/change-email-address`, one per scenario.
-- [ ] 5.6 Set the three events to active in `docs/analytics/event-catalog.md` with a specification pull request, because the preview already sends them. Then publish the pre-release. Verify on preview, in Chrome, the sign-up with a code, a payment that stops for the code (up to the card form, without paying), and an address change with the passkey's new name.
-- [ ] 5.7 Owner: check on `https://preview.liverty-music.app` with an Android phone and approve: sign up, read the code in the mail app and come back, tap 「あとで」, verify from Settings, change the address, sign in with the new one.
+- [ ] 5.6 Set the three events to active in `docs/analytics/event-catalog.md` with a specification pull request, because the preview already sends them. Then publish the pre-release. Verify on preview, in Chrome, the sign-up with a code, a payment that stops for the code (up to the card form, without paying), and an address change, then a sign-in with the new address, after which the passkey shows it.
+- [ ] 5.7 Owner: check on `https://preview.liverty-music.app` with an Android phone and approve: sign up, read the code in the mail app and come back, tap 「あとで」, verify from Settings, change the address, sign in with the new one and check that the passkey shows it.
 - [ ] 5.8 Promote. Verify that the stable fan app serves the release and that the three events arrive in PostHog.
 
 ## 6. specification: remove the old RPCs
