@@ -60,6 +60,7 @@ An address also gets stuck. The identity exists as soon as the address is typed,
 - `components/infrastructure/fan/web/route/settings`: the email row verifies or changes the address
 - `components/infrastructure/fan/web/global/hosted-login`: a sign-up confirms the address before the passkey and can be continued; a passkey sign-in keeps the passkey's name current; the changed address is the sign-in name; no other origin may use the passkeys
 - `components/infrastructure/fan/web/global/i18n`: without the title of the removed screen
+- `components/infrastructure/fan/web/global/plan-list`, `components/infrastructure/fan/web/route/checkout`, `components/infrastructure/fan/web/route/new-lottery-entry`, `components/infrastructure/fan/web/route/new-resale-entry`: a fan whose email is not verified is asked for no card and led to Settings
 - `stories/verify-email-address` (also Purpose): verification during sign-up, and in Settings for an address that is not verified
 
 `FollowPlan.SetCustomerEmail`, `FollowPlan.GetByUserID`, `User.Get`, `User.GetByEmail` and `Email` are used as they are.

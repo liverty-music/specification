@@ -135,17 +135,3 @@ The app SHALL record one analytics event each time the sheet opens, is closed wi
 
 - **WHEN** a fan confirms a new address
 - **THEN** one event says an address was verified and that it was a changed one
-
-### Requirement: A payment with an unverified email leads to Settings
-
-When a fan whose email is not verified starts to pay for a plan, a checkout, a lottery entry or a resale application, the app SHALL ask for no card, SHALL say that the email address has to be verified first, and SHALL offer to open Settings, where the sheet verifies it.
-
-#### Scenario: Plan chosen before verifying
-
-- **WHEN** a fan whose email is not verified chooses HALL
-- **THEN** no card is asked for, and the app says that the address has to be verified and offers Settings
-
-#### Scenario: Checkout before verifying
-
-- **WHEN** a fan whose email is not verified reaches the card step of a checkout
-- **THEN** the app says that the address has to be verified, not that the sale has ended
