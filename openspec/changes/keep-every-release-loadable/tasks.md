@@ -21,4 +21,4 @@ Order: cloud-provisioning, then frontend, then specification.
 
 ## 3. specification: the Purpose of one spec
 
-- [ ] 3.1 Extend the Purpose of `fan/web/global/page-delivery` in the main spec: it also holds that the web servers of the four apps answer for the built files of every release, and when a release may roll out. A delta cannot change a Purpose. Verify with `openspec validate --specs --strict`
+- [x] 3.1 Extend the Purpose of `fan/web/global/page-delivery` in the main spec: it also holds that the web servers of the four apps answer for the built files of every release, and when a release may roll out. A delta cannot change a Purpose. Verify with `openspec validate --specs --strict`

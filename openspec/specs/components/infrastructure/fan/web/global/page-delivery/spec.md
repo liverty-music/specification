@@ -1,7 +1,7 @@
 # components/infrastructure/fan/web/global/page-delivery Specification
 
 ## Purpose
-How the fan web app's pages and built files reach the browser: where a page's Content Security Policy is declared, how scripts and styles are compressed, how large the start-up JavaScript and stylesheets may be, and which files the app needs to start. It also holds how long the web servers of the fan, admin, organizer and reception apps keep a connection and finish their requests behind the load balancer, and how fast an unhealthy one is stopped.
+How the fan web app's pages and built files reach the browser: where a page's Content Security Policy is declared, how scripts and styles are compressed, how large the start-up JavaScript and stylesheets may be, which files the app needs to start, and when the running app reloads for a file it cannot load. It also holds how the web servers of the fan, admin, organizer and reception apps behave: they answer for the built files of every release, keep a connection and finish their requests behind the load balancer, and are stopped when unhealthy. It holds when a release may roll out, too.
 
 ## Requirements
 
