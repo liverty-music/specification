@@ -29,9 +29,9 @@ Order: cloud-provisioning (section 1), backend (sections 2 and 3), frontend (sec
 
 - [ ] 5.1 Write the k6 scripts and the workflow `load-test.yml` as design.md decision 5 says, with the amounts and the duration as inputs of a manual start, and pin k6 in `.mise.toml`. Take the files of a first visit from the live page, not from a fixed list. Annotate the scripts with "Share of the launch traffic" and "First visits at the launch rate", in files the scenario check finds (`*.test.js`) and the unit test runner leaves out. Verify that a run with 1 call a second passes and that one with a threshold it cannot meet fails
 - [ ] 5.2 Run it by hand with 2 jobs of 25 calls a second for 1 minute, and verify in the load balancer's log (`httpRequest.remoteIp`) that the jobs had different addresses and that no call was refused with ResourceExhausted. If they shared one, stop and choose another sender before 5.3
-- [ ] 5.3 Find what gives way first, once, at 01:00 in Japan: send 50, then 100, then 200 calls a second for 2 minutes each, and stop at the first amount that fails. Verify afterwards that every Pod is ready and restarted 0 times and that a sign-in works. Record in design.md and in [cloud-provisioning#991](https://github.com/liverty-music/cloud-provisioning/issues/991) the amount, and the CPU of fan-api, fan-web and Cloud SQL and the database connections at that moment
+- [ ] 5.3 Find what gives way first, once, at 04:05 in Japan: send 50, then 100, then 200 calls a second for 2 minutes each, and stop at the first amount that fails. Verify afterwards that every Pod is ready and restarted 0 times and that a sign-in works. Record in design.md and in [cloud-provisioning#991](https://github.com/liverty-music/cloud-provisioning/issues/991) the amount, and the CPU of fan-api, fan-web and Cloud SQL and the database connections at that moment
 - [ ] 5.4 Run the nightly amounts 5 times for 10 minutes and record p95, failures and the spread in design.md. If production misses them, follow the order in decision 5, and add any size that must rise to the launch issue
-- [ ] 5.5 Turn on the schedule, and verify that the first scheduled run passes
+- [ ] 5.5 Turn on the schedule at 04:05 in Japan, and verify that the first scheduled run passes
 
 ## 6. specification: the delta of the change that waits for the launch
 
