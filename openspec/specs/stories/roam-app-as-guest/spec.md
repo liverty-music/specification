@@ -18,7 +18,7 @@ The system SHALL provide a global authentication lifecycle hook (`AuthHook`) tha
 
 #### Scenario: Public route is always allowed
 
-- **WHEN** a route has `data.auth === false` (e.g. Welcome, About, auth callback, legal pages)
+- **WHEN** a route has `data.auth === false` (e.g. Welcome, auth callback, legal pages)
 - **THEN** the system SHALL allow the route to load regardless of authentication or onboarding state
 
 #### Scenario: Guest navigates to an application route

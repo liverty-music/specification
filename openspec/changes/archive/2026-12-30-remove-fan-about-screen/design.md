@@ -29,6 +29,19 @@ No preview. The change removes one unlinked screen, and CI builds and runs the a
 
 No screen a fan can navigate to changes: nothing links to `/about`, and the not-found screen is unchanged. The owner approves the removal with this plan.
 
+### Found in implementation
+
+- `/consent` covered every test. In `e2e/prod-build/rendered-screens` its card has no padding of its own (`--card-padding: 0`, the rows pad themselves), so the one probe of the About card became two: the card's background and a row's padding.
+- Released as frontend v1.217.0 (liverty-music/frontend#1440). In production on 2026-12-30, `/about` shows the not-found screen with the link to the timetable, `/consent` renders, and neither writes a console error.
+
 ## Risks / Trade-offs
 
 - [`require-verified-email-before-payment` also modifies the Brand Expression Registry, and a MODIFIED requirement replaces the whole text] → This plan removes the About row from its delta. If that change archives first, this change's delta is rebuilt from the new main spec before its own archive (task 2.1).
+
+## Scenarios verified by hand
+
+These three scenarios of the Brand Expression Registry are rules for whoever edits the registry table, so no test can run them.
+
+- @spec-manual components/infrastructure/fan/web/global/i18n "Adding a new brand expression" -- reviewed in the plan PR of a change that adds a coined phrase
+- @spec-manual components/infrastructure/fan/web/global/i18n "Removing a graduated expression" -- reviewed in the plan PR of a change that models an expression as an entity
+- @spec-manual components/infrastructure/fan/web/global/i18n "Registry SHALL NOT include deprecated colloquial terms" -- reviewed in the plan PR of a change that edits the registry
