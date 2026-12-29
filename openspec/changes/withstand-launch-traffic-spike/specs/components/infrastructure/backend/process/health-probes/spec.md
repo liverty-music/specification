@@ -25,3 +25,17 @@ An API server's readiness check SHALL report not ready while the database cannot
 
 - **WHEN** a ready server's connections are all held for 20 seconds by queries the database is still working on
 - **THEN** every readiness check in that time reports ready
+
+#### Scenario: Database lost while every connection is in use
+
+- **WHEN** the database becomes unreachable while calls hold every connection of the server
+- **THEN** the readiness check reports not ready within 45 seconds
+
+### Requirement: Health checks add no database load
+
+However many readiness checks an API server receives at once, it SHALL run at most one database check at a time, using at most one database connection for health checks. It SHALL answer from a result at most 5 seconds old, or from the last result while no connection becomes free for the check. A slow or unreachable database SHALL NOT make health checks open more database connections.
+
+#### Scenario: Concurrent checks against a slow database
+
+- **WHEN** 10 readiness checks arrive within one second while each database check takes 8 seconds
+- **THEN** one database check runs, all 10 checks share its result, and the server holds no more database connections than before the checks

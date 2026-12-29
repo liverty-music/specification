@@ -36,6 +36,8 @@ No screen or fan action is added or changed, so no analytics event is needed.
 - `components/infrastructure/backend/process/health-probes`: a server whose database connections are all in use stays ready.
 - `components/infrastructure/backend/process/request-time-limits`: the longest wait for a database connection.
 - `components/infrastructure/fan/web/global/page-delivery`: files compressed in advance, and the first visits one instance serves.
+- `components/usecase/user/delete`: a busy database during the wait counts as a removal that has not ended. Its longest requirement is split into four, with no other change in behavior.
+- `components/infrastructure/fan/web/route/my-artists`: the one retry of a failed unfollow, which the app has today without a spec.
 - `components/infrastructure/fan/web/global/app-shell`: a read that failed with Unavailable is sent again once, after a random wait; a call that changes something is not.
 
 ## Impact

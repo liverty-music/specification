@@ -76,7 +76,7 @@ Google's SRE book gives the same advice: keep queues short "which results in the
 
 - *Alternative: mark the reads in the proto with `idempotency_level = NO_SIDE_EFFECTS`.* The option also makes the servers accept these calls over HTTP GET, which nobody asked for. The names follow the `rpc-design` rule, and a method with any other name is not resent, so a mistake is on the safe side.
 
-**My Artists.** `my-artists-route.ts` sends a failed `Unfollow` and `SetHype` again at once, on top of the interceptor: up to 8 calls today. Its spec asks for one retry of a hype level, and both calls set a state, so they are safe to repeat. The screen keeps its one retry and takes the interceptor's random wait. A search of the app on 2026-12-29 found no other retry of a call.
+**My Artists.** `my-artists-route.ts` sends a failed `Unfollow` and `SetHype` again at once, on top of the interceptor: up to 8 calls today. Both calls set a state, so they are safe to repeat. The screen keeps its one retry, sent after the same random wait as a read instead of at once: its living spec asks for the retry of a hype level, and this change's delta adds the one of an unfollow. A search of the app on 2026-12-29 found no other retry of a call.
 
 A 429 without a Connect body, which Cloud Armor will send once it enforces its limit, also reads as Unavailable in Connect-ES. One attempt more is acceptable there.
 
@@ -118,7 +118,7 @@ The change alters no screen, no stored data and no sign-in rule, and going back 
 
 - **Many fans of one mobile carrier can share an address.** The limits then count them together, and production is reachable over IPv4 only. → Better than today, when all fans share one. The launch issue has a step to read the number of refused calls per limit before and after the launch, and to raise a limit that refuses fans.
 - **Calls fail after 3 seconds that would have succeeded after 10.** → Under a lasting overload the number of answered calls is the same (422 against 434 in the test), and the app tries once more.
-- **An unreachable database is noticed later while every connection is in use.** → The calls that hold the connections end after at most 30 seconds, and the next check then has to connect and fails. An idle server notices as fast as today.
+- **An unreachable database is noticed later while every connection is in use.** → The calls that hold the connections end after at most 30 seconds, and the next check then has to connect and fails within its 10 seconds, so 45 seconds at most. An idle server notices as fast as today.
 - **A write that meets a glitch now shows an error where the app used to resend it.** → The fan can repeat it. The change may already have been made, which only the fan's next look at the screen shows; that was so before, too, when the last attempt failed.
 - **A glitch longer than 2 seconds now shows an error where a third or fourth attempt might have helped.** → Today's attempts end after 1.4 seconds, so this case does not get worse.
 - **A nightly test fails for reasons of the runner.** → The thresholds are far from the measured values for the web server (500 ms against 4 ms). For the API, run it 5 times before turning on the schedule and record the spread here.
