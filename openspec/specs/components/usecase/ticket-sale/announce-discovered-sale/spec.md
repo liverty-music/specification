@@ -23,7 +23,7 @@ AnnounceDiscoveredSale SHALL run for each discovered sale that TicketSale.Upsert
 
 ### Requirement: The audience is the fans tracking the sale's events
 
-AnnounceDiscoveredSale SHALL announce the sale to exactly the fans returned by TicketJourney.ListUserIDsTrackingEvents for the events the sale names, and to nobody else. When the sale is series-wide it SHALL announce to exactly the fans returned by TicketJourney.ListUserIDsTrackingSeries for the sale's series. A sale that names no event and is not series-wide is for no event, and SHALL be announced to nobody. When the list is empty it SHALL succeed without announcing. A fan whose profile cannot be read SHALL be skipped and the others SHALL still be announced to.
+AnnounceDiscoveredSale SHALL announce the sale to exactly the fans returned by TicketJourney.ListUserIDsTrackingEvents for the events the sale names, and to nobody else. When the sale is series-wide it SHALL announce to exactly the fans returned by TicketJourney.ListUserIDsTrackingSeries for the sale's series. A sale that names no event and is not series-wide is for no event, and SHALL be announced to nobody. When the list is empty it SHALL succeed without announcing.
 
 #### Scenario: Tracking fan
 - **WHEN** the sale is series-wide and ListUserIDsTrackingSeries returns a fan for the series
@@ -45,6 +45,10 @@ AnnounceDiscoveredSale SHALL announce the sale to exactly the fans returned by T
 - **WHEN** the list of fans for the sale returns no fan
 - **THEN** nothing is announced and AnnounceDiscoveredSale succeeds
 
+### Requirement: A fan with an unreadable profile is skipped in the announcement
+
+A fan whose profile cannot be read SHALL be skipped by AnnounceDiscoveredSale and the others SHALL still be announced to.
+
 #### Scenario: Profile unreadable
 - **WHEN** one of two tracking fans' profile cannot be read
 - **THEN** the other fan still receives the announcement
@@ -59,19 +63,23 @@ AnnounceDiscoveredSale SHALL send the announcement as soon as it runs, whatever 
 
 ### Requirement: One ticket sale announcement notification requested per recipient
 
-For each recipient AnnounceDiscoveredSale SHALL start NotificationUseCase.Deliver with one notification of type ticket_sale_announcement whose subject is the TicketSale and that recipient's linked event, named after the recipient and the TicketSale, so a recipient is notified of a sale once: a repeated run for the same sale starts nothing new for a recipient already started. Deliver records and delivers each notification on its own, and whether it reaches the recipient's devices does not change the result. When a recipient's notification cannot be started, AnnounceDiscoveredSale SHALL fail so it runs again; the recipients already started are not started again. The story stories/hear-about-a-new-ticket-sale covers the whole flow from discovery to the fan's device.
+For each recipient AnnounceDiscoveredSale SHALL start NotificationUseCase.Deliver with one notification of type ticket_sale_announcement whose subject is the TicketSale and that recipient's linked event, named after the recipient and the TicketSale, so a recipient is notified of a sale once: a repeated run for the same sale starts nothing new for a recipient already started. The story stories/hear-about-a-new-ticket-sale covers the whole flow from discovery to the fan's device.
 
 #### Scenario: Two recipients
 - **WHEN** two fans track events the sale is for
 - **THEN** one ticket_sale_announcement notification is started for each of them
 
-#### Scenario: Request fails
-- **WHEN** the notification for the second of three recipients cannot be started
-- **THEN** the third recipient's notification is not started, AnnounceDiscoveredSale fails, and when it runs again the second and third recipients are notified and the first is not notified again
-
 #### Scenario: Same sale announced twice
 - **WHEN** AnnounceDiscoveredSale runs twice for the same sale and the same recipient
 - **THEN** the recipient is notified once
+
+### Requirement: A notification that cannot be started makes the announcement run again
+
+NotificationUseCase.Deliver records and delivers each ticket_sale_announcement notification on its own, and whether it reaches the recipient's devices does not change the result. When a recipient's notification cannot be started, AnnounceDiscoveredSale SHALL fail so it runs again; the recipients already started are not started again.
+
+#### Scenario: Request fails
+- **WHEN** the notification for the second of three recipients cannot be started
+- **THEN** the third recipient's notification is not started, AnnounceDiscoveredSale fails, and when it runs again the second and third recipients are notified and the first is not notified again
 
 ### Requirement: The announcement names the sale and the tour
 
@@ -87,8 +95,16 @@ Each recipient's announcement SHALL be the message the Notification entity rende
 
 ### Requirement: The announcement opens the recipient's tracked event
 
-Each recipient's announcement SHALL link to that recipient's linked event as the Notification entity renders it, as returned by the list of fans for the sale (TicketJourney.ListUserIDsTrackingEvents, or ListUserIDsTrackingSeries when the sale is series-wide) (the event's entry on the timetable for a discovered concert, which has no concert page), so that tapping it opens that event's detail sheet. The link and the grouping tag do not depend on the language. Repeated deliveries of the same sale's announcement SHALL replace each other on the device.
+Each recipient's announcement SHALL link to that recipient's linked event as the Notification entity renders it, as returned by the list of fans for the sale (TicketJourney.ListUserIDsTrackingEvents, or ListUserIDsTrackingSeries when the sale is series-wide) (the event's entry on the timetable for a discovered concert, which has no concert page), so that tapping it opens that event's detail sheet.
 
 #### Scenario: Two fans tracking different shows
 - **WHEN** fan A tracks the series' Osaka event and fan B tracks its Tokyo event
 - **THEN** fan A's announcement opens the Osaka event and fan B's opens the Tokyo event
+
+### Requirement: Repeated deliveries of a sale's announcement replace each other
+
+The link and the grouping tag of a sale's announcement do not depend on the language. Repeated deliveries of the same sale's announcement SHALL replace each other on the device.
+
+#### Scenario: Announcement delivered twice
+- **WHEN** the same sale's announcement is delivered twice to a recipient's device
+- **THEN** the second delivery replaces the first on the device

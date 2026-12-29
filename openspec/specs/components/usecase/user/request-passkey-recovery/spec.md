@@ -5,19 +5,27 @@ UserUseCase.RequestPasskeyRecovery lets a person who cannot sign in ask for a pa
 
 ## Requirements
 
+### Requirement: RequestPasskeyRecovery answers the same for any address
+
+RequestPasskeyRecovery SHALL take an email address and SHALL succeed in the same way whether or not the address belongs to a User. Neither the answer nor its timing SHALL depend on the read of the User.
+
+#### Scenario: Address with no account
+
+- **WHEN** RequestPasskeyRecovery runs for an address no User has
+- **THEN** the call succeeds exactly as for a User's address and nothing is started
+
 ### Requirement: A recovery link is started for the matching User only
 
-RequestPasskeyRecovery SHALL take an email address and SHALL succeed in the same way whether or not the address belongs to a User. After it has answered, it SHALL read the User with User.GetByEmail; when one is found it SHALL start UserUseCase.SendPasskeyRecoveryLink for that User, and when none is found it SHALL start nothing. The business key of the started work SHALL be the request itself: each request within the limits starts one SendPasskeyRecoveryLink. Neither the answer nor its timing SHALL depend on the read. A failure to read or to start SHALL be logged and SHALL NOT fail the call.
+After it has answered, RequestPasskeyRecovery SHALL read the User with User.GetByEmail; when one is found it SHALL start UserUseCase.SendPasskeyRecoveryLink for that User, and when none is found it SHALL start nothing. The business key of the started work SHALL be the request itself: each request within the limits starts one SendPasskeyRecoveryLink.
 
 #### Scenario: Address of a fan account
 
 - **WHEN** RequestPasskeyRecovery runs for the email of a User
 - **THEN** the call succeeds and SendPasskeyRecoveryLink is started for that User
 
-#### Scenario: Address with no account
+### Requirement: A failed read or start does not fail the recovery request
 
-- **WHEN** RequestPasskeyRecovery runs for an address no User has
-- **THEN** the call succeeds exactly as for a User's address and nothing is started
+A failure of RequestPasskeyRecovery to read the User or to start SendPasskeyRecoveryLink SHALL be logged and SHALL NOT fail the call.
 
 #### Scenario: Store unavailable
 

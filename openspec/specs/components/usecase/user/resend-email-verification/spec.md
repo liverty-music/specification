@@ -26,7 +26,7 @@ After the caller is resolved, each request SHALL count toward a limit of 3 per r
 
 ### Requirement: Each allowed request starts one fresh verification email
 
-ResendEmailVerification SHALL resolve the caller as UserUseCase.ResolveCaller does, with the same failures. It SHALL then start UserUseCase.ReissueEmailVerification for the caller's User and succeed; sending the code is ReissueEmailVerification's part. The business key of the started work SHALL be the request itself: each request within the limit starts one ReissueEmailVerification, and a second request starts a second one. When ReissueEmailVerification cannot be started, the call SHALL fail with Unavailable and SHALL still count toward the limit.
+ResendEmailVerification SHALL resolve the caller as UserUseCase.ResolveCaller does, with the same failures. It SHALL then start UserUseCase.ReissueEmailVerification for the caller's User and succeed; sending the code is ReissueEmailVerification's part. The business key of the started work SHALL be the request itself: each request within the limit starts one ReissueEmailVerification, and a second request starts a second one.
 
 #### Scenario: Caller resends their own email
 - **WHEN** a signed-in caller requests a resend for their own unverified account
@@ -36,13 +36,17 @@ ResendEmailVerification SHALL resolve the caller as UserUseCase.ResolveCaller do
 - **WHEN** the caller's address is already verified
 - **THEN** the call succeeds and ReissueEmailVerification is started
 
+#### Scenario: Email verification not configured
+- **WHEN** a signed-in caller requests a resend while email verification is not configured
+- **THEN** the call succeeds as for any resend request, and no email is sent
+
 #### Scenario: Two requests
 - **WHEN** a caller makes 2 requests within 10 minutes
 - **THEN** ReissueEmailVerification is started twice for the caller's User
 
-#### Scenario: Email verification not configured
-- **WHEN** a signed-in caller requests a resend while email verification is not configured
-- **THEN** the call succeeds as for any resend request, and no email is sent
+### Requirement: A resend that cannot be started still counts toward the limit
+
+When ReissueEmailVerification cannot be started, the ResendEmailVerification call SHALL fail with Unavailable and SHALL still count toward the limit.
 
 #### Scenario: Work cannot be started
 - **WHEN** ReissueEmailVerification cannot be started
