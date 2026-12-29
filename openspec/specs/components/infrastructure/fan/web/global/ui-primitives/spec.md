@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The small shared building blocks every screen uses: the loading spinner, icons, and the placeholder shown for empty, loading and error states.
+The small shared building blocks every screen uses: the loading indicator, buttons, cards, list rows, dialogs, skeletons and what an empty or failed screen shows.
 
 ## Requirements
 
