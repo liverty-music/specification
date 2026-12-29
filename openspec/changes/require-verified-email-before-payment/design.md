@@ -122,7 +122,7 @@ After a sign-up a marker on the device (as the one of the post-signup dialog) op
 
 ### 8. The hosted login renames passkeys at each sign-in
 
-A passkey keeps the name it was registered with. After a passkey sign-in, and before it returns to the app, the patched login image calls `PublicKeyCredential.signalCurrentUserDetails` with its own host as the RP ID, the user id as `userId` (base64url; it is the `userHandle` Zitadel registered), the sign-in name as `name` and the identity's display name. `sendPasskey` returns these from the session it verified, and `LoginPasskey` makes the call before it follows the redirect. A browser without the method, or one that refuses the call, changes nothing for the sign-in. Chrome 132 and Safari 26 have the method; Safari was not tested.
+A passkey keeps the name it was registered with. After a passkey sign-in, and before it returns to the app, the patched login image calls `PublicKeyCredential.signalCurrentUserDetails` with its own host as the RP ID, the user id as `userId` (base64url; it is the `userHandle` Zitadel registered), the sign-in name as `name` and the identity's display name. `sendPasskey` returns these from the session it verified, and `LoginPasskey` makes the call before it follows the redirect. A browser without the method, one that refuses the call, or one that does not answer within a second changes nothing for the sign-in. In production on 2026-12-29 (login image `v4.23.2-lm.ea1159f3d156`), a passkey sign-in of a throwaway account with a virtual authenticator made the call with these values, it resolved, and the sign-in returned to the app. Chrome 132 and Safari 26 have the method; Safari was not tested.
 
 Why at the hosted login, and at every sign-in:
 
