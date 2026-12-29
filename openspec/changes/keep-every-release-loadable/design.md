@@ -179,7 +179,7 @@ Measured on 2026-12-29 by extracting `/srv/assets` from the production images an
 - **D4.** `scripts/publish-assets.ts` creates objects through the Cloud Storage JSON API with `ifGenerationMatch=0`, so an upload never replaces a file, and loads every file from `https://cdn.liverty-music.app` afterwards. A name that already holds other content is found there.
 - **D9.** `hog` also takes a release from the git checkout it runs in, so the build runs it outside the checkout. The image build never saw one (`.git` is not in its context), a local build with the key would have.
 - **Rollout check.** `scripts/check-rollout.ts` replaces the shell loop of "Wait until production serves the release". It goes on until 30 rounds in a row serve the new release and fails on any page or file that could not be used.
-- **The first rollout.** A page of the previous release names `/start-guard.js` and `/config-prefetch.js`, which the new servers do not have and answer with the page. It lasts as long as that rollout, which 2.7 releases without an active session.
+- **The first rollout.** A page of the previous release names `/start-guard.js` and `/config-prefetch.js` at the root. A new server without them would answer with the page, and a failing entry script would leave a blank screen without a reload. This release therefore ships both at the root as well; 2.7a removes them once it is served.
 
 ### Verified before the merge (frontend)
 
