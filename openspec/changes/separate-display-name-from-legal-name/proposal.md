@@ -12,6 +12,7 @@ The names that exist today get in the way. Sign-up demands a first and a last na
 - **Sign-up asks for the email address only.** The first-name and last-name fields go away.
 - **Passkeys** carry the email address and no second name.
 - **BREAKING**: `User.name` is removed from the API and the database. No value is lost: every stored one is empty.
+- **The names typed at sign-up are kept.** The first and last name that existing fans typed move from the identity provider to their full name, unless they already gave one. Only then are they overwritten at the identity provider.
 - **Dispute evidence** names the User by the full name instead of `User.name`.
 - **The admin console's Users screen** shows the display name, and names a User by email address before deleting.
 - **The Privacy Policy** lists the display name and says where it appears.

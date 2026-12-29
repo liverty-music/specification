@@ -37,8 +37,10 @@ Each code task lands its tests, one per scenario of the specs it names, marked w
 
 ## 5. The names already stored
 
-- [ ] 5.1 Owner: in the Zitadel Console, set the given name, the family name and the display name of every person in the product organization to `Fan` (design decision 6). Verify that signing in with an existing passkey still works.
-- [ ] 5.2 backend: after a read-only query that shows no non-empty `users.name`, drop the column with the migration of design decision 4, step 3, and merge. Verify with a migration test that it fails while a row holds a value and passes otherwise, and read-only in production that the column is gone and the APIs answer.
+- [ ] 5.1 backend: write the one-time program of design decision 6, with its copy and overwrite runs. Verify with tests for each rule (no full name, a full name already given, Latin letters, blank name, second run, an identity without a User), that no name appears in its output, and against a local Zitadel v4.23.2 container that a machine user with `ORG_USER_MANAGER` may read and update the profile.
+- [ ] 5.2 backend: after 3.3 is live, do the copy run in production. Verify with a read-only query that counts only: every User whose identity holds a usable name has a full name, and the full names that existed before are unchanged.
+- [ ] 5.3 backend: report the counts to the owner and ask for the approval of the overwrite run; then do it. Verify that every identity whose User has a full name holds `Fan` in the three fields, that signing in with an existing passkey still works, and remove the program.
+- [ ] 5.4 backend: after a read-only query that shows no non-empty `users.name`, drop the column with the migration of design decision 4, step 3, and merge. Verify with a migration test that it fails while a row holds a value and passes otherwise, and read-only in production that the column is gone and the APIs answer.
 
 ## 6. specification: Purposes and documents
 

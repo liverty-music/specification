@@ -93,11 +93,26 @@ Where `require-verified-email-before-payment` calls `signalCurrentUserDetails`, 
 
 *Alternatives.* The email as Zitadel's display name: a copy that every email change would have to update, and the standard asks for an empty string. Asking for a display name at sign-up: one more field in the step where fans drop out, before they have anything to put the name on.
 
-### 6. The names already in Zitadel
+### 6. The names already in Zitadel move to the full name
 
-The people who signed up typed something into 「姓」 and 「名」. That is not in our database and was not read for this plan. The owner overwrites the three fields of each fan identity with `Fan` in the Zitadel Console, by hand: it is a one-time action on about 10 identities. No value is copied into a display name, because it was asked for as a first and a last name and a display name is public; and none into a full name, because the fan confirms that at a purchase.
+The people who signed up typed their names into 「姓」 and 「名」. Only Zitadel holds them, so they are moved before the fields are overwritten with `Fan`. They become the User's **full name**: they were asked for as a first and a last name, which is what a full name is. They do not become a display name, because that one is public and the fan did not choose to publish them.
+
+- **A User without a full name** gets `<family name> <given name>`, as in `山田 花子`; when both are written in Latin letters, `<given name> <family name>`.
+- **A User who already has a full name keeps it.** They gave it later, for their tickets. In production 3 of 10 Users have one.
+- **A name that breaks the full name rule** (blank, or over 200 characters) is not moved, and its identity is not overwritten.
+
+The fan still confirms the name before it is used: checkout, the lottery entry and the resale entry open with it filled in, and Settings shows it and lets the fan change it. The full name and the phone number are stored independently, so a full name without a phone number is valid.
+
+A one-time backend program does it with the backend's own Zitadel machine user (`ORG_USER_MANAGER` on the product organization), which already reads identities. It has two separate runs, so that the copy is checked before anything is destroyed:
+
+1. **Copy**: writes the full name only where it is absent (`WHERE full_name IS NULL`).
+2. **Overwrite**: sets the three name fields to `Fan`, only for an identity whose User has a full name. The owner approves this run, because it cannot be undone from the current profile.
+
+Both runs can be repeated, and print counts and User ids, never a name. They run after the new login image is live, so that no further name is typed in between. The program is deleted afterwards. An identity without a User has nowhere to move its name to; it is counted, left as it is and reported to the owner.
 
 Zitadel keeps its history as events, so the old values stay in its event store until the identity is deleted.
+
+*Alternative.* The owner overwrites the fields by hand in the Console: the names would be lost, or copied by hand into a database that people only read.
 
 ### 7. In the fan app
 
@@ -133,10 +148,11 @@ Emitted by the frontend. None carries the name.
 - [A fan sets a legal name or an offensive one as display name] → The sheet says that it is public and need not be the real name. Only the fan's own images show it, so the fan is the one who posts it.
 - [The login image goes live before the E2E sign-up helper is updated] → The production E2E sign-up test fails in between. The helper is the first frontend task and needs no release; no fan is affected.
 - [Every Zitadel upgrade must rebase two patches instead of one] → The build fails when a patch does not apply, and `register.test.ts` covers the fixed values.
+- [What someone typed at sign-up is not their legal name] → It is only filled in for them: every purchase shows it before use, and Settings changes it.
 - [After `name` is dropped the previous backend release cannot run] → The drop is the last step, after the fan app's promotion.
 
 ## Migration Plan
 
-Proto Release → backend (first migration, then release) → hosted login image → fan app on preview, then promoted → the profiles in Zitadel → second migration.
+Proto Release → backend (first migration, then release) → hosted login image → fan app on preview, then promoted → the names in Zitadel copied to the full name, then overwritten → second migration.
 
 Rollback: until the second migration every release can go back to the previous one. A display name already stored is then not shown and not lost.
