@@ -2,7 +2,7 @@
 
 ### Requirement: The background search records how it ended
 
-The background search SHALL set the status when it ends, unless a failed check read ends it:
+The background search SHALL set the status when it ends, unless a failed check read or a replaced search ends it:
 - **failed** when Concert.Search, or a read an attempt makes after its check and before that call, fails with an error other than Unavailable or DeadlineExceeded; when CreateFromDiscovered cannot be started; or when no further attempt may call Concert.Search within 20 hours of the search time because it keeps failing with those or was not called;
 - **completed** otherwise.
 

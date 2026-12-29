@@ -40,9 +40,9 @@ Each action on guest state SHALL have the effect, and come from the origin, that
 
 | Action                 | Effect                                                  | Origin                 |
 |------------------------|-----------------------------------------------------------|-------------------------|
-| Follow an artist       | Append `{ artist, hype, hypeSetBy }` to follows (skip if exists) | the discovery page      |
+| Follow an artist       | Append `{ artist, hype, hypeSetBy }` to follows (skip if exists) | the discovery page or a concert page |
 | Unfollow an artist     | Remove entry by artistId                                | the followed-artists page |
-| Set home area          | Set home ISO-3166-2 code                                | the area selector (modal) |
+| Set home area          | Set home ISO-3166-2 code                                | the area selector, also in Settings |
 | Clear all guest data   | Reset follows to `[]` and home to `null`                | the merge of a sign-up or a sign-in, or sign-out |
 
 ### Requirement: Event-Driven Auth-Boundary Transitions
@@ -67,7 +67,7 @@ completes.
   lost when a returning user signs in
 - **AND** the follow store SHALL migrate guest follows and hype to the backend
   using idempotent calls now that a user id exists (a no-op when the queue is
-  empty; the per-account receipt guards against double-migration)
+  empty)
 - **AND** the follow store SHALL clear its own guest localStorage on success
 - **AND** follow migration SHALL be best-effort (a failed item SHALL be logged
   and SHALL NOT block the remaining items)
@@ -100,7 +100,7 @@ exists, reading hype and who set it from the unified `guest.followedArtists` ent
 - **WHEN** Passkey authentication completes successfully
 - **AND** `guest.followedArtists` contains entries whose hype the guest set (`hypeSetBy === 'fan'`)
 - **THEN** the system SHALL call `FollowService.SetHype` for each such artist as part of the merge sequence, including an entry the guest set to `DEFAULT_HYPE`
-- **AND** hype merge SHALL occur after artist follow calls complete
+- **AND** an artist's hype call SHALL occur after that artist's follow call succeeds
 
 #### Scenario: Successful data merge
 
@@ -181,7 +181,8 @@ follow store SHALL clear `guest.followedArtists` as part of this cleanup. Partia
 - **AND** the system SHALL still mark onboarding complete (`onboardingComplete`)
 - **AND** the artists whose migration fully succeeded SHALL be removed from
   `guest.followedArtists` in one write after the loop, so only the failed items
-  remain in localStorage for boot reconciliation to retry idempotently on the
+  (not those "Guest follows beyond the account's limit are not carried over"
+  drops) remain in localStorage for boot reconciliation to retry idempotently on the
   next authenticated start
 
 ## ADDED Requirements
@@ -189,7 +190,7 @@ follow store SHALL clear `guest.followedArtists` as part of this cleanup. Partia
 ### Requirement: Guest data is removed after a merge and at sign-out, never on Welcome
 
 The app SHALL remove a guest's follows and home area from the device once they are
-merged into an account, and whatever is left of them at sign-out. Opening Welcome, tapping [Get Started] and starting
+merged into an account, and whatever is left of them at sign-out, or when another account signs in over a lapsed session. Opening Welcome, tapping [Get Started] and starting
 sign-up or sign-in SHALL NOT remove any guest data: the guest who signs in from
 Welcome keeps their follows, which are merged into the account.
 
@@ -236,7 +237,7 @@ Guest state SHALL be a simple data bag of what a guest chose before signing in (
 
 ### Requirement: A home area left by a failed sign-in is settled at the next start
 
-When a fan is signed in and the device still holds the home area they chose as a guest, the next start of the app SHALL create a missing account with that home area and SHALL leave the home area of an existing account unchanged. Once the account is loaded, the app SHALL remove the home area from the device.
+When a fan is signed in and the device still holds the home area they chose as a guest, the next start of the app SHALL create a missing account with that home area and SHALL leave the home area of an existing account unchanged. Once the account is loaded, the app SHALL remove the home area from the device. No guest-merge receipt decides this.
 
 #### Scenario: Account created at the next start
 

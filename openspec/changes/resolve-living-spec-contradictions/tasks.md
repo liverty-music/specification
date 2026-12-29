@@ -28,3 +28,7 @@
 - [ ] 6.1 Merge `origin/main`. Verify no open change modifies a requirement this change modifies, removes or renames (design.md D4), and that `openspec validate --strict` passes
 - [x] 6.2 Edit the Purpose of `components/entity/card-authorization/create` (one card authorization for each Checkout, a new one for each call for an entry) and add `UserUseCase_Get` to the diagram of `stories/sign-up-or-sign-in`. Verify `scripts/check-diagrams.py` passes
 - [x] 6.3 Verify `scripts/check-scenario-coverage.py resolve-living-spec-contradictions` reports every scenario covered at `origin/main` of both repositories
+
+## 7. frontend: verification findings
+
+- [ ] 7.1 Make the `@spec` tests assert their scenarios: `ui-primitives` "Cards on different screens" renders the prompt card beside another card (12 px corners, the same fill and border except the brand gradient line); "Returning fan signs in on a new device" also checks that no home area is asked for; "Sign out and back in" also checks the fan's follows; "Registration Callback API Failure" also covers FailedPrecondition and that `Create` is called again on a later start. Verify each passes and fails against a broken copy of the behavior

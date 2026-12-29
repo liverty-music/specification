@@ -26,7 +26,7 @@ A bottom sheet SHALL enter by moving up from below the bottom edge of the screen
 ## ADDED Requirements
 
 ### Requirement: A bottom sheet closes by its dismiss scroll
-Dismissing a `<bottom-sheet>` SHALL be performed by scrolling its scroll container to the closed snap stop; the popover SHALL be hidden (`hidePopover()`) only after the observer confirms the sheet has left the viewport, so the dismiss scroll itself is the (native, momentum-driven, interruptible) close animation.
+Dismissing a `<bottom-sheet>` SHALL be performed by scrolling its scroll container to the closed snap stop; the popover SHALL be hidden (`hidePopover()`) only after that scroll has ended or, after a swipe, the observer confirms the sheet has left the viewport, so the dismiss scroll itself is the (native, momentum-driven, interruptible) close animation.
 
 #### Scenario: Background interactive during the close animation
 - **WHEN** the user dismisses the sheet and the close scroll begins
@@ -44,7 +44,7 @@ Dismissing a `<bottom-sheet>` SHALL be performed by scrolling its scroll contain
 #### Scenario: The close is the dismiss scroll
 - **WHEN** the sheet is dismissed by any mechanism (swipe, tap-outside, ESC, Android back, programmatic)
 - **THEN** the visible close SHALL be the scroll of `.scroll-area` to the closed snap stop, coupled with the scroll-driven backdrop fade
-- **AND** `hidePopover()` SHALL be called only after the `IntersectionObserver` confirms the sheet body has left the viewport, so the slide-out is fully visible
+- **AND** `hidePopover()` SHALL be called only once the sheet is off screen (the `IntersectionObserver` after a swipe; otherwise the dismiss scroll ending at the closed stop, or staying quiet for 1.5 s), so the slide-out is fully visible
 - **AND** the CE SHALL NOT rely on a fixed-duration opacity/`overlay allow-discrete` fade decoupled from the scroll to perform the close
 
 #### Scenario: Gesture-coupled backdrop fade
@@ -55,7 +55,7 @@ Dismissing a `<bottom-sheet>` SHALL be performed by scrolling its scroll contain
 
 #### Scenario: The dismiss scroll is smooth unless motion is reduced
 - **WHEN** `prefers-reduced-motion: reduce` is NOT active
-- **THEN** the dismiss scroll SHALL use `scroll-behavior: smooth` for the slide-out
+- **THEN** the dismiss scroll SHALL scroll smoothly for the slide-out
 - **WHEN** `prefers-reduced-motion: reduce` is active
 - **THEN** the close SHALL resolve instantly (jump-scroll), with no smooth animation
 
