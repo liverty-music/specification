@@ -15,11 +15,11 @@ The size of the spike this change prepares for is an assumption the owner confir
 
 - Every API takes the caller's address from the right place in `X-Forwarded-For`, for every limit and for the access log.
 - A call waits at most 3 seconds for a database connection, then fails with Unavailable. An API server whose connections are all in use stays ready.
-- The fan app sends a call that failed with Unavailable again once, after a random wait.
+- The fan app sends a call that only reads and failed with Unavailable again once, after a random wait. It no longer resends a call that changes something, which may have taken effect before it failed; the fan sees the error and decides.
 - The build compresses every text file whose content is the same for each request, not only those under `/assets/`.
 - A load test of the fan API and one of the fan web server run every night, against the production images with production's CPU, memory and connection limits, and fail when an instance no longer carries its share of the spike.
 
-Not in this change: the database tier, the number of instances, autoscaling and Cloud Armor. They add fixed cost and wait until a few days before the launch; one cloud-provisioning issue lists them in order.
+Not in this change: the database tier, the number of instances, autoscaling and Cloud Armor. They add fixed cost and wait until a few days before the launch; [cloud-provisioning#991](https://github.com/liverty-music/cloud-provisioning/issues/991) lists them in order.
 
 No screen or fan action is added or changed, so no analytics event is needed.
 
@@ -36,10 +36,10 @@ No screen or fan action is added or changed, so no analytics event is needed.
 - `components/infrastructure/backend/process/health-probes`: a server whose database connections are all in use stays ready.
 - `components/infrastructure/backend/process/request-time-limits`: the longest wait for a database connection.
 - `components/infrastructure/fan/web/global/page-delivery`: files compressed in advance, and the first visits one instance serves.
-- `components/infrastructure/fan/web/global/app-shell`: a call that failed with Unavailable is sent again once, after a random wait.
+- `components/infrastructure/fan/web/global/app-shell`: a read that failed with Unavailable is sent again once, after a random wait; a call that changes something is not.
 
 ## Impact
 
 - backend: `internal/infrastructure/server/ratelimit`, `internal/infrastructure/database/rdb`, the API wiring, a nightly workflow; the access log of `pannpers/go-logging`.
-- frontend: `scripts/precompress.ts`, `src/services/connect-error-router.ts`, a nightly workflow.
+- frontend: `scripts/precompress.ts`, `src/services/connect-error-router.ts`, the retry of `my-artists-route.ts`, a nightly workflow.
 - No proto change, no migration, no Pulumi change.

@@ -38,8 +38,8 @@ That all callers share these limits follows from the code and the documentation;
 
 **Non-Goals:**
 
-- Database tier, instance counts, autoscaling and Cloud Armor. A cloud-provisioning issue lists them for the days before the launch.
-- A load test of production. A single machine is one client address and would meet the limit of 30 calls a second. The issue has this step, with the setting to raise for it.
+- Database tier, instance counts, autoscaling and Cloud Armor. [cloud-provisioning#991](https://github.com/liverty-music/cloud-provisioning/issues/991) lists them for the days before the launch; "the launch issue" below means it.
+- A load test of production. A single machine is one client address and would meet the limit of 30 calls a second. The launch issue has this step, with the setting to raise for it.
 - Caching pages in the edge cache. The owner decided on 2026-12-10 that a release must show on the next load.
 
 ## Decisions
@@ -57,6 +57,8 @@ The access log takes its `remote_addr` in `pannpers/go-logging`, which uses the 
 
 The readiness check fails because it stands in a queue that has no end. So the queue gets an end, and the readiness check stays as it is. `TracedPool` gets one way to acquire a connection, which waits at most 3 seconds; `Query`, `QueryRow`, `Exec`, `Begin` and the two repositories that go through `Raw()` for an API call (`catalog_artist_read.go`, `catalog_artist_repo.go`) use it. `Ping` waits without this limit: callers ahead of it leave after at most 3 seconds, so it gets a connection well within its 10 seconds. `Raw()` stays for the workflow engine.
 
+`ProcessClient.Await`, which reads a workflow's result again and again until its own time is over (5 seconds for an account deletion), treats a refused wait as a result that is not there yet and reads again at its next poll. Otherwise a deletion that is under way would be reported as failed.
+
 - **3 seconds:** longer than a passing burst, shorter than the 10 seconds of the readiness check by a wide margin. The API wiring sets it; the workflow worker and jobs set none.
 - **Unavailable, not ResourceExhausted:** screens show ResourceExhausted as a limit the fan reached ("too many attempts"). Unavailable is also what the 5xx alert at the load balancer counts, so an admin learns of the overload.
 - *Alternative: a connection of its own for the readiness check.* It hides the queue from the readiness check but leaves fans waiting 30 seconds for a failure, and takes one more of the database's few connections per server.
@@ -64,9 +66,15 @@ The readiness check fails because it stands in a queue that has no end. So the q
 
 Google's SRE book gives the same advice: keep queues short "which results in the server rejecting requests early" ([Addressing Cascading Failures](https://sre.google/sre-book/addressing-cascading-failures/)).
 
-### 3. One second attempt, after 0.5 to 2 seconds
+### 3. One second attempt for reads, none for writes
 
-`createRetryInterceptor` sends a call again once after a random wait, and still only for Unavailable. An overloaded API then receives at most 2 times its calls, not 4. A connection reset or a single 502 is over within that wait; an outage of minutes is not helped by 3 attempts within 1.4 seconds either. The SRE book asks for randomized backoff and a limit per request; both hold.
+`createRetryInterceptor` sends a call again once after a random wait of 0.5 to 2 seconds, still only for Unavailable, and from now on only when the method is a read: its name starts with `Get`, `List` or `Search`. An overloaded API then receives at most 2 times its calls, not 4. A connection reset or a single 502 is over within that wait; an outage of minutes is not helped by 3 attempts within 1.4 seconds either. The SRE book asks for randomized backoff and a limit per request; both hold.
+
+**Writes.** Today the app also resends writes such as `CheckoutService.Confirm`. With the bounded wait, a call can fail with Unavailable after it has already written something, so an unasked second attempt would run into its own first one. The fan sees the error instead, and repeats the action if it is still needed.
+
+- *Alternative: mark the reads in the proto with `idempotency_level = NO_SIDE_EFFECTS`.* The option also makes the servers accept these calls over HTTP GET, which nobody asked for. The names follow the `rpc-design` rule, and a method with any other name is not resent, so a mistake is on the safe side.
+
+**My Artists.** `my-artists-route.ts` sends a failed `Unfollow` and `SetHype` again at once, on top of the interceptor: up to 8 calls today. Its spec asks for one retry of a hype level, and both calls set a state, so they are safe to repeat. The screen keeps its one retry and takes the interceptor's random wait. A search of the app on 2026-12-29 found no other retry of a call.
 
 A 429 without a Connect body, which Cloud Armor will send once it enforces its limit, also reads as Unavailable in Connect-ES. One attempt more is acceptable there.
 
@@ -92,22 +100,23 @@ Each is a GitHub Actions workflow with a daily schedule and a manual start, like
 
 - **k6**, with the `constant-arrival-rate` executor: its iterations "start independently of system response" ([k6 documentation](https://grafana.com/docs/k6/latest/using-k6/scenarios/executors/constant-arrival-rate/)), so a slow server does not lower the load it is tested with. Thresholds in the script decide pass or fail.
 - **Guests at different addresses.** No load balancer stands in front, so the script writes `X-Forwarded-For` in its format, one address per guest.
-- **Limits of the container, not of the runner.** The runner has more CPU than the containers may use, so its speed changes the result little. Production's network, Cloud SQL tier and load balancer are not covered; the issue's test of production covers them.
+- **Limits of the container, not of the runner.** The runner has more CPU than the containers may use, so its speed changes the result little. Production's network, Cloud SQL tier and load balancer are not covered; the test of production in the launch issue covers them.
 
-When the backend does not reach 50 calls a second, look at the cause in this order: the query (`ArtistService.ListTop` is the same for all guests and can be kept in memory), then the CPU of the instance. A limit that has to rise goes into the issue and into the workflow, with the measured value.
+When the backend does not reach 50 calls a second, look at the cause in this order: the query (`ArtistService.ListTop` is the same for all guests and can be kept in memory), then the CPU of the instance. A limit that has to rise goes into the launch issue and into the workflow, with the measured value.
 
 ### 6. Preview: no
 
-No screen changes. Tests in CI cover each change, and the preview receives too little traffic to show any of them.
+No screen looks different; a failed write shows its error sooner. Tests in CI cover each change, and the preview receives too little traffic to show any of them.
 
 ### 7. Approval before archive: no
 
-The change alters no UI, no stored data and no sign-in rule, and going back is a pin to the previous release.
+The change alters no screen, no stored data and no sign-in rule, and going back is a pin to the previous release.
 
 ## Risks / Trade-offs
 
-- **Many fans of one mobile carrier can share an address.** The limits then count them together, and production is reachable over IPv4 only. → Better than today, when all fans share one. The issue has a step to read the number of refused calls per limit before and after the launch, and to raise a limit that refuses fans.
+- **Many fans of one mobile carrier can share an address.** The limits then count them together, and production is reachable over IPv4 only. → Better than today, when all fans share one. The launch issue has a step to read the number of refused calls per limit before and after the launch, and to raise a limit that refuses fans.
 - **Calls fail after 3 seconds that would have succeeded after 10.** → Under a lasting overload the number of answered calls is the same (422 against 434 in the test), and the app tries once more.
+- **A write that meets a glitch now shows an error where the app used to resend it.** → The fan can repeat it. The change may already have been made, which only the fan's next look at the screen shows; that was so before, too, when the last attempt failed.
 - **A glitch longer than 2 seconds now shows an error where a third or fourth attempt might have helped.** → Today's attempts end after 1.4 seconds, so this case does not get worse.
 - **A nightly test fails for reasons of the runner.** → The thresholds are far from the measured values for the web server (500 ms against 4 ms). For the API, run it 5 times before turning on the schedule and record the spread here.
 

@@ -20,3 +20,8 @@ When all database connections of an API server are in use, a call SHALL wait at 
 
 - **WHEN** a call gets a connection at once and its query takes 5 seconds
 - **THEN** the call is answered
+
+#### Scenario: Waiting for a workflow that is running
+
+- **WHEN** a fan's account deletion has started its workflow and no connection becomes free to read the workflow's result
+- **THEN** the call ends when its own wait for the workflow is over, as for a workflow that is still running, and does not fail with Unavailable
