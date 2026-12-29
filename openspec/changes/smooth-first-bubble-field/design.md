@@ -92,6 +92,22 @@ No preview. The change adds no screen, and what a fan could miss is measured: th
 
 Needed, because the way the names appear changes. The owner looks at Discovery in production; the closing page shows a recording of the names before and after.
 
+## Results
+
+Measured on the implementation on 2026-12-29: `main` at `be7d7c86` (before the change) against the branch, Chrome 159.0.8154.113 on Windows, Intel GPU, mains power, 412 × 1,200.
+
+**The entrance and the names (task 4.2), no CPU throttling, medians of 10 rounds, none discarded.** "Frame budget holds" and "Fifty artists arrive at once" both pass.
+
+| | `main` | Branch | Bound |
+|---|---|---|---|
+| Entrance p95 frame interval | 50.1 ms | 17.0 ms | 34 ms |
+| Entrance longest frame | 108.5 ms | 67 ms | |
+| All 50 names shown, artists arriving at a field that has bled in | 208.5 ms | 387 ms | 600 ms |
+| Last name after the first ghost, on a first visit | 924.5 ms | 924.5 ms | |
+| Idle median interval | 16.7 ms | 16.7 ms | |
+
+In the app at 412 × 915, a cold visit bleeds in all 39 bubbles on both builds. A load whose artists arrive before the canvas bleeds in none on `main` and all 39 on the branch. Every name is shown after each of 15 taps, none disappears once shown, and the console has no error. A name new after a tap waits at most 44 ms behind its bubble for its sprite.
+
 ## Risks / Trade-offs
 
 - [On a slow phone the names take longer than half a second, because the worker is slow too] → `first_name_ms` and `all_names_ms` of `perf.discovery_reveal`, now with the release version, show it before and after. Today the same phone would stand still for that time.
