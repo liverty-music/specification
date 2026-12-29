@@ -178,17 +178,12 @@ A status SHALL be colored by its meaning, through one token per meaning: done or
 
 ### Requirement: Installed Noto is used before a download
 
-On Windows 10 or 11 with Noto Sans JP installed, and on Android 15 or later, the fan app SHALL draw its plain text with the installed Noto Sans JP (every weight from 100 to 900) or Noto Sans CJK JP (every weight from 400 to 900, the lightest the app uses), and SHALL NOT download Noto Sans JP. Every other device, including Android 14 or earlier, whose Noto Sans CJK JP has only the Regular weight, SHALL download Noto Sans JP as before. On Windows and Android, with the Noto that comes with the operating system, bold text SHALL NOT be drawn at the regular weight or in a synthesized bold. A Noto Sans JP or Noto Sans CJK JP in separate files per weight, whether the fan installed it or a Linux distribution ships it, is outside this guarantee and may draw bold at the regular weight.
+On Windows 10 or 11 with Noto Sans JP installed, and on Android 15 or later, the fan app SHALL draw its plain text with the installed Noto Sans JP (every weight from 100 to 900) or Noto Sans CJK JP (every weight from 400 to 900, the lightest the app uses), and SHALL NOT download Noto Sans JP. Every other device, including Android 14 or earlier, whose Noto Sans CJK JP has only the Regular weight, SHALL download Noto Sans JP as before.
 
 #### Scenario: Windows with Noto Sans JP installed
 
 - **WHEN** the fan opens the app in Chrome on Windows 11 with Noto Sans JP installed
 - **THEN** Japanese text is drawn in Noto Sans JP and no Noto Sans JP font file is downloaded
-
-#### Scenario: Android 15 or later
-
-- **WHEN** the fan opens the app in Chrome on Android 15 and a screen shows regular and bold Japanese text
-- **THEN** both are drawn in the installed Noto Sans CJK JP at their own weights, and no Noto Sans JP font file is downloaded
 
 #### Scenario: Android 14 or earlier
 
@@ -199,6 +194,15 @@ On Windows 10 or 11 with Noto Sans JP installed, and on Android 15 or later, the
 
 - **WHEN** the fan opens the app in Safari on an iPhone, which has no Noto font
 - **THEN** Noto Sans JP is downloaded and used
+
+### Requirement: Bold text keeps its weight in the operating system's Noto
+
+On Windows and Android, with the Noto that comes with the operating system, bold text SHALL NOT be drawn at the regular weight or in a synthesized bold. A Noto Sans JP or Noto Sans CJK JP in separate files per weight, whether the fan installed it or a Linux distribution ships it, is outside this guarantee and may draw bold at the regular weight.
+
+#### Scenario: Android 15 or later
+
+- **WHEN** the fan opens the app in Chrome on Android 15 and a screen shows regular and bold Japanese text
+- **THEN** both are drawn in the installed Noto Sans CJK JP at their own weights, and no Noto Sans JP font file is downloaded
 
 ### Requirement: Japanese text is set for reading
 
@@ -226,7 +230,12 @@ All text in the fan app SHALL be set with proportional widths for Japanese chara
 
 ### Requirement: Material 3 type styles
 
-Text SHALL take its size, line height, weight and tracking from one of the Material 3 type styles below, or from that style's emphasized version, which is the same style one step heavier (400 becomes 500, 500 becomes 600). The sizes SHALL be fixed, apart from the exceptions named under "Text styles are not set per screen": they SHALL NOT change with the width of the window or of a container, and they SHALL scale with the text size the user sets in the browser. Sizes are stated at the browser's default text size of 16 px. The line heights in the "Size / line height" column are the small language height, used for Latin text. While the app's language is Japanese, text SHALL use the medium language height of its style, given in the "Medium line height" column, which is taller than the small value, so that Japanese characters, which fill the full height of the line, do not touch the line above and below. The values are the Material 3 `md.ref.typeface.<style>.line-height` tokens for the Medium language height (Web).
+Text SHALL take its size, line height, weight and tracking from one of the Material 3 type styles in the type style table, or from that style's emphasized version, which is the same style one step heavier (400 becomes 500, 500 becomes 600). The "Medium line height" values of the type style table are the Material 3 `md.ref.typeface.<style>.line-height` tokens for the Medium language height (Web).
+
+#### Scenario: The type style table
+
+- **WHEN** text takes a Material 3 type style
+- **THEN** its size, line height, weight and tracking are as this table says:
 
 | Style | Size / line height (px) | Medium line height (px) | Weight | Tracking (px) |
 |---|---|---|---|---|
@@ -246,20 +255,28 @@ Text SHALL take its size, line height, weight and tracking from one of the Mater
 | label-medium | 12 / 16 | 18 | 500 | 0.5 |
 | label-small | 11 / 16 | 18 | 500 | 0.5 |
 
-#### Scenario: Title at any window width
-
-- **WHEN** a heading in the title-large style is rendered in a 360 px wide window and in a 1280 px wide window
-- **THEN** it is 22 px on a 28 px line in both
-
 #### Scenario: Emphasized style is one step heavier
 
 - **WHEN** a label in the emphasized label-large style is rendered next to one in the label-large style
 - **THEN** the two have the same size and line height, and the emphasized one has weight 600 where the other has 500
 
+### Requirement: Type sizes are fixed and follow the browser text size
+
+The sizes of the Material 3 type styles SHALL be fixed, apart from the exceptions named under "Text styles are not set per screen": they SHALL NOT change with the width of the window or of a container, and they SHALL scale with the text size the user sets in the browser. Sizes are stated at the browser's default text size of 16 px.
+
+#### Scenario: Title at any window width
+
+- **WHEN** a heading in the title-large style is rendered in a 360 px wide window and in a 1280 px wide window
+- **THEN** it is 22 px on a 28 px line in both
+
 #### Scenario: Larger browser text size
 
 - **WHEN** the user sets the browser's default text size to 20 px
 - **THEN** text in the body-large style is 20 px
+
+### Requirement: Japanese text takes the medium line height
+
+The line heights in the "Size / line height" column of the type style table in "Material 3 type styles" are the small language height, used for Latin text. While the app's language is Japanese, text SHALL use the medium language height of its style, given in the "Medium line height" column, which is taller than the small value, so that Japanese characters, which fill the full height of the line, do not touch the line above and below.
 
 #### Scenario: Japanese text takes the medium line height
 
@@ -320,7 +337,7 @@ A shadow SHALL come from one of the Material 3 elevation levels: level 0 (none),
 
 ### Requirement: One keyboard focus ring
 
-An element focused from the keyboard SHALL show one ring, the same in every screen: 3 px thick, 2 px outside the element, with a contrast ratio of at least 3:1 against the surface behind it. A pointer click SHALL NOT show the ring. Where a focused control sits inside a field that shows the focus for it, the field SHALL show the ring in place of the control. An element that spans its container from edge to edge (a list row, a menu item, a scrolling region) SHALL draw the ring just inside its edge instead, where a neighbour or the container's clipping would cover a ring drawn outside.
+An element focused from the keyboard SHALL show one ring, the same in every screen: 3 px thick, 2 px outside the element, with a contrast ratio of at least 3:1 against the surface behind it. A pointer click SHALL NOT show the ring.
 
 #### Scenario: Tabbing through a screen
 
@@ -331,6 +348,15 @@ An element focused from the keyboard SHALL show one ring, the same in every scre
 
 - **WHEN** a fan clicks a button with a pointer
 - **THEN** the button shows no focus ring
+
+### Requirement: A field or a full-width element places the focus ring differently
+
+Where a focused control sits inside a field that shows the focus for it, the field SHALL show the keyboard focus ring in place of the control. An element that spans its container from edge to edge (a list row, a menu item, a scrolling region) SHALL draw the ring just inside its edge instead, where a neighbour or the container's clipping would cover a ring drawn outside.
+
+#### Scenario: Focus on a list row
+
+- **WHEN** a fan moves focus with the keyboard to a list row that spans its container from edge to edge
+- **THEN** the focus ring is drawn just inside the row's edge
 
 ### Requirement: Every control is at least 48 × 48 px to touch
 
@@ -371,12 +397,34 @@ When the operating system asks for more contrast, body text SHALL have a contras
 
 ### Requirement: Reduced motion keeps a short fade
 
-Under `prefers-reduced-motion: reduce` the app SHALL replace every movement (a slide, a growth, a turn, a scale) with a fade of at most 100 ms (`md.sys.motion.duration.short2`) and no movement, and SHALL stop decorative loops and effects (a shimmer, a pulse, a parallax, a flare, an ambient background). A section the fan opens to read more (a disclosure), an in-place edit of a list, a long scroll the app makes for the fan (the month jump), a bottom sheet's close and the welcome demonstration SHALL still change at once. A progress indicator keeps moving, since a still one reads as a frozen app, and the drawing of the artist bubble field is outside this requirement. The motion that route/settings "The fan can stop the decorative motion" lists follows the Animation setting instead, which follows the device setting until the fan chooses. The duration tokens that drive movement SHALL be 0 ms under reduced motion; the effects spring's duration, which drives opacity only, SHALL be 100 ms.
+Apart from the changes and motion that "Some changes stay immediate or keep moving under reduced motion" and "Motion the Animation setting covers follows that setting" name, under `prefers-reduced-motion: reduce` the app SHALL replace every movement (a slide, a growth, a turn, a scale) with a fade of at most 100 ms (`md.sys.motion.duration.short2`) and no movement, and SHALL stop decorative loops and effects (a shimmer, a pulse, a parallax, a flare, an ambient background).
 
 #### Scenario: A surface appears under reduced motion
 
 - **WHEN** a surface that normally slides, grows or turns in appears while `prefers-reduced-motion: reduce` is active
 - **THEN** it fades in over at most 100 ms and does not move
+
+### Requirement: Reduced motion sets the movement duration tokens to 0 ms
+
+The duration tokens that drive movement SHALL be 0 ms under reduced motion; the effects spring's duration, which drives opacity only, SHALL be 100 ms.
+
+#### Scenario: Duration tokens under reduced motion
+
+- **WHEN** `prefers-reduced-motion: reduce` is active
+- **THEN** the duration tokens that drive movement are 0 ms and the effects spring's duration is 100 ms
+
+### Requirement: Some changes stay immediate or keep moving under reduced motion
+
+A section the fan opens to read more (a disclosure), an in-place edit of a list, a long scroll the app makes for the fan (the month jump), a bottom sheet's close and the welcome demonstration SHALL still change at once under `prefers-reduced-motion: reduce`. A progress indicator keeps moving, since a still one reads as a frozen app, and the drawing of the artist bubble field is outside "Reduced motion keeps a short fade".
+
+#### Scenario: Month jump under reduced motion
+
+- **WHEN** the fan jumps to a month while `prefers-reduced-motion: reduce` is active
+- **THEN** the long scroll the app makes changes at once
+
+### Requirement: Motion the Animation setting covers follows that setting
+
+The motion that route/settings "The fan can stop the decorative motion" lists SHALL follow, instead of the rules for `prefers-reduced-motion: reduce`, the Animation setting, which follows the device setting until the fan chooses.
 
 #### Scenario: A decorative loop under reduced motion
 
@@ -406,25 +454,43 @@ Text of three lines or more in the fan app SHALL use the full width its card or 
 
 ### Requirement: Artist colours
 
-Each artist SHALL have one set of artist colours, derived from the artist's hue alone, the hue coming from the artist's name. The set SHALL name each colour by what it is used for: the card fill (the timetable's unmatched card, the Tier view's card, the tier list image's card and the live lineup timetable image's card), the lit card fill (the timetable's matched card) and the lit card's border, glow, beam and laser beam, the accent (the list view's 🔥 dots and the light that spreads from them), the poster name and its glow (the live lineup poster's glowing names), the bubble (the body, glow and particles of an artist's bubble on Discovery), the halo, and the virtual ticket's paper and inks. Every screen and every image that draws an artist in its colour SHALL use these colours, so the same artist looks the same everywhere. The card fill SHALL run diagonally from `oklch(80% 0.26 h)` to `oklch(74% 0.26 h+40)`, where h is the artist's hue; the timetable's matched card's border and beam and the virtual ticket SHALL keep the colours they have now.
-
-White text on an artist's card fill or lit card fill SHALL carry a dark halo in the artist's hue (the halo colour, `oklch(15% 0.04 h)`), drawn tight around each letter and fading out softly beyond it, so that every hue from 0 to 359 degrees reads at least 4.5:1 in the automated contrast check, on screens and in images alike.
+Each artist SHALL have one set of artist colours, derived from the artist's hue alone, the hue coming from the artist's name. The set SHALL name each colour by what it is used for, as the requirements below on the cards, the poster, the card fill and the dark halo state. Every screen and every image that draws an artist in its colour SHALL use these colours, so the same artist looks the same everywhere.
 
 #### Scenario: One artist, one set of colours
 - **WHEN** Vaundy is shown on the Timetable, in the Tier view, on the list view's 🔥 dots, in the tier list image and in the live lineup images
 - **THEN** each takes its colours from Vaundy's one set, and the card fill of the Tier view equals that of the Timetable's unmatched card
 
-#### Scenario: Readable on every hue
-- **WHEN** a white name with the halo is drawn on the card fill of each hue from 0 to 359 degrees
-- **THEN** the halo colour measures at least 4.5:1 against both ends of the card fill, white text under the halo measures at least 4.5:1 on both ends of the lit card fill, and the automated contrast check passes on each
+### Requirement: The artist colours of the cards and the list view
+
+The set of artist colours SHALL name, by what each is used for: the card fill (the timetable's unmatched card, the Tier view's card, the tier list image's card and the live lineup timetable image's card), the lit card fill (the timetable's matched card) and the lit card's border, glow, beam and laser beam, the accent (the list view's 🔥 dots and the light that spreads from them).
+
+#### Scenario: Matched card's colours
+- **WHEN** the timetable shows a matched card of an artist
+- **THEN** its fill, border, glow, beam and laser beam are the artist's lit card colours
+
+### Requirement: The artist colours of the poster, the bubbles and the ticket
+
+The set of artist colours SHALL also name, by what each is used for: the poster name and its glow (the live lineup poster's glowing names), the bubble (the body, glow and particles of an artist's bubble on Discovery), the halo, and the virtual ticket's paper and inks.
+
+#### Scenario: Discovery's bubbles
+- **WHEN** Discovery shows Vaundy's bubble
+- **THEN** the bubble's body has the radial look of route/discovery "Artist bubbles look like soft foam" in Vaundy's bubble colours, with the card fill's chroma where its colour is strongest, and its name is white with the halo
+
+### Requirement: The artist card fill is a diagonal gradient of the hue
+
+The card fill SHALL run diagonally from `oklch(80% 0.26 h)` to `oklch(74% 0.26 h+40)`, where h is the artist's hue; the timetable's matched card's border and beam and the virtual ticket SHALL keep the colours they have now.
 
 #### Scenario: Images use the same colours
 - **WHEN** the tier list image draws Vaundy's card
 - **THEN** its fill and halo are the colours the Tier view draws, and the name is white
 
-#### Scenario: Discovery's bubbles
-- **WHEN** Discovery shows Vaundy's bubble
-- **THEN** the bubble's body has the radial look of route/discovery "Artist bubbles look like soft foam" in Vaundy's bubble colours, with the card fill's chroma where its colour is strongest, and its name is white with the halo
+### Requirement: White text on artist cards carries a dark halo
+
+White text on an artist's card fill or lit card fill SHALL carry a dark halo in the artist's hue (the halo colour, `oklch(15% 0.04 h)`), drawn tight around each letter and fading out softly beyond it, so that every hue from 0 to 359 degrees reads at least 4.5:1 in the automated contrast check, on screens and in images alike.
+
+#### Scenario: Readable on every hue
+- **WHEN** a white name with the halo is drawn on the card fill of each hue from 0 to 359 degrees
+- **THEN** the halo colour measures at least 4.5:1 against both ends of the card fill, white text under the halo measures at least 4.5:1 on both ends of the lit card fill, and the automated contrast check passes on each
 
 ### Requirement: Artist fills have a limited chroma
 
