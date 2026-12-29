@@ -151,7 +151,7 @@ The background search SHALL set the status when it ends:
 
 ### Requirement: A passing failure of a check read or of the status update is tried again
 
-A read between the check and that call that fails with Unavailable or DeadlineExceeded SHALL be tried again before Concert.Search is called, and is not a busy attempt. A transient failure (Unavailable or DeadlineExceeded) to update the status SHALL be tried again until the status is written, because a ConcertSearch left pending keeps the Artist from being searched.
+A read an attempt makes between the check and its call to Concert.Search that fails with Unavailable or DeadlineExceeded SHALL be tried again before Concert.Search is called, and is not a busy attempt. A transient failure (Unavailable or DeadlineExceeded) to update the status SHALL be tried again until the status is written, because a ConcertSearch left pending keeps the Artist from being searched.
 
 #### Scenario: Status write fails for a moment
 - **WHEN** a background search ends and the status update fails with Unavailable once
@@ -354,7 +354,7 @@ The background search SHALL call Concert.Search in attempts:
 
 ### Requirement: No attempt calls Concert.Search 20 hours after the search time
 
-No attempt of a background search SHALL call Concert.Search 20 hours or more after the search time. The search then SHALL end as failed (see "The search is recorded").
+No attempt of a background search SHALL call Concert.Search 20 hours or more after the search time. The search then SHALL end as failed (see "The background search records how it ended").
 
 #### Scenario: Queued until late
 - **WHEN** an attempt is first able to call Concert.Search 20 hours and 5 minutes after the search time

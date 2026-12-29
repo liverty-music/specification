@@ -17,16 +17,19 @@ ArtistUseCase.Create SHALL take an artist with a name and an MBID, look the MBID
 - **WHEN** Create is called with an MBID that is already registered
 - **THEN** the already registered artist is returned unchanged, whatever its mbid_status, and no second artist is registered
 
-### Requirement: Create registers the artist as Verified, even when the lookup fails
-When the lookup of the MBID with Artist.GetArtist fails, ArtistUseCase.Create SHALL register the artist with the given name and activity_ended false and SHALL NOT fail. The artist is registered with Artist.Create with the MBID as both its listening MBID and its MBID, mbid_status Verified, since the caller names the MBID rather than the listening service, and the activity status the lookup returned.
-
-#### Scenario: Catalog lookup fails
-- **WHEN** Create is called and Artist.GetArtist fails with Unavailable
-- **THEN** the artist is registered and returned with the given name, mbid_status Verified and activity_ended false
+### Requirement: Create registers the artist as Verified
+ArtistUseCase.Create SHALL register the artist with Artist.Create with the MBID as both its listening MBID and its MBID, mbid_status Verified, since the caller names the MBID rather than the listening service, and the activity status the lookup returned.
 
 #### Scenario: Ended artist registered
 - **WHEN** Create is called with an MBID whose catalog activity has ended
 - **THEN** the artist is registered with activity_ended true
+
+### Requirement: Create registers the artist even when the lookup fails
+When the lookup of the MBID with Artist.GetArtist fails, ArtistUseCase.Create SHALL register the artist with the given name and activity_ended false and SHALL NOT fail.
+
+#### Scenario: Catalog lookup fails
+- **WHEN** Create is called and Artist.GetArtist fails with Unavailable
+- **THEN** the artist is registered and returned with the given name, mbid_status Verified and activity_ended false
 
 #### Scenario: Test artist
 - **WHEN** Create is called with the name "E2E Test Artist" and a generated MBID the catalog does not know
