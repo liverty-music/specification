@@ -144,8 +144,9 @@ A `POST` to `<posthog-api-host>/i/v0/e/` with `keepalive`. PostHog documents thi
 | `display_mode` | `standalone` or `browser` |
 | `$raw_user_agent` | The browser, as the SDK sends it. An entry script that cannot be parsed is explained by nothing else |
 | `$process_person_profile`, `distinct_id` | `false` and a random UUID made for this one report |
+| `$geoip_disable` | `true`. Discarding IP addresses does not remove location: PostHog's GeoIP transformation adds country and city before it drops the address ([data collection](https://posthog.com/docs/privacy/data-collection)) |
 
-**Nothing personal.** PostHog's [capture API page](https://posthog.com/docs/api/capture) says of anonymous events: "add the `$process_person_profile` property to the event and set it to `false`. Use a random distinct ID that isn't linked to a person profile, such as a UUID". Reading the fan's own PostHog ID from storage would show how many fans an outage hit, but it would tie the report to a person, and the report has to say what broke, not for whom. The project discards IP addresses (`anonymize_ips: true`, checked on 2026-12-29).
+**Nothing personal.** PostHog's [capture API page](https://posthog.com/docs/api/capture) says of anonymous events: "add the `$process_person_profile` property to the event and set it to `false`. Use a random distinct ID that isn't linked to a person profile, such as a UUID". Reading the fan's own PostHog ID from storage would show how many fans an outage hit, but it would tie the report to a person, and the report has to say what broke, not for whom. The project discards IP addresses (`anonymize_ips: true`, checked on 2026-12-29). An address of the app that an error message quotes loses its query, in this report and in the SDK's.
 
 **Browsers driven by automation** (`navigator.webdriver`) send nothing, as with the SDK.
 
