@@ -8,7 +8,7 @@ Provides an emotional payoff on the Timetable, gated on the timetable being real
 
 ### Requirement: Two-Tier Celebration Overlay
 
-The system SHALL present a celebration overlay at two distinct moments on the Timetable, gated on the timetable being real (home area set and data loaded). How often each tier is shown is stated in "Each celebration tier is shown at most once".
+The system SHALL present a celebration overlay at two distinct moments on the Timetable, gated on the timetable being real (home area set and data loaded). The tiers are "The light celebration tier" and "The post-signup celebration tier"; how often each is shown is stated in "Each celebration tier is shown at most once".
 
 #### Scenario: Celebration gated on timetable readiness
 
