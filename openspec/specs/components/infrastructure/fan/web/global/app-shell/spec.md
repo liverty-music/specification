@@ -32,32 +32,6 @@ The system SHALL display proper brand identity elements across the application.
 - **WHEN** the application is loaded
 - **THEN** the `theme-color` declared in the HTML `<head>` meta tag SHALL equal the `theme_color` declared in the web app manifest
 
-### Requirement: `/config.json` SHALL conform to the runtime configuration schema
-
-The runtime configuration document SHALL be a JSON object whose top-level shape exactly matches the app's runtime configuration schema. That schema SHALL be the single source of truth for the contract between the web app and any environment that serves `/config.json`. The schema fields SHALL include: `environment` (one of `dev | staging | prod`), `apiBaseUrl` (absolute https URL), `zitadelIssuer` (absolute https URL), `zitadelClientId` (non-empty string), `zitadelOrgId` (non-empty string), `vapidPublicKey` (non-empty string), `circuitBaseUrl` (string, MAY be empty when ZK circuits are unavailable in the environment), `previewArtistIds` (string array), `previewArtistNames` (string array, same length as `previewArtistIds`), and `logLevel` (one of `trace | debug | info | warn | error`). All fields except `circuitBaseUrl` (which MAY be empty) and the two `previewArtist*` arrays (which MAY be empty) are required-and-non-empty; the spec's "MAY be empty" carve-outs are exhaustive.
-
-#### Scenario: Bootstrap validates required fields
-
-- **WHEN** `/config.json` is fetched and parsed
-- **AND** any of `apiBaseUrl`, `zitadelIssuer`, `zitadelClientId`, `zitadelOrgId`, `vapidPublicKey`, `environment`, or `logLevel` is missing, empty, or not a string of the expected shape
-- **THEN** bootstrap SHALL throw an error naming the offending field
-- **AND** the app SHALL NOT start
-- **AND** the page SHALL render a minimal static error notice that surfaces the validation failure to the user
-
-#### Scenario: Empty-string `circuitBaseUrl` disables ZK features
-
-- **WHEN** `circuitBaseUrl` is present in the parsed config but is the empty string
-- **THEN** bootstrap SHALL succeed (the field is required-present but MAY be empty per the schema)
-- **AND** the zero-knowledge (ZK) proof feature SHALL treat the empty value as "circuits unavailable in this environment" and disable ZK features at the point of use without attempting any circuit fetch
-
-#### Scenario: `previewArtistIds` and `previewArtistNames` length mismatch is rejected
-
-- **WHEN** `/config.json` parses successfully
-- **AND** `previewArtistIds.length` does not equal `previewArtistNames.length`
-- **THEN** bootstrap SHALL throw an error naming the length-mismatch invariant
-- **AND** the app SHALL NOT start
-- **AND** the rendered error page SHALL state the observed lengths so the configuration can be corrected
-
 ### Requirement: Bootstrap failures SHALL surface a static error page
 
 When any failure occurs between the page load and `Aurelia.start()` (network failure on `/config.json`, JSON parse error, schema validation failure, environment cross-check failure, or a script the app needs to start that cannot be loaded), the SPA SHALL replace the document body with a minimal static error page that identifies the failure category and (in non-production environments) the underlying error message. On it the screen SHALL say in Japanese that the app could not start, offer a button that reloads the page, and show text whose contrast with its background is at least 4.5:1, in the app's own colors. A request for `/config.json` that gets no complete answer within 5 seconds SHALL be reported as a timeout, not as a document that could not be read. The limit SHALL count only the time the answer takes to arrive: an answer that arrived within it SHALL be used, however long the app's own scripts and stylesheets take to load. When a script the app needs to start cannot be loaded and the device is online, the app SHALL first reload itself, at most once in 1 minute, and show the error page only when the script still cannot be loaded. When the script that reports this cannot be loaded either, the page is left to the browser's own reload. The error page SHALL NOT depend on any Aurelia-provided UI primitive, or on the script that failed to load.
@@ -96,160 +70,6 @@ When any failure occurs between the page load and `Aurelia.start()` (network fai
 - **WHEN** a script the app needs to start cannot be loaded again after that reload, or the device is offline
 - **THEN** the error page says アプリを起動できませんでした and offers a button that reloads the page
 - **AND** the app does not reload by itself again
-
-### Requirement: Auth hook guards all authenticated routes
-The `AuthHook.canLoad` method SHALL enforce authentication on all routes except those with `data.auth === false`.
-
-#### Scenario: Public route bypasses auth check
-- **WHEN** `canLoad` is called with a route where `data.auth === false`
-- **THEN** it SHALL return `true` without awaiting `authService.ready`
-
-#### Scenario: Authenticated user on protected route
-- **WHEN** `canLoad` is called for a protected route and `authService.isAuthenticated` is `true`
-- **THEN** it SHALL return `true`
-
-#### Scenario: Unauthenticated user redirected to welcome
-- **WHEN** `canLoad` is called for a protected route and `authService.isAuthenticated` is `false`
-- **THEN** it SHALL return the redirect path `/welcome`
-- **AND** it SHALL show a toast notification
-
-#### Scenario: Auth readiness is awaited before checking
-- **WHEN** `canLoad` is called and `authService.ready` has not yet resolved
-- **THEN** the method SHALL await `authService.ready` before checking `isAuthenticated`
-
-### Requirement: Deduplicated auth token refresh on Unauthenticated errors
-
-The auth retry interceptor SHALL intercept `Code.Unauthenticated` errors, attempt a silent OIDC token refresh, and retry the request. Concurrent `Unauthenticated` errors SHALL be deduplicated: if a token refresh is already in progress when another `Unauthenticated` error is received, the interceptor handling it SHALL await the in-progress refresh rather than issuing a new one, so that at most one refresh is initiated per expiry cycle.
-
-#### Scenario: Silent refresh succeeds and request is retried
-- **WHEN** a gRPC call returns `Code.Unauthenticated`
-- **THEN** the interceptor SHALL call `signinSilent()` and retry the original request
-
-#### Scenario: Silent refresh fails and user is redirected
-- **WHEN** a gRPC call returns `Code.Unauthenticated` and Zitadel rejects the refresh token
-- **THEN** the interceptor SHALL redirect to `/welcome`
-
-#### Scenario: Non-auth errors pass through
-- **WHEN** a gRPC call returns an error code other than `Unauthenticated`
-- **THEN** the interceptor SHALL re-throw the error without interception
-
-#### Scenario: Single RPC gets Unauthenticated
-- **WHEN** one RPC returns `Unauthenticated` and no refresh is in progress
-- **THEN** the interceptor SHALL call `signinSilent()` and await the result
-- **AND** on success, retry the original RPC with the new access token
-- **AND** when Zitadel rejects the refresh token, clear the user session and redirect to `/welcome`
-
-#### Scenario: Multiple concurrent RPCs all get Unauthenticated
-- **WHEN** two or more in-flight RPCs simultaneously receive `Unauthenticated`
-- **THEN** exactly one `signinSilent()` request SHALL be sent to Zitadel
-- **AND** all concurrent interceptors SHALL await the same refresh promise
-- **AND** on success, each interceptor SHALL retry its original RPC with the new token
-- **AND** when Zitadel rejects the refresh token, the user session SHALL be cleared and the user redirected to `/welcome`
-
-#### Scenario: Connection cuts off a shared refresh
-- **WHEN** one or more RPCs receive `Unauthenticated` and the connection cuts off the refresh they share
-- **THEN** each interceptor SHALL re-throw the error of its RPC
-- **AND** the user session SHALL be kept, without a redirect
-
-#### Scenario: Subsequent expiry after refresh completes
-- **WHEN** a token refresh completes and the singleton promise is cleared
-- **AND** the new access token later expires
-- **THEN** the next `Unauthenticated` response SHALL start a new `signinSilent()` call
-
-### Requirement: Haptic feedback for meaningful confirmations
-
-The app SHALL provide a shared haptic feedback capability (generalized from the discovery orb) and invoke it
-on meaningful confirm actions (e.g. follow/unfollow confirmation) where supported by the platform. Haptics
-SHALL be feature-detected and degrade silently where unavailable (e.g. iOS Safari lacks the Web Vibration
-API), and SHALL never be the sole feedback for an action.
-
-#### Scenario: Confirm action triggers haptic where supported
-
-- **WHEN** a user completes a meaningful confirm action on a device that supports vibration
-- **THEN** a short haptic pulse fires in addition to the visual feedback
-
-#### Scenario: Graceful degradation without vibration support
-
-- **WHEN** the platform does not support the Web Vibration API
-- **THEN** the action still completes with full visual feedback and no error
-
-### Requirement: Synchronous prelude remains in loading()
-The synchronous setup a menu-tab route performs before fetching — toggling `isLoading`, restoring filters from URL query params, and hydrating persisted guest state — SHALL run inside `loading()` before the fetch routine is invoked, so this state is correct on the first render. The request `AbortController` is owned by the fetch routine (see "Re-entrant load"), not created separately in the `loading()` body, so there is a single owner and the routine never aborts a controller the `loading()` body just created.
-
-#### Scenario: Prelude state is set before first paint
-- **WHEN** `loading()` runs for a menu-tab route
-- **THEN** `isLoading`, URL-derived filters, and hydrated guest state SHALL be assigned before the fetch routine is invoked
-- **AND** the fetch routine's `AbortController` SHALL be created synchronously at the head of the routine (before its first await), so it exists before first paint
-- **AND** the first render SHALL reflect that prelude state
-
-#### Scenario: Re-entrant load aborts the prior request first
-- **WHEN** a route's fetch routine runs while a previous request for that route is still in flight
-- **THEN** the routine SHALL abort the previous `AbortController` and create a new one, then run the fetch with the new controller's signal (mirroring the existing `loadData()` pattern)
-- **AND** a stale late response SHALL NOT overwrite state from the newer request
-
-### Requirement: Overlay elements excluded from grid flow
-All overlay custom elements (`pwa-install-prompt`, `toast-notification`, `error-banner`) SHALL be removed from normal document flow so they do not create implicit CSS Grid rows in the `app-shell` shell layout. The bottom navigation bar and page header SHALL stay pinned even under a standalone PWA pull-to-refresh / overscroll gesture, because the document root is a non-scrolling frame and scrolling is confined to inner scroll containers.
-
-#### Scenario: Bottom nav stays at viewport bottom
-- **WHEN** the timetable page has enough events to require scrolling (20+ concerts across multiple dates)
-- **THEN** `bottom-nav-bar` SHALL remain visible and pinned at the bottom of the viewport at all times
-- **AND** the `timetable-route` CE SHALL constrain all descendants to viewport height via a 2-layer height chain: `timetable-route` (grid, `block-size: 100%`) → `.concert-scroll` (scroll container, `overflow-block: auto`)
-- **AND** no intermediate element between `au-viewport` and the scroll container SHALL have a rendered height exceeding the `au-viewport` height
-
-#### Scenario: Bottom nav and header stay pinned after a pull-to-refresh gesture
-- **WHEN** the app is running as an installed standalone PWA on the timetable
-- **AND** the user performs a pull-to-refresh / downward overscroll gesture
-- **THEN** the bottom navigation bar SHALL remain visible and pinned at the bottom of the viewport
-- **AND** the page header (the "Timetable" title row) SHALL remain visible and pinned at the top of the viewport
-- **AND** the document root SHALL NOT scroll to make the header and the bottom nav bar mutually exclusive on screen
-
-#### Scenario: Stage header stays fixed above scrollable content
-- **WHEN** the user scrolls the concert list downward
-- **THEN** the stage header (HOME STAGE / NEAR STAGE / AWAY STAGE) SHALL remain fixed above the scrollable content
-- **AND** the stage header SHALL be a `<header>` element that is a direct child of `timetable-route`, outside the `.concert-scroll` scroll container
-- **AND** `timetable-route` SHALL use CSS Grid with named areas via the `grid-template` shorthand: `"stage-home stage-near stage-away" auto` / `"lane-home lane-near lane-away" minmax(0, 1fr)` / `1fr 1fr 1fr`
-- **AND** the stage header SHALL use `grid-template-columns: subgrid` with `grid-column: stage-home / stage-away` (named area implicit lines)
-- **AND** the scroll container and all intermediate elements (`.concert-scroll`, `.date-group-list`, `li`, `.lane-grid`) SHALL use `grid-template-columns: subgrid` to propagate the 3-column layout from the root grid
-
-#### Scenario: Scroll container is properly constrained
-- **WHEN** concert data overflows the viewport
-- **THEN** the `.concert-scroll` element's `scrollHeight` SHALL be greater than its `clientHeight`
-- **AND** the scroll container SHALL be the only element in the height chain whose content is taller than itself; the page around it fills the viewport exactly, so it has nothing to scroll
-- **AND** the scroll container SHALL declare `overscroll-behavior: contain` so a scroll-boundary bounce does not chain into the document root
-
-#### Scenario: Overlay elements remain functional
-- **WHEN** an overlay element activates (e.g., toast notification, error banner)
-- **THEN** the overlay SHALL render correctly via the browser top-layer API, unaffected by the flow removal
-
-### Requirement: Document root is a non-scrolling frame
-The document root (`html` and `body`) SHALL be a non-scrolling frame so that it is never a scroll source and native overscroll gestures (pull-to-refresh) in a standalone PWA cannot shift the shell chrome. All scrolling SHALL be confined to inner scroll containers. The app shell SHALL stay where it is when something scrolls the document, whether the cause is a gesture, a script, or the scroll range the browser adds to the document while a screen change runs.
-
-#### Scenario: Root elements do not scroll
-- **WHEN** the application is loaded in any route
-- **THEN** `html` and `body` SHALL declare a definite height (`block-size: 100%`)
-- **AND** `html` and `body` SHALL declare `overflow: hidden`
-- **AND** `body` SHALL NOT declare `min-block-size: 100dvh` (or any rule that makes `body` taller than the visible viewport and thus a scroll source)
-- **AND** the `app-shell` grid SHALL remain the single height owner at `block-size: 100dvh`
-
-#### Scenario: Overscroll gesture does not chain to the document
-- **WHEN** the user performs a pull-to-refresh or overscroll gesture in the installed standalone PWA
-- **THEN** `html` and `body` SHALL declare `overscroll-behavior: none`
-- **AND** the document SHALL NOT scroll, bounce, or trigger a native pull-to-refresh reload
-- **AND** the bottom navigation bar and the page header SHALL both remain visible and pinned in their positions
-
-#### Scenario: Inner scroll container contains its overscroll
-- **WHEN** the user scrolls the concert list to its top or bottom boundary
-- **THEN** the concert scroll container SHALL declare `overscroll-behavior: contain`
-- **AND** the scroll SHALL NOT chain into the document root
-
-#### Scenario: A screen change in a browser tab does not move the shell
-- **WHEN** the fan switches to a tab while the page is open in a browser tab whose address bar makes the area captured for the change taller than the visible viewport, and the new screen scrolls its own list to the place the fan left it
-- **THEN** the document's scroll position SHALL stay at 0 in every frame of the change
-- **AND** the top edge of the bottom navigation bar and the top edge of the page header SHALL stay at the same position in every frame of the change
-
-#### Scenario: A script scrolling the document does not move the shell
-- **WHEN** a script scrolls the document while the browser has given it extra scroll range, as it does during a screen change in a browser tab whose address bar makes the captured area taller than the visible viewport
-- **THEN** the top edge of the bottom navigation bar and the top edge of the page header SHALL stay at the same position in every frame
 
 ### Requirement: A request that gets no answer fails within a bounded time
 
@@ -579,3 +399,89 @@ The report SHALL carry the error's type, message and stack, its source ("entry s
 #### Scenario: Two failed starts of one device
 - **WHEN** the app fails to start, the fan taps the reload button and it fails again
 - **THEN** two reports are sent, and they have no ID in common
+
+### Requirement: The app starts only with a complete configuration
+
+The app SHALL start only when its configuration is complete and well formed: the environment, the addresses of the API and of the sign-in provider, the sign-in identifiers, the push key and the log level, with matching lists of preview artist IDs and names that may be empty. Otherwise the fan sees the page that says the app could not start.
+
+#### Scenario: A required value is missing or not allowed
+
+- **WHEN** a required value of the configuration is missing, empty or not one of the allowed values
+- **THEN** the app does not start
+
+#### Scenario: The preview artist lists differ in length
+
+- **WHEN** the configuration lists a different number of preview artist IDs and names
+- **THEN** the app does not start
+
+### Requirement: An overlay does not move the screen
+
+A snack, the error banner or a sheet SHALL appear over the screen and take no room in its layout: the page header, the navigation bar and the content stay where they were.
+
+#### Scenario: A snack appears
+
+- **WHEN** a snack appears over a screen
+- **THEN** the page header and the navigation bar stay where they were
+
+### Requirement: A confirmed action is felt
+
+On a device that can vibrate, a confirmed action, such as following or unfollowing an artist, SHALL give a short pulse in addition to what the screen shows. A device that cannot vibrate, or blocks it, shows the same result without an error.
+
+#### Scenario: A follow is confirmed by a pulse
+
+- **WHEN** the fan follows an artist on a device that can vibrate
+- **THEN** the device gives a short pulse
+
+#### Scenario: A device that cannot vibrate
+
+- **WHEN** the fan confirms an action on a device that cannot vibrate or blocks it
+- **THEN** the action completes without an error
+
+### Requirement: A screen shows the answer to its latest load
+
+When Timetable or My Artists loads again while an earlier load still runs, it SHALL show the answer to the latest load, and a late answer to the earlier one changes nothing. The first frame of Timetable, Discovery and My Artists already shows what the address and the device hold, such as the view the address names and a guest's follows, before any answer arrives.
+
+#### Scenario: An earlier load answers late
+
+- **WHEN** Timetable or My Artists loads again and the earlier load answers or fails afterwards
+- **THEN** the screen keeps waiting for the latest load and shows its answer
+
+#### Scenario: The first frame shows what is already known
+
+- **WHEN** Timetable, Discovery or My Artists starts loading
+- **THEN** its first frame shows what the address and the device hold, before any answer arrives
+
+### Requirement: The page header and navigation bar never move
+
+The page header SHALL stay at the top of the screen and the navigation bar at its bottom; only the content between them scrolls. A pull or overscroll gesture, a screen change and a script move neither of them, and a pull does not reload the page.
+
+#### Scenario: The document does not scroll
+
+- **WHEN** any screen is open
+- **THEN** the page as a whole has nothing to scroll
+
+#### Scenario: A pull on the screen
+
+- **WHEN** the fan pulls down or overscrolls in the installed app
+- **THEN** the page does not move or reload, and the header and navigation bar stay in place
+
+#### Scenario: A list is scrolled to its end
+
+- **WHEN** the fan scrolls the concert list to its top or bottom
+- **THEN** the scrolling does not carry on into the page around it
+
+#### Scenario: A long list
+
+- **WHEN** the concert list is longer than the screen
+- **THEN** the list scrolls
+- **AND** the navigation bar stays at the bottom of the screen
+
+#### Scenario: A screen change in a browser tab
+
+- **WHEN** the fan switches tabs in a browser whose address bar makes the area captured for the change taller than the visible screen
+- **THEN** the header and the navigation bar stay at the same position in every frame
+
+#### Scenario: A script scrolls the document
+
+- **WHEN** a script scrolls the page during a screen change
+- **THEN** the header and the navigation bar stay at the same position in every frame
