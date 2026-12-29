@@ -147,3 +147,10 @@ It still helps when a request fails for another reason or the store is unreachab
 3. Measure the rollout of the next release after that one: it is the first with the rule on both sides.
 
 Rollback: release a revert of the frontend change. The store can stay.
+
+## Found while implementing
+
+### The asset store (cloud-provisioning)
+
+- **Its names, for the upload of D4.** The bucket is `liverty-music-prod-asset-store` (`vars.PROJECT_ID` followed by `-asset-store`). The URL path is the object name, so `https://cdn.liverty-music.app/assets/<file>` is the object `assets/<file>`.
+- **Who can write it** (prod IAM read on 2026-12-29). `github-actions` can add files but not replace or delete them. That account is used by the workflows of `backend`, `frontend` and `cloud-provisioning`, not by the release workflow alone; each of them can already push images to the prod Artifact Registry with it, so this adds no new power. Besides it, only the owner, `pulumi-cloud` and the Google APIs service agent (project `roles/editor`) can write. No workload can.
