@@ -66,7 +66,7 @@ navigation bar appear.
 
 - **WHEN** the fan moves from a screen without the header and navigation bar
   (welcome) to one with them (Discovery), or back, or to a screen with the
-  navigation bar but no header (About)
+  navigation bar but no header (consent)
 - **THEN** when the new screen is laid out, the page header SHALL already be
   present, or absent when the screen shows none
 - **AND** the navigation bar SHALL already be present, or absent on a screen
@@ -76,8 +76,8 @@ navigation bar appear.
 
 #### Scenario: Routes without a page header
 
-- **WHEN** the displayed route is one that shows no page header (welcome, About,
-  the concert page, consent, the legal documents, the sign-in, passkeys and
+- **WHEN** the displayed route is one that shows no page header (welcome, the
+  concert page, consent, the legal documents, the sign-in, passkeys and
   identity verification callbacks, not-found)
 - **THEN** no page header SHALL be rendered
 - **AND** the browser tab SHALL still show the route's title

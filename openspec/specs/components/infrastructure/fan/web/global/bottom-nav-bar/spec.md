@@ -57,11 +57,11 @@ The system SHALL conditionally show or hide the navigation bar based on the curr
 The app shell's navigation-visibility state SHALL be `false` for fullscreen routes and `true` for other routes.
 
 #### Scenario: Fullscreen route
-- **WHEN** the active route path is `welcome`, `onboarding/discover`, or `auth/callback`
+- **WHEN** the active route path is `welcome`, `auth/callback`, `auth/passkeys-callback`, or `timetable/pick`
 - **THEN** the navigation SHALL be hidden
 
 #### Scenario: Non-fullscreen route
-- **WHEN** the active route path is `timetable` or `about`
+- **WHEN** the active route path is `timetable` or `consent`
 - **THEN** the navigation SHALL be shown
 
 ### Requirement: In-flight state is shown via the route's existing UI
