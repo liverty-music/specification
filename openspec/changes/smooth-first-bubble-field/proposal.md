@@ -9,7 +9,7 @@ The way this bound was measured was also wrong. The measuring script answered ev
 - **Artist names.** A name appears once it is prepared off the main thread, and fades in from then. The app no longer draws names itself in the meantime. When 50 artists arrive at once, their names fade in one after another over about half a second, instead of all together after a pause.
 - **Missing entrance (bug fix).** On a first visit whose artists arrive before any ghost bubble is drawn, the bubbles bleed in, as the spec already asks. Today they appear in place.
 - **How the entrance is judged.** Its bound stays 34 ms, but it is measured without CPU throttling. The owner decided this on 2026-12-29. It is a looser condition than today's 4x; the idle and tap bounds stay at 4x.
-- **Measuring script.** It lets the ghosts appear before the artists, refuses a run in which no bubble bled in, and its instructions keep Chrome from lowering the priority of the measured page.
+- **Measuring script.** It lets the ghosts appear before the artists, refuses a run that did not start with ghosts bleeding in, and its instructions keep Chrome from lowering the priority of the measured page.
 - **Numbers from fans' devices.** Every analytics event of the fan app names the release that sent it, and `perf.discovery_frames` also carries the figures of the entrance.
 - **Unchanged.** The look the owner approved: the pale film, the drift of 6 px, the water, and the timing of the glow and the bodies.
 

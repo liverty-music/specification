@@ -39,6 +39,8 @@ On fans' devices, `perf.discovery_reveal` has a median of 331 ms from the first 
 
 This removes a rule (when to draw a name directly) instead of adding one. If the worker fails, `failWorker` already moves its requests to the main thread, so no name is lost.
 
+**The cache keeps what is on screen.** `BubbleSprites.store` closes every sprite once it holds 400, which a few taps can reach. Today the direct drawing hides that; without it, every name on screen would vanish until it is painted again. So a full cache drops the sprite that was looked up longest ago instead. Every sprite on screen is looked up in every frame, and a full field needs far fewer than 400, so a visible one is never dropped.
+
 Rejected:
 
 - Drawing a few names directly per frame: a second path to keep identical to the sprite, for names that arrive in under half a second anyway.
@@ -47,7 +49,7 @@ Rejected:
 
 ### 2. A name fades in from the frame its sprite is first drawn
 
-The name's alpha is the smaller of today's value, which follows the bubble's opacity, and a clock of 150 ms of real time that starts at the name's first drawn frame. Without it, a name whose bubble is already opaque would jump in at full strength. 150 ms is the length of today's in-place reveal. Under reduced motion the name appears at once.
+The name's alpha is the smaller of today's value, which follows the bubble's opacity, and a clock of 150 ms of real time that starts when the name's sprite becomes available. A change of the device pixel ratio drops all sprites, and the names then fade in again the same way. Without the clock, a name whose bubble is already opaque would jump in at full strength. 150 ms is the length of today's in-place reveal. Under reduced motion the name appears at once.
 
 The fan sees the names arrive one after another over about half a second. Today they appear together, after the animation has stood still.
 
@@ -67,7 +69,7 @@ Without throttling the artists follow the first ghost at about the same distance
 ### 5. The measuring script plays the entrance and keeps the page at normal priority
 
 - **Order of arrival.** The mocked answers wait until 300 ms after the first ghost is drawn.
-- **A check.** The script counts the bubbles that are bleeding in when the window opens, and stops when there are none.
+- **A check.** When the window opens, the script stops unless every bubble shown is a ghost that is bleeding in. Counting the bleeding bubbles alone is not enough: after decision 3, a field that starts with artists bleeds in too, and would be measured without the arrival of the names.
 - **Two throttling rates.** The entrance is measured in a page without throttling, idle and tap in a page at `--throttle`.
 - **Priority.** Windows ran the measured Chrome's renderer at idle priority (4 instead of 8), at about 60% of its speed (a compute loop did 256 to 355 rounds against 506 to 560). This is the likely cause of the runs that slowed down partway. The README starts Chrome with `--disable-backgrounding-occluded-windows`, `--disable-renderer-backgrounding`, `--disable-background-timer-throttling` and `--disable-features=UseEcoQoSForBackgroundProcess,CalculateNativeWinOcclusion`. Which of them matters was not separated.
 
