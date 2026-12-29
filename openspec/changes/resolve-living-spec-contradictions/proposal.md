@@ -12,7 +12,7 @@ Every entry was checked against the spec on `origin/main`, the code, its tests a
 - Seven more contradictions found while checking are corrected: five in the same specs, one in `stories/sign-up-or-sign-in` and one in `global/i18n` (design.md D3).
 - 3 entries are dropped, because the spec is right as it stands (design.md D2).
 - 4 entries wait: their specs are being modified by `make-bubble-names-readable` and `require-verified-email-before-payment`. An issue keeps them, with the corrected texts (design.md D4).
-- Five of the specs are shared with other open changes, which modify other requirements (design.md D4).
+- Five of the specs are shared with other open changes, one of which must adapt three requirements to this change (design.md D4).
 - Stale code comments that repeat the wrong guest data rule are corrected in the frontend.
 
 No screen, fan action or RPC changes, so no analytics event is needed.

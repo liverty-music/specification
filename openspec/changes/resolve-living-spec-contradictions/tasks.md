@@ -25,7 +25,7 @@
 
 ## 6. specification: close-out
 
-- [ ] 6.1 Merge `origin/main`. Verify no open change modifies a requirement this change modifies, removes or renames (design.md D4), and that `openspec validate --strict` passes
+- [ ] 6.1 Merge `origin/main`. Verify no open change except `separate-display-name-from-legal-name` (design.md D4) modifies a requirement this change modifies, removes or renames, and that `openspec validate --strict` passes
 - [x] 6.2 Edit the Purpose of `components/entity/card-authorization/create` (one card authorization for each Checkout, a new one for each call for an entry) and add `UserUseCase_Get` to the diagram of `stories/sign-up-or-sign-in`. Verify `scripts/check-diagrams.py` passes
 - [x] 6.3 Verify `scripts/check-scenario-coverage.py resolve-living-spec-contradictions` reports every scenario covered at `origin/main` of both repositories
 

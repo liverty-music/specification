@@ -72,17 +72,19 @@ Their specs are modified by an open change, so they are in one issue, [specifica
 
 `route/discovery` also has the broken reference "action menu Menu". Alternative considered: adding these deltas here. Two open changes that modify one requirement overwrite each other at archive.
 
-Five more specs are shared with an open change, which modifies other requirements than this one does:
+Five more specs are shared with an open change:
 
 | Spec | Shared with |
 |---|---|
-| `stories/merge-guest-data-on-signup` | `separate-display-name-from-legal-name` (adds the guest's display name) |
+| `stories/merge-guest-data-on-signup` | `separate-display-name-from-legal-name` (adds the guest's display name; three requirements collide, see below) |
 | `components/infrastructure/backend/process/event-delivery` | `separate-display-name-from-legal-name` |
 | `components/infrastructure/fan/web/global/bottom-nav-bar` | `remove-fan-about-screen` |
 | `components/infrastructure/fan/web/global/i18n` | `remove-fan-about-screen`, `require-verified-email-before-payment` |
 | `components/infrastructure/fan/web/global/ui-primitives` | `describe-ui-primitives-as-behavior` |
 
-Their corrections stay in this change, because no requirement is modified by both, and an archive replaces only the requirements its deltas name.
+Their corrections stay in this change. In four of the specs no requirement is modified by both, and an archive replaces only the requirements its deltas name.
+
+In `merge-guest-data-on-signup`, `separate-display-name-from-legal-name` changes three requirements that this change changes too: both remove "Guest Data Cleanup" and "Guest data accumulates before signup and clears after merge", each with its own replacement, and both modify "Each guest data action has a defined effect and origin". This change is archived first, as the owner decided on 2026-12-30, because it is implemented and the plan of the other is not merged. The deltas of the other change are then written on top of the new requirements, adding only the display name.
 
 The plan was to archive after those four. `remove-fan-about-screen` and `describe-ui-primitives-as-behavior` are archived. The owner decided on 2026-12-30 not to wait for `separate-display-name-from-legal-name`, whose plan is not merged, and `require-verified-email-before-payment`, which has 34 open tasks: until the archive, the wrong texts stay in the living specs.
 
