@@ -78,7 +78,7 @@ A Ticket Journey SHALL accept any of the five statuses as its next status, whate
 
 ### Requirement: Which journeys the platform and the app may replace
 
-A status set by inference SHALL replace no journey: the app records it only when the fan has no journey for the event. Applied set by the platform SHALL replace a journey at Tracking, Applied or Lost, whoever set it, and SHALL NOT replace a journey at Unpaid or Paid, because the fan already has a ticket for the event. Lost set by the platform SHALL replace a journey at Tracking or Applied, whoever set it, and SHALL NOT replace a journey at Unpaid, Paid or Lost. A status the fan sets replaces any journey (components/entity/ticket-journey/upsert).
+A status set by inference SHALL replace no journey: the app records it only when the fan has no journey for the event. Applied set by the platform SHALL replace a journey at Tracking, Applied or Lost, whoever set it, and SHALL NOT replace a journey at Unpaid or Paid, because the fan already has a ticket for the event. A status the fan sets replaces any journey (components/entity/ticket-journey/upsert).
 
 #### Scenario: Inference over an existing journey
 
@@ -94,6 +94,10 @@ A status set by inference SHALL replace no journey: the app records it only when
 
 - **WHEN** the fan's journey is Paid set by the platform and the platform records Applied
 - **THEN** the journey is not replaceable
+
+### Requirement: Lost set by the platform replaces only Tracking or Applied
+
+Lost set by the platform SHALL replace a journey at Tracking or Applied, whoever set it, and SHALL NOT replace a journey at Unpaid, Paid or Lost.
 
 #### Scenario: Loss of an applied journey
 
