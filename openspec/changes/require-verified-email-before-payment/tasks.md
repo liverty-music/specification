@@ -2,7 +2,7 @@ Each code task lands its tests, one per scenario of the specs it names, marked w
 
 ## 1. backend: answer the two open questions
 
-- [ ] 1.1 Run Zitadel v4.23.2 in a local container and change a passkey user's username and email with `UpdateUser`. Record in design.md whether the session, the access token and the refresh token still work, whether the old name signs in nobody, and that Zitadel sent no email. Record too that the ID token of a sign-up requested with `max_age` carries `auth_time` (design decision 5). If the session ends, stop and ask the owner (design, Risks).
+- [x] 1.1 Run Zitadel v4.23.2 in a local container and change a passkey user's username and email with `UpdateUser`. Record in design.md whether the session, the access token and the refresh token still work, whether the old name signs in nobody, and that Zitadel sent no email. Record too that the ID token of a sign-up requested with `max_age` carries `auth_time` (design decision 5). If the session ends, stop and ask the owner (design, Risks).
 - [ ] 1.2 On the same container, send an assertion created on another listed origin and record that Zitadel refuses it. Serve `/.well-known/webauthn` for a test RP ID and call `signalCurrentUserDetails` from another origin in Chrome; record whether the passkey is renamed. Decide where the call lives (design decision 8).
 
 ## 2. specification: add the RPCs and the analytics events

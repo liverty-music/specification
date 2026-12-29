@@ -76,6 +76,25 @@ Added to `rpc.email_verification.v1`: `EmailVerificationService` with `Create(em
 
 Added to `rpc.backend.user.v1`: `SetIdentityEmail(provider_user_id, email)` for the worker. It calls Zitadel's `UpdateUser` with the username and the email, `is_verified: true`, in one request.
 
+Measured on 2026-12-29 with Zitadel and its login app v4.23.2 in local containers, a passkey user signed up through the hosted login, and Chrome's virtual authenticator. `UpdateUser` was called by a machine user with `ORG_USER_MANAGER`, the role of `backend-app`.
+
+| After `UpdateUser` changed the username and the email | Result |
+|---|---|
+| Access token issued before | userinfo answers 200 |
+| Refresh token issued before | the grant succeeds; the new ID token has the new `email` and `preferred_username`, the same `sid` and `auth_time` |
+| Hosted-login session | an authorization request without `prompt`, and one with `prompt=none`, return to the app without a screen |
+| Sign-in with the old name | signs in nobody: no identity has the login name, and the hosted login shows its password screen as for any unknown name (`ignoreUnknownUsernames`) |
+| Sign-in with the new name and the same passkey | the same account |
+| `prompt=login` with `login_hint` = the new name, in the browser whose hosted-login cookie holds the old name | signs in, with a new `auth_time` |
+| Email sent by Zitadel | none (its SMTP provider pointed at a local mail catcher; the same call with `sendCode` instead of `is_verified` did send one) |
+| The passkey's name | still the old one (decision 8) |
+
+So a change keeps the fan signed in. The comment in Zitadel's `user_service.proto` ("active tokens and sessions are invalidated when the username is changed") does not describe v4.23.2, and no consumer of `user.username.changed` in its source ends a session or a token.
+
+The same call with the same values answers 200 and changes nothing. A username another identity has answers AlreadyExists and changes neither the username nor the email. An unknown user id answers NotFound. A `login_hint` with the old name leads to the password screen, so the fan app takes every `login_hint` from `User.email`.
+
+The ID token of a sign-up requested with `max_age=300` carries `auth_time`. On v4.23.2 it carries it without `max_age` too; the sign-up request still sends `max_age`, which is what makes the claim guaranteed.
+
 Removed in a second proto Release, after the new fan app is live: `ResendEmailVerification` and `VerifyEmail` of `rpc.user.v1`; `SendEmailVerification`, `ResendEmailVerification` and `VerifyEmail` of `rpc.backend.user.v1`; the address in the answer of `IssuePasskeyRegistrationLink`. That pull request needs the label `buf skip breaking`. Until then the stable fan app keeps working while the new one is on preview.
 
 ### 6. The emails
@@ -103,13 +122,28 @@ After a sign-up a marker on the device (as the one of the post-signup dialog) op
 
 ### 8. Renaming passkeys with the WebAuthn Signal API
 
-After a change the app calls `PublicKeyCredential.signalCurrentUserDetails` with the RP ID of the hosted login (`auth.liverty-music.app`), the user id (`sub`, base64url) and the new address. Chrome 132 and Safari 26 support it; the app checks for the method and stays silent without it.
+A passkey keeps the name it was registered with. `PublicKeyCredential.signalCurrentUserDetails`, with the RP ID of the hosted login (`auth.liverty-music.app`), the user id (`sub`, base64url; it is the `userHandle` Zitadel registered) and the new address, renames it. Chrome 132 and Safari 26 support it; the caller checks for the method and stays silent without it.
 
-The RP ID is not the fan app's domain. WebAuthn Level 3 lets another origin use it when the RP ID serves `/.well-known/webauthn` with that origin, for signal methods too. The file lists the fan app and its preview address, nothing else.
+**Where the call runs is open (the owner decides).** The plan put it in the fan app: WebAuthn Level 3 lets another origin use the RP ID when the RP ID serves `/.well-known/webauthn` listing that origin. Measured on 2026-12-29 (Chrome 158, Zitadel v4.23.2; Safari was not tested):
 
-It is served by the patched login image (a route handler that reads the origins from a setting), and the Gateway sends `/.well-known/webauthn` there with a path rewrite. Zitadel itself serves no such path.
+| Test | Result |
+|---|---|
+| `signalCurrentUserDetails` from a listed origin | the passkey is renamed |
+| the same from an origin the file does not list | the browser refuses (SecurityError) |
+| the same from the RP ID's own origin, with an empty file | the passkey is renamed: no file is needed there |
+| an assertion created on a listed origin, sent to Zitadel's Session API | **Zitadel accepts it** (200, a verified `webAuthN` factor) |
+| the session token of that session, sent as bearer to Zitadel | it registers a new passkey for the user and changes their email (200) |
 
-If Chrome or Safari refuses the call from the fan app, the hosted login calls it instead after the next sign-in, in the same patch. The spec's scenario then holds from that sign-in on. The first tasks find out.
+The plan assumed Zitadel would refuse that assertion. It does not: with a stored RP ID, `internal/webauthn/webauthn.go` (`serverFromContext`) takes the allowed origin from the assertion's own `clientDataJSON`. So with the file in place, a script running on the fan app (an XSS) that gets one passkey approval from the fan could take the account over for good, through the hosted login, which creates challenges and takes assertions (only `IAM_LOGIN_CLIENT` and `IAM_OWNER` may call the Session API). The relay through the hosted login was not reproduced. Today only a page of `auth.liverty-music.app` can ask for such an assertion.
+
+| Where the call runs | Gains | Loses |
+|---|---|---|
+| The hosted login, at the next sign-in (recommended) | no file, no route, no origin gains access to the passkeys; each device renames its passkeys when the fan signs in on it | the passkey shows the old address until the fan next signs in |
+| A page of the hosted login that the fan app passes through right after the code | the passkey shows the new address at once, and no origin gains access | one redirect after the code, and one more page in the patched login image |
+| The fan app, with the file, and an origin check added to the patched login image | the plan's behaviour | safety depends on every path that accepts an assertion being checked (Login V1 would have to be blocked at the Gateway), and a Zitadel upgrade can add one |
+| The fan app, with the file, as planned | the plan's behaviour, no more work | the takeover above |
+
+The first one is recommended: it is the fallback the plan already held, it adds nothing that can be attacked, and it has the fewest parts.
 
 ### 9. The key
 
@@ -135,8 +169,8 @@ Emitted by the frontend, added to `docs/analytics/event-catalog.md` first. None 
 
 ## Risks / Trade-offs
 
-- [Zitadel's proto comment says a changed username ends the user's sessions; its source did not show it] → Task 1.1 tests it against v4.23.2 in a local container before anything is built on it. If sessions end, "The device … SHALL stay signed in" cannot hold, and the owner decides between a new sign-in after each change and another way.
-- [The related-origins file also lets the fan app ask for passkeys of the hosted login] → Both are ours, and Zitadel accepts an assertion only from its own origin. Task 1.2 checks that it refuses one from the fan app.
+- [A related-origins file would let the fan app ask for passkeys of the hosted login, and Zitadel does not check the origin of an assertion] → Open in decision 8.
+- [A Zitadel upgrade starts ending sessions when a username changes, as its proto comment says] → The fan would sign in again with the new address and the same passkey; nothing is lost. Check decision 5's table when upgrading.
 - [Between the backend release and the promotion, the stable fan app cannot take a first payment from an unverified fan, and sends no email at sign-up] → The product has no users yet; the window lasts as long as the owner's check on preview.
 - [Someone with a fan's unlocked, signed-in phone changes the address] → The change needs a passkey sign-in within 5 minutes, and the old address gets two emails with the support address. The runbook says how an admin moves the account back.
 - [A signed-in person makes the product email a stranger] → 3 per 10 minutes per User, and the email says it can be ignored.
