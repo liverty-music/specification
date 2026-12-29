@@ -96,6 +96,12 @@ The system SHALL display a dialog after the first successful **sign-up** that as
 - **WHEN** notification permission is already decided and the app is installed or cannot be installed
 - **THEN** the dialog SHALL NOT open after the celebration
 
+#### Scenario: Dialog not shown on subsequent logins
+
+- **WHEN** the auth-callback route completes for a returning user
+- **AND** the post-signup dialog was already scheduled on this device
+- **THEN** the system SHALL NOT show the post-signup dialog
+
 ### Requirement: The flow the user initiated decides whether a callback is a first sign-up
 
 Whether an authenticated callback is treated as a first sign-up SHALL be determined by the **flow the user initiated** — the sign-up flow versus the sign-in flow — carried as a signal that round-trips through the authorization request and back to the auth-callback.
@@ -107,12 +113,6 @@ Whether an authenticated callback is treated as a first sign-up SHALL be determi
 - **THEN** the system SHALL schedule the post-signup celebration and dialog
 - **AND** the system SHALL navigate to `/timetable`
 - **AND** the Timetable SHALL show the celebration and then the dialog, except after a sign-up started from a concert sheet's ticket sale notification button, where "Sign-up from the ticket sale notification button" applies
-
-#### Scenario: Dialog not shown on subsequent logins
-
-- **WHEN** the auth-callback route completes for a returning user
-- **AND** the post-signup dialog was already scheduled on this device
-- **THEN** the system SHALL NOT show the post-signup dialog
 
 ### Requirement: An empty local cache alone does not make a callback a first sign-up
 

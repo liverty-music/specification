@@ -277,7 +277,7 @@ The display time of a snack SHALL NOT run while the fan holds a pointer over the
 
 ### Requirement: Snack bars sit one step above the bottom navigation bar
 
-Every snack bar, whatever its severity or sender, SHALL be placed at the bottom of the screen with its bottom edge one `space-s` step above the top of the bottom navigation bar and the bottom safe-area inset. The action menu stays sunk in the navigation bar in all cases (see action menu Menu).
+While no control floats over the bottom edge of the screen, every snack bar, whatever its severity or sender, SHALL be placed at the bottom of the screen with its bottom edge one `space-s` step above the top of the bottom navigation bar and the bottom safe-area inset. The action menu stays sunk in the navigation bar in all cases (see action menu Menu).
 
 #### Scenario: No floating control
 - **WHEN** a snack bar opens and the screen shows no control floating over its bottom edge

@@ -273,9 +273,9 @@ A screen SHALL NOT give a card its own corner radius, border colour or fill. A t
 
 Every text button in the fan app SHALL use one shared button style, in one of four variants. All four SHALL share the same corner radius (12px), padding and label weight, so that any text button reads as a button from its shape alone; the one exception is the action on a snack bar ("The action on a snack bar uses the compact button size"). Icon-only buttons are not covered by this requirement. A text button SHALL NOT be rendered as plain text without a fill or a border.
 
-#### Scenario: Catalog matches the specification
-- **WHEN** the button catalog shows all four variants side by side
-- **THEN** each variant SHALL render as described above, and any change to their look SHALL be detected by comparing the catalog with its approved screenshot
+#### Scenario: Same shape in every variant
+- **WHEN** a filled and an outlined text button are shown side by side
+- **THEN** both have the 12px corner radius, the same padding and the same label weight
 
 ### Requirement: The action on a snack bar uses the compact button size
 
@@ -323,6 +323,10 @@ The danger and on-container variants of the shared button style SHALL be as foll
 #### Scenario: Button on a coloured surface
 - **WHEN** a button is placed on a snack bar with a coloured or gradient fill
 - **THEN** it SHALL be rendered in the on-container variant with a translucent white fill and a white border at least 1.5px wide
+
+#### Scenario: Catalog matches the specification
+- **WHEN** the button catalog shows all four variants side by side
+- **THEN** each variant SHALL render as described above, and any change to their look SHALL be detected by comparing the catalog with its approved screenshot
 
 ### Requirement: A screen that fails to load shows one page error
 
