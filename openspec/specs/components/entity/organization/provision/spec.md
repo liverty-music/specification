@@ -10,17 +10,29 @@ Sets up an Organizer's recorded Organization for signing in to the organizer con
 
 Provision SHALL take an Organizer, its recorded Organization and the owner email. It SHALL make sure that:
 
-- the Organization's identities sign in to the organizer console with a passkey and no password, by typing their email;
-- the Organization tells a person who types an email that names no identity there that it is unknown, instead of continuing as if it existed;
 - the Organization may use the organizer console;
 - an identity exists in the Organization with the owner email as its email, the user name `<owner email> (<short name>)` and the owner role.
-
-That identity SHALL receive an invitation email whose link lets them register a passkey. The owner email MAY already be the email of an identity in another Organization - a fan account, an admin or another Organizer's owner - and that identity is neither used nor changed.
 
 #### Scenario: Organizer is provisioned
 
 - **WHEN** Provision runs for the Organizer `xx-records` with the owner email `band@example.com`
 - **THEN** an identity with the email `band@example.com` and the user name `band@example.com (xx-records)` holds the owner role in that Organization and is invited to register a passkey
+
+### Requirement: Provision sets up the Organization's sign-in
+
+Provision SHALL make sure that:
+
+- the Organization's identities sign in to the organizer console with a passkey and no password, by typing their email;
+- the Organization tells a person who types an email that names no identity there that it is unknown, instead of continuing as if it existed.
+
+#### Scenario: Sign-in of a new Organization
+
+- **WHEN** Provision runs for an Organizer
+- **THEN** its Organization's identities sign in to the organizer console with a passkey and no password by typing their email, and a person who types an email that names no identity there is told it is unknown
+
+### Requirement: The owner is invited and other identities are unchanged
+
+The Organization's identity with the owner email and the owner role SHALL receive an invitation email whose link lets them register a passkey. The owner email MAY already be the email of an identity in another Organization - a fan account, an admin or another Organizer's owner - and that identity is neither used nor changed.
 
 #### Scenario: Owner email of a fan account
 

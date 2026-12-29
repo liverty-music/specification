@@ -7,7 +7,7 @@ Ends the lottery entries of a 中止 (cancelled) Event that are still waiting fo
 
 ### Requirement: Every Entered entry of the event ends
 
-EndEnteredByEvent SHALL take an Event and, in one indivisible step, make every Entered LotteryEntry whose Order's TicketStock belongs to that Event Lost with the lost reason "concert cancelled", leaving its draw position absent, and make each of those Orders Void. It SHALL leave a Won or Lost entry, and every entry of another Event, unchanged. An entry a draw records in the same moment SHALL end up either recorded by the draw or ended here, never both. It SHALL succeed and change nothing when the Event has no Entered entry, including when no Event has the id, so calling it again changes nothing.
+EndEnteredByEvent SHALL take an Event and, in one indivisible step, make every Entered LotteryEntry whose Order's TicketStock belongs to that Event Lost with the lost reason "concert cancelled", leaving its draw position absent, and make each of those Orders Void. It SHALL leave a Won or Lost entry, and every entry of another Event, unchanged. An entry a draw records in the same moment SHALL end up either recorded by the draw or ended here, never both.
 
 #### Scenario: Entries of a cancelled event
 - **WHEN** an Event's two TicketStocks have three Entered entries and EndEnteredByEvent is called for the Event
@@ -20,6 +20,10 @@ EndEnteredByEvent SHALL take an Event and, in one indivisible step, make every E
 #### Scenario: Another date of the series
 - **WHEN** a sale names two Events, each with an Entered entry, and EndEnteredByEvent is called for one of them
 - **THEN** the entry of the other Event stays Entered and its Order stays Pending
+
+### Requirement: Ending with no Entered entry changes nothing
+
+EndEnteredByEvent SHALL succeed and change nothing when the Event has no Entered entry, including when no Event has the id, so calling it again changes nothing.
 
 #### Scenario: Called again
 - **WHEN** EndEnteredByEvent is called again for the same Event

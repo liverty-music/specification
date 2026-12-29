@@ -8,7 +8,7 @@ Stores a new Follow of an artist by a fan, starting at hype level Nearby, and le
 
 ### Requirement: Follow creates at most one Follow per fan and artist
 
-Follow SHALL store a Follow for the fan and the artist at hype level Nearby, set by default, with the current time as its create time. When the fan already follows the artist, Follow SHALL fail with AlreadyExists and leave the existing Follow, its hype level and who set it unchanged; this check comes before the limits below, so a repeat follow is never refused for them. When the fan does not exist, or the artist does not exist and the limits below allow another follow, Follow SHALL fail with NotFound and store nothing; a FailedPrecondition from Follow always means the follow limit.
+Follow SHALL store a Follow for the fan and the artist at hype level Nearby, set by default, with the current time as its create time. When the fan already follows the artist, Follow SHALL fail with AlreadyExists and leave the existing Follow, its hype level and who set it unchanged; this check comes before the limits below, so a repeat follow is never refused for them.
 
 #### Scenario: First follow
 
@@ -24,6 +24,10 @@ Follow SHALL store a Follow for the fan and the artist at hype level Nearby, set
 
 - **WHEN** the fan at LiveHouse follows 30 artists and Follow is called for one of them
 - **THEN** Follow fails with AlreadyExists, not FailedPrecondition
+
+### Requirement: Follow fails with NotFound for a missing fan or artist
+
+When the fan does not exist, or the artist does not exist and the limits below allow another follow, Follow SHALL fail with NotFound and store nothing; a FailedPrecondition from Follow always means the follow limit.
 
 #### Scenario: Unknown artist
 
@@ -51,7 +55,7 @@ When Follow stores a new Follow, it SHALL announce the Follow as created (Follow
 
 ### Requirement: Follow refuses a follow beyond the limit
 
-Follow SHALL fail with FailedPrecondition, storing and announcing nothing, when the fan already follows as many artists as the follow limit of the fan's tier or more (the FollowPlan entity's tier table; a fan with no FollowPlan is on LiveHouse). The tier SHALL be read at the moment the Follow would be stored. Follows by the same fan, and changes of the fan's FollowPlan or removals of the fan's Follows made with it, SHALL take effect one after the other, so neither two follows at once nor a follow during a change of tier leaves the fan above the limit in force after both.
+Follow SHALL fail with FailedPrecondition, storing and announcing nothing, when the fan already follows as many artists as the follow limit of the fan's tier or more (the FollowPlan entity's tier table; a fan with no FollowPlan is on LiveHouse). The tier SHALL be read at the moment the Follow would be stored.
 
 #### Scenario: At the limit
 
@@ -62,6 +66,10 @@ Follow SHALL fail with FailedPrecondition, storing and announcing nothing, when 
 
 - **WHEN** the fan's FollowPlan is at Hall, the fan follows 30 artists and Follow is called for a 31st
 - **THEN** the Follow is stored
+
+### Requirement: One fan's follows and plan changes take effect one at a time
+
+Follows by the same fan, and changes of the fan's FollowPlan or removals of the fan's Follows made with it, SHALL take effect one after the other, so neither two follows at once nor a follow during a change of tier leaves the fan above the follow limit in force after both.
 
 #### Scenario: Follow while the plan drops
 
