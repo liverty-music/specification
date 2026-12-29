@@ -68,3 +68,17 @@ Every user service call that returns a User SHALL also return whether the User's
 
 - **WHEN** Get returns a User whose email is not verified
 - **THEN** the response says that the email is not verified
+
+### Requirement: Create takes the verified state from the sign-in token
+
+Create SHALL tell UserUseCase.Create whether the email is verified as the caller's sign-in token states it (`email_verified`), and never from the request. A token that does not state it SHALL count as not verified.
+
+#### Scenario: Token says verified
+
+- **WHEN** a caller whose token carries `email_verified` with true calls Create
+- **THEN** UserUseCase.Create is given the email as verified
+
+#### Scenario: Token does not say
+
+- **WHEN** a caller whose token carries no `email_verified` calls Create
+- **THEN** UserUseCase.Create is given the email as not verified

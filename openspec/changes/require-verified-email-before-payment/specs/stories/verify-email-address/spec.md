@@ -2,47 +2,47 @@
 
 ### Requirement: A fan verifies their address from the email
 **Reason**: The email carries a code instead of a link.
-**Migration**: Replaced by "A fan verifies their address in the app".
+**Migration**: Replaced by "A fan verifies their address while signing up".
 
 ### Requirement: An expired link leads to a fresh email
 **Reason**: The email carries a code instead of a link.
-**Migration**: Replaced by "A new code can be sent after 60 seconds" of the email verification sheet.
+**Migration**: Replaced by "An unfinished sign-up can be finished" and, in Settings, by "A new code can be sent after 60 seconds" of the email verification sheet.
 
 ## ADDED Requirements
 
-### Requirement: A fan verifies their address in the app
+### Requirement: A fan verifies their address while signing up
 
-After sign-up, a fan SHALL be asked for the 6-digit code emailed to them in their preferred language, and typing it in the app SHALL verify the address. A fan who puts it off SHALL be able to use everything but payments and passkey recovery, and to verify later from Settings.
+A fan SHALL sign up by typing their email address, then the code emailed to it, and then registering a passkey. Every fan who signs up this way SHALL have a verified address from their first moment in the app, and SHALL NOT be asked for a code again before a payment or a passkey recovery.
 
-#### Scenario: Sign up and verify
+#### Scenario: Sign up and pay
 
-- **WHEN** a fan signs up in Japanese, reads the code in the Japanese email and types it in the sheet
-- **THEN** the address is verified and Settings shows 確認済み
+- **WHEN** a fan signs up with the code from the email and at once chooses HALL
+- **THEN** Settings shows 確認済み, and the card form opens without asking for a code
 
-#### Scenario: Put off, then verified from Settings
+### Requirement: An unfinished sign-up can be finished
 
-- **WHEN** a fan taps 「あとで」 after sign-up and later taps 「確認する」 in Settings and types the code
-- **THEN** the address is verified
+A fan who left the sign-up at any point before the passkey was registered SHALL be able to sign up with the same address later, on any device. An address somebody else typed by mistake SHALL NOT keep the person it belongs to from signing up.
 
-### Requirement: A mistyped address is corrected in the app
+#### Scenario: Left to look for the email
 
-A fan who sees that the address is mistyped SHALL be able to give the right one in the same sheet, and verify that. Whoever receives the email at the mistyped address SHALL NOT be able to verify it or to get into the account.
+- **WHEN** a fan typed their address, closed the browser, and signs up with the same address the next day
+- **THEN** they get a new code and finish the sign-up
 
-#### Scenario: Corrected after sign-up
+#### Scenario: Address typed by a stranger
 
-- **WHEN** a fan who signed up with `fan@exmaple.com` gives `fan@example.com` in the sheet and types the code sent there
-- **THEN** the account's email is `fan@example.com`, verified, and the fan signs in with it from then on
+- **WHEN** a stranger mistyped their own address as `fan@example.com` and left, and the person it belongs to signs up
+- **THEN** that person finishes the sign-up, and the stranger has no access to the account
+
+### Requirement: A fan from before verifies in Settings
+
+A fan whose address is not verified, because they signed up before the code was part of the sign-up, SHALL be able to verify it from Settings with a 6-digit code. Until then a payment and a passkey recovery SHALL be refused. The payment provider SHALL never hold an address nobody verified.
 
 #### Scenario: Stranger at the mistyped address
 
-- **WHEN** a stranger receives the code sent to the mistyped address and asks for a passkey recovery link for it
+- **WHEN** a stranger receives the code sent to the mistyped address of such a fan and asks for a passkey recovery link for it
 - **THEN** the address stays unverified and no link is sent
 
-### Requirement: A payment waits for a verified address
+#### Scenario: Verified from Settings
 
-A fan whose address is not verified SHALL be asked for the code when they start to pay for a plan or a ticket, and SHALL pay without starting over once it is verified. The payment provider SHALL never hold an address nobody verified.
-
-#### Scenario: First plan payment
-
-- **WHEN** a fan who put the verification off chooses HALL, types the code and pays
-- **THEN** the fan is on HALL and the payment provider writes to the verified address
+- **WHEN** such a fan taps 「確認する」 in Settings and types the code from the email
+- **THEN** the address is verified, and the fan can pay for a plan
