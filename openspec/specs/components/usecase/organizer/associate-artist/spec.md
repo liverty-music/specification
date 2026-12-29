@@ -6,9 +6,18 @@ OrganizerUseCase.AssociateArtist links an existing Artist to an Organizer so the
 
 ## Requirements
 
+### Requirement: AssociateArtist loads an Organizer that exists
+
+AssociateArtist SHALL load the Organizer through Organizer.Get, failing with NotFound when it does not exist. An Organizer that is still provisioning can be given Artists.
+
+#### Scenario: Unknown Organizer
+
+- **WHEN** no Organizer has the id
+- **THEN** AssociateArtist fails with NotFound
+
 ### Requirement: AssociateArtist links an existing Artist to a changeable roster
 
-AssociateArtist SHALL load the Organizer through Organizer.Get, failing with NotFound when it does not exist, and SHALL fail with FailedPrecondition when the Organizer's roster is fixed because it is deactivated. It SHALL load the Artist through Artist.Get, failing with NotFound when it does not exist; it never creates an Artist. It SHALL then link them through Organizer.AssociateArtist, failing with AlreadyExists when the Artist is already represented. An Organizer that is still provisioning can be given Artists.
+AssociateArtist SHALL fail with FailedPrecondition when the Organizer's roster is fixed because it is deactivated. It SHALL load the Artist through Artist.Get, failing with NotFound when it does not exist; it never creates an Artist. It SHALL then link the Organizer and the Artist through Organizer.AssociateArtist, failing with AlreadyExists when the Artist is already represented.
 
 #### Scenario: A label represents several Artists
 
@@ -29,8 +38,3 @@ AssociateArtist SHALL load the Organizer through Organizer.Get, failing with Not
 
 - **WHEN** the Organizer is deactivated
 - **THEN** AssociateArtist fails with FailedPrecondition and nothing is linked
-
-#### Scenario: Unknown Organizer
-
-- **WHEN** no Organizer has the id
-- **THEN** AssociateArtist fails with NotFound

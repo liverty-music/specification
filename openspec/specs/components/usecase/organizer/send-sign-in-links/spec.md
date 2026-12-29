@@ -7,7 +7,7 @@ OrganizerUseCase.SendSignInLinks lets a person who opens the organizer console o
 
 ### Requirement: The owner's Organizers are sent to the owner's mailbox only
 
-SendSignInLinks SHALL take an email address and read the Organizers it owns through Organizer.ListByOwnerEmail. When the list is not empty, it SHALL send their sign-in links through Organizer.SendSignInLinks. When the list is empty, it SHALL send nothing. In both cases it SHALL succeed in the same way, so the caller cannot tell whether the address owns an Organizer. The call SHALL succeed without waiting for the send, which continues after a stop. It SHALL send through EmailUseCase.Send. A failure to read or to send SHALL be logged and SHALL NOT fail the call.
+SendSignInLinks SHALL take an email address and read the Organizers it owns through Organizer.ListByOwnerEmail. When the list is not empty, it SHALL send their sign-in links through Organizer.SendSignInLinks. When the list is empty, it SHALL send nothing. In both cases it SHALL succeed in the same way, so the caller cannot tell whether the address owns an Organizer.
 
 #### Scenario: Owner asks for links
 
@@ -18,6 +18,10 @@ SendSignInLinks SHALL take an email address and read the Organizers it owns thro
 
 - **WHEN** SendSignInLinks runs for an address that owns no active Organizer
 - **THEN** no email is sent and the call succeeds exactly as for an owner
+
+### Requirement: SendSignInLinks does not wait for the send or fail with it
+
+The call of SendSignInLinks SHALL succeed without waiting for the send, which continues after a stop. It SHALL send through EmailUseCase.Send. A failure to read or to send SHALL be logged and SHALL NOT fail the call.
 
 #### Scenario: Mail service unavailable
 
