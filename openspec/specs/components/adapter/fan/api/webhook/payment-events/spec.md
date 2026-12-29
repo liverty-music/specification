@@ -36,7 +36,7 @@ Each notice SHALL be applied at most once however often it is delivered. A notic
 
 ### Requirement: A dispute is answered
 
-On a notice that the card issuer of an Order's user opened a dispute, the endpoint SHALL find the Order with Order.GetByProviderPaymentID using the notice's provider payment ID and start DisputeUseCase.Respond for that Order and the provider dispute ID, at most once per provider dispute. On a notice that the payment provider took the disputed money back, the endpoint SHALL start DisputeUseCase.Respond for that Order and dispute as an escalation, at most once per provider dispute, whether or not the dispute was recorded yet: Respond reads the dispute's current state from the payment provider. A dispute notice without a provider payment ID, or whose payment belongs to no Order, SHALL be acknowledged and left for manual review. When the lookup fails with anything other than NotFound, or Respond cannot be started, the endpoint SHALL answer with Internal.
+On a notice that the card issuer of an Order's user opened a dispute, the endpoint SHALL find the Order with Order.GetByProviderPaymentID using the notice's provider payment ID and start DisputeUseCase.Respond for that Order and the provider dispute ID, at most once per provider dispute. On a notice that the payment provider took the disputed money back, the endpoint SHALL start DisputeUseCase.Respond for that Order and dispute as an escalation, at most once per provider dispute, whether or not the dispute was recorded yet: Respond reads the dispute's current state from the payment provider. A dispute notice without a provider payment ID SHALL be acknowledged and left for manual review. When the lookup fails with anything other than NotFound, or Respond cannot be started, the endpoint SHALL answer with Internal.
 
 #### Scenario: Dispute on a platform order
 
@@ -45,7 +45,7 @@ On a notice that the card issuer of an Order's user opened a dispute, the endpoi
 
 #### Scenario: Dispute on an unknown payment
 
-- **WHEN** a dispute notice names a payment that belongs to no Order
+- **WHEN** a dispute notice names a payment that belongs to no Order and no plan
 - **THEN** the notice is acknowledged and nothing changes
 
 #### Scenario: Refund already applied
@@ -65,7 +65,7 @@ On a notice that the card issuer of an Order's user opened a dispute, the endpoi
 
 ### Requirement: Other notices are acknowledged
 
-Notices that a charge completed, that a refund was applied, that a payout was reversed, or that the platform's own bank payout succeeded or failed, and notices of any other kind than a dispute, a completed card authentication or a plan subscription that was created, changed or ended, SHALL be acknowledged without effect.
+Notices that a charge completed, that a refund was applied, that a payout was reversed, or that the platform's own bank payout succeeded or failed, and notices of any other kind than a dispute, a fraud warning, a completed card authentication or a plan subscription that was created, changed or ended, SHALL be acknowledged without effect.
 
 #### Scenario: Refund confirmation
 
@@ -141,3 +141,22 @@ On a notice that a fan's plan subscription was created, changed or ended, the en
 #### Scenario: Sync fails
 - **WHEN** Sync started for a notice and the payment provider does not answer for a minute
 - **THEN** the notice was acknowledged, and Sync stores the subscription's state once the provider answers
+
+### Requirement: A disputed plan payment stops the renewal
+
+On a notice that a dispute was opened, or its money taken back, for a payment that belongs to no Order, and on a notice that the card issuer warns of a fraudulent payment, the endpoint SHALL run FollowPlanUseCase.StopRenewal with the provider payment ID and the id of the dispute or warning. It SHALL answer with Internal when StopRenewal fails, so the notice is delivered again. A warning without a provider payment ID SHALL be acknowledged and left for manual review.
+
+#### Scenario: Dispute on a plan payment
+
+- **WHEN** a dispute notice names the payment of a fan's Hall plan
+- **THEN** StopRenewal runs for that payment and no DisputeUseCase runs
+
+#### Scenario: Fraud warning on a plan payment
+
+- **WHEN** a notice warns that the payment of a fan's Hall plan is fraudulent
+- **THEN** StopRenewal runs for that payment
+
+#### Scenario: StopRenewal fails
+
+- **WHEN** the payment provider cannot be reached while the plan of the payment is looked up
+- **THEN** the endpoint answers with Internal and a redelivery handles the notice again
