@@ -49,7 +49,7 @@ The existing timer (one second after the first field) stays for the fan who has 
 
 ### 3. A tap during the entrance is silent
 
-When the first tap of a visit falls inside the entrance, the tap follows the artist and bursts the bubble without its sound. The alternative is the sound with a 0.2 s stop of the entrance. **The owner decides this with the plan**; the recommendation is silence, since artists can only be tapped late in the entrance and such a tap is rare.
+When the first tap of a visit falls inside the entrance, the tap follows the artist and bursts the bubble without its sound. The alternative is the sound with a 0.2 s stop of the entrance. The owner chose silence on 2026-12-29: artists can only be tapped late in the entrance, so such a tap is rare.
 
 ### 4. Sound Effects off creates nothing
 
