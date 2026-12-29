@@ -32,7 +32,18 @@ This scenario bounds only the VAPID-key `fetch()`; it does not change how the Se
 
 ### Requirement: Service Worker renews the subscription on pushsubscriptionchange
 
-The Service Worker SHALL handle the `pushsubscriptionchange` event. When the push service rotates or expires the subscription, the Service Worker SHALL obtain a new subscription using the configured VAPID application server key, without any user interaction and without the app UI being open, and SHALL tell any open app window that the subscription changed. The Service Worker cannot act for the signed-in fan, so the new subscription SHALL be registered with the server by an open app window at once, or otherwise the next time the app opens (see the app shell), so that browser-initiated subscription churn does not silently end delivery.
+The Service Worker SHALL handle the `pushsubscriptionchange` event. When the push service rotates or expires the subscription, the Service Worker SHALL obtain a new subscription using the configured VAPID application server key, without any user interaction and without the app UI being open, and SHALL tell any open app window that the subscription changed.
+
+#### Scenario: Renewal cannot obtain a new subscription
+
+- **WHEN** the Service Worker handles `pushsubscriptionchange`
+- **AND** a new subscription cannot be obtained (e.g., permission was revoked)
+- **THEN** the Service Worker SHALL NOT crash the event
+- **AND** the stale endpoint SHALL NOT remain registered as if active
+
+### Requirement: An app window registers the renewed subscription with the server
+
+The Service Worker cannot act for the signed-in fan, so the new subscription it obtains on `pushsubscriptionchange` SHALL be registered with the server by an open app window at once, or otherwise the next time the app opens (see the app shell), so that browser-initiated subscription churn does not silently end delivery.
 
 #### Scenario: Browser rotates the subscription
 
@@ -41,13 +52,6 @@ The Service Worker SHALL handle the `pushsubscriptionchange` event. When the pus
 - **THEN** the Service Worker SHALL subscribe to the push service for the new subscription
 - **AND** the new subscription SHALL be registered with the server by an open app window, or when the app next opens
 - **AND** the user SHALL continue to receive push notifications without re-enabling them
-
-#### Scenario: Renewal cannot obtain a new subscription
-
-- **WHEN** the Service Worker handles `pushsubscriptionchange`
-- **AND** a new subscription cannot be obtained (e.g., permission was revoked)
-- **THEN** the Service Worker SHALL NOT crash the event
-- **AND** the stale endpoint SHALL NOT remain registered as if active
 
 ### Requirement: The app registers its service worker via the platform's PWA registration mechanism
 
