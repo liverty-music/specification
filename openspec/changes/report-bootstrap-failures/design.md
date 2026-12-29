@@ -99,7 +99,7 @@ The SDK cannot do this: it is a file of its own that would have to load at the m
 
 Today the start guard is written by hand and repeats two pieces of the app, the error screen and the record of the last reload, with a test that compares the copies. This change would add three more: the address rule, the redaction and the error parser. Five copies of rules, two of them about privacy, will drift.
 
-So the start guard becomes a TypeScript entry that imports these modules, built into one self-contained classic script, as `src/sw.ts` and the workers already are. It still needs nothing of the app at run time. The modules it needs move to `shared/`, since all four apps load the guard and `shared/` may not import `src/` (`lint:boundaries`). The builds that ship it (`scripts/build.ts`, `vite.reception.config.ts`) and the Vite dev server call one build function.
+So the start guard becomes a TypeScript entry that imports these modules, built into one self-contained classic script, as `src/sw.ts` and the workers already are. It still needs nothing of the app at run time. The modules it needs move to `shared/`, since all four apps load the guard and `shared/` may not import `src/` (`lint:boundaries`). The builds that ship it (`scripts/build.ts`, `vite.reception.config.ts`) and the Vite dev server call one build function. It bundles with esbuild: two of the three callers run on Node, which has no `Bun.build`.
 
 | | Copies of a rule | Tests that compare copies | Build steps |
 | --- | --- | --- | --- |
@@ -110,9 +110,19 @@ The cost is weight: the fan app's start-up JavaScript goes from 378.2 kB to 384.
 
 ### D4. An entry script that throws is a failed start
 
-A module script that throws while it runs, or that the browser cannot parse, fires no `error` event on its element: the browser reports the error on the window and then fires the element's `load` event. So the start guard keeps the last error the window reported from a file under `/assets/`, and shows the startup error screen when the entry script's `load` event follows it. An error after that event belongs to the running app and stays with the error banner. There is no reload, because the same script would throw again.
+A module script that throws while it runs, or that the browser cannot parse, fires no `error` event on its element: the browser reports the error on the window. So the start guard keeps the last error the window reported from the entry script, and shows the startup error screen at the first sign that the script is over: the element's `load` event, or `DOMContentLoaded`. An error after that belongs to the running app and stays with the error banner. There is no reload, because the same script would throw again.
 
-This holds for all four apps, since they share the guard.
+The engines differ, checked with Playwright 1.66.1 (Chromium and WebKit 27.2) on 2026-12-29:
+
+| Entry script | Chromium | WebKit |
+| --- | --- | --- |
+| Throws while it runs | `error` on the window naming the file, then `load` on the element | The same |
+| Cannot be parsed, or imports a file that cannot be parsed | `error` on the window naming the file, then `load` | `error` on the window naming the file; **no** `load` or `error` event on the element |
+| Imports a name the other file does not export | `error` on the window naming the file, then `load` | `error` on the window with an **empty** file name (a `SyntaxError`), then `load` |
+
+Waiting for `load` alone would leave Safari blank for a script it cannot parse, hence `DOMContentLoaded`, which every browser fires after all module scripts have run or failed. An error counts as the entry script's when its file is under `/assets/` and is not one of the page's classic scripts, or when it is a `SyntaxError` with no file name.
+
+This holds for all four apps, since they share the guard. `e2e/prod-build/missing-entry-script.spec.ts` runs on both engines in CI (`prod-build-webkit`); without the `DOMContentLoaded` check, "cannot be parsed" fails on WebKit for the four apps.
 
 ### D5. One report for each startup error screen
 
@@ -130,7 +140,7 @@ A `POST` to `<posthog-api-host>/i/v0/e/` with `keepalive`. PostHog documents thi
 | `error_source` | `entry_script_error` or `bootstrap_error`, next to today's `unhandled_error`, `router_navigation_error` and others |
 | `error_id` | The Error ID, for an error of the running app (D8). A failed start has none |
 | `release_version`, `$release_id` | The release Settings shows, and the ID PostHog knows the build by. The build already writes that ID into the page (`posthog-release-id`, `scripts/build.ts`) |
-| `$current_url`, `has_ref` | The address without its query and fragment, and whether it had a `ref` key. The SDK's reports keep `artists`, `journey` and `from`; this one does not, because `artists` names the artists the fan picked |
+| `$current_url`, `has_ref` | The address without its query and fragment, and whether it had a `ref` key. The SDK's reports keep `artists`, `journey` and `from`; this one does not, because `artists` names the artists the fan picked. The ID in `/orders/:orderId`, the one path that names a record of one fan, is replaced with `:orderId`, in the address, in frames and in messages: our records tie an order to its buyer |
 | `display_mode` | `standalone` or `browser` |
 | `$raw_user_agent` | The browser, as the SDK sends it. An entry script that cannot be parsed is explained by nothing else |
 | `$process_person_profile`, `distinct_id` | `false` and a random UUID made for this one report |
@@ -187,7 +197,7 @@ With analytics off, the SDK stays opted out (`opt_out_capturing`), and `Analytic
 
 - [The fan app's start guard grows from about 1 kB to about 8 kB, and the page waits for it] → It loads beside the entry script, which is about fifty times larger, and the page shows nothing before that one has run. `verify:bundle-size` keeps the total within its budget.
 - [A bug in the larger start guard breaks a healthy start] → It only registers listeners when it runs; everything else runs after a failure. The prod-build tests start all four apps with it.
-- [Safari's message for a missing screen file may not name the file] → Not checked: WebKit does not run on the planning machine. The report's address names the screen. Task 1.4 checks D4 and this message in WebKit.
+- [Safari's message for a missing screen file does not name the file] → Checked in WebKit 27.2: `TypeError: Importing a module script failed.` with no stack frame. The report's address names the screen, but by D7 all these reports of Safari group into one issue across releases, so a later release does not open a new issue: once the issue is resolved, the next report reopens it and posts again.
 - [A crawler that cannot load a file sends a report and posts an alert] → `$raw_user_agent` shows it, and the runbook's suppression rules apply.
 - [The failed start that hits every fan at once reaches PostHog's hourly limits] → The first report already posts the alert.
 
