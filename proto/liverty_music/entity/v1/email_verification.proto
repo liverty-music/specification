@@ -1,0 +1,39 @@
+syntax = "proto3";
+
+// Package liverty_music.entity.v1 defines core business entities for the Liverty Music platform.
+package liverty_music.entity.v1;
+
+import "buf/validate/validate.proto";
+import "google/api/field_behavior.proto";
+import "google/protobuf/timestamp.proto";
+import "liverty_music/entity/v1/entity.proto";
+
+option go_package = "github.com/liverty-music/specification/gen/go/liverty_music/entity/v1;entityv1";
+
+// EmailVerification is the one confirmation of an email address a User has in
+// progress: the address, and the code that was emailed to it. It is for the
+// User's own email or for an address the User wants to change to, and ends when
+// the User confirms it or asks for another one. It is usable while it is less
+// than 1 hour old and fewer than 5 codes were tried against it. A client gets
+// neither its code nor how many codes were tried.
+message EmailVerification {
+  // Code is the code of an EmailVerification: 6 decimal digits, leading zeros
+  // included, that only the email reveals. It is a credential and must not be
+  // logged.
+  message Code {
+    // The 6 digits.
+    string value = 1 [(buf.validate.field).string.pattern = "^[0-9]{6}$"];
+  }
+
+  // The address the code was sent to.
+  Email email = 1 [
+    (google.api.field_behavior) = OUTPUT_ONLY,
+    (buf.validate.field).required = true
+  ];
+
+  // When the User asked for the code. Server-owned.
+  google.protobuf.Timestamp create_time = 2 [
+    (google.api.field_behavior) = OUTPUT_ONLY,
+    (buf.validate.field).required = true
+  ];
+}

@@ -181,7 +181,7 @@ After a changed address was confirmed, the app SHALL tell the browser the fan's 
 
 ### Requirement: Opening, putting off and verifying are recorded
 
-The app SHALL record one analytics event each time the sheet opens, is closed without verifying, and verifies an address. Each SHALL state what opened the sheet (sign-up, a payment or Settings) and whether it was for a changed address, and SHALL NOT carry an address or a code. The events SHALL obey the analytics opt-out.
+The app SHALL record one analytics event each time the sheet opens, is closed without verifying, and verifies an address. Each SHALL state what opened the sheet (sign-up, a payment or Settings). Closing SHALL also state the step it was closed at, and verifying whether the address was a changed one. None SHALL carry an address or a code. The events SHALL obey the analytics opt-out.
 
 #### Scenario: Put off after sign-up
 
