@@ -34,7 +34,7 @@
 
 ### Requirement: A fan sets an artist's hype level with one tap
 
-Each artist row of the list SHALL show the artist's name and, on the same row, the four hype levels as dots joined by a line, under the header's columns. One tap on a dot picks that level, without opening anything. A pick that is not kept, such as one whose save fails, goes back to the level the artist had.
+Each artist row of the list SHALL show the artist's name and, on the same row, the four hype levels as dots joined by a line, under the header's columns. An artist's four levels are one choice: one tap on a dot picks that level and unmarks the others, without opening anything.
 
 #### Scenario: Each row offers the four levels
 
@@ -46,11 +46,7 @@ Each artist row of the list SHALL show the artist's name and, on the same row, t
 
 - **WHEN** the fan taps a dot
 - **THEN** that level is marked on the row and saved
-
-#### Scenario: A pick that is not kept goes back
-
-- **WHEN** a picked level cannot be saved
-- **THEN** the level the artist had is marked again
+- **AND** the artist's other levels are unmarked, and no other artist's level changes
 
 #### Scenario: A screen reader hears the levels
 
@@ -60,7 +56,7 @@ Each artist row of the list SHALL show the artist's name and, on the same row, t
 
 ### Requirement: The marked dot shows how strong the level is
 
-The dot of the artist's current level SHALL be larger than the others, and SHALL look stronger the higher the level: Watch plain, Home a faint glow in the artist's colour, Nearby a brighter glow with a slow pulse, Away the strongest glow with a faster pulse. Under reduced motion nothing pulses.
+The dot of the artist's current level SHALL be 14 px across, the others 8 px. It SHALL look stronger the higher the level: Watch a plain ring, Home an 8 px glow in the artist's colour, Nearby a 16 px glow that pulses every 2 s, Away a 48 px glow that pulses every 1.5 s. Under reduced motion nothing pulses.
 
 #### Scenario: Each level has its own look
 
