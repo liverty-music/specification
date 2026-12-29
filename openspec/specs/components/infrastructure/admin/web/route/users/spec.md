@@ -21,22 +21,26 @@ The Users screen SHALL offer one email address field. Submitting it SHALL call U
 
 ### Requirement: Delete is offered only without blockers and asks for confirmation
 
-The screen SHALL offer Delete only when the found User has no blocker. Activating Delete SHALL open a modal confirmation dialog that names the User by name and email address and says the account is removed permanently while order and ticket records remain. The Cancel control SHALL receive initial focus; Cancel and Escape SHALL close the dialog without deleting. UserService.Delete SHALL be called only when the admin activates the dialog's Delete control, and that control SHALL be disabled while the call is in flight.
+The screen SHALL offer Delete only when the found User has no blocker. Activating Delete SHALL open a modal confirmation dialog that names the User by name and email address and says the account is removed permanently while order and ticket records remain. The Cancel control SHALL receive initial focus; Cancel and Escape SHALL close the dialog without deleting.
 
 #### Scenario: Fan with an upcoming ticket
 
 - **WHEN** the found User has an Upcoming ticket blocker
 - **THEN** the screen shows the blocker and offers no Delete control
 
-#### Scenario: Admin confirms
-
-- **WHEN** the admin activates Delete for a User with no blocker and then the dialog's Delete control
-- **THEN** UserService.Delete is called once for that User
-
 #### Scenario: Admin cancels
 
 - **WHEN** the admin activates Delete and then presses Escape
 - **THEN** the dialog closes and UserService.Delete is not called
+
+### Requirement: UserService.Delete is called only from the dialog's Delete control
+
+UserService.Delete SHALL be called only when the admin activates the Delete control of the confirmation dialog, and that control SHALL be disabled while the call is in flight.
+
+#### Scenario: Admin confirms
+
+- **WHEN** the admin activates Delete for a User with no blocker and then the dialog's Delete control
+- **THEN** UserService.Delete is called once for that User
 
 ### Requirement: Delete's outcome is shown
 

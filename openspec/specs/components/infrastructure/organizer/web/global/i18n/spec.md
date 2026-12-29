@@ -7,7 +7,7 @@ How the organizer console chooses its language and shows dates, times and prices
 
 ### Requirement: Japanese or English, chosen on the device
 
-Every label, message and error the console shows SHALL come in Japanese and in English. On first open the console SHALL use the language saved on this device; when none is saved it SHALL use Japanese when the browser's preferred language is Japanese and English otherwise. A member SHALL be able to switch the language from the account menu; the switch SHALL change every text on the page at once without a reload and SHALL be saved on this device only. The page's declared language SHALL always match the language shown, so that screen readers and the browser's text handling follow it.
+Every label, message and error the console shows SHALL come in Japanese and in English. On first open the console SHALL use the language saved on this device; when none is saved it SHALL use Japanese when the browser's preferred language is Japanese and English otherwise. The page's declared language SHALL always match the language shown, so that screen readers and the browser's text handling follow it.
 
 #### Scenario: First open on a Japanese browser
 
@@ -18,6 +18,10 @@ Every label, message and error the console shows SHALL come in Japanese and in E
 
 - **WHEN** a member opens the console for the first time in a browser whose preferred language is French
 - **THEN** the console is in English and the page declares English
+
+### Requirement: Switching the language changes every text at once without a reload
+
+A member SHALL be able to switch the language from the account menu; the switch SHALL change every text on the page at once without a reload and SHALL be saved on this device only.
 
 #### Scenario: Member switches to English
 
@@ -59,7 +63,12 @@ Every redirect from the console to the hosted login screen (the sign-in started 
 
 ### Requirement: Dates and times in the zone they belong to
 
-Every date and time the console shows SHALL be in the time zone it belongs to, whatever the device's time zone, formatted for the current language, and labelled with that zone's name in the current language (the zone's city name as Unicode CLDR gives it: ロンドン, ソウル, 台北; Asia/Tokyo is named 日本 in Japanese and Japan in English), followed by 時間 in Japanese and `time` in English:
+Every date and time the console shows SHALL be in the time zone it belongs to, whatever the device's time zone, formatted for the current language, and labelled with that zone's name in the current language (the zone's city name as Unicode CLDR gives it: ロンドン, ソウル, 台北; Asia/Tokyo is named 日本 in Japanese and Japan in English), followed by 時間 in Japanese and `time` in English, as its table of times says. A date shown without a time is the date at the event's Venue and carries no label.
+
+#### Scenario: Zone and label of each time
+
+- **WHEN** the console shows a date or time
+- **THEN** its time zone and its label are as this table says:
 
 | time | shown in | label |
 |---|---|---|
@@ -67,9 +76,15 @@ Every date and time the console shows SHALL be in the time zone it belongs to, w
 | a TicketSale's start and end | the sale's time zone | the sale zone's name |
 | a moment in the past about an event (a Scanner first opened) | the time zone of the event's Venue | the Venue zone's name |
 
-For example, an event at a Venue in Tokyo is shown as `11月3日(火) 18:00 日本時間`, and an event at a Venue in London as `2月20日(土) 19:30 ロンドン時間（日本時間 2月21日(日) 04:30）` in Japanese and `Sat, Feb 20, 19:30 London time (Japan time Feb 21, 04:30)` in English. A date shown without a time is the date at the event's Venue and carries no label.
+#### Scenario: Tokyo event's label
 
-Every date and time a member enters SHALL be read in the time zone the field names, and the field SHALL show that zone's name next to it: an Event's times in the zone of the event's Venue, a TicketSale's window in the sale's time zone. Every time a member enters, in any console editor, SHALL be entered as an hour from 00 to 23 and a minute in steps of 5, with no AM or PM, whatever the device's clock setting.
+- **WHEN** an event at a Venue in Tokyo is shown in Japanese
+- **THEN** its start is shown as `11月3日(火) 18:00 日本時間`
+
+#### Scenario: London event's label in each language
+
+- **WHEN** an event at a Venue in London is shown
+- **THEN** its start is shown as `2月20日(土) 19:30 ロンドン時間（日本時間 2月21日(日) 04:30）` in Japanese and `Sat, Feb 20, 19:30 London time (Japan time Feb 21, 04:30)` in English
 
 #### Scenario: Member abroad
 
@@ -96,10 +111,18 @@ Every date and time a member enters SHALL be read in the time zone the field nam
 - **WHEN** venue staff first open a Scanner of an event at a Venue in London at 18:05 London time
 - **THEN** the console shows that moment as 18:05 ロンドン時間, whatever the member's device time zone
 
+### Requirement: Entered dates and times are read in the zone the field names
+
+Every date and time a member enters SHALL be read in the time zone the field names, and the field SHALL show that zone's name next to it: an Event's times in the zone of the event's Venue, a TicketSale's window in the sale's time zone.
+
 #### Scenario: Entering a sale window abroad
 
 - **WHEN** a member whose device is set to London time enters a sale start of 2026-10-10 12:00 in a field marked 日本時間 for a sale in Asia/Tokyo
 - **THEN** the sale starts at 12:00 Japan time, not 12:00 London time
+
+### Requirement: A member enters a time on a 24-hour clock in steps of 5 minutes
+
+Every time a member enters, in any console editor, SHALL be entered as an hour from 00 to 23 and a minute in steps of 5, with no AM or PM, whatever the device's clock setting.
 
 #### Scenario: Device on a 12-hour clock
 
