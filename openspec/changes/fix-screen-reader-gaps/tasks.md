@@ -14,5 +14,5 @@
 
 ## 3. frontend: ship
 
-- [ ] 3.1 Merge the pull request and publish the fan web release; verify on `https://liverty-music.app/welcome?lang=en` that the served `index.html` names the indicator 「読み込み中」, and in the browser that a guest's filter sheet is in English with its artist list carrying `role="list"`
-- [ ] 3.2 Verify on the organizer and reception origins that the served pages carry the change (organizer start-up text 「読み込み中…」, reception guide lists with `role="list"`)
+- [x] 3.1 Merge the pull request and publish the fan web release; verify on `https://liverty-music.app/welcome?lang=en` that the served `index.html` names the indicator 「読み込み中」, and in the browser that a guest's filter sheet is in English with its artist list carrying `role="list"`
+- [x] 3.2 Verify on the organizer and reception origins that the served pages carry the change (organizer start-up text 「読み込み中…」, reception guide lists with `role="list"`)
