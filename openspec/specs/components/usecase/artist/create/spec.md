@@ -7,11 +7,18 @@ ArtistUseCase.Create registers an artist from a name and an MBID, adopting the m
 ## Requirements
 
 ### Requirement: Create registers the artist under the catalog's canonical name
-ArtistUseCase.Create SHALL take an artist with a name and an MBID, look the MBID up with Artist.GetArtist and, when the catalog's name differs from the given name, register the artist with the catalog's name and MBID; otherwise with the given name. When the lookup fails, Create SHALL register the artist with the given name and activity_ended false and SHALL NOT fail. The artist is registered with Artist.Create with the MBID as both its listening MBID and its MBID, mbid_status Verified, since the caller names the MBID rather than the listening service, and the activity status the lookup returned. Create returns the artist that Artist.Create returns for it, which is the already registered artist when the MBID is known.
+ArtistUseCase.Create SHALL take an artist with a name and an MBID, look the MBID up with Artist.GetArtist and, when the catalog's name differs from the given name, register the artist with the catalog's name and MBID; otherwise with the given name. Create returns the artist that Artist.Create returns for it, which is the already registered artist when the MBID is known.
 
 #### Scenario: Catalog has a different name
 - **WHEN** Create is called with the name "the band" and an MBID whose catalog name is "The Band"
 - **THEN** the artist is registered and returned with the name "The Band" and mbid_status Verified
+
+#### Scenario: MBID already registered
+- **WHEN** Create is called with an MBID that is already registered
+- **THEN** the already registered artist is returned unchanged, whatever its mbid_status, and no second artist is registered
+
+### Requirement: Create registers the artist as Verified, even when the lookup fails
+When the lookup of the MBID with Artist.GetArtist fails, ArtistUseCase.Create SHALL register the artist with the given name and activity_ended false and SHALL NOT fail. The artist is registered with Artist.Create with the MBID as both its listening MBID and its MBID, mbid_status Verified, since the caller names the MBID rather than the listening service, and the activity status the lookup returned.
 
 #### Scenario: Catalog lookup fails
 - **WHEN** Create is called and Artist.GetArtist fails with Unavailable
@@ -24,10 +31,6 @@ ArtistUseCase.Create SHALL take an artist with a name and an MBID, look the MBID
 #### Scenario: Test artist
 - **WHEN** Create is called with the name "E2E Test Artist" and a generated MBID the catalog does not know
 - **THEN** the artist is registered with that name, mbid_status Verified and activity_ended false, and its announcement verifies nothing
-
-#### Scenario: MBID already registered
-- **WHEN** Create is called with an MBID that is already registered
-- **THEN** the already registered artist is returned unchanged, whatever its mbid_status, and no second artist is registered
 
 ### Requirement: Create reports registration failures
 ArtistUseCase.Create SHALL return the error of Artist.Create unchanged, and SHALL fail with Internal when Artist.Create returns no artist. Create itself announces nothing: Artist.Create announces an artist it registers, together with storing it (components/entity/artist/create), so its images and canonical name are resolved from that announcement.

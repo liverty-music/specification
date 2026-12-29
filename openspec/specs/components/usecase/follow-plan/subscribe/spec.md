@@ -29,7 +29,7 @@ Note over UC: return the payment secret
 
 ### Requirement: Subscribe starts a paid tier for a LiveHouse fan
 
-Subscribe SHALL read the fan's FollowPlan (FollowPlan.GetByUserID; none means a new one at LiveHouse) and fail with FailedPrecondition when its tier is already Hall or Arena, because a paying fan changes tier with SetTier. It SHALL fail with InvalidArgument for LiveHouse. Otherwise it SHALL start the subscription (FollowPlan.StartSubscription) with the fan's provider customer id when one is stored. When the fan had no FollowPlan, or one without a provider customer id, Subscribe SHALL store it at LiveHouse with the returned provider customer id (FollowPlan.Upsert) before answering, so a later payment reuses that customer. It SHALL return the payment secret. Subscribe SHALL run one after the other with the fan's other Subscribe calls and with every other change of the fan's FollowPlan, from reading the FollowPlan to storing it, so a second Subscribe of the fan, such as a repeated tap, starts with the provider customer id the first one stored and the payment provider sees one customer. A failure of any step SHALL be returned with its own code; a subscription started before a failure lapses unpaid.
+When the fan's FollowPlan is at LiveHouse (none means a new one) and the requested tier is not LiveHouse, Subscribe SHALL start the subscription (FollowPlan.StartSubscription) with the fan's provider customer id when one is stored. When the fan had no FollowPlan, or one without a provider customer id, Subscribe SHALL store it at LiveHouse with the returned provider customer id (FollowPlan.Upsert) before answering, so a later payment reuses that customer. It SHALL return the payment secret.
 
 #### Scenario: First payment
 
@@ -41,15 +41,27 @@ Subscribe SHALL read the fan's FollowPlan (FollowPlan.GetByUserID; none means a 
 - **WHEN** a fan whose FollowPlan is at LiveHouse with a provider customer id subscribes to Arena
 - **THEN** the subscription is started for that customer and no customer record is created
 
-#### Scenario: Subscribe twice at once
+### Requirement: Subscribe refuses a paying fan and the LiveHouse tier
 
-- **WHEN** a fan with no FollowPlan sends Subscribe for Hall twice at the same time
-- **THEN** one provider customer is created, and the second Subscribe starts with it
+Subscribe SHALL read the fan's FollowPlan (FollowPlan.GetByUserID; none means a new one at LiveHouse) and fail with FailedPrecondition when its tier is already Hall or Arena, because a paying fan changes tier with SetTier. It SHALL fail with InvalidArgument for LiveHouse.
 
 #### Scenario: Already paying
 
 - **WHEN** a fan at Hall calls Subscribe for Arena
 - **THEN** Subscribe fails with FailedPrecondition and nothing is started
+
+### Requirement: A fan's Subscribe calls run one after the other
+
+Subscribe SHALL run one after the other with the fan's other Subscribe calls and with every other change of the fan's FollowPlan, from reading the FollowPlan to storing it, so a second Subscribe of the fan, such as a repeated tap, starts with the provider customer id the first one stored and the payment provider sees one customer.
+
+#### Scenario: Subscribe twice at once
+
+- **WHEN** a fan with no FollowPlan sends Subscribe for Hall twice at the same time
+- **THEN** one provider customer is created, and the second Subscribe starts with it
+
+### Requirement: A failed Subscribe step is returned with its own code
+
+A failure of any step of Subscribe SHALL be returned with its own code; a subscription started before a failure lapses unpaid.
 
 #### Scenario: Provider unreachable
 
