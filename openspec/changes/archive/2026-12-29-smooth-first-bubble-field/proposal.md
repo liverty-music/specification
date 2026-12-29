@@ -25,9 +25,10 @@ None.
 
 - `components/infrastructure/fan/web/route/discovery`: when an artist name appears, the condition under which the entrance's frame bound is measured, the entrance of a first field that starts with artists, and the entrance's figures in the frame-timing event.
 - `components/infrastructure/fan/web/global/analytics`: events state the release of the app.
+- `components/infrastructure/fan/web/global/service-worker`: the app starts with the configuration of its own build, so the first start after a release does not use the previous release's.
 
 ## Impact
 
 - **specification**: the event catalogue (`docs/analytics/event-catalog.md`).
-- **frontend**: the bubble canvas, its frame timings, the Discovery route, the analytics service, `scripts/measure-discovery-frames.ts` and its README section, and their tests.
+- **frontend**: the bubble canvas, its frame timings, the Discovery route, the analytics service, `scripts/measure-discovery-frames.ts` and its README section, the config request (`config-prefetch.js`, `loadAppConfig`, the build and the service worker), and their tests.
 - No proto, backend, database or infrastructure change.

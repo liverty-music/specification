@@ -14,3 +14,7 @@ Every analytics event sent from a page of the fan app SHALL state the release ve
 #### Scenario: Local build
 - **WHEN** the app runs without a release version and an event is sent
 - **THEN** the event carries no release version
+
+#### Scenario: First start after a release
+- **WHEN** a device loads a page of release v1.215.0 while the service worker of v1.214.0 is still in control, and an event is sent
+- **THEN** the event states release v1.215.0
