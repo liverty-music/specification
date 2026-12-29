@@ -39,7 +39,7 @@ Except as in "No sale and no stock without a sale or a published event", ListByE
 
 ### Requirement: No sale and no stock without a sale or a published event
 
-ListByEvent SHALL return no sale and no TicketStock when the event has no sale, and also when Event.IsEventPublished reports false for the event, as for a 中止 (cancelled) concert.
+ListByEvent SHALL return no sale and no TicketStock when no Organizer's sale names the event, and also when Event.IsEventPublished reports false for the event, as for a 中止 (cancelled) concert.
 
 #### Scenario: Concert cancelled
 - **WHEN** the event's concert was cancelled

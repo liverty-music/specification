@@ -180,7 +180,7 @@ The minimum contrast ratio of 4.5:1 for every snack bar's message and action lab
 
 ### Requirement: Snacks appear one at a time
 
-In the fan app, at most one snack SHALL be visible at a time. A snack published while another is visible SHALL wait, and the waiting snacks SHALL appear in the order they were published, each after the one before it has finished its exit motion. A snack with an action, such as an undo, SHALL keep its 10-second display time; the snacks behind it wait for it.
+In the fan app, at most one snack SHALL be visible at a time. A snack published while another is visible SHALL wait, and the waiting snacks SHALL appear in the order they were published, each after the one before it has finished its exit motion. A waiting snack SHALL NOT shorten the visible one's display time, such as an undo's 10 seconds. Two snacks cut it short instead: the app update snack gives way, and a replacing snack dismisses the one it replaces (see their own requirements).
 
 #### Scenario: A second snack waits
 - **WHEN** a snack is visible and a second snack is published
@@ -262,7 +262,7 @@ While a finger or pointer holds a snack, its display timer SHALL pause, and it S
 
 ### Requirement: A snack waits while the fan is reading or using it
 
-The display time of a snack SHALL NOT run while the fan holds a pointer over the snack or while keyboard focus is inside it, and SHALL start again from the remaining time when the pointer leaves or focus moves out. A snack the fan has not touched keeps the display times stated in "Snack Bar Component". Under reduced motion this is unchanged.
+The display time of a snack SHALL NOT run while the fan holds a pointer over the snack or while keyboard focus is inside it, and SHALL start again from the remaining time when the pointer leaves or focus moves out. A snack the fan has not touched keeps the display time stated in "A snack's display time follows the Material 3 snackbar durations". Under reduced motion this is unchanged.
 
 #### Scenario: Pointer over a snack with an action
 
@@ -277,7 +277,7 @@ The display time of a snack SHALL NOT run while the fan holds a pointer over the
 
 ### Requirement: Snack bars sit one step above the bottom navigation bar
 
-While no control floats over the bottom edge of the screen, every snack bar, whatever its severity or sender, SHALL be placed at the bottom of the screen with its bottom edge one `space-s` step above the top of the bottom navigation bar and the bottom safe-area inset. The action menu stays sunk in the navigation bar in all cases (see action menu Menu).
+While no control floats over the bottom edge of the screen, every snack bar, whatever its severity or sender, SHALL be placed at the bottom of the screen with its bottom edge one `space-s` step above the top of the bottom navigation bar and the bottom safe-area inset. The action menu stays sunk in the navigation bar in all cases (see action-menu "The action menu yields to a snack bar").
 
 #### Scenario: No floating control
 - **WHEN** a snack bar opens and the screen shows no control floating over its bottom edge

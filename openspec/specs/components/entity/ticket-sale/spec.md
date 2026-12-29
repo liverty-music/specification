@@ -381,7 +381,7 @@ A sale found by discovery SHALL be storable only when both its start time and it
 
 ### Requirement: The events a sale is for
 
-A discovered sale SHALL either name the events of its Series its pages say it is for, or be series-wide, which says the pages do not say which events it is for and so it is for every event of its Series; it SHALL NOT be both. A sale SHALL be for an event when it names that event, or when it is series-wide and the event belongs to its Series. No sale SHALL name an event of another Series.
+A discovered sale SHALL be stored either naming the events of its Series its pages say it is for, or series-wide, when the pages do not say which, and then it is for every event of its Series; it SHALL NOT be both. It is neither only after every event it named was deleted or merged away. A sale SHALL be for an event when it names that event, or when it is series-wide and the event belongs to its Series. No sale SHALL name an event of another Series.
 
 #### Scenario: Series-wide discovered sale
 - **WHEN** a discovered sale of a Series with five events is series-wide
