@@ -8,7 +8,7 @@ Sets or changes a User's home area, the baseline for classifying concerts as Hom
 
 ### Requirement: A home of a first-level Area is stored for the user
 
-SetHome SHALL take a User id and a Home, and resolve the Home's level 1 with the Home's country code (Area.Resolve). When the Home is malformed in the terms of the User entity, when Area.Resolve fails with NotFound, or when the Area it returns has a code other than the given level 1, SetHome SHALL fail with InvalidArgument and store nothing. Otherwise it SHALL call User.UpdateHome and return the updated User; a failure of User.UpdateHome, such as NotFound for an unknown User, SHALL be returned as it is.
+SetHome SHALL take a User id and a Home, and resolve the Home's level 1 with the Home's country code (Area.Resolve). Unless "A home that names no first-level Area is refused" applies, it SHALL call User.UpdateHome and return the updated User; a failure of User.UpdateHome, such as NotFound for an unknown User, SHALL be returned as it is.
 
 #### Scenario: Set home area
 
@@ -19,6 +19,15 @@ SetHome SHALL take a User id and a Home, and resolve the Home's level 1 with the
 
 - **WHEN** SetHome is called with country code `HK` and level 1 `HK`
 - **THEN** it returns the User with that Home
+
+#### Scenario: Unknown user
+
+- **WHEN** no User has the given id
+- **THEN** SetHome fails with NotFound
+
+### Requirement: A home that names no first-level Area is refused
+
+When the Home is malformed in the terms of the User entity, when Area.Resolve fails with NotFound for its level 1, or when the Area it returns has a code other than the given level 1, SetHome SHALL fail with InvalidArgument and store nothing.
 
 #### Scenario: Level 1 in another country
 
@@ -39,8 +48,3 @@ SetHome SHALL take a User id and a Home, and resolve the Home's level 1 with the
 
 - **WHEN** SetHome is called with country code `CN` and level 1 `CN-HK`, which resolves to `HK`
 - **THEN** it fails with InvalidArgument and the User's home is unchanged
-
-#### Scenario: Unknown user
-
-- **WHEN** no User has the given id
-- **THEN** SetHome fails with NotFound
