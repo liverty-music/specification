@@ -23,7 +23,7 @@ See proposal.md for the motivation. What the code does today, read on 2026-12-29
 
 ### 1. The User keeps the verified state
 
-`users.email_verified` (boolean, not null, false for every row) becomes the only answer to "is it verified?". The payment gates, the passkey recovery and Settings read it. Nothing reads Zitadel's flag any more.
+`users.email_verified` (boolean, not null, false for every row) becomes the only answer to "is it verified?". The payment gates, the passkey recovery and Settings read it. Zitadel's flag is read once, when a User is created (decision 11), and never for a User that exists.
 
 For the passkey recovery this moves the check from the identity service to the worker: `IssuePasskeyRegistrationLink` no longer refuses an identity Zitadel calls unverified, and the worker's sender issues no link for a User whose email is not verified and sends the link to `User.email`.
 
@@ -189,7 +189,7 @@ Both cases are one path, and Zitadel, not our patch, decides whether an identity
 
 **The verified state of the User.** The pre-access-token webhook of the fan API adds `email_verified`, from `user.human.is_email_verified` of Zitadel's payload, next to `email`. `UserService.Create` stores it in `NewUser`. Decision 1 rejected Zitadel's flag for the Users that exist, because the old link let a stranger set it for an account that already had a passkey. Here it is set before the identity has any credential, by the person who then registers it. An identity that comes without it, for example one made through Zitadel's API, becomes a User whose email is not verified, and the gates hold.
 
-**The payment gates stay, the sheet before a payment goes.** Only Users from before this change can still be unverified: production had 10 Users on 2026-12-29. They verify from Settings; whose accounts they are is checked in task 5.8. One of them who starts a payment first sees that it failed, not a sheet.
+**The payment gates stay, the sheet before a payment goes.** Only Users from before this change can still be unverified: production had 10 Users on 2026-12-29. They verify from Settings; whose accounts they are is checked in task 5.8. One of them who starts a payment first is told so and led to Settings: the app knows `User.email_verified`, and without this the checkout would explain the refusal as a sale that ended.
 
 **The email.** Zitadel sends it. Its text for `InviteUser` greets by name and speaks of an invitation, so the product organization gets its own text in Japanese and English. The organizations of Organizers keep theirs. The Pulumi provider (0.2.0) has no resource for this text, so it is a dynamic resource over the Management API (`PUT /text/message/invite_user/{language}`), as the login translation is. The patch leaves the code out of the link: a link is opened in the browser of the mail app or by a scanner, where the sign-up did not start.
 
