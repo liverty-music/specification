@@ -14,4 +14,4 @@
 
 ## 3. frontend: release
 
-- [ ] 3.1 After the PRs have merged and the push-path image of the last one is built, publish the release. Verify with a read-only check of production at 412 × 915 that `/discovery` shows ASIAN KUNG-FU GENERATION whole, that the accessibility tree lists the artists' buttons, and that the console has no error. Keep screenshots before and after for the closing page.
+- [x] 3.1 After the PRs have merged and the push-path image of the last one is built, publish the release. Verify with a read-only check of production at 412 × 915 that `/discovery` shows ASIAN KUNG-FU GENERATION whole, that the accessibility tree lists the artists' buttons, and that the console has no error. Keep screenshots before and after for the closing page.
