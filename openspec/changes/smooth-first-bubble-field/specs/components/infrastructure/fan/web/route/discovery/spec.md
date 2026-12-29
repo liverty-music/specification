@@ -21,7 +21,7 @@ When a bubble appears (a ghost switching to a real artist, or a new artist added
 - **AND** the name fades in from the first frame after it is prepared, instead of appearing at full strength
 
 #### Scenario: Fifty artists arrive at once
-- **WHEN** 50 artists replace the ghosts of a guest's field at once, about 5 times on the frame reference setup without CPU throttling
+- **WHEN** 50 artists replace the ghosts of a guest's field at once, 10 times on the frame reference setup without CPU throttling
 - **THEN** the median over those runs of the time until all 50 names are readable is at most 600 ms
 
 ### Requirement: The first bubble field bleeds in
@@ -42,7 +42,7 @@ When Discovery draws a field for the first time on a visit (the ghost bubbles of
 - **THEN** the bubbles are shown in place with no entrance
 
 #### Scenario: Frame budget holds
-- **WHEN** a guest's field of 50 ghosts bleeds in and its artists arrive 300 ms after the first ghost, about 5 times on the frame reference setup without CPU throttling
+- **WHEN** a guest's field of 50 ghosts bleeds in and its artists arrive 300 ms after the first ghost, 10 times on the frame reference setup without CPU throttling
 - **THEN** the median over those runs of the 95th-percentile frame interval in the first 2.2 s after the first bubble is drawn is at most 34 ms
 
 #### Scenario: Reduced motion
