@@ -1,0 +1,149 @@
+{
+	# The load balancer keeps an idle connection to this server for 600 seconds
+	# and may send a request on it until then. A server that closes first (Caddy
+	# does after 5 minutes by default) turns that request into a 502 or 503.
+	# e2e/caddy/idle-timeout.spec.ts checks it.
+	servers {
+		timeouts {
+			idle 620s
+		}
+	}
+}
+
+:80 {
+	root * /srv
+
+	# Every answer that says nothing else is asked for again before it is
+	# reused: pages, the service worker, the manifest and the icons keep their
+	# names across releases, so a cache (the browser's or the load balancer's
+	# CDN) that reused one unasked would keep showing the previous release.
+	# Only the content-hashed files under /assets/ are cached for long.
+	# scripts/check-cache-headers.ts checks it on the image's server.
+	header ?Cache-Control "no-cache"
+
+	# A built file of another release: this server has only its own release's
+	# files, and during a rollout a page of one release reaches a server of
+	# another. The asset store has the files of every release.
+	@otherRelease {
+		path /assets/*
+		not file
+	}
+	handle @otherRelease {
+		encode zstd gzip
+		reverse_proxy {$ASSET_STORE:https://cdn.liverty-music.app} {
+			header_up Host {upstream_hostport}
+			transport http {
+				dial_timeout 2s
+				response_header_timeout 5s
+			}
+			@absent status 4xx 5xx
+			handle_response @absent {
+				header Cache-Control "no-store"
+				respond 404
+			}
+		}
+	}
+
+
+	# The Content-Security-Policy of every page. Vite's dev and preview servers
+	# read it from this line (scripts/vite-plugin-csp.ts). Documents only: on a
+	# worker script the header would restrict the worker itself.
+	header {
+		match header Content-Type text/html*
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob: https://beat.liverty-music.app https://eu-assets.i.posthog.com https://js.stripe.com https://*.js.stripe.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://*.zitadel.cloud https://*.liverty-music.app https://eu.i.posthog.com https://eu-assets.i.posthog.com https://api.stripe.com https://link.com https://*.link.com; img-src 'self' data: blob: https://beat.liverty-music.app https://eu.i.posthog.com https://cdn.liverty-music.app https://cdn.dev.liverty-music.app https://*.link.com; frame-src https://*.zitadel.cloud https://js.stripe.com https://*.js.stripe.com https://hooks.stripe.com https://link.com https://*.link.com; worker-src 'self' blob:"
+	}
+
+	@config path /config.json
+	header @config Cache-Control "no-store"
+	header @config Content-Type "application/json; charset=utf-8"
+
+	@sw path /sw.js
+	header @sw Service-Worker-Allowed "/"
+
+	# Pages that need an account or show a guest's own data are not indexed
+	# (spec search-indexing): the tab pages, notifications, every screen under
+	# Settings, checkout, entries, orders and the sign-in callbacks.
+	# e2e/caddy/search-indexing.spec.ts fails when a new route is in neither
+	# this list nor its list of indexable pages.
+	@noindex path_regexp ^/((timetable|discovery|my-artists|tickets|notifications|settings|resale-entries|orders|auth)(/|$)|verify/callback|concerts/[^/]+/(checkout|lottery-entries|resale-entries)(/|$))
+	header @noindex X-Robots-Tag "noindex"
+
+	# The sitemap is built by fan-api from the published concerts. An error
+	# passes through as an error, so a search engine tries again later instead
+	# of reading something that is not a sitemap.
+	handle /sitemap.xml {
+		reverse_proxy {$FAN_API_UPSTREAM:fan-api-svc.backend.svc.cluster.local:80} {
+			transport http {
+				dial_timeout 2s
+				response_header_timeout 10s
+			}
+		}
+	}
+
+	# Concert page link previews (OpenSpec change public-event-page, design D4;
+	# address from unify-fan-web-naming).
+	# For /concerts/*, index.html's template includes this sub-request's answer:
+	# fan-api's escaped title, description, og:/twitter: tags and structured
+	# data for the concert, or an empty body.
+	#
+	# httpInclude fails the whole page on a non-2xx sub-response or a dial
+	# error, so every failure here becomes an empty 200 and the site-default
+	# tags in index.html stand; a slow fan-api is cut off after 1s.
+	handle_path /__link-preview/* {
+		rewrite * /link-preview{path}
+		reverse_proxy {$FAN_API_UPSTREAM:fan-api-svc.backend.svc.cluster.local:80} {
+			transport http {
+				dial_timeout 500ms
+				response_header_timeout 1s
+			}
+			@notok status 1xx 3xx 4xx 5xx
+			handle_response @notok {
+				respond "" 200
+			}
+		}
+	}
+
+	handle {
+		# Compress text responses. encode runs before templates, so the HTML is
+		# compressed after templating.
+		encode zstd gzip
+
+		# The build emits only content-hashed files under /assets/. Only a file that
+		# exists is cached for a year; a missing one gets the 404 below.
+		@assets {
+			path /assets/*
+			file
+		}
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+
+		# Every HTML page runs through templates: index.html writes the page's
+		# canonical address from the request path, and on /concerts/* includes
+		# the concert's own head tags. The rewrite to /index.html below runs
+		# before templates, so they read the original request path.
+		templates {
+			mime text/html
+			between "<!--{{" "}}-->"
+		}
+
+		# A missing /assets/ file is a 404, never the page: during a rollout a
+		# page of the new release can ask a pod of the old one for its chunks,
+		# and the page served as a chunk breaks the screen, and with the year-long
+		# cache above, broke it until the cache was cleared. A reload recovers
+		# from a 404.
+		@page {
+			not path /assets/*
+			not file
+		}
+		rewrite @page /index.html
+		# The build writes a brotli copy of each text file under /assets/
+		# (scripts/precompress.ts); everything else is compressed by encode.
+		file_server {
+			precompressed br
+		}
+	}
+
+	handle_errors {
+		@preview path /__link-preview/*
+		respond @preview "" 200
+	}
+}
