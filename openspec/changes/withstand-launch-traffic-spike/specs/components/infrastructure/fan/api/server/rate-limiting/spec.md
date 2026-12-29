@@ -18,10 +18,9 @@ The system SHALL enforce per-IP rate limiting on public (unauthenticated) Connec
 
 #### Scenario: IP extraction from X-Forwarded-For
 
-- **WHEN** the request contains an `X-Forwarded-For` header (from GKE Ingress/load balancer)
-- **THEN** the system SHALL use the second entry from the right, the caller's address as the load balancer saw it
-- **AND** SHALL NOT use the rightmost entry, which is the load balancer's own address and the same for every caller
-- **AND** SHALL NOT use an entry further left, which is client-supplied and trivially spoofable
+- **WHEN** a request holds both `X-Client-Address` and `X-Forwarded-For`
+- **THEN** the system SHALL count it by the address in `X-Client-Address`
+- **AND** SHALL NOT use any entry of `X-Forwarded-For`, whose last entry is the load balancer's own address and whose first entries the caller can write
 
 #### Scenario: Another guest exceeds the rate limit
 

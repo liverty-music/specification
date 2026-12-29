@@ -8,21 +8,21 @@ Which address identifies the caller of the fan, admin, organizer and reception A
 
 ### Requirement: The client address is the one the load balancer saw
 
-The load balancer appends two addresses to `X-Forwarded-For`: the caller's, then its own. Every API SHALL use the second address from the right as the client address, and SHALL NOT use an address before it, which the caller can write. When the header holds fewer than two addresses, the request did not come through the load balancer, and the client address SHALL be the address of the connection.
+The load balancer SHALL write the address the request came from into the header `X-Client-Address` of every request to an API, replacing a value the caller sent. Every API SHALL use that value as the client address and SHALL NOT read `X-Forwarded-For` for it. When the header is missing or holds no IP address, the client address SHALL be the address of the connection.
 
 #### Scenario: Two callers behind the load balancer
 
-- **WHEN** requests arrive with `X-Forwarded-For: 203.0.113.5,198.51.100.1` and `X-Forwarded-For: 203.0.113.9,198.51.100.1`
+- **WHEN** requests arrive with `X-Client-Address: 203.0.113.5` and `X-Client-Address: 203.0.113.9`
 - **THEN** their client addresses are 203.0.113.5 and 203.0.113.9
 
 #### Scenario: Caller writes the header itself
 
-- **WHEN** a caller at 203.0.113.5 sends `X-Forwarded-For: 192.0.2.1` and the load balancer makes it `192.0.2.1,203.0.113.5,198.51.100.1`
-- **THEN** the client address is 203.0.113.5
+- **WHEN** a caller at 203.0.113.5 sends `X-Client-Address: 192.0.2.1` to a public hostname of an API
+- **THEN** the API receives `X-Client-Address: 203.0.113.5` only
 
 #### Scenario: Request that did not pass the load balancer
 
-- **WHEN** a request without `X-Forwarded-For` arrives on a connection from 10.0.0.7
+- **WHEN** a request without `X-Client-Address` arrives on a connection from 10.0.0.7
 - **THEN** the client address is 10.0.0.7
 
 ### Requirement: A limit reached by one client leaves other clients alone
@@ -36,9 +36,9 @@ A limit that an API counts per client SHALL count by the client address. A clien
 
 ### Requirement: The access log records the client address
 
-Each entry of an API's access log SHALL hold the client address as `remote_addr`.
+Each access log entry of a request that came through the load balancer SHALL hold the client address as `x_client_address`.
 
 #### Scenario: Forged address
 
-- **WHEN** a caller at 203.0.113.5 sends `X-Forwarded-For: 192.0.2.1` through the load balancer
-- **THEN** the entry's `remote_addr` is 203.0.113.5
+- **WHEN** a request arrives with `X-Forwarded-For: 192.0.2.1,203.0.113.5,198.51.100.1` and `X-Client-Address: 203.0.113.5`
+- **THEN** the entry's `x_client_address` is 203.0.113.5

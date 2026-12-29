@@ -13,11 +13,11 @@ At the public launch many guests open the app within minutes. Four weaknesses ma
 
 The size of the spike this change prepares for is an assumption the owner confirms with the plan: **10,000 guests in 10 minutes**, about 17 first visits and 200 API calls a second.
 
-- Every API takes the caller's address from the right place in `X-Forwarded-For`, for every limit and for the access log.
+- The load balancer writes the caller's address into a header of its own, `X-Client-Address`, and every API uses it for every limit and the access log.
 - A call waits at most 3 seconds for a database connection, then fails with Unavailable. An API server whose connections are all in use stays ready.
 - The fan app sends a call that only reads and failed with Unavailable again once, after a random wait. It no longer resends a call that changes something, which may have taken effect before it failed; the fan sees the error and decides.
 - The build compresses every text file whose content is the same for each request, not only those under `/assets/`.
-- A load test of the fan API and one of the fan web server run every night, against the production images with production's CPU, memory and connection limits, and fail when an instance no longer carries its share of the spike.
+- A load test runs against production every night until the launch, with the calls one fan API instance has to carry and the first visits of the whole spike, and fails when production no longer carries them. Once before the launch it raises the calls up to 200 a second, to find what gives way first. After the launch it goes on with less load, and the full load is sent by hand.
 
 Not in this change: the database tier, the number of instances, autoscaling and Cloud Armor. They add fixed cost and wait until a few days before the launch; [cloud-provisioning#991](https://github.com/liverty-music/cloud-provisioning/issues/991) lists them in order.
 
@@ -28,20 +28,21 @@ No screen or fan action is added or changed, so no analytics event is needed.
 ### New Capabilities
 
 - `components/infrastructure/backend/process/client-address`: which address identifies the caller of an API, for limits and for the access log.
-- `components/infrastructure/fan/api/server/load-capacity`: how many guest calls one instance of the fan API answers, and what it does with more.
+- `components/infrastructure/fan/api/server/load-capacity`: how many guest calls the fan API answers in production.
 
 ### Modified Capabilities
 
 - `components/infrastructure/fan/api/server/rate-limiting`: the per-IP limit counts the client address, so guests no longer share it.
 - `components/infrastructure/backend/process/health-probes`: a server whose database connections are all in use stays ready.
 - `components/infrastructure/backend/process/request-time-limits`: the longest wait for a database connection.
-- `components/infrastructure/fan/web/global/page-delivery`: files compressed in advance, and the first visits one instance serves.
+- `components/infrastructure/fan/web/global/page-delivery`: files compressed in advance, and the first visits production serves.
 - `components/usecase/user/delete`: a busy database during the wait counts as a removal that has not ended. Its longest requirement is split into four, with no other change in behavior.
 - `components/infrastructure/fan/web/route/my-artists`: the one retry of a failed unfollow, which the app has today without a spec, and a later choice that replaces a waiting retry.
 - `components/infrastructure/fan/web/global/app-shell`: a read that failed with Unavailable is sent again once, after a random wait; a call that changes something is not.
 
 ## Impact
 
-- backend: `internal/infrastructure/server/ratelimit`, `internal/infrastructure/database/rdb`, the API wiring, a nightly workflow; the access log of `pannpers/go-logging`.
-- frontend: `scripts/precompress.ts`, `src/services/connect-error-router.ts`, the retry of `my-artists-route.ts`, a nightly workflow.
+- cloud-provisioning: a filter in the HTTPRoute of every API with a test that none lacks it; the load test and its nightly workflow.
+- backend: `internal/infrastructure/server/ratelimit`, `internal/infrastructure/database/rdb`, the API wiring.
+- frontend: `scripts/precompress.ts`, `src/services/connect-error-router.ts`, the retry of `my-artists-route.ts`.
 - No proto change, no migration, no Pulumi change.

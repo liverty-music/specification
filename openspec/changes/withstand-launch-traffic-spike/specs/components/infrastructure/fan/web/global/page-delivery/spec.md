@@ -16,11 +16,11 @@ The web servers of the fan, admin, organizer and reception apps SHALL send every
 - **WHEN** an environment has replaced `/config.json` and a browser that accepts brotli requests it
 - **THEN** the response holds the environment's configuration, not the build's
 
-### Requirement: One web server instance serves 17 first visits a second
+### Requirement: Production serves 17 first visits a second
 
-A first visit asks the fan app's web server for the page and for the files whose names stay the same across releases; the edge cache answers the rest. With the CPU and memory it has in production, one instance of the web server SHALL serve 17 first visits a second, the rate of 10,000 guests in 10 minutes, with fewer than 1% of the requests failing and 95% answered within 500 milliseconds.
+A first visit asks the fan app's web server for the page and for the files whose names stay the same across releases; the edge cache answers the rest. Production SHALL serve 17 first visits a second, the rate of 10,000 guests in 10 minutes, with fewer than 1% of the requests failing and 95% answered within 500 milliseconds.
 
 #### Scenario: First visits at the launch rate
 
-- **WHEN** 17 first visits a second reach one instance of the fan app's web server for 60 seconds
+- **WHEN** 17 first visits a second reach the fan app's public address for 10 minutes
 - **THEN** fewer than 1% of the requests fail and 95% are answered within 500 milliseconds

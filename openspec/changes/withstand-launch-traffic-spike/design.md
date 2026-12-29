@@ -39,19 +39,22 @@ That all callers share these limits follows from the code and the documentation;
 **Non-Goals:**
 
 - Database tier, instance counts, autoscaling and Cloud Armor. [cloud-provisioning#991](https://github.com/liverty-music/cloud-provisioning/issues/991) lists them for the days before the launch; "the launch issue" below means it.
-- A load test of production. A single machine is one client address and would meet the limit of 30 calls a second. The launch issue has this step, with the setting to raise for it.
 - Caching pages in the edge cache. The owner decided on 2026-12-10 that a release must show on the next load.
 
 ## Decisions
 
-### 1. The client address is read by position, in one function
+### 1. The load balancer writes the client address into a header of its own
 
-One function returns the client address: the second entry of `X-Forwarded-For` from the right, or the address of the connection when there are fewer than two. All limits and the access log use it. The fallback to `X-Real-Ip` goes away: the load balancer never sets that header, and a caller could.
+Every rule of every HTTPRoute in front of an API gets a `RequestHeaderModifier` filter that sets `X-Client-Address: {client_ip_address}`. The load balancer replaces the variable with "the client's IP address", and "headers added by the load balancer overwrite any existing headers that have the same name" ([custom headers](https://docs.cloud.google.com/load-balancing/docs/https/custom-headers)), so a caller cannot forge it. GKE Gateway accepts these variables in an HTTPRoute ([deploying gateways](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/deploying-gateways)).
 
-The access log takes its `remote_addr` in `pannpers/go-logging`, which uses the first entry, the one a caller can write. The library gets an option that takes a function returning the address, because only the application knows how many proxies stand in front of it. The backend passes the function above.
+In the backend, one function returns the client address: the header's value when it is an IP address, otherwise the address of the connection. All limits use it, and `X-Forwarded-For` and `X-Real-Ip` are no longer read. When a request through the load balancer brings no valid value, callers share a limit as they do today; the function logs this as an error.
 
-- *Alternative: let the load balancer write the address into a header of its own.* This needs a setting on every backend service, and an API without it would trust a header the caller wrote. The position is documented by Google and needs no setting.
-- *When it breaks.* A second proxy in front of the load balancer would shift the position. The function's comment says so, and the test "Two callers behind the load balancer" uses the documented format.
+The access log gets the header through `WithHTTPHeaders`, an option `pannpers/go-logging` already has, as `x_client_address`. The library's own `remote_addr` stays the first entry of `X-Forwarded-For`, which a caller can write; nothing in cloud-provisioning or backend reads it (searched on 2026-12-29).
+
+- **A route without the filter** would pass on what the caller wrote. A test in cloud-provisioning reads every HTTPRoute of the namespace `backend` and fails when a rule lacks the filter, uses `add` instead of `set`, or holds another value. The webhook rule has it too, so the check has no exception.
+- **Order.** The filter goes live first; a backend that does not read the header ignores it.
+- *Alternative: read the second entry of `X-Forwarded-For` from the right.* It needs no filter, but the backend then has to know how many proxies stand in front of it, and `go-logging` needs a new option.
+- *Not verified yet:* that our Gateway replaces the variable. Task 2.3 reads it in production.
 
 ### 2. A bounded wait, and a readiness check that judges only the database
 
@@ -89,22 +92,29 @@ A 429 without a Connect body, which Cloud Armor will send once it enforces its l
 
 The Caddyfiles already have `precompressed br` on the file server, so they do not change. Change `keep-every-release-loadable` moves `start-guard.js` and `config-prefetch.js` under `/assets/`; the rule holds before and after it.
 
-### 5. Two nightly load tests, in the repository of the code they test
+### 5. One load test, against production
 
-Each is a GitHub Actions workflow with a daily schedule and a manual start, like `stripe-sandbox-e2e.yml`, and not a required check: a pull request does not wait for it. A failed scheduled run is reported by GitHub's own email, as for that workflow.
+A capacity test answers whether production carries the launch, and only production has the Cloud SQL tier, the load balancer and the number of instances that decide it. There are no fans yet, so a slow minute at night harms nobody. The test lives in cloud-provisioning, which also holds the sizes it checks: k6 scripts and one workflow, `load-test.yml`.
 
-| | backend | frontend |
-|---|---|---|
-| system under test | image target `server`, with PostgreSQL 18 from `compose.yml`, the migrations and generated artists and concerts | the image of the fan web app |
-| limits of the container | CPU, memory and database connections of fan-api in the prod overlay | CPU and memory of fan-web in the prod overlay |
-| load | 50 guest calls a second, then 150, then 50 | 17 first visits a second |
-| fails when | a scenario of `fan/api/server/load-capacity` does not hold | the scenario "First visits at the launch rate" does not hold |
+| | once before the launch | nightly until the launch | after production is resized | nightly after the launch |
+|---|---|---|---|---|
+| purpose | what gives way first | a release that made it slower | go or no-go for the launch | a release that made it slower |
+| guest calls a second | 50, 100, 200 | 50, for the 1 instance of today | 200, for 4 instances | less, set in the launch issue |
+| first visits a second | 17 | 17 | 17 | less, set in the launch issue |
+| duration | 2 minutes each | 10 minutes | 10 minutes | 10 minutes |
+| start | by hand | schedule | by hand | schedule |
 
+- **Finding the limit.** The run stops at the first amount that fails. Today's production has 1 fan API instance and the smallest database tier, so it is expected to fail below 200. The people using it then get slow answers or errors for up to 2 minutes, sign-in included, because Zitadel shares the database. The result says which size in the launch issue matters most, while there is still time to act on it.
+- **Schedule:** 16:00 UTC, 01:00 in Japan. The daily jobs of the backend start between 02:00 and 05:00 and between 17:00 and 21:00 in Japan and would blur the numbers.
+- **Several senders.** One client address may send 30 calls a second without a sign-in, and the load balancer now writes that address, so a script cannot pretend to be many guests. The workflow splits the calls over parallel jobs of at most 25 a second: 2 jobs at night, 8 for the full load. GitHub does not promise that two jobs have different addresses; task 5.2 checks it in the load balancer's log. A call refused with ResourceExhausted is reported apart from other failures, because it means that the senders shared an address.
 - **k6**, with the `constant-arrival-rate` executor: its iterations "start independently of system response" ([k6 documentation](https://grafana.com/docs/k6/latest/using-k6/scenarios/executors/constant-arrival-rate/)), so a slow server does not lower the load it is tested with. Thresholds in the script decide pass or fail.
-- **Guests at different addresses.** No load balancer stands in front, so the script writes `X-Forwarded-For` in its format, one address per guest.
-- **Limits of the container, not of the runner.** The runner has more CPU than the containers may use, so its speed changes the result little. Production's network, Cloud SQL tier and load balancer are not covered; the test of production in the launch issue covers them.
+- **What it calls.** The artists that `ArtistService.ListTop` returns, as a guest would, and the page and files the live page asks for. `ArtistService.Search` is left out, because it calls another company's API.
+- **What it leaves behind.** `ArtistService.ListSimilar` registers a similar artist that production does not know yet, as for any guest. The top artists change little from night to night, so this happens mostly in the first run. k6 runs no app code, so product analytics does not count it. The logs grow by about 2 GB a month (2.5 KB for each of 30,000 calls a night).
+- **Alerts stay on.** The alerts for 5xx responses and slow answers can fire during a run. Until the launch that is the news the test exists for.
+- **After the launch** the test compares nights and does not look for the limit. k6 recommends for production tests "when the system handles less traffic" and gives "half of the average traffic level on a weekly basis" as an example ([automated performance testing](https://grafana.com/docs/k6/latest/testing-guides/automated-performance-testing/)). The full load is sent before a large sale only.
+- *Alternative: a nightly test of the images in containers with production's limits.* It finds a slower release no earlier, since both run once a day, and says nothing about the database tier or the load balancer. It needs a second environment with made-up data. Its one advantage, overload without harm, is covered in CI: task 3.2 loads a real connection pool with 3 times what it can answer.
 
-When the backend does not reach 50 calls a second, look at the cause in this order: the query (`ArtistService.ListTop` is the same for all guests and can be kept in memory), then the CPU of the instance. A limit that has to rise goes into the launch issue and into the workflow, with the measured value.
+When production does not reach 50 calls a second, look at the cause in this order: the query (`ArtistService.ListTop` is the same for all guests and can be kept in memory), then the size (CPU of the instance, database tier). A size that has to rise goes into the launch issue with the measured value, and the nightly amount is lowered to the highest one that passes until then.
 
 ### 6. Preview: no
 
@@ -121,12 +131,16 @@ The change alters no screen, no stored data and no sign-in rule, and going back 
 - **An unreachable database is noticed later while every connection is in use.** → The calls that hold the connections end after at most 30 seconds, and the next check then has to connect and fails within its 10 seconds, so 45 seconds at most. An idle server notices as fast as today.
 - **A write that meets a glitch now shows an error where the app used to resend it.** → The fan can repeat it. The change may already have been made, which only the fan's next look at the screen shows; that was so before, too, when the last attempt failed.
 - **A glitch longer than 2 seconds now shows an error where a third or fourth attempt might have helped.** → Today's attempts end after 1.4 seconds, so this case does not get worse.
-- **A nightly test fails for reasons of the runner.** → The thresholds are far from the measured values for the web server (500 ms against 4 ms). For the API, run it 5 times before turning on the schedule and record the spread here.
+- **The load test makes production slow or unavailable for the few people who use it.** → Until the launch these are the owner and one tester. The run that looks for the limit happens once, stops at the first failure and is followed by a check of every Pod. After the launch the nightly amount is lower and the hour is quiet.
+- **The load test fails for reasons of the senders or the network.** → Run it 5 times before turning on the schedule and record the spread here. A failed run is repeated by hand before anyone looks for a cause.
+- **Cloud Armor would refuse the load test.** Its provisional limit is 600 requests a minute per address, and one job sends up to 1,500. → The launch issue names this in the step that enforces the limit.
 
 ## Migration Plan
 
-1. backend: the client address goes out in a release of its own, first, because its limits affect sign-ups today. Then the bounded wait and the load test.
-2. frontend: independent of the backend, one release.
-3. Rollback: pin the previous release (cloud-provisioning `docs/runbooks/prod-image-tag-pinning.md`). No data or schema changes.
+1. cloud-provisioning: the filter, live on merge.
+2. backend: the client address goes out in a release of its own, because its limits affect sign-ups today. Then the bounded wait.
+3. frontend: independent of the backend, one release.
+4. cloud-provisioning: the load test, after the three releases.
+5. Rollback: pin the previous release (cloud-provisioning `docs/runbooks/prod-image-tag-pinning.md`). No data or schema changes.
 
-Change `prepare-production-for-public-launch` holds a delta of the same per-IP requirement with the wrong rule. Task 5.1 corrects it, so that its later archive does not bring the rule back.
+Change `prepare-production-for-public-launch` holds a delta of the same per-IP requirement with the wrong rule. Task 6.1 corrects it, so that its later archive does not bring the rule back.
