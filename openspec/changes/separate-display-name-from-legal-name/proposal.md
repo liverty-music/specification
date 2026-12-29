@@ -43,7 +43,7 @@ The names that exist today get in the way. Sign-up demands a first and a last na
 - `components/infrastructure/fan/web/route/my-artists`: the Tier view leads to the display name
 - `components/infrastructure/fan/web/route/settings`: a display name row in the Account section
 - `components/infrastructure/fan/web/global/legal-document`: the Privacy Policy discloses the display name
-- `stories/merge-guest-data-on-signup`: a guest's display name moves to the new account and never stays for the next person; the outdated rule that [Get Started] clears guest data goes away
+- `stories/merge-guest-data-on-signup`: a guest's display name moves to the new account and never stays for the next person
 
 ## Impact
 

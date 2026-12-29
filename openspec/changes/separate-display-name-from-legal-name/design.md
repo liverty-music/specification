@@ -86,8 +86,8 @@ The stored `users.name` values were checked before deciding: all are empty, so t
 A second patch in `cloud-provisioning/zitadel-login/patches`:
 
 - `register-form.tsx` shows the email field only.
-- `registerUser` takes no names. `addHumanUser` sends given name, family name and display name as the fixed value `Fan`. This is a **workaround** for Zitadel's required fields; it goes away when zitadel/zitadel#4386 is done. The organizer identities already do the same with `Owner`.
-- `register-passkey.tsx` sets `publicKey.user.displayName` to the empty string before `navigator.credentials.create`. This holds for every passkey made there, a fan's or an Organizer member's, because both use the same page. A member's passkey loses the second name `Owner`; its first name, `<email> (<short name>)`, tells it apart from the same person's fan passkey.
+- `registerUser` takes no names. `addHumanUser` sends given name, family name and display name as the fixed value `Fan`. This is a **workaround** for Zitadel's required fields; it goes away when zitadel/zitadel#4386 is done. The identities of Organizer members already do so with `Owner` as given and family name; their display name is the user name.
+- `register-passkey.tsx` sets `publicKey.user.displayName` to the empty string before `navigator.credentials.create`. This holds for every passkey made there, a fan's or an Organizer member's, because both use the same page. A member's passkey carries `<email> (<short name>)` twice today, as its name and as its second name; it loses the repetition, and the name still tells it apart from the same person's fan passkey.
 
 Where `require-verified-email-before-payment` calls `signalCurrentUserDetails`, which takes both names, it passes the empty string as `displayName`. An existing passkey keeps its second name until that call runs on its device.
 
@@ -120,7 +120,7 @@ Zitadel keeps its history as events, so the old values stay in its event store u
 - **Images.** The display name stands on the line of the app's name, once, in all three images. One drawing function serves them, so there is one rule for the place, the smallest size (24 px) and the cut (「…」). The titles do not change.
 - **Tier view.** Outside edit mode a row beside the share button leads to the sheet. Saving redraws the image, as a moved artist does.
 - **Settings.** A row at the top of the Account section, away from 「チケットの名義」, which stays the only place of the full name.
-- **Guest.** `guest.displayName` in the device's storage, read and written through `UserStore` like the guest's home. A stored value that breaks the rule counts as none, so it cannot make sign-up fail. `clearGuest()` removes it when a sign-in or a sign-up completes, and `SignedOut` removes it too, for a sign-up that was interrupted between the two. [Get Started] keeps it, like the other guest data: `stories/merge-guest-data-on-signup` said otherwise, against the Welcome route's spec and the app, and is corrected here.
+- **Guest.** `guest.displayName` in the device's storage, read and written through `UserStore` like the guest's home. A stored value that breaks the rule counts as none, so it cannot make sign-up fail. It is settled where the home area is: `UserStore.ensureLoaded` gives both to the user-create call, at sign-up or at the next start after a failed one, and removes them once the account is loaded; `SignedOut` removes what is left. [Get Started] keeps it, like the other guest data. The texts of `stories/merge-guest-data-on-signup` this change modifies are those of `resolve-living-spec-contradictions`, which is archived first.
 
 ### 8. Analytics
 
