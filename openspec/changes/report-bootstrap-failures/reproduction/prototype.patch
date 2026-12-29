@@ -35,7 +35,7 @@ index b7a72eb1..98cfbadf 100644
  nameClassicScripts()
  await buildServiceWorker(writeOfflinePage())
 diff --git i/src/lib/analytics/analytics-service.ts w/src/lib/analytics/analytics-service.ts
-index 8d3253d3..b8cdec60 100644
+index 8d3253d3..736e37a0 100644
 --- i/src/lib/analytics/analytics-service.ts
 +++ w/src/lib/analytics/analytics-service.ts
 @@ -394,7 +394,11 @@ export class AnalyticsService implements IAnalyticsService {
@@ -45,7 +45,7 @@ index 8d3253d3..b8cdec60 100644
 -			if (!this.isEnabled() || !this.analyticsEnabled()) return false
 +			if (!this.isEnabled()) return false
 +			if (!this.analyticsEnabled()) {
-+				void (window as any).__sendErrorReport?.(error, props).then((sent: boolean) => { if (sent) onAccepted?.() })
++				void (window as any).__sendErrorReport?.(error, props, { host: this.config.posthogApiHost, key: this.config.posthogProjectKey, release: this.config.releaseVersion }).then((sent: boolean) => { if (sent) onAccepted?.() })
 +				return false
 +			}
  			if (this.posthog === null || this.flushing) {
@@ -103,7 +103,7 @@ index 99030677..83cd4af1 100644
  
 diff --git i/src/start-guard.ts w/src/start-guard.ts
 new file mode 100644
-index 00000000..9de3d284
+index 00000000..966fd8c6
 --- /dev/null
 +++ w/src/start-guard.ts
 @@ -0,0 +1,60 @@
@@ -123,9 +123,9 @@ index 00000000..9de3d284
 +	createStackParser('web:javascript', chromeStackLineParser, geckoStackLineParser),
 +)
 +const limiter = new BucketedRateLimiter({ bucketSize: 10, refillRate: 1, refillInterval: 10_000, _logger: console as never })
-+async function report(error: unknown, about: { error_source: string; error_id?: string }): Promise<boolean> {
-+	const host = meta('posthog-api-host')
-+	const key = meta('posthog-project-key')
++async function report(error: unknown, about: { error_source: string; error_id?: string }, app?: { host: string; key: string; release?: string }): Promise<boolean> {
++	const host = app?.host ?? meta('posthog-api-host')
++	const key = app?.key ?? meta('posthog-project-key')
 +	if (!host || !key || navigator.webdriver) return false
 +	if (limiter.consumeRateLimit((error as Error)?.name ?? 'Error')) return false
 +	const event = filterAnalyticsEvent({
@@ -137,7 +137,7 @@ index 00000000..9de3d284
 +			$current_url: location.href,
 +			has_ref: new URLSearchParams(location.search).has('ref'),
 +			display_mode: matchMedia('(display-mode: standalone)').matches ? 'standalone' : 'browser',
-+			release_version: meta('release-version'),
++			release_version: app?.release ?? meta('release-version'),
 +			$release_id: meta('posthog-release-id'),
 +			$raw_user_agent: navigator.userAgent,
 +			$process_person_profile: false,

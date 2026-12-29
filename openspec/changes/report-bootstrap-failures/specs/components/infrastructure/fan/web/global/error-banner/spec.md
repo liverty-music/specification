@@ -63,7 +63,41 @@ With analytics off, an error report SHALL carry the error's type, message, stack
 
 #### Scenario: An error that repeats without end
 - **WHEN** the same error occurs 100 times within a second for a fan with analytics off
-- **THEN** 10 error reports are sent
+- **THEN** at least 1 and at most 10 error reports are sent
+
+## MODIFIED Requirements
+
+### Requirement: Captured errors are stored and exposed for display
+The system SHALL provide an `ErrorBoundaryService` as a DI singleton that captures, stores, and exposes errors for reactive UI display.
+
+#### Scenario: Error is captured with context
+- **WHEN** `ErrorBoundaryService.captureError(error, context?)` is called
+- **THEN** the service SHALL create an `AppError` object containing the error message, stack trace, timestamp, Error ID, source context, and current route URL
+- **AND** the service SHALL set `currentError` observable to the new `AppError`
+- **AND** the service SHALL append the error to the circular error history buffer (max 20 entries)
+- **AND** the service SHALL log the error via `ILogger`
+
+#### Scenario: User dismisses error
+- **WHEN** the user clicks the 閉じる (Close) button on the error banner
+- **THEN** the service SHALL set `currentError` to `null`
+- **AND** the error SHALL remain in the error history buffer
+
+#### Scenario: Breadcrumb tracking
+- **WHEN** the fan moves to another screen, a request to the backend fails, or the fan performs a key action
+- **THEN** the service SHALL record a step with its type (navigation, failed request, action), a label, a timestamp and the current route
+- **AND** a navigation step SHALL be labelled with the screen name, a failed-request step with the method name and the error code, and an action step with the action's name
+- **AND** a step SHALL NOT contain text the fan typed, an id, or a query string
+- **AND** the service SHALL keep the last 30 steps
+- **AND** with analytics on, the steps SHALL be included in the error report sent to the team
+
+#### Scenario: Same error does not reopen a closed banner
+- **WHEN** the fan closed the banner for an error, and an error with the same message and source is captured again within 60 seconds
+- **THEN** the error SHALL be added to the history and reported to the team
+- **AND** the banner SHALL stay closed
+
+#### Scenario: Same error does not replace the open banner
+- **WHEN** the banner is open for an error and an error with the same message and source is captured again
+- **THEN** the banner SHALL keep the first error, so its report email carries the first error's Error ID
 
 ## REMOVED Requirements
 

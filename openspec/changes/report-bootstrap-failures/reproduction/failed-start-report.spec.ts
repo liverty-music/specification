@@ -268,6 +268,14 @@ test.describe('a failed start of the fan app', () => {
 	}) => {
 		const events = await open(page, web.base)
 		await analyticsOff(page)
+		// The offline page has no lines of Caddy's template, so the running app
+		// must not need them.
+		await page.route('**/welcome?*', async (route) => {
+			const response = await route.fetch()
+			const html = await response.text()
+			const metas = /<meta name="(posthog-api-host|posthog-project-key|release-version)"[^>]*>/g
+			await route.fulfill({ response, body: html.replace(metas, '') })
+		})
 		await page.goto(`${web.base}/welcome?from=push&ref=member-a`)
 		await expect(page.getByTestId('welcome-get-started')).toBeVisible()
 		const fail = () =>
