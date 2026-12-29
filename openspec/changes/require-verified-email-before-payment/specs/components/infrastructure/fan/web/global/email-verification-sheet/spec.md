@@ -96,16 +96,16 @@ The code step SHALL offer 「別のメールアドレスにする」, which open
 
 ### Requirement: Another address needs a sign-in within 5 minutes
 
-Unless the fan signed in again from the address step within the last 5 minutes, sending from the address step SHALL first send the fan to the hosted login to sign in again, and SHALL then return them with the sheet in the address step and the typed address in it, to send it with one tap. A sign-in as another account SHALL be refused and change nothing.
+When the fan's last sign-in, or sign-up, is older than 5 minutes or its time is not known, sending from the address step SHALL first send the fan to the hosted login to sign in again, and SHALL then return them with the sheet in the address step and the typed address in it, to send it with one tap. A sign-in as another account SHALL be refused and change nothing.
 
 #### Scenario: Just signed in
 
-- **WHEN** a fan who signed in again from the address step 2 minutes ago sends another address
+- **WHEN** a fan whose sign-in token says they signed in 2 minutes ago sends another address
 - **THEN** no further sign-in is asked for
 
-#### Scenario: Just signed up
+#### Scenario: Sign-in time not known
 
-- **WHEN** a fan who signed up 2 minutes ago sends another address for the first time
+- **WHEN** a fan whose sign-in token does not say when they signed in sends another address
 - **THEN** the hosted login asks them to sign in
 
 #### Scenario: Signed in days ago
