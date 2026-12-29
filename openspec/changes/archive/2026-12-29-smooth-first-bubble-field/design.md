@@ -153,7 +153,7 @@ Not observed in production: a first start after a release while the previous rel
 **Scenarios verified by measurement.** Frame intervals depend on the GPU and the load of the computer, so no CI test can hold these two bounds:
 
 - @spec-manual components/infrastructure/fan/web/route/discovery "Frame budget holds" -- measured with `frontend/scripts/measure-discovery-frames.ts` on the frame reference setup without CPU throttling, 2026-12-29: median of 10 rounds, none discarded, 95th-percentile interval 17.0 ms (bound 34 ms; `main` before the change 50.1 ms)
-- @spec-manual components/infrastructure/fan/web/route/discovery "Fifty artists arrive at once" -- measured in the same rounds: all 50 names readable after a median of 387 ms (bound 600 ms)
+- @spec-manual components/infrastructure/fan/web/route/discovery "Fifty artists arrive at once" -- measured in the same rounds: all 50 names first drawn after a median of 387 ms, and so at full strength after 537 ms (bound 600 ms)
 
 ## Risks / Trade-offs
 
