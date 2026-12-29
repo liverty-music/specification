@@ -1,6 +1,6 @@
 ## Purpose
 
-The one sheet in which a fan confirms an email address with the code from the email, or gives another address. It opens after sign-up, before a payment and from the email row of Settings.
+The one sheet in which a fan confirms an email address with the code from the email, or gives another address. It opens from the email row of Settings.
 
 ## ADDED Requirements
 
@@ -84,10 +84,10 @@ The code step SHALL offer 「コードを再送」 once 60 seconds have passed s
 
 The code step SHALL offer 「別のメールアドレスにする」, which opens the address step. The address step SHALL take one address, mark a malformed one and send nothing for it, and say that the current address stays in use until the new one is confirmed. Sending SHALL call EmailVerificationService.Create with the address and show the code step. The sheet SHALL NOT say whether another account has the address.
 
-#### Scenario: Mistyped at sign-up
+#### Scenario: Another address instead
 
-- **WHEN** a fan sees a mistyped address in the code step, opens the address step and sends the right one
-- **THEN** the code goes to the right address and the code step names it
+- **WHEN** a fan in the code step for `new@exmaple.com` opens the address step and sends `new@example.com`
+- **THEN** the code goes to `new@example.com` and the code step names it
 
 #### Scenario: Malformed address
 
@@ -96,11 +96,11 @@ The code step SHALL offer 「別のメールアドレスにする」, which open
 
 ### Requirement: Another address needs a sign-in within 5 minutes
 
-When the fan's last sign-in is older than 5 minutes, sending from the address step SHALL first send the fan to the hosted login to sign in again, and SHALL then return them to the same screen with the sheet in the address step and the typed address in it, to send it with one tap. A sign-in as another account SHALL be refused and change nothing.
+When the fan's last sign-in is older than 5 minutes, sending from the address step SHALL first send the fan to the hosted login to sign in again, and SHALL then return them with the sheet in the address step and the typed address in it, to send it with one tap. A sign-in as another account SHALL be refused and change nothing.
 
-#### Scenario: Right after sign-up
+#### Scenario: Just signed in
 
-- **WHEN** a fan who signed up 2 minutes ago sends another address
+- **WHEN** a fan who signed in 2 minutes ago sends another address
 - **THEN** no further sign-in is asked for
 
 #### Scenario: Signed in days ago
@@ -113,68 +113,25 @@ When the fan's last sign-in is older than 5 minutes, sending from the address st
 - **WHEN** the fan signs in again as another account
 - **THEN** the sheet says so and nothing is sent
 
-### Requirement: The sign-in returns only to a screen of the app
+### Requirement: The sign-in returns to Settings
 
-The sign-in the address step asks for SHALL return the fan to the exact screen they left, with the ids and the query in its address. A place to return to that is not a screen of the fan app SHALL NOT be opened; the fan SHALL come back to the app's first screen instead.
+The sign-in the address step asks for SHALL return the fan to Settings with the sheet open.
 
-#### Scenario: From a checkout
+#### Scenario: Back in Settings
 
-- **WHEN** a fan sends another address from the checkout of one ticket sale and signs in again
-- **THEN** the checkout of that same ticket sale opens with the sheet in the address step
+- **WHEN** a fan sends another address from Settings and signs in again
+- **THEN** Settings opens with the sheet in the address step
 
-#### Scenario: Place outside the app
+### Requirement: Opening, closing and verifying are recorded
 
-- **WHEN** the place to return to was altered to `https://example.com` or `//example.com`
-- **THEN** that page is not opened and the app's first screen is
+The app SHALL record one analytics event each time the sheet opens, is closed without verifying, and verifies an address. Closing SHALL state the step it was closed at, and verifying whether the address was a changed one. None SHALL carry an address or a code. The events SHALL obey the analytics opt-out.
 
-### Requirement: The sheet opens once after sign-up
+#### Scenario: Closed at the code
 
-After a sign-up from any screen that ends with a User whose email is not verified, the sheet SHALL open over the screen the fan returns to, with 「あとで」 to close it and a line saying that a verified address is needed for payments and for getting back into the account. It SHALL open again after a reload until the fan verifies the address or taps 「あとで」, and never after that by itself. A sign-in SHALL NOT open it.
+- **WHEN** a fan opens the sheet and closes it in the code step
+- **THEN** one event says the sheet was opened and one that it was closed at the code step
 
-#### Scenario: Later
+#### Scenario: Changed address verified
 
-- **WHEN** a fan taps 「あとで」 after sign-up and opens the app the next day
-- **THEN** the sheet does not open
-
-#### Scenario: Reloaded before answering
-
-- **WHEN** the app is reloaded while the sheet is open after sign-up
-- **THEN** the sheet opens again in the code step
-
-#### Scenario: Returning fan signs in
-
-- **WHEN** a fan whose email is not verified signs in on a new device
-- **THEN** the sheet does not open
-
-### Requirement: The sheet comes before a payment
-
-When a fan whose email is not verified starts a payment, the sheet SHALL open in place of the card form and say that payment emails go to this address. Once the address is verified, the payment SHALL go on by itself with what the fan had chosen and typed. Closing the sheet SHALL return the fan to where they were, with nothing paid or lost.
-
-#### Scenario: Verified on the way
-
-- **WHEN** a fan whose email is not verified starts a payment and types the right code
-- **THEN** the card form opens without the fan choosing anything again
-
-#### Scenario: Closed
-
-- **WHEN** the fan closes the sheet
-- **THEN** no card is asked for and the screen is as before
-
-#### Scenario: Verified on another device
-
-- **WHEN** the fan verified the address on another device before starting the payment
-- **THEN** the sheet does not open
-
-### Requirement: Opening, putting off and verifying are recorded
-
-The app SHALL record one analytics event each time the sheet opens, is closed without verifying, and verifies an address. Each SHALL state what opened the sheet (sign-up, a payment or Settings). Closing SHALL also state the step it was closed at, and verifying whether the address was a changed one. None SHALL carry an address or a code. The events SHALL obey the analytics opt-out.
-
-#### Scenario: Put off after sign-up
-
-- **WHEN** a fan taps 「あとで」 after sign-up
-- **THEN** one event says the sheet was opened by sign-up and one that it was put off
-
-#### Scenario: Verified before a payment
-
-- **WHEN** a fan verifies their email in the sheet a payment opened
-- **THEN** one event says an address was verified, with the payment as what opened the sheet
+- **WHEN** a fan confirms a new address
+- **THEN** one event says an address was verified and that it was a changed one

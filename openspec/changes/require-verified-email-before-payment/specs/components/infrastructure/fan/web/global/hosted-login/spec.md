@@ -36,3 +36,74 @@ After a fan's email changed, the hosted login SHALL sign the fan in with the new
 
 - **WHEN** a fan has confirmed a new address in the fan app
 - **THEN** the app goes on working without a new sign-in
+
+### Requirement: A sign-up confirms the address before the passkey
+
+After a fan typed an email address to sign up, the hosted login SHALL email a code to it and ask for that code. It SHALL offer to register a passkey only after the right code was typed. Without a passkey nobody can sign in, so no fan SHALL reach the app from a sign-up without a confirmed address. The hosted login SHALL offer no way to skip the code.
+
+#### Scenario: New fan
+
+- **WHEN** a fan types `fan@example.com` to sign up and then the code from the email
+- **THEN** the hosted login offers to register a passkey, and the fan returns to the app signed in
+
+#### Scenario: Passkey screen opened without the code
+
+- **WHEN** a fan who has not typed the code opens the address of the passkey screen
+- **THEN** no passkey can be registered
+
+### Requirement: The sign-up code works for 72 hours and three tries
+
+The sign-up code SHALL have 6 characters, capital letters and digits. It SHALL work once, for 72 hours, until a newer one is sent or three wrong codes were typed. The code screen SHALL say which address the code went to, and SHALL offer to send another one and to go back and type another address.
+
+#### Scenario: Wrong three times
+
+- **WHEN** a fan types a wrong code three times and then the right one
+- **THEN** the right one is refused, and a new code can be sent
+
+#### Scenario: Mistyped address
+
+- **WHEN** a fan sees `fan@exmaple.com` on the code screen, goes back and types `fan@example.com`
+- **THEN** a code goes to `fan@example.com` and the sign-up goes on with that address
+
+### Requirement: An unfinished sign-up goes on with the same address
+
+Typing an address to sign up whose identity has no passkey and no password SHALL go on with that identity: a new code is sent and the code screen opens, on any device and whoever typed the address first. An address whose identity can already sign in SHALL be refused as before, and no code SHALL be sent to it.
+
+#### Scenario: Left before the code
+
+- **WHEN** a fan typed `fan@example.com`, left the hosted login, and types the same address to sign up a week later on another device
+- **THEN** a new code is sent, and with it the fan registers a passkey and is signed in
+
+#### Scenario: Left after the code
+
+- **WHEN** a fan typed the right code, closed the passkey prompt, and signs up again with the same address
+- **THEN** a new code is sent and the sign-up goes on
+
+#### Scenario: Somebody else typed the address first
+
+- **WHEN** a stranger typed `fan@example.com` by mistake and left, and the person it belongs to signs up with it
+- **THEN** that person gets the code and the account, and the stranger's browser cannot register a passkey for it
+
+#### Scenario: Address already in use
+
+- **WHEN** a person types an address whose fan has a passkey
+- **THEN** the sign-up is refused and no code is sent
+
+### Requirement: The sign-up email carries the code and no name
+
+The sign-up email SHALL be in the language of the hosted login, Japanese or English, and SHALL carry the code and say that it can be ignored by somebody who did not sign up. It SHALL NOT greet the fan by a name or call the sign-up an invitation. A link in it SHALL NOT carry the code. Emails that invite a member to the organizer console SHALL stay as they are.
+
+#### Scenario: Japanese sign-up
+
+- **WHEN** a fan signs up in Japanese
+- **THEN** the email is in Japanese, carries the code, and names no person
+
+#### Scenario: Link opened by a mail scanner
+
+- **WHEN** a mail scanner opens every link of the email
+- **THEN** the address is not confirmed and the code still works
+
+#### Scenario: Member invitation
+
+- **WHEN** a member is invited to the organizer console
+- **THEN** the invitation email has the text it had before
