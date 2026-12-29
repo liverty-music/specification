@@ -52,9 +52,9 @@ A handle would be a new attribute with its own uniqueness rule, and a verified n
 
 ### 2. The rule for a display name
 
-1 to 20 Unicode code points. The first is a letter, a number, a punctuation mark or a symbol; the last is not white space; none is a control character, a line or paragraph separator, or a character that changes the writing direction (U+061C, U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069).
+1 to 20 Unicode code points. The first is a letter, a number, a punctuation mark or a symbol; the last is not white space; none is a control character, a line or paragraph separator, or a character that changes the writing direction (U+061C, U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069), or a letter or symbol that is drawn blank (U+115F, U+1160, U+2800, U+3164, U+FFA0).
 
-- The first-character rule excludes a leading space and a name made only of invisible characters.
+- The first-character rule excludes a leading space and a name made only of joiners or variation selectors. The five blank letters and symbols are named one by one, because Unicode classes them as visible ones and white-space trimming keeps them.
 - The fan app trims the ends before it checks and sends. The backend rejects and does not repair, so what is stored is what the fan saw.
 - One pattern serves the proto (RE2), Go and TypeScript, each with a test over the same table of examples.
 
@@ -117,7 +117,7 @@ Emitted by the frontend. None carries the name.
 
 ### 9. Dispute evidence
 
-`DisputeEvidenceAccount.Name` becomes `FullName` and is read from `User.full_name`. The issuer compares it with the cardholder, so the display name would weaken the evidence. The Privacy Policy already lists the full name and the payment provider; `payments-legal-compliance` task 3.2 decides whether its list of data sent to the provider must name it, and this change tells that one.
+`DisputeEvidenceAccount.Name` becomes `FullName` and is read from `User.full_name`. The provider's field is the customer's name, which a name chosen for the public does not answer. Today the field is never sent, because `User.name` is empty. The Privacy Policy already lists the full name and the payment provider; `payments-legal-compliance` task 3.2 decides whether its list of data sent to the provider must name it, and this change tells that one.
 
 ### Preview
 

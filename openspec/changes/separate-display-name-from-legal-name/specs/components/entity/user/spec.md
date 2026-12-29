@@ -2,7 +2,7 @@
 
 ### Requirement: Display name
 
-A User's display name, when present, SHALL be 1 to 20 characters, counted as Unicode code points. Its first character SHALL be a letter, a number, a punctuation mark or a symbol, and its last SHALL NOT be white space. It SHALL contain no control character, no line or paragraph separator and no character that changes the writing direction. Two Users MAY have the same display name.
+A User's display name, when present, SHALL be 1 to 20 characters, counted as Unicode code points. Its first character SHALL be a letter, a number, a punctuation mark or a symbol, and its last SHALL NOT be white space. It SHALL contain no control character, no line or paragraph separator, no character that changes the writing direction and no blank letter or symbol (U+115F, U+1160, U+2800, U+3164, U+FFA0). Two Users MAY have the same display name.
 
 #### Scenario: Japanese name with an emoji
 - **WHEN** a display name is `りん🎸`, `miku❤️` or `ライブ 大好き`
@@ -21,7 +21,7 @@ A User's display name, when present, SHALL be 1 to 20 characters, counted as Uni
 - **THEN** it is invalid
 
 #### Scenario: Invisible characters only
-- **WHEN** a display name consists of U+200D alone
+- **WHEN** a display name consists of U+200D alone or of U+3164 alone
 - **THEN** it is invalid
 
 #### Scenario: Same name as another User
