@@ -70,7 +70,7 @@ The announcement of an artist that ArtistUseCase.Search or ArtistUseCase.ListSim
 - **THEN** the result is registered Unverified and not returned; after the announcement is handled it is Verified with the catalog's canonical name and activity status and has its images, and the next search for the name returns it
 
 ### Requirement: Discovery offers verified artists whose activity has not ended, and lets a fan choose among their namesakes
-ArtistUseCase.ListTop and ArtistUseCase.ListSimilar SHALL return only artists whose mbid_status is Verified and whose activity_ended is false, and ArtistUseCase.Search SHALL return those and also the Ambiguous artists with recorded namesakes, so every artist a fan follows is one concert search looks for and whose MBID was checked against its namesakes. A hiatus is not an ended activity: an artist on hiatus is still offered. The choice: "Following an Ambiguous artist lets the fan choose among its namesakes".
+ArtistUseCase.ListTop and ArtistUseCase.ListSimilar SHALL return only artists whose mbid_status is Verified and whose activity_ended is false, and ArtistUseCase.Search SHALL return those and also the Ambiguous artists with recorded namesakes, so every artist a fan follows is one concert search looks for and whose MBID was checked against its namesakes. A hiatus is not an ended activity: an artist on hiatus is still offered. The next requirement states how a fan chooses among namesakes.
 
 #### Scenario: Dissolved group with upcoming concerts
 - **WHEN** a dissolved group whose activity_ended is true still has an upcoming concert in Japan
