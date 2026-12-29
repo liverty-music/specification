@@ -126,12 +126,15 @@ jobs:
 
       # Changes are judged only when this PR touches them, so an in-progress
       # change on main never blocks unrelated PRs.
+      #
+      # HEAD is the merge commit GitHub made of main and this PR, so its first
+      # parent is main without the PR. `pull_request.base.sha` is not used: it
+      # can stay at an older commit of main, and the diff then also holds what
+      # other PRs merged since.
       - name: Find changes touched by this PR
         id: touched
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          active=$(git diff --name-only "${BASE_SHA}...HEAD" -- openspec/changes/ \
+          active=$(git diff --name-only HEAD^1 HEAD -- openspec/changes/ \
             | grep -v '^openspec/changes/archive/' | cut -d/ -f3 | sort -u \
             | while read -r c; do [ -d "openspec/changes/${c}" ] && echo "${c}"; done | paste -sd' ' -)
           echo "active=${active}" >> "$GITHUB_OUTPUT"
@@ -161,10 +164,8 @@ jobs:
       # so older archives do not block unrelated PRs.
       - name: Find changes archived in this PR
         id: archived
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          names=$(git diff --name-only --diff-filter=A "${BASE_SHA}...HEAD" -- openspec/changes/archive/ \
+          names=$(git diff --name-only --diff-filter=A HEAD^1 HEAD -- openspec/changes/archive/ \
             | cut -d/ -f4 | sort -u | paste -sd' ' -)
           echo "names=${names}" >> "$GITHUB_OUTPUT"
           echo "Archived in this PR: ${names:-none}"
