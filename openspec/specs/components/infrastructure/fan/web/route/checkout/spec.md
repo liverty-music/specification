@@ -7,17 +7,25 @@ The fan's checkout screens for a first-come ticket sale: choosing how many ticke
 
 ### Requirement: Choose the count and hold the tickets
 
-The checkout SHALL open from an event's ticket section for a signed-in fan, on one TicketStock of the event, with the event's open FirstCome sale. It SHALL show the seat type's name and offer a count from 1 to the event's per-account limit, showing the price per ticket and the total, both 税込 (tax-inclusive). Continuing SHALL hold the tickets with CheckoutUseCase.Start and show how long the hold lasts, counting down from its expiry. When continuing fails with FailedPrecondition, the checkout SHALL re-read the event's sales with TicketSaleUseCase.ListByEvent and say the sale has ended, sold out or was cancelled when the sale's window is closed or the TicketStock is SoldOut, that the fan's tickets for the event are of another seat type when they are, and that the per-account limit was reached otherwise. While a request is in flight, the continue action SHALL be disabled. Reopening the checkout during the hold SHALL resume it with the same countdown.
+The checkout SHALL open from an event's ticket section for a signed-in fan, on one TicketStock of the event, with the event's open FirstCome sale. It SHALL show the seat type's name and offer a count from 1 to the event's per-account limit, showing the price per ticket and the total, both 税込 (tax-inclusive).
 
 #### Scenario: Fan picks two tickets
 
 - **WHEN** a fan picks 2 S席 tickets of 3000 yen
 - **THEN** the screen shows S席, the total shows 6,000円（税込） and continuing holds them with a 15-minute countdown
 
+### Requirement: Continuing holds the tickets and counts down the hold
+
+Continuing SHALL hold the tickets with CheckoutUseCase.Start and show how long the hold lasts, counting down from its expiry. While a request is in flight, the continue action SHALL be disabled. Reopening the checkout during the hold SHALL resume it with the same countdown.
+
 #### Scenario: Fan reloads mid-checkout
 
 - **WHEN** the fan reloads the page 5 minutes into the hold
 - **THEN** the checkout resumes with 10 minutes left
+
+### Requirement: The checkout says why the tickets could not be held
+
+When continuing fails with FailedPrecondition, the checkout SHALL re-read the event's sales with TicketSaleUseCase.ListByEvent and say the sale has ended, sold out or was cancelled when the sale's window is closed or the TicketStock is SoldOut, that the fan's tickets for the event are of another seat type when they are, and that the per-account limit was reached otherwise.
 
 #### Scenario: Last tickets in other checkouts
 
@@ -41,7 +49,7 @@ The checkout SHALL open from an event's ticket section for a signed-in fan, on o
 
 ### Requirement: Card payment
 
-The checkout SHALL take the card through a card form that also offers Apple Pay or Google Pay where the device supports them. It SHALL authorize the card with CheckoutUseCase.AuthorizeCard, sending the full name and phone number, and complete the card issuer's authentication in the page. It SHALL say that the card is not charged until the order is placed. When authorizing fails with InvalidArgument, the checkout SHALL return to the personal details step and say that the name or phone number could not be used, keeping the hold.
+The checkout SHALL take the card through a card form that also offers Apple Pay or Google Pay where the device supports them. It SHALL authorize the card with CheckoutUseCase.AuthorizeCard, sending the full name and phone number, and complete the card issuer's authentication in the page. It SHALL say that the card is not charged until the order is placed.
 
 #### Scenario: Card declined
 
@@ -53,6 +61,10 @@ The checkout SHALL take the card through a card form that also offers Apple Pay 
 - **WHEN** authorizing fails because the hold has ended
 - **THEN** the screen says the 15 minutes have passed and offers to start again
 
+### Requirement: A refused name or phone number returns the fan to the personal details step
+
+When authorizing the card with CheckoutUseCase.AuthorizeCard fails with InvalidArgument, the checkout SHALL return to the personal details step and say that the name or phone number could not be used, keeping the hold.
+
 #### Scenario: Name or phone number refused
 
 - **WHEN** authorizing fails with InvalidArgument
@@ -60,27 +72,48 @@ The checkout SHALL take the card through a card form that also offers Apple Pay 
 
 ### Requirement: Outcome of placing the order
 
-Placing the order SHALL call OrderUseCase.Place. On success, the checkout SHALL show the completion screen with the event, the number of tickets, the total paid and a link to the Tickets screen. It SHALL then offer to allow notifications when the fan has not allowed them, and to add the app to the home screen when it is not installed. On failure, it SHALL read the Checkout with CheckoutUseCase.Get and say, by its status:
-- Expired: that the 15 minutes passed, that the card was not charged, that the released card authorization may still show on the card statement for a few days, and offer to start again;
-- Released with a commit time: that the card could not be charged, and offer to start again;
-- Released without a commit time: that it was replaced by a newer checkout, for example in another tab, and offer to go to it;
-- Held: the cause Place gave: that the card authentication is not complete, to finish it and try again; that the concert is no longer on sale (中止 or unpublished); that the card authorization's amount does not match, and offer to start again; or that identity verification is needed for this sale, with a link to it;
-- Committed or Completed: that the purchase is being completed and the tickets will appear in the Tickets screen shortly.
+Placing the order SHALL call OrderUseCase.Place. On success, the checkout SHALL show the completion screen with the event, the number of tickets, the total paid and a link to the Tickets screen. It SHALL then offer to allow notifications when the fan has not allowed them, and to add the app to the home screen when it is not installed.
 
 #### Scenario: Purchase placed
 
 - **WHEN** the purchase succeeds
 - **THEN** the completion screen shows 2 tickets and 6,000円 with a link to the Tickets screen
 
+### Requirement: A failed order on an Expired Checkout offers to start again
+
+When placing the order fails, the checkout SHALL read the Checkout with CheckoutUseCase.Get and say, by its status:
+- Expired: that the 15 minutes passed, that the card was not charged, that the released card authorization may still show on the card statement for a few days, and offer to start again.
+
 #### Scenario: Hold ended at the last step
 
 - **WHEN** placing the order fails because the hold has ended
 - **THEN** the screen says the 15 minutes passed and the card was not charged, and offers to start again
 
+### Requirement: A failed order on a Released Checkout says why it was released
+
+When placing the order fails, the checkout SHALL read the Checkout with CheckoutUseCase.Get and say, by its status:
+- Released with a commit time: that the card could not be charged, and offer to start again;
+- Released without a commit time: that it was replaced by a newer checkout, for example in another tab, and offer to go to it.
+
+#### Scenario: Card could not be charged
+
+- **WHEN** placing the order fails and the Checkout is Released with a commit time
+- **THEN** the screen says the card could not be charged and offers to start again
+
+### Requirement: A failed order on a Held Checkout says the cause Place gave
+
+When placing the order fails, the checkout SHALL read the Checkout with CheckoutUseCase.Get and say, by its status:
+- Held: the cause Place gave: that the card authentication is not complete, to finish it and try again; that the concert is no longer on sale (中止 or unpublished); that the card authorization's amount does not match, and offer to start again; or that identity verification is needed for this sale, with a link to it.
+
 #### Scenario: Concert cancelled before placing
 
 - **WHEN** placing the order fails because the concert was cancelled while the Checkout is still Held
 - **THEN** the screen says the concert is no longer on sale and does not ask the fan to finish card authentication
+
+### Requirement: A failed order on a Committed or Completed Checkout says the tickets will appear
+
+When placing the order fails, the checkout SHALL read the Checkout with CheckoutUseCase.Get and say, by its status:
+- Committed or Completed: that the purchase is being completed and the tickets will appear in the Tickets screen shortly.
 
 #### Scenario: Charge still completing
 
@@ -147,22 +180,46 @@ Before placing the order, the checkout SHALL show on one screen:
 - the seat type's name, the number of tickets, with the price per ticket and the total to pay, 税込;
 - the payment method, credit card, with the card brand and last four digits, and that the card is charged when the order is placed;
 - that the tickets are available in the app's Tickets screen immediately after purchase;
-- the sale period;
-- that resale of the tickets without the Organizer's consent is prohibited, and that the tickets are issued to the fan's own account and name;
-- that the purchase cannot be cancelled or refunded except when the event is 中止 (cancelled), that no cooling-off applies, and that official resale opens only if the seat type sells out for the event;
-- the Organizer's business details, carried by the Series of the event's Concert: legal name, representative name, business address, business phone number and contact email.
-
-It SHALL offer to go back and change the number of tickets or the personal details from this screen. The place-order action SHALL state that it pays, with the amount, and SHALL be disabled while the order is being placed.
+- the sale period.
 
 #### Scenario: Final confirmation shown
 
 - **WHEN** a fan reaches the last step for 2 S席 tickets of 3000 yen
 - **THEN** every listed item is shown, including S席, and the action reads 6,000円を支払って購入する
 
+### Requirement: The first-come final confirmation states the resale and cancellation terms
+
+Before placing the order, the checkout SHALL also show, on the same one screen as the rest of the final confirmation:
+- that resale of the tickets without the Organizer's consent is prohibited, and that the tickets are issued to the fan's own account and name;
+- that the purchase cannot be cancelled or refunded except when the event is 中止 (cancelled), that no cooling-off applies, and that official resale opens only if the seat type sells out for the event.
+
+#### Scenario: Terms on the first-come final confirmation
+
+- **WHEN** a fan reaches the last step for 2 S席 tickets
+- **THEN** the screen says resale without the Organizer's consent is prohibited, the tickets are issued to the fan's own account and name, the purchase cannot be cancelled or refunded except when the event is 中止, no cooling-off applies, and official resale opens only if S席 sells out for the event
+
+### Requirement: The first-come final confirmation shows the Organizer's business details
+
+Before placing the order, the checkout SHALL also show, on the same one screen as the rest of the final confirmation:
+- the Organizer's business details, carried by the Series of the event's Concert: legal name, representative name, business address, business phone number and contact email.
+
+#### Scenario: Organizer's business details on the first-come final confirmation
+
+- **WHEN** a fan reaches the last step of a purchase
+- **THEN** the screen shows the Organizer's legal name, representative name, business address, business phone number and contact email, as carried by the Series of the event's Concert
+
+### Requirement: The first-come final confirmation lets the fan go back and correct
+
+The checkout SHALL offer to go back and change the number of tickets or the personal details from the final confirmation screen, shown before placing the order.
+
 #### Scenario: Fan corrects the name
 
 - **WHEN** the fan goes back from the final confirmation to change their name and returns
 - **THEN** the final confirmation shows the corrected name and the same hold
+
+### Requirement: The place-order action states that it pays, with the amount
+
+The place-order action of the final confirmation SHALL state that it pays, with the amount, and SHALL be disabled while the order is being placed.
 
 #### Scenario: Double tap on the action
 
