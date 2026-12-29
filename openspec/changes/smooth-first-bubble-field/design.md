@@ -41,13 +41,15 @@ This removes a rule (when to draw a name directly) instead of adding one. If the
 
 **The cache keeps what is on screen.** `BubbleSprites.store` closes every sprite once it holds 400, which a few taps can reach. Today the direct drawing hides that; without it, every name on screen would vanish until it is painted again. So a full cache drops the sprite that was looked up longest ago instead. Every sprite on screen is looked up in every frame, and a full field needs far fewer than 400, so a visible one is never dropped.
 
+The other text the main thread drew while the field ran was the absorption animator's `fillText` fallback, which drew the tapped name until its sprite was back. It is removed too, so an absorbing bubble carries its name only from the sprite. The orb renderer draws no text.
+
 Rejected:
 
 - Drawing a few names directly per frame: a second path to keep identical to the sprite, for names that arrive in under half a second anyway.
 - Painting names before bodies in the worker: measured, and the last name still came after about 0.4 s.
 - Letting the drift grow from zero after the entrance: measured, no effect.
 
-### 2. A name fades in from the frame its sprite is first drawn
+### 2. A name fades in from the time its sprite is ready
 
 The name's alpha is the smaller of today's value, which follows the bubble's opacity, and a clock of 150 ms of real time that starts when the name's sprite becomes available. A change of the device pixel ratio drops all sprites, and the names then fade in again the same way. Without the clock, a name whose bubble is already opaque would jump in at full strength. 150 ms is the length of today's in-place reveal. Under reduced motion the name appears at once.
 
@@ -71,12 +73,15 @@ Without throttling the artists follow the first ghost at about the same distance
 - **Order of arrival.** The mocked answers wait until 300 ms after the first ghost is drawn.
 - **A check.** When the window opens, the script stops unless every bubble shown is a ghost that is bleeding in. Counting the bleeding bubbles alone is not enough: after decision 3, a field that starts with artists bleeds in too, and would be measured without the arrival of the names.
 - **Two throttling rates.** The entrance is measured in a page without throttling, idle and tap in a page at `--throttle`.
+- **The names are timed on a settled field.** A name cannot show before its bubble has bled in, so with the artists 300 ms after the first ghost the time until all names are shown measures the entrance. In the 10 counted rounds of task 4.2 the last name came 924.5 ms after the first ghost on both `main` (`be7d7c86`, which drew names directly) and the new build, about 620 ms after the artists. The script therefore times the names in a third page, whose artists arrive 2.2 s after the first ghost, when the field has settled; the figures it prints for the names are of that situation, not of a first visit. The owner decided on 2026-12-29 that the 600 ms is measured on such a field, so the requirement and the scenario "Fifty artists arrive at once" say "bled in". On a first visit the entrance holds the names back, and no bound covers that time. The time ends in the frame that first draws the last name, which reaches full strength 150 ms later.
 - **Priority.** Windows ran the measured Chrome's renderer at idle priority (4 instead of 8), at about 60% of its speed (a compute loop did 256 to 355 rounds against 506 to 560). This is the likely cause of the runs that slowed down partway. The README starts Chrome with `--disable-backgrounding-occluded-windows`, `--disable-renderer-backgrounding`, `--disable-background-timer-throttling` and `--disable-features=UseEcoQoSForBackgroundProcess,CalculateNativeWinOcclusion`. Which of them matters was not separated.
 
 ### 6. Events name the release, and the frame event carries the entrance
 
 - `release_version` is registered next to `display_mode` in `registerAppState()`, from `releaseVersion` of the app config, so every event of the page carries it. Putting it on `perf.discovery_frames` alone would leave the same question open for every other event.
   - Found on 2026-12-29: a local build is not without a release version yet. The frontend's `public/config.json` sets `releaseVersion` to `dev`, and so does the dev overlay's `fan-web-configmap.yaml`. Task 3.1 has to keep `dev` out of the events too, or "Local build" holds only in a test that removes the key.
+  - Done by removing the key from `public/config.json`. The dev overlay keeps `dev`: it is that deployment's label, as Settings shows it.
+- After the fan turns analytics on again, the release is registered before `opt_in_capturing()`, which sends `$opt_in` and a page view still owed at once.
 - `perf.discovery_frames` (emitted by the frontend) gets `entrance_frames`, `entrance_p95_ms` and `entrance_longest_ms`, over the 2.2 s after the first bubble is drawn. They are absent when no field bled in, or when the visit ended or the field was paused earlier.
 
 ### Preview
