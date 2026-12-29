@@ -17,4 +17,4 @@ Platform choices that the removed requirements held, recorded here:
 - `/config.json` holds `environment` (`dev`, `staging`, `prod`), `apiBaseUrl`, `zitadelIssuer`,
   `zitadelClientId`, `zitadelOrgId`, `vapidPublicKey`, `previewArtistIds`, `previewArtistNames`, `logLevel`
   and optional values such as `rpcTimeoutMs`. The schema in `shared/config/app-config.ts` is the contract.
-- A menu tab aborts its previous request with an `AbortController` before it starts the next one.
+- Timetable and My Artists abort their previous request with an `AbortController` before it starts the next one.

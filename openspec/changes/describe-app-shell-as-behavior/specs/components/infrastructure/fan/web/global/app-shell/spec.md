@@ -83,16 +83,16 @@ On a device that can vibrate, a confirmed action, such as following or unfollowi
 
 ### Requirement: A screen shows the answer to its latest load
 
-When Timetable or My Artists loads again while an earlier load still runs, it SHALL show the answer to the latest load, and a late answer to the earlier one changes nothing. The first frame of a menu tab already shows what the address and the device hold, such as the view the address names and a guest's follows, before any answer arrives.
+When Timetable or My Artists loads again while an earlier load still runs, it SHALL show the answer to the latest load, and a late answer to the earlier one changes nothing. The first frame of Timetable, Discovery and My Artists already shows what the address and the device hold, such as the view the address names and a guest's follows, before any answer arrives.
 
 #### Scenario: An earlier load answers late
 
-- **WHEN** a screen loads again and the earlier load answers or fails afterwards
+- **WHEN** Timetable or My Artists loads again and the earlier load answers or fails afterwards
 - **THEN** the screen keeps waiting for the latest load and shows its answer
 
 #### Scenario: The first frame shows what is already known
 
-- **WHEN** a menu tab starts loading
+- **WHEN** Timetable, Discovery or My Artists starts loading
 - **THEN** its first frame shows what the address and the device hold, before any answer arrives
 
 ### Requirement: The page header and navigation bar never move
