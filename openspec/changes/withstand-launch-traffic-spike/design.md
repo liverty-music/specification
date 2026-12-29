@@ -152,3 +152,15 @@ The change alters no screen, no stored data and no sign-in rule, and going back 
 5. Rollback: pin the previous release (cloud-provisioning `docs/runbooks/prod-image-tag-pinning.md`). No data or schema changes.
 
 Change `prepare-production-for-public-launch` holds a delta of the same per-IP requirement with the wrong rule. Task 6.1 corrects it, so that its later archive does not bring the rule back.
+
+## Production results
+
+### The bounded wait, v1.206.4 (rolled out 2026-12-29 08:30 UTC)
+
+The "Fan API Server Errors" alert was open from 09:12:12 to 09:21:36 UTC, so task 3.3 starts its hour again when the alert closed. The release did not cause it:
+
+- An ad-hoc `SELECT` over `artist_similar_mbids`, run with `psql` on the production database from 09:03:00 to 09:06:57, read the disk at up to 1,249 operations a second. The instance is a `db-f1-micro` and swapped, so Zitadel's queries took up to 36 seconds and the fan API's up to 3.
+- The 503s are Unavailable as specified: one call found no database connection within 3 seconds, and the others could not have their token introspected within 5 seconds.
+- The three 500s are calls whose own 10 seconds ended during a query. Such an error carries no apperr code and is answered as Unknown. `toAppErr` has done that since before this change.
+- All API Pods stayed ready and restarted 0 times.
+
