@@ -17,7 +17,7 @@ None.
 
 ### Modified Capabilities
 
-- `components/infrastructure/fan/web/global/ui-primitives`: 3 requirements removed, 2 added, 3 reworded; Purpose edited.
+- `components/infrastructure/fan/web/global/ui-primitives`: 3 requirements removed, 2 added, 4 reworded; Purpose edited.
 - `components/infrastructure/fan/web/global/design-tokens`: 1 requirement added.
 
 ## Impact

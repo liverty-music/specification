@@ -76,3 +76,12 @@ Under `prefers-reduced-motion: reduce` the circular progress indicator SHALL sto
 
 - **WHEN** `prefers-reduced-motion: reduce` is active
 - **THEN** the arc keeps a fixed length and turns at most once every 2 seconds
+
+### Requirement: A screen that fails to load shows one page error
+
+When a screen of the fan app cannot load what it shows, it SHALL show one page error in that content's place: centred in one column, with a 40 px information icon, the screen's message (and its title, where the screen has one) and at most one action, such as retrying or going back. It SHALL be announced as an alert and SHALL NOT show the error's own text. An error that belongs to one control or one form, such as a refused payment card, stays beside that control and is not a page error.
+
+#### Scenario: A screen that fails to load
+
+- **WHEN** a screen's content fails to load
+- **THEN** its title, message and action are centred in one column, the action below the text

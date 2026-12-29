@@ -14,6 +14,11 @@ Every icon in the fan app SHALL come from one shared set and take the colour of 
 - **WHEN** a screen asks for the small, medium, large or extra-large icon
 - **THEN** the icon is 16, 20, 24 or 40 px wide and tall
 
+#### Scenario: An icon standing on its own
+
+- **WHEN** an icon stands on its own, as in a list row, the navigation bar or a floating button
+- **THEN** it is 24 px wide and tall
+
 #### Scenario: A screen that sizes an icon itself
 
 - **WHEN** a screen's own style gives an icon a size
