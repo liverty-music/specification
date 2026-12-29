@@ -55,9 +55,11 @@ A URL map needs a default: a backend service, a backend bucket or a redirect. Th
 
 **Checked against the real API.** `gcloud compute url-maps validate`, which changes nothing, ran seven routing tests against the proposed URL map: `/`, `/?prefix=cdn/`, `/?list-type=2`, `/none`, `/cdn` and `Host: other.example` redirect with 302, and an image under `/cdn/` reaches the image bucket. It answered `testPassed: true`. For today's URL map the six redirect tests fail.
 
-### D3: One requirement, on SeriesImage
+### D3: The requirement gets a delivery spec of its own
 
-The rule protects what an Organizer has not published, so it belongs to SeriesImage. ArtistHero copies are public and need no rule. The test reads the declared URL map in both environments: no default names a bucket, and `/cdn/*` goes to the image bucket.
+How a hostname answers a request is not a rule an entity answers by itself, so it does not belong to the SeriesImage spec. It is written from the fan's side, next to `fan/web/global/page-delivery`, which holds the same kind of rule for the app's own files. It covers every image of the hostname, because one URL map serves them all; the reason for it is the SeriesImage of a Series that is not public.
+
+The test reads the declared URL map in both environments: no default names a bucket, every path rule names a directory, and `/cdn/*` goes to the image bucket. The pathMatcher's default answers the root and every path without a rule, and the top-level default answers another `Host` header.
 
 ### D4: No preview, no approval before archive
 

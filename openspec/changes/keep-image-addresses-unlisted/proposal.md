@@ -6,7 +6,7 @@
 
 - The image address stops listing what it holds. A request for anything other than an image is redirected to the fan app.
 - Images keep their addresses and load as before.
-- SeriesImage gains the requirement that its addresses cannot be listed, with a test, so a later change of the load balancer cannot bring the list back unnoticed.
+- A new requirement says that the served images cannot be listed, with a test, so a later change of the load balancer cannot bring the list back unnoticed.
 
 No screen and no fan action changes, so no analytics event is needed.
 
@@ -14,11 +14,11 @@ No screen and no fan action changes, so no analytics event is needed.
 
 ### New Capabilities
 
-None.
+- `components/infrastructure/fan/web/global/image-delivery`: how the images a fan sees reach the browser, starting with the requirement that they cannot be listed.
 
 ### Modified Capabilities
 
-- `components/entity/series-image`: a new requirement that no request lists the SeriesImages that are served.
+None. The SeriesImage and ArtistHero entities, their attributes and their addresses stay as they are.
 
 ## Impact
 
