@@ -117,10 +117,7 @@ The system SHALL sync locally stored guest data to the backend after
 successful authentication, using a per-store, event-driven transition with no
 central orchestrator. Home and language SHALL be migrated as Create-time
 inputs; follows and hype SHALL be migrated by the follow store after the user
-exists, reading hype and who set it from the unified `guest.followedArtists` entries. Each
-store SHALL clear its own guest data when its own migration completes; the
-follow store SHALL clear `guest.followedArtists` as part of this cleanup. Partial failures SHALL be healed by boot reconciliation (see the
-`entity-store-layer` capability), not by an in-flight retry barrier.
+exists, reading hype and who set it from the unified `guest.followedArtists` entries.
 
 #### Scenario: Guest hype merged from follow entries
 
@@ -128,20 +125,6 @@ follow store SHALL clear `guest.followedArtists` as part of this cleanup. Partia
 - **AND** `guest.followedArtists` contains entries whose hype the guest set (`hypeSetBy === 'fan'`)
 - **THEN** the system SHALL call `FollowService.SetHype` for each such artist as part of the merge sequence, including an entry the guest set to `DEFAULT_HYPE`
 - **AND** hype merge SHALL occur after artist follow calls complete
-
-#### Scenario: Hype merge failure is non-blocking
-
-- **WHEN** a `FollowService.SetHype` call fails during merge
-- **THEN** the system SHALL log the error
-- **AND** the system SHALL continue with remaining hype calls (best-effort)
-- **AND** the artist whose hype failed SHALL stay in `guest.followedArtists`, so
-  boot reconciliation retries it on the next authenticated start and the hype
-  is not lost
-
-#### Scenario: Guest data cleared after merge
-
-- **WHEN** the data merge completes
-- **THEN** the system SHALL remove `guest.followedArtists` from localStorage as part of the standard guest data cleanup
 
 #### Scenario: Successful data merge
 
@@ -183,17 +166,6 @@ follow store SHALL clear `guest.followedArtists` as part of this cleanup. Partia
 - **WHEN** a guest set an artist to Nearby on My Artists and signs up
 - **THEN** after the merge the account follows the artist at Nearby, set by the fan
 
-#### Scenario: Follow call fails during merge
-
-- **WHEN** any `FollowService.Follow` or `FollowService.SetHype` call fails during migration
-- **THEN** the system SHALL log the error
-- **AND** the system SHALL continue with remaining calls (best-effort)
-- **AND** the system SHALL still mark onboarding complete (`onboardingComplete`)
-- **AND** the artists whose migration fully succeeded SHALL be removed from
-  `guest.followedArtists` in one write after the loop, so only the failed items
-  remain in localStorage for boot reconciliation to retry idempotently on the
-  next authenticated start
-
 #### Scenario: Merge progress indication
 
 - **WHEN** sign-up is in progress
@@ -204,6 +176,38 @@ follow store SHALL clear `guest.followedArtists` as part of this cleanup. Partia
 - **AND** the system SHALL NOT block navigation on follow migration, which runs
   in the background via `GuestMigrationRequested` (best-effort); failed items are
   healed by boot reconciliation rather than retried in-flight
+
+### Requirement: Each store clears its guest data, and boot reconciliation heals failures
+
+Each
+store SHALL clear its own guest data when its own migration completes; the
+follow store SHALL clear `guest.followedArtists` as part of this cleanup. Partial failures SHALL be healed by boot reconciliation (see the
+`entity-store-layer` capability), not by an in-flight retry barrier.
+
+#### Scenario: Hype merge failure is non-blocking
+
+- **WHEN** a `FollowService.SetHype` call fails during merge
+- **THEN** the system SHALL log the error
+- **AND** the system SHALL continue with remaining hype calls (best-effort)
+- **AND** the artist whose hype failed SHALL stay in `guest.followedArtists`, so
+  boot reconciliation retries it on the next authenticated start and the hype
+  is not lost
+
+#### Scenario: Guest data cleared after merge
+
+- **WHEN** the data merge completes
+- **THEN** the system SHALL remove `guest.followedArtists` from localStorage as part of the standard guest data cleanup
+
+#### Scenario: Follow call fails during merge
+
+- **WHEN** any `FollowService.Follow` or `FollowService.SetHype` call fails during migration
+- **THEN** the system SHALL log the error
+- **AND** the system SHALL continue with remaining calls (best-effort)
+- **AND** the system SHALL still mark onboarding complete (`onboardingComplete`)
+- **AND** the artists whose migration fully succeeded SHALL be removed from
+  `guest.followedArtists` in one write after the loop, so only the failed items
+  remain in localStorage for boot reconciliation to retry idempotently on the
+  next authenticated start
 
 ### Requirement: Guest Data Cleanup
 
@@ -235,17 +239,19 @@ and SHALL be idempotent and order-independent across stores.
 
 Guest state SHALL be a simple data bag tracking ephemeral data accumulated before the user creates an account (followed artists and home location). On signup the data is merged into the backend, then cleared. There are no discrete named states, only data mutations. The key invariant is that following an artist as a guest is idempotent — following an artist a second time is a no-op.
 
-| Action                 | Effect                                                  | Origin                 |
-|------------------------|-----------------------------------------------------------|-------------------------|
-| Follow an artist       | Append `{ artistId, name }` to follows (skip if exists) | the discovery page      |
-| Unfollow an artist     | Remove entry by artistId                                | the followed-artists page |
-| Set home area          | Set home ISO-3166-2 code                                | the area selector (modal) |
-| Clear all guest data   | Reset follows to `[]` and home to `null`                | the welcome page, or after a signup merge |
-
 #### Scenario: guest/follow is idempotent
 
 - **WHEN** following an artist already present in the follows list
 - **THEN** the list SHALL be unchanged (no duplicate entry)
+
+#### Scenario: guest/clearAll resets on merge or welcome
+
+- **WHEN** all guest data is cleared (from the welcome page or after a signup merge)
+- **THEN** follows SHALL be reset to `[]` and home to `null`
+
+### Requirement: Each guest data action has a defined effect and origin
+
+Each action on guest state SHALL have the effect, and come from the origin, that the table of guest data actions names.
 
 #### Scenario: guest/follow appends a new artist
 
@@ -262,10 +268,17 @@ Guest state SHALL be a simple data bag tracking ephemeral data accumulated befor
 - **WHEN** the home area is set from the area selector
 - **THEN** the guest home SHALL be set to the given ISO-3166-2 code
 
-#### Scenario: guest/clearAll resets on merge or welcome
+#### Scenario: The table of guest data actions
 
-- **WHEN** all guest data is cleared (from the welcome page or after a signup merge)
-- **THEN** follows SHALL be reset to `[]` and home to `null`
+- **WHEN** an action on guest state is taken from its origin
+- **THEN** the guest state changes as this table says:
+
+| Action                 | Effect                                                  | Origin                 |
+|------------------------|-----------------------------------------------------------|-------------------------|
+| Follow an artist       | Append `{ artistId, name }` to follows (skip if exists) | the discovery page      |
+| Unfollow an artist     | Remove entry by artistId                                | the followed-artists page |
+| Set home area          | Set home ISO-3166-2 code                                | the area selector (modal) |
+| Clear all guest data   | Reset follows to `[]` and home to `null`                | the welcome page, or after a signup merge |
 
 ### Requirement: The merge reports how many follows it carried over
 
