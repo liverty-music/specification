@@ -31,4 +31,4 @@
 
 ## 7. frontend: verification findings
 
-- [ ] 7.1 Make the `@spec` tests assert their scenarios: `ui-primitives` "Cards on different screens" renders the prompt card beside another card (12 px corners, the same fill and border except the brand gradient line); "Returning fan signs in on a new device" also checks that no home area is asked for; "Sign out and back in" also checks the fan's follows; "Registration Callback API Failure" also covers FailedPrecondition and that `Create` is called again on a later start. Verify each passes and fails against a broken copy of the behavior
+- [x] 7.1 Make the `@spec` tests assert their scenarios: `ui-primitives` "Cards on different screens" renders the prompt card beside another card (12 px corners, the same fill and border except the brand gradient line); "Returning fan signs in on a new device" also checks that no home area is asked for; "Sign out and back in" also checks the fan's follows; "Registration Callback API Failure" also covers FailedPrecondition and that `Create` is called again on a later start. Verify each passes and fails against a broken copy of the behavior
