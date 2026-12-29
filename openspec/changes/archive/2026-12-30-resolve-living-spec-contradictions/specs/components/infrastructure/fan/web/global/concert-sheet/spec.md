@@ -2,7 +2,7 @@
 
 ### Requirement: The ticket section leads with the ticket sale notification button
 
-Unless the status is Paid, the ticket section SHALL start with one full-width button for the Tracking status. With no status, or a status other than Tracking, it SHALL read 「🔔 チケット販売の通知を受け取る」 (EN "🔔 Get ticket sale notifications"), shown as the section's primary button when the fan has no status or the status is 落選 (Lost), and as a secondary button otherwise; with Lost it SHALL read 「🔔 次のチケット販売の通知を受け取る」 (EN "🔔 Get notified of the next ticket sale").
+Unless the status is Paid or the sheet is Welcome's demo, the ticket section SHALL start with one full-width button for the Tracking status. With no status, or a status other than Tracking, it SHALL read 「🔔 チケット販売の通知を受け取る」 (EN "🔔 Get ticket sale notifications"), shown as the section's primary button when the fan has no status or the status is 落選 (Lost), and as a secondary button otherwise; with Lost it SHALL read 「🔔 次のチケット販売の通知を受け取る」 (EN "🔔 Get notified of the next ticket sale").
 
 #### Scenario: After losing
 

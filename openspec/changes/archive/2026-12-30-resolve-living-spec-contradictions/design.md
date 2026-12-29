@@ -61,7 +61,7 @@ A MODIFIED requirement cannot rename or drop a scenario, so `bottom-sheet` and t
 
 ### D4. Four entries wait for open changes
 
-Their specs are modified by an open change, so they go into one issue with these corrections:
+Their specs are modified by an open change, so they are in one issue, [specification#1759](https://github.com/liverty-music/specification/issues/1759), with these corrections:
 
 | Entry | Waits for | Correction |
 |---|---|---|
@@ -72,16 +72,21 @@ Their specs are modified by an open change, so they go into one issue with these
 
 `route/discovery` also has the broken reference "action menu Menu". Alternative considered: adding these deltas here. Two open changes that modify one requirement overwrite each other at archive.
 
-Four more specs are shared with an open change, which modifies other requirements than this one does:
+Five more specs are shared with an open change:
 
 | Spec | Shared with |
 |---|---|
-| `stories/merge-guest-data-on-signup` | `separate-display-name-from-legal-name` (adds the guest's display name) |
+| `stories/merge-guest-data-on-signup` | `separate-display-name-from-legal-name` (adds the guest's display name; three requirements collide, see below) |
 | `components/infrastructure/backend/process/event-delivery` | `separate-display-name-from-legal-name` |
 | `components/infrastructure/fan/web/global/bottom-nav-bar` | `remove-fan-about-screen` |
 | `components/infrastructure/fan/web/global/i18n` | `remove-fan-about-screen`, `require-verified-email-before-payment` |
+| `components/infrastructure/fan/web/global/ui-primitives` | `describe-ui-primitives-as-behavior` |
 
-Their corrections stay in this change, because the requirements do not collide and the bug of D7 should not wait. The main specs are written only at the archive, so this change is archived after those three.
+Their corrections stay in this change. In four of the specs no requirement is modified by both, and an archive replaces only the requirements its deltas name.
+
+In `merge-guest-data-on-signup`, `separate-display-name-from-legal-name` changes three requirements that this change changes too: both remove "Guest Data Cleanup" and "Guest data accumulates before signup and clears after merge", each with its own replacement, and both modify "Each guest data action has a defined effect and origin". This change is archived first, as the owner decided on 2026-12-30, because it is implemented and the plan of the other is not merged. The deltas of the other change are then written on top of the new requirements, adding only the display name.
+
+The plan was to archive after those four. `remove-fan-about-screen` and `describe-ui-primitives-as-behavior` are archived. The owner decided on 2026-12-30 not to wait for `separate-display-name-from-legal-name`, whose plan is not merged, and `require-verified-email-before-payment`, which has 34 open tasks: until the archive, the wrong texts stay in the living specs.
 
 ### D5. Preview and approval before archive
 
@@ -102,6 +107,14 @@ The spec decided this before: "Each store SHALL clear its own guest data" at sig
 - When the user store loads the account, it creates a missing one with the stored home area, leaves an existing account's home area unchanged, and then empties the stored one.
 
 `SignedOut` is also published when another account signs in after a session lapsed. The home area is then dropped with the follows, as "nothing the previous account left can be shown or sent for the new one" (`shared/services/auth-service.ts:673`) intends; the Timetable asks for a home area when the account has none.
+
+Found while implementing:
+
+- The three tests of this bug failed against `user-store.ts` as it was and pass with the fix.
+- With the stored home area added inside the user store, the callback's own branch (create with the home, or load) did the same thing twice. The branch and `UserStore.create()` were removed: `ensureLoaded` is the one way the account is loaded.
+- The other new tests of D6 passed without a code change, and each failed against a deliberately broken copy of its behavior.
+
+Released as fan-web v1.217.1 (frontend#1441). Production check with the signed-in test account: on v1.216.0 a `guest.home` value put on the device was still there after a reload, on v1.217.1 it was gone.
 
 ## Risks / Trade-offs
 

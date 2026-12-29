@@ -2,7 +2,7 @@
 
 ### Requirement: Snacks appear one at a time
 
-In the fan app, at most one snack SHALL be visible at a time. A snack published while another is visible SHALL wait, and the waiting snacks SHALL appear in the order they were published, each after the one before it has finished its exit motion. A waiting snack SHALL NOT shorten the display time of the visible one, such as the 10 seconds of an undo. The app update snack gives way instead (see "The app update snack gives way to every other snack").
+In the fan app, at most one snack SHALL be visible at a time. A snack published while another is visible SHALL wait, and the waiting snacks SHALL appear in the order they were published, each after the one before it has finished its exit motion. A waiting snack SHALL NOT shorten the visible one's display time, such as an undo's 10 seconds. Two snacks cut it short instead: the app update snack gives way, and a replacing snack dismisses the one it replaces (see their own requirements).
 
 #### Scenario: A second snack waits
 - **WHEN** a snack is visible and a second snack is published
