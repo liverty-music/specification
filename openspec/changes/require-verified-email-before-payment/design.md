@@ -185,6 +185,13 @@ A patch of the login image changes two things in `registerUser`:
 
 Both cases are one path, and Zitadel, not our patch, decides whether an identity may still be taken over.
 
+The patch adds four rules to this path (2026-12-30, found while the patch was reviewed and tested):
+
+- **The name and the language are those typed now.** Before it sends the code for an identity that has no credential, the patch writes the typed name and the language of the hosted login to it. Without this a fan would keep the name a stranger typed, and get the email in that stranger's language.
+- **The code screen shows the address and no name.** A second sign-up opens it for the identity of the first.
+- **The link carries neither the code nor the auth request.** The login app takes a request without a code for one of the browser's own, so a stranger could have made the owner of an address finish the stranger's request.
+- **One identity gets at most 3 sign-up emails in 10 minutes**, the limit of the fan API's own codes, counted in the login Pod's memory. Past it the code screen still opens and the last code keeps working. A fan whose code was spent by three wrong tries then waits, at most 10 minutes; without the limit a stranger could spend a victim's codes without end.
+
 | Property of the invite code (`internal/command/user_v2_invite.go`, `cmd/defaults.yaml`) | Value |
 |---|---|
 | Right code | marks the email as verified and works once |
@@ -193,11 +200,29 @@ Both cases are one path, and Zitadel, not our patch, decides whether an identity
 
 **Why nobody gets into another person's account.** A passkey can be registered only in the browser that typed the right code (the signed cookie, valid 5 minutes), or after a sign-in. A person who typed somebody else's address holds neither, before and after its owner finishes the sign-up.
 
+**Measured before and after the patch** (containers on a local machine, Zitadel v4.23.2, a mail catcher and a virtual authenticator, 2026-12-30):
+
+| Case | Result |
+|---|---|
+| Unpatched: sign up, leave before the passkey, sign up again in another browser | "Could not create user"; the identity is active, unverified and has no credential; sign-in leads to the password page |
+| New fan | code screen, passkey, back in the app with `email_verified: true` |
+| Left before the code, or after it | a second sign-up gets a new code (the old one is refused) and registers the passkey |
+| Somebody else typed the address first | the owner registers the passkey under their own name; the stranger's browser is refused on the passkey screen and on a second sign-up, which sends no email |
+| Three wrong codes, then the right one | refused; "Resend code" sends a new one that works |
+| Address with a passkey | refused, no email |
+| Passkey screen opened directly, without the code | it renders, and "Continue" is refused ("Missing code for user-based registration") |
+| Mistyped address | "Back" leads to the sign-up page; the new address gets its own code |
+| Link of the email opened in another browser | the address stays unconfirmed and the code still works; the code typed there also works and ends at the default redirect |
+| Member invitation in an organization without registration | link keeps the code, also after "Resend code"; sign-up stays disabled there |
+| Fifth sign-up within 10 minutes with one address | 3 emails in all; the owner finishes with the last code |
+
+**Rate limit.** The load balancer has none: no Cloud Armor policy exists in the project, and it was left out until the public launch because it costs a fixed amount ([cloud-provisioning#899](https://github.com/liverty-music/cloud-provisioning/pull/899)). The limit per identity above is the only one. It does not stop somebody from typing many different addresses; that needs a limit per client address at the edge.
+
 **The verified state of the User.** The pre-access-token webhook of the fan API adds `email_verified`, from `user.human.is_email_verified` of Zitadel's payload, next to `email`. `UserService.Create` reads it from the token and gives it to `UserUseCase.Create`, which stores it (`NewUser`). Decision 1 rejected Zitadel's flag for the Users that exist, because the old link let a stranger set it for an account that already had a passkey. Here it is set before the identity has any credential, by the person who then registers it. An identity that comes without it, for example one made through Zitadel's API, becomes a User whose email is not verified, and the gates hold.
 
 **The payment gates stay, the sheet before a payment goes.** Only Users from before this change can still be unverified: production had 10 Users on 2026-12-29. They verify from Settings; whose accounts they are is checked in task 5.8. One of them who starts a payment first is told so and led to Settings: the app knows `User.email_verified`, and without this a screen would look for the reason in the sale or in the tickets the fan holds. Each of the four screens states it in its own spec.
 
-**The email.** Zitadel sends it. Its text for `InviteUser` greets by name and speaks of an invitation, so the product organization gets its own text in Japanese and English. The organizations of Organizers keep theirs. The Pulumi provider (0.2.0) has no resource for this text, so it is a dynamic resource over the Management API (`PUT /text/message/invite_user/{language}`), as the login translation is. The patch leaves the code out of the link: a link is opened in the browser of the mail app or by a scanner, where the sign-up did not start.
+**The email.** Zitadel sends it. Its text for `InviteUser` greets by name and speaks of an invitation, so the product organization gets its own text in Japanese and English. The organizations of Organizers keep theirs. The Pulumi provider (0.2.0) has no resource for this text, so it is a dynamic resource over the Management API (`PUT /text/message/invite_user/{language}`), as the login translation is. The patch leaves the code out of the link (and the auth request with it): a link is opened in the browser of the mail app or by a scanner, where the sign-up did not start.
 
 Alternatives:
 
@@ -232,7 +257,7 @@ The open change `prepare-fan-web-for-public-launch` exempts "email verification"
 - [Between Confirm and `SetIdentityEmail`, `User.email` is not yet the sign-in name, so a `login_hint` taken from it leads to the password screen] → Only a signed-in fan's fresh sign-in sends a `login_hint` (the address step, passkeys, account deletion). The window ends when `SetIdentityEmail` succeeds, normally within seconds. It stays open while `apply-email-change` retries an Unavailable, and after a run that ends without setting the name (AlreadyExists, any other failure, or 24 hours of Unavailable) until an admin acts: each of these pages one (runbook in task 7.3).
 - [Between the backend release and the promotion, the stable fan app cannot take a first payment from an unverified fan] → The product is not open to the public yet; the 10 Users of 2026-12-29 are those it can stop. A fan who signs up after tasks 3.7 and 4.11 is verified and can pay.
 - [A sign-up between task 3.7 and task 4.11 leaves a User whose email is not verified, because the token does not say it yet] → Such a fan verifies from Settings. The two are released one after the other.
-- [Anybody can make the hosted login send a sign-up email to any address, and ask for another one] → The email says it can be ignored. The hosted login has no limit of its own for this; task 3.5 measures what the load balancer's rate limit allows and records it here.
+- [Anybody can make the hosted login send a sign-up email to any address, and ask for another one] → The email says it can be ignored, and one address gets at most 3 in 10 minutes. Nothing limits sign-ups with many different addresses until the edge has a rate limit (decision 11, "Rate limit"); the product is not open to the public yet.
 - [A Zitadel upgrade changes the sign-up action the patch touches] → The build applies the patch and runs its unit tests, and fails when either breaks.
 - [The code of the sign-up has letters and works 72 hours, the one in the app has 6 digits and works 1 hour] → Each screen says what it expects. The settings of the invite code are those of the whole instance and also apply to member invitations, so they stay.
 - [From the backend release, every existing User is unverified, so passkey recovery sends them nothing until they verify from a signed-in app; one who loses their passkey first cannot recover it alone] → The owner and the tester verify theirs from Settings right after the promotion, and the owner asks every other User that is not a test account to do the same (tasks 5.7 and 5.8). Migrating the identity provider's flag was rejected: it is what trusted an address nobody proved to own.
