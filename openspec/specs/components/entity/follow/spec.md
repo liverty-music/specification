@@ -94,7 +94,7 @@ Given a set of concerts and the fan's home, a Follow's hype level SHALL match th
 
 ### Requirement: The lowest hype level that matches a concert
 
-Given a concert and the fan's home, the lowest hype level that matches the concert SHALL be the lowest of Watch, Home, Nearby and Away whose matched concerts include it: Home for a concert in the home area, Nearby for one whose proximity is Nearby, and Away for one known to be farther than the nearby range. When the concert is outside the home area and its distance from the home cannot be measured, because the venue's location or the home's center is unknown, there SHALL be no lowest matching level: nothing shows how far the fan travels for it.
+Given a concert and the fan's home, the lowest hype level that matches the concert SHALL be the lowest of Watch, Home, Nearby and Away whose matched concerts include it: Home for a concert in the home area, Nearby for one whose proximity is Nearby, and Away for one known to be farther than the nearby range.
 
 #### Scenario: Concert in the home area
 
@@ -110,6 +110,10 @@ Given a concert and the fan's home, the lowest hype level that matches the conce
 
 - **WHEN** the concert is outside the fan's home area and its venue is more than 200 km from the center of the fan's home area
 - **THEN** the lowest matching hype level is Away
+
+### Requirement: No lowest matching level when the distance is unknown
+
+When the concert is outside the home area and its distance from the home cannot be measured, because the venue's location or the home's center is unknown, there SHALL be no lowest matching level: nothing shows how far the fan travels for it.
 
 #### Scenario: Venue location unknown
 

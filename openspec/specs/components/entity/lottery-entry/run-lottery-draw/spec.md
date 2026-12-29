@@ -7,12 +7,7 @@ Computes a lottery draw: orders the given entries at random and admits whole ent
 
 ### Requirement: Random order with greedy whole-entry fit
 
-A lottery draw (ShuffleDrawOrder, then AdmitInDrawOrder) SHALL put the entries in a uniformly random order, numbering each with its draw position from 0, then walk that order once and admit each entry whose ticket count is greater than 0 and fits the remaining quantity, deducting its whole count. An entry that does not fit SHALL be placed among the losers and the walk SHALL continue, so a later, smaller entry can still fill the remaining quantity. Every entry SHALL appear exactly once, either as a winner or as a loser.
-
-#### Scenario: Demand above quantity
-
-- **WHEN** entries totalling more tickets than the quantity are drawn
-- **THEN** the tickets won never exceed the quantity and every entry is either a winner or a loser
+A lottery draw (ShuffleDrawOrder, then AdmitInDrawOrder) SHALL put the entries in a uniformly random order, numbering each with its draw position from 0, then walk that order once and admit each entry whose ticket count is greater than 0 and fits the remaining quantity, deducting its whole count. An entry that does not fit SHALL be placed among the losers and the walk SHALL continue, so a later, smaller entry can still fill the remaining quantity.
 
 #### Scenario: Companion group is all-or-nothing
 
@@ -29,15 +24,24 @@ A lottery draw (ShuffleDrawOrder, then AdmitInDrawOrder) SHALL put the entries i
 - **WHEN** the total requested tickets do not exceed the quantity
 - **THEN** every entry wins and there are no losers
 
-#### Scenario: No entries
-
-- **WHEN** no entry is given
-- **THEN** there are no winners and no losers
-
 #### Scenario: Non-positive request
 
 - **WHEN** an entry requests 0 tickets
 - **THEN** it loses and deducts nothing from the quantity
+
+### Requirement: Every entry is a winner or a loser exactly once
+
+Every entry of a lottery draw SHALL appear exactly once, either as a winner or as a loser.
+
+#### Scenario: Demand above quantity
+
+- **WHEN** entries totalling more tickets than the quantity are drawn
+- **THEN** the tickets won never exceed the quantity and every entry is either a winner or a loser
+
+#### Scenario: No entries
+
+- **WHEN** no entry is given
+- **THEN** there are no winners and no losers
 
 ### Requirement: Losers in draw order
 
