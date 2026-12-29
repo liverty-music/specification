@@ -122,12 +122,12 @@ Typing an address to sign up whose identity has no passkey and no password SHALL
 
 ### Requirement: One address gets few sign-up emails
 
-Anybody can type anybody's address to sign up, so one address SHALL get at most 3 sign-up emails in 10 minutes. Past that no email is sent, the code screen opens as before and the last code stays valid.
+Anybody can type anybody's address to sign up, so one address SHALL get at most 3 sign-up emails in 10 minutes. Past that no email is sent and the code screen opens as before.
 
 #### Scenario: Address typed again and again
 
 - **WHEN** an address is typed to sign up five times within 10 minutes
-- **THEN** 3 emails are sent in all, and the last code still works
+- **THEN** 3 emails are sent in all, and the unused last code still works
 
 #### Scenario: Address already in use
 
@@ -136,7 +136,7 @@ Anybody can type anybody's address to sign up, so one address SHALL get at most 
 
 ### Requirement: The sign-up email carries the code and no name
 
-The sign-up email SHALL be in the language of the hosted login, Japanese or English, and SHALL carry the code and say that it can be ignored by somebody who did not sign up. It SHALL NOT greet the fan by a name or call the sign-up an invitation. A link in it SHALL NOT carry the code. Emails that invite a member to the organizer console SHALL stay as they are.
+The sign-up email SHALL be in Japanese when the hosted login is in Japanese and in English otherwise, and SHALL carry the code and say that it can be ignored by somebody who did not sign up. It SHALL NOT greet the fan by a name or call the sign-up an invitation. A link in it SHALL NOT carry the code. Emails that invite a member to the organizer console SHALL stay as they are.
 
 #### Scenario: Japanese sign-up
 

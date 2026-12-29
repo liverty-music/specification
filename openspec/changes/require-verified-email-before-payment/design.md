@@ -185,12 +185,13 @@ A patch of the login image changes two things in `registerUser`:
 
 Both cases are one path, and Zitadel, not our patch, decides whether an identity may still be taken over.
 
-The patch adds four rules to this path (2026-12-30, found while the patch was reviewed and tested):
+The patch adds five rules to this path (2026-12-30, found while the patch was reviewed and tested):
 
 - **The name and the language are those typed now.** Before it sends the code for an identity that has no credential, the patch writes the typed name and the language of the hosted login to it. Without this a fan would keep the name a stranger typed, and get the email in that stranger's language.
+- **The stored language is `ja` or `en`.** The hosted login speaks 15 languages, the organization has its own email text in two, and Zitadel's default text of the others holds no code.
 - **The code screen shows the address and no name.** A second sign-up opens it for the identity of the first.
 - **The link carries neither the code nor the auth request.** The login app takes a request without a code for one of the browser's own, so a stranger could have made the owner of an address finish the stranger's request.
-- **One identity gets at most 3 sign-up emails in 10 minutes**, the limit of the fan API's own codes, counted in the login Pod's memory. Past it the code screen still opens and the last code keeps working. A fan whose code was spent by three wrong tries then waits, at most 10 minutes; without the limit a stranger could spend a victim's codes without end.
+- **One identity gets at most 3 sign-up emails in 10 minutes**, the limit of the fan API's own codes, counted in the login Pod's memory. Past it the code screen still opens and nothing is sent; an identity that can sign in is refused before this, by the patch itself. A fan whose code was spent by three wrong tries then waits, at most 10 minutes; without the limit a stranger could spend a victim's codes without end.
 
 | Property of the invite code (`internal/command/user_v2_invite.go`, `cmd/defaults.yaml`) | Value |
 |---|---|
@@ -215,6 +216,7 @@ The patch adds four rules to this path (2026-12-30, found while the patch was re
 | Link of the email opened in another browser | the address stays unconfirmed and the code still works; the code typed there also works and ends at the default redirect |
 | Member invitation in an organization without registration | link keeps the code, also after "Resend code"; sign-up stays disabled there |
 | Fifth sign-up within 10 minutes with one address | 3 emails in all; the owner finishes with the last code |
+| Sign-up in a Japanese, English and German browser | the Japanese text, the English text, the English text; each carries the code, none a name |
 
 **Rate limit.** The load balancer has none: no Cloud Armor policy exists in the project, and it was left out until the public launch because it costs a fixed amount ([cloud-provisioning#899](https://github.com/liverty-music/cloud-provisioning/pull/899)). The limit per identity above is the only one. It does not stop somebody from typing many different addresses; that needs a limit per client address at the edge.
 
@@ -258,6 +260,7 @@ The open change `prepare-fan-web-for-public-launch` exempts "email verification"
 - [Between the backend release and the promotion, the stable fan app cannot take a first payment from an unverified fan] → The product is not open to the public yet; the 10 Users of 2026-12-29 are those it can stop. A fan who signs up after tasks 3.7 and 4.11 is verified and can pay.
 - [A sign-up between task 3.7 and task 4.11 leaves a User whose email is not verified, because the token does not say it yet] → Such a fan verifies from Settings. The two are released one after the other.
 - [Anybody can make the hosted login send a sign-up email to any address, and ask for another one] → The email says it can be ignored, and one address gets at most 3 in 10 minutes. Nothing limits sign-ups with many different addresses until the edge has a rate limit (decision 11, "Rate limit"); the product is not open to the public yet.
+- [A stranger submits an address between its owner submitting it and typing the code, and the identity takes the stranger's name] → It needs that timing and changes only the name and the language; nobody gets in, and the code screen shows no name. Writing the name only after the code would need a second step in another part of the login app.
 - [A Zitadel upgrade changes the sign-up action the patch touches] → The build applies the patch and runs its unit tests, and fails when either breaks.
 - [The code of the sign-up has letters and works 72 hours, the one in the app has 6 digits and works 1 hour] → Each screen says what it expects. The settings of the invite code are those of the whole instance and also apply to member invitations, so they stay.
 - [From the backend release, every existing User is unverified, so passkey recovery sends them nothing until they verify from a signed-in app; one who loses their passkey first cannot recover it alone] → The owner and the tester verify theirs from Settings right after the promotion, and the owner asks every other User that is not a test account to do the same (tasks 5.7 and 5.8). Migrating the identity provider's flag was rejected: it is what trusted an address nobody proved to own.
