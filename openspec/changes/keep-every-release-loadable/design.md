@@ -132,6 +132,15 @@ It still helps when a request fails for another reason or the store is unreachab
 - **Preview: no.** The screens do not change, CI verifies every part, and when the store fails to answer, a fan gets what they get today.
 - **Approval before archive: no.** Nothing visible changes and every step can be undone by reverting it. The owner's one step is the prod `pulumi up`.
 
+### D9. A name under `/assets/` holds one content, in every app and every release
+
+The store keeps one file per name and never replaces it (D3), so a name has to mean the same bytes wherever it comes from. Two steps of today's image build break that (measured, see "Found while implementing"), and both are removed:
+
+- **The build writes nothing about the release into a built file.** `hog error-tracking inject` runs without `--release-name` and `--release-version`: it then adds only the chunk ID, which it derives from the file's content. The release still reaches every error report: the build finds or creates the PostHog release for the commit (`hog error-tracking release`), writes its ID into `index.html`, which is not a built file, and the app passes it to the SDK (`error_tracking.release`), which sends the same `$release_id` as before. The build fails when a built file holds a release ID.
+- **Each image holds the files of its own app.** The admin and organizer images copied all of `dist/assets/`, with the fan app's files, which neither console loads; the fan image held the consoles' files. Each now takes only what its own page loads.
+
+`--release-mode symbol-set`, which also keeps the release out of the bundle, gives every chunk a new random ID in each build, so it breaks the same rule.
+
 ## Risks / Trade-offs
 
 - [The release that brings D2 still rolls out over Pods without it] → One last window with today's behaviour. It is cut when PostHog shows no active session.
@@ -155,3 +164,11 @@ Rollback: release a revert of the frontend change. The store can stay.
 - **Its names, for the upload of D4.** The bucket is `liverty-music-prod-asset-store` (`vars.PROJECT_ID` followed by `-asset-store`). The URL path is the object name, so `https://cdn.liverty-music.app/assets/<file>` is the object `assets/<file>`.
 - **Who can write it** (prod IAM read on 2026-12-29). `github-actions` can add files but not replace or delete them. That account is used by the workflows of `backend`, `frontend` and `cloud-provisioning`, not by the release workflow alone; each of them can already push images to the prod Artifact Registry with it, so this adds no new power. Besides it, only the owner, `pulumi-cloud` and the Google APIs service agent (project `roles/editor`) can write. No workload can.
 - **Applied** by the prod `pulumi up` of 2026-12-29 (update 355, succeeded at 05:58:51 UTC). The load balancer took up the new URL map about a minute later. `https://cdn.liverty-music.app/assets/none.js` answered 404 before the apply too, from the image bucket; the answer from the asset store is told apart by the missing `access-control-allow-origin` header, which only the image bucket's backend adds. An existing image under `/cdn/` still answered 200.
+
+### Built files with one name and two contents (frontend)
+
+Measured on 2026-12-29 by extracting `/srv/assets` from the production images and comparing files of one name. The upload of D4 would have stopped the first release that used it.
+
+- **Across releases.** 12 files of `fan-web` kept their name from v1.214.5 to v1.214.6 and changed content. In all 12 only the PostHog release ID differed, which `hog error-tracking inject` writes into each file after the build has named it.
+- **Across apps.** Within one release, 91 files had one content in `fan-web` and another in `admin-console-web` and `organizer-console-web`: only the fan image build has the key that runs the injection, and the console images also held the fan app's files. Each console's page loads two files, its own.
+- **The names themselves are sound.** Across nine releases (v1.180.0 to v1.214.6), 296 names found in more than one release of the console images, whose files nothing rewrites after the build, all held one content.
