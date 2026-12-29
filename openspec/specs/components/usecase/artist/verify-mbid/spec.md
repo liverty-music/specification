@@ -83,7 +83,7 @@ When an artist is announced as created (Artist.Created), VerifyMBID SHALL run fo
 - **THEN** it refreshes the slot's artists before it verifies any Unverified artist
 
 ### Requirement: A failed VerifyMBID run for an announced artist is tried again
-When an artist is announced as created (Artist.Created), a run of VerifyMBID for it that fails SHALL be tried again, or reported for an admin, as event-delivery "A delivery that fails for the moment is delivered again" says. An ambiguous result is not a failure and is not retried.
+When an artist is announced as created (Artist.Created), a run of VerifyMBID for it that fails SHALL be tried again, or reported for an admin, as event-delivery "A delivery that fails for the moment is delivered again" and "A delivery that fails for good is reported and kept" say. An ambiguous result is not a failure and is not retried.
 
 #### Scenario: Announcement retries exhausted
 - **WHEN** VerifyMBID failed for an announced artist on every try

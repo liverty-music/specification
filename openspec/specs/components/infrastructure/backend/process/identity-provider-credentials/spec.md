@@ -9,17 +9,17 @@ Keeps every credential that can change identities at the identity provider in on
 
 The identity service SHALL be the only backend process that holds a credential for the identity provider's management API. No other process SHALL have such a credential mounted or readable, including through a shared secret; this includes the fan, organizer, reception and admin console API servers, the series image process and the workflow worker.
 
-The identity service SHALL make every change to an identity at the identity provider, on a request from:
-- from the workflow worker: verification codes, passkey registration links, deleting a removed account's identity, and finding and deleting an Organizer's Organization;
-- from the fan API: confirming an email address with the code from a verification email, and nothing else;
-- from the admin console API: creating, provisioning and deactivating an Organizer's Organization.
-
-The identity service SHALL take no requests from outside the cluster. Each calling process SHALL reach only the identity-service operations it uses, and every other process SHALL reach none. A request for an operation outside the caller's set SHALL be refused and SHALL change nothing. The fan, organizer and admin console API servers SHALL each hold a credential of their own that only lets them ask the identity provider whether a sign-in token is valid; it can neither read nor change identities through the management API. No other process SHALL have another process's such credential.
-
 #### Scenario: API server deployment
 
 - **WHEN** the fan, organizer, reception or admin console API, the series image process or the workflow worker is deployed
 - **THEN** no identity-provider management credential is mounted in it or readable by it
+
+### Requirement: The identity service makes every change to an identity
+
+The identity service SHALL make every change to an identity at the identity provider, on a request from:
+- from the workflow worker: verification codes, passkey registration links, deleting a removed account's identity, and finding and deleting an Organizer's Organization;
+- from the fan API: confirming an email address with the code from a verification email, and nothing else;
+- from the admin console API: creating, provisioning and deactivating an Organizer's Organization.
 
 #### Scenario: Fan requests a verification resend
 
@@ -41,6 +41,10 @@ The identity service SHALL take no requests from outside the cluster. Each calli
 - **WHEN** an admin deletes a fan through the admin console API
 - **THEN** the workflow worker asks the identity service to delete the fan's identity
 
+### Requirement: The identity service takes only the requests each calling process uses
+
+The identity service SHALL take no requests from outside the cluster. Each calling process SHALL reach only the identity-service operations it uses, and every other process SHALL reach none. A request for an operation outside the caller's set SHALL be refused and SHALL change nothing.
+
 #### Scenario: Operation outside the caller's set
 
 - **WHEN** the fan API or the admin console API asks the identity service to delete a fan identity
@@ -60,6 +64,10 @@ The identity service SHALL take no requests from outside the cluster. Each calli
 
 - **WHEN** a request from the internet is aimed at the identity service
 - **THEN** it does not reach the identity service
+
+### Requirement: API servers check sign-in tokens with a credential of their own
+
+The fan, organizer and admin console API servers SHALL each hold a credential of their own that only lets them ask the identity provider whether a sign-in token is valid; it can neither read nor change identities through the management API. No other process SHALL have another process's such credential.
 
 #### Scenario: Signed-in calls keep working
 
