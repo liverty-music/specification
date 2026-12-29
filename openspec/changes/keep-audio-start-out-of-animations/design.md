@@ -64,5 +64,5 @@ No preview: a bug fix releases directly, and the preview hostname would not show
 - The first tap on the app answers about 0.2 s later → once per page load, and no tap after it waits.
 - A first tap on Welcome while the opening film plays stops the film for that moment → accepted; the fan is acting on the page, and the film goes on.
 - A context that runs from the first tap keeps the audio output open on screens without sound → any tap on a bubble does this today; effect on other audio on iOS is not verified (the owner has no iPhone).
-- Safari may not resume a context outside a tap → unchanged from today.
+- Safari may not resume a context outside a tap. A tap made while creation is held (decision 2) therefore leaves the context suspended there: the notes and the landing tone stay silent until the fan's next tap that makes a sound, which resumes it. Accepted: resuming inside the held tap would need the context created in it, the stop this change removes. Not verified on a device (the owner has no iPhone).
 - The cost of a context created inside a tap, with the context running, was not measured → measured before and after on the owner's laptop (tasks 1.1 and 1.5).
