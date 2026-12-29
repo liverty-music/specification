@@ -55,7 +55,7 @@ On a notice that the card issuer of an Order's user opened a dispute, the endpoi
 
 ### Requirement: An escalated dispute is answered
 
-On a notice that the payment provider took the disputed money back, the endpoint SHALL start DisputeUseCase.Respond for that Order and dispute as an escalation, at most once per provider dispute, whether or not the dispute was recorded yet: Respond reads the dispute's current state from the payment provider.
+On a notice that the payment provider took the disputed money back, the endpoint SHALL find the Order with Order.GetByProviderPaymentID using the notice's provider payment ID and start DisputeUseCase.Respond for that Order and dispute as an escalation, at most once per provider dispute, whether or not the dispute was recorded yet: Respond reads the dispute's current state from the payment provider.
 
 #### Scenario: Inquiry escalated
 

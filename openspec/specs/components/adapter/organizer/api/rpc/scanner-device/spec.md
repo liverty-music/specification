@@ -7,7 +7,7 @@ The boundary a scanner device calls: the caller is identified by a Scanner's lin
 
 ### Requirement: The link token and the device's signature are the caller
 
-Open and Admit SHALL accept a call that carries no sign-in. The boundary SHALL pass the call's link token, sign time and signature, with the current time, to ScannerUseCase.Open or TicketUseCase.Admit, which decide whether the Scanner and the device are allowed.
+Open and Admit SHALL accept a call that carries no sign-in. The boundary SHALL pass what the call carries (the link token, the sign time, the signature, for Open the device's public key and for Admit the scanned text), with the current time, to ScannerUseCase.Open or TicketUseCase.Admit, which decide whether the Scanner and the device are allowed.
 
 #### Scenario: Staff device without an account
 
