@@ -37,11 +37,12 @@ The names that exist today get in the way. Sign-up demands a first and a last na
 - `components/infrastructure/admin/web/route/users`: shows the display name; the deletion dialog names the email address
 - `components/infrastructure/backend/process/event-delivery`: no announcement carries a display name
 - `components/infrastructure/fan/web/global/hosted-login`: sign-up asks for the email only; a passkey carries no second name
+- `components/infrastructure/organizer/web/global/hosted-login`: a member's passkey carries the user name and no second name
 - `components/infrastructure/fan/web/global/share-preview`: the shared images show the display name; what stays private is stated by name
 - `components/infrastructure/fan/web/route/my-artists`: the Tier view leads to the display name
 - `components/infrastructure/fan/web/route/settings`: a display name row in the Account section
 - `components/infrastructure/fan/web/global/legal-document`: the Privacy Policy discloses the display name
-- `stories/merge-guest-data-on-signup`: a guest's display name moves to the new account
+- `stories/merge-guest-data-on-signup`: a guest's display name moves to the new account and never stays for the next person; the outdated rule that [Get Started] clears guest data goes away
 
 ## Impact
 

@@ -9,6 +9,11 @@ The Users screen SHALL offer one email address field. Submitting it SHALL call U
 - **WHEN** the admin submits `fan@example.com` and a fan has that address
 - **THEN** the screen shows `fan@example.com`, that fan's display name, id and their blockers
 
+#### Scenario: Fan without a display name
+
+- **WHEN** the admin submits `fan@example.com` and that fan has no display name
+- **THEN** the screen shows 「—」 in the place of the display name
+
 #### Scenario: Unregistered address
 
 - **WHEN** UserService.GetByEmail fails with NotFound
@@ -22,6 +27,11 @@ The screen SHALL offer Delete only when the found User has no blocker. Activatin
 
 - **WHEN** the found User has an Upcoming ticket blocker
 - **THEN** the screen shows the blocker and offers no Delete control
+
+#### Scenario: Dialog names the User by email address
+
+- **WHEN** the admin activates Delete for the User `fan@example.com`, whose display name is `りん`
+- **THEN** the dialog names `fan@example.com` and does not contain `りん`
 
 #### Scenario: Admin cancels
 
