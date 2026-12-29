@@ -101,6 +101,8 @@ No preview. The change adds no screen, and what a fan could miss is measured: th
 
 Needed, because the way the names appear changes. The owner looks at Discovery in production; the closing page shows a recording of the names before and after.
 
+The owner approved the change on 2026-12-29, after the closing page.
+
 ## Results
 
 Measured on the implementation on 2026-12-29: `main` at `be7d7c86` (before the change) against the branch, Chrome 159.0.8154.113 on Windows, Intel GPU, mains power, 412 × 1,200.
@@ -141,6 +143,8 @@ Earlier attempts judged nothing: 3 of the first 5 rounds counted and the laptop 
 | 07:48:33 | 106 | 16.9 | 250 |
 
 All three are within 34 ms. Each entrance also had a frame over 200 ms, which the bound does not cover; the longest on the local server was 67 ms, and the cause of the difference is not established.
+
+At the close-out, one visit from an installed app on Android (v1.215.1, 08:02:39 UTC) had an entrance of 128 frames with a p95 interval of 16.8 ms and a longest frame of 50 ms: no frame over 200 ms there. It is a single visit.
 
 The check also sent one event that measures nothing about the app (07:47:10 UTC, `entrance_p95_ms` 1001): its window was behind another one, so Chrome drew once a second.
 
