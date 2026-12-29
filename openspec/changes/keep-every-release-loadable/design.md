@@ -208,3 +208,10 @@ Measured on 2026-12-29 by extracting `/srv/assets` from the production images an
 
   The smoke test ran after it and passed (5 tests).
 - **Production afterwards** (read-only): `https://cdn.liverty-music.app/assets/index-qxm30p50.js` answers with `content-encoding: br` and `cache-control: public, max-age=31536000, immutable`. `https://liverty-music.app` answers the organizer's entry script, which only the asset store has for that server, the same way (`server: UploadServer`, `via: … Caddy`). A file no release built is 404 with `no-store`.
+
+### The first rollout with the rule on both sides (v1.215.2, 2026-12-29)
+
+- **Published.** 72 fan files were uploaded and 92 were already there; the other three images changed none of their 12.
+- **Rollout check:** 500 pages and 3500 files loaded with no unusable answer, and the smoke test passed (5 tests).
+- **A file only the asset store has** (read-only, after the rollout): `https://liverty-music.app/assets/index-qxm30p50.js`, the fan entry of v1.215.1, answers 200 with `content-encoding: br` and `cache-control: public, max-age=31536000, immutable` (`server: UploadServer`, `via: … Caddy`).
+- **2.7a.** `start-guard.js` and `config-prefetch.js` are no longer at the root; those paths answer with the page again, and no served page names them.
