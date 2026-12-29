@@ -132,14 +132,15 @@ Earlier attempts judged nothing: 3 of the first 5 rounds counted and the laptop 
 
 - `/discovery` draws its bubbles and names with no console error, on v1.215.0 (Chrome on Windows) and on v1.215.1 (412 × 915).
 - The served page asks for `/config.json?build=<id>`, and the service worker keeps the copy under that address.
-- `perf.discovery_frames` arrived in PostHog with `release_version` v1.215.0. Two cold visits, each in a new Chrome profile on the measuring laptop, no CPU throttling:
+- `perf.discovery_frames` arrived in PostHog with `release_version` v1.215.0. Three events of cold visits on the measuring laptop (Windows Chrome, a new profile per visit), no CPU throttling; the second was added at the close-out from PostHog:
 
 | Sent (UTC) | `entrance_frames` | `entrance_p95_ms` | `entrance_longest_ms` |
 |---|---|---|---|
 | 07:46:23 | 102 | 33.4 | 217 |
+| 07:47:54 | 104 | 33.3 | 234 |
 | 07:48:33 | 106 | 16.9 | 250 |
 
-Both are within the 34 ms bound. Each entrance also had a frame over 200 ms, which the bound does not cover; the longest on the local server was 67 ms, and the cause of the difference is not established.
+All three are within 34 ms. Each entrance also had a frame over 200 ms, which the bound does not cover; the longest on the local server was 67 ms, and the cause of the difference is not established.
 
 The check also sent one event that measures nothing about the app (07:47:10 UTC, `entrance_p95_ms` 1001): its window was behind another one, so Chrome drew once a second.
 
