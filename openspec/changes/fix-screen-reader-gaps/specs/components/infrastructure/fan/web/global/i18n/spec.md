@@ -3,7 +3,7 @@
 ## ADDED Requirements
 
 ### Requirement: Every text and accessible name is in the language shown
-Every label, message, status and accessible name that the fan app shows or gives a screen reader SHALL come in Japanese and in English and SHALL be in the language shown. Brand expressions, proper names and data are given as written.
+Every label, message, status and accessible name on the screens, sheets and dialogs of the fan app SHALL come in Japanese and in English and SHALL be in the language shown. Brand expressions, proper names and data are given as written.
 
 #### Scenario: English filter sheet
 - **WHEN** a fan using the app in English opens the Timetable's filter sheet
@@ -20,6 +20,14 @@ Every label, message, status and accessible name that the fan app shows or gives
 #### Scenario: My Artists edit bar
 - **WHEN** a screen reader reaches the edit bar of My Artists in English
 - **THEN** its name is in English
+
+#### Scenario: Loading placeholder
+- **WHEN** a screen reader reaches the loading placeholder of My Artists in Japanese
+- **THEN** what it reads is in Japanese
+
+#### Scenario: Language choice on Welcome
+- **WHEN** a screen reader reaches the language choice on Welcome in Japanese
+- **THEN** the name of the group is in Japanese
 
 #### Scenario: Timetable lanes
 - **WHEN** a screen reader reaches the lanes of a date on the Timetable in Japanese
