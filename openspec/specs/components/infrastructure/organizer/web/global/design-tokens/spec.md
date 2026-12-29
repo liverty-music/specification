@@ -67,7 +67,7 @@ The brand magenta SHALL be used only for the primary action of a page, the keybo
 
 ### Requirement: A fixed type scale in Noto Sans JP
 
-Text SHALL use the fixed Material 3 type styles shared with the fan app, which do not grow or shrink with the window: body-medium (14 px on a 20 px line) by default, label-large for buttons and tabs, and headline-small (24 px on a 32 px line) for page titles. Every type style SHALL use Noto Sans JP, the fan app's text typeface, so that the console looks the same on every device.
+Text SHALL use the fixed Material 3 type styles shared with the fan app, which do not grow or shrink with the window: body-medium (14 px) by default, label-large for buttons and tabs, and headline-small (24 px) for page titles, on the line heights of "Japanese text takes the medium language height". Every type style SHALL use Noto Sans JP, the fan app's text typeface, so that the console looks the same on every device.
 
 #### Scenario: Same size on PC and phone
 

@@ -7,7 +7,7 @@ Moves a paid subscription to another tier at the payment provider: a bigger tier
 
 ### Requirement: ChangeSubscription moves the subscription between tiers
 
-Given a change id, a provider subscription id, its current tier, a requested tier and optionally a quote time, ChangeSubscription SHALL replace any scheduled move or end with the requested change, so at most one change is ever scheduled:
+Given a change id, a provider subscription id, its current tier, a requested tier and optionally a quote time, ChangeSubscription SHALL make the change; at most one is ever scheduled. Any change but one to a bigger tier replaces a scheduled move or end:
 - for a smaller paid tier, schedule the subscription to move to it when the current period ends;
 - for LiveHouse, schedule the subscription to end when the current period ends;
 - for the current tier, withdraw any scheduled move or end.

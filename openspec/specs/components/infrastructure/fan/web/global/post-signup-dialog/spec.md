@@ -6,38 +6,6 @@ Consolidates notification permission and PWA install prompts into a single dialo
 
 ## Requirements
 
-### Requirement: Dialog reliably opens when active is true at creation time
-The post-signup dialog SHALL reliably open when `active` is bound to `true` at component creation time, not only when `active` transitions from `false` to `true` after the component is attached.
-
-#### Scenario: Timetable sets showPostSignupDialog in loading() before attach
-- **WHEN** `TimetableRoute.loading()` sets `showPostSignupDialog = true`
-- **AND** the post-signup dialog receives `active = true` during its `binding` phase
-- **THEN** `activeChanged()` SHALL set `isOpen = true`
-- **AND** the inner `<bottom-sheet>` SHALL open successfully (via its attached-lifecycle fallback)
-- **AND** the dialog SHALL be visible to the user with its full content
-
-### Requirement: Dialog title and aria-label use i18n bindings
-All user-visible strings in the post-signup dialog SHALL come from the translation resources of the active locale. No display string is fixed in the markup.
-
-#### Scenario: Title renders in Japanese locale
-- **WHEN** the notification step is displayed after a sign-up started anywhere other than a concert sheet's ticket sale notification button
-- **AND** the active locale is `ja`
-- **THEN** the title SHALL read 「新着ライブをいち早くお知らせ」
-
-#### Scenario: Title renders in active locale
-- **WHEN** the notification step is displayed
-- **AND** the active locale is `en`
-- **THEN** the title SHALL be the English equivalent of the Japanese title
-
-#### Scenario: aria-label follows active locale
-- **WHEN** the post-signup dialog is displayed
-- **AND** the active locale is `en`
-- **THEN** the dialog's accessible name SHALL be the English text of the current step's heading
-
-#### Scenario: Translation key parity
-- **WHEN** a string of the post-signup dialog exists in the Japanese translation resource
-- **THEN** the same string SHALL exist in the English translation resource
-
 ### Requirement: Celebration Precedes Post-Signup Dialog
 
 On the post-signup Timetable redirect, the full (confetti) celebration overlay SHALL be shown before the post-signup dialog, except after a sign-up started from a concert sheet's ticket sale notification button ("Sign-up from the ticket sale notification button").
@@ -77,7 +45,7 @@ A sign-up that the fan started on a Concert page SHALL NOT show the celebration 
 
 ### Requirement: Post-signup dialog asks one thing per step
 
-The system SHALL display a dialog after the first successful **sign-up** that asks for at most one thing per step: first to turn on notifications, then to add the app to the home screen. Each step SHALL show exactly one primary action and a 「あとで」 text action that moves on. A step whose question is already answered on this device SHALL be skipped, and when no step remains the dialog SHALL NOT open.
+The fan app SHALL display a dialog after the first successful **sign-up** that asks for at most one thing per step: first to turn on notifications, then to add the app to the home screen. Each step SHALL show exactly one primary action and a 「あとで」 text action that moves on. A step whose question is already answered on this device SHALL be skipped, and when no step remains the dialog SHALL NOT open.
 
 #### Scenario: Both steps in order
 
@@ -98,32 +66,37 @@ The system SHALL display a dialog after the first successful **sign-up** that as
 
 #### Scenario: Dialog not shown on subsequent logins
 
-- **WHEN** the auth-callback route completes for a returning user
+- **WHEN** a returning fan finishes signing in
 - **AND** the post-signup dialog was already scheduled on this device
 - **THEN** the system SHALL NOT show the post-signup dialog
 
 ### Requirement: The flow the user initiated decides whether a callback is a first sign-up
 
-Whether an authenticated callback is treated as a first sign-up SHALL be determined by the **flow the user initiated** — the sign-up flow versus the sign-in flow — carried as a signal that round-trips through the authorization request and back to the auth-callback.
+A fan who comes back from the sign-in page SHALL be treated as signing up for the first time only when they chose to sign up, not to sign in, and no account existed for them before. Which of the two the fan chose SHALL be carried to the sign-in page and back, not guessed from what the device holds.
 
 #### Scenario: Dialog shown after first signup
 
-- **WHEN** the auth-callback route completes an authenticated callback whose originating flow is the **sign-up** flow
+- **WHEN** a fan who chose to sign up comes back signed in, with an account made just now
 - **AND** the post-signup dialog has never been scheduled on this device
-- **THEN** the system SHALL schedule the post-signup celebration and dialog
-- **AND** the system SHALL navigate to `/timetable`
+- **THEN** the celebration and the dialog are owed to the fan
+- **AND** the Timetable opens
 - **AND** the Timetable SHALL show the celebration and then the dialog, except after a sign-up started from a concert sheet's ticket sale notification button, where "Sign-up from the ticket sale notification button" applies
+
+#### Scenario: Sign Up chosen with an existing account
+
+- **WHEN** a fan who already has an account chooses Sign Up and comes back signed in
+- **THEN** no celebration and no post-signup dialog is shown
 
 ### Requirement: An empty local cache alone does not make a callback a first sign-up
 
-Whether an authenticated callback is treated as a first sign-up SHALL NOT be inferred solely from the absence of a locally cached user identifier, because a returning user can arrive with an empty local cache (new browser or device, cleared storage, or a prior guest session that never cached an identifier) and MUST NOT be treated as a new sign-up.
+A device that holds nothing about the fan SHALL NOT make a sign-in count as a first sign-up: a returning fan can arrive on a new phone or browser, after clearing its storage, or after browsing as a guest.
 
 #### Scenario: Sign-in with an empty local cache does not trigger the dialog
 
-- **WHEN** the auth-callback route completes an authenticated callback whose originating flow is the **sign-in** flow
-- **AND** no user identifier is cached locally (e.g. a new browser/device, cleared storage, or a prior guest session)
-- **THEN** the system SHALL NOT schedule the post-signup celebration and dialog
-- **AND** the user SHALL be navigated to `/timetable` without a first-run payoff
+- **WHEN** a fan who chose to sign in comes back signed in
+- **AND** the device holds nothing about them (a new browser or device, cleared storage, or a guest session before)
+- **THEN** no celebration and no post-signup dialog is owed
+- **AND** the Timetable opens without them
 
 ### Requirement: Notification step says the search has started
 
@@ -224,27 +197,47 @@ After a sign-up that a guest started with a concert sheet's ticket sale notifica
 
 ### Requirement: The post-signup sequence survives closing the app
 
-The one-shot marker that schedules the celebration and the post-signup dialog after a sign-up SHALL be spent when the dialog opens, not when the celebration appears or when the Timetable waits for the concert sheet. A fan who closes the app, or leaves the Timetable, before the dialog has opened SHALL get the sequence on their next visit to the Timetable.
+After a first sign-up, the celebration and the post-signup dialog SHALL stay owed on the device until the dialog opens, or until the sequence ends with nothing to ask. A fan who closes the app or leaves the Timetable before that SHALL get them on the next visit to the Timetable; a fan who has had them SHALL NOT get them again.
 
 #### Scenario: App closed during the celebration
 
 - **WHEN** a newly signed-up fan sees the celebration overlay and closes the app before dismissing it
 - **AND** later opens the Timetable again
 - **THEN** the celebration overlay is shown again
-- **AND** the post-signup dialog opens once it is dismissed, and the marker is spent only then
+- **AND** the post-signup dialog opens once it is dismissed, and they are not shown again after that
 
 #### Scenario: App closed before the concert sheet closes
 
 - **WHEN** a fan who signed up from a concert sheet's ticket sale notification button closes the app while that sheet is still open
 - **AND** later opens the Timetable again
-- **THEN** the post-signup dialog opens as soon as the Timetable shows no concert detail sheet, with its notification step, and the marker is spent only then
-
-### Requirement: A sequence with nothing to ask also spends the marker
-
-The one-shot marker that schedules the celebration and the post-signup dialog after a sign-up SHALL also be spent when the sequence reaches its end with nothing to ask ("Nothing left to ask"), so that the celebration does not repeat on every visit.
+- **THEN** the post-signup dialog opens as soon as the Timetable shows no concert detail sheet, with its notification step, and they are not shown again after that
 
 #### Scenario: Nothing left to ask after the celebration
 
 - **WHEN** a newly signed-up fan dismisses the celebration overlay and the post-signup dialog has no step to show
 - **THEN** the dialog does not open
-- **AND** the marker is spent, so the celebration is not shown again on later Timetable visits
+- **AND** the celebration is not shown again on later visits to the Timetable
+
+### Requirement: The post-signup dialog speaks the fan's language
+
+Every word of the post-signup dialog, its accessible name included, SHALL be in the language the app is shown in, Japanese or English.
+
+#### Scenario: Title renders in Japanese locale
+
+- **WHEN** the notification step is shown in Japanese, after a sign-up that did not start from a concert sheet's ticket sale notification button
+- **THEN** the title reads 「新着ライブをいち早くお知らせ」
+
+#### Scenario: Title renders in active locale
+
+- **WHEN** the notification step is shown in English
+- **THEN** the title is the English equivalent of the Japanese title
+
+#### Scenario: The dialog's name follows the language
+
+- **WHEN** the dialog is shown in English
+- **THEN** its accessible name is the English heading of the current step
+
+#### Scenario: Every line exists in both languages
+
+- **WHEN** the dialog has a line in Japanese
+- **THEN** it has the same line in English
