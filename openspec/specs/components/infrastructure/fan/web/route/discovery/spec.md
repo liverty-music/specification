@@ -111,7 +111,7 @@ Each search result item SHALL use the entire row as the interactive tap area, re
 ---
 
 ### Requirement: Physics-Based Bubble Animation
-The system SHALL implement smooth, natural bubble movement using physics simulation.
+The system SHALL implement smooth, natural bubble movement using physics simulation. Its frame bounds are measured on the frame reference setup: desktop Chrome with GPU rendering, device emulation at a 412 × 1,200 px viewport (where the field shows 50 bubbles) and 4x CPU throttling, on a guest's field of 50 artists, on a computer on mains power. The bounds hold with motion enabled; decorative animations elsewhere on the screen count toward them.
 
 #### Scenario: Realistic bubble physics
 - **WHEN** artist bubbles are displayed
@@ -133,7 +133,7 @@ The system SHALL implement smooth, natural bubble movement using physics simulat
 - **THEN** once the field is at rest no bubble rests on top of another: no two bubbles overlap by a third of the smaller radius or more
 
 ### Requirement: An untouched field of 50 bubbles keeps its frame intervals
-With a field showing 50 bubbles on the frame reference setup, the bubble field SHALL keep a median frame interval of at most 17 ms and a 95th-percentile frame interval of at most 34 ms while the fan does not touch it, each as the median of about 5 runs.
+With a field showing 50 bubbles on the frame reference setup (see "Physics-Based Bubble Animation"), the bubble field SHALL keep a median frame interval of at most 17 ms and a 95th-percentile frame interval of at most 34 ms while the fan does not touch it, each as the median of about 5 runs.
 
 #### Scenario: Idle field of 50 bubbles
 - **WHEN** a guest's field of 50 bubbles is shown about 5 times on the frame reference setup and the fan does not touch it
@@ -141,20 +141,12 @@ With a field showing 50 bubbles on the frame reference setup, the bubble field S
 - **AND** the median over those runs of the 95th-percentile frame interval is at most 34 ms
 
 ### Requirement: A tap on a bubble in a field of 50 stays within its frame bounds
-With a field showing 50 bubbles on the frame reference setup, in the 2.5 s after a tap on a bubble no frame SHALL take longer than 200 ms and at most 5 frames SHALL take longer than 50 ms, each as the median of about 5 runs.
+With a field showing 50 bubbles on the frame reference setup (see "Physics-Based Bubble Animation"), in the 2.5 s after a tap on a bubble no frame SHALL take longer than 200 ms and at most 5 frames SHALL take longer than 50 ms, each as the median of about 5 runs.
 
 #### Scenario: Tap on a bubble in a field of 50
 - **WHEN** the fan taps an artist bubble in a field of 50, about 5 times on the frame reference setup, and each time similar artists arrive and enter the field
 - **THEN** the median over those runs of the longest frame in the 2.5 s after the tap is at most 200 ms
 - **AND** the median over those runs of the number of frames longer than 50 ms in that window is at most 5
-
-### Requirement: The bubble field's frame bounds hold on the frame reference setup with motion
-The bubble field's frame bounds SHALL be measured on the frame reference setup. The frame reference setup is desktop Chrome with GPU rendering, device emulation at a 412 × 1,200 px viewport (where the field shows 50 bubbles) and 4x CPU throttling, on a guest's field of 50 artists, on a computer on mains power. The bounds hold with motion enabled; decorative animations elsewhere on the screen count toward them.
-
-#### Scenario: Frame bounds measured with decorative animations running
-- **WHEN** the bubble field's frame bounds are measured on a guest's field of 50 artists, with motion enabled and decorative animations running elsewhere on the screen
-- **THEN** the measurement uses desktop Chrome with GPU rendering, a 412 × 1,200 px viewport and 4x CPU throttling on a computer on mains power
-- **AND** the frames those animations slow count toward the bounds
 
 ### Requirement: Bubble pool initialization based on followed-artist count
 The system SHALL initialize the bubble pool differently based on whether the user follows any artists. On page load, the system SHALL hydrate the follow state from the persisted store before initializing the pool. The pool SHALL be loaded the same way at every screen size: it holds up to 50 artists, the field shows the leading ones up to the number its size allows, and the rest wait in the pool to enter the field later.
@@ -353,15 +345,12 @@ Similar artists SHALL keep priority. Whether global top artists are appended SHA
 - **THEN** the top-up SHALL be applied without starting a new `ArtistService.ListTop` call after the seed lookups finish
 
 ### Requirement: Physics layer is a pure projection of the field
-The physics/canvas layer SHALL render the leading members of the field it is given, up to the number of bubbles the bubble field's size allows, and SHALL NOT own any other bubble policy. It SHALL NOT apply the 50-bubble capacity cap, deduplication, or followed-artist exclusion; those are guaranteed upstream by the field owner.
+The physics/canvas layer SHALL render the leading members of the field it is given, up to the number of bubbles the bubble field's size allows, and SHALL NOT own any other bubble policy. It SHALL NOT apply the 50-bubble capacity cap, deduplication, or followed-artist exclusion; those are guaranteed upstream by the field owner. It SHALL expose a reconcile operation that diffs its current bodies against a target `Artist[]` and applies only the additions and removals needed to match it.
 
 #### Scenario: Reconcile to a target list
 - **WHEN** the physics layer is asked to reconcile to a target field
 - **THEN** it SHALL keep bodies whose artist is still among the members shown, remove bodies no longer among them, and add bodies for new artists among them
 - **AND** the resulting body set SHALL equal the target's members shown
-
-### Requirement: The physics layer reconciles its bodies to a target list
-The physics layer SHALL expose a reconcile operation that diffs its current bodies against a target `Artist[]` and applies only the additions and removals needed to match it.
 
 #### Scenario: Fading-out bodies do not block replacements
 - **WHEN** bodies are fading out while new artists are being added in the same reconcile
@@ -730,15 +719,15 @@ A ghost placeholder bubble SHALL NOT respond to a tap or to keyboard selection: 
 - **THEN** the artist is followed and similar artists are requested once the initial load has finished, as for any tap
 
 ### Requirement: Cold load meets a time budget
-On the reference setup, a cold load of Discovery SHALL draw the first artist name within 6.0 s of the start of the page load for a signed-in fan with followed artists, and within 3.0 s for a guest, each as the median of about 10 loads. The reference setup is desktop Chrome with device emulation at a 375 px viewport, DevTools' "Slow 4G" network throttling and 4x CPU throttling (the Lighthouse mobile profile), and the HTTP cache enabled, on a repeat visit (the app's code already cached).
+On the reference setup, a cold load of Discovery SHALL draw the first artist name within 6.0 s of the start of the page load for a signed-in fan with followed artists, as the median of about 10 loads. The reference setup is desktop Chrome with device emulation at a 375 px viewport, DevTools' "Slow 4G" network throttling and 4x CPU throttling (the Lighthouse mobile profile), and the HTTP cache enabled, on a repeat visit (the app's code already cached; a first visit is reported but not bounded).
 
 #### Scenario: Signed-in fan with followed artists
 - **WHEN** a signed-in fan who follows artists opens Discovery about 10 times on the reference setup
 - **THEN** the median time from the start of the page load to the first artist name is at most 6.0 s
 - **AND** the median times to the first bubble and from the first bubble to the first name are recorded
 
-### Requirement: Cold-load times are measured and recorded with each release
-The time to the first bubble and from the first bubble to the first name SHALL be measured and recorded with each release of this work, but are not held to a bound: drawing the ghost bubbles sooner lengthens the second without making the fan wait longer. The times, bounded and recorded, are those reported by the cold-load reveal timings (`ghosts_ms`, `first_name_ms`). A first visit, which downloads the app's code, is reported but not held to the bounds of the cold-load time budget.
+### Requirement: A guest's cold load meets a time budget, and each release records the times
+On the same reference setup a guest's cold load SHALL draw the first artist name within 3.0 s, as the median of about 10 loads. For every fan the time to the first bubble and from the first bubble to the first name SHALL be measured and recorded with each release of this work, but not held to a bound: drawing the ghost bubbles sooner lengthens the second without making the fan wait longer. All these times are those of the cold-load reveal timings (`ghosts_ms`, `first_name_ms`).
 
 #### Scenario: Guest
 - **WHEN** a guest who follows no artists opens Discovery about 10 times on the reference setup
@@ -847,7 +836,7 @@ When the server refuses a follow because the fan has newly followed 50 artists t
 
 ### Requirement: The onboarding progress links to the Timetable without forcing navigation
 
-While the fan is onboarding, the onboarding progress in the page header SHALL show how close the timetable is to ready and SHALL turn into a link to the Timetable when ready. Navigation to the Timetable is never forced. While the onboarding progress is below 100%, the Timetable tab of the bottom navigation keeps the fan on Discovery (story complete-onboarding, "Onboarding is one latched state"); from 100% on, the fan opens the Timetable at their own pace.
+While the fan is onboarding, the onboarding progress in the page header SHALL show how close the timetable is to ready and SHALL turn into a link to the Timetable when ready. Navigation to the Timetable is never forced. While the onboarding progress is below 100%, the Timetable tab of the bottom navigation keeps the fan on Discovery (story complete-onboarding, "The Timetable tab is held until the onboarding progress is 100%"); from 100% on, the fan opens the Timetable at their own pace.
 
 #### Scenario: Ready timetable is offered without a spotlight
 
@@ -1597,6 +1586,10 @@ While the fan is onboarding, the Discovery screen SHALL show, at the trailing en
 ### Requirement: The progress value counts follows with and without a found concert
 The value of the onboarding progress in the page header SHALL be (followed artists without a found concert) / 5 + (followed artists with a found concert) / 3, capped at 1, where a concert is found for an artist when the catalog lookup after its follow returns at least one concert. A concert is found only when it is on or after today's date in Japan; a lookup that returns only past concerts finds none.
 
+#### Scenario: Follow with a found concert
+- **WHEN** an onboarding fan with no follows follows an artist whose catalog lookup returns 2 concerts
+- **THEN** the header progress first shows 20 percent after the follow, and 33 percent once the lookup returns
+
 #### Scenario: Follow without a found concert
 - **WHEN** an onboarding fan with no follows follows an artist whose catalog lookup returns no concert
 - **THEN** the header progress shows 20 percent
@@ -1609,12 +1602,12 @@ The value of the onboarding progress in the page header SHALL be (followed artis
 - **WHEN** an onboarding fan with no follows follows an artist whose catalog lookup returns 4 concerts, all before today
 - **THEN** the header progress shows 20 percent, and no snack says that concerts were found
 
-### Requirement: Below 1 the progress is shown as a filling ring
-Below 1 the onboarding progress in the page header SHALL show a ring filled to the value in the same gradient the onboarding progress bar used, the text 「完成まで」 and the value in percent; the ring SHALL move to a new value with a short animation (none with a reduced-motion preference).
+### Requirement: The progress is a filling ring below 1 and a progress value to assistive technology
+Below 1 the onboarding progress in the page header SHALL show a ring filled to the value in the same gradient the onboarding progress bar used, the text 「完成まで」 and the value in percent; the ring SHALL move to a new value with a short animation (none with a reduced-motion preference). The progress SHALL expose its value to assistive technology as a progress value from 0 to 100 percent, labelled 「タイムテーブル完成まで」.
 
-#### Scenario: Follow with a found concert
-- **WHEN** an onboarding fan with no follows follows an artist whose catalog lookup returns 2 concerts
-- **THEN** the header progress first shows 20 percent after the follow, and 33 percent once the lookup returns
+#### Scenario: Screen reader
+- **WHEN** assistive technology reads the header progress at 40 percent
+- **THEN** it announces the label 「タイムテーブル完成まで」 and a progress value of 40 percent
 
 ### Requirement: At 1 the progress becomes a link to the Timetable
 At a value of 1 the onboarding progress in the page header SHALL become a link labelled 「完成しました！」 that opens the Timetable, with an icon of the finished timetable that invites the tap in place of an arrow; its accessible name also says where it leads (「タイムテーブルを見る」).
@@ -1641,13 +1634,6 @@ For a fan whose onboarding story is the tier list (stories/recommend-liverty-mus
 #### Scenario: A friend from a tier list
 - **WHEN** an onboarding guest who arrived from a shared tier list reaches a value of 1
 - **THEN** the header progress becomes the 「次へ」 link, and tapping it opens My Artists on the Tier view
-
-### Requirement: The progress is exposed to assistive technology as a progress value
-The onboarding progress in the page header SHALL expose its value to assistive technology as a progress value from 0 to 100 percent, labelled 「タイムテーブル完成まで」.
-
-#### Scenario: Screen reader
-- **WHEN** assistive technology reads the header progress at 40 percent
-- **THEN** it announces the label 「タイムテーブル完成まで」 and a progress value of 40 percent
 
 ### Requirement: The bubble field's size sets how many bubbles it shows
 
