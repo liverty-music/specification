@@ -33,7 +33,7 @@ No screen or fan action is added or changed, so no analytics event is needed.
 ### Modified Capabilities
 
 - `components/infrastructure/fan/api/server/rate-limiting`: the per-IP limit counts the client address, so guests no longer share it.
-- `components/infrastructure/backend/process/health-probes`: a server whose database connections are all in use stays ready.
+- `components/infrastructure/backend/process/health-probes`: a server whose database connections are all in use stays ready, and recovers from an overload without a restart.
 - `components/infrastructure/backend/process/request-time-limits`: the longest wait for a database connection.
 - `components/infrastructure/fan/web/global/page-delivery`: files compressed in advance, and the first visits production serves.
 - `components/usecase/user/delete`: a busy database during the wait counts as a removal that has not ended. Its longest requirement is split into four, with no other change in behavior.

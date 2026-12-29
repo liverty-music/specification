@@ -1,5 +1,17 @@
 # Spec Delta
 
+## ADDED Requirements
+
+### Requirement: An overloaded API server recovers by itself
+
+While an API server receives more calls than its database connections can answer, it SHALL keep answering calls and SHALL stay alive and ready. Within 10 seconds after the load falls to a rate it can answer, it SHALL answer as before the overload, without a restart.
+
+#### Scenario: Three times the load, then a normal load
+
+- **WHEN** calls that need the database arrive for 40 seconds at 3 times the rate the server's connections can answer, and then at half the rate they can answer
+- **THEN** the server answers calls throughout, and every liveness check reports alive
+- **AND** from 10 seconds after the load falls, fewer than 1% of the calls fail and 95% are answered within 1 second
+
 ## MODIFIED Requirements
 
 ### Requirement: API readiness reflects the database
