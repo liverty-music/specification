@@ -82,3 +82,7 @@ Only `fan-web` and `fan-api` have a preview. The change is one resource updated 
 
 - **Tests of task 1.1** (liverty-music/cloud-provisioning#994). Without the fix: `Tests  4 failed | 7 passed (11)`, the failures being the root and paths without a rule, and another `Host` header, each in prod and dev. With it: `Tests  11 passed (11)`.
 - **Prod preview.** `object-storage-url-map` is updated in place: both `defaultService` entries are removed and `defaultUrlRedirect` takes their place. Dev shows no change, because its load balancer does not exist while dev is stopped.
+- **Production, 2026-12-29.** Update 355 of the prod stack applied cloud-provisioning 07ec88cd (created 5, updated 7, deleted none). It ended at 05:58:51Z; about a minute later the load balancer still answered with the list, and at 06:01:04Z it had redirected every request for a minute.
+  - 302 to `https://liverty-music.app/`, without a list: `/`, alone and with six different queries, `/none`, `/cdn`, `/assets`, `//`, and any path with `Host: other.example`.
+  - 404, without a list: `/cdn/` and `/assets/`, also with `prefix` or `list-type`, `/cdn/none.webp` and `/assets/none.js`.
+  - 200 as `image/webp`: 20 of 20 existing images, still with `Cache-Control: public, max-age=86400` and `Access-Control-Allow-Origin: *`.
