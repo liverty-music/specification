@@ -172,3 +172,26 @@ Measured on 2026-12-29 by extracting `/srv/assets` from the production images an
 - **Across releases.** 12 files of `fan-web` kept their name from v1.214.5 to v1.214.6 and changed content. In all 12 only the PostHog release ID differed, which `hog error-tracking inject` writes into each file after the build has named it.
 - **Across apps.** Within one release, 91 files had one content in `fan-web` and another in `admin-console-web` and `organizer-console-web`: only the fan image build has the key that runs the injection, and the console images also held the fan app's files. Each console's page loads two files, its own.
 - **The names themselves are sound.** Across nine releases (v1.180.0 to v1.214.6), 296 names found in more than one release of the console images, whose files nothing rewrites after the build, all held one content.
+
+### As implemented (frontend, 2026-12-29)
+
+- **D2, two differences.** The rule sends no `header_up Host`: Caddy sets it for an HTTPS upstream and warned that the line is unnecessary. The proposed rule answered 502 when the store could not be reached, not the 404 of the spec, so each `Caddyfile` also answers 404 with `Cache-Control: no-store` for `/assets/*` in `handle_errors`.
+- **D4.** `scripts/publish-assets.ts` creates objects through the Cloud Storage JSON API with `ifGenerationMatch=0`, so an upload never replaces a file, and loads every file from `https://cdn.liverty-music.app` afterwards. A name that already holds other content is found there.
+- **D9.** `hog` also takes a release from the git checkout it runs in, so the build runs it outside the checkout. The image build never saw one (`.git` is not in its context), a local build with the key would have.
+- **Rollout check.** `scripts/check-rollout.ts` replaces the shell loop of "Wait until production serves the release". It goes on until 30 rounds in a row serve the new release and fails on any page or file that could not be used.
+- **The first rollout.** A page of the previous release names `/start-guard.js` and `/config-prefetch.js`, which the new servers do not have and answer with the page. It lasts as long as that rollout, which 2.7 releases without an active session.
+
+### Verified before the merge (frontend)
+
+- **Server and screen tests** on `main`'s four Caddyfiles: 9 failed (`Expected: 200, Received: 404` for the built file of another release; the two screen tests found no screen). With D2: all pass.
+- **Service worker test** (`e2e/pwa`): both scenarios failed before (the offline page named `index-…-other` files; the app did not start offline) and pass after.
+- **One name, one content.** Two builds for two commit values, with a stand-in for PostHog, differ under `assets/` in the offline page only, which has another name. The four images built from the branch, and a second fan image with changed sources, share 92 names, none with two contents. Each console image holds 3 files under `assets/`.
+- **`reproduction/run.sh`** with those two fan images, 30 loads per address:
+
+  | Address | Result |
+  |---|---|
+  | one release | 30 shown |
+  | rollout without the asset store | 26 ended on the error page |
+  | rollout with the asset store | 30 shown without a reload, no 404 |
+
+  The offline start succeeded 3 of 3 times with one release and 3 of 3 times in the rollout with the asset store. `check-rollout.ts` passed against one release, failed naming four files against the rollout without the store, and found no unusable answer in 624 files against the rollout with it (that mixed setup never finishes rolling out, so the wait itself times out).
