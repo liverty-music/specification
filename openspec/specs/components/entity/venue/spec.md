@@ -114,7 +114,7 @@ A name that only says the venue is not yet announced SHALL normalize to an empty
 
 ### Requirement: Japanese words for a venue not yet announced
 
-A name SHALL also say that the venue is not yet announced when, compared the same way, it is one of "未定" and "後日発表" with "会場" before it, "予定" after it, or both (as in "会場未定" and "会場後日発表予定"), or when it contains "某所" (an undisclosed place, as in "横浜某所").
+A name SHALL also say that the venue is not yet announced when, compared ignoring whitespace, punctuation and Latin letter case, it is one of "未定" and "後日発表" with "会場" before it, "予定" after it, or both (as in "会場未定" and "会場後日発表予定"), or when it contains "某所" (an undisclosed place, as in "横浜某所").
 
 #### Scenario: Venue to be announced later is missing
 - **WHEN** the listed venue name is "会場後日発表予定", "会場未定" or "後日発表予定"
