@@ -95,7 +95,7 @@ The same call with the same values answers 200 and changes nothing. A username a
 
 The ID token of a sign-up requested with `max_age=300` carries `auth_time`. On v4.23.2 it carries it without `max_age` too; the sign-up request still sends `max_age`, which is what makes the claim guaranteed.
 
-Removed in a second proto Release, after the new fan app is live: `ResendEmailVerification` and `VerifyEmail` of `rpc.user.v1`; `SendEmailVerification`, `ResendEmailVerification` and `VerifyEmail` of `rpc.backend.user.v1`; the address in the answer of `IssuePasskeyRegistrationLink`. That pull request needs the label `buf skip breaking`. Until then the stable fan app keeps working while the new one is on preview.
+Removed in a second proto Release, after the new fan app is live: `ResendEmailVerification` and `VerifyEmail` of `rpc.user.v1`; `SendEmailVerification`, `ResendEmailVerification` and `VerifyEmail` of `rpc.backend.user.v1`; the address in the answer of `IssuePasskeyRegistrationLink`; and the entity message `EmailVerificationCode`, the identity provider's code of 1 to 32 characters. The 6-digit code is the nested message `EmailVerification.Code`, so the old calls keep their type until then. That pull request needs the label `buf skip breaking`. Until then the stable fan app keeps working while the new one is on preview.
 
 ### 6. The emails
 
