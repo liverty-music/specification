@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Provides the application's outer shell: brand identity, animated screen changes, runtime configuration loading, an authentication guard for protected routes, and a consistent layout frame with tactile interaction feedback throughout the app.
+What a fan sees of the app as a whole: its name and icons, how it starts and says it could not, the header and navigation bar that stay in place, how screens change and how a press or a confirmed action is felt.
 
 ## Requirements
 
