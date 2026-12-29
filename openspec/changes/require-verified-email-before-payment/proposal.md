@@ -69,5 +69,5 @@ An address also gets stuck. The identity exists as soon as the address is typed,
 - **specification**: a new `EmailVerificationService` for fans, `email_verified` on `User`, removed calls in `rpc.user.v1` and `rpc.backend.user.v1`, three analytics events.
 - **backend**: fan API, workflow worker and identity service; one table, one column; three workflows replace two.
 - **cloud-provisioning**: one new secret, the passkey rename after a sign-in (in the patched login image), the fan API's access to the identity service removed, a runbook. Needs a prod `pulumi up` by the owner.
-- **frontend**: the sheet, the four payment entries, Settings, sign-up.
-- **Analytics**: `email_verification.opened`, `email_verification.dismissed` and `email_verification.verified` measure how many fans verify at sign-up and how many stop at a payment.
+- **frontend**: the sheet and Settings.
+- **Analytics**: `email_verification.opened`, `email_verification.dismissed` and `email_verification.verified` measure how many fans who open the sheet confirm an address and where the others stop. The sign-up runs in the hosted login and is not measured by them.
