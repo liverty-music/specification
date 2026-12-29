@@ -1,3 +1,9 @@
+## REMOVED Requirements
+
+### Requirement: Settings Async Status Live Region
+**Reason**: Its scenario announces a resend button that Settings no longer has.
+**Migration**: Replaced by "A changed verification badge is announced"; the sheet announces its own states.
+
 ## MODIFIED Requirements
 
 ### Requirement: Guest-Adaptive Account Section
@@ -58,3 +64,12 @@ For a signed-in fan, the email row SHALL show the User's email and one action th
 
 - **WHEN** the fan confirms `new@example.com` in the sheet
 - **THEN** the row shows `new@example.com` as 確認済み
+
+### Requirement: A changed verification badge is announced
+
+Asynchronous status changes on the Settings page SHALL be announced to assistive technology politely, without moving the focus.
+
+#### Scenario: Badge turns verified
+
+- **WHEN** the email verification badge changes from 未確認 to 確認済み
+- **THEN** a screen reader announces it politely

@@ -64,11 +64,13 @@ The limit of 3 per 10 minutes stays the in-memory limiter of today's resend (`re
 
 `apply-email-change` has two steps, Zitadel first and Stripe second, and each reads the User's current email inside the step. A sign-in name held by an identity without a User ends the run with AlreadyExists after the Stripe step, and pages an admin (runbook in task 7.3).
 
+`EmailUseCase.Send` reads what an email is about once and then only repeats the send. So `SendCode` itself reads the row again before each try and gives up with FailedPrecondition when it was replaced, as `SendPasskeyRegistrationLink` does for an unverified address.
+
 `verify-user-email`, `send-verification` and `reissue-email-verification` leave in two releases, as `internal/di/receivers.go` asks: the first empties the receiver's subjects, the second removes the code once no run is left. `track-user-created` keeps `USER.created` alive.
 
 ### 5. RPCs: add first, remove last
 
-Added to `rpc.email_verification.v1`: `EmailVerificationService` with `Create(email?, id_token?)`, `Get()` and `Confirm(code)`. `EmailVerification` carries `email` and `create_time`. `User` gets `email_verified`. The id token is checked by `VerifyFreshSignIn`, as `UserService.Delete` does; right after a sign-up the token of that sign-up is fresh enough.
+Added to `rpc.email_verification.v1`: `EmailVerificationService` with `Create(email?, id_token?)`, `Get()` and `Confirm(code)`. `Create` without an address sends another code to the address of the current EmailVerification, or to the User's email when there is none. Naming an address needs a fresh sign-in; asking for another code to it does not, because the fan proved it when naming it. `EmailVerification` carries `email` and `create_time`. `User` gets `email_verified`. The id token is checked by `VerifyFreshSignIn`, as `UserService.Delete` does; right after a sign-up the token of that sign-up is fresh enough.
 
 Added to `rpc.backend.user.v1`: `SetIdentityEmail(provider_user_id, email)` for the worker. It calls Zitadel's `UpdateUser` with the username and the email, `is_verified: true`, in one request.
 

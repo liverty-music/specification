@@ -33,7 +33,7 @@ A fan SHALL be able to change the account's email from Settings after signing in
 
 ### Requirement: The old address learns of the change
 
-When the old address was verified, it SHALL receive one email when the change is requested and one when it is done, each with how to get help, so a fan whose account somebody else is changing can act.
+When the old address was verified, it SHALL receive one email when a change to an address is requested, however many codes the fan asks for, and one when it is done, each with how to get help, so a fan whose account somebody else is changing can act.
 
 #### Scenario: Not the fan
 

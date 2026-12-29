@@ -6,7 +6,7 @@ EmailVerificationUseCase.Create starts the confirmation of an address for the si
 
 ### Requirement: Create starts one verification for the caller
 
-Create SHALL take the caller's User and optionally an address; without one it uses the User's email. It SHALL store the EmailVerification (EmailVerification.Create), start EmailVerificationUseCase.Send for it and return it. When the address is the User's email, letter case ignored, and is already verified, it SHALL fail with FailedPrecondition and store nothing.
+Create SHALL take the caller's User and optionally an address. Without one it SHALL use the address of the User's EmailVerification (EmailVerification.GetByUserID), usable or not, and the User's email when there is none. It SHALL store the EmailVerification (EmailVerification.Create), start EmailVerificationUseCase.Send for it and return it. When the address is the User's email, letter case ignored, and already verified, it SHALL fail with FailedPrecondition and store nothing.
 
 #### Scenario: Own email
 
@@ -18,19 +18,29 @@ Create SHALL take the caller's User and optionally an address; without one it us
 - **WHEN** a User calls Create with `new@example.com`
 - **THEN** an EmailVerification for `new@example.com` is stored and the User's email is unchanged
 
+#### Scenario: Another code for a new address
+
+- **WHEN** a User whose code for `new@example.com` no longer works calls Create without an address
+- **THEN** an EmailVerification for `new@example.com` is stored and Send is started for it
+
 #### Scenario: Already verified
 
-- **WHEN** a User whose email is verified calls Create without an address
+- **WHEN** a User whose email is verified, and who has no EmailVerification, calls Create without an address
 - **THEN** it fails with FailedPrecondition and no email is sent
 
 ### Requirement: Create warns a verified old address of a change
 
-When the EmailVerification is a change and the User's email is verified, Create SHALL start UserUseCase.NotifyEmailChange with requested for the User's email. An address that was never verified gets no notice, because it may be a stranger's.
+When Create is given an address that makes the EmailVerification a change, and the User's email is verified, Create SHALL start UserUseCase.NotifyEmailChange with requested for the User's email. Another code for the same address starts no second notice. An address that was never verified gets none, because it may be a stranger's.
 
 #### Scenario: Verified old address
 
 - **WHEN** a User whose verified email is `fan@example.com` calls Create with `new@example.com`
 - **THEN** NotifyEmailChange is started with requested for `fan@example.com`
+
+#### Scenario: Another code
+
+- **WHEN** that User then calls Create without an address
+- **THEN** NotifyEmailChange is not started again
 
 #### Scenario: Mistyped address corrected
 

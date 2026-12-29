@@ -20,12 +20,12 @@ Create, Get and Confirm SHALL fail with Unauthenticated without a valid sign-in 
 
 ### Requirement: Create with an address needs a fresh sign-in
 
-Create MAY carry an address; without one it is for the User's own email. With one, it SHALL also carry the proof of sign-in UserService.Delete asks for. It SHALL fail with InvalidArgument when the address is not a well-formed address of at most 165 characters or the proof is missing, and with PermissionDenied when the proof is refused as Delete refuses it. Otherwise it SHALL run EmailVerificationUseCase.Create and return its outcome unchanged.
+Create MAY carry an address. With one, it SHALL also carry the proof of sign-in UserService.Delete asks for. It SHALL fail with InvalidArgument when the address is not a well-formed address of at most 165 characters or the proof is missing, and with PermissionDenied when the proof is refused as Delete refuses it. Otherwise it SHALL run EmailVerificationUseCase.Create and return its outcome unchanged.
 
 #### Scenario: Own email
 
 - **WHEN** a signed-in caller calls Create without an address and without a proof
-- **THEN** EmailVerificationUseCase.Create runs for the User's own email
+- **THEN** EmailVerificationUseCase.Create runs without an address
 
 #### Scenario: New address with a fresh sign-in
 

@@ -26,7 +26,7 @@ Note over UC: both sends go through EmailUseCase.Send
 
 ### Requirement: Send emails the code of the latest verification
 
-Send SHALL run when EmailVerificationUseCase.Create starts it. It SHALL read the EmailVerification (EmailVerification.Get) and its User (User.Get), and send the code with EmailVerification.SendCode in the User's preferred language through EmailUseCase.Send. When either is gone or the EmailVerification is no longer usable, it SHALL finish without sending.
+Send SHALL run when EmailVerificationUseCase.Create starts it. It SHALL read the EmailVerification (EmailVerification.Get) and its User (User.Get), and send the code with EmailVerification.SendCode in the User's preferred language through EmailUseCase.Send. When either is gone or the EmailVerification is no longer usable, also when SendCode fails with FailedPrecondition, it SHALL finish without sending.
 
 #### Scenario: Code sent
 
@@ -37,6 +37,11 @@ Send SHALL run when EmailVerificationUseCase.Create starts it. It SHALL read the
 
 - **WHEN** EmailVerification.Get fails with NotFound
 - **THEN** nothing is sent and Send is finished
+
+#### Scenario: Replaced between two tries
+
+- **WHEN** EmailVerification.SendCode fails with Unavailable, the User asks for another code, and the next try fails with FailedPrecondition
+- **THEN** Send is finished without an email and no admin is alerted
 
 ### Requirement: Send tells the owner of a taken address
 
