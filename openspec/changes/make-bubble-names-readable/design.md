@@ -9,7 +9,9 @@ The bubble field is a `<canvas role="application" tabindex="0">` with a translat
 | | Names cut at 30 px | 36 px | 45 px | Pairs of name and radius with a word split | Mean font size |
 |---|---|---|---|---|---|
 | Today | 45 (8 Japanese, 37 other) | 12 | 2 | 13.0% | 14.21 px |
-| Decision 1 | 7 (1 Japanese, 6 other) | 1 | 0 | 1.5% | 14.08 px |
+| Decision 1 | 7 (1 Japanese, 6 other) | 1 | 0 | 1.6% | 14.08 px |
+
+The row "Decision 1" was counted with the code of the change (`label-layout.ts`) on the same names, fonts and radii. At 33 px 2 names are cut, every shortened name ends in "…", no line is wider than 1.7 radii, and no name takes more than 5 lines.
 
 - A guest in Japan sees the 100 top artists. Today one of them is cut, ASIAN KUNG-FU GENERATION, at radii up to 36.8 px, which is 45% of its bubbles. With decision 1 none is cut.
 - The 7 names left at 30 px: Morgan Adams Quartet Plus Two, Aperture Science Psychoacoustics Laboratory, The Jon Spencer Blues Explosion, The Temperance Movement, ビクター・ファンタスティック・オーケストラ, MASS OF THE FERMENTING DREGS, Original StarKid Cast of Cinderella's Castle.
@@ -42,7 +44,11 @@ No source covers a label inside a small circle; decision 1 applies the rule "wra
 
 A line's width is the chord of a circle of 97% of the radius, at the edge of the line's letters that is farther from the centre, and at most 1.7 radii (85% of the bubble's width). 97% is where the corners of today's text rectangle already lie. Without the limit of 1.7 radii, a name on one line, such as T.M.Revolution, would reach the bubble's faded edge. `paintLabel` also hands the canvas a maximum width of 1.6 radii, which squeezes the letters of a wider line; that limit goes, because the layout already keeps every line inside the circle. The line height is 1.15 times the font size (1.25 today). A name takes at most 5 lines.
 
-One search finds the layout: for each font size from the largest to 10 px, and for 1 to 5 lines, fill the lines with whole words; the first that fits wins. Only when none does, the same search runs again with words allowed to split. A name that still does not fit is filled at 10 px with whole words (or split ones, when the first word alone is too long), and its last line ends in "…". The found layout is then narrowed evenly while it keeps its number of lines, so the lines come out balanced; this replaces the "anti-orphan" rule of `wrapText`, which splits words and loses the space in PEOPLE 1.
+One search finds the layout: for each font size from the largest to 10 px, and for 1 to 5 lines, fill the lines with whole words; the first that fits wins. When none does, the same search runs again and splits only the words that are too wide for any line at 10 px, and then once more with any word allowed to split: without the middle step, STEREO would be split because FOUNDATION has to be. A name that still does not fit is filled at 10 px, with its too-wide words split in the same way (any word, only when nothing would be left), and its last line ends in "…". Where that would leave a single letter of a split word before the "…", the name takes one line less.
+
+The found layout is then narrowed evenly while it keeps its number of lines and its splits, so the lines come out balanced; this replaces the "anti-orphan" rule of `wrapText`, which splits words and loses the space in PEOPLE 1. Of the narrowed layouts, the narrowest that leaves no single character alone on a line wins: the rest of a split word keeps at least two letters, and a Japanese name takes the character before its last one to the last line.
+
+The layout is in `label-layout.ts`, apart from the painting, and it measures each string once at one font size and scales the width. Chromium rounds the advance of each letter to whole pixels on some systems, so the canvas measures and draws with `textRendering = 'geometricPrecision'`, which keeps the width proportional to the font size. Without it, lines came out up to 5.5 px wider than the circle allows.
 
 Latin text breaks at spaces, and only there unless a word has to be split. Japanese text breaks between characters, as is usual for Japanese, but closing punctuation, small kana and 「ー」 stay with the character before them.
 
