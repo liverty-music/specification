@@ -104,6 +104,14 @@ The spec decided this before: "Each store SHALL clear its own guest data" at sig
 
 `SignedOut` is also published when another account signs in after a session lapsed. The home area is then dropped with the follows, as "nothing the previous account left can be shown or sent for the new one" (`shared/services/auth-service.ts:673`) intends; the Timetable asks for a home area when the account has none.
 
+Found while implementing:
+
+- The three tests of this bug failed against `user-store.ts` as it was and pass with the fix.
+- With the stored home area added inside the user store, the callback's own branch (create with the home, or load) did the same thing twice. The branch and `UserStore.create()` were removed: `ensureLoaded` is the one way the account is loaded.
+- The other new tests of D6 passed without a code change, and each failed against a deliberately broken copy of its behavior.
+
+Released as fan-web v1.217.1 (frontend#1441). Production check with the signed-in test account: on v1.216.0 a `guest.home` value put on the device was still there after a reload, on v1.217.1 it was gone.
+
 ## Risks / Trade-offs
 
 - [A corrected text states something the code does not do] → each has a test under its scenario; a test that fails is a code bug, reported to the owner before anything is changed.
