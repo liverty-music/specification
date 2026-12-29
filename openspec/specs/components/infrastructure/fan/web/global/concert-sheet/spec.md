@@ -102,7 +102,7 @@ When a signed-in fan with no journey for the event chooses add to calendar in th
 
 ### Requirement: The calendar tracking snack offers undo
 
-When add to calendar in the concert sheet starts tracking an event, the sheet SHALL show a snack that reads 「🔔 チケット販売の通知を受け取ります」 (EN "🔔 You will get ticket sale notifications."), with the action 「取り消す」 (EN "Undo"). The sheet SHALL show it when the fan comes back to the app after the calendar opened, or at once when the app stayed in view. The snack SHALL stay 10 seconds unless the fan presses the action. Pressing it SHALL remove the journey, and no screen SHALL then show a status for the event.
+When add to calendar in the concert sheet starts tracking an event, the sheet SHALL show a snack that reads 「🔔 チケット販売の通知を受け取ります」 (EN "🔔 You will get ticket sale notifications."), with the action 「取り消す」 (EN "Undo"). The sheet SHALL show it when the fan comes back to the app after the calendar opened, or at once when the app stayed in view. The snack SHALL stay 10 seconds unless the fan presses the action. Pressing it SHALL remove the journey, and no screen SHALL show a status for the event.
 
 #### Scenario: Calendar add from the sheet
 
