@@ -67,21 +67,6 @@ Every screen of the fan app SHALL call the home area `HOMEエリア` in Japanese
 
 ## MODIFIED Requirements
 
-### Requirement: A person without a home is asked on the Timetable
-
-Every time the Timetable is opened by a person who has no home area (on the device for a guest, on the account for a signed-in fan), the home-area prompt SHALL open once the screen is shown. The home-area prompt SHALL teach in place what the home area does instead of asking out of context. The prompt SHALL count as an open interruption for guide moments and the celebration (global/guide-moment "One guide moment at a time, never over another interruption", global/celebration-overlay).
-
-#### Scenario: New account without a home opens the Timetable
-
-- **WHEN** a fan whose account was created without a home opens the Timetable
-- **THEN** the home-area prompt opens and cannot be closed until an area is selected
-- **AND** selecting 東京都 closes it and saves home JP-13 to the account
-
-#### Scenario: Sheet left without a choice
-
-- **WHEN** a signed-in fan closes the app while the home-area prompt is open, and later opens the Timetable
-- **THEN** the home-area prompt opens again
-
 ### Requirement: No other screen opens the prompt for a missing home
 
 No other screen SHALL open the home-area prompt because the home is missing: My Artists does not need the home to set a hype level. Discovery's Concerts view, which only signed-in fans see, offers the home area choices for its area when the fan has no home area and the device keeps no override (Discovery's "Signed-in fan without a home area"); there the choice is kept as the view's area override, not as a home.

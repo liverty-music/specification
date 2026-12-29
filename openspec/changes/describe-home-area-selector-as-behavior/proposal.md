@@ -17,7 +17,7 @@ None.
 
 ### Modified Capabilities
 
-- `components/infrastructure/fan/web/global/home-area-selector`: 5 requirements removed, 2 added, 4 reworded.
+- `components/infrastructure/fan/web/global/home-area-selector`: 5 requirements removed, 2 added, 3 reworded.
 - `components/infrastructure/fan/web/route/settings`: 1 requirement added.
 
 ## Impact
