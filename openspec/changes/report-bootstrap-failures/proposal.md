@@ -40,4 +40,4 @@ None.
 
 - **frontend**: `index.html` (Caddy template), the start guard and its build, `src/main.ts`, `AnalyticsService`, two texts in Japanese and English, tests. One release of the fan app and of the consoles.
 - **cloud-provisioning**: `docs/runbooks/frontend-error-tracking.md` only. No `pulumi up`.
-- **Start-up weight of the fan app**: 378.2 kB to 385.1 kB brotli in the prototype (budget 430 kB).
+- **Start-up weight of the fan app**: 378.2 kB to 384.6 kB brotli in the prototype (budget 430 kB).

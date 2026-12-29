@@ -312,6 +312,18 @@ test.describe('a failed start of the fan app', () => {
 		expect(ids[0]).toEqual(expect.any(String))
 		expect(ids[0]).not.toBe(ids[1])
 		expect(events.map(({ event }) => event)).toEqual(['$exception', '$exception'])
+
+		// An error that repeats without end stops at 10 reports a minute.
+		await page.evaluate(() => {
+			for (let i = 0; i < 100; i++) {
+				setTimeout(() => {
+					throw new TypeError('again')
+				})
+			}
+		})
+		await expect.poll(() => reports(events).length).toBe(10)
+		await page.waitForTimeout(1000)
+		expect(events).toHaveLength(10)
 	})
 })
 

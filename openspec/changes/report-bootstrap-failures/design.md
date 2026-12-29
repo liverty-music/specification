@@ -106,7 +106,7 @@ So the start guard becomes a TypeScript entry that imports these modules, built 
 | Written by hand | 5 | 5 | 0 |
 | Built | 0 | 0 | 1 |
 
-The cost is weight: the fan app's start-up JavaScript goes from 378.2 kB to 385.1 kB brotli (budget 430 kB). Most of it is PostHog's error parser (`@posthog/core/error-tracking`, 5.4 kB). It is part of the guard, not loaded when needed, because a server that does not answer would hold the report back. The parser turns the stack into the frames PostHog matches with our source maps, which is what makes an unexpected error in the bootstrap readable.
+The cost is weight: the fan app's start-up JavaScript goes from 378.2 kB to 384.6 kB brotli (budget 430 kB). Most of it is PostHog's error parser (`@posthog/core/error-tracking`, 5.4 kB). It is part of the guard, not loaded when needed, because a server that does not answer would hold the report back. The parser turns the stack into the frames PostHog matches with our source maps, which is what makes an unexpected error in the bootstrap readable.
 
 ### D4. An entry script that throws is a failed start
 
@@ -151,7 +151,7 @@ The limits are far above what an alert needs: 100 exceptions an hour for the pro
 
 ### D8. Analytics off no longer stops error reports
 
-With analytics off, the SDK stays opted out (`opt_out_capturing`), and `AnalyticsService.captureException` hands the error to the sender of D2 in its place. The report is the one of D6: the same properties, a new random ID each time, plus the Error ID. The service passes PostHog's address, the key and the release along, because it has them from `/config.json` and the offline page has no elements of D1: an app opened without a connection sends its reports once the connection is back. The SDK cannot send it, because its opt-out stops every event and its own ID would link the fan's reports.
+With analytics off, the SDK stays opted out (`opt_out_capturing`), and `AnalyticsService.captureException` hands the error to the sender of D2 in its place. The report is the one of D6: the same properties, a new random ID each time, plus the Error ID. The service passes PostHog's address, the key and the release along, because it has them from `/config.json` and the offline page has no elements of D1: an app opened without a connection reports the errors that happen after the connection is back. One that happens without a connection is not kept (Non-Goals). The SDK cannot send it, because its opt-out stops every event and its own ID would link the fan's reports.
 
 | | Analytics on (as today) | Analytics off |
 | --- | --- | --- |
@@ -162,7 +162,7 @@ With analytics off, the SDK stays opted out (`opt_out_capturing`), and `Analytic
 
 - **The report email.** `onAccepted` is called once PostHog has answered with success. Until then, or when it does not, the email carries the 調査用の情報 block, as for any report that was not accepted.
 - **Steps are not recorded while analytics is off.** Today `addExceptionStep` passes them to the SDK's buffer even then, and a report sent after the fan turns analytics on would carry them.
-- **An error that repeats without end.** The sender lets at most 10 reports of one error type through at once and then one every 10 seconds, with the limiter of `@posthog/core/utils` and the SDK's default numbers. (That limiter counts the tenth as limited, so 9 leave.) The limit is per page.
+- **An error that repeats without end.** One page sends at most 10 reports within one minute; the sender keeps the times of the last 10. PostHog's own limiter (`BucketedRateLimiter`) does not fit: with its default numbers it lets nothing through as long as the error goes on, because it treats the call that takes the last token as limited.
 - **The texts change in the same release as the sending.** Until then both the Privacy Policy and Settings promise that nothing is sent. The Privacy Policy takes effect when it is shown in the app (its section 11).
 
 | Text | Japanese (the English follows it) |

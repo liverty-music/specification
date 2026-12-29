@@ -103,15 +103,14 @@ index 99030677..83cd4af1 100644
  
 diff --git i/src/start-guard.ts w/src/start-guard.ts
 new file mode 100644
-index 00000000..966fd8c6
+index 00000000..44264b2c
 --- /dev/null
 +++ w/src/start-guard.ts
-@@ -0,0 +1,60 @@
+@@ -0,0 +1,61 @@
 +import {
 +	createStackParser, chromeStackLineParser, geckoStackLineParser,
 +	DOMExceptionCoercer, ErrorCoercer, ErrorPropertiesBuilder, ObjectCoercer, PrimitiveCoercer, StringCoercer,
 +} from '@posthog/core/error-tracking'
-+import { BucketedRateLimiter } from '@posthog/core/utils'
 +import { StartupError } from '../shared/config/startup-error'
 +import { showStartupError } from '../shared/ui/startup-error/startup-error'
 +import { filterAnalyticsEvent } from './lib/analytics/error-report-filter'
@@ -122,12 +121,14 @@ index 00000000..966fd8c6
 +	[new DOMExceptionCoercer(), new ErrorCoercer(), new ObjectCoercer(), new StringCoercer(), new PrimitiveCoercer()],
 +	createStackParser('web:javascript', chromeStackLineParser, geckoStackLineParser),
 +)
-+const limiter = new BucketedRateLimiter({ bucketSize: 10, refillRate: 1, refillInterval: 10_000, _logger: console as never })
++let sentAt: number[] = []
 +async function report(error: unknown, about: { error_source: string; error_id?: string }, app?: { host: string; key: string; release?: string }): Promise<boolean> {
 +	const host = app?.host ?? meta('posthog-api-host')
 +	const key = app?.key ?? meta('posthog-project-key')
 +	if (!host || !key || navigator.webdriver) return false
-+	if (limiter.consumeRateLimit((error as Error)?.name ?? 'Error')) return false
++	sentAt = sentAt.filter((time) => Date.now() - time < 60_000)
++	if (sentAt.length >= 10) return false
++	sentAt.push(Date.now())
 +	const event = filterAnalyticsEvent({
 +		event: '$exception',
 +		properties: {

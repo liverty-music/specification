@@ -46,7 +46,7 @@ No error report, with analytics on or off, SHALL contain authentication tokens, 
 - **THEN** the error report contains `Bearer [REDACTED]` or `[JWT_REDACTED]` in its place
 
 ### Requirement: The report of a fan with analytics off identifies nobody
-With analytics off, an error report SHALL carry the error's type, message, stack and cause, the Error ID, the source, the current address, the release and whether the app runs installed or in a browser tab. It SHALL carry no ID of the fan, the device or the visit, no steps and no trace ID, and two reports SHALL have no ID in common. Steps taken while analytics is off SHALL never be sent. One page SHALL send at most 10 such reports of one error type at once, then one more every 10 seconds.
+With analytics off, an error report SHALL carry the error's type, message, stack and cause, the Error ID, the source, the current address, the release and whether the app runs installed or in a browser tab. It SHALL carry no ID of the fan, the device or the visit, no steps and no trace ID, and two reports SHALL have no ID in common. Steps taken while analytics is off SHALL never be sent. One page SHALL send at most 10 such reports within one minute.
 
 #### Scenario: Error with analytics off
 - **WHEN** a signed-in fan with analytics off opens the timetable, then the event detail, and a request to the backend fails with an unhandled error
@@ -63,7 +63,7 @@ With analytics off, an error report SHALL carry the error's type, message, stack
 
 #### Scenario: An error that repeats without end
 - **WHEN** the same error occurs 100 times within a second for a fan with analytics off
-- **THEN** at least 1 and at most 10 error reports are sent
+- **THEN** 10 error reports are sent
 
 ## MODIFIED Requirements
 
