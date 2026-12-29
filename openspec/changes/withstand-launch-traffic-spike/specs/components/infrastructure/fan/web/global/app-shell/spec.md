@@ -23,7 +23,7 @@ When a call of the fan app that only reads (a Get, List or Search call) fails wi
 
 ### Requirement: A call that changes something is not resent unasked
 
-When a call that changes something fails with Unavailable, the app SHALL NOT send it again by itself, because the change may have taken effect before the call failed. The failure SHALL reach the fan through the normal error display. Only a screen whose own spec asks for a retry sends such a call again, at most once and after the same random wait as a read.
+When a call that changes something fails with Unavailable, the app SHALL NOT send it again by itself, because the change may have taken effect before the call failed. The failure SHALL reach the fan through the normal error display. Only a screen whose own spec asks for a retry sends such a call again, at most once.
 
 #### Scenario: Checkout confirmation fails
 
@@ -33,4 +33,4 @@ When a call that changes something fails with Unavailable, the app SHALL NOT sen
 #### Scenario: Hype level on My Artists
 
 - **WHEN** a signed-in fan picks a hype level and saving fails with Unavailable
-- **THEN** the app sends it once more after 0.5 to 2 seconds, and not a third time
+- **THEN** the app sends it once more, and not a third time
