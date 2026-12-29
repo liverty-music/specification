@@ -1,0 +1,142 @@
+diff --git i/index.html w/index.html
+index db180ddd..769c9194 100644
+--- i/index.html
++++ w/index.html
+@@ -42,6 +42,21 @@
+   <meta property="og:locale" content="ja_JP">
+   <meta property="og:locale:alternate" content="en_US">
+   <meta name="twitter:card" content="summary_large_image">
++  <!--{{$config := dict}}-->
++  <!--{{if fileExists "/config.json"}}-->
++  <!--{{$config = fromJson (readFile "/config.json")}}-->
++  <!--{{end}}-->
++  <!--{{if kindIs "map" $config}}-->
++  <!--{{with $config.posthogApiHost}}-->
++  <!--{{printf `<meta name="posthog-api-host" content="%s">` (html .)}}-->
++  <!--{{end}}-->
++  <!--{{with $config.posthogProjectKey}}-->
++  <!--{{printf `<meta name="posthog-project-key" content="%s">` (html .)}}-->
++  <!--{{end}}-->
++  <!--{{with $config.releaseVersion}}-->
++  <!--{{printf `<meta name="release-version" content="%s">` (html .)}}-->
++  <!--{{end}}-->
++  <!--{{end}}-->
+   <!-- Before the stylesheets, which would hold it back, and the entry script it watches. -->
+   <script src="/start-guard.js"></script>
+   <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96">
+diff --git i/scripts/build.ts w/scripts/build.ts
+index b7a72eb1..98cfbadf 100644
+--- i/scripts/build.ts
++++ w/scripts/build.ts
+@@ -178,6 +178,7 @@ if (releaseId) {
+ }
+ removeUnusedStylesheets()
+ cpSync(join(root, 'public'), dist, { recursive: true })
++{ const g = await Bun.build({ entrypoints: [join(root, 'src/start-guard.ts')], target: 'browser', format: 'iife', minify: true, define: metaEnv(), loader: { '.css': 'empty' } as never }); if (!g.success) throw new Error(g.logs.join()); writeFileSync(join(dist, 'start-guard.js'), await (g.outputs.find((o) => o.kind === 'entry-point') as Blob).text()) }
+ nameBuild()
+ nameClassicScripts()
+ await buildServiceWorker(writeOfflinePage())
+diff --git i/src/lib/pwa/reload-for-missing-files.ts w/src/lib/pwa/reload-for-missing-files.ts
+index 2c8e4594..7281b4c1 100644
+--- i/src/lib/pwa/reload-for-missing-files.ts
++++ w/src/lib/pwa/reload-for-missing-files.ts
+@@ -6,6 +6,9 @@ import {
+ /** A second failure this soon after a reload means reloading does not help. */
+ const RELOAD_AGAIN_AFTER_MS = 60_000
+ 
++let reloading = false
++export const isReloading = (): boolean => reloading
++
+ type ReloadableWindow = {
+ 	navigator: { onLine: boolean }
+ 	location: { reload(): void }
+@@ -26,5 +29,6 @@ export function reloadForMissingFiles(win: ReloadableWindow = window): void {
+ 	const last = loadPreloadReloadTime()
+ 	if (last !== null && Date.now() - last < RELOAD_AGAIN_AFTER_MS) return
+ 	if (!savePreloadReloadTime(Date.now())) return
++	reloading = true
+ 	win.location.reload()
+ }
+diff --git i/src/main.ts w/src/main.ts
+index 99030677..9b87f35b 100644
+--- i/src/main.ts
++++ w/src/main.ts
+@@ -1,4 +1,5 @@
+ import './styles/main.css'
++import { isReloading } from './lib/pwa/reload-for-missing-files'
+ import { I18N } from '@aurelia/i18n'
+ import { RouterConfiguration } from '@aurelia/router'
+ import Aurelia, {
+@@ -137,7 +138,9 @@ function resolveLogLevel(configLogLevel: AppConfig['logLevel']): LogLevel {
+ }
+ 
+ function showStaticErrorPage(err: unknown): void {
++	if (isReloading()) return
+ 	showStartupError(err)
++	;(window as any).__reportFailedStart?.(err)
+ 	console.error('Bootstrap failure:', err)
+ }
+ 
+diff --git i/src/start-guard.ts w/src/start-guard.ts
+new file mode 100644
+index 00000000..9470cac3
+--- /dev/null
++++ w/src/start-guard.ts
+@@ -0,0 +1,57 @@
++import {
++	createStackParser, chromeStackLineParser, geckoStackLineParser,
++	DOMExceptionCoercer, ErrorCoercer, ErrorPropertiesBuilder, ObjectCoercer, PrimitiveCoercer, StringCoercer,
++} from '@posthog/core/error-tracking'
++import { StartupError } from '../shared/config/startup-error'
++import { showStartupError } from '../shared/ui/startup-error/startup-error'
++import { loadConsentState } from './adapter/storage/consent-storage'
++import { filterAnalyticsEvent } from './lib/analytics/error-report-filter'
++import { reloadForMissingFiles, isReloading } from './lib/pwa/reload-for-missing-files'
++
++const meta = (name: string) => document.querySelector(`meta[name="${name}"]`)?.getAttribute('content') || undefined
++const builder = new ErrorPropertiesBuilder(
++	[new DOMExceptionCoercer(), new ErrorCoercer(), new ObjectCoercer(), new StringCoercer(), new PrimitiveCoercer()],
++	createStackParser('web:javascript', chromeStackLineParser, geckoStackLineParser),
++)
++function report(error: unknown, source: string): void {
++	const host = meta('posthog-api-host')
++	const key = meta('posthog-project-key')
++	if (!host || !key || navigator.webdriver || loadConsentState()?.analytics === false) return
++	const event = filterAnalyticsEvent({
++		event: '$exception',
++		properties: {
++			...builder.buildFromUnknown(error, { mechanism: { handled: false } }),
++			error_source: source,
++			$current_url: location.href,
++			has_ref: new URLSearchParams(location.search).has('ref'),
++			display_mode: matchMedia('(display-mode: standalone)').matches ? 'standalone' : 'browser',
++			release_version: meta('release-version'),
++			$release_id: meta('posthog-release-id'),
++			$raw_user_agent: navigator.userAgent,
++			$process_person_profile: false,
++		},
++	}, location.origin, 'https://auth.invalid')
++	fetch(`${host}/i/v0/e/`, {
++		method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
++		body: JSON.stringify({ api_key: key, distinct_id: crypto.randomUUID(), timestamp: new Date().toISOString(), ...event }),
++	}).catch(() => {})
++}
++;(window as any).__reportFailedStart = (error: unknown) => report(error, 'bootstrap_error')
++function fail(error: unknown) {
++	const show = () => { showStartupError(error); report(error, 'entry_script_error') }
++	if (document.readyState === 'loading') addEventListener('DOMContentLoaded', show)
++	else show()
++}
++const isEntry = (t: EventTarget | null): t is HTMLScriptElement => t instanceof HTMLScriptElement && t.type === 'module'
++let thrown: ErrorEvent | undefined
++addEventListener('error', (event) => {
++	if (event instanceof ErrorEvent && event.target === window) { thrown = event; return }
++	if (!isEntry(event.target)) return
++	reloadForMissingFiles()
++	if (isReloading()) return
++	fail(new StartupError(`${new URL(event.target.src).pathname.split('/').pop()}: could not be loaded`, `${new URL(event.target.src).pathname.split('/').pop()}: could not be loaded`))
++}, true)
++document.addEventListener('load', (event) => {
++	if (isEntry(event.target) && thrown && new URL(thrown.filename || location.href).pathname.startsWith('/assets/')) fail(thrown.error ?? thrown.message)
++	if (isEntry(event.target)) thrown = undefined
++}, true)
