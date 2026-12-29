@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Provides the reusable page header shown across routes, rendering the localized page title and optional trailing actions, switching instantly on navigation, and showing authentication status.
+The page header a fan sees at the top of a screen: the screen\'s title and, for a signed-in fan, the notification bell, in one style that stays in place from screen to screen.
 
 ## Requirements
 
