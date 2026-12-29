@@ -7,17 +7,11 @@ Organizer.Delete permanently removes an Organizer's records: the Organizer with 
 
 ### Requirement: Delete removes the Organizer and everything recorded for it
 
-Delete SHALL remove, together or not at all, the Organizer and everything recorded for it: the records the scenario "What Delete removes" lists. Fans' follows of the Artists, and every record unrelated to the Organizer, SHALL remain.
-
-#### Scenario: What Delete removes
-
-- **WHEN** Delete runs for an Organizer and does not refuse
-- **THEN** it removes, together or not at all, as this list says:
+Delete SHALL remove, together or not at all, the Organizer and everything recorded for it:
 
 - the Organizer;
 - its first-party Series with their SeatTypes and TicketSales, and their Events, with each Event's TicketStocks, ticket journeys and performers;
-- the Void and Refunded Orders for those Events with their lottery entries, Checkouts, resale entries, CardAuthorizations, Disputes and Tickets, the Orders' Reversed Settlements and the Tickets' ResaleListings;
-- the Scanners of those Events, with their Admissions and RejectedScans;
+- what "Delete removes the purchases and Scanners of the Organizer's Events" lists;
 - its SeriesImage records and the Series' cover links;
 - its Artist associations and its payout-account record.
 
@@ -25,6 +19,13 @@ Delete SHALL remove, together or not at all, the Organizer and everything record
 
 - **WHEN** Delete runs for a deactivated Organizer with one Series, one Event, a cover SeriesImage and one associated Artist
 - **THEN** none of the Organizer, Series, Event, SeriesImage record or association exists afterwards, and the Artist and its followers remain
+
+### Requirement: Delete removes the purchases and Scanners of the Organizer's Events
+
+Together with the Organizer, Delete SHALL remove:
+
+- the Void and Refunded Orders for its Events with their lottery entries, Checkouts, resale entries, CardAuthorizations, Disputes and Tickets, the Orders' Reversed Settlements and the Tickets' ResaleListings;
+- the Scanners of those Events, with their Admissions and RejectedScans.
 
 #### Scenario: Refunded purchase
 
@@ -45,6 +46,15 @@ Delete SHALL remove, together or not at all, the Organizer and everything record
 
 - **WHEN** an Event of the Organizer has one Order Refunded with the reason Dispute and its settled Lost Dispute
 - **THEN** the Order and the Dispute are removed with the Event
+
+### Requirement: Delete keeps the Artists' followers and unrelated records
+
+Fans' follows of the Artists, and every record unrelated to the Organizer, SHALL remain when Delete removes the Organizer.
+
+#### Scenario: Follows of an associated Artist
+
+- **WHEN** Delete removes an Organizer with an associated Artist that fans follow
+- **THEN** the Artist and the fans' follows of it remain
 
 ### Requirement: Unknown Organizer
 
