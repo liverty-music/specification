@@ -83,7 +83,13 @@ Without throttling the artists follow the first ghost at about the same distance
   - Found on 2026-12-29: a local build is not without a release version yet. The frontend's `public/config.json` sets `releaseVersion` to `dev`, and so does the dev overlay's `fan-web-configmap.yaml`. Task 3.1 has to keep `dev` out of the events too, or "Local build" holds only in a test that removes the key.
   - Done by removing the key from `public/config.json`. The dev overlay keeps `dev`: it is that deployment's label, as Settings shows it.
 - After the fan turns analytics on again, `display_mode` is registered before `opt_in_capturing()`, which sends `$opt_in` and a page view still owed at once.
-  - Known limit, older than this change: the service worker serves its kept copy of `/config.json` first. On the first start after a release, while the old worker still controls the page, the new code reads the previous release's config, so those events and Settings state the previous release.
+- The first start after a release reads that release's `/config.json`. Found on 2026-12-29 (task 3.3): the worker in control is still the previous release's, and it answered with the copy it kept, so the new code started with the old config and stated the old release.
+  - `scripts/build.ts` names each build in `index.html` (`<meta name="app-build">`, a random id), and the page asks for `/config.json?build=<id>`. Both `config-prefetch.js` and `loadAppConfig` read the name from the page. The old worker matches its kept copy by the whole URL, so it reads the network. A fix in `sw.ts` alone would have worked only from the release after.
+  - `config-prefetch.js` is not hashed, and the old worker answers it from its precache with the old script. The global it hands over is renamed, so the new app does not take that answer.
+  - The worker keeps only the last copy. It no longer drops the copy on activate: the address keeps builds apart, and dropping it left an updated app unable to open without a connection until its next start online. When the network fails, the kept copy answers any build.
+  - The id is in the entry page alone, not in a file under `assets/`, so no hashed name changes with it.
+  - `/` is not affected: the precache answers it with the old entry page, which is a consistent old app until the update applies. The other routes read `index.html` from the network.
+  - During a rollout, a new page can reach an old pod and keep the old config under the new name. The next start refreshes it.
 - `perf.discovery_frames` (emitted by the frontend) gets `entrance_frames`, `entrance_p95_ms` and `entrance_longest_ms`, over the 2.2 s after the first bubble is drawn. They are absent when no field bled in, or when the visit ended or the field was paused earlier.
 
 ### Preview

@@ -16,6 +16,7 @@
 
 - [x] 3.1 Register `release_version` with `display_mode`. Tests: "Event of a released app", "Release after analytics is turned off and on again", "Local build".
 - [x] 3.2 Add the entrance's figures to `FrameTimings` and `perf.discovery_frames`. Tests: "Cold visit is reported with its entrance", "Re-entry has no entrance to report", "Entrance cut short".
+- [ ] 3.3 Make the first start after a release read that release's `/config.json` (design.md decision 6). Tests: "First start after a release" and "Without a connection after an update".
 
 ## 4. frontend: the measuring script (design.md decisions 4 and 5)
 
