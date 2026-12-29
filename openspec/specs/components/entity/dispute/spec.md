@@ -66,19 +66,19 @@ A Dispute SHALL be unsettled when it is Lost or Accepted and has no settle time:
 
 ### Requirement: Response to a dispute
 
-Given whether the Order's own refund was made (recorded on the Order, or made at the payment provider and not yet recorded), the publish state of the Order's Event, whether the Event's cancellation limit (24 hours after its start) has passed, whether any Ticket of the Event was admitted, and whether the cardholder verified the payment, a Dispute SHALL be answered by the first of the response rules that applies, in the order the scenario "Response rules in their order" lists them.
+Given whether the Order's own refund was made (recorded on the Order, or made at the payment provider and not yet recorded), the publish state of the Order's Event, whether the Event's cancellation limit (24 hours after its start) has passed, whether any Ticket of the Event was admitted, and whether the cardholder verified the payment, a Dispute SHALL be answered by the first of response rules 1 to 7 that applies, in the order of their numbers.
 
-#### Scenario: Response rules in their order
-- **WHEN** a Dispute is answered
-- **THEN** it is answered by the first rule that applies, as this list says:
+#### Scenario: Verified fraud claim on a concert nobody entered
+- **WHEN** a Dispute with the reason Fraud on a verified payment is on a Paid Order of a PUBLISHED Event whose cancellation limit has passed with no Ticket of the Event admitted
+- **THEN** it is reviewed by an admin
+
+### Requirement: Response rules 1 to 3: not contestable, refunded or cancelled
+
+Response rules 1 to 3 for a Dispute SHALL be:
 
 1. Accept it when it has no evidence due time: the payment provider accepts no evidence, so it cannot be contested.
 2. Contest it when the Order's own refund was made: the money the fan is owed was already returned, and the refund is the evidence.
 3. Accept it when its Event is CANCELLED: a 中止 entitles the fan to the money.
-4. Review it when the Event's cancellation limit has passed with no Ticket of the Event admitted, whatever the reason: whether the concert took place at all is a fact the platform's records do not settle.
-5. For the reason Fraud, contest it when the cardholder verified the payment and accept it when they did not: only the verification shows that the cardholder authorized the payment.
-6. Review it for the reasons Duplicate, NotAsDescribed and Compliance: whether the fan was charged twice, got something other than what was sold, or a network rule was broken is a fact the records do not settle.
-7. Contest it for every other reason: the cardholder authorized the payment, the Tickets were delivered to their account, and the sale allows no returns except 中止 (返品特約, the no-returns term).
 
 #### Scenario: Cannot be contested
 - **WHEN** a chargeback has no evidence due time
@@ -96,17 +96,27 @@ Given whether the Order's own refund was made (recorded on the Order, or made at
 - **WHEN** a Dispute with the reason NotReceived is on a Paid Order whose Event is CANCELLED and whose own refund was not made
 - **THEN** it is accepted
 
+### Requirement: Response rules 4 and 5: nobody entered, and fraud
+
+When none of response rules 1 to 3 applies to a Dispute, the next SHALL be:
+
+4. Review it when the Event's cancellation limit has passed with no Ticket of the Event admitted, whatever the reason: whether the concert took place at all is a fact the platform's records do not settle.
+5. For the reason Fraud, contest it when the cardholder verified the payment and accept it when they did not: only the verification shows that the cardholder authorized the payment.
+
 #### Scenario: Nobody entered the concert
 - **WHEN** a Dispute with the reason NotReceived is on a Paid Order of a PUBLISHED Event whose cancellation limit has passed with no Ticket of the Event admitted
-- **THEN** it is reviewed by an admin
-
-#### Scenario: Verified fraud claim on a concert nobody entered
-- **WHEN** a Dispute with the reason Fraud on a verified payment is on a Paid Order of a PUBLISHED Event whose cancellation limit has passed with no Ticket of the Event admitted
 - **THEN** it is reviewed by an admin
 
 #### Scenario: Fraud claim without verification
 - **WHEN** a Dispute with the reason Fraud is on a Paid Order of a PUBLISHED Event whose cardholder did not verify the payment
 - **THEN** it is accepted
+
+### Requirement: Response rules 6 and 7: the other reasons
+
+When none of response rules 1 to 5 applies to a Dispute, the next SHALL be:
+
+6. Review it for the reasons Duplicate, NotAsDescribed and Compliance: whether the fan was charged twice, got something other than what was sold, or a network rule was broken is a fact the records do not settle.
+7. Contest it for every other reason: the cardholder authorized the payment, the Tickets were delivered to their account, and the sale allows no returns except 中止 (返品特約, the no-returns term).
 
 #### Scenario: Duplicate claim
 - **WHEN** a Dispute with the reason Duplicate is on a Paid Order of a PUBLISHED Event
