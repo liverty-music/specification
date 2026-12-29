@@ -7,4 +7,4 @@
 - [x] 1.3 The first-tap listener at application start (decision 1), with a test of "First tap on a screen without sounds".
 - [x] 1.4 `ArtistBubbles` and `TutorialRig` take the hold (decision 2). Tests for each scenario of `route/discovery` "The first bubble field's entrance does not stop for sound" and `global/guide-moment` "The line on the LED wall does not stop for sound", run both ways as in 1.2.
 - [x] 1.5 Repeat the trace of 1.1 on the built change: no creation between the first ghost and the end of the entrance. Record both in design.md.
-- [ ] 1.6 Release, and check in production with a read-only headless visit of the three routes of design.md "Context" that no `AudioContext` is created inside the entrance.
+- [x] 1.6 Release, and check in production with a read-only headless visit of the three routes of design.md "Context" that no `AudioContext` is created inside the entrance.
