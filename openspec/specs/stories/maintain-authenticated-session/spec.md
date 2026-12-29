@@ -222,9 +222,9 @@ stale user data behind).
 - **AND** no stale user data SHALL remain after the forced logout
 
 ### Requirement: The user returns to the same place after re-authenticating
-**Return-to preservation**: on an involuntary re-authentication, the app SHALL
-preserve where the user was so that, after re-authenticating, the user returns to
-the same location rather than a default landing page.
+On an involuntary re-authentication, the app SHALL preserve where the user was so
+that, after re-authenticating, the user returns to the same location rather than a
+default landing page.
 
 #### Scenario: User returns to where they were after involuntary re-auth
 - **WHEN** the user is forced to re-authenticate mid-session from a specific
