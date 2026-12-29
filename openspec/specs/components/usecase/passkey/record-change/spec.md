@@ -7,27 +7,39 @@ PasskeyUseCase.RecordChange keeps the platform's Passkey records in step with th
 
 ### Requirement: Each passkey change is recorded
 
-RecordChange SHALL run when the passkey-events webhook starts it for an accepted passkey notice, carrying the identity's provider user ID, the provider passkey id, the kind of change (added or removed), the name and the AAGUID for an added passkey and the time of the change. The business key of the run SHALL be the provider passkey id and the kind of change, so a notice the identity provider repeats starts nothing new. For an added passkey it SHALL read the User with User.GetByProviderUserID and store the Passkey with Passkey.Create with that name, using the time of the change as its create time and the all-zero AAGUID when none was given. For a removed passkey it SHALL first wait until the run for the same provider passkey id's added change, when one exists, has ended, and then remove the record with Passkey.Delete, so a passkey removed while its addition still waits for the User is not stored afterwards. Passkey.Create and Passkey.Delete announce the change they make; RecordChange itself SHALL announce nothing. When Passkey.Create fails with NotFound because the User was deleted after it was read, RecordChange SHALL finish without recording. When storing or removing fails with Unavailable, the step SHALL be tried again.
+RecordChange SHALL run when the passkey-events webhook starts it for an accepted passkey notice, carrying the identity's provider user ID, the provider passkey id, the kind of change (added or removed), the name and the AAGUID for an added passkey and the time of the change. When storing or removing fails with Unavailable, the step SHALL be tried again.
 
-#### Scenario: Passkey added
+#### Scenario: Store unavailable
 
-- **WHEN** a passkey named `Google Pixel 9, Android, Chrome` is added for a fan's identity with an AAGUID of `Google Password Manager`
-- **THEN** a Passkey with that provider passkey id, name, AAGUID and the change's time is stored for the fan
+- **WHEN** Passkey.Create fails with Unavailable
+- **THEN** the step is tried again and the Passkey is stored once the store answers
 
-#### Scenario: Passkey removed
+### Requirement: A repeated passkey notice starts nothing new
 
-- **WHEN** a passkey is removed from a fan's identity
-- **THEN** its Passkey is no longer stored
+The business key of a RecordChange run SHALL be the provider passkey id and the kind of change, so a notice the identity provider repeats starts nothing new. Passkey.Create and Passkey.Delete announce the change they make; RecordChange itself SHALL announce nothing.
 
 #### Scenario: Change announced twice
 
 - **WHEN** the same added change is handled twice
 - **THEN** one Passkey is stored and one added Passkey is announced
 
-#### Scenario: Store unavailable
+### Requirement: An added passkey is stored for its User
 
-- **WHEN** Passkey.Create fails with Unavailable
-- **THEN** the step is tried again and the Passkey is stored once the store answers
+For an added passkey RecordChange SHALL read the User with User.GetByProviderUserID and store the Passkey with Passkey.Create with that name, using the time of the change as its create time and the all-zero AAGUID when none was given. When Passkey.Create fails with NotFound because the User was deleted after it was read, RecordChange SHALL finish without recording.
+
+#### Scenario: Passkey added
+
+- **WHEN** a passkey named `Google Pixel 9, Android, Chrome` is added for a fan's identity with an AAGUID of `Google Password Manager`
+- **THEN** a Passkey with that provider passkey id, name, AAGUID and the change's time is stored for the fan
+
+### Requirement: A removed passkey is removed after its addition has ended
+
+For a removed passkey RecordChange SHALL first wait until the run for the same provider passkey id's added change, when one exists, has ended, and then remove the record with Passkey.Delete, so a passkey removed while its addition still waits for the User is not stored afterwards.
+
+#### Scenario: Passkey removed
+
+- **WHEN** a passkey is removed from a fan's identity
+- **THEN** its Passkey is no longer stored
 
 ### Requirement: A passkey added during sign-up is recorded once the account exists
 

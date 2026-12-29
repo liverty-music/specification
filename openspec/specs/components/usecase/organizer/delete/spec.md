@@ -36,9 +36,23 @@ Note over UC: a step that fails for good stops the deletion, and calling Delete 
 
 ## Requirements
 
+### Requirement: Delete refuses an Organizer that is not deactivated
+
+Delete SHALL load the Organizer through Organizer.Get, failing with NotFound when it does not exist, and SHALL fail with FailedPrecondition, removing nothing, unless its status is deactivated.
+
+#### Scenario: Active Organizer
+
+- **WHEN** Delete runs for an active Organizer
+- **THEN** it fails with FailedPrecondition, and no file, Organization or record is removed
+
+#### Scenario: Unknown Organizer
+
+- **WHEN** no Organizer has the id
+- **THEN** Delete fails with NotFound
+
 ### Requirement: Delete removes a deactivated Organizer with its files, Organization and records
 
-Delete SHALL load the Organizer through Organizer.Get, failing with NotFound when it does not exist, and SHALL fail with FailedPrecondition, removing nothing, unless its status is deactivated. It SHALL then, in this order:
+For an Organizer whose status is deactivated, Delete SHALL, in this order:
 
 1. remove its Series through Organizer.RemoveSeries, which checks what blocks it;
 2. remove the original and served sizes of every SeriesImage of SeriesImage.ListByOrganizer, through SeriesImage.DeleteOriginal and SeriesImage.DeleteVariants;
@@ -50,20 +64,10 @@ Delete SHALL load the Organizer through Organizer.Get, failing with NotFound whe
 - **WHEN** Delete runs for a deactivated Organizer with a published Series, a cover SeriesImage and an Organization
 - **THEN** the Series is removed, then the SeriesImage files, then the Organization, then the Organizer itself, and Delete succeeds
 
-#### Scenario: Active Organizer
-
-- **WHEN** Delete runs for an active Organizer
-- **THEN** it fails with FailedPrecondition, and no file, Organization or record is removed
-
 #### Scenario: Organizer without an Organization
 
 - **WHEN** a deactivated Organizer has no provider organizer ID and no Organization has its short name
 - **THEN** Organization.Delete is not called and its files and records are removed
-
-#### Scenario: Unknown Organizer
-
-- **WHEN** no Organizer has the id
-- **THEN** Delete fails with NotFound
 
 ### Requirement: Purchases block deletion before anything is removed
 

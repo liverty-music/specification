@@ -52,8 +52,6 @@ When creating, resolving, recording or completing the Organization fails with In
 
 When the Organizer was deactivated while its Organization was being provisioned, Create SHALL leave it deactivated, SHALL turn off the identities of its Organization through Organization.DeactivateIdentities, because the deactivation could not reach the ones created after it, and SHALL still succeed. When turning them off fails, Create SHALL fail with that error, and an admin turns them off by calling OrganizerUseCase.Deactivate again.
 
-The same SHALL hold when the provisioning fails after the deactivation, since it may have created identities before it failed; Create then fails with the error of the provisioning.
-
 #### Scenario: Deactivated meanwhile
 
 - **WHEN** the Organizer is deactivated before Create moves it to active
@@ -64,32 +62,18 @@ The same SHALL hold when the provisioning fails after the deactivation, since it
 - **WHEN** the Organizer is deactivated before Create moves it to active, and turning off the identities of its Organization fails
 - **THEN** Create fails with that error and the Organizer stays deactivated
 
+### Requirement: A provisioning that fails after a deactivation still turns off identities
+
+When the provisioning fails after the Organizer was deactivated meanwhile, Create SHALL leave it deactivated and SHALL turn off the identities of its Organization through Organization.DeactivateIdentities, since it may have created identities before it failed; Create then fails with the error of the provisioning. When turning them off fails, an admin turns them off by calling OrganizerUseCase.Deactivate again.
+
 #### Scenario: Provisioning fails after a deactivation
 
 - **WHEN** the Organizer is deactivated, the provisioning then creates the owner's identity, and a later step of it fails
 - **THEN** the owner's identity is turned off and the Organizer stays deactivated
 
-### Requirement: Create stores, provisions and activates the Organizer
+### Requirement: Create stores a provisioning Organizer under an unused short name
 
-Create SHALL take a name, a short name and an owner email. It SHALL then:
-
-1. store a new Organizer through Organizer.Create (it starts provisioning), failing with AlreadyExists and doing nothing else when the short name is already used;
-2. create its Organization through Organization.Create; when that fails with AlreadyExists, because an earlier attempt created the Organization but did not record it, resolve it through Organization.GetByName, where NotFound fails with Internal;
-3. record the Organization at once through Organizer.SetProviderOrganizerID;
-4. complete the Organization through Organization.Provision;
-5. move the Organizer from provisioning to active through Organizer.CompareAndSetStatus.
-
-It SHALL return the created Organizer. Create does not check the owner email against other Organizations: it may be the email of a fan account, an admin or another Organizer's owner. Create does not look for an existing Organizer with the same name.
-
-#### Scenario: Organizer is created
-
-- **WHEN** Create runs with a name and an owner email
-- **THEN** the Organizer is active, linked to a new Organization in which the owner identity holds the owner role
-
-#### Scenario: Same name again
-
-- **WHEN** Create runs twice with the same name and two different short names
-- **THEN** two Organizers exist, each with its own Organization named by its short name
+Create SHALL take a name, a short name and an owner email. It SHALL then first store a new Organizer through Organizer.Create (it starts provisioning), failing with AlreadyExists and doing nothing else when the short name is already used. Create does not check the owner email against other Organizations: it may be the email of a fan account, an admin or another Organizer's owner. Create does not look for an existing Organizer with the same name.
 
 #### Scenario: Short name already used
 
@@ -100,6 +84,27 @@ It SHALL return the created Organizer. Create does not check the owner email aga
 
 - **WHEN** Create runs with an owner email that a fan account already uses
 - **THEN** the Organizer is active, and its Organization holds a separate identity with that email
+
+### Requirement: Create creates, records and completes the Organization
+
+After storing the Organizer, Create SHALL:
+1. create its Organization through Organization.Create; when that fails with AlreadyExists, because an earlier attempt created the Organization but did not record it, resolve it through Organization.GetByName, where NotFound fails with Internal;
+2. record the Organization at once through Organizer.SetProviderOrganizerID;
+3. complete the Organization through Organization.Provision.
+
+#### Scenario: Same name again
+
+- **WHEN** Create runs twice with the same name and two different short names
+- **THEN** two Organizers exist, each with its own Organization named by its short name
+
+### Requirement: Create stores, provisions and activates the Organizer
+
+After storing the new Organizer and completing its Organization, Create SHALL move the Organizer from provisioning to active through Organizer.CompareAndSetStatus. It SHALL return the created Organizer.
+
+#### Scenario: Organizer is created
+
+- **WHEN** Create runs with a name and an owner email
+- **THEN** the Organizer is active, linked to a new Organization in which the owner identity holds the owner role
 
 ### Requirement: A permanent provisioning failure discards the new Organizer
 
