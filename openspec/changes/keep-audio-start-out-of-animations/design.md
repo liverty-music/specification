@@ -59,10 +59,26 @@ When the first tap of a visit falls inside the entrance, the tap follows the art
 
 No preview: a bug fix releases directly, and the preview hostname would not show the cost better than the owner's Chrome does before the release. No approval before archive: no screen changes, no stored data, payments or sign-in.
 
+## Measurements
+
+Taken on 2026-12-30 on the owner's laptop on mains power: Windows Chrome with a new profile for each visit, local builds of the frontend before the change (`489e8753`) and with it (`a930cc95`), RPC and sign-in mocked. Each visit scrolls Welcome and taps 「アーティストをフォローする」. 9 visits of the build before and 8 of the build with the change, in alternating order.
+
+| | Before | With the change |
+|---|---|---|
+| `AudioContext` created | 0.4–0.8 s after the first ghost, inside the entrance | in the tap, before the first ghost |
+| Cost of the creation | 221–339 ms | 198–341 ms |
+| Tap to first ghost, median | 420 ms | 515 ms |
+| Longest frame in the entrance, median | 250 ms | 350 ms (all runs), 200 ms (runs at normal speed) |
+| Sum of the frames over 45 ms in the entrance, median | 751 ms | 1042 ms (all runs), about 810 ms (runs at normal speed) |
+
+The creation no longer stops the entrance. The entrance as a whole is not measurably smoother: long frames with no script of the app remain (see Non-Goals).
+
+In 4 of the 8 visits with the change, and 1 of the 9 before it, the GPU process needed more than 1.2 s of CPU time to compile the same number of shaders (about 0.8–1.2 s in the other visits), and the entrance dropped far more frames. "Runs at normal speed" leaves those 5 visits out. Visits of both builds that compiled at the same speed look alike (for example 66 and 68 frames in one pair, 68 and 67 in the next), so the slow visits are read as load on the laptop. That reading is not proven.
+
 ## Risks / Trade-offs
 
 - The first tap on the app answers about 0.2 s later → once per page load, and no tap after it waits.
 - A first tap on Welcome while the opening film plays stops the film for that moment → accepted; the fan is acting on the page, and the film goes on.
 - A context that runs from the first tap keeps the audio output open on screens without sound → any tap on a bubble does this today; effect on other audio on iOS is not verified (the owner has no iPhone).
 - Safari may not resume a context outside a tap. A tap made while creation is held (decision 2) therefore leaves the context suspended there: the notes and the landing tone stay silent until the fan's next tap that makes a sound, which resumes it. Accepted: resuming inside the held tap would need the context created in it, the stop this change removes. Not verified on a device (the owner has no iPhone).
-- The cost of a context created inside a tap, with the context running, was not measured → measured before and after on the owner's laptop (tasks 1.1 and 1.5).
+- A context created inside a tap costs about as much as one created outside it (Measurements), so the tap answers later by that time.
