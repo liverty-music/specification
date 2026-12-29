@@ -7,12 +7,16 @@ How a backend process that is stuck is found while its health check still answer
 
 ### Requirement: Every long-running process counts its leaked goroutines
 
-Every backend process that serves until it is stopped (the API servers, the workflow worker, the identity service and the process that decodes uploaded images) SHALL count, from its start and at least every 5 minutes, its leaked goroutines: those blocked for good on a channel, a mutex or a condition variable. It SHALL report the count as a metric that names its service and the running instance, 0 included, so that a process that does not count is not taken for one without leaks. No setting SHALL turn this off. Jobs, which end by themselves, do not count.
+Every backend process that serves until it is stopped (the API servers, the workflow worker, the identity service and the process that decodes uploaded images) SHALL count, from its start and at least every 5 minutes, its leaked goroutines: those blocked for good on a channel, a mutex or a condition variable. No setting SHALL turn this off. Jobs, which end by themselves, do not count.
 
 #### Scenario: Profile of a healthy process
 
 - **WHEN** an admin reads the goroutine leak profile of a running process that has no leaked goroutine
 - **THEN** the profile is empty
+
+### Requirement: The leaked goroutine count is reported as a metric, 0 included
+
+Every backend process that serves until it is stopped SHALL report its count of leaked goroutines as a metric that names its service and the running instance, 0 included, so that a process that does not count is not taken for one without leaks. No setting SHALL turn this off.
 
 #### Scenario: Goroutine blocked for good
 

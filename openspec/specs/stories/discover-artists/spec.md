@@ -52,11 +52,7 @@ An artist's images SHALL be checked again by the daily image run once its last c
 - **THEN** its images are first checked once its announcement is handled
 
 ### Requirement: A discovered artist is registered and enriched by search and similar artists
-When ArtistUseCase.Search or ArtistUseCase.ListSimilar finds an artist that was not registered before, the artist SHALL be registered at once and announced as created. Each of them SHALL register it Unverified, so neither returns it on the call that registers it. The announcement SHALL run ArtistUseCase.VerifyMBID and ArtistImageSyncUseCase.SyncArtistImage for it, so that the artist then carries a verified MBID, the catalog's canonical name, whether its activity has ended, and its images. ArtistUseCase.ListTop lists only registered artists and registers none.
-
-#### Scenario: Newly discovered artist
-- **WHEN** a fan searches for a name and a result with no namesake in the catalog was not registered before
-- **THEN** the result is registered Unverified and not returned; after the announcement is handled it is Verified with the catalog's canonical name and activity status and has its images, and the next search for the name returns it
+When ArtistUseCase.Search or ArtistUseCase.ListSimilar finds an artist that was not registered before, the artist SHALL be registered at once and announced as created. Each of them SHALL register it Unverified, so neither returns it on the call that registers it. ArtistUseCase.ListTop lists only registered artists and registers none.
 
 #### Scenario: Already registered artist
 - **WHEN** the similar-artist list names an artist that is already registered
@@ -66,8 +62,15 @@ When ArtistUseCase.Search or ArtistUseCase.ListSimilar finds an artist that was 
 - **WHEN** the similar-artist list names an artist that was not registered before
 - **THEN** it is registered Unverified and not returned, and once its announcement is handled and it is Verified, the next ListSimilar call for the same seed returns it
 
+### Requirement: The created announcement verifies the artist and fetches its images
+The announcement of an artist that ArtistUseCase.Search or ArtistUseCase.ListSimilar registers as created SHALL run ArtistUseCase.VerifyMBID and ArtistImageSyncUseCase.SyncArtistImage for it, so that the artist then carries a verified MBID, the catalog's canonical name, whether its activity has ended, and its images.
+
+#### Scenario: Newly discovered artist
+- **WHEN** a fan searches for a name and a result with no namesake in the catalog was not registered before
+- **THEN** the result is registered Unverified and not returned; after the announcement is handled it is Verified with the catalog's canonical name and activity status and has its images, and the next search for the name returns it
+
 ### Requirement: Discovery offers verified artists whose activity has not ended, and lets a fan choose among their namesakes
-ArtistUseCase.ListTop and ArtistUseCase.ListSimilar SHALL return only artists whose mbid_status is Verified and whose activity_ended is false, and ArtistUseCase.Search SHALL return those and also the Ambiguous artists with recorded namesakes, so every artist a fan follows is one concert search looks for and whose MBID was checked against its namesakes. Following an Ambiguous artist SHALL let the fan choose among its well-known namesakes (ArtistUseCase.ChooseNamesake), and the chosen artist is followed. The admin console's Artist MBIDs screen still lists the Ambiguous artists, so an admin can set an MBID the namesakes do not include with ArtistUseCase.CorrectMBID. ArtistUseCase.VerifyMBID SHALL read an artist's activity status when the artist is registered, and ArtistUseCase.Refresh SHALL read it again at least once every 30 days, whether or not anyone follows it, to keep activity_ended in line with the music catalog. A hiatus is not an ended activity: an artist on hiatus is still offered.
+ArtistUseCase.ListTop and ArtistUseCase.ListSimilar SHALL return only artists whose mbid_status is Verified and whose activity_ended is false, and ArtistUseCase.Search SHALL return those and also the Ambiguous artists with recorded namesakes, so every artist a fan follows is one concert search looks for and whose MBID was checked against its namesakes. A hiatus is not an ended activity: an artist on hiatus is still offered. The next requirement states how a fan chooses among namesakes.
 
 #### Scenario: Dissolved group with upcoming concerts
 - **WHEN** a dissolved group whose activity_ended is true still has an upcoming concert in Japan
@@ -77,13 +80,12 @@ ArtistUseCase.ListTop and ArtistUseCase.ListSimilar SHALL return only artists wh
 - **WHEN** a fan searches for the name of a group whose activity_ended is true
 - **THEN** ArtistUseCase.Search does not return the group
 
-#### Scenario: Group dissolves after it was registered
-- **WHEN** a registered group that nobody follows is marked as dissolved in the catalog
-- **THEN** within 30 days a daily run sets its activity_ended to true, and ArtistUseCase.Search, ArtistUseCase.ListTop and ArtistUseCase.ListSimilar leave it out from then on
-
 #### Scenario: Ended artist found for the first time
 - **WHEN** ArtistUseCase.Search finds an artist not registered before whose activity the catalog marks as ended
 - **THEN** that call does not return it, and after its announcement is handled it is Verified with activity_ended true and still not returned
+
+### Requirement: Following an Ambiguous artist lets the fan choose among its namesakes
+Following an Ambiguous artist SHALL let the fan choose among its well-known namesakes (ArtistUseCase.ChooseNamesake), and the chosen artist is followed. The admin console's Artist MBIDs screen still lists the Ambiguous artists, so an admin can set an MBID the namesakes do not include with ArtistUseCase.CorrectMBID.
 
 #### Scenario: Artist whose MBID is ambiguous
 - **WHEN** a fan searches for a name that two well-known catalog artists share, and the result was not registered before
@@ -92,6 +94,13 @@ ArtistUseCase.ListTop and ArtistUseCase.ListSimilar SHALL return only artists wh
 #### Scenario: Admin resolves an ambiguous artist
 - **WHEN** an admin chooses one of an Ambiguous artist's namesakes on the Artist MBIDs screen
 - **THEN** the artist is Verified with that MBID and the next search for its name returns it
+
+### Requirement: An artist's activity status is kept in line with the music catalog
+ArtistUseCase.VerifyMBID SHALL read an artist's activity status when the artist is registered, and ArtistUseCase.Refresh SHALL read it again at least once every 30 days, whether or not anyone follows it, to keep activity_ended in line with the music catalog.
+
+#### Scenario: Group dissolves after it was registered
+- **WHEN** a registered group that nobody follows is marked as dissolved in the catalog
+- **THEN** within 30 days a daily run sets its activity_ended to true, and ArtistUseCase.Search, ArtistUseCase.ListTop and ArtistUseCase.ListSimilar leave it out from then on
 
 ### Requirement: Similar artists do not wait for another service
 ArtistUseCase.ListSimilar SHALL answer from what ArtistUseCase.ImportSimilar stored, so a fan who opens Discovery or follows an artist there never waits for the listening service, and sees similar artists also while that service is down.

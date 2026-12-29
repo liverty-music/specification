@@ -14,9 +14,9 @@ tf 02 ui Fan_AppShell
 
 ### Requirement: Session Restoration on App Cold Start
 
-The system SHALL transparently restore an authenticated session when the app cold-starts (including PWA relaunch) with a stored user whose access token has expired but whose refresh token is still valid. On boot, the auth service SHALL detect the expired-access-token condition and attempt a silent refresh-token renewal (`signinSilent()`) BEFORE resolving auth readiness, so that route guards and UI never observe a transient signed-out state for a user who can be silently re-authenticated.
+The system SHALL transparently restore an authenticated session when the app cold-starts (including PWA relaunch) with a stored user whose access token has expired but whose refresh token is still valid.
 
-This requirement exists because `oidc-client-ts` `automaticSilentRenew` only schedules renewal for a not-yet-expired access token; when the app starts with an already-expired access token it abandons renewal without consulting the refresh token (oidc-client-ts issue #2012). The boot-time silent renewal closes that gap.
+This requirement exists because `oidc-client-ts` `automaticSilentRenew` only schedules renewal for a not-yet-expired access token; when the app starts with an already-expired access token it abandons renewal without consulting the refresh token (oidc-client-ts issue #2012).
 
 #### Scenario: Reopen after access token expiry with valid refresh token
 
@@ -26,6 +26,12 @@ This requirement exists because `oidc-client-ts` `automaticSilentRenew` only sch
 - **AND** the system SHALL resolve the auth-readiness promise only after the silent renewal attempt settles
 - **AND** the resulting auth state SHALL be authenticated
 - **AND** the UI SHALL NOT render a signed-out state for the elapsed gap
+
+### Requirement: The boot-time silent renewal settles before auth readiness resolves
+
+On boot, the auth service SHALL detect the expired-access-token condition and attempt a silent refresh-token renewal (`signinSilent()`) BEFORE resolving auth readiness, so that route guards and UI never observe a transient signed-out state for a user who can be silently re-authenticated.
+
+The boot-time silent renewal closes the gap that `oidc-client-ts` `automaticSilentRenew` leaves for an already-expired access token.
 
 #### Scenario: Reopen after refresh token has expired
 

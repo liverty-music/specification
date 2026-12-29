@@ -1,0 +1,119 @@
+syntax = "proto3";
+
+// Package liverty_music.rpc.email_verification.v1 provides the fan-facing email
+// verification surface: a fan confirms an email address, their own or one they
+// want to change to, by typing the 6-digit code emailed to it.
+package liverty_music.rpc.email_verification.v1;
+
+import "buf/validate/validate.proto";
+import "liverty_music/entity/v1/email_verification.proto";
+import "liverty_music/entity/v1/entity.proto";
+import "liverty_music/entity/v1/user.proto";
+
+// EmailVerificationService is the signed-in fan's surface for confirming an
+// email address. A User has at most one EmailVerification in progress, so no
+// request names one: every call acts for the signed-in caller, resolved to
+// their stored User.
+service EmailVerificationService {
+  // Create emails a 6-digit code and returns the new EmailVerification. It
+  // replaces the User's earlier one, so only the latest code works.
+  //
+  // Without an email, the code goes to the address of the User's current
+  // EmailVerification, usable or not, or to the User's email when there is
+  // none. With an email, the request also carries the proof of a fresh sign-in,
+  // and the User keeps their email until Confirm; a verified old address is
+  // told that a change was requested. An address another User has is answered
+  // like any other; the email sent to it tells its owner. At most 3 calls are
+  // accepted for one User in any 10 minutes, counting those that failed for
+  // another reason.
+  //
+  // Possible errors:
+  // - INVALID_ARGUMENT: The email is not an email address of at most 165
+  //   characters, or an email is given without an ID token.
+  // - PERMISSION_DENIED: The ID token is not validly signed, was issued to
+  //   another app, names an identity other than the caller's, or shows a
+  //   sign-in older than 5 minutes; nothing is sent.
+  // - NOT_FOUND: No user record exists for the authenticated identity.
+  // - FAILED_PRECONDITION: The address is the User's email and already
+  //   verified.
+  // - RESOURCE_EXHAUSTED: The User made more than 3 calls in the last 10
+  //   minutes.
+  // - UNAVAILABLE: The code could not be stored and sent; a code sent earlier
+  //   still works.
+  // - UNAUTHENTICATED: The request lacks valid authentication credentials.
+  rpc Create(CreateRequest) returns (CreateResponse);
+
+  // Get returns the caller's usable EmailVerification, so the fan app takes up
+  // a verification started earlier or on another device. It sends nothing.
+  //
+  // Possible errors:
+  // - NOT_FOUND: No user record exists for the authenticated identity, or the
+  //   User has no usable EmailVerification: none, one 1 hour old, or one with 5
+  //   attempts.
+  // - UNAUTHENTICATED: The request lacks valid authentication credentials.
+  rpc Get(GetRequest) returns (GetResponse);
+
+  // Confirm checks the code against the caller's EmailVerification. When it is
+  // right, the address becomes the User's verified email and the
+  // EmailVerification ends.
+  //
+  // Possible errors:
+  // - INVALID_ARGUMENT: The code is not exactly 6 digits, which counts no
+  //   attempt, or it is wrong, which counts one.
+  // - FAILED_PRECONDITION: The caller has no usable EmailVerification.
+  // - RESOURCE_EXHAUSTED: 5 codes were already tried.
+  // - ALREADY_EXISTS: Another User has the address; nothing changes.
+  // - NOT_FOUND: No user record exists for the authenticated identity.
+  // - UNAVAILABLE: The change of the email could not be recorded; nothing
+  //   changes.
+  // - UNAUTHENTICATED: The request lacks valid authentication credentials.
+  rpc Confirm(ConfirmRequest) returns (ConfirmResponse);
+}
+
+// CreateRequest asks for a code. It names no User; the caller is taken from the
+// sign-in.
+message CreateRequest {
+  option (buf.validate.message).cel = {
+    id: "create.id_token_with_email"
+    message: "an email needs the ID token of a fresh sign-in"
+    expression: "!has(this.email) || has(this.id_token)"
+  };
+
+  // The address to change to. Unset sends another code without changing the
+  // address the code goes to.
+  optional entity.v1.Email email = 1;
+
+  // The ID token the identity provider issued to the fan app for a sign-in the
+  // caller made within the last 5 minutes. Required with an email. It is a
+  // credential and must not be logged.
+  optional string id_token = 2 [(buf.validate.field).string.min_len = 1];
+}
+
+// CreateResponse returns the EmailVerification the code was sent for.
+message CreateResponse {
+  // The new EmailVerification.
+  entity.v1.EmailVerification email_verification = 1 [(buf.validate.field).required = true];
+}
+
+// GetRequest reads the caller's EmailVerification. It names no User; the caller
+// is taken from the sign-in.
+message GetRequest {}
+
+// GetResponse returns the caller's EmailVerification.
+message GetResponse {
+  // The caller's usable EmailVerification.
+  entity.v1.EmailVerification email_verification = 1 [(buf.validate.field).required = true];
+}
+
+// ConfirmRequest carries the code the fan typed. It names no User; the caller
+// is taken from the sign-in.
+message ConfirmRequest {
+  // Required. The code from the email. It must not be logged.
+  entity.v1.EmailVerification.Code code = 1 [(buf.validate.field).required = true];
+}
+
+// ConfirmResponse returns the User whose email is now verified.
+message ConfirmResponse {
+  // The User with the confirmed address as their verified email.
+  entity.v1.User user = 1 [(buf.validate.field).required = true];
+}

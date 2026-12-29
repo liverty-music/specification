@@ -8,17 +8,7 @@ The organizer-facing Organizer service boundary: how a member's sign-in is turne
 
 ### Requirement: The caller's Organization comes from their organizer-console sign-in
 
-Every request SHALL carry a valid sign-in, or fail with Unauthenticated. The sign-in SHALL be issued for the organizer console, or the request fails with PermissionDenied. The caller's Organization SHALL be the single Organization in which the sign-in grants the member any organizer-console role; any role is enough. A sign-in that grants roles in no Organization, or in more than one, SHALL fail with PermissionDenied. These checks come before the request's fields are validated, and a request that fails them has no effect.
-
-#### Scenario: Not signed in
-
-- **WHEN** a request has no valid sign-in
-- **THEN** it fails with Unauthenticated
-
-#### Scenario: Sign-in for another application
-
-- **WHEN** the sign-in was not issued for the organizer console
-- **THEN** it fails with PermissionDenied
+The caller's Organization SHALL be the single Organization in which the sign-in grants the member any organizer-console role; any role is enough. A sign-in that grants roles in no Organization, or in more than one, SHALL fail with PermissionDenied.
 
 #### Scenario: No role in any Organization
 
@@ -28,6 +18,20 @@ Every request SHALL carry a valid sign-in, or fail with Unauthenticated. The sig
 #### Scenario: Roles in several Organizations
 
 - **WHEN** the sign-in grants organizer-console roles in two Organizations
+- **THEN** it fails with PermissionDenied
+
+### Requirement: Every request carries an organizer-console sign-in
+
+Every request SHALL carry a valid sign-in, or fail with Unauthenticated. The sign-in SHALL be issued for the organizer console, or the request fails with PermissionDenied. These checks and the check of the caller's Organization come before the request's fields are validated, and a request that fails them has no effect.
+
+#### Scenario: Not signed in
+
+- **WHEN** a request has no valid sign-in
+- **THEN** it fails with Unauthenticated
+
+#### Scenario: Sign-in for another application
+
+- **WHEN** the sign-in was not issued for the organizer console
 - **THEN** it fails with PermissionDenied
 
 ### Requirement: Only the caller's own active Organizer is served
@@ -60,7 +64,7 @@ Get SHALL take no input and SHALL return the caller's own Organizer's id and nam
 
 ### Requirement: SendSignInLinks needs no sign-in and reveals nothing
 
-SendSignInLinks SHALL be callable without a sign-in. It SHALL take an email address, fail with InvalidArgument when it is missing or not an email address, and run OrganizerUseCase.SendSignInLinks with it, identifying the client for the per-client limit by its network address. It SHALL answer with an empty success whenever the usecase succeeds, whether or not any Organizer has the address, and SHALL return ResourceExhausted unchanged. It is the only call of the organizer Organizer service that needs no sign-in.
+SendSignInLinks SHALL be callable without a sign-in. It is the only call of the organizer Organizer service that needs no sign-in. It SHALL answer with an empty success whenever the usecase succeeds, whether or not any Organizer has the address.
 
 #### Scenario: Owner asks for sign-in links
 
@@ -71,6 +75,10 @@ SendSignInLinks SHALL be callable without a sign-in. It SHALL take an email addr
 
 - **WHEN** SendSignInLinks is called for an address that owns no Organizer
 - **THEN** it succeeds with the same empty response
+
+### Requirement: SendSignInLinks takes an email address and is limited per client
+
+SendSignInLinks SHALL take an email address, fail with InvalidArgument when it is missing or not an email address, and run OrganizerUseCase.SendSignInLinks with it, identifying the client for the per-client limit by its network address. It SHALL return ResourceExhausted unchanged.
 
 #### Scenario: Malformed address
 

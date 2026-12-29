@@ -52,9 +52,17 @@ Fans SHALL be able to enter, win and receive tickets for an Organizer's lottery 
 - **WHEN** an Organizer whose payout account is Pending runs a lottery and a fan's entry wins
 - **THEN** the fan is charged and holds Issued Tickets, while the Organizer's payout stays Held until the account is Active
 
+### Requirement: A fan enters the lottery while its window is open
+
+After an Organizer stocks a SeatType for a published event with TicketStockUseCase.Create and creates a Lottery TicketSale naming the event with TicketSaleUseCase.Create, a fan SHALL be able to authorize their card for a ticket count of that TicketStock with LotteryEntryUseCase.AuthorizeCard, complete card authentication and confirm the entry with LotteryEntryUseCase.Confirm while the window is open.
+
+#### Scenario: Entering during the window
+- **WHEN** the window of a Lottery TicketSale is open and a fan authorizes their card for 2 tickets of its TicketStock, completes card authentication and confirms the entry
+- **THEN** the entry is confirmed
+
 ### Requirement: A winning fan receives tickets
 
-After an Organizer stocks a SeatType for a published event with TicketStockUseCase.Create and creates a Lottery TicketSale naming the event with TicketSaleUseCase.Create, a fan SHALL be able to authorize their card for a ticket count of that TicketStock with LotteryEntryUseCase.AuthorizeCard, complete card authentication and confirm the entry with LotteryEntryUseCase.Confirm while the window is open. After the window closes, the platform SHALL draw the sale and tell each fan the result. When the fan's entry wins, the fan SHALL be charged, receive the confirmation email and a push notification saying the entry won, find the entry Won with LotteryEntryUseCase.ListByTicketSale and find its Tickets with TicketUseCase.List.
+After the window of a Lottery TicketSale closes, the platform SHALL draw the sale and tell each fan the result. When the fan's entry wins, the fan SHALL be charged, receive the confirmation email and a push notification saying the entry won, find the entry Won with LotteryEntryUseCase.ListByTicketSale and find its Tickets with TicketUseCase.List.
 
 #### Scenario: Demand within quantity
 - **WHEN** a fan enters 2 tickets for a TicketStock of 100 tickets whose SeatType is priced 8000 yen, and the window closes with fewer than 100 tickets requested
@@ -144,7 +152,7 @@ When a fan's lottery entry is made, TicketJourneyUseCase.MarkApplied SHALL recor
 
 ### Requirement: A cancelled concert charges no lottery fan
 
-When a member cancels (中止) an Event, no further charge SHALL be made for its lottery and no fan who has not been charged SHALL receive Tickets for it. Each Entered entry of the Event SHALL become Lost, its card authorization SHALL be released and its fan SHALL be told by email and push that the concert is cancelled and that nothing is charged, without waiting for the sale's window to close. A Won entry whose charge is still to be attempted SHALL end the same way at that attempt. A charge that had already gone through SHALL NOT be undone by ending the entry: its Order becomes Paid and is refunded with the Event's other Paid Orders. No new entry for the Event SHALL be accepted. The other dates of the same sale SHALL carry on.
+When a member cancels (中止) an Event, no further charge SHALL be made for its lottery and no fan who has not been charged SHALL receive Tickets for it. Each Entered entry of the Event SHALL become Lost, its card authorization SHALL be released and its fan SHALL be told by email and push that the concert is cancelled and that nothing is charged, without waiting for the sale's window to close. A Won entry whose charge is still to be attempted SHALL end the same way at that attempt.
 
 #### Scenario: Cancelled during the window
 - **WHEN** a member cancels an Event whose lottery window is open, with two fans Entered
@@ -154,9 +162,25 @@ When a member cancels (中止) an Event, no further charge SHALL be made for its
 - **WHEN** a draw records a fan's entry Won and the member cancels the Event before the charge
 - **THEN** nothing is charged, the entry is Lost, its card authorization is released and the fan is told the concert is cancelled
 
+### Requirement: A charge that already went through is refunded, not undone
+
+When a member cancels (中止) an Event, a charge that had already gone through SHALL NOT be undone by ending the entry: its Order becomes Paid and is refunded with the Event's other Paid Orders.
+
+#### Scenario: Charged before the cancellation
+- **WHEN** a fan's lottery charge has gone through before the member cancels the Event
+- **THEN** ending the entry does not undo the charge, and the Order becomes Paid and is refunded with the Event's other Paid Orders
+
+### Requirement: A cancelled Event accepts no new lottery entry
+
+When a member cancels (中止) an Event, no new entry for the Event SHALL be accepted.
+
 #### Scenario: Entering after the cancellation
 - **WHEN** a fan with the entry screen still open tries to enter after the Event was cancelled
 - **THEN** the entry is refused, no entry is made and nothing stays held on the card
+
+### Requirement: The other dates of the sale carry on
+
+When a member cancels (中止) an Event, the other dates of the same sale SHALL carry on.
 
 #### Scenario: Another date of the sale
 - **WHEN** a sale names two Events, and a member cancels one while fans are Entered for both

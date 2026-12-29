@@ -14,7 +14,7 @@ in-cluster-only network exposure invariant.
 
 ### Requirement: Pre-Access-Token Webhook Endpoint
 
-The backend SHALL expose an HTTP endpoint at `POST /pre-access-token` that Zitadel invokes as an Actions v2 Target to inject custom claims into outgoing access tokens before they are signed. The endpoint SHALL authenticate incoming requests by validating the `PAYLOAD_TYPE_JWT` body as a JWT signed by the configured Zitadel instance, using the same JWKS endpoint that the existing backend JWT validator trusts; signature verification is the sole authenticity check, and the validator SHALL NOT enforce `iss` or `aud` claims because Zitadel v4 webhook JWTs do not populate them.
+The backend SHALL expose an HTTP endpoint at `POST /pre-access-token` that Zitadel invokes as an Actions v2 Target to inject custom claims into outgoing access tokens before they are signed.
 
 #### Scenario: Valid webhook request receives claim injection response
 
@@ -29,6 +29,10 @@ The backend SHALL expose an HTTP endpoint at `POST /pre-access-token` that Zitad
 - **WHEN** the webhook payload describes a machine user (no `user.human.email`)
 - **THEN** the endpoint SHALL return HTTP 200
 - **AND** the response SHALL omit the `email` entry from `append_claims`
+
+### Requirement: The signature is the pre-access-token webhook's sole authenticity check
+
+The endpoint SHALL authenticate incoming requests by validating the `PAYLOAD_TYPE_JWT` body as a JWT signed by the configured Zitadel instance, using the same JWKS endpoint that the existing backend JWT validator trusts; signature verification is the sole authenticity check, and the validator SHALL NOT enforce `iss` or `aud` claims because Zitadel v4 webhook JWTs do not populate them.
 
 #### Scenario: Request with valid JWT signature is accepted
 

@@ -8,7 +8,7 @@ Stores one or more Concerts under Series that already exist, adding each as a ne
 
 ### Requirement: Create merges into an existing slot
 
-Create SHALL store each Concert in the Event it names, or else in the Event at its Venue and date that has its start time, as its own or its EventDraft's (two unknown ones are the same), or else in a new Event. An existing Event SHALL keep its id and EventDraft and gain the Concert's performers; in the catalog, only its unknown start and open time SHALL be filled, a known time never overwritten. When that Event is PUBLISHED or CANCELLED, Create SHALL instead fail with Unavailable and store nothing. Concerts in one call that share a slot SHALL be stored once.
+Create SHALL store each Concert in the Event it names, or else in the Event at its Venue and date that has its start time, as its own or its EventDraft's (two unknown ones are the same), or else in a new Event. An existing Event that is not PUBLISHED or CANCELLED SHALL keep its id and EventDraft and gain the Concert's performers; in the catalog, only its unknown start and open time SHALL be filled, a known time never overwritten. Concerts in one call that share a slot SHALL be stored once.
 
 #### Scenario: New slot
 
@@ -38,6 +38,10 @@ Create SHALL store each Concert in the Event it names, or else in the Event at i
 
 - **WHEN** an Event exists at V on 2026-06-01 at 13:00 and a Concert starting at 18:00 is created there
 - **THEN** a second Event starting at 18:00 is stored
+
+### Requirement: Create refuses a concert for a published or cancelled event
+
+When the existing Event that Create would store a Concert in is PUBLISHED or CANCELLED, Create SHALL instead fail with Unavailable and store nothing.
 
 #### Scenario: Slot held by a first-party event
 
@@ -77,7 +81,7 @@ Create SHALL store all given Concerts and their performers together or none of t
 
 ### Requirement: New concerts are announced per artist and series
 
-For each Series and each Artist newly listed by this call at one or more Events of that Series, Create SHALL announce the new concerts as created (Concert.Created) once, carrying those Concerts: the Events new in the catalog, and the existing Events to which the Artist was newly added. Each announcement SHALL be made together with the change: all are stored or none is. An Artist already performing at every returned Event of the Series SHALL NOT be announced for it, and a call that returns no Event id SHALL announce nothing. When one cannot be recorded, Create SHALL fail with Unavailable and store nothing.
+For each Series and each Artist newly listed by this call at one or more Events of that Series, Create SHALL announce the new concerts as created (Concert.Created) once, carrying those Concerts: the Events new in the catalog, and the existing Events to which the Artist was newly added. An Artist already performing at every returned Event of the Series SHALL NOT be announced for it, and a call that returns no Event id SHALL announce nothing.
 
 #### Scenario: Three new events of one tour
 
@@ -93,6 +97,10 @@ For each Series and each Artist newly listed by this call at one or more Events 
 
 - **WHEN** the same Concert with the same performer is created twice
 - **THEN** the second Create announces nothing
+
+### Requirement: New-concert announcements are stored together with the concerts
+
+Each announcement of new concerts that Create makes (Concert.Created) SHALL be made together with the change: all are stored or none is. When one cannot be recorded, Create SHALL fail with Unavailable and store nothing.
 
 #### Scenario: Announcement cannot be recorded
 

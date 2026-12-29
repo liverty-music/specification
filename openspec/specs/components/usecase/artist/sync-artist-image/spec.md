@@ -18,7 +18,7 @@ ArtistImageSyncUseCase.SyncArtistImage SHALL fail with the error of Artist.Resol
 - **THEN** SyncArtistImage fails with NotFound
 
 ### Requirement: SyncArtistImage runs when an artist is newly registered
-When an artist-created announcement is made, SyncArtistImage SHALL run for the announced artist id and MBID. A run that fails for the announced artist is tried again, or reported for an admin, as event-delivery "A delivery that fails for the moment is delivered again" says.
+When an artist-created announcement is made, SyncArtistImage SHALL run for the announced artist id and MBID. A run that fails for the announced artist is tried again, or reported for an admin, as event-delivery "A delivery that fails for the moment is delivered again" and "A delivery that fails for good is reported and kept" say.
 
 #### Scenario: Artist announced
 - **WHEN** an artist-created announcement is made for an artist

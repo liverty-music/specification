@@ -16,7 +16,7 @@ tf 04 evt Concert_Created
 
 ### Requirement: A found concert is published or held for review
 
-When ConcertUseCase.SearchNewConcerts finds new concerts for an Artist, it SHALL start ConcertCreationUseCase.CreateFromDiscovered, so that each new concert at a resolvable venue with a free slot becomes a Concert in the catalog, a concert that shares another Artist's discovered Event at the same start time and listed venue name joins it as a performer, and each concert at an unresolvable venue, or beside another Concert at the Venue or of the Artist on that date that the same search did not list too, becomes a ConcertCandidate. A listing an admin already settled is skipped.
+When ConcertUseCase.SearchNewConcerts finds new concerts for an Artist, it SHALL start ConcertCreationUseCase.CreateFromDiscovered, so that each new concert at a resolvable venue with a free slot becomes a Concert in the catalog, and each concert at an unresolvable venue, or beside another Concert at the Venue or of the Artist on that date that the same search did not list too, becomes a ConcertCandidate. A listing an admin already settled is skipped.
 
 #### Scenario: New tour announced
 
@@ -27,6 +27,15 @@ When ConcertUseCase.SearchNewConcerts finds new concerts for an Artist, it SHALL
 
 - **WHEN** a found concert's venue cannot be resolved
 - **THEN** it is a ConcertCandidate and not a Concert
+
+### Requirement: A concert sharing another Artist's discovered Event joins it
+
+When ConcertUseCase.SearchNewConcerts finds new concerts for an Artist, it SHALL start ConcertCreationUseCase.CreateFromDiscovered, so that a concert that shares another Artist's discovered Event at the same start time and listed venue name joins it as a performer. A listing an admin already settled is skipped.
+
+#### Scenario: Shared discovered Event
+
+- **WHEN** a search finds a concert that shares another Artist's discovered Event at the same start time and listed venue name
+- **THEN** the Artist joins that Event as a performer
 
 ### Requirement: Rediscovery changes nothing
 

@@ -7,7 +7,7 @@ TicketSaleReminderUseCase.ScanDueReminders runs every 15 minutes. For each Ticke
 
 ### Requirement: Runs every 15 minutes over sales with a pending milestone
 
-ScanDueReminders SHALL run every 15 minutes, which is shorter than the tightest reminder lead (30 minutes before a first-come sale opens). Each run SHALL evaluate the sales returned by TicketSale.ListWithPendingMilestones with a lookahead of 7 days and a lookback of 2 hours, discovered sales and an Organizer's sales alike, and SHALL return the number of reminders it requested. When listing the sales fails, the run SHALL fail; when evaluating one sale fails, that sale SHALL be skipped and the others evaluated.
+ScanDueReminders SHALL run every 15 minutes, which is shorter than the tightest reminder lead (30 minutes before a first-come sale opens). Each run SHALL evaluate the sales returned by TicketSale.ListWithPendingMilestones with a lookahead of 7 days and a lookback of 2 hours, discovered sales and an Organizer's sales alike, and SHALL return the number of reminders it requested.
 
 #### Scenario: Scan cadence
 - **WHEN** 15 minutes have passed since the last run
@@ -20,6 +20,10 @@ ScanDueReminders SHALL run every 15 minutes, which is shorter than the tightest 
 #### Scenario: Organizer's sale is evaluated
 - **WHEN** an Organizer's lottery of a Published Series opens in 3 days
 - **THEN** the sale is evaluated on every run from now on, like a discovered sale
+
+### Requirement: A sale that cannot be evaluated does not stop the others
+
+When listing the sales with a pending milestone fails, the run of ScanDueReminders SHALL fail; when evaluating one sale fails, that sale SHALL be skipped and the others evaluated.
 
 #### Scenario: One sale fails
 - **WHEN** the audience of one sale cannot be read
@@ -66,7 +70,7 @@ ScanDueReminders SHALL NOT send a reminder in the fan's quiet window, 22:00 to 0
 
 ### Requirement: A reminder's message names the sale and the tour
 
-Each reminder's message SHALL be the one the Notification entity renders for a sales_reminder of the sale, the stage and the fan's linked event, in the fan's preferred language: it names the stage, the start or end time, the artist alone as its title and the series title on its last line. The same message SHALL be used for a discovered sale and for an Organizer's sale. The link SHALL be the one the Notification entity renders for the fan's linked event, as returned by TicketJourney.ListUserIDsTrackingSeries or TicketJourney.ListUserIDsTrackingEvents: the concert page when the event's Series is first-party, and the event's entry on the timetable when it is a discovered concert, which has no concert page.
+Each reminder's message SHALL be the one the Notification entity renders for a sales_reminder of the sale, the stage and the fan's linked event, in the fan's preferred language: it names the stage, the start or end time, the artist alone as its title and the series title on its last line. The same message SHALL be used for a discovered sale and for an Organizer's sale.
 
 #### Scenario: Lottery closing in Japanese
 - **WHEN** an `APPLY_CLOSE_24H` reminder is built in Japanese for the series King Gnu 10th Anniversary Opening Live “KICKOFF” by King Gnu, whose lottery closes on 22 October 23:59 Asia/Tokyo
@@ -75,6 +79,10 @@ Each reminder's message SHALL be the one the Notification entity renders for a s
 #### Scenario: Deferred close reminder keeps the absolute deadline
 - **WHEN** an `APPLY_CLOSE_24H` reminder is deferred to 08:00 on the closing day
 - **THEN** its body still states the end time, and nothing in it says how many hours are left
+
+### Requirement: A reminder links to the fan's linked event
+
+The link of each reminder SHALL be the one the Notification entity renders for the fan's linked event, as returned by TicketJourney.ListUserIDsTrackingSeries or TicketJourney.ListUserIDsTrackingEvents: the concert page when the event's Series is first-party, and the event's entry on the timetable when it is a discovered concert, which has no concert page.
 
 #### Scenario: Link to the tracked event
 - **WHEN** a fan's linked event in the series is its 1 November event
@@ -90,25 +98,9 @@ For each fan and each stage that applies to the sale, ScanDueReminders SHALL req
 
 The due time of a stage SHALL be its anchor. For a discovered sale, a stage whose anchor is earlier than the sale's find time SHALL NOT be requested.
 
-A stage expires as follows:
-
-| stage | method | expires at |
-|---|---|---|
-| `APPLY_OPEN` | FirstCome | the start time |
-| `APPLY_OPEN` | Lottery | the end time |
-| `APPLY_CLOSE_24H` | Lottery | the end time |
-
-A fan who joins the stage's audience after a stage's due time but before it expires SHALL still be reminded of it on the next run while the sale is listed. A fan who joins it after a stage has expired SHALL NOT be reminded of it.
-
-When the sent stages cannot be read, ScanDueReminders SHALL request the due reminders anyway and rely on DeliverReminder not to repeat a sent one. A request that cannot be queued SHALL be skipped and retried by a later run.
-
 #### Scenario: First-come sale about to open
 - **WHEN** a FirstCome sale opens at 19:00 and the time is 18:30
 - **THEN** an `APPLY_OPEN` reminder is requested for each tracking fan
-
-#### Scenario: First-come sale already open
-- **WHEN** a fan starts tracking at 19:05 a FirstCome sale that opened at 19:00
-- **THEN** no `APPLY_OPEN` reminder is requested for that fan
 
 #### Scenario: Lottery opens
 - **WHEN** a Lottery sale's start time has just passed and `APPLY_OPEN` was not sent to a tracking fan
@@ -122,6 +114,22 @@ When the sent stages cannot be read, ScanDueReminders SHALL request the due remi
 - **WHEN** a discovered Lottery sale is discovered at 12:00 on the day its application opened at 10:00
 - **THEN** no `APPLY_OPEN` reminder is ever requested for it
 
+### Requirement: A fan who joins late is reminded until the stage expires
+
+A stage expires as follows:
+
+| stage | method | expires at |
+|---|---|---|
+| `APPLY_OPEN` | FirstCome | the start time |
+| `APPLY_OPEN` | Lottery | the end time |
+| `APPLY_CLOSE_24H` | Lottery | the end time |
+
+A fan who joins the stage's audience after a stage's due time but before it expires SHALL still be reminded of it on the next run while the sale is listed. A fan who joins it after a stage has expired SHALL NOT be reminded of it.
+
+#### Scenario: First-come sale already open
+- **WHEN** a fan starts tracking at 19:05 a FirstCome sale that opened at 19:00
+- **THEN** no `APPLY_OPEN` reminder is requested for that fan
+
 #### Scenario: Organizer's sale created after it opened
 - **WHEN** an Organizer creates a Lottery sale at 12:00 whose start time was 10:00 the same day and whose end time is 5 days later
 - **THEN** an `APPLY_OPEN` reminder is requested for each tracking fan on the next run
@@ -130,9 +138,17 @@ When the sent stages cannot be read, ScanDueReminders SHALL request the due remi
 - **WHEN** a fan starts tracking after a Lottery sale's end time and `APPLY_OPEN` was never sent to that fan
 - **THEN** no `APPLY_OPEN` reminder is requested for that fan
 
+### Requirement: A reminder is not lost when a read or a request fails
+
+When the sent stages cannot be read with TicketSaleReminder.ListSentStages, ScanDueReminders SHALL request the due reminders anyway and rely on DeliverReminder not to repeat a sent one. A request that cannot be queued SHALL be skipped and retried by a later run.
+
+#### Scenario: Reminder request cannot be queued
+- **WHEN** the request for a fan's due `APPLY_OPEN` reminder cannot be queued
+- **THEN** the request is skipped and retried by a later run
+
 ### Requirement: The audience is the fans tracking the sale
 
-For each stage of a sale ScanDueReminders SHALL consider exactly the fans returned by TicketJourney.ListUserIDsTrackingEvents for the events the sale names. For a series-wide discovered sale it SHALL consider exactly the fans returned by TicketJourney.ListUserIDsTrackingSeries for the sale's series, and for a sale that names no event and is not series-wide it SHALL consider nobody. Each fan comes with their linked event, and nobody else is considered. A fan whose profile cannot be read SHALL be skipped.
+For each stage of a sale ScanDueReminders SHALL consider exactly the fans returned by TicketJourney.ListUserIDsTrackingEvents for the events the sale names. For a series-wide discovered sale it SHALL consider exactly the fans returned by TicketJourney.ListUserIDsTrackingSeries for the sale's series, and for a sale that names no event and is not series-wide it SHALL consider nobody. Each fan comes with their linked event, and nobody else is considered.
 
 #### Scenario: Tracking fan
 - **WHEN** a discovered sale is series-wide, ListUserIDsTrackingSeries returns a fan for the sale's series and the `APPLY_OPEN` stage is due
@@ -153,3 +169,11 @@ For each stage of a sale ScanDueReminders SHALL consider exactly the fans return
 #### Scenario: Fan no longer listed
 - **WHEN** a fan was listed on an earlier run but the list of fans for the sale no longer returns them when a lottery's closing reminder becomes due
 - **THEN** no `APPLY_CLOSE_24H` reminder is requested for that fan
+
+### Requirement: A fan with an unreadable profile gets no reminder request
+
+A fan whose profile cannot be read SHALL be skipped by ScanDueReminders.
+
+#### Scenario: Reminder audience profile unreadable
+- **WHEN** the profile of a fan listed for a sale cannot be read while a stage is due
+- **THEN** that fan is skipped

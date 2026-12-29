@@ -1,0 +1,20 @@
+## MODIFIED Requirements
+
+### Requirement: Each recovery request sends one registration link
+
+SendPasskeyRecoveryLink SHALL run when UserUseCase.RequestPasskeyRecovery starts it, with the User whose address was given. It SHALL read the User with User.Get and send the link with User.SendPasskeyRegistrationLink. When User.Get or User.SendPasskeyRegistrationLink fails with NotFound, or User.SendPasskeyRegistrationLink fails with FailedPrecondition, it SHALL log the outcome and finish without sending.
+
+#### Scenario: Fan with a verified address
+
+- **WHEN** RequestPasskeyRecovery starts SendPasskeyRecoveryLink for a User whose email is verified
+- **THEN** the User receives one email with a passkey registration link
+
+#### Scenario: Unverified address
+
+- **WHEN** User.SendPasskeyRegistrationLink fails with FailedPrecondition
+- **THEN** no email is sent, the outcome is logged and the request is finished
+
+#### Scenario: Account deleted since the request
+
+- **WHEN** User.Get fails with NotFound
+- **THEN** no email is sent and the request is finished

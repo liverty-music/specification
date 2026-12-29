@@ -32,7 +32,18 @@ This scenario bounds only the VAPID-key `fetch()`; it does not change how the Se
 
 ### Requirement: Service Worker renews the subscription on pushsubscriptionchange
 
-The Service Worker SHALL handle the `pushsubscriptionchange` event. When the push service rotates or expires the subscription, the Service Worker SHALL obtain a new subscription using the configured VAPID application server key, without any user interaction and without the app UI being open, and SHALL tell any open app window that the subscription changed. The Service Worker cannot act for the signed-in fan, so the new subscription SHALL be registered with the server by an open app window at once, or otherwise the next time the app opens (see the app shell), so that browser-initiated subscription churn does not silently end delivery.
+The Service Worker SHALL handle the `pushsubscriptionchange` event. When the push service rotates or expires the subscription, the Service Worker SHALL obtain a new subscription using the configured VAPID application server key, without any user interaction and without the app UI being open, and SHALL tell any open app window that the subscription changed.
+
+#### Scenario: Renewal cannot obtain a new subscription
+
+- **WHEN** the Service Worker handles `pushsubscriptionchange`
+- **AND** a new subscription cannot be obtained (e.g., permission was revoked)
+- **THEN** the Service Worker SHALL NOT crash the event
+- **AND** the stale endpoint SHALL NOT remain registered as if active
+
+### Requirement: An app window registers the renewed subscription with the server
+
+The Service Worker cannot act for the signed-in fan, so the new subscription it obtains on `pushsubscriptionchange` SHALL be registered with the server by an open app window at once, or otherwise the next time the app opens (see the app shell), so that browser-initiated subscription churn does not silently end delivery.
 
 #### Scenario: Browser rotates the subscription
 
@@ -41,13 +52,6 @@ The Service Worker SHALL handle the `pushsubscriptionchange` event. When the pus
 - **THEN** the Service Worker SHALL subscribe to the push service for the new subscription
 - **AND** the new subscription SHALL be registered with the server by an open app window, or when the app next opens
 - **AND** the user SHALL continue to receive push notifications without re-enabling them
-
-#### Scenario: Renewal cannot obtain a new subscription
-
-- **WHEN** the Service Worker handles `pushsubscriptionchange`
-- **AND** a new subscription cannot be obtained (e.g., permission was revoked)
-- **THEN** the Service Worker SHALL NOT crash the event
-- **AND** the stale endpoint SHALL NOT remain registered as if active
 
 ### Requirement: The app registers its service worker via the platform's PWA registration mechanism
 
@@ -147,3 +151,26 @@ The code the service worker caches ahead of use SHALL contain no module of the a
 #### Scenario: The fan app is built
 - **WHEN** a production build of the fan app is made
 - **THEN** no chunk its service worker caches ahead of use holds a module of the admin or organizer console
+
+### Requirement: The app starts with the configuration of its own build
+A page SHALL NOT start with a configuration that the service worker kept for another build while the network answers. When the network fails, the app SHALL start with the configuration last read, so that it still opens without a connection after the worker was updated.
+
+#### Scenario: First start after a release
+- **WHEN** a page of a new release loads while the service worker of the previous release is still in control
+- **THEN** the page reads the configuration from the network
+
+#### Scenario: Without a connection after an update
+- **WHEN** the service worker keeps only the configuration an earlier build read, and the fan opens the app without a connection
+- **THEN** the app starts with that configuration
+
+### Requirement: The service worker stores the files of its own release only
+
+Every file the service worker stores ahead of use, the page it answers with offline included, SHALL be the one its own release built, also when it is installed while servers of two releases answer side by side.
+
+#### Scenario: Installed while a release rolls out
+- **WHEN** the service worker is installed while servers of the previous and of the new release both answer
+- **THEN** every script and stylesheet that its offline page names is among the files it stored
+
+#### Scenario: Offline start after such an installation
+- **WHEN** a fan whose service worker was installed during a rollout opens the app without a connection, and the browser's own cache is empty
+- **THEN** the app starts

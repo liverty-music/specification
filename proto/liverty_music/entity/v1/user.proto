@@ -117,6 +117,13 @@ message User {
   // Absent when not set.
   TimeZone time_zone = 14 [(google.api.field_behavior) = OPTIONAL];
 
+  // Whether the User confirmed the email with the code of an EmailVerification.
+  // A new User's email is not verified, and a verified one stays so until the
+  // email changes. What the identity provider says about the address does not
+  // count. A payment starts only for a User whose email is verified.
+  // Server-owned.
+  bool email_verified = 15 [(google.api.field_behavior) = OUTPUT_ONLY];
+
   // Field 9 was the 本人確認 details as one value, replaced by full_name and
   // phone_number. Field 4 was the identity provider's id under its former name,
   // replaced by provider_user_id. Field 8 was a verification level that was

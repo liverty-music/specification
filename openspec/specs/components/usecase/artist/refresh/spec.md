@@ -33,7 +33,7 @@ Note over UC: stop after 3 consecutive failed artists
 ## Requirements
 
 ### Requirement: Refresh adopts the catalog's name and activity status
-ArtistUseCase.Refresh SHALL take an artist id, MBID and the artist's current name and look the MBID up with Artist.GetArtist. When the catalog's name is not empty and differs from the current name, it SHALL set it with Artist.UpdateName; when the catalog's name is empty or equal to the current name, the name SHALL not change. It SHALL then set the artist's activity_ended to the returned activity status with Artist.UpdateActivityEnded. When Artist.GetArtist fails with NotFound (the catalog has no artist for the MBID), Refresh SHALL change nothing and succeed.
+ArtistUseCase.Refresh SHALL take an artist id, MBID and the artist's current name and look the MBID up with Artist.GetArtist. When the catalog's name is not empty and differs from the current name, it SHALL set it with Artist.UpdateName; when the catalog's name is empty or equal to the current name, the name SHALL not change. It SHALL then set the artist's activity_ended to the returned activity status with Artist.UpdateActivityEnded.
 
 #### Scenario: Catalog name differs
 - **WHEN** the current name is "the band" and the catalog's name is "The Band"
@@ -54,6 +54,9 @@ ArtistUseCase.Refresh SHALL take an artist id, MBID and the artist's current nam
 #### Scenario: Catalog no longer marks the activity as ended
 - **WHEN** the artist's activity_ended is true and Artist.GetArtist returns activity ended false
 - **THEN** the artist's activity_ended becomes false
+
+### Requirement: Refresh changes nothing for an MBID the catalog does not know
+When Artist.GetArtist fails with NotFound (the catalog has no artist for the MBID), ArtistUseCase.Refresh SHALL change nothing and succeed.
 
 #### Scenario: MBID unknown to the catalog
 - **WHEN** Artist.GetArtist fails with NotFound

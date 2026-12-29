@@ -7,7 +7,7 @@ OrganizerUseCase.ResolveCaller turns the Organization a member signed in to the 
 
 ### Requirement: Only an active Organizer is resolved
 
-ResolveCaller SHALL read the Organizer linked to the Organization (Organizer.GetByProviderOrganizerID) and return it when it is active. When no Organizer is linked to the Organization, or the Organizer is in any status other than active and deactivated, such as provisioning, ResolveCaller SHALL fail with PermissionDenied without revealing whether an Organizer exists. When the Organizer is deactivated, ResolveCaller SHALL fail with FailedPrecondition and may say that the Organizer is deactivated, since it is the caller's own. Any other failure to read the Organizer SHALL be returned unchanged.
+ResolveCaller SHALL read the Organizer linked to the Organization (Organizer.GetByProviderOrganizerID) and return it when it is active. When no Organizer is linked to the Organization, or the Organizer is in any status other than active and deactivated, such as provisioning, ResolveCaller SHALL fail with PermissionDenied without revealing whether an Organizer exists.
 
 #### Scenario: Active Organizer
 
@@ -23,6 +23,10 @@ ResolveCaller SHALL read the Organizer linked to the Organization (Organizer.Get
 
 - **WHEN** the Organization's Organizer is provisioning
 - **THEN** ResolveCaller fails with PermissionDenied
+
+### Requirement: A deactivated or unreadable Organizer fails the resolution
+
+When the Organizer is deactivated, ResolveCaller SHALL fail with FailedPrecondition and may say that the Organizer is deactivated, since it is the caller's own. Any other failure to read the Organizer SHALL be returned unchanged.
 
 #### Scenario: Deactivated Organizer
 

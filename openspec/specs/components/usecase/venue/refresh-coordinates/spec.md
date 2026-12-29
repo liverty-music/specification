@@ -29,25 +29,34 @@ sequenceDiagram
 
 ### Requirement: Refresh due coordinates, then remove expired ones
 
-RefreshCoordinates SHALL take the instant the run starts and list the Venues due for a refresh at that instant (Venue.ListCoordinatesDue) with a maximum count of 1,000. For each listed Venue, one at a time, it SHALL read the place's coordinates by its place id from the map catalog (Venue.GetPlaceCoordinates) and:
+RefreshCoordinates SHALL take the instant the run starts and list the Venues due for a refresh at that instant (Venue.ListCoordinatesDue) with a maximum count of 1,000. After refreshing the listed Venues, and also when listing failed, RefreshCoordinates SHALL remove every coordinate fetched more than 28 days before the run's start (Venue.ClearExpiredCoordinates).
 
-- when coordinates are returned, store them with the time they were read (Venue.SetCoordinates);
-- when the map catalog has no such place (NotFound), look the Venue's place up again;
-- when the place has no coordinates, or on any other failure, leave the Venue unchanged and continue with the next Venue.
+#### Scenario: More than 1,000 due
+- **WHEN** 1,200 Venues are due at the run's start
+- **THEN** the 1,000 listed first are refreshed and the other 200 are left for a later run
 
-After the listed Venues, and also when listing failed, RefreshCoordinates SHALL remove every coordinate fetched more than 28 days before the run's start (Venue.ClearExpiredCoordinates). It SHALL fail when listing, removing expired coordinates or refreshing any Venue failed, after doing the rest. A place the map catalog does not have is not a failure.
+### Requirement: Each due Venue gets the coordinates of its place
+
+For each Venue listed as due for a refresh, one at a time, RefreshCoordinates SHALL read the place's coordinates by its place id from the map catalog (Venue.GetPlaceCoordinates) and, when coordinates are returned, store them with the time they were read (Venue.SetCoordinates).
 
 #### Scenario: Coordinates refreshed
 - **WHEN** a Venue's coordinates were fetched 21 days before the run and the map catalog returns its place's coordinates
 - **THEN** the Venue holds the coordinates just read, with the time they were read, and keeps its place id, name, admin area and time zone
 
+### Requirement: A listed Venue without new coordinates is looked up or left as is
+
+For each listed Venue, on reading its place's coordinates (Venue.GetPlaceCoordinates), RefreshCoordinates SHALL:
+
+- when the map catalog has no such place (NotFound), look the Venue's place up again;
+- when the place has no coordinates, or on any other failure, leave the Venue unchanged and continue with the next Venue.
+
 #### Scenario: Place no longer exists
 - **WHEN** the map catalog has no place with a listed Venue's place id and a search for the Venue finds no place
 - **THEN** the Venue's place id and coordinates are removed and the run succeeds
 
-#### Scenario: More than 1,000 due
-- **WHEN** 1,200 Venues are due at the run's start
-- **THEN** the 1,000 listed first are refreshed and the other 200 are left for a later run
+### Requirement: A failed refresh run fails after doing the rest
+
+RefreshCoordinates SHALL fail when listing, removing expired coordinates or refreshing any Venue failed, after doing the rest. A place the map catalog does not have is not a failure.
 
 #### Scenario: Catalog down for the whole run
 - **WHEN** every read from the map catalog fails with Unavailable, one Venue's coordinates were fetched 31 days before the run and another's 25 days before

@@ -7,17 +7,21 @@ How every organizer console screen reports a failed call to the member: in the s
 
 ### Requirement: A failed call shows copy the console owns
 
-When a call from any organizer console screen fails, the screen SHALL show copy from the console's own catalog in the member's language, chosen from the error code and the operation that failed, in the snackbar or next to the form that sent it. It SHALL NOT show the error message the server sent or the text of an error raised in the browser. An error code the screen has no copy for, and a failure that carries no error code, SHALL show the screen's copy for that operation failing. The console SHALL record the failed call, with the server's message, in the browser console log.
-
-#### Scenario: Refused first-come sale save
-
-- **WHEN** saving a first-come sale fails with FailedPrecondition and the message `ticket sale window overlaps another sale (failed_precondition)`
-- **THEN** the page shows 保存できませんでした。 followed by the console's list of what to check, the server's message appears nowhere on the page, and the browser console log has it
+When a call from any organizer console screen fails, the screen SHALL show copy from the console's own catalog in the member's language, chosen from the error code and the operation that failed, in the snackbar or next to the form that sent it. An error code the screen has no copy for, and a failure that carries no error code, SHALL show the screen's copy for that operation failing.
 
 #### Scenario: Publish fails without copy of its own
 
 - **WHEN** publishing an event fails with Internal and the message `publish series: deadline exceeded (internal)`
 - **THEN** the snackbar says 公開できませんでした with 再試行 (Retry), and not the server's message
+
+### Requirement: A failed call's server message goes to the browser console log, not the screen
+
+When a call from any organizer console screen fails, the screen SHALL NOT show the error message the server sent or the text of an error raised in the browser. The console SHALL record the failed call, with the server's message, in the browser console log.
+
+#### Scenario: Refused first-come sale save
+
+- **WHEN** saving a first-come sale fails with FailedPrecondition and the message `ticket sale window overlaps another sale (failed_precondition)`
+- **THEN** the page shows 保存できませんでした。 followed by the console's list of what to check, the server's message appears nowhere on the page, and the browser console log has it
 
 ### Requirement: A failed sign-in shows fixed copy
 

@@ -8,7 +8,7 @@ Removes a deactivated Organizer's Series, Events and the purchases that ended wi
 
 ### Requirement: Check and removal are one
 
-RemoveSeries SHALL check what blocks an Organizer's deletion (Organizer.Delete, "Delete refuses while purchases or payouts remain") and remove the Organizer's Series, all together or not at all: when something blocks, it SHALL fail with FailedPrecondition and remove nothing. A purchase started while it runs SHALL either be seen by the check or be refused.
+RemoveSeries SHALL check what blocks an Organizer's deletion (Organizer.Delete, "Delete refuses while purchases or payouts remain" and "Delete refuses while a purchase is in progress") and remove the Organizer's Series, all together or not at all: when something blocks, it SHALL fail with FailedPrecondition and remove nothing. A purchase started while it runs SHALL either be seen by the check or be refused.
 
 #### Scenario: Refunded purchase
 

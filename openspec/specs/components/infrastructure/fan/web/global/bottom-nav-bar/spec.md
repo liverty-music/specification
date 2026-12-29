@@ -29,7 +29,7 @@ The system SHALL conditionally show or hide the navigation bar based on the curr
 #### Scenario: Navigation shown during onboarding (discover, timetable, my-artists)
 - **WHEN** the user is on the Artist Discovery, Timetable, or My Artists route during onboarding
 - **THEN** the system SHALL display the bottom navigation bar
-- **AND** each tab SHALL open its screen when tapped, except the Timetable tab while the Discovery progress is below 100% (story complete-onboarding, "Onboarding is one latched state")
+- **AND** each tab SHALL open its screen when tapped, except the Timetable tab while the Discovery progress is below 100% (story complete-onboarding, "The Timetable tab is held until the onboarding progress is 100%")
 
 #### Scenario: Navigation shown on post-onboarding routes
 - **WHEN** the user is on the Timetable or post-onboarding routes
@@ -124,7 +124,7 @@ SHALL highlight that tab.
 - **THEN** no tab SHALL be highlighted
 
 ### Requirement: Menu-tab navigation never waits on data
-Every bottom-nav menu-tab route SHALL NOT block the router view swap on its data fetch. The route's `loading()` hook SHALL complete without awaiting network/RPC work, so the incoming view attaches immediately and the outgoing view is never held frozen waiting for data. This applies to every route reachable from the bottom nav, not to an enumerated subset: adding a tab brings that route under this requirement. A `loading()` hook SHALL also not assign render-bound state from a cache; reflecting render state belongs to the component lifecycle. A route MAY reflect cached content before its first render when the render it causes is bounded by what the fan can see, so that re-entry shows the content in its first paint instead of a loading placeholder followed by the content. A route MAY deliberately block navigation on data when showing the incoming view in an intermediate state would be wrong (for example, parking an unverified fan before a payment step); such a case SHALL be documented as an exception at the call site.
+Every bottom-nav menu-tab route SHALL NOT block the router view swap on its data fetch. The route's `loading()` hook SHALL complete without awaiting network/RPC work, so the incoming view attaches immediately and the outgoing view is never held frozen waiting for data.
 
 #### Scenario: Tapping a menu tab swaps the view immediately
 - **WHEN** the user taps a bottom-nav menu tab whose route fetches data
@@ -136,11 +136,17 @@ Every bottom-nav menu-tab route SHALL NOT block the router view swap on its data
 - **THEN** the data fetch SHALL be started as fire-and-forget (not awaited inside `loading()`)
 - **AND** `loading()` SHALL resolve as soon as its synchronous prelude completes
 
+### Requirement: A menu-tab route reflects cached content from the component lifecycle
+A bottom-nav menu-tab route's `loading()` hook SHALL also not assign render-bound state from a cache; reflecting render state belongs to the component lifecycle. A route MAY reflect cached content before its first render when the render it causes is bounded by what the fan can see, so that re-entry shows the content in its first paint instead of a loading placeholder followed by the content.
+
 #### Scenario: A cached result is reflected from the component lifecycle
 - **WHEN** a menu-tab route can serve its content from a cache on re-entry
 - **THEN** `loading()` SHALL NOT assign that cached content to render-bound state
 - **AND** the cached content SHALL be reflected from the component lifecycle
 - **AND** where it is reflected before the first render, the render it causes SHALL be bounded by what the fan can see
+
+### Requirement: Every bottom-nav tab is covered, and blocking is a documented exception
+The rule that a menu-tab route does not block the router view swap on its data fetch applies to every route reachable from the bottom nav, not to an enumerated subset: adding a tab brings that route under it. A route MAY deliberately block navigation on data when showing the incoming view in an intermediate state would be wrong (for example, parking an unverified fan before a payment step); such a case SHALL be documented as an exception at the call site.
 
 #### Scenario: A newly added bottom-nav tab is covered
 - **WHEN** a route is added to the bottom navigation
@@ -149,7 +155,7 @@ Every bottom-nav menu-tab route SHALL NOT block the router view swap on its data
 
 ### Requirement: Navigation bar size
 
-The navigation bar SHALL be 64 px tall, not counting the safe area of the device, as in Material 3 Expressive. Tab icons SHALL be 24 px and tab labels SHALL use the label-medium style. On a bar narrower than 360 px, where four label-medium labels and the floating button do not fit side by side, the labels SHALL use the label-small size with no letter spacing instead (measured with Noto Sans JP, label-small alone leaves 1.5 px between two labels), so that no two labels touch and no tab's touch target overlaps the floating button.
+The navigation bar SHALL be 64 px tall, not counting the safe area of the device, as in Material 3 Expressive.
 
 #### Scenario: Bar height
 
@@ -161,6 +167,10 @@ The navigation bar SHALL be 64 px tall, not counting the safe area of the device
 - **WHEN** the same screen is opened on a phone with a bottom safe area
 - **THEN** the bar is 64 px tall plus the safe area, and the tabs stay above the safe area
 
+### Requirement: Tab icon and label sizes
+
+Tab icons SHALL be 24 px and tab labels SHALL use the label-medium style. On a bar narrower than 360 px, where four label-medium labels and the floating button do not fit side by side, the labels SHALL use the label-small size with no letter spacing instead (measured with Noto Sans JP, label-small alone leaves 1.5 px between two labels), so that no two labels touch and no tab's touch target overlaps the floating button.
+
 #### Scenario: Bar on a 320 px screen
 
 - **WHEN** a screen with the navigation bar is opened on a 320 px wide phone
@@ -168,13 +178,7 @@ The navigation bar SHALL be 64 px tall, not counting the safe area of the device
 
 ### Requirement: Selection controls show their selected state
 
-Selection controls (bottom-nav tabs, filter chips) SHALL show their selected state driven by a real
-selection attribute (not hover), with a reduced-motion fallback. The selected bottom-nav tab SHALL show a
-pill behind its icon, the Material 3 active indicator, which spans the icon only and leaves the label
-outside it, and the pill SHALL be round from its first frame: no tab SHALL animate its corner radius, and
-nothing SHALL be drawn along a tab's top edge. Filter chips SHALL NOT shape-morph — a Material 3 chip keeps
-its shape in every state; instead a chip signals selection with the `secondary-container` fill and a
-leading checkmark.
+Selection controls (bottom-nav tabs, filter chips) SHALL show their selected state driven by a real selection attribute (not hover), with a reduced-motion fallback. The selected bottom-nav tab SHALL show a pill behind its icon, the Material 3 active indicator, which spans the icon only and leaves the label outside it, and the pill SHALL be round from its first frame: no tab SHALL animate its corner radius, and nothing SHALL be drawn along a tab's top edge.
 
 #### Scenario: Selecting a nav tab shows its pill
 
@@ -182,16 +186,20 @@ leading checkmark.
 - **THEN** a pill appears behind the selected tab's icon, round from its first frame, and the tab's label takes the selected color and weight
 - **AND** the tab's own corner radius does not change, and no line is drawn along its top edge
 
+#### Scenario: Selection is driven by state, not hover
+
+- **WHEN** the selected treatment is evaluated
+- **THEN** it reflects the actual selected/`aria`-state attribute and does not trigger on hover alone
+
+### Requirement: A selected filter chip keeps its shape
+
+Filter chips SHALL NOT shape-morph — a Material 3 chip keeps its shape in every state; instead a chip signals selection with the `secondary-container` fill and a leading checkmark.
+
 #### Scenario: Selecting a filter chip is clearly signalled without a shape morph
 
 - **WHEN** a user selects a filter chip
 - **THEN** the chip takes its selected treatment via the `secondary-container` fill and a leading checkmark
   (its shape is unchanged), avoiding a radius tween
-
-#### Scenario: Selection is driven by state, not hover
-
-- **WHEN** the selected treatment is evaluated
-- **THEN** it reflects the actual selected/`aria`-state attribute and does not trigger on hover alone
 
 ### Requirement: Tab labels do not overlap at larger text
 
@@ -203,24 +211,28 @@ With the text size at 130% on a screen 360 px wide, the labels of the bottom nav
 
 ### Requirement: A tab's state layer sits inside its pill
 
-A navigation tab SHALL show its hover, focus and pressed state layers only inside the 56 × 32 px pill area behind its icon, with the pill's fully rounded shape, as Material 3's navigation bar does (`md.comp.nav-bar.item.active.hovered.state-layer.opacity` 0.08 for hover, the shared pressed opacity while pressed); the rest of the tab, its label included, SHALL show no state layer. On an unselected tab the state layer SHALL appear in the pill's place without the pill's fill. A hover state layer SHALL appear only on a device whose primary pointer can hover, so a tap on a touch screen leaves no layer behind after the finger lifts. The tab's touch target SHALL stay the whole tab.
+A navigation tab SHALL show its hover, focus and pressed state layers only inside the 56 × 32 px pill area behind its icon, with the pill's fully rounded shape, as Material 3's navigation bar does (`md.comp.nav-bar.item.active.hovered.state-layer.opacity` 0.08 for hover, the shared pressed opacity while pressed); the rest of the tab, its label included, SHALL show no state layer. The tab's touch target SHALL stay the whole tab.
 
 #### Scenario: Pressing a tab on a phone
 - **WHEN** the fan presses the My Artists tab on a touch screen
 - **THEN** a rounded state layer appears in the 56 × 32 px area behind the icon, and nothing is drawn over the rest of the tab
 - **AND** once the finger lifts, no state layer stays on the tab
 
-#### Scenario: Hovering a tab with a mouse
-- **WHEN** a mouse pointer rests over an unselected tab
-- **THEN** a rounded state layer at 8% opacity appears behind its icon only
-
 #### Scenario: Tap anywhere in the tab
 - **WHEN** the fan taps the tab's label
 - **THEN** the tab is selected
 
+### Requirement: A hover state layer appears only where the pointer can hover
+
+On an unselected navigation tab the state layer SHALL appear in the pill's place without the pill's fill. A hover state layer SHALL appear only on a device whose primary pointer can hover, so a tap on a touch screen leaves no layer behind after the finger lifts.
+
+#### Scenario: Hovering a tab with a mouse
+- **WHEN** a mouse pointer rests over an unselected tab
+- **THEN** a rounded state layer at 8% opacity appears behind its icon only
+
 ### Requirement: The bar keeps a centre slot and a notch around the action menu
 
-The navigation bar SHALL keep a centre slot between its second and third tabs on every route where it is shown, so that the four tabs stay at the same positions on every route. While the action menu is shown, the bar SHALL cut a notch around the action menu in its top edge at the centre slot, including while the action menu is sunk under a snack bar (see action menu Menu), so that the sunk action menu reads as resting in its socket. While the action menu is not shown, the bar SHALL show no notch and the centre slot SHALL stay empty.
+The navigation bar SHALL keep a centre slot between its second and third tabs on every route where it is shown, so that the four tabs stay at the same positions on every route. While the action menu is shown, the bar SHALL cut a notch around the action menu in its top edge at the centre slot, including while the action menu is sunk under a snack bar (see action menu Menu), so that the sunk action menu reads as resting in its socket.
 
 #### Scenario: Route with action menu actions
 - **WHEN** the timetable is displayed and the action menu is shown
@@ -231,11 +243,6 @@ The navigation bar SHALL keep a centre slot between its second and third tabs on
 - **THEN** the action menu is shown with the Settings item (see action menu Menu)
 - **AND** the bar's top edge SHALL have a notch around it
 
-#### Scenario: Route without action menu actions
-- **WHEN** the Settings route is displayed and the launcher has no item
-- **THEN** the bar's top edge SHALL be straight, with no notch
-- **AND** the centre slot SHALL be empty
-
 #### Scenario: action menu sunk under a snack bar
 - **WHEN** the timetable is displayed with the action menu shown while a snack bar is open
 - **THEN** the action menu SHALL rest sunk in the centre slot
@@ -244,6 +251,15 @@ The navigation bar SHALL keep a centre slot between its second and third tabs on
 #### Scenario: Tabs do not move between routes
 - **WHEN** the user moves from the timetable (action menu shown) to Settings (action menu hidden)
 - **THEN** each of the four tabs SHALL stay at the same horizontal position
+
+### Requirement: No notch while the action menu is not shown
+
+While the action menu is not shown, the navigation bar SHALL show no notch and the centre slot SHALL stay empty.
+
+#### Scenario: Route without action menu actions
+- **WHEN** the Settings route is displayed and the launcher has no item
+- **THEN** the bar's top edge SHALL be straight, with no notch
+- **AND** the centre slot SHALL be empty
 
 ### Requirement: The selected tab's icon hops and fills
 
