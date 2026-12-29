@@ -2,7 +2,7 @@
 
 ## 1. specification: the entries that wait
 
-- [ ] 1.1 File one issue in `liverty-music/specification` with the four waiting entries of design.md D4, each with its spec, the change it waits for and the corrected text, and link it in D4. Verify the issue is open and names both changes
+- [x] 1.1 File one issue in `liverty-music/specification` with the four waiting entries of design.md D4, each with its spec, the change it waits for and the corrected text, and link it in D4. Verify the issue is open and names both changes
 
 ## 2. backend: search-new-concerts
 
@@ -25,6 +25,6 @@
 
 ## 6. specification: close-out
 
-- [ ] 6.1 Wait until `separate-display-name-from-legal-name`, `remove-fan-about-screen` and `require-verified-email-before-payment` are archived (design.md D4), then merge `origin/main`. Verify no open change modifies a spec this change modifies, and that `openspec validate --strict` passes
+- [ ] 6.1 Wait until `separate-display-name-from-legal-name`, `remove-fan-about-screen`, `require-verified-email-before-payment` and `describe-ui-primitives-as-behavior` are archived (design.md D4), then merge `origin/main`. Verify no open change modifies a spec this change modifies, and that `openspec validate --strict` passes
 - [ ] 6.2 Edit the Purpose of `components/entity/card-authorization/create` (one card authorization for each Checkout, a new one for each call for an entry) and add `UserUseCase_Get` to the diagram of `stories/sign-up-or-sign-in`. Verify `scripts/check-diagrams.py` passes
 - [ ] 6.3 Verify `scripts/check-scenario-coverage.py resolve-living-spec-contradictions` reports every scenario covered at `origin/main` of both repositories

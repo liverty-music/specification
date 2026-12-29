@@ -61,7 +61,7 @@ A MODIFIED requirement cannot rename or drop a scenario, so `bottom-sheet` and t
 
 ### D4. Four entries wait for open changes
 
-Their specs are modified by an open change, so they go into one issue with these corrections:
+Their specs are modified by an open change, so they are in one issue, [specification#1759](https://github.com/liverty-music/specification/issues/1759), with these corrections:
 
 | Entry | Waits for | Correction |
 |---|---|---|
@@ -72,7 +72,7 @@ Their specs are modified by an open change, so they go into one issue with these
 
 `route/discovery` also has the broken reference "action menu Menu". Alternative considered: adding these deltas here. Two open changes that modify one requirement overwrite each other at archive.
 
-Four more specs are shared with an open change, which modifies other requirements than this one does:
+Five more specs are shared with an open change, which modifies other requirements than this one does:
 
 | Spec | Shared with |
 |---|---|
@@ -80,8 +80,9 @@ Four more specs are shared with an open change, which modifies other requirement
 | `components/infrastructure/backend/process/event-delivery` | `separate-display-name-from-legal-name` |
 | `components/infrastructure/fan/web/global/bottom-nav-bar` | `remove-fan-about-screen` |
 | `components/infrastructure/fan/web/global/i18n` | `remove-fan-about-screen`, `require-verified-email-before-payment` |
+| `components/infrastructure/fan/web/global/ui-primitives` | `describe-ui-primitives-as-behavior` |
 
-Their corrections stay in this change, because the requirements do not collide and the bug of D7 should not wait. The main specs are written only at the archive, so this change is archived after those three.
+Their corrections stay in this change, because the requirements do not collide and the bug of D7 should not wait. The main specs are written only at the archive, so this change is archived after those four.
 
 ### D5. Preview and approval before archive
 
