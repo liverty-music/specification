@@ -14,4 +14,4 @@
 
 ## 3. Frontend: release
 
-- [ ] 3.1 Release fan web and check production in a browser with Playwright: on the Welcome demo no card is lit and a tapped card opens the concert sheet; on the Timetable of a guest without a home area the HOME lane stays lit with its three empty cards while the home-area prompt is open; a tapped card opens its concert
+- [x] 3.1 Release fan web and check production in a browser with Playwright: on the Welcome demo no card is lit and a tapped card opens the concert sheet; on the Timetable of a guest without a home area the HOME lane stays lit with its three empty cards while the home-area prompt is open; a tapped card opens its concert
