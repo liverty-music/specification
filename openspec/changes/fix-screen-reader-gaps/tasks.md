@@ -7,9 +7,10 @@
 
 ## 2. frontend: text and accessible names
 
-- [ ] 2.1 Extend the test with the literal rule of design D3 and the two entry documents' start-up indicators, covering `@spec components/infrastructure/fan/web/global/i18n` "Timetable lanes", "Japanese artist bubble field", "My Artists edit bar", "English filter sheet" and "Returning from sign-in", and `organizer/web/global/i18n` "Console still starting"; verify it fails before the fixes
+- [ ] 2.1 Extend the test with the literal rule of design D3 and the two entry documents' start-up indicators, covering `@spec components/infrastructure/fan/web/global/i18n` "Timetable lanes", "Japanese artist bubble field", "My Artists edit bar", "English filter sheet", "Language choice on Welcome" and "Returning from sign-in", and `organizer/web/global/i18n` "Console still starting"; verify it fails before the fixes
 - [ ] 2.2 Fix each string as design D4 says, with the `ja` and `en` keys; verify the test passes and a Storybook or component test shows the filter sheet in English
-- [ ] 2.3 Make the order screen return translation keys for its status labels and load error, covering "English order screen"; verify the order route's unit test fails before and passes after
+- [ ] 2.3 Remove the English default of the loading placeholder's `label`, covering "Loading placeholder"; verify its component test fails before and passes after
+- [ ] 2.4 Make the order screen return translation keys for its status labels and load error, covering "English order screen"; verify the order route's unit test fails before and passes after
 
 ## 3. frontend: ship
 

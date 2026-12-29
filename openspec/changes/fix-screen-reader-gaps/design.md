@@ -46,9 +46,10 @@ Alternatives:
 In templates under `src/`, `organizer/` and `shared/` (`organizer/guide/guide.html`, `reception/public/guide.html` and the entry documents excluded):
 
 - no literal value in `aria-label`, `aria-description`, `aria-roledescription`, `aria-placeholder`, `aria-valuetext`, `title`, `placeholder`, `alt`, `heading`, `label`, `message` or `close-label` (an empty value and a value made only of `${…}` are not literals);
-- no Japanese character in a text node or an attribute value, outside `${…}`.
+- no Japanese character in an attribute value, outside `${…}`;
+- no text node with a letter outside `${…}`, unless the whole text is one of the brand strings listed in the test (`Liverty Music`, the Hype tier names `Watch`, `Home`, `Nearby`, `Away`, and the browser handoff gate's lettering).
 
-It has no allowlist. English brand lettering in text nodes stays possible. Japanese literals in view-models (the order screen) are covered by that route's own unit test.
+The list holds brand strings only, so a new literal in either language fails the test until it is translated or recorded as brand. Text set by a view-model or a `@bindable` default (the order screen, the loading placeholder) is covered by that component's own test.
 
 ### D4: how each string is fixed
 
@@ -59,6 +60,8 @@ It has no allowlist. English brand lettering in text nodes stays possible. Japan
 | filter sheet and date facet | new keys, bound with `t` and `heading.bind="… & t"` |
 | order screen | the view-model returns translation keys, the template binds them with `t.bind` |
 | My Artists edit bar | `t="[aria-label]myArtists.edit"` |
+| Welcome language choice | `<legend t="settings.language">` |
+| loading placeholder | no English `label` default; without a `label` the template shows `t="common.loading"` |
 | `/about` | translate its body; its title is the existing `nav.about` |
 | `index.html` `#callback-loading` | `aria-label="読み込み中"` |
 | `organizer.html` `#bootstrap-loading` | text 「読み込み中…」 and no `aria-label`, which only repeated the text |
