@@ -81,17 +81,10 @@ Each sale SHALL show its state:
 - closed and not drawn (抽選待ち), for a lottery after the end time before the draw;
 - ended (販売終了), for a first-come sale after the end time.
 
-The sold and held tickets of a first-come sale are shown per seat type in 席種と枚数.
-
 #### Scenario: Scheduled lottery
 
 - **WHEN** it is 2026-10-08 09:00 Japan time and a lottery sale in the time zone Asia/Tokyo opens on 2026-10-10 12:00
 - **THEN** the sale shows 受付開始前 あと 2日 3時間 with its window 10月10日(土) 12:00 〜 10月17日(土) 23:59 日本時間
-
-#### Scenario: First-come sale on sale
-
-- **WHEN** a first-come sale is open and S席 of 150 has 100 sold and 6 held
-- **THEN** the sale shows 受付中, and 席種と枚数 shows S席 with 100 sold, 6 held and 150 tickets
 
 ### Requirement: An open or drawn sale shows its state and, for a lottery, its counts
 
@@ -99,6 +92,13 @@ Each sale SHALL show its state:
 
 - open (受付中), within the window: for a lottery, for each seat type, the number of entries, the number of requested tickets and the remaining tickets of its TicketStock, and when requested tickets exceed the remaining tickets, the ratio as a percentage;
 - drawn (抽選済み), for a lottery: the number of winning entries, the number of tickets won and the number of losers (Lost entries).
+
+The sold and held tickets of a first-come sale are shown per seat type in 席種と枚数.
+
+#### Scenario: First-come sale on sale
+
+- **WHEN** a first-come sale is open and S席 of 150 has 100 sold and 6 held
+- **THEN** the sale shows 受付中, and 席種と枚数 shows S席 with 100 sold, 6 held and 150 tickets
 
 #### Scenario: Open lottery, oversubscribed
 
