@@ -4,8 +4,8 @@ Order: cloud-provisioning (section 1), backend (sections 2 and 3), frontend (sec
 
 ## 1. cloud-provisioning: the header with the client address (backend/process/client-address)
 
-- [ ] 1.1 Reproduce the shared limit in production before changing anything: from one address send `ArtistService.ListTop` 40 times a second for 10 seconds, and at the same time from a second address (`k8s/tools/release-probe/pod.yaml`, `MODE=api`) about 10 times a second. Record in design.md how many calls of the second address were refused with ResourceExhausted. If none was, stop and find out why before 1.2
-- [ ] 1.2 Add the filter of design.md decision 1 to every rule of every HTTPRoute in the namespace `backend`, the preview route included. Verify with a test over the prod manifests, annotated with "Caller writes the header itself", that fails for a rule without the filter, with `add`, or with another value; quote its failure before the filter is added. Merge, and verify read-only that every route is `Accepted` and that the uptime checks of the fan API stay green
+- [x] 1.1 Reproduce the shared limit in production before changing anything: from one address send `ArtistService.ListTop` 40 times a second for 10 seconds, and at the same time from a second address (`k8s/tools/release-probe/pod.yaml`, `MODE=api`) about 10 times a second. Record in design.md how many calls of the second address were refused with ResourceExhausted. If none was, stop and find out why before 1.2
+- [x] 1.2 Add the filter of design.md decision 1 to every rule of every HTTPRoute in the namespace `backend`, the preview route included. Verify with a test over the prod manifests, annotated with "Caller writes the header itself", that fails for a rule without the filter, with `add`, or with another value; quote its failure before the filter is added. Merge, and verify read-only that every route is `Accepted` and that the uptime checks of the fan API stay green
 
 ## 2. backend: the client address, released first (backend/process/client-address, fan/api/server/rate-limiting)
 

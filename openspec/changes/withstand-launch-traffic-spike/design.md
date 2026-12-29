@@ -12,7 +12,7 @@ See proposal.md for the reason. This section holds what was checked or measured,
 | `OrganizerService.SendSignInLinks` | 10 in 60 minutes |
 | scanner calls with an unknown link token | 10 in 10 minutes |
 
-That all callers share these limits follows from the code and the documentation; it was not reproduced in production. Task 1.1 does that first.
+All callers therefore share these limits. Task 1.1 reproduced it in production on 2026-12-29, before anything changed. For 10 seconds one address sent 40 `ArtistService.ListTop` calls a second, while the release probe (`k8s/tools/release-probe/pod.yaml`, `MODE=api`) called from a second address about 3 times a second; it waits 0.1 s after each answer, so it stays below the 10 a second the task named. The first address had 61 of its 400 calls refused with ResourceExhausted. The second address had 10 calls refused, all within those 10 seconds, although it stayed far below the limit. The load balancer's log shows the two as different addresses.
 
 **What a full connection pool does.** The fan API has 2 database connections in production (`DATABASE_MAX_OPEN_CONNS`), and the readiness check pings the database through the same pool, with a limit of 10 seconds. The pool serves waiting callers in order. A test with pgx, 2 connections, queries of 0.2 seconds (10 a second fit) and 30 calls a second for 40 seconds showed:
 
@@ -54,7 +54,8 @@ The access log gets the header through `WithHTTPHeaders`, an option `pannpers/go
 - **A route without the filter** would pass on what the caller wrote. A test in cloud-provisioning reads every HTTPRoute of the namespace `backend` and fails when a rule lacks the filter, uses `add` instead of `set`, or holds another value. The webhook rule has it too, so the check has no exception.
 - **Order.** The filter goes live first; a backend that does not read the header ignores it.
 - *Alternative: read the second entry of `X-Forwarded-For` from the right.* It needs no filter, but the backend then has to know how many proxies stand in front of it, and `go-logging` needs a new option.
-- *Not verified yet:* that our Gateway replaces the variable. Task 2.3 reads it in production.
+- **Live since 2026-12-29** (task 1.2, [cloud-provisioning#993](https://github.com/liverty-music/cloud-provisioning/pull/993)). The load balancer's URL map sets `X-Client-Address: {client_ip_address}` with `replace: true` for all 6 rules, every route is `Accepted`, and 10 minutes later no uptime check of the fan API had failed.
+- *Not verified yet:* the value the backend receives. Task 2.3 reads it in the access log.
 
 ### 2. A bounded wait, and a readiness check that judges only the database
 
