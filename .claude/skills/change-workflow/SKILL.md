@@ -49,8 +49,10 @@ bound to `<store>`, where the change's progress is not visible, and `<repos>` it
 
 ## 1. Before propose writes anything (parent)
 
-If you are not the top-level session and it did not start you for this change, do not propose here: hand the work
-to it as section 6 describes, unless the owner told you to run the change in your session.
+If you are not the top-level session and it did not start you for this change, do not propose here. Send it a brief
+as section 6 describes, with the intended change name, the goal, what the owner has already decided and what is
+still open, and tell the owner that the change continues there. Run the change in your session only when the owner
+says so in words ("run it here"); `/openspec-propose` typed in your session does not say it.
 
 In a local session, look for `mcp__ccd_session__start_session` with ToolSearch: section 3 needs it (a cloud
 thread never has it and follows the fallback in section 3). A local session created before
