@@ -173,8 +173,9 @@ cd "<W>" && openspec instructions archive --change <change> --json
 
 ## 6. Finish (parent)
 
-When the `specification` session reports the archive, archive the change's finished sessions
-(`mcp__ccd_session_mgmt__archive_session`) without asking, and tell the owner in a few lines.
+When the `specification` session reports the archive, archive the change's sessions
+(`mcp__ccd_session_mgmt__archive_session`), and tell the owner in a few lines. Do not do it earlier: until then a
+repository's session may still get a verify finding to fix (section 4).
 
 When a session reports a follow-up, at any time during the change, tell the owner what it is. Start it from
 the parent session once the owner agrees, with a brief that stands on its own. When the follow-up needs a

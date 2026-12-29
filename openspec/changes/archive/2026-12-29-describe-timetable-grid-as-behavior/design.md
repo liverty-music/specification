@@ -52,6 +52,10 @@ The clause dates from a beam overlay fixed to the viewport, where a containing b
 
 The demo's template sets `show-beams="true"`, which draws nothing because no card is matched, and reads as if the demo had beams. It becomes `show-beams.bind="false"`. The setting only adds a view timeline to matched cards, so nothing on screen changes.
 
+### The Timetable Grid's lists carry `role="list"`
+
+Found during implementation. `shared/styles/reset.css` removes the markers of every `ul` and `ol`, and MDN ([list-style, "Accessibility"](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/list-style)) says: "Safari does not recognize ordered or unordered lists as lists in the accessibility tree if they have a list-style value of none, unless the list is nested within the `<nav>` navigation element." The grid's date list and each date's lane list therefore did not meet "A screen reader reads dates and lanes as lists" on Safari. Both get `role="list"`, as other lists of fan web do. Nothing on screen changes; VoiceOver on Safari now reads the two lists, the lane list with its existing label "Concerts". No browser engine of the tests reproduces Safari's rule, so the story asserts the attribute.
+
 ### Release
 
 - **Preview:** none. Nothing a fan sees changes, so the release goes to production directly.

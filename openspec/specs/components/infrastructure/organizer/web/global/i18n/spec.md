@@ -105,3 +105,10 @@ Every date and time a member enters SHALL be read in the time zone the field nam
 
 - **WHEN** a member whose device shows times as 6:00 PM opens a sale window field
 - **THEN** the field offers hours 00 to 23 and minutes in steps of 5, with no AM or PM
+
+### Requirement: The start-up indicator is in the declared language
+Before the organizer console has chosen a language, the text of its start-up indicator SHALL be Japanese, the language the page declares then.
+
+#### Scenario: Console still starting
+- **WHEN** a member opens the console and it has not started yet
+- **THEN** the indicator reads 「読み込み中…」
