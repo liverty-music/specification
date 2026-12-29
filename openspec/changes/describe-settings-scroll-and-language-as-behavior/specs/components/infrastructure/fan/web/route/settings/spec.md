@@ -43,7 +43,7 @@ On Settings the page header SHALL stay at the top and the navigation bar at the 
 
 ### Requirement: The language sheet closes after a choice
 
-Choosing a language in the language sheet SHALL close it, also when it is the language already in use. A change that fails unexpectedly is not shown as made: the sheet stays open and the failure is reported like any other error.
+Choosing a language in the language sheet SHALL close it, also when it is the language already in use. A change that fails unexpectedly is not shown as made: the sheet stays open.
 
 #### Scenario: Another language is chosen
 
@@ -60,4 +60,3 @@ Choosing a language in the language sheet SHALL close it, also when it is the la
 
 - **WHEN** applying the choice raises an error other than a failed request
 - **THEN** the sheet stays open
-- **AND** the error is reported

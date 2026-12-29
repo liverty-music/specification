@@ -13,5 +13,5 @@ Platform choices that the removed requirements held, recorded here:
 - Settings is a `header` / `content` grid; the content item has `min-block-size: 0` and its own scroll
   container, so the list scrolls instead of growing the track.
 - The consent toggles bind to the observable consent state with no copy in the component.
-- A failed language save (`ConnectError`) shows a snack and closes the sheet; any other error is a
-  programming error and goes to the error boundary with the sheet open.
+- A failed language save (`ConnectError`) shows a snack and closes the sheet; any other error is rethrown
+  with the sheet open. `busy-on-click` only logs that rejection, so it is not reported today.
