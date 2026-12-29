@@ -86,10 +86,10 @@ Without throttling the artists follow the first ghost at about the same distance
 - The first start after a release reads that release's `/config.json`. Found on 2026-12-29 (task 3.3): the worker in control is still the previous release's, and it answered with the copy it kept, so the new code started with the old config and stated the old release.
   - `scripts/build.ts` names each build in `index.html` (`<meta name="app-build">`, a random id), and the page asks for `/config.json?build=<id>`. Both `config-prefetch.js` and `loadAppConfig` read the name from the page. The old worker matches its kept copy by the whole URL, so it reads the network. A fix in `sw.ts` alone would have worked only from the release after.
   - `config-prefetch.js` is not hashed, and the old worker answers it from its precache with the old script. The global it hands over is renamed, so the new app does not take that answer.
-  - The worker keeps the copies of the last two builds, the two that can run on a device at once: the page it precached and the page the server answers. Keeping only the last one failed a start on `/` (the precached page) on a network that neither answers nor fails, after a newer build had been opened.
+  - The worker keeps the copies of the last two builds, the two that can run on a device at once: the page it precached and the page the server answers. Keeping only the last one failed a start of the precached page on a network that neither answers nor fails, after a newer build had been opened.
   - It no longer drops the copies on activate: the address keeps builds apart, and dropping them left an updated app unable to open without a connection until its next start online. When the network fails, the newest copy answers any build.
   - The id is in the entry page alone, not in a file under `assets/`, so no hashed name changes with it.
-  - `/` is not affected: the precache answers it with the old entry page, which is a consistent old app until the update applies. The other routes read `index.html` from the network.
+  - When this fix merged, `/` was answered from the precache with the old entry page, a consistent old app until the update applies. `keep-every-release-loadable`, merged right after and released as v1.215.1, precaches files under `assets/` only, so `/` also reads `index.html` from the network, and the worker's own page is its offline page.
   - During a rollout, a new page can reach an old pod and keep the old config under the new name. The next start refreshes it.
 - `perf.discovery_frames` (emitted by the frontend) gets `entrance_frames`, `entrance_p95_ms` and `entrance_longest_ms`, over the 2.2 s after the first bubble is drawn. They are absent when no field bled in, or when the visit ended or the field was paused earlier.
 
@@ -127,6 +127,23 @@ In the app at 412 × 915, a cold visit bleeds in all 39 bubbles on both builds. 
 | Frames over 50 ms after a tap | 5 | 3 |
 
 Earlier attempts judged nothing: 3 of the first 5 rounds counted and the laptop slowed during them, none of 14 rounds counted before Chrome was pinned, 35 runs stopped because the laptop ran on battery, and a restart of Windows interrupted the next run after one complete round (idle 16.7 ms on both builds, frames over 50 ms after a tap 5 and 0).
+
+**Production (tasks 5.1 and 5.2), 2026-12-29.** Release v1.215.0 (frontend 3fba461a) went out at 07:19 UTC. v1.215.1, a release of another change that contains it, replaced it during the check, and production served v1.215.1 at the end.
+
+- `/discovery` draws its bubbles and names with no console error, on v1.215.0 (Chrome on Windows) and on v1.215.1 (412 × 915).
+- The served page asks for `/config.json?build=<id>`, and the service worker keeps the copy under that address.
+- `perf.discovery_frames` arrived in PostHog with `release_version` v1.215.0. Two cold visits, each in a new Chrome profile on the measuring laptop, no CPU throttling:
+
+| Sent (UTC) | `entrance_frames` | `entrance_p95_ms` | `entrance_longest_ms` |
+|---|---|---|---|
+| 07:46:23 | 102 | 33.4 | 217 |
+| 07:48:33 | 106 | 16.9 | 250 |
+
+Both are within the 34 ms bound. Each entrance also had a frame over 200 ms, which the bound does not cover; the longest on the local server was 67 ms, and the cause of the difference is not established.
+
+The check also sent one event that measures nothing about the app (07:47:10 UTC, `entrance_p95_ms` 1001): its window was behind another one, so Chrome drew once a second.
+
+Not observed in production: a first start after a release while the previous release's worker is in control. No device held v1.214.6's worker when v1.215.0 went out. The test "First start after a release" covers it.
 
 ## Risks / Trade-offs
 
