@@ -11,7 +11,7 @@ Order: cloud-provisioning (section 1), backend (sections 2 and 3), frontend (sec
 
 - [x] 2.1 Read the client address as design.md decision 1 says, in one function used by the rate limiter, the per-client quotas and the unknown-token throttle, and stop reading `X-Forwarded-For` and `X-Real-Ip`. Verify with unit tests annotated with "Two callers behind the load balancer", "Request that did not pass the load balancer", "IP extraction from X-Forwarded-For", "Another guest exceeds the rate limit", "Anonymous client within rate limit" and "Anonymous client exceeds rate limit", one for a value that is not an IP address, and a server test annotated with "Email verifications from two addresses"; quote the failures of the new tests without the fix
 - [x] 2.2 Log the header in the access log of every API with `WithHTTPHeaders`, and verify with a server test annotated with "Forged address"
-- [ ] 2.3 Merge and release. Verify in production by repeating 1.1: the first address is refused, the second is not. Send one call with a forged `X-Client-Address` to each API, and verify that the access log shows the sender's own address in `x_client_address`. Record the counts in design.md
+- [x] 2.3 Merge and release. Verify in production by repeating 1.1: the first address is refused, the second is not. Send one call with a forged `X-Client-Address` to each API, and verify that the access log shows the sender's own address in `x_client_address`. Record the counts in design.md
 
 ## 3. backend: the bounded wait (backend/process/request-time-limits, backend/process/health-probes)
 
