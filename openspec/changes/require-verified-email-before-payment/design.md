@@ -188,7 +188,7 @@ Emitted by the frontend, added to `docs/analytics/event-catalog.md` first. None 
 ## Migration Plan
 
 1. The key in GSM (a `pulumi up` by the owner), then its ExternalSecret and the login image.
-2. The proto Release that only adds.
+2. The proto Release that only adds: `v0.139.0`.
 3. The backend release. Its migration, which applies on merge, adds the table, the column and the three `app.start_` functions; the running release ignores them.
 4. The fan app as a pre-release, the owner's approval on preview, the promotion.
 5. The proto Release that removes, the second backend release, then the fan API's access to the identity service.

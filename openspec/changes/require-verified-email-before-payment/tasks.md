@@ -7,9 +7,9 @@ Each code task lands its tests, one per scenario of the specs it names, marked w
 
 ## 2. specification: add the RPCs and the analytics events
 
-- [ ] 2.1 Add `EmailVerification`, a 6-digit code type and `email_verified` on `User`; `EmailVerificationService` (`Create`, `Get`, `Confirm`); `SetIdentityEmail` in `rpc.backend.user.v1` (design decision 5, `rpc-design` skill). Remove nothing yet. Verify that CI reports no breaking change.
-- [ ] 2.2 Add the three events of design decision 10 to `docs/analytics/event-catalog.md` as dormant.
-- [ ] 2.3 Cut the proto Release. Verify that the generated Go and TypeScript packages of that version can be installed.
+- [x] 2.1 Add `EmailVerification`, a 6-digit code type and `email_verified` on `User`; `EmailVerificationService` (`Create`, `Get`, `Confirm`); `SetIdentityEmail` in `rpc.backend.user.v1` (design decision 5, `rpc-design` skill). Remove nothing yet. Verify that CI reports no breaking change.
+- [x] 2.2 Add the three events of design decision 10 to `docs/analytics/event-catalog.md` as dormant.
+- [x] 2.3 Cut the proto Release. Verify that the generated Go and TypeScript packages of that version can be installed.
 
 ## 3. cloud-provisioning: the key and the login image
 
