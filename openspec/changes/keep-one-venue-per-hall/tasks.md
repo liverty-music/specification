@@ -14,7 +14,7 @@ Each code task lands its tests, marked with the scenarios it names.
 
 ## 3. cloud-provisioning: the runbook
 
-- [ ] 3.1 In `docs/runbooks/venue-places-to-check.md`, say that a Venue is found by "Same listed venue", and that "Merge two Venues" also applies to one hall stored under two names, with or without a place, with the migration of 2.1 as the example. Verify that every query in it runs read-only against production.
+- [x] 3.1 In `docs/runbooks/venue-places-to-check.md`, say that a Venue is found by "Same listed venue", and that "Merge two Venues" also applies to one hall stored under two names, with or without a place, with the migration of 2.1 as the example. Verify that every query in it runs read-only against production.
 
 ## 4. specification: Purposes of the changed specs
 
