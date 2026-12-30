@@ -235,12 +235,17 @@ Both fan API pods ran v1.208.0, ready with 0 restarts, at 01:29 UTC; `ArtistServ
 
 **10 guest calls a second do not hold.** The run of 10 minutes from 01:32 UTC (run 52655091590) had no failure and a p95 of 0.2 s for the first 4.5 minutes. From 01:37 calls failed or took 6 s: 399 of 6,002 calls (6.6%) were answered 503 or 504 or not in time, and the p95 was 6.3 s. The CPU of Cloud SQL was 27% until then and 21% afterwards, against about 16% with no load. First visits passed (p95 255 ms), the sign-in token probe did not fail, the three fan API alerts opened and no Pod restarted. The top artists query is no longer among the six costliest; the stored similar list of `ArtistService.ListSimilar` takes 36% of the query time and the concerts 20%.
 
-**5 guest calls a second pass while the database has rested.** Runs of 10 minutes with 17 first visits a second; no request failed in any of them:
+**5 guest calls a second pass while the database has rested.** Runs of 10 minutes with 17 first visits a second; no guest call failed in any of them:
 
 | Run | Load from (UTC) | p95 of guest calls | p95 of first visits | Result | Since the run before |
 |---|---|---|---|---|---|
 | 1 | 02:02 | 193 ms | 181 ms | passed | 19 minutes |
 | 2 | 02:19 | 250 ms | 258 ms | passed (v1.209.0 rolled out at 02:24) | 7 minutes |
 | 3 | 02:37 | 1.9 s | 190 ms | failed | 7 minutes |
+| 4 | 04:08 | 332 ms | 253 ms | passed | 81 minutes |
+| 5 | 04:58 | 252 ms | 374 ms | failed (one first visit not started) | 39 minutes |
 
 Run 3 was fast until 02:42; from 02:43 the p95 was 1.7 to 3.6 s. The same queries ran as often as before, each 8 to 10 times slower, while the CPU of Cloud SQL fell from 25% to 19%. `sales-reminders` needed a second attempt to reach the database at 02:45. No alert opened and the sign-in token probe did not fail. So the CPU of the `db-f1-micro` carries 5 calls a second only for a while after a quiet time, which is inferred from its CPU graph. A nightly run starts after hours of quiet, so the runs that follow are spaced to start the same way.
+
+Run 5 met the requirements (no guest call failed; 226 of about 71,000 requests of first visits, 0.31%, got no answer) and failed on the load test's own threshold `dropped_iterations`. From 05:00:18 to 05:00:28, less than a minute into the load, one of the 2 fan web pods did not answer: its readiness check failed once at 05:00:27, it did not restart, and its memory and CPU were within their limits. Why is not known; the first four runs had no such request. The pool of the load test held exactly as many visits as can wait 10 s for an answer, so one visit could not start. It now holds one second more (`scripts/__tests__/load-test.test.ts`, "Production stops answering": without it the test drops a visit).
+

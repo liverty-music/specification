@@ -19,3 +19,12 @@ A load test of production SHALL stop sending once more than 10% of the requests 
 
 - **WHEN** only the first call of a load test fails
 - **THEN** the load test goes on to the end of its duration
+
+### Requirement: A load test of production sends the load it was asked for
+
+A load test of production SHALL start every guest call and first visit on time while requests get no answer, so that a run says what production did under the load asked for.
+
+#### Scenario: Production stops answering
+
+- **WHEN** a file of a first visit is never answered during a load test
+- **THEN** the load test still starts every first visit on time
