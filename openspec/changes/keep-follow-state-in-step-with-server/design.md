@@ -46,7 +46,7 @@ Applying an accepted choice twice changes nothing, because each choice sets a st
 
 `FollowStore` uses it with the artist id as key and `FollowedArtist` (artist and hype level) as value, and assigns three observable fields from it after each operation, each replaced as a whole: `follows` (the map itself, new, for the screens that need artist and level together), `followedArtists` and `hypeByArtist`. The screens that watch the last two do not change.
 
-The reading methods (`listFollowed`, `ensureLoaded`) wait for the answer, apply it and return nothing, so no caller can show the bare answer, or a value that a choice made since has outdated; `getFollowedArtistMap` goes away. Timetable, its ticket picker and Plan read `follows` instead, and would otherwise show the old level or a wrong count while a choice is being saved. Timetable waits for the follow list, the ticket statuses and the concerts together, and takes the levels and the statuses from their stores once all have arrived: one changed while the concerts were still loading is then drawn too. A screen that builds something once from these values (the ticket picker, the shared line-up) keeps what it built. A new follow enters with `DEFAULT_HYPE`, the level the server gives it; until now a level was missing until the next read. When the answer to a read already holds the artist, its level stays.
+The reading methods (`listFollowed`, `ensureLoaded`) wait for the answer, apply it and return nothing, so no caller can show the bare answer, or a value that a choice made since has outdated; `getFollowedArtistMap` goes away. Timetable, its ticket picker and Plan read `follows` instead, and would otherwise show the old level or a wrong count while a choice is being saved. Timetable waits for the follow list, the ticket statuses and the concerts together, and takes the levels and the statuses from their stores once all have arrived: one changed while the concerts were still loading is then drawn too. A reopened Timetable first paints what its last visit drew (`ConcertStore.rendered`); `FollowStore` drops that drawing whenever the follows it shows change, at the start of a choice and when one is refused included, and the statuses are stamped on it again. A screen that builds something once from these values (the ticket picker, the shared line-up) keeps what it built. A new follow enters with `DEFAULT_HYPE`, the level the server gives it; until now a level was missing until the next read. When the answer to a read already holds the artist, its level stays.
 
 *Alternatives:* counting writes as `TicketJourneyStore` does loses the rest of the answer. Reading the list again after every write costs a call per follow and shows the old state until it arrives.
 
@@ -70,7 +70,7 @@ The rows are built in one method from the store's value, minus the artist whose 
 
 One rollback stays in the screen: whether the fan keeps an artist off the tier list image is stored on the device, not in `FollowStore`. My Artists remembers, per artist, whether it was kept off before the first move that is not saved yet. It puts that back when the last move is refused, and forgets it when a move is saved (`keptOffBeforeMove`).
 
-Plan takes its follow count and the artists of its keep picker from the store instead of a copy made on opening, so they follow a choice that is refused later. It no longer waits for the merge to count again (`guestMergeInProgress` goes away), because each artist the merge follows appears in the store at once.
+Plan takes its follow count and the artists of its keep picker from the store instead of a copy made on opening, so they follow a choice that is refused later; a selected artist who is no longer followed is neither counted nor kept. It no longer waits for the merge to count again (`guestMergeInProgress` goes away), because each artist the merge follows appears in the store at once.
 
 ### 5. Guest data
 
@@ -80,7 +80,7 @@ Plan takes its follow count and the artists of its keep picker from the store in
 
 ### 6. Sign-out starts a new session
 
-`clear()` replaces the `ServerBackedMap` and the queues with empty ones. An answer belongs to the instance its call started with, so a late one changes an object nobody reads. The writes outside it (the follow list and the guest-merge receipt on the device, the concert cache) check that the session is still the current one. The merge checks the same before each call.
+`clear()` replaces the `ServerBackedMap` and the queues with empty ones. An answer belongs to the instance its call started with, so a late one changes an object nobody reads. The writes outside it (the follow list and the guest-merge receipt on the device) check that the session is still the current one; dropping the concert cache needs no check, because it only makes the next read ask again. The merge checks the same before each call.
 
 ### 7. `TicketJourneyStore` uses the same class
 
