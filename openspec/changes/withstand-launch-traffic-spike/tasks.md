@@ -35,7 +35,7 @@ Order: cloud-provisioning (section 1), backend (sections 2 and 3), frontend (sec
 - [x] 5.3 Find what gives way first, once, at 04:05 in Japan: send 50, then 100, then 200 calls a second for 2 minutes each, and stop at the first amount that fails. Verify afterwards that every Pod is ready and restarted 0 times and that a sign-in works. Record in design.md and in [cloud-provisioning#991](https://github.com/liverty-music/cloud-provisioning/issues/991) the amount, and the CPU of fan-api, fan-web and Cloud SQL and the database connections at that moment
 - [x] 5.4 Run the nightly amounts 5 times for 10 minutes and record p95, failures and the spread in design.md. If production misses them, follow the order in decision 5, and add any size that must rise to the launch issue
 - [ ] 5.5 Turn on the schedule at 04:05 in Japan, and verify that the first scheduled run passes
-- [ ] 5.6 The requirement of 50 calls a second moved to `prepare-production-for-public-launch` (design.md decision 5): remove the annotation of "Share of the launch traffic" from the load test and say in the runbook where the requirement is
+- [x] 5.6 The requirement of 50 calls a second moved to `prepare-production-for-public-launch` (design.md decision 5): remove the annotation of "Share of the launch traffic" from the load test and say in the runbook where the requirement is
 
 ## 6. specification: the delta of the change that waits for the launch
 
