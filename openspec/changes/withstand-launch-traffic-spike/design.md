@@ -224,3 +224,7 @@ This run stands for task 5.3: 50 calls a second is the first amount that fails, 
 
 **What follows** (the order of decision 5): the query first, which is task 3.6, then the size. A shared core cannot carry 50 calls a second for long, so the database tier goes into [cloud-provisioning#991](https://github.com/liverty-music/cloud-provisioning/issues/991), and the nightly amount of calls is the highest one that passes until then.
 
+### The top artists read once for many callers, v1.208.0 (released 2026-12-30, backend#1206)
+
+Both fan API pods ran v1.208.0, ready with 0 restarts, at 01:29 UTC; `ArtistService.ListTop` for Japan answered 200, and no alert had opened since the release. What the load test gains from it is measured by the next run (task 5.4).
+
