@@ -73,6 +73,20 @@ After a fan's email changed, the hosted login SHALL sign the fan in with the new
 - **WHEN** a fan has confirmed a new address in the fan app
 - **THEN** the app goes on working without a new sign-in
 
+### Requirement: The account list shows the current sign-in name
+
+The hosted login's account list SHALL show each account once, under the sign-in name it has now, and picking it SHALL lead to the sign-in with that name. An account that no longer exists SHALL NOT be listed.
+
+#### Scenario: Picked after a change
+
+- **WHEN** a fan whose email changed from a@example.com to b@example.com, and whose session ended, picks their account in the list
+- **THEN** the list shows b@example.com, and their passkey signs them in
+
+#### Scenario: Account deleted
+
+- **WHEN** a browser that was signed in to a since deleted account shows the list
+- **THEN** that account is not in it
+
 ### Requirement: A sign-up confirms the address before the passkey
 
 After a fan typed an email address to sign up, the hosted login SHALL email a code to it and ask for that code. It SHALL offer to register a passkey only after the right code was typed. Without a passkey nobody can sign in, so no fan SHALL reach the app from a sign-up without a confirmed address. The hosted login SHALL offer no way to skip the code.
