@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Which address identifies the caller of the fan, admin, organizer and reception APIs. The limits for callers without a sign-in (rate limiting, email verification, passkey recovery, sign-in links, unknown link tokens) count by this client address, and the access log records it. A wrong address makes strangers share one limit, or lets a caller escape it.
+Which address identifies the caller of the fan, admin, organizer and reception APIs. The limits for callers without a sign-in (rate limiting, passkey recovery, sign-in links, unknown link tokens) count by this client address, and the access log records it. A wrong address makes strangers share one limit, or lets a caller escape it.
 
 ## ADDED Requirements
 
@@ -29,9 +29,9 @@ The load balancer SHALL write the address the request came from into the header 
 
 A limit that an API counts per client SHALL count by the client address. A client that has reached it SHALL NOT cause a call from another client address to be refused.
 
-#### Scenario: Email verifications from two addresses
+#### Scenario: Passkey recovery requests from two addresses
 
-- **WHEN** one client address has used its 10 email verifications of the last 60 minutes and another client address sends its first
+- **WHEN** one client address has made its 10 passkey recovery requests of the last 60 minutes and another client address makes its first
 - **THEN** the call from the second address is not refused for the limit
 
 ### Requirement: The access log records the client address

@@ -7,7 +7,6 @@ See proposal.md for the reason. This section holds what was checked or measured,
 | limit | value per client |
 |---|---|
 | calls without a sign-in to the fan API | 30 a second, burst 60 |
-| `UserService.VerifyEmail` | 10 in 60 minutes |
 | `UserService.RequestPasskeyRecovery` | 10 in 60 minutes |
 | `OrganizerService.SendSignInLinks` | 10 in 60 minutes |
 | scanner calls with an unknown link token | 10 in 10 minutes |
