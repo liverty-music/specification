@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Runs the app's background service process, which registers on boot, checks for and applies updates silently before user interaction, renews the push subscription when it changes, and bounds all its network calls to a time limit.
+Runs the app's background service process, which registers on boot, checks for updates, renews the push subscription when it changes, and bounds all its network calls to a time limit.
 
 ## Requirements
 
@@ -86,24 +86,6 @@ The Service Worker SHALL listen for `{type: 'SKIP_WAITING'}` messages and invoke
 - **THEN** `self.clients.claim()` SHALL be called within `event.waitUntil()` combined with the existing `flushInteractionStash()` call — specifically `event.waitUntil(Promise.all([self.clients.claim(), flushInteractionStash()]))`
 - **AND** any page previously controlled by the outgoing SW SHALL be transferred to the new SW
 - **AND** the existing `flushInteractionStash()` call SHALL NOT be removed or replaced (dropping it silently loses offline-stashed notification interaction analytics)
-
-### Requirement: The SPA applies a waiting SW silently on boot before user interaction
-
-If a waiting SW is detected (`onNeedRefresh`) before the user's first `pointerdown` or `touchstart` event (i.e., the app just started and has not yet received any interaction), the SPA SHALL apply the update silently — without showing a toast — by immediately calling `updateSW(true)`, then reloading via `controllerchange`.
-
-#### Scenario: Silent apply on first load with a waiting SW
-
-- **WHEN** `onNeedRefresh` fires during the boot sequence
-- **AND** no `pointerdown` or `touchstart` event has been recorded on `window` yet
-- **THEN** `updateSW(true)` SHALL be called immediately (no toast)
-- **AND** the page SHALL reload once after `controllerchange`
-
-#### Scenario: Toast shown when update detected after interaction has begun
-
-- **WHEN** `onNeedRefresh` fires
-- **AND** at least one `pointerdown` or `touchstart` event has already been recorded
-- **THEN** the SPA SHALL show the update toast (per "Update toast shown after user interaction" above)
-- **AND** SHALL NOT reload without user confirmation
 
 ### Requirement: The SPA triggers SW update checks on boot and on page resume
 
