@@ -221,6 +221,11 @@ A closing sheet SHALL slide down off the screen, or go at once with reduced moti
 - **WHEN** the fan or the screen opens a sheet again while it is sliding away
 - **THEN** the sheet opens
 
+#### Scenario: A touch ends the slide
+
+- **WHEN** the fan touches the page while a sheet is sliding away
+- **THEN** the sheet is gone at once
+
 #### Scenario: It does not come back
 
 - **WHEN** a sheet has closed and the fan scrolls the page up

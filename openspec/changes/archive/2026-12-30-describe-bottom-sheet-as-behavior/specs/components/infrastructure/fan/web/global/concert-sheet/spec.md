@@ -17,6 +17,11 @@ The concert sheet SHALL link to a Google Maps search for the venue and offer to 
 - **WHEN** the sheet shows a concert with a venue name
 - **THEN** its map link searches Google Maps for that venue
 
+#### Scenario: The calendar link without a start time
+
+- **WHEN** the sheet shows a concert with no start time
+- **THEN** the calendar event runs from 19:00 to 21:00 on the concert's date
+
 #### Scenario: The calendar link
 
 - **WHEN** the sheet shows a concert
