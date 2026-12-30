@@ -23,4 +23,4 @@ The rewrite also found three bugs against the requirements.
 
 ## Impact
 
-`frontend`: the two fixes in `components/bottom-sheet`, and test annotations.
+`frontend`: the three fixes in `components/bottom-sheet`, and test annotations.

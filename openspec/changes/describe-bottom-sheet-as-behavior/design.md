@@ -2,7 +2,7 @@
 
 Part of the series that rewrites fan web requirements as behaviour.
 
-- Release: Preview none. The two fixes release with the next frontend release.
+- Release: Preview none. The three fixes release with the next frontend release.
 - Approval before archive: not needed.
 - Analytics: no event.
 
