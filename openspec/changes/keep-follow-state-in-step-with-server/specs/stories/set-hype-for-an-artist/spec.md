@@ -11,6 +11,11 @@ When a signed-in fan picks a hype level, every screen that shows the artist's le
 - **WHEN** a signed-in fan sets ヨルシカ from Home to Away, the first attempt fails, the fan leaves My Artists and opens it again, and the second attempt succeeds
 - **THEN** the reopened My Artists shows ヨルシカ at Away, before and after the second attempt
 
+#### Scenario: Timetable opened while a level is being saved
+
+- **WHEN** a signed-in fan sets ヨルシカ from Home to Away and opens the Timetable before the level is saved
+- **THEN** the Timetable highlights ヨルシカ's concerts for Away
+
 #### Scenario: List from before the save arrives after it
 
 - **WHEN** a follow list is asked for, the fan sets ヨルシカ from Home to Away and the level is saved, and then the list arrives with ヨルシカ at Home
@@ -29,6 +34,11 @@ When a signed-in fan picks another hype level for an artist while an earlier one
 
 - **WHEN** the fan sets an artist to Away and then to Nearby, and saving Away fails
 - **THEN** Away is not sent a second time, Nearby is saved and no failure message is shown
+
+#### Scenario: Another level during the second attempt
+
+- **WHEN** the fan sets an artist to Away, the first attempt fails, the fan sets it to Nearby while the second attempt is under way, and the second attempt fails
+- **THEN** no failure message is shown and Nearby is sent
 
 #### Scenario: Both levels refused
 

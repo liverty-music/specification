@@ -44,7 +44,9 @@ Its value is always *confirmed*, with every *pending* choice applied in order. F
 
 Applying an accepted choice twice changes nothing, because each choice sets a state (followed, not followed, a level). So it does not matter whether the server built its answer before or after it stored the choice.
 
-`FollowStore` uses it with the artist id as key and `FollowedArtist` (artist and hype level) as value, and assigns `followedArtists` and `hypeByArtist` from it after each operation. Both stay observable and are replaced as a whole, so the screens that watch them do not change. A new follow enters with `DEFAULT_HYPE`, the level the server gives it; until now a level was missing until the next read. When the answer to a read already holds the artist, its level stays.
+`FollowStore` uses it with the artist id as key and `FollowedArtist` (artist and hype level) as value, and assigns `followedArtists` and `hypeByArtist` from it after each operation. Both stay observable and are replaced as a whole, so the screens that watch them do not change.
+
+The reading methods (`listFollowed`, `getFollowedArtistMap`, `rereadHype`, `ensureLoaded`) wait for the answer, apply it, and return the derived value, never the bare answer: Timetable, its ticket picker and Plan draw from what these methods return, and would otherwise show the old level or a wrong count while a choice is being saved. A screen that builds something once from that value (the ticket picker, the shared line-up) keeps what it built. A new follow enters with `DEFAULT_HYPE`, the level the server gives it; until now a level was missing until the next read. When the answer to a read already holds the artist, its level stays.
 
 *Alternatives:* counting writes as `TicketJourneyStore` does loses the rest of the answer. Reading the list again after every write costs a call per follow and shows the old state until it arrives.
 
@@ -54,11 +56,17 @@ Applying an accepted choice twice changes nothing, because each choice sets a st
 
 ### 3. The second attempt moves from My Artists into `FollowStore`
 
-`unfollow` and `setHype` get an option that asks for one second attempt; only My Artists sets it, so the number of calls stays as its spec says. The choice stays *pending* across both attempts. When a later choice about the same artist is pending, the second attempt is not sent, and the method resolves to `superseded` instead of `saved`, so My Artists shows neither the success nor the failure message.
+`unfollow` and `setHype` get an option that asks for one second attempt; only My Artists sets it, so the number of calls stays as its spec says. The choice stays *pending* across both attempts.
 
-### 4. My Artists shows the store's list
+When any attempt fails while a later choice about the same artist is pending, no further attempt is sent, and `follow`, `unfollow` and `setHype` resolve to `superseded` instead of failing. This covers a later choice made while the second attempt is already under way. The caller then shows neither the success nor the failure message; only the last choice can report a failure.
 
-The rows are built in one method from the store's value, minus the artist whose Undo is still offered, and rebuilt when the store's fields change. The screen's own rollback, `prevHypes` and retry code go away. Values shown: artist and level, both from `FollowService.List` (`artists[].artist`, `artists[].hype`). Row objects are kept per artist id, so a rebuilt list does not replay the enter animation.
+### 4. My Artists and Plan show the store's list
+
+The rows are built in one method from the store's value, minus the artist whose Undo is still offered, and rebuilt when the store's fields change. The screen's own copy of the levels (`prevHypes`), its rollback of the list and of the level, and its retry code go away. Values shown: artist and level, both from `FollowService.List` (`artists[].artist`, `artists[].hype`). Row objects are kept per artist id, so a rebuilt list does not replay the enter animation.
+
+One rollback stays in the screen: whether the fan keeps an artist off the tier list image is stored on the device, not in `FollowStore`. My Artists remembers, per artist, whether it was kept off before the first move that is not saved yet. It puts that back when the last move is refused, and forgets it when a move is saved.
+
+Plan takes its follow count and the artists of its keep picker from the store instead of a copy made on opening, so they follow a choice that is refused later.
 
 ### 5. Guest data
 
