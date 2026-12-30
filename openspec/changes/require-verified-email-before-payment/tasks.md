@@ -49,12 +49,12 @@ Each code task lands its tests, one per scenario of the specs it names, marked w
 
 ## 6. specification: remove the old RPCs
 
-- [ ] 6.1 Remove what design decision 5 lists, with the label `buf skip breaking`, and cut the proto Release.
-- [ ] 6.2 In the open change `withstand-launch-traffic-spike`, or in the main spec once it is archived, replace what names `UserService.VerifyEmail` (design, Risks). Tell that change's session. Verify that no spec or design names the removed calls.
+- [x] 6.1 Remove what design decision 5 lists, with the label `buf skip breaking`, and cut the proto Release.
+- [x] 6.2 In the open change `withstand-launch-traffic-spike`, or in the main spec once it is archived, replace what names `UserService.VerifyEmail` (design, Risks). Tell that change's session. Verify that no spec or design names the removed calls.
 
 ## 7. backend and cloud-provisioning: remove what is left
 
-- [ ] 7.1 backend: after a read-only check that no run of `verify-user-email`, `send-verification` or `reissue-email-verification` is left, remove them, their `app.start_` functions, `UserService.ResendEmailVerification` and `VerifyEmail`, the identity service's verification procedures and its fan API listener. Release. Verify read-only that the fan API and the identity service run it.
+- [ ] 7.1 backend: after a read-only check that no run of `verify-user-email`, `send-verification` or `reissue-email-verification` is left, remove them, their `app.start_` functions, `UserService.ResendEmailVerification` and `VerifyEmail`, the identity service's verification procedures and its fan API listener. Upgrade to proto `v0.141.0`, which also drops the address from the answer of `IssuePasskeyRegistrationLink`. In `fan_passkey_recovery_test.go`, drop the subtest that calls `VerifyEmail` for two addresses and annotate the existing recovery-limit test (the eleventh request from one client) with `components/infrastructure/backend/process/client-address` "Passkey recovery requests from two addresses". Release. Verify read-only that the fan API and the identity service run it.
 - [ ] 7.2 cloud-provisioning: after 7.1, remove the fan API's `IDENTITY_SERVICE_URL` (stable and candidate) and the network rule and port 9102 of the identity service. Verify in production that a connection from the fan API to the identity service fails, and that the worker's still works.
 - [ ] 7.3 cloud-provisioning: runbooks. In `support-email.md`, what to do when a fan writes that they did not change their address (find the previous one, move the account back, remove unknown passkeys). In `workflow-needs-admin.md`, `apply-email-change` ending before the sign-in name is set (AlreadyExists, another failure, or 24 hours of Unavailable). Verify that every read-only query in them runs against production.
 - [ ] 7.4 frontend: update the generated package to the version of 6.1. Verify that the build has no use of the removed calls.

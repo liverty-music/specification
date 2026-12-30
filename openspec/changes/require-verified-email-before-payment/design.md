@@ -295,7 +295,7 @@ The owner checked on an Android phone and approved the promotion on 2026-12-30 (
 - [From the backend release, every existing User is unverified, so passkey recovery sends them nothing until they verify from a signed-in app; one who loses their passkey first cannot recover it alone] → The owner and the tester verify theirs from Settings right after the promotion, and the owner asks every other User that is not a test account to do the same (tasks 5.7 and 5.8). Migrating the identity provider's flag was rejected: it is what trusted an address nobody proved to own.
 - [Someone with a fan's unlocked, signed-in phone changes the address] → The change needs a passkey sign-in within 5 minutes, and the old address gets two emails with the support address. The runbook says how an admin moves the account back.
 - [A signed-in person makes the product email a stranger] → 3 per 10 minutes per User, and the email says it can be ignored.
-- [`withstand-launch-traffic-spike` is open and names `UserService.VerifyEmail` and a scenario "Email verifications from two addresses"] → Task 6.2 changes them to passkey recovery, in that change while it is open or in the main spec once it is archived.
+- [`withstand-launch-traffic-spike` is open and names `UserService.VerifyEmail` and a scenario "Email verifications from two addresses"] → Task 6.2 changes them to passkey recovery. Done on that change's branch on 2026-12-30: the scenario is now "Passkey recovery requests from two addresses". The test on backend `main` still has the old name, so that change can be archived only after task 7.1 moves the annotation.
 
 ## Migration Plan
 
@@ -304,6 +304,6 @@ The owner checked on an Android phone and approved the promotion on 2026-12-30 (
 3. The backend release. Its migration, which applies on merge, adds the table, the column and the three `app.start_` functions; the running release ignores them.
 4. The login image that asks for the code and its email text, then the backend release that reads the verified state.
 5. The fan app as a pre-release, the owner's approval on preview, the promotion.
-6. The proto Release that removes, the second backend release, then the fan API's access to the identity service.
+6. The proto Release that removes (`v0.141.0`), the second backend release, then the fan API's access to the identity service.
 
 Rollback: steps 1 to 5 only add, so the images can be pinned back. A User whose address was changed keeps it. After step 6 the removed calls come back only with a new release.
