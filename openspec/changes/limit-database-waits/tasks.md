@@ -39,4 +39,4 @@
 
 ## 7. specification: close-out
 
-- [ ] 7.1 Extend the Purpose of `components/infrastructure/backend/process/database-conflicts` with the alert. Verify that `openspec validate --strict` passes and `scripts/check-scenario-coverage.py limit-database-waits` reports every scenario covered
+- [x] 7.1 Extend the Purpose of `components/infrastructure/backend/process/database-conflicts` with the alert. Verify that `openspec validate --strict` passes and `scripts/check-scenario-coverage.py limit-database-waits` reports every scenario covered
