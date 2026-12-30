@@ -15,8 +15,8 @@ Platform choices that the removed requirements held, recorded here:
 - The update offer is published from `registerSW`'s `onNeedRefresh`; `updateSW(true)` sends `SKIP_WAITING` and
   `virtual:pwa-register` reloads once. The app adds no `controllerchange` listener, so no reload rule is tested
   here.
-- A failed read is thrown to the caller, never returned as an empty result; the screens' own specs state what a
-  fan sees then.
+- A failed read is thrown to the caller, never returned as an empty result; what a fan sees then is stated by
+  "A screen that fails to load shows one page error" (global/ui-primitives).
 
 The close button: `closeLabel` is optional with no default and the button exists only with it, so a button
 without a name, or a name in one language only, cannot be written.

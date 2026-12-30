@@ -877,7 +877,7 @@ The swap tile SHALL sit inside the band below the floor that bubbles never cross
 
 #### Scenario: A snack bar is open
 - **WHEN** a snack bar opens on Discovery, for example after a follow that finds concerts
-- **THEN** the snack bar sits above the swap tile, as "A snack stays clear of floating controls" states, and the tile does not move
+- **THEN** the snack bar sits above the swap tile, as "Snack bars sit above the bottom navigation and any floating control" states, and the tile does not move
 - **AND** the tile stays tappable
 
 ### Requirement: The swap tile sits on the dominant-hand side of the orb

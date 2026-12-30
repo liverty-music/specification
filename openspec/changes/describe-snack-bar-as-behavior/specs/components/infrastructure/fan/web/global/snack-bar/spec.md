@@ -16,7 +16,7 @@
 
 **Reason**: It names services and RPCs.
 
-**Migration**: "A change that could not be saved is put back and told".
+**Migration**: "A change that could not be saved is put back and told". A load that fails is covered by "A screen that fails to load shows one page error" (global/ui-primitives).
 
 ### Requirement: Snack text meets WCAG AA contrast
 
