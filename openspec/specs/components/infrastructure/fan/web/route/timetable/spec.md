@@ -745,7 +745,7 @@ When the concert sheet closes by the sheet's own means (light dismiss or swipe d
 
 ### Requirement: Concert sheet
 
-The system SHALL provide a detail view for a selected discovered concert using a popover-based sheet (not a modal dialog), so that a guide can be shown above it. A first-party concert (one whose Series belongs to an Organizer) SHALL NOT open the sheet; tapping its card opens its Concert page instead (see "Timetable routes event selection and shows its loading states").
+The system SHALL provide a detail view for a selected discovered concert using a popover-based sheet (not a modal dialog), so that a guide can be shown above it. A first-party concert (one whose Series belongs to an Organizer) SHALL NOT open the sheet; tapping its card opens its Concert page instead (see "Tapping a concert card opens its details").
 
 #### Scenario: Open detail from timetable
 
