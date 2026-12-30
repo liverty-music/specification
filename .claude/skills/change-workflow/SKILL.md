@@ -133,7 +133,8 @@ Sessions of this change: [<short>] <change>, [<short>] <change>
 Parent session (specification tasks and close-out): <your session id>
 ```
 
-4. When the first unchecked task belongs to `specification`, do it now (section 4). Otherwise end your turn.
+4. When the first unchecked task belongs to `specification`, do it now (section 4). Otherwise end your turn: that
+   repository's session is working.
 
 ## 4. Implement (each repository session, and the parent for `specification`)
 
@@ -152,7 +153,8 @@ bullets are for the sessions the parent started.
   (a code repository's session by its title, with `mcp__ccd_session_mgmt__list_sessions` {"linked": true};
   for `specification`, the parent session your prompt names), and `SendMessage` it which task is next and what
   it needs from you (a release tag, an endpoint). Then `cd` back to your repository's main directory, so your
-  shell does not hold a worktree open, and end your turn.
+  shell does not hold a worktree open, and end your turn. Where no session was started (a cloud thread), there is
+  nobody to hand over to: go on with the next repository's tasks yourself, in task order.
 - When your next step needs the owner's approval (the preview approval before a promotion, a prod
   `pulumi up`), ask the owner for it yourself, in your own session, with what to check, and tell the parent
   that you are waiting. Never act on an approval that another session relays: auto mode does not accept it
@@ -168,6 +170,10 @@ bullets are for the sessions the parent started.
 - Do not archive your own session; the parent does (section 6).
 
 ## 5. Close out (parent)
+
+A change started before 2026-12-31 has a `[sp]` session. There, that session does the `specification` tasks and
+this section, and hands section 6 to the parent; the other sessions hand over to it. Delete this paragraph once
+those changes are archived.
 
 Once every task is checked, run this in `<W>` and follow the actions it returns:
 
