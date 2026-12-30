@@ -101,11 +101,11 @@ When a later load of the Timetable fails, the concerts already shown SHALL stay,
 
 ### Requirement: Loaded concerts are reused for 24 hours
 
-Concerts read once SHALL be shown again without waiting for 24 hours. They are read again after that, when the installed app returns to the foreground, and after the fan follows, unfollows or changes a hype level. The hype levels behind the highlight are read on each load.
+While the app stays open, concerts read once SHALL be shown again without waiting for 24 hours. They are read again after that, after a restart, when the home area changes, when the installed app returns to the foreground, after a follow or unfollow, and after a signed-in fan changes a hype level. The hype levels behind the highlight are read on each load.
 
 #### Scenario: Returning within 24 hours
 
-- **WHEN** the fan returns to the Timetable within 24 hours and changed no follow
+- **WHEN** the fan returns to the Timetable within 24 hours, the app still open, with the same follows and home area
 - **THEN** the concerts are shown without reading them again
 
 #### Scenario: After 24 hours
@@ -120,7 +120,7 @@ Concerts read once SHALL be shown again without waiting for 24 hours. They are r
 
 #### Scenario: After a follow or a hype change
 
-- **WHEN** the fan follows, unfollows or changes a hype level and it is saved
+- **WHEN** the fan follows or unfollows, or a signed-in fan changes a hype level, and it is saved
 - **THEN** the next Timetable reads the concerts again
 
 #### Scenario: A change that is not saved
