@@ -57,11 +57,11 @@ The system SHALL conditionally show or hide the navigation bar based on the curr
 The app shell's navigation-visibility state SHALL be `false` for fullscreen routes and `true` for other routes.
 
 #### Scenario: Fullscreen route
-- **WHEN** the active route path is `welcome`, `onboarding/discover`, or `auth/callback`
+- **WHEN** the active route path is `welcome`, `auth/callback`, `auth/passkeys-callback`, or `timetable/pick`
 - **THEN** the navigation SHALL be hidden
 
 #### Scenario: Non-fullscreen route
-- **WHEN** the active route path is `timetable` or `about`
+- **WHEN** the active route path is `timetable` or `consent`
 - **THEN** the navigation SHALL be shown
 
 ### Requirement: In-flight state is shown via the route's existing UI
@@ -232,7 +232,7 @@ On an unselected navigation tab the state layer SHALL appear in the pill's place
 
 ### Requirement: The bar keeps a centre slot and a notch around the action menu
 
-The navigation bar SHALL keep a centre slot between its second and third tabs on every route where it is shown, so that the four tabs stay at the same positions on every route. While the action menu is shown, the bar SHALL cut a notch around the action menu in its top edge at the centre slot, including while the action menu is sunk under a snack bar (see action menu Menu), so that the sunk action menu reads as resting in its socket.
+The navigation bar SHALL keep a centre slot between its second and third tabs on every route where it is shown, so that the four tabs stay at the same positions on every route. While the action menu is shown, the bar SHALL cut a notch around the action menu in its top edge at the centre slot, including while the action menu is sunk under a snack bar (see action-menu "The action menu yields to a snack bar"), so that the sunk action menu reads as resting in its socket.
 
 #### Scenario: Route with action menu actions
 - **WHEN** the timetable is displayed and the action menu is shown
@@ -240,7 +240,7 @@ The navigation bar SHALL keep a centre slot between its second and third tabs on
 
 #### Scenario: Tickets shows the action menu
 - **WHEN** the Tickets route is displayed
-- **THEN** the action menu is shown with the Settings item (see action menu Menu)
+- **THEN** the action menu is shown with the Settings item (see action-menu "The launcher ends with Settings on the tab pages")
 - **AND** the bar's top edge SHALL have a notch around it
 
 #### Scenario: action menu sunk under a snack bar

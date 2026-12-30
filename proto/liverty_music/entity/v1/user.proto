@@ -23,6 +23,25 @@ message FullName {
   }];
 }
 
+// DisplayName is the public name a User chose, shown on the images they share.
+// It need not be the User's real name, and two Users may have the same one.
+message DisplayName {
+  // The display name, 1 to 20 Unicode code points. The first is a letter, a
+  // number, a punctuation mark or a symbol, and the last is not white space. It
+  // holds no control character, no line or paragraph separator, no character
+  // that changes the writing direction and no blank letter or symbol (U+115F,
+  // U+1160, U+2800, U+3164, U+FFA0). For example "りん🎸" or "ライブ 大好き".
+  //
+  // A code point Unicode has not assigned yet counts as a symbol. The pattern
+  // therefore excludes what may not come first instead of listing what may, and
+  // an emoji newer than the Unicode version of the server is accepted.
+  string value = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 20
+    pattern: "^[^\\p{M}\\p{Z}\\p{Cc}\\p{Cf}\\p{Co}\\p{Cs}\\x{115F}\\x{1160}\\x{2800}\\x{3164}\\x{FFA0}](?:[^\\p{Cc}\\p{Zl}\\p{Zp}\\x{061C}\\x{200E}\\x{200F}\\x{202A}-\\x{202E}\\x{2066}-\\x{2069}\\x{115F}\\x{1160}\\x{2800}\\x{3164}\\x{FFA0}]*[^\\p{Z}\\p{Cc}\\p{Zl}\\p{Zp}\\x{061C}\\x{200E}\\x{200F}\\x{202A}-\\x{202E}\\x{2066}-\\x{2069}\\x{115F}\\x{1160}\\x{2800}\\x{3164}\\x{FFA0}])?$"
+  }];
+}
+
 // PhoneNumber is a phone number in E.164 form: "+" then 2 to 15 digits, the
 // first not 0 (e.g. "+819012345678"). A domestic format such as "090-1234-5678"
 // is rejected.
@@ -73,8 +92,10 @@ message User {
 
   reserved 3;
 
-  // The user's display name, synced from the identity provider.
-  string name = 5;
+  // Always empty. It was meant for a name from the identity provider, which no
+  // User ever had. Read display_name for the name the User chose, and full_name
+  // for the 本人確認 name. A later release removes this field.
+  string name = 5 [deprecated = true];
 
   // The user's home area — the geographic region where the user regularly attends
   // live events without considering it a trip (遠征).
@@ -117,12 +138,18 @@ message User {
   // Absent when not set.
   TimeZone time_zone = 14 [(google.api.field_behavior) = OPTIONAL];
 
-  // Whether the User confirmed the email with the code of an EmailVerification.
-  // A new User's email is not verified, and a verified one stays so until the
-  // email changes. What the identity provider says about the address does not
-  // count. A payment starts only for a User whose email is verified.
+  // Whether the User confirmed the email with the code of an EmailVerification,
+  // or, when the User was created, with the code of the sign-up. A verified email
+  // stays so until it changes. A payment starts only for a User whose email is
+  // verified.
   // Server-owned.
   bool email_verified = 15 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // The public name the User chose, shown on the images they share. Absent
+  // unless the User chose one: it is never derived from the full name, the email
+  // or the sign-in identity. Set when the user is created and changed through
+  // SetDisplayName.
+  DisplayName display_name = 16 [(google.api.field_behavior) = OPTIONAL];
 
   // Field 9 was the 本人確認 details as one value, replaced by full_name and
   // phone_number. Field 4 was the identity provider's id under its former name,

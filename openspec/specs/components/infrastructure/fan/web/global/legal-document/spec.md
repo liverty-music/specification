@@ -35,7 +35,7 @@ For cross-border transfers, the Privacy Policy SHALL name each third-party recip
 #### Scenario: Consent withdrawal and rights are explained
 
 - **WHEN** the Privacy Policy is displayed
-- **THEN** it SHALL explain that analytics consent can be withdrawn via the Settings privacy toggles, and that turning off the product-analytics toggle also stops error reports
+- **THEN** it SHALL explain that analytics consent can be withdrawn via the Settings privacy toggles, that error reports are still sent with the product-analytics toggle off, to detect and fix defects, and that those carry nothing that identifies the fan or the device and no steps before the error
 - **AND** it SHALL provide a contact channel for disclosure / correction / deletion requests
 
 ### Requirement: Terms of Service disclaims third-party data accuracy

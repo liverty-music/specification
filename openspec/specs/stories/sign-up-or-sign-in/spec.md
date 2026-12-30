@@ -7,15 +7,16 @@ Defines user authentication behavior: sign up / sign in, session restoration on 
 ```mermaid
 eventmodeling
 tf 01 ui Fan_HostedLogin
-tf 02 cmd UserUseCase_Create
-tf 03 evt User_Created
+tf 02 rmo UserUseCase_Get
+tf 03 cmd UserUseCase_Create
+tf 04 evt User_Created
 ```
 
 ## Requirements
 
-### Requirement: A sign-in from any screen resolves the account with Create
+### Requirement: A sign-in from any screen resolves the account
 
-After a sign-in from any screen, when the app remembers no account for the signed-in identity, it SHALL call UserUseCase.Create with the app's current display language as preferred language and, when the guest chose a home, that home, and SHALL remember the returned account for that identity. Create is the one call that both registers a new identity and returns an existing one, so a returning fan is treated the same as a new one.
+After a sign-in from any screen, when the app remembers no account for the signed-in identity, it SHALL read the account of that identity (UserUseCase.Get) and, only when there is none, call UserUseCase.Create with the app's current display language as preferred language and, when the guest chose a home, that home, and SHALL remember the account for that identity. A returning fan's account is used unchanged, also when Create finds it registered meanwhile.
 
 #### Scenario: New fan signs up after choosing a home
 
@@ -39,7 +40,7 @@ When the guest chose no home, the account SHALL be created without a home and th
 
 ### Requirement: Signing out forgets the remembered account
 
-Signing out SHALL forget the remembered account, so the next sign-in resolves it with Create again.
+Signing out SHALL forget the remembered account, so the next sign-in resolves it again.
 
 #### Scenario: Sign out and back in
 
@@ -111,7 +112,7 @@ Sign-in SHALL start only from the Log In link on the landing page, the Plan scre
 
 ### Requirement: The app resolves the account and opens a screen after hosted login
 
-After hosted login returns to `/auth/callback`, the app SHALL resolve the account as "A sign-in from any screen resolves the account with Create" states and SHALL then open the screen the person started from when that screen asked to be returned to, and the Timetable otherwise.
+After hosted login returns to `/auth/callback`, the app SHALL resolve the account as "A sign-in from any screen resolves the account" states and SHALL then open the screen the person started from when that screen asked to be returned to, and the Timetable otherwise.
 
 #### Scenario: Sign-up from the Timetable's prompt card
 
@@ -132,6 +133,10 @@ After hosted login returns to `/auth/callback`, the app SHALL resolve the accoun
 
 #### Scenario: Registration Callback for an already registered identity
 
-- **WHEN** the signed-in identity already has an account and `Create` is called during the callback
-- **THEN** `Create` returns the existing account unchanged
-- **AND** the system SHALL continue exactly as for a newly created account
+- **WHEN** the signed-in identity already has an account
+- **THEN** `Get` returns that account, `Create` is not called, and the account is used unchanged
+
+#### Scenario: Account registered while the callback runs
+
+- **WHEN** `Get` finds no account, and another device registers the identity before `Create` is called
+- **THEN** `Create` returns the registered account, which is used unchanged

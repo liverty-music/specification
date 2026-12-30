@@ -14,12 +14,10 @@ This requirement makes the selector's data source explicit: prior to this change
 
 #### Scenario: Resetting guest state does not change the rendered locale
 
-- **WHEN** anonymous guest state is reset (e.g. on tapping Login, before sign-in begins)
-- **THEN** the guest home and per-page help-seen flags SHALL be cleared
+- **WHEN** a sign-in or sign-up completes and the guest state is reset
+- **THEN** the guest home and the record of shown hype snacks SHALL be cleared
 - **AND** `localStorage['language']` SHALL be left intact
 - **AND** the rendered locale SHALL NOT change as a result of the reset
-
----
 
 ### Requirement: No second key shadows the anonymous locale
 
@@ -252,7 +250,6 @@ The system SHALL maintain a single registry table in this spec listing every Lay
   - `Screen title — Can't Sign In` — JA: `Can't Sign In` / EN: `Can't Sign In` (key `nav.signInHelp`)
   - `Screen title — Verify Email` — JA: `Verify Email` / EN: `Verify Email` (key `nav.verifyEmail`)
   - `Screen title — Welcome` — JA: `Welcome` / EN: `Welcome` (key `nav.welcome`)
-  - `Screen title — About` — JA: `About` / EN: `About` (key `nav.about`)
   - `Screen title — Privacy & Analytics` — JA: `Privacy & Analytics` / EN: `Privacy & Analytics` (key `nav.consent`)
   - `Screen title — Terms of Service` — JA: `Terms of Service` / EN: `Terms of Service` (key `nav.legalTerms`)
   - `Screen title — Privacy Policy` — JA: `Privacy Policy` / EN: `Privacy Policy` (key `nav.legalPrivacy`)

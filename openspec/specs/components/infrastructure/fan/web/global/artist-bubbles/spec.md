@@ -21,7 +21,7 @@ The system SHALL provide satisfying visual feedback when users select artists by
 #### Scenario: Color injection uses bubble's existing hue
 - **WHEN** a bubble is absorbed into the orb
 - **THEN** the orb SHALL absorb the same hue used to render that bubble's gradient
-- **AND** 10-15 particles SHALL be replaced with the injected hue (with +/- 20 degree random variance)
+- **AND** 10-15 particles SHALL be replaced with the injected hue (each within 10 degrees of it, at random)
 - **AND** `swirlIntensity` SHALL spike to 1.0 for a transient visual burst
 - **AND** the hue SHALL be appended to the color palette for use by orbital particles and light rays
 
@@ -121,9 +121,9 @@ When an artist bubble is absorbed into the discovery orb, the orb's particle sys
 #### Scenario: Follow triggers color injection
 
 - **WHEN** an artist bubble completes its absorption animation into the orb center
-- **THEN** the orb's particle system SHALL replace 5-8 existing particles with new particles at the absorbed bubble's hue
+- **THEN** the orb's particle system SHALL give 10-15 of its existing particles the absorbed bubble's hue, each within 10 degrees of it
 - **AND** the replacement SHALL keep the total particle count constant (no net growth)
-- **AND** the new particles SHALL have randomized angle, radius, speed, size, and opacity within normal ranges
+- **AND** those particles SHALL keep their angle, radius, speed, size and opacity
 
 #### Scenario: Accumulated follows produce diverse orb colors
 
@@ -163,7 +163,7 @@ The orb SHALL play a swirl animation when a new artist color is injected, making
 - **AND** the particle count SHALL remain constant
 
 ### Requirement: Stage-level escalation system
-The system SHALL calculate visual effect parameters from the follow count using a stage-level model, where each follow advances the stage by one level. The calculation SHALL be implemented as a pure function of the follow count and the bubble field's height, separate from rendering logic. Full visual intensity SHALL be reached at follow 5.
+The system SHALL calculate visual effect parameters from the follow count using a stage-level model, where each follow advances the stage by one level. The follow count is this Discovery session's follow gestures ("The orb's stage level counts only this session's follow gestures"). The calculation SHALL be implemented as a pure function of the follow count and the bubble field's height, separate from rendering logic. Full visual intensity SHALL be reached at follow 5.
 
 #### Scenario: Stage parameters at zero follows
 - **WHEN** the follow count is 0
