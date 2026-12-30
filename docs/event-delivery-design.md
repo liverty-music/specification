@@ -163,7 +163,7 @@ The input of both workflows is the announcement: id, subject, time, `about` (the
 
 ### Personal data
 
-- An announcement may carry an email address. It never carries the full name or phone number a fan gives for the ticket face (`users.full_name`, `users.phone_number`), the identity provider's display name, or a PushSubscription's push address and keys.
+- An announcement may carry an email address. It never carries the full name or phone number a fan gives for the ticket face (`users.full_name`, `users.phone_number`), the User's display name (`users.display_name`), or a PushSubscription's push address and keys.
 - A workflow record stays in the product database for 30 days after it succeeded, or until an admin resolves it. That is how long an email address in `USER.created` is kept.
 
 ## Why this form

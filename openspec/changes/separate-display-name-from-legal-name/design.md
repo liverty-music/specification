@@ -52,11 +52,11 @@ A handle would be a new attribute with its own uniqueness rule, and a verified n
 
 ### 2. The rule for a display name
 
-1 to 20 Unicode code points. The first is a letter, a number, a punctuation mark or a symbol; the last is not white space; none is a control character, a line or paragraph separator, or a character that changes the writing direction (U+061C, U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069), or a letter or symbol that is drawn blank (U+115F, U+1160, U+2800, U+3164, U+FFA0).
+1 to 20 Unicode code points. The first is a letter, a number, a punctuation mark or a symbol, counting an unassigned code point as a symbol; the last is not white space; none is a control character, a line or paragraph separator, or a character that changes the writing direction (U+061C, U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069), or a letter or symbol that is drawn blank (U+115F, U+1160, U+2800, U+3164, U+FFA0).
 
 - The first-character rule excludes a leading space and a name made only of joiners or variation selectors. The five blank letters and symbols are named one by one, because Unicode classes them as visible ones and white-space trimming keeps them.
 - The fan app trims the ends before it checks and sends. The backend rejects and does not repair, so what is stored is what the fan saw.
-- One pattern serves the proto (RE2), Go and TypeScript, each with a test over the same table of examples.
+- One pattern serves the proto (RE2), Go and TypeScript, each with a test over the same table of examples. It names what may not come first (marks, separators, the categories Cc, Cf, Co and Cs, the five blank ones) instead of listing the four allowed classes, so a code point without a category yet passes. An emoji newer than the Unicode version of the server or the browser then gets the same answer on both sides. `\p{C}` would not do: in Go 1.25 and later and in JavaScript it includes unassigned code points (measured on 2026-12-30 with U+0378). The few reserved code points that will never be visible, such as U+2065, pass too and are not listed one by one: no keyboard types them, and only the fan's own images would show nothing.
 
 *Alternative:* the Nickname profile of RFC 8266, which WebAuthn suggests. Measured with `golang.org/x/text/secure/precis` v0.45.0: it rejects `miku❤️` (U+FE0F) and `👨‍👩‍👧` (U+200D), which fans will type. Its purpose is comparing nicknames, and these are not compared.
 
