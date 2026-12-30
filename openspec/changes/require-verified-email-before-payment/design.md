@@ -265,6 +265,11 @@ The open change `prepare-fan-web-for-public-launch` exempts "email verification"
 
 **The fan app goes to preview first.** The change depends on what only a real phone shows (switching to the mail app, the code suggestion). The hosted login has no preview: its patch is checked with containers on a local machine first (task 3.5), then in production by a sign-up of a throwaway account and by the owner on an Android phone (task 3.7). The backend is released directly before it, because the workflow worker has no preview and the stable fan app keeps its calls.
 
+Checked on preview on 2026-12-30 (frontend v1.218.0, task 5.6), in Chrome with a virtual authenticator and throwaway accounts that were deleted afterwards. A sign-up with a code showed the address as verified in Settings and opened the card form on the Plan screen. An address change was confirmed with the code, the fan then signed in with the new address, and the passkey's name became the new address. Two findings:
+
+- The backend sends nothing to Postmark's black hole domain, so the app's code for such an address cannot be read. The check used a plus address of the Postmark server's own inbound address.
+- The hosted login's account list kept the old address after the change, and tapping it led to the password step. "Add another account" with the new address signed in. The likely cause is that the list shows the login name of the session made before the change (not verified in the login app's source). Task 3.8 fixes it.
+
 ### Approval before archive
 
 **Needed, and the approval on preview counts as it.** The change alters the UI, payments and sign-in.
