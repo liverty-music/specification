@@ -15,6 +15,8 @@ behaviour is often split over two requirements. A reader cannot tell what a fan 
 ### Modified Capabilities
 
 - `components/infrastructure/fan/web/global/snack-bar`
+- `components/infrastructure/fan/web/global/service-worker`: the requirement to apply a waiting version without
+  asking is removed; the app has not done it since 2026-07-28.
 
 ## Impact
 

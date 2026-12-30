@@ -25,7 +25,9 @@ without a name, or a name in one language only, cannot be written.
 
 The new requirements state what the app does.
 
-- The update offer was to wait for the fan's first interaction. It does not wait.
+- The update offer was to wait for the fan's first interaction, and before it the new version was to be applied
+  without asking (`global/service-worker`). frontend removed that on purpose (64435c74): every update is
+  started by the fan.
 - A warning snack was to be a gradient. It is one flat amber.
 - A failed change was to show an error snack. My Artists shows an info snack for unfollow and hype.
 - "Snacks appear one at a time" called an undo 10 seconds; the My Artists undo stays 5.
