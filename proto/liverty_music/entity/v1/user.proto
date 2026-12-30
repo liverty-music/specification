@@ -32,7 +32,8 @@ message DisplayName {
   // that changes the writing direction and no blank letter or symbol (U+115F,
   // U+1160, U+2800, U+3164, U+FFA0). For example "りん🎸" or "ライブ 大好き".
   //
-  // The pattern excludes what may not come first instead of listing what may, so
+  // A code point Unicode has not assigned yet counts as a symbol. The pattern
+  // therefore excludes what may not come first instead of listing what may, and
   // an emoji newer than the Unicode version of the server is accepted.
   string value = 1 [(buf.validate.field).string = {
     min_len: 1
