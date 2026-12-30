@@ -202,3 +202,16 @@ Rollback: until the second migration every release can go back to the previous o
 v1.211.0 was released on 2026-12-30 and applied migration `20261230055559_add_user_display_name`. Read-only in production after the rollout: all backend workloads run v1.211.0, `users.display_name` exists, `fan_api` may update it, and none of the 11 Users has a `name` or a display name.
 
 No announcement had been recorded since the release, and no User had a display name, so task 2.5's check that an announcement holds no display name could not be made. The encoder and repository tests cover it; task 5.4 repeats it in production, after the preview has given some User a display name.
+
+## Findings from the copy run
+
+The copy run of task 5.2 ran in production on 2026-12-30, after task 3.4 and before the fan app promotion (nothing in it depends on the fan app).
+
+| | Count |
+|---|---|
+| Identities listed | 11 |
+| User already had a full name, kept (md5 of each unchanged) | 3 |
+| Full name copied | 8 |
+| Unusable typed name, already `Fan`, or without a User | 0 |
+
+After the run all 11 Users have a full name, none is `Fan Fan`, and a second dry run copies nothing. The overwrite run is therefore expected to cover 11 identities. The Migration Plan places it after the fan app promotion (task 4.11), so its approval (task 5.3) is asked then.
