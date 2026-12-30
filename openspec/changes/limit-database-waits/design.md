@@ -133,7 +133,7 @@ The runbook `docs/runbooks/workflow-needs-admin.md` says that a failed workflow 
 
 ## Migration Plan
 
-1. backend: merge. The migration limit is live at once, because production follows `main`. The other limits come with the release.
+1. backend: merge. From then on CI requires the limit in every new migration (D6); nothing changes in production yet. The other limits come with the release.
 2. backend: release, then read the start-up lines of each process.
 3. cloud-provisioning: merge, then the owner runs the prod `pulumi up`. The flag does not restart the database.
 
