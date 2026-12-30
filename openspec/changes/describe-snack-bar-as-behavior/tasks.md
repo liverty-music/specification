@@ -5,8 +5,11 @@
 - [ ] 1.2 Move the update offer from `src/main.ts` to a module and test that it stays, applies on its action and
   replaces the earlier offer.
 - [ ] 1.3 Point the `@spec` annotations at the new scenarios and annotate the tests of the rest.
-- [ ] 1.4 At archive, in the living specs: name "A snack stays clear of floating controls" in the
-  `route/discovery` scenario "A snack bar is open", and drop "applies updates silently before user interaction"
-  from the `global/service-worker` Purpose.
-- [ ] 1.5 Merge, then verify in the change worktree that
+- [ ] 1.4 Merge, then verify in the change worktree that
   `python3 scripts/check-scenario-coverage.py describe-snack-bar-as-behavior` exits 0.
+
+## 2. specification
+
+- [ ] 2.1 In this worktree, after the frontend merge and right before the archive: name "A snack stays clear of
+  floating controls" in the `route/discovery` scenario "A snack bar is open", and drop "applies updates silently
+  before user interaction" from the `global/service-worker` Purpose. Commit them with the archive.
