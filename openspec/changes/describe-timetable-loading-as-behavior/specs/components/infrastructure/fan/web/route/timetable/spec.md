@@ -164,7 +164,7 @@ Each journey status SHALL have one icon and label wherever it appears: Tracking 
 
 ### Requirement: The concert sheet speaks the fan's language
 
-Every text of the concert sheet SHALL be shown in the language the app is set to, Japanese or English, and a journey status is never shown as its code name. An open time that is not known is shown as `—`.
+Every text of the concert sheet SHALL be shown in the language the app is set to, Japanese or English, and a journey status is never shown as its code name. An open time that is not known is left out.
 
 #### Scenario: Every text exists in both languages
 
@@ -179,4 +179,4 @@ Every text of the concert sheet SHALL be shown in the language the app is set to
 #### Scenario: An unknown open time
 
 - **WHEN** a concert has no known open time
-- **THEN** the open and start line shows `—` in place of the open time
+- **THEN** the sheet shows no open time, neither its label nor a dash
