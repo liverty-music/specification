@@ -11,11 +11,11 @@ This change runs beside `require-verified-email-before-payment` (below: the emai
 
 ## 2. backend: the display name
 
-- [ ] 2.1 Migration: add `users.display_name` with its length check and comment, and give `users.name` the default `''` (design decision 4, step 1). Verify with a migration test that the previous release's insert and an insert without `name` both succeed.
-- [ ] 2.2 The User entity with its display name rule, `User.UpdateDisplayName`, and Create and Delete with a display name. Nothing reads or writes `name` any more, the sign-in claims included. Verify with one test per scenario of `components/entity/user` "Display name" and "A display name comes only from the User", `components/entity/user/{create,delete,update-display-name}`; the store tests run against PostgreSQL.
-- [ ] 2.3 `UserUseCase.SetDisplayName` and Create, the fan RPCs and the admin's GetByEmail. Verify with one test per scenario of `components/usecase/user/{create,set-display-name}` and `components/adapter/{fan,admin}/api/rpc/user`.
-- [ ] 2.4 Dispute evidence carries the full name (design decision 9). Verify with one test per scenario of `components/entity/dispute/submit-evidence` "The evidence names the User by full name". Tell the session or the change `payments-legal-compliance` that task 3.2 has to cover it.
-- [ ] 2.5 Merge (**the migration reaches production at once**) and release. Verify read-only that the migration is applied, that all backend workloads run the release, and that an announcement recorded after it holds no display name.
+- [x] 2.1 Migration: add `users.display_name` with its length check and comment, and give `users.name` the default `''` (design decision 4, step 1). Verify with a migration test that the previous release's insert and an insert without `name` both succeed.
+- [x] 2.2 The User entity with its display name rule, `User.UpdateDisplayName`, and Create and Delete with a display name. Nothing reads or writes `name` any more, the sign-in claims included. Verify with one test per scenario of `components/entity/user` "Display name" and "A display name comes only from the User", `components/entity/user/{create,delete,update-display-name}`; the store tests run against PostgreSQL.
+- [x] 2.3 `UserUseCase.SetDisplayName` and Create, the fan RPCs and the admin's GetByEmail. Verify with one test per scenario of `components/usecase/user/{create,set-display-name}` and `components/adapter/{fan,admin}/api/rpc/user`.
+- [x] 2.4 Dispute evidence carries the full name (design decision 9). Verify with one test per scenario of `components/entity/dispute/submit-evidence` "The evidence names the User by full name". Tell the session or the change `payments-legal-compliance` that task 3.2 has to cover it.
+- [x] 2.5 Merge (**the migration reaches production at once**) and release. Verify read-only that the migration is applied, that all backend workloads run the release, and that an announcement recorded after it holds no display name.
 
 ## 3. cloud-provisioning: sign-up asks for the email only
 
@@ -43,7 +43,7 @@ This change runs beside `require-verified-email-before-payment` (below: the emai
 - [ ] 5.1 backend: write the one-time program of design decision 6, with its copy and overwrite runs. Verify with tests for each rule (no full name, a full name already given, a full name already given with an unusable typed name, Latin letters, blank name, a sign-up that already holds `Fan`, second run, an identity without a User), that no name appears in its output, and against a local Zitadel v4.23.2 container that a machine user with `ORG_USER_MANAGER` may read and update the profile.
 - [ ] 5.2 backend: after 3.4 is live, do the copy run in production. Verify with a read-only query that counts only: every User whose identity holds a usable name has a full name, no full name is `Fan Fan`, and the full names that existed before are unchanged.
 - [ ] 5.3 backend: report the counts to the owner and ask for the approval of the overwrite run; then do it. Verify that every identity whose User has a full name holds `Fan` in the three fields, that signing in with an existing passkey still works, and remove the program.
-- [ ] 5.4 backend: after a read-only query that shows no non-empty `users.name`, drop the column with the migration of design decision 4, step 3, and merge. Verify with a migration test that it fails while a row holds a value and passes otherwise, and read-only in production that the column is gone and the APIs answer.
+- [ ] 5.4 backend: after a read-only query that shows no non-empty `users.name`, drop the column with the migration of design decision 4, step 3, and merge. Verify with a migration test that it fails while a row holds a value and passes otherwise, and read-only in production that the column is gone and the APIs answer. Also verify read-only that an announcement of a User who has a display name holds none (left from task 2.5, design "Findings from the backend release").
 
 ## 6. specification: the old field, the specs and documents
 

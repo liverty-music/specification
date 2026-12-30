@@ -167,3 +167,9 @@ This change does not wait for the archive of `require-verified-email-before-paym
 | MODIFIED requirements, this archive | its archive | they are rewritten from the main spec |
 
 Rollback: until the second migration every release can go back to the previous one. A display name already stored is then not shown and not lost.
+
+## Findings from the backend release
+
+v1.211.0 was released on 2026-12-30 and applied migration `20261230055559_add_user_display_name`. Read-only in production after the rollout: all backend workloads run v1.211.0, `users.display_name` exists, `fan_api` may update it, and none of the 11 Users has a `name` or a display name.
+
+No announcement had been recorded since the release, and no User had a display name, so task 2.5's check that an announcement holds no display name could not be made. The encoder and repository tests cover it; task 5.4 repeats it in production, after the preview has given some User a display name.
