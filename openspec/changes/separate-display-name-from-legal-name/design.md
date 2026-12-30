@@ -56,7 +56,7 @@ A handle would be a new attribute with its own uniqueness rule, and a verified n
 
 - The first-character rule excludes a leading space and a name made only of joiners or variation selectors. The five blank letters and symbols are named one by one, because Unicode classes them as visible ones and white-space trimming keeps them.
 - The fan app trims the ends before it checks and sends. The backend rejects and does not repair, so what is stored is what the fan saw.
-- One pattern serves the proto (RE2), Go and TypeScript, each with a test over the same table of examples.
+- One pattern serves the proto (RE2), Go and TypeScript, each with a test over the same table of examples. It names what may not come first (marks, separators, control and format characters, the five blank ones) instead of listing the four allowed classes. The two differ only for a code point the server's Unicode version does not know yet: Go 1.25 has Unicode 15, Node has 17 (measured on 2026-12-30), so a list of allowed classes would refuse an emoji the fan app accepts.
 
 *Alternative:* the Nickname profile of RFC 8266, which WebAuthn suggests. Measured with `golang.org/x/text/secure/precis` v0.45.0: it rejects `miku❤️` (U+FE0F) and `👨‍👩‍👧` (U+200D), which fans will type. Its purpose is comparing nicknames, and these are not compared.
 

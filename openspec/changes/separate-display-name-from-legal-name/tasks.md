@@ -4,9 +4,9 @@ This change runs beside `require-verified-email-before-payment` (below: the emai
 
 ## 1. specification: the proto
 
-- [ ] 1.1 Start when task 4.11 of the email change is checked: the login image with the code step and the backend that stores the verified state are then in production. Merge `origin/main` into this branch. Verify that the shipped login patches still have the steps design decision 5 builds on, and correct the plan where they differ.
-- [ ] 1.2 Add `DisplayName`, `User.display_name`, `UserService.SetDisplayName` and `CreateRequest.display_name`; mark `User.name` deprecated and say in its comment that it is always empty (design decision 3, `rpc-design` skill). Verify that CI reports no breaking change.
-- [ ] 1.3 Add `display_name.changed` as dormant and `has_display_name` of `tier.shared` and `timetable.shared` to `docs/analytics/event-catalog.md` (design decision 8). Correct the line on the identity provider's display name in `docs/event-delivery-design.md`.
+- [x] 1.1 Start when task 4.11 of the email change is checked: the login image with the code step and the backend that stores the verified state are then in production. Merge `origin/main` into this branch. Verify that the shipped login patches still have the steps design decision 5 builds on, and correct the plan where they differ.
+- [x] 1.2 Add `DisplayName`, `User.display_name`, `UserService.SetDisplayName` and `CreateRequest.display_name`; mark `User.name` deprecated and say in its comment that it is always empty (design decision 3, `rpc-design` skill). Verify that CI reports no breaking change.
+- [x] 1.3 Add `display_name.changed` as dormant and `has_display_name` of `tier.shared` and `timetable.shared` to `docs/analytics/event-catalog.md` (design decision 8). Correct the line on the identity provider's display name in `docs/event-delivery-design.md`.
 - [ ] 1.4 Cut the proto Release. Verify that the generated Go and TypeScript packages of that version can be installed.
 
 ## 2. backend: the display name
