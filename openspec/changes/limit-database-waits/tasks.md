@@ -35,7 +35,7 @@
 - [x] 6.2 Set `log_error_verbosity` to `terse` in prod (D8). Cover `@spec` "Slow statement" and "Change refused as a duplicate" in `postgres.test.ts` through the two flags
 - [x] 6.3 State in `docs/runbooks/workflow-needs-admin.md` that a failed workflow is resolved within 30 days, and why (D8)
 - [x] 6.4 Merge, with `Closes` for cloud-provisioning#1007, cloud-provisioning#1006 and backend#1198. Verify that the preview of the prod stack shows the alert and the flag, and no restart or replacement of the database
-- [ ] 6.5 **Owner:** run the prod `pulumi up`. Verify read-only that production reports `log_error_verbosity = terse`, and that the alert policy exists and is enabled
+- [x] 6.5 **Owner:** run the prod `pulumi up`. Verify read-only that production reports `log_error_verbosity = terse`, and that the alert policy exists and is enabled
 
 ## 7. specification: close-out
 
