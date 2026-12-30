@@ -21,5 +21,5 @@ The concert sheet SHALL display the artist's hero image as a hero section above 
 
 #### Scenario: Opened from the Concerts view
 
-- **WHEN** the fan opens a concert, of an artist with a hero, from the Concerts view
+- **WHEN** the fan opens a discovered concert, of an artist with a hero, from the Concerts view
 - **THEN** the sheet shows the hero

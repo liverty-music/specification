@@ -20,7 +20,7 @@ The navigation bar SHALL be shown on every screen except the fullscreen ones ("A
 
 #### Scenario: Header, screen and navigation bar stack
 
-- **WHEN** a screen with the navigation bar is shown
+- **WHEN** a screen with a header and the navigation bar is shown
 - **THEN** the header is at the top, the screen below it and the navigation bar at the bottom
 - **AND** a control docked above the bar takes room only while it is shown
 
@@ -49,6 +49,6 @@ The navigation bar SHALL be shown on every screen except the fullscreen ones ("A
 
 #### Scenario: Navigation tabs carry their route names
 - **WHEN** the bottom navigation bar renders
-- **THEN** the Timetable tab link SHALL carry `data-nav="timetable"`, the route name, which identifies the tab for tests and analytics (no guide targets a navigation tab)
+- **THEN** the Timetable tab link SHALL carry `data-nav="timetable"`, the route name, which identifies the tab for tests (no guide targets a navigation tab)
 - **AND** the My Artists tab link SHALL carry `data-nav="my-artists"`
 
