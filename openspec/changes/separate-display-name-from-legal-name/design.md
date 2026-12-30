@@ -158,6 +158,10 @@ Emitted by the frontend. None carries the name.
 - [What someone typed at sign-up is not their legal name] → It is only filled in for them: every purchase shows it before use, and Settings changes it.
 - [After `name` is dropped the previous backend release cannot run] → The drop is the last step, after the fan app's promotion.
 
+## Findings from the login image rollout
+
+liverty-music/cloud-provisioning#1021 went live on 2026-12-30 (image `v4.23.2-lm.05aa304d694e`, ArgoCD `Synced Healthy`). Checked in production: the sign-up page has one text field, `email`, and the E2E password test user signs in. A passkey sign-up and sign-in were not run in production; task 4.2 does it on Android.
+
 ### Scenarios covered inside the login image
 
 The archive gate does not see the tests inside the login image patches.
