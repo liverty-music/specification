@@ -101,7 +101,7 @@ When a later load of the Timetable fails, the concerts already shown SHALL stay,
 
 ### Requirement: Loaded concerts are reused for 24 hours
 
-While the app stays open, concerts read once SHALL be shown again without waiting for 24 hours. They are read again after that, after a restart, when the home area changes, when the installed app returns to the foreground, after a follow or unfollow, and after a signed-in fan changes a hype level. The hype levels behind the highlight are read on each load.
+While the app stays open, concerts read once SHALL be shown again without waiting for 24 hours. They are read again after that, after a restart, when the home area changes or the fan signs out, when the installed app returns to the foreground, after a follow or unfollow, and after a signed-in fan changes a hype level. The hype levels behind the highlight are read on each load.
 
 #### Scenario: Returning within 24 hours
 
@@ -117,6 +117,11 @@ While the app stays open, concerts read once SHALL be shown again without waitin
 
 - **WHEN** the installed app returns to the foreground on the Timetable
 - **THEN** the concerts are read again and replace the ones shown
+
+#### Scenario: A new home area or a sign-out
+
+- **WHEN** the home area changes or the fan signs out
+- **THEN** the concerts held are dropped and the next Timetable reads them again
 
 #### Scenario: After a follow or a hype change
 
@@ -159,7 +164,7 @@ Each journey status SHALL have one icon and label wherever it appears: Tracking 
 
 ### Requirement: The concert sheet speaks the fan's language
 
-Every text of the concert sheet SHALL be shown in the language the app is set to, Japanese or English, and a journey status is never shown as its code name.
+Every text of the concert sheet SHALL be shown in the language the app is set to, Japanese or English, and a journey status is never shown as its code name. An open time that is not known is shown as `—`.
 
 #### Scenario: Every text exists in both languages
 
@@ -170,3 +175,8 @@ Every text of the concert sheet SHALL be shown in the language the app is set to
 
 - **WHEN** the sheet shows a journey status
 - **THEN** it shows the label of that status, not its code name
+
+#### Scenario: An unknown open time
+
+- **WHEN** a concert has no known open time
+- **THEN** the open and start line shows `—` in place of the open time
