@@ -50,6 +50,8 @@ The reading methods (`listFollowed`, `ensureLoaded`) wait for the answer, apply 
 
 *Alternatives:* counting writes as `TicketJourneyStore` does loses the rest of the answer. Reading the list again after every write costs a call per follow and shows the old state until it arrives.
 
+The follow list kept on the device for the next start (Discovery's seeds) is *confirmed* alone, because the server may still refuse a pending choice. It is written when a read is answered and when a choice is accepted, and not before the first read, when only a part of the follows is known.
+
 ### 2. Calls about one artist run one after another
 
 `FollowStore` keeps one queue per artist id. Follow, Unfollow, SetHype and the calls of the merge go through it, so two calls about one artist are never in flight together, and calls about different artists still run in parallel. Without the queue, the server may handle Away and Nearby in the opposite order, and no client state could be right.
