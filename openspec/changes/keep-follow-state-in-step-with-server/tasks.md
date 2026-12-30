@@ -14,4 +14,3 @@
 ## 3. frontend: release
 
 - [ ] 3.1 Merge and release. With the production test user, hold back the answer of `FollowService.List` in the browser, unfollow an artist meanwhile, and verify on `https://liverty-music.app` that the artist stays off the list after the answer arrives. Follow the artist again afterwards.
-- [ ] 3.2 Verify in the change worktree that `python3 scripts/check-scenario-coverage.py keep-follow-state-in-step-with-server` exits 0.
