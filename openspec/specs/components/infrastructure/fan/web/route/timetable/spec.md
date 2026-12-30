@@ -663,7 +663,7 @@ The concert sheet's ticket section SHALL show the ticket sale notification butto
 #### Scenario: Canonical presentation kept
 
 - **WHEN** any status button is rendered
-- **THEN** its label, icon and hue come from the canonical journey-status presentation map, and its tap target is at least 48px
+- **THEN** its label, icon and hue are the ones of "A journey status looks the same everywhere", and its tap target is at least 48px
 
 ### Requirement: Month-jump buttons move the timetable between months
 
