@@ -6,60 +6,6 @@ Presents a fan's personalized view of upcoming concerts for followed artists, wi
 
 ## Requirements
 
-### Requirement: Stale-data warning uses overlay pattern
-The timetable stale-data warning SHALL render as a fixed-position overlay, consistent with the application's notification pattern (`toast-notification`, `error-banner`).
-
-#### Scenario: Stale banner appears as fixed overlay
-- **WHEN** the timetable data reload fails and previous data exists (`isStale === true`)
-- **THEN** the stale-data warning SHALL render as a `position: fixed` element at the top of the viewport
-- **AND** the warning SHALL NOT occupy a grid row in the timetable layout
-- **AND** the warning SHALL appear above page content but below top-layer elements (dialogs, popovers)
-
-#### Scenario: Stale banner does not affect scroll behavior
-- **WHEN** the stale-data warning is visible
-- **THEN** the `timetable-grid` scroll area SHALL occupy the full `main` grid area
-- **AND** scrolling the concert list SHALL NOT move the stale-data warning
-
----
-
-### Requirement: Localized Concert Detail Sheet Copy
-
-The frontend SHALL render all user-facing text in the concert sheet via i18n keys under a dedicated `concertSheet.*` namespace, with parallel JA and EN translations in `frontend/src/locales/<locale>/translation.json`. No literal English (or any other language) text SHALL be embedded directly in the `concert-sheet.html` template.
-
-#### Scenario: Static labels are i18n-keyed
-
-- **WHEN** the concert sheet renders any static label (date/time row prefix, action button text, ticket section heading, notification button)
-- **THEN** the label SHALL be sourced from an `concertSheet.*` i18n key
-- **AND** the JA and EN translation files SHALL both contain a value for that key
-- **AND** the displayed string SHALL match the locale resolved by `@aurelia/i18n`
-
-#### Scenario: Required i18n keys
-
-- **WHEN** the concert sheet is implemented
-- **THEN** the following `concertSheet.*` keys SHALL be defined in both JA and EN translation files:
-  - `concertSheet.ariaLabel` — the sheet's `aria-label`
-  - `concertSheet.openStart` — the open/start time line with `{{open}}` and `{{start}}` interpolation placeholders. When the open time is unknown, the `{{open}}` slot SHALL be filled with the em-dash character `—` (U+2014) supplied directly by the component (locale-invariant; not routed through an i18n key).
-  - `concertSheet.openInGoogleMaps` — the Google Maps link label
-  - `concertSheet.ticketSection` — the ticket section heading (「チケット」)
-  - `concertSheet.notify.start`, `concertSheet.notify.next`, `concertSheet.notify.active` — the three labels of the ticket sale notification button
-  - `concertSheet.pushLine.*` — the push line of each status, in its push-on and push-off forms, and the guest's line
-  - `concertSheet.outOfRange.*` — the out-of-range notice, its buttons and its line after widening
-  - `concertSheet.viewOfficialInfo` — the official site button label (「公式サイトでチケットを見る」)
-  - `concertSheet.addToCalendar` — the add-to-calendar link label
-
-#### Scenario: Journey status enum values are i18n-keyed
-
-- **WHEN** the concert sheet renders a `TicketJourneyStatus` value as a button label or as the currently-displayed status
-- **THEN** the surface form SHALL be sourced from a sub-namespace `concertSheet.journeyStatus.<value>` rather than the raw enum string
-- **AND** the JA and EN translation files SHALL both contain values for every supported `TicketJourneyStatus` value (currently `tracking`, `applied`, `lost`, `unpaid`, `paid`)
-- **AND** the raw enum string SHALL NOT appear in the rendered UI
-
-#### Scenario: Adding a new TicketJourneyStatus value
-
-- **WHEN** a new value is added to the `TicketJourneyStatus` type
-- **THEN** the change SHALL add a corresponding `concertSheet.journeyStatus.<newValue>` entry to both the JA and EN translation files
-- **AND** the absence of either locale value SHALL be a defect
-
 ### Requirement: Deep-link auto-open of a concert sheet
 
 When the timetable loads at `/timetable?concert=:id` (for example, from a tapped push notification), it SHALL automatically open the detail sheet for concert `:id` once the authoritative concert list has resolved, and SHALL derive the timetable's artist filter from that concert. The `concert` query parameter is the same one the detail sheet writes on manual open, so a deep-link and a manual card tap converge on the same URL and the same state.
@@ -159,50 +105,6 @@ suppresses it (the filter item is not contributed to the launcher during onboard
 
 - **WHEN** the user (guest or authenticated) is in the onboarding flow
 - **THEN** the filter item SHALL NOT be contributed to the launcher
-
-### Requirement: ListFollowed results are cached in memory for the session
-The app SHALL cache the result of `ConcertService.ListFollowed` in memory for the duration of the session, using the shared caching mechanism used by other stores rather than bespoke per-store logic. The cache SHALL use a `staleTime` of 24 hours. While the cached value is within `staleTime`, the timetable SHALL be served the cached value without issuing an RPC, including when the fan navigates back to Timetable from another screen. The cached value SHALL be refreshed only by these triggers: the cached value passing `staleTime`, the installed PWA returning to the foreground, and the invalidation on follow described in "Concert cache is invalidated on follow". Because the cache lives in memory, restarting the app SHALL discard it, so the first Timetable load after a restart calls `ConcertService.ListFollowed`.
-
-#### Scenario: Cache hit on Timetable re-entry
-- **WHEN** the user navigates to Timetable a second time within 24 hours without having followed or unfollowed any artists
-- **THEN** the cached `ConcertService.ListFollowed` result SHALL be returned immediately without blocking on an RPC
-- **AND** `ConcertService.ListFollowed` SHALL NOT be called
-
-#### Scenario: Cache miss on first load
-- **WHEN** the timetable needs the followed artists' concerts and no cached value exists
-- **THEN** `ConcertService.ListFollowed` SHALL be called and the result SHALL be stored in the cache with the current timestamp
-
-#### Scenario: Cache expiry after 24 hours
-- **WHEN** the timetable needs the followed artists' concerts more than 24 hours after the cache was last populated
-- **THEN** the cached value SHALL be served immediately and `ConcertService.ListFollowed` SHALL be called in the background to refresh the cache
-
-#### Scenario: Revalidation on PWA resume
-- **WHEN** the installed PWA returns to the foreground on the Timetable after being backgrounded
-- **THEN** the app SHALL revalidate the `ConcertService.ListFollowed` result in the background, even when the cached value is within 24 hours
-- **AND** the refreshed value SHALL replace the cached value in place without a full document reload
-
-### Requirement: Concert cache is invalidated on follow
-A successful `FollowService.Follow`, `FollowService.Unfollow` or `FollowService.SetHype` SHALL invalidate the cached `ConcertService.ListFollowed` result, so the next timetable load fetches fresh concert data. The invalidation SHALL NOT occur when the mutation RPC fails.
-
-#### Scenario: Cache invalidated after follow
-- **WHEN** the user successfully follows or unfollows an artist, or changes an artist's hype
-- **THEN** the cached `ConcertService.ListFollowed` result SHALL be invalidated
-- **AND** the next timetable load SHALL call `ConcertService.ListFollowed`
-
-#### Scenario: Cache not invalidated on follow RPC failure
-- **WHEN** the `FollowService.Follow`, `Unfollow` or `SetHype` call fails with an error
-- **THEN** the cached `ConcertService.ListFollowed` result SHALL remain valid
-
-### Requirement: FollowService.List provides hype data on every timetable load
-Every timetable load SHALL call `FollowService.List` to retrieve per-artist hype levels, which are not stored in the in-memory list of followed artists.
-
-#### Scenario: Follow state already in memory
-- **WHEN** the timetable loads and the in-memory list of followed artists already has entries
-- **THEN** `FollowService.List` SHALL still be called to retrieve current hype levels
-
-#### Scenario: Follow state not yet loaded
-- **WHEN** the timetable loads and the in-memory list of followed artists is empty
-- **THEN** `FollowService.List` SHALL be called to populate the state and retrieve hype levels
 
 ### Requirement: Default today-onward timetable
 
@@ -345,40 +247,6 @@ When the user changes the journey filter via the UI, the timetable URL SHALL be 
 - **WHEN** the user reloads the page while a journey filter is active
 - **THEN** the `journey` query param SHALL be re-parsed from the URL and the same filtered view SHALL be restored
 
-### Requirement: Timetable service groups concerts by date
-The `TimetableService.loadTimetableEvents` method SHALL fetch followed artists, retrieve concerts for each artist in parallel, convert them to `LiveEvent` objects, and group them by date.
-
-#### Scenario: Multiple artists with concerts
-- **WHEN** the user follows 2 artists and each has concerts on different dates
-- **THEN** the returned `DateGroup[]` SHALL contain entries sorted by date, each containing the corresponding `LiveEvent` objects
-
-#### Scenario: No followed artists
-- **WHEN** the user follows no artists
-- **THEN** `loadTimetableEvents` SHALL return an empty `DateGroup[]`
-
-#### Scenario: RPC call failure for one artist
-- **WHEN** concert fetching fails for one artist but succeeds for another
-- **THEN** the service SHALL return events from the successful artist (using `Promise.allSettled` resilience)
-
-### Requirement: Timetable route manages stale data on reload failure
-The `Timetable` route SHALL preserve existing data and mark it as stale when a data reload fails.
-
-#### Scenario: Successful data load
-- **WHEN** `loadData` succeeds
-- **THEN** `groupedEvents` SHALL contain the returned date groups and `isStale` SHALL be `false`
-
-#### Scenario: Reload failure preserves old data
-- **WHEN** `loadData` fails after a previous successful load
-- **THEN** `groupedEvents` SHALL retain the previous data and `isStale` SHALL be `true`
-
-#### Scenario: AbortError is ignored
-- **WHEN** `loadData` throws an AbortError (navigation-triggered)
-- **THEN** the error SHALL NOT be set on the component
-
-#### Scenario: Retry clears error and reloads
-- **WHEN** `retry` is called
-- **THEN** the error state SHALL be cleared and `loadData` SHALL be invoked again
-
 ### Requirement: Layout-preserving skeleton loading
 
 While first-load content is pending, screens SHALL display a skeleton placeholder that preserves the final
@@ -399,73 +267,6 @@ removed when content resolves, and SHALL not introduce layout shift when replace
 
 - **WHEN** `prefers-reduced-motion: reduce` is set
 - **THEN** the skeleton shows a static placeholder without a shimmer animation
-
-### Requirement: Journey-Status Presentation
-
-The frontend SHALL define a single canonical mapping from each ticket-journey
-status to its display label, icon, and semantic hue token; every component
-that renders a journey status SHALL derive its label, icon, and hue from this
-map rather than defining them inline. The map SHALL include an entry for each
-of `tracking`, `applied`, `unpaid`, `paid`, and `lost`, each providing a label
-(via the existing `concertSheet.journeyStatus.*` i18n key), an icon, and a hue
-token: icons SHALL be `tracking` 🔔, `applied` 📝, `unpaid` 💰, `paid` 🎟️,
-`lost` 💔 (🔔 because Tracking is the fan's request for ticket sale
-notifications, and 👀 already marks the Watch hype level, which pushes nothing); hues SHALL be the shared journey-hue token for that status —
-process (`tracking`, `applied`) neutral, `unpaid` amber, `paid` green, `lost`
-red. The icon is the primary, always-present cue and SHALL be sufficient to
-distinguish the status on its own; the text label and the hue MAY both be
-omitted on compact surfaces (such as the concert-card badge) where the icon
-alone carries the status. Where a text label is shown, it SHALL be sourced
-from the canonical `concertSheet.journeyStatus.*` i18n key. A journey status
-rendered as an emoji without a visible text label SHALL carry a role that
-permits an accessible name (e.g. `role="img"`) together with the canonical
-label as that name (e.g. via `aria-label`); the canonical label SHALL NOT be
-exposed via `aria-label` on a bare element with an implicit `generic` role,
-since user agents do not reliably announce a name on such elements. A given
-journey status SHALL render with a consistent identity wherever it appears —
-the timetable filter chips, the concert-card journey badge, and the
-status row of the concert sheet: the icon SHALL be the same across all
-surfaces, and the hue and visible text label SHALL appear on the filter chips
-and the status row (both MAY be omitted on the concert-card badge, which
-renders the icon alone). Tracking has no button in that row: its control on
-the sheet is the ticket sale notification button, which shows the canonical
-icon 🔔 with its own labels (`concertSheet.notify.*`) and the section's button
-style instead of the canonical label and hue.
-
-#### Scenario: Single source of truth
-- **WHEN** a journey status needs a label, icon, or hue in any component
-- **THEN** the value SHALL be read from the canonical map
-- **AND** no component SHALL inline its own per-status label, icon, or hue
-
-#### Scenario: Map covers every status
-- **WHEN** the canonical map is defined
-- **THEN** it SHALL include an entry for each of `tracking`, `applied`, `unpaid`, `paid`, and `lost`
-- **AND** each entry SHALL provide a label (via the existing `concertSheet.journeyStatus.*` i18n key), an icon, and a hue token
-
-#### Scenario: Icon per status
-- **WHEN** a journey status is rendered
-- **THEN** its icon SHALL be: `tracking` 🔔, `applied` 📝, `unpaid` 💰, `paid` 🎟️, `lost` 💔
-
-#### Scenario: Hue per status
-- **WHEN** a journey status is rendered with a colour treatment (filter chip or detail-control node)
-- **THEN** its hue SHALL be the shared journey-hue token for that status: process (`tracking`, `applied`) neutral, `unpaid` amber, `paid` green, `lost` red
-
-#### Scenario: Meaning survives without colour
-- **WHEN** any journey status is rendered
-- **THEN** it SHALL present its icon, so the status is distinguishable without relying on colour alone
-- **AND** where a text label is shown, the label SHALL be sourced from the canonical `concertSheet.journeyStatus.*` i18n key
-
-#### Scenario: Icon-only rendering retains an accessible name
-- **WHEN** a journey status is rendered as an emoji without a visible text label
-- **THEN** the rendering element SHALL carry a role that permits an accessible name (e.g. `role="img"`) together with the canonical label as that name (e.g. via `aria-label`), so assistive technology announces the status
-- **AND** the canonical label SHALL NOT be exposed via `aria-label` on a bare element with an implicit `generic` role (a naming-prohibited role), since user agents do not reliably announce a name on such elements
-
-#### Scenario: Same status looks the same everywhere
-- **WHEN** the same journey status other than Tracking appears as a filter chip, a card badge, and a button of the detail sheet's status row
-- **THEN** all three SHALL show the same icon sourced from the canonical map
-- **AND** the filter chip and the status-row button SHALL show the same text label and hue sourced from the canonical map
-- **AND** the card badge MAY show the icon alone, without the text label or hue background
-- **AND** for Tracking, the filter chip and the card badge SHALL show 🔔 from the canonical map, and the detail sheet's notification button SHALL show 🔔 with its `concertSheet.notify.*` label
 
 ### Requirement: Data-ready side effects gate on observed data arrival
 Side effects that must only run once a route's data is genuinely present (e.g. the Timetable post-signup/guest celebration and the onboarding-completion latch) SHALL be triggered by observing the arrival of that data, NOT by relying on the router having awaited the fetch before the view attaches. Every arrival of the timetable SHALL count as an arrival, including one served from concert data already fetched earlier in the same session.
@@ -821,28 +622,6 @@ The system SHALL provide a detail view for a selected discovered concert using a
 - **THEN** the sheet SHALL close via `hidePopover()`
 - **AND** the sheet SHALL NOT call `history.replaceState` (the browser has already navigated back)
 
-### Requirement: Timetable routes event selection and shows its loading states
-
-`timetable-route` SHALL handle event selection and loading/empty states directly. Selecting a first-party concert SHALL navigate to its Concert page (`/concerts/:id`); selecting a discovered concert SHALL open the `concert-sheet` dialog. Returning from the Concert page SHALL show the timetable at the date the fan left it on.
-
-#### Scenario: Event selection handled by timetable
-- **WHEN** a user taps a discovered concert's card in the concert list
-- **THEN** `timetable-route` SHALL handle the `event-selected` custom event and open the `concert-sheet` dialog
-
-#### Scenario: First-party concert opens its concert page
-- **WHEN** a user taps the card of a concert whose Series belongs to an Organizer, in the timetable
-- **THEN** the app SHALL navigate to `/concerts/<id>` and SHALL NOT open the detail sheet
-
-#### Scenario: Back from the concert page
-- **WHEN** the fan opened a Concert page from a card dated 2026-11-20 deep in the timetable and goes back
-- **THEN** the timetable shows the timetable at 2026-11-20
-
-#### Scenario: Loading and empty states
-- **WHEN** the fan's concerts are still loading
-- **THEN** the timetable SHALL show its loading placeholder in place of the lanes, and no empty state
-- **WHEN** they have loaded and none match
-- **THEN** the timetable SHALL show the empty state with a link to Discovery
-
 ### Requirement: Empty timetable offers the Concerts view
 
 Whenever the timetable shows an empty timetable to a signed-in fan, the empty state SHALL offer, next to its link to Discovery, a second link that opens the Concerts view on Discovery (`/discovery?view=concerts`). This holds for the fan who follows no artist and for the fan whose followed artists have no concert to show. A guest's empty state SHALL offer only the link to Discovery, since the Concerts view is a signed-in fan's.
@@ -884,7 +663,7 @@ The concert sheet's ticket section SHALL show the ticket sale notification butto
 #### Scenario: Canonical presentation kept
 
 - **WHEN** any status button is rendered
-- **THEN** its label, icon and hue come from the canonical journey-status presentation map, and its tap target is at least 48px
+- **THEN** its label, icon and hue are the ones of "A journey status looks the same everywhere", and its tap target is at least 48px
 
 ### Requirement: Month-jump buttons move the timetable between months
 
@@ -1116,3 +895,128 @@ When the fan comes back to the Timetable from another screen, what was at the to
 #### Scenario: Left at the top under the install card
 - **WHEN** a fan who sees the install card above the first date goes to My Artists and comes back
 - **THEN** the install card is at the top of the Timetable, with the first date below it
+
+### Requirement: Concerts are listed by date
+
+The Timetable SHALL list the concerts of the artists the fan follows, grouped by date with the earliest first. When the concerts cannot be read on the first load, the fan sees that they could not be loaded and can try again.
+
+#### Scenario: Concerts of several artists
+
+- **WHEN** followed artists have concerts on different dates
+- **THEN** the concerts are grouped by date, the earliest first
+
+#### Scenario: The first load fails
+
+- **WHEN** the concerts cannot be read and none are shown yet
+- **THEN** the Timetable says they could not be loaded and offers a retry
+- **AND** retrying reads them again
+
+### Requirement: Tapping a concert card opens its details
+
+Tapping a discovered concert's card SHALL open its sheet over the Timetable. Tapping the card of a concert an Organizer sells SHALL open its Concert page instead, and going back shows the Timetable at the date the fan left.
+
+#### Scenario: A discovered concert
+
+- **WHEN** the fan taps a discovered concert
+- **THEN** its sheet opens over the Timetable
+
+#### Scenario: A concert an Organizer sells
+
+- **WHEN** the fan taps a concert whose Series belongs to an Organizer
+- **THEN** its Concert page opens and no sheet
+
+#### Scenario: Back from the Concert page
+
+- **WHEN** the fan opened a Concert page from a card deep in the Timetable and goes back
+- **THEN** the Timetable is shown at that date
+
+### Requirement: A failed reload keeps the concerts on screen
+
+When a later load of the Timetable fails, the concerts already shown SHALL stay, and no error page replaces them.
+
+#### Scenario: A reload fails
+
+- **WHEN** concerts are shown and reading them again fails
+- **THEN** they stay on screen
+
+### Requirement: Loaded concerts are reused for 24 hours
+
+While the app stays open, concerts read once SHALL be shown again without waiting for 24 hours. They are read again after that, after a restart, when the home area changes or the fan signs out, when the installed app returns to the foreground, after a follow or unfollow, and after a signed-in fan changes a hype level. The hype levels behind the highlight are read on each load.
+
+#### Scenario: Returning within 24 hours
+
+- **WHEN** the fan returns to the Timetable within 24 hours, the app still open, with the same follows and home area
+- **THEN** the concerts are shown without reading them again
+
+#### Scenario: After 24 hours
+
+- **WHEN** more than 24 hours have passed
+- **THEN** the concerts held are shown at once and read again behind them
+
+#### Scenario: Back to the foreground
+
+- **WHEN** the installed app returns to the foreground on the Timetable
+- **THEN** the concerts are read again and replace the ones shown
+
+#### Scenario: A new home area or a sign-out
+
+- **WHEN** the home area changes or the fan signs out
+- **THEN** the concerts held are dropped and the next Timetable reads them again
+
+#### Scenario: After a follow or a hype change
+
+- **WHEN** the fan follows or unfollows, or a signed-in fan changes a hype level, and it is saved
+- **THEN** the next Timetable reads the concerts again
+
+#### Scenario: A change that is not saved
+
+- **WHEN** a follow, unfollow or hype change fails
+- **THEN** the concerts held stay in use
+
+#### Scenario: The levels are read on each load
+
+- **WHEN** the Timetable loads again
+- **THEN** the fan's current hype levels decide the highlight
+
+### Requirement: A journey status looks the same everywhere
+
+Each journey status SHALL have one icon and label wherever it appears: Tracking 🔔, Applied 📝, Unpaid 💰, Paid 🎟️, Lost 💔. Unpaid is amber, Paid green, Lost red, the others neutral. Filter chips and the sheet's status row show icon, label and colour; a concert card shows the icon alone, named for screen readers. On the sheet, Tracking is the ticket sale notification button, with its own labels.
+
+#### Scenario: Each status has its icon and colour
+
+- **WHEN** a journey status is shown
+- **THEN** it has the icon and colour listed for it
+
+#### Scenario: The same status on every surface
+
+- **WHEN** a status appears on a filter chip, a concert card and the sheet
+- **THEN** all show the same icon
+
+#### Scenario: Told without colour
+
+- **WHEN** a fan cannot tell the colours apart
+- **THEN** the icon tells the statuses apart
+
+#### Scenario: An icon alone is named
+
+- **WHEN** a screen reader reaches an icon shown without its label
+- **THEN** it announces the status by name
+
+### Requirement: The concert sheet speaks the fan's language
+
+Every text of the concert sheet SHALL be shown in the language the app is set to, Japanese or English, and a journey status is never shown as its code name. An open time that is not known is left out.
+
+#### Scenario: Every text exists in both languages
+
+- **WHEN** the sheet is shown in either language
+- **THEN** each of its texts is in that language
+
+#### Scenario: A journey status in words
+
+- **WHEN** the sheet shows a journey status
+- **THEN** it shows the label of that status, not its code name
+
+#### Scenario: An unknown open time
+
+- **WHEN** a concert has no known open time
+- **THEN** the sheet shows no open time, neither its label nor a dash
