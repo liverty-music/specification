@@ -10,17 +10,22 @@
 
 ### Requirement: The concert sheet links to the map and the calendar
 
-The concert sheet SHALL link to a Google Maps search for the venue and offer to add the concert, with its start and end, to Google Calendar.
+The concert sheet SHALL link to a Google Maps search for the venue and offer to add the concert, to Google Calendar as a two-hour event from its start time, or from 19:00 when it has none.
 
 #### Scenario: The map link
 
 - **WHEN** the sheet shows a concert with a venue name
 - **THEN** its map link searches Google Maps for that venue
 
+#### Scenario: The calendar link without a start time
+
+- **WHEN** the sheet shows a concert with no start time
+- **THEN** the calendar event runs from 19:00 to 21:00 on the concert's date
+
 #### Scenario: The calendar link
 
 - **WHEN** the sheet shows a concert
-- **THEN** its calendar link opens Google Calendar with the concert start and end
+- **THEN** its calendar link opens Google Calendar with the concert's date and start time
 
 ### Requirement: A fan follows the artist from a concert in the Concerts view
 
@@ -53,7 +58,7 @@ A signed-in fan who opens a concert from the Concerts view, of an artist they do
 
 ### Requirement: The Follow button in the concert sheet says whether the follow is saved
 
-The button SHALL read 「Follow」 in both languages, be the header's only filled button, and read 「Following」 once the follow is saved. A long artist name wraps and the button keeps its size.
+The button SHALL read 「Follow」 in both languages, be the header's only filled button, read 「Following」 as soon as it is tapped, and go back to 「Follow」 if the follow cannot be saved. A long artist name wraps and the button keeps its size.
 
 #### Scenario: Following from the sheet
 

@@ -35,6 +35,10 @@ Platform choices that the removed requirements held, recorded here (`components/
 - A sheet that must be answered had no dismiss snap point, so a close asked by its screen snapped back and the
   sheet stayed for 1.5 s. The snap point is back while the sheet closes.
 
+Because taps now reach the page, one of them can ask for the closing sheet again. The first `pointerdown` on
+the page ends the close, so the parent's state is closed before the click arrives; an `open` asked while a close
+is under way drops that close. A sheet that becomes dismissable is measured again.
+
 ## Where the removed text and the app differ
 
 The concert sheet has no 100 px drag (it closes as every sheet does), and the filter sheet opens with the
