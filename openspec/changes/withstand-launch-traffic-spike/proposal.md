@@ -17,7 +17,7 @@ The size of the spike this change prepares for is an assumption the owner confir
 - A call waits at most 3 seconds for a database connection, then fails with Unavailable. An API server whose connections are all in use stays ready.
 - The fan app sends a call that only reads and failed with Unavailable again once, after a random wait. It no longer resends a call that changes something, which may have taken effect before it failed; the fan sees the error and decides.
 - The build compresses every text file whose content is the same for each request, not only those under `/assets/`.
-- A load test runs against production every night until the launch, with the calls one fan API instance has to carry and the first visits of the whole spike, and fails when production no longer carries them. Once before the launch it raises the calls up to 200 a second, to find what gives way first. After the launch it goes on with less load, and the full load is sent by hand.
+- A load test runs against production every night until the launch, with as many guest calls as today's database holds (5 a second) and the first visits of the whole spike, and fails when production no longer carries them. It stops when production is failing. Once before the launch it raised the calls, to find what gives way first: the database. After the launch it goes on with less load, and the full load is sent by hand.
 
 Not in this change: the database tier, the number of instances, autoscaling and Cloud Armor. They add fixed cost and wait until a few days before the launch; [cloud-provisioning#991](https://github.com/liverty-music/cloud-provisioning/issues/991) lists them in order.
 
@@ -29,7 +29,7 @@ No screen or fan action is added or changed, so no analytics event is needed.
 
 - `components/infrastructure/backend/process/client-address`: which address identifies the caller of an API, for limits and for the access log.
 - `components/infrastructure/backend/process/database-manual-queries`: how long a query a person runs by hand on the database may take.
-- `components/infrastructure/fan/api/server/load-capacity`: how many guest calls the fan API answers in production.
+- `components/infrastructure/fan/api/server/load-capacity`: the load test of production stops while production is failing. How many guest calls the fan API has to answer is added by `prepare-production-for-public-launch`, which sizes production for it.
 
 ### Modified Capabilities
 
