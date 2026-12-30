@@ -37,7 +37,7 @@ The names that exist today get in the way. Sign-up demands a first and a last na
 - `components/adapter/admin/api/rpc/user`: GetByEmail returns the display name
 - `components/infrastructure/admin/web/route/users`: shows the display name; the deletion dialog names the email address
 - `components/infrastructure/backend/process/event-delivery`: no announcement carries a display name
-- `components/infrastructure/fan/web/global/hosted-login`: sign-up asks for the email only; a passkey carries no second name, and loses the one it has at the next sign-in
+- `components/infrastructure/fan/web/global/hosted-login`: sign-up asks for the email only; a passkey carries no second name, and loses the one it has at the next sign-in; an unfinished sign-up goes on without the name typed before
 - `components/infrastructure/organizer/web/global/hosted-login`: a member's passkey carries the user name and no second name
 - `components/infrastructure/fan/web/global/share-preview`: the shared images show the display name; what stays private is stated by name
 - `components/infrastructure/fan/web/route/my-artists`: the Tier view leads to the display name
@@ -47,10 +47,10 @@ The names that exist today get in the way. Sign-up demands a first and a last na
 
 ## Impact
 
-- **specification**: `User`, `UserService` (proto Release with a breaking removal), the analytics catalogue.
+- **specification**: `User`, `UserService` (a proto Release that adds the display name, and a later one with a breaking removal), the analytics catalogue.
 - **backend**: two migrations (add `users.display_name`; later drop `users.name`), the User entity, repository and usecases, dispute evidence, the sign-in claims.
 - **cloud-provisioning**: a further patch of the hosted login image. It goes live when merged.
 - **frontend**: the fan app (images, Tier view, Settings, guest storage, Privacy Policy), the admin console, the production E2E sign-up helper.
 - **Zitadel**: the names in the profiles of the existing fan identities are copied to the full name by a one-time backend program, then overwritten once the owner approves.
 - **Analytics**: a new event `display_name.changed`; `tier.shared` and `timetable.shared` say whether the image showed a display name. The effect on sign-up is read from the existing `auth.started` and `user.created`.
-- **Depends on** `require-verified-email-before-payment`, which changes the same User, hosted login and Settings. This change is implemented after that one is archived.
+- **Depends on** `require-verified-email-before-payment`, which changes the same User, hosted login and Settings. The two run side by side: each part of this change starts when that one has shipped the same part, and this one is archived after it (design.md, Migration Plan).

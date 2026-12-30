@@ -29,7 +29,7 @@ When the artist filter sheet is opened, it SHALL initialize its selection from t
 - **THEN** the selection SHALL be reset to reflect the current followed artists, discarding any prior changes
 
 ### Requirement: Journey-status facet in the filter sheet
-The filter bottom sheet SHALL present a ticket-journey-status facet as a multi-select chip group, in addition to the artist facet. Statuses SHALL be ordered in journey-flow order with a visual break separating the process phase (`tracking`, `applied`) from the outcome phase (`unpaid`, `paid`, `lost`). Each chip SHALL derive its label, icon, and hue from the canonical journey-status presentation map.
+The filter bottom sheet SHALL present a ticket-journey-status facet as a multi-select chip group, in addition to the artist facet. Statuses SHALL be ordered in journey-flow order with a visual break separating the process phase (`tracking`, `applied`) from the outcome phase (`unpaid`, `paid`, `lost`). Each chip SHALL derive its label, icon, and hue from the journey status presentation ("A journey status looks the same everywhere", route/timetable).
 
 #### Scenario: Facet rendered as its own section
 - **WHEN** the filter sheet opens for an authenticated user

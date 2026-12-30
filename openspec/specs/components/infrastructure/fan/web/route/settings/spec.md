@@ -249,34 +249,6 @@ for reactivity — so they reflect the active locale reactively for guests.
   (backed by guest local storage for a guest) rather than branching on auth state
   at the call site
 
-### Requirement: Settings Page Layout and Scroll
-
-The Settings page SHALL render a fixed page header and a vertically scrollable
-content area. The settings section list SHALL scroll within the content area
-without displacing or overlapping the fixed header, and the bottom navigation
-bar SHALL remain unaffected. The content scroll container SHALL follow the
-project's shared route scroll pattern: the content track grid item SHALL set
-`min-block-size: 0` so it can shrink within its track, and scrolling SHALL be
-owned by a scroll container whose minimum size does not prevent overflow.
-
-#### Scenario: First preferences row is visible on load
-- **WHEN** the Settings page loads
-- **THEN** the first section (the ACCOUNT section title and its first row for a signed-in fan, the guest hero for a guest)
-  SHALL be visible within the content area
-- **AND** it SHALL NOT be clipped by or rendered behind the fixed page header
-
-#### Scenario: Section list scrolls within the content area
-- **WHEN** the settings content exceeds the available viewport height
-- **THEN** the section list SHALL scroll vertically within the content area
-- **AND** the page header SHALL remain pinned at the top
-- **AND** the bottom navigation bar SHALL remain pinned at the bottom
-
-#### Scenario: Content track item can shrink
-- **WHEN** the Settings route lays out its `header` / `content` grid
-- **THEN** the content-area grid item SHALL set `min-block-size: 0`
-- **AND** the scroll container SHALL engage `overflow-y: auto` rather than
-  expanding the grid track to full content height
-
 ### Requirement: Toggle Control Layout Integrity
 
 The system SHALL render each Settings toggle switch at a fixed control size whose visual thumb remains fully contained within the toggle track and within the enclosing card, independent of the length of any adjacent label or description in the same row. The toggle track SHALL NOT shrink below its declared size when competing for horizontal space with sibling content.
@@ -398,48 +370,6 @@ The account email and its verification badge SHALL be programmatically associate
 - **AND** the badge SHALL convey status with a non-color cue (text and/or icon) in addition to color
 
 ---
-
-### Requirement: Consent Toggle Observable Binding
-The Settings consent toggles SHALL bind directly to the observable consent state, with no component-local mirror of that state.
-
-#### Scenario: Consent toggles reflect service state without a mirror
-- **WHEN** the Settings page renders the analytics / marketing-measurement consent toggles
-- **THEN** the toggle bindings SHALL derive from the observable consent state directly
-- **AND** the component SHALL NOT maintain separate mirror fields or write-back handlers for consent state
-
-#### Scenario: External consent change updates the toggles
-- **WHEN** consent state changes outside the Settings toggle handlers (e.g., via the onboarding consent screen earlier in the session)
-- **THEN** the Settings toggles SHALL reflect the new state on next render without manual re-sync
-
-### Requirement: Language Selection Sheet Dismiss And Error Surfacing
-The language selection sheet SHALL close after a selection is applied (or is a no-op), and a non-`ConnectError` failure SHALL be surfaced rather than leaving the row silently stale.
-
-#### Scenario: Sheet closes after successful change
-- **WHEN** a user selects a language different from the current one and the change is applied successfully
-- **THEN** the selection sheet SHALL close after the change is applied
-- **AND** the Language row SHALL reflect the new language
-
-#### Scenario: Re-selecting the current language closes without an RPC
-- **WHEN** a user selects the language already in effect
-- **THEN** the sheet SHALL close and no RPC SHALL be issued
-
-#### Scenario: Non-ConnectError failure is surfaced
-- **WHEN** applying a language change raises a non-`ConnectError` (a programmer error reaching the handler)
-- **THEN** the error SHALL propagate to the global error boundary
-- **AND** the UI SHALL NOT present a silently dismissed sheet with the row still showing the old language as if the change succeeded
-
-### Requirement: Settings Page Header Label
-The Settings page header SHALL render the invariant English brand label "Settings" — the Layer B navigation tab label — rather than a locale-switched title string, so that the Settings header is consistent with the tab pages whose headers all bind an invariant `nav.*` label.
-
-#### Scenario: Header reads "Settings" regardless of active locale
-- **WHEN** the Settings page is loaded with the active locale set to Japanese
-- **THEN** the page header SHALL display "Settings"
-- **AND** it SHALL NOT display a Japanese translation of the header (e.g. "設定")
-
-#### Scenario: Header shares the navigation tab label source
-- **WHEN** the Settings route renders its `page-header`
-- **THEN** the header title SHALL resolve from the invariant navigation label `nav.settings` ("Settings" in both JA and EN locales), the key that names the tab pages' headers
-- **AND** the header SHALL NOT depend on a separate localized `settings.title` string
 
 ### Requirement: The fan edits their name and phone number
 
@@ -825,3 +755,38 @@ The home area row of Settings SHALL show the fan's home area, or that none is se
 
 - **WHEN** saving a signed-in fan's choice fails
 - **THEN** a snack says the HOMEエリア could not be saved, and the sheet stays open with the choices
+
+### Requirement: The header and bottom navigation stay while Settings scrolls
+
+On Settings the page header SHALL stay at the top and the navigation bar at the bottom while the sections scroll between them. When Settings opens, its first section is in view, not behind the header.
+
+#### Scenario: Settings opens at its first section
+
+- **WHEN** the fan opens Settings
+- **THEN** the first section and its first row, or the hero for a guest, are in view below the page header
+
+#### Scenario: A long Settings page scrolls
+
+- **WHEN** the sections are longer than the screen
+- **THEN** they scroll between the page header and the navigation bar
+- **AND** both stay in place
+
+### Requirement: The language sheet closes after a choice
+
+Choosing a language in the language sheet SHALL close it, also when it is the language already in use. A change that fails unexpectedly is not shown as made: the sheet stays open.
+
+#### Scenario: Another language is chosen
+
+- **WHEN** the fan chooses another language and the change is made
+- **THEN** the sheet closes
+- **AND** the Language row shows the new language
+
+#### Scenario: The language in use is chosen
+
+- **WHEN** the fan chooses the language already in use
+- **THEN** the sheet closes and nothing is saved
+
+#### Scenario: The change fails unexpectedly
+
+- **WHEN** applying the choice raises an error other than a failed request
+- **THEN** the sheet stays open
