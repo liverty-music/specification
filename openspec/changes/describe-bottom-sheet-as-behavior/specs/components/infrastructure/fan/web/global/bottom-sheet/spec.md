@@ -83,6 +83,11 @@ Overlay content SHALL be shown in a sheet: a panel that rises from the bottom ed
 - **WHEN** a screen opens a sheet
 - **THEN** its content is shown below the handle, at the bottom of the screen
 
+#### Scenario: Open from the start
+
+- **WHEN** a screen is already showing its sheet when the screen first appears
+- **THEN** the sheet is open
+
 #### Scenario: The handle
 
 - **WHEN** a sheet is open
@@ -122,6 +127,11 @@ A fan SHALL be able to close a sheet by swiping it down, tapping the dimmed area
 - **WHEN** the fan presses Escape
 - **THEN** the sheet closes
 
+#### Scenario: The handle closes it
+
+- **WHEN** the fan activates the handle of a sheet that can be dismissed
+- **THEN** the sheet closes
+
 #### Scenario: A swipe taken back
 
 - **WHEN** the fan swipes a sheet part of the way down and back up
@@ -159,6 +169,11 @@ A sheet that must be answered SHALL not be closed by a tap outside, Escape, a sw
 
 - **WHEN** the fan swipes it down as far as it goes
 - **THEN** it stays open
+
+#### Scenario: Closed by the screen
+
+- **WHEN** the screen closes a sheet that must be answered
+- **THEN** it slides out and the page can be used
 
 ### Requirement: While a sheet is open the page behind cannot be used
 
