@@ -26,12 +26,14 @@ Platform choices that the removed requirements held, recorded here (`components/
 - Top-layer elements take the `on-surface` colour from a `:where([popover], dialog)` rule.
 - Filter chip lists are `ul` elements named by their headings, without `role="group"`.
 
-## The two fixes
+## The fixes
 
 - A non-dismissable sheet has no dismiss snap point, but the scroll range above it remains, and the observer
   closed it mid-swipe. The observer now ignores a sheet that must be answered.
 - A closing sheet stays in the top layer until it is off screen and took the taps. It now takes no pointer
   events from the moment it starts to close. The earlier test called `click()`, which skips hit testing.
+- A sheet that must be answered had no dismiss snap point, so a close asked by its screen snapped back and the
+  sheet stayed for 1.5 s. The snap point is back while the sheet closes.
 
 ## Where the removed text and the app differ
 

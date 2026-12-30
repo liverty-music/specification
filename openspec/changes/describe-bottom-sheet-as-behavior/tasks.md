@@ -1,7 +1,7 @@
 ## 1. frontend
 
-- [ ] 1.1 Keep a sheet that must be answered open on a long swipe, and let taps through a closing sheet, with a
-  browser test for each that fails without the fix.
+- [ ] 1.1 Keep a sheet that must be answered open on a long swipe, let taps through a closing sheet, and slide
+  such a sheet out when its screen closes it, with a browser test for each that fails without the fix.
 - [ ] 1.2 Point the `@spec` annotations at the new scenarios, moved ones at their new capability, and add the
   tests no scenario has yet. Verify no annotation names a removed requirement's scenario.
 - [ ] 1.3 Merge, then verify in the change worktree that

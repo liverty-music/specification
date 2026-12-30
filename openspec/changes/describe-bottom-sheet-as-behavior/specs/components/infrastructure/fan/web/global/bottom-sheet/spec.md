@@ -186,7 +186,7 @@ While a sheet is open the page behind SHALL not take taps, focus or screen reade
 
 ### Requirement: A closing sheet slides away and leaves the page usable
 
-A closing sheet SHALL slide down off the screen while the dimmed page clears, at once with reduced motion. While it slides, the page behind SHALL already take taps and focus. A closed sheet does not come back when the page is scrolled.
+A closing sheet SHALL slide down off the screen, or go at once with reduced motion. While it slides, the page behind SHALL already take taps and focus. A closed sheet does not come back when the page is scrolled.
 
 #### Scenario: It slides out
 
@@ -195,7 +195,7 @@ A closing sheet SHALL slide down off the screen while the dimmed page clears, at
 
 #### Scenario: The page clears with the swipe
 
-- **WHEN** the fan swipes a sheet down
+- **WHEN** the fan swipes a dismissable sheet down, in a browser with scroll-driven animations
 - **THEN** the dimming fades with it
 
 #### Scenario: Smooth unless motion is reduced
