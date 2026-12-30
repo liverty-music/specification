@@ -274,6 +274,8 @@ Checked on preview on 2026-12-30 (frontend v1.218.0, task 5.6), in Chrome with a
 
 The owner checked on an Android phone and approved the promotion on 2026-12-30 (task 5.7). The passkey's new name showed in Google Password Manager after the next passkey sign-in, not at the change itself, because only the hosted login can rename it (decision 8). One passkey registered on an Android phone, recorded with an all-zero AAGUID, is not listed in Google Password Manager, so the check used another account. It is likely device-bound, as Zitadel v4.23.2 asks for no `residentKey` at registration (not verified; not part of this change). The code field sends the first 6 digits of whatever is put in; the owner was told and chose to release it so.
 
+**Promoted** on 2026-12-30 (task 5.8): the stable fan app serves frontend v1.218.0. The three events arrived in PostHog from the preview, which runs the same build and reports to the same project; none from the stable fan app yet. Of the 11 Users after the promotion, 9 are not verified: 3 E2E accounts, 3 plus-address test accounts of the owner, and 3 that the owner is to identify.
+
 ### Approval before archive
 
 **Needed, and the approval on preview counts as it.** The change alters the UI, payments and sign-in.
