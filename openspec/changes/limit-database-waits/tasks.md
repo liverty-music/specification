@@ -20,8 +20,8 @@
 ## 4. backend: limit of the migrations (components/infrastructure/backend/process/database-waits)
 
 - [x] 4.1 Start every migration that runs in a transaction with `SET LOCAL lock_timeout = '5s';` (D6), also the reference data that `scripts/areas` generates. Cover `@spec` "Table in use during a migration" in `migrationtest`: a table stays locked, the migration ends with 55P03 after 5 seconds and on its next try, a call that waited behind it goes on, and the migration ends once the table is free
-- [x] 4.2 Add a test in `migrationtest` that requires the line at the start of every file with a transaction, and the check for invalid indexes at the end of every `-- atlas:txmode none` file, newer than this change (D6). Cover on PostgreSQL, with a migration in that form, `@spec` "Index built while a change is open" (open for 6 seconds) and "Index build that was interrupted"
-- [x] 4.3 State in the `db-migration-workflow` skill what each of the two kinds of migration needs and why, and how to repair an invalid index. Name the check in the paragraph of `AGENTS.md` on upgrading DBOS
+- [x] 4.2 Add a test in `migrationtest` that requires, in every file newer than this change, the line at the start of a file with a transaction, and no `IF NOT EXISTS` after `CREATE INDEX CONCURRENTLY` in a `-- atlas:txmode none` file (D6). Cover on PostgreSQL, with a migration that replaces an index, `@spec` "Index built while a change is open" (open for 6 seconds) and "Index build that was interrupted" (the old index stays). Let `TestDBOSMigrationsMatchModule` ignore the `IF NOT EXISTS`
+- [x] 4.3 State in the `db-migration-workflow` skill the rule of each of the two kinds of migration and why, and how to repair an invalid index. Name the rule in the paragraph of `AGENTS.md` on upgrading DBOS
 
 ## 5. backend: release
 
@@ -34,7 +34,7 @@
 - [x] 6.1 Add the deadlock alert, with the aligner as an argument of the helper `database(...)` (D8). Cover `@spec` "Deadlock between two changes": the policy filters `deadlock_count` of the database `liverty-music`, uses `ALIGN_DELTA`, opens above 0 and posts to the alert chat. Verify that the inputs of the other database alerts are unchanged
 - [x] 6.2 Set `log_error_verbosity` to `terse` in prod (D8). Cover `@spec` "Slow statement" and "Change refused as a duplicate" in `postgres.test.ts` through the two flags
 - [x] 6.3 State in `docs/runbooks/workflow-needs-admin.md` that a failed workflow is resolved within 30 days, and why (D8)
-- [ ] 6.4 Merge, with `Closes` for cloud-provisioning#1007, cloud-provisioning#1006 and backend#1198. Verify that the preview of the prod stack shows the alert and the flag, and no restart or replacement of the database
+- [x] 6.4 Merge, with `Closes` for cloud-provisioning#1007, cloud-provisioning#1006 and backend#1198. Verify that the preview of the prod stack shows the alert and the flag, and no restart or replacement of the database
 - [ ] 6.5 **Owner:** run the prod `pulumi up`. Verify read-only that production reports `log_error_verbosity = terse`, and that the alert policy exists and is enabled
 
 ## 7. specification: close-out
