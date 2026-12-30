@@ -25,7 +25,7 @@
 
 ## 5. backend: release
 
-- [ ] 5.1 Merge, with `Closes` for backend#1197 and backend#1189. Verify that both `AtlasMigration` resources stay Ready in production
+- [x] 5.1 Merge, with `Closes` for backend#1197 and backend#1189. Verify that both `AtlasMigration` resources stay Ready in production
 - [ ] 5.2 Release. Verify in the production log that the start-up line of each API server names 60 s, 5 s and 5 s, that the ones of the workflow worker and of the next job name 60 s, 5 s and 0, and that no entry at ERROR names 55P03 or 25P03 in the first hour
 - [ ] 5.3 Verify that the `musicbrainz-import` run that applies the next dump succeeds, or, when none is published within a day, that a run of the released job ends without an error
 
