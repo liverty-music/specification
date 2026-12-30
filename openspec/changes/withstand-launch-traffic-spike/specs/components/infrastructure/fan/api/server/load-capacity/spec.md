@@ -14,3 +14,17 @@ For each instance it runs, the fan API SHALL answer 50 guest calls a second in p
 
 - **WHEN** guests at different client addresses send production 50 calls a second per running instance in that mix for 10 minutes
 - **THEN** fewer than 1% of the calls fail and 95% are answered within 1 second
+
+### Requirement: A load test of production stops while production is failing
+
+A load test of production SHALL stop sending once more than 10% of the requests of one kind it has sent have failed, so that it does not keep production failing for its whole duration. A kind is guest calls or first visits. The load test SHALL NOT judge this before 30 seconds of its load have passed.
+
+#### Scenario: Production fails during a run
+
+- **WHEN** production starts to fail every call during a load test
+- **THEN** the load test stops before its duration ends and reports that it failed
+
+#### Scenario: One early failure
+
+- **WHEN** only the first call of a load test fails
+- **THEN** the load test goes on to the end of its duration
