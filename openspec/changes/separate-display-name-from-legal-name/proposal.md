@@ -37,7 +37,7 @@ The names that exist today get in the way. Sign-up demands a first and a last na
 - `components/adapter/admin/api/rpc/user`: GetByEmail returns the display name
 - `components/infrastructure/admin/web/route/users`: shows the display name; the deletion dialog names the email address
 - `components/infrastructure/backend/process/event-delivery`: no announcement carries a display name
-- `components/infrastructure/fan/web/global/hosted-login`: sign-up asks for the email only; a passkey carries no second name, and loses the one it has at the next sign-in
+- `components/infrastructure/fan/web/global/hosted-login`: sign-up asks for the email only; a passkey carries no second name, and loses the one it has at the next sign-in; an unfinished sign-up goes on without the name typed before
 - `components/infrastructure/organizer/web/global/hosted-login`: a member's passkey carries the user name and no second name
 - `components/infrastructure/fan/web/global/share-preview`: the shared images show the display name; what stays private is stated by name
 - `components/infrastructure/fan/web/route/my-artists`: the Tier view leads to the display name
