@@ -139,7 +139,7 @@ A fan SHALL be able to close a sheet by swiping it down, tapping the dimmed area
 
 ### Requirement: A sheet does not close by itself
 
-A sheet SHALL stay open until the fan or the screen closes it. Opening it, the browser's own scrolling while it settles, and lifting a finger part of the way down do not close it.
+A sheet SHALL stay open until the fan or the screen closes it. Opening it, the browser's own scrolling while it settles, do not close it. Where a finger is lifted does not by itself close it: it closes only once it has left the screen.
 
 #### Scenario: Just opened
 
@@ -153,8 +153,8 @@ A sheet SHALL stay open until the fan or the screen closes it. Opening it, the b
 
 #### Scenario: Released part of the way
 
-- **WHEN** the fan drags a sheet part of the way down and lifts the finger
-- **THEN** the sheet does not close because of where it was released
+- **WHEN** the fan drags a sheet part of the way down, lifts the finger and the sheet settles back
+- **THEN** it stays open
 
 ### Requirement: A sheet that must be answered stays
 
@@ -177,7 +177,7 @@ A sheet that must be answered SHALL not be closed by a tap outside, Escape, a sw
 
 ### Requirement: While a sheet is open the page behind cannot be used
 
-While a sheet is open the page behind SHALL not take taps, focus or screen reader reading, except a snack and a confirmation shown over the sheet. Focus moves into the sheet and returns where it was when the sheet closes. A screen that is left takes its sheet with it.
+While a sheet is open the page behind SHALL not take taps, focus or screen reader reading, except a snack and a confirmation shown over the sheet. Focus moves into the sheet, stays there while the fan tabs, and returns where it was when the sheet closes. A screen that is left takes its sheet with it.
 
 #### Scenario: The page behind
 
@@ -201,7 +201,7 @@ While a sheet is open the page behind SHALL not take taps, focus or screen reade
 
 ### Requirement: A closing sheet slides away and leaves the page usable
 
-A closing sheet SHALL slide down off the screen, or go at once with reduced motion. While it slides, the page behind SHALL already take taps and focus. A closed sheet does not come back when the page is scrolled.
+A closing sheet SHALL slide down off the screen, or go at once with reduced motion. While it slides, the page behind SHALL already take taps and focus, and a touch on it ends the slide at once. A closed sheet does not come back when the page is scrolled.
 
 #### Scenario: It slides out
 
