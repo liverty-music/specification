@@ -14,9 +14,9 @@
 
 ## ADDED Requirements
 
-### Requirement: The navigation bar and header show on every screen but the landing page and sign-in return
+### Requirement: The navigation bar and header frame the screen
 
-The navigation bar and the page header SHALL be shown on every screen except the landing page and the screen a fan returns to from sign-in. The header stays at the top, the bar at the bottom, and the screen fills the space between.
+The navigation bar SHALL be shown on every screen except the fullscreen ones ("App shell hides navigation on fullscreen routes"), and the page header never where the bar is hidden. The header stays at the top, the bar at the bottom, and the screen fills the space between.
 
 #### Scenario: Header, screen and navigation bar stack
 
@@ -24,8 +24,8 @@ The navigation bar and the page header SHALL be shown on every screen except the
 - **THEN** the header is at the top, the screen below it and the navigation bar at the bottom
 - **AND** a control docked above the bar takes room only while it is shown
 
-#### Scenario: Navigation hidden on Landing Page and auth callback only
-- **WHEN** the user is on the Landing Page or Auth Callback route
+#### Scenario: Navigation hidden on fullscreen screens
+- **WHEN** the user is on a fullscreen screen, such as the landing page or the sign-in return
 - **THEN** the system SHALL NOT display the bottom navigation bar
 - **AND** the system SHALL NOT display the shell-hosted page header
 - **AND** the screen SHALL fill the whole height
