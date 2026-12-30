@@ -120,6 +120,11 @@ Typing an address to sign up whose identity has no passkey and no password SHALL
 - **WHEN** a stranger typed `fan@example.com` by mistake and left, and the person it belongs to signs up with it
 - **THEN** that person gets the code and the account under the name they typed, and the stranger's browser cannot register a passkey for it
 
+#### Scenario: Address already in use
+
+- **WHEN** a person types an address whose fan has a passkey
+- **THEN** the sign-up is refused and no code is sent
+
 ### Requirement: One address gets few sign-up emails
 
 Anybody can type anybody's address to sign up, so one address SHALL get at most 3 sign-up emails in 10 minutes. Past that no email is sent and the code screen opens as before.
@@ -128,11 +133,6 @@ Anybody can type anybody's address to sign up, so one address SHALL get at most 
 
 - **WHEN** an address is typed to sign up five times within 10 minutes
 - **THEN** 3 emails are sent in all, and the unused last code still works
-
-#### Scenario: Address already in use
-
-- **WHEN** a person types an address whose fan has a passkey
-- **THEN** the sign-up is refused and no code is sent
 
 ### Requirement: The sign-up email carries the code and no name
 
