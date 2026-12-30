@@ -250,3 +250,14 @@ Run 3 was fast until 02:42; from 02:43 the p95 was 1.7 to 3.6 s. The same querie
 
 Run 5 met the requirements (no guest call failed; 226 of about 71,000 requests of first visits, 0.31%, got no answer) and failed on the load test's own threshold `dropped_iterations`. From 05:00:18 to 05:00:28, less than a minute into the load, one of the 2 fan web pods did not answer: its readiness check failed once at 05:00:27, it did not restart, and its memory and CPU were within their limits. Why is not known; the first four runs had no such request. The pool of the load test held exactly as many visits as can wait 10 s for an answer, so one visit could not start. It now holds one second more (`scripts/__tests__/load-test.test.ts`, "Production stops answering": without it the test drops a visit).
 
+**3 guest calls a second pass.** Five runs of 10 minutes with 17 first visits a second, on the same day. No guest call failed, no first visit was left out and every run passed:
+
+| Run | Load from (UTC, about) | p95 of guest calls | p95 of first visits |
+|---|---|---|---|
+| 1 | 06:27 | 304 ms | 253 ms |
+| 2 | 06:49 | 440 ms | 189 ms |
+| 3 | 07:11 | 348 ms | 248 ms |
+| 4 | 07:33 | 430 ms | 255 ms |
+| 5 | 11:17 | 620 ms | 256 ms |
+
+The p95 of a run is measured from the GitHub runner. At the load balancer, run 5 took 0.6 to 1 s at the 95th percentile in its first 2 minutes and about 0.2 s after them, with no rise at the end. The CPU of Cloud SQL rose to 24% by the end of that run, close to the level at which the runs of 5 calls a second slowed, so the margin above 3 calls may be small.
