@@ -78,3 +78,32 @@ After a fan signed in with a passkey, the hosted login SHALL give the browser th
 
 - **WHEN** a fan whose passkey still has a second name from an earlier sign-up signs in with it in a browser that supports it
 - **THEN** the passkey has no second name any more
+
+### Requirement: An unfinished sign-up goes on with the same address
+
+Typing an address to sign up whose identity has no passkey and no password SHALL go on with that identity in the language of this sign-up: a new code is sent and the code screen opens, on any device and whoever typed the address first. A name the identity still holds from an earlier sign-up SHALL be removed. An address whose identity can already sign in SHALL be refused as before, and no code SHALL be sent to it.
+
+#### Scenario: Left before the code
+
+- **WHEN** a fan typed `fan@example.com`, left the hosted login, and types the same address to sign up a week later on another device
+- **THEN** a new code is sent, and with it the fan registers a passkey and is signed in
+
+#### Scenario: Left after the code
+
+- **WHEN** a fan typed the right code, closed the passkey prompt, and signs up again with the same address
+- **THEN** a new code is sent and the sign-up goes on
+
+#### Scenario: Somebody else typed the address first
+
+- **WHEN** a stranger typed `fan@example.com` by mistake and left, and the person it belongs to signs up with it
+- **THEN** that person gets the code and the account, and the stranger's browser cannot register a passkey for it
+
+#### Scenario: Name from an earlier sign-up
+
+- **WHEN** a sign-up for `fan@example.com` was left when the page still asked for a name, with `山田 花子` typed, and somebody signs up with that address now
+- **THEN** the identity no longer holds `山田 花子`
+
+#### Scenario: Address already in use
+
+- **WHEN** a person types an address whose fan has a passkey
+- **THEN** the sign-up is refused and no code is sent
