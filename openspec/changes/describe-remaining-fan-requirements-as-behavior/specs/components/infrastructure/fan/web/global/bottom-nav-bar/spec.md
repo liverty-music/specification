@@ -4,7 +4,7 @@
 
 **Reason**: Its scenarios describe the CSS grid.
 
-**Migration**: "The navigation bar and header show on every screen but the landing page and sign-in return"; the grid is in `design.md`.
+**Migration**: "The navigation bar and header frame the screen"; the grid is in `design.md`.
 
 ### Requirement: A menu-tab route reflects cached content from the component lifecycle
 
