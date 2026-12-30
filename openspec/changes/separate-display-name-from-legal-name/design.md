@@ -65,9 +65,9 @@ A handle would be a new attribute with its own uniqueness rule, and a verified n
 - `entity.v1.DisplayName` (message with `value` and the rule of decision 2), and `User.display_name = 16`, optional.
 - `UserService.SetDisplayName(display_name)`, beside `SetHome` (`rpc-design`: `Set<Attribute>` replaces one attribute). An absent `display_name` removes the stored one.
 - `CreateRequest.display_name = 4`, optional, ignored when the User exists, as `home` is.
-- `User.name = 5` is removed and its number and name are reserved, in the same Release.
+- `User.name = 5` is deprecated in that Release. A second Release removes it and reserves its number and name, once the fan app and the admin console that no longer read it are in production.
 
-The removal needs no second Release: proto3 does not send an empty string, so a client built with the old package already receives no `name`.
+On the wire one Release would do: proto3 does not send an empty string, so a client built with the old package already receives no `name`. The second one is for the build. `require-verified-email-before-payment` upgrades the generated packages while this change is in progress, and its build would fail on the code that still reads the field.
 
 Every place that shows the display name reads `User.display_name`, as returned by `UserService.Get`, `Create` and `SetDisplayName`; the admin console reads it from the User of `GetByEmail`. A guest's comes from the device.
 
@@ -154,6 +154,15 @@ Emitted by the frontend. None carries the name.
 
 ## Migration Plan
 
-Proto Release → backend (first migration, then release) → hosted login image → fan app on preview, then promoted → the names in Zitadel copied to the full name, then overwritten → second migration.
+Proto Release → backend (first migration, then release) → hosted login image → fan app on preview, then promoted → the names in Zitadel copied to the full name, then overwritten → second migration → proto Release without `User.name`.
+
+This change does not wait for the archive of `require-verified-email-before-payment`. It waits only where both touch the same thing:
+
+| Step here | Waits for, in that change | Why |
+|---|---|---|
+| proto, backend | task 4.11, the release that stores the verified state | both change `UserService.Create` and the User's table |
+| hosted login image | task 3.7, the login image in production; 4.11 follows it, so it holds already | this patch is applied on top of that one |
+| fan app | task 5.8, the promotion | both change Settings, and there is one preview |
+| MODIFIED requirements, this archive | its archive | they are rewritten from the main spec |
 
 Rollback: until the second migration every release can go back to the previous one. A display name already stored is then not shown and not lost.
