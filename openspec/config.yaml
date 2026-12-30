@@ -70,7 +70,7 @@ lifecycle:
       title: Hand the finished change over to its close-out
       instructions: |
         Every task is checked, but the change is not finished until it is archived. Commit and push the change's specification worktree.
-        If this session does not close the change out, tell the change's specification session that the tasks are done and what was released, and end the turn. Otherwise go on with the close-out (change-workflow skill, section 5).
+        If this session does not close the change out, tell the change's parent session that the tasks are done and what was released, and end the turn. Otherwise go on with the close-out (change-workflow skill, section 5).
     check-ready-to-archive:
       title: Check that the change is released, verified and approved
       instructions: |
