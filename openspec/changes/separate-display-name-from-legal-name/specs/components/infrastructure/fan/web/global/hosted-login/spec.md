@@ -12,6 +12,10 @@ The hosted login's sign-up page SHALL ask for the email address and for no name.
 - **WHEN** the person enters `fan@example.com` and continues
 - **THEN** their identity is created with no name of theirs, and the sign-up goes on with the code sent to that address
 
+#### Scenario: Account named by its email
+- **WHEN** the fan who signed up with `fan@example.com` sees their account on a page of the hosted login, such as the account list
+- **THEN** the account is named `fan@example.com`, and no other name is shown for it
+
 ### Requirement: A passkey carries the email and no second name
 
 A passkey registered at the hosted login SHALL be given the person's sign-in name as its name and an empty display name, whether it is registered at sign-up, added later or registered from a recovery link.

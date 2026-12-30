@@ -88,11 +88,16 @@ A further patch in `cloud-provisioning/zitadel-login/patches`, on top of those o
 - `register-form.tsx` shows the email field only.
 - `registerUser` takes no names. `addHumanUser` sends given name, family name and display name as the fixed value `Fan`. This is a **workaround** for Zitadel's required fields; it goes away when zitadel/zitadel#4386 is done. The identities of Organizer members already do so with `Owner` as given and family name; their display name is the user name.
 - For an identity without a credential, the patch of `require-verified-email-before-payment` writes the typed name and the language before it sends the code. It now writes the fixed value in all three name fields, and the language as before. The write stays: an identity left unfinished before this image can hold a name a stranger typed, and the copy run of decision 6 would make it the fan's full name.
+- The hosted login shows the display name on its account list, its signed-in page and the header of its other pages. It shows the sign-in name instead wherever the display name is the fixed value `Fan`, so that no account is called `Fan` (found while implementing; scenario "Account named by its email"). An identity that still holds a typed name shows it until the overwrite run of decision 6.
 - `register-passkey.tsx` sets `publicKey.user.displayName` to the empty string before `navigator.credentials.create`. This holds for every passkey made there, a fan's or an Organizer member's, because both use the same page. A member's passkey carries `<email> (<short name>)` twice today, as its name and as its second name; it loses the repetition, and the name still tells it apart from the same person's fan passkey.
 
 Where `require-verified-email-before-payment` calls `signalCurrentUserDetails`, which takes both names, it passes the display name of the identity. This change passes the empty string instead. That an empty string clears a second name was not measured; task 3.2 does it. An existing passkey keeps its second name until that call runs on its device.
 
 *Alternatives.* The email as Zitadel's display name: a copy that every email change would have to update, and the standard asks for an empty string. Asking for a display name at sign-up: one more field in the step where fans drop out, before they have anything to put the name on.
+
+*Verified on 2026-12-30* with the built image against a local Zitadel v4.23.2, in Chrome with a virtual authenticator: one field on the sign-up page, then the code screen; `Fan` in all three name fields, also for an identity left unfinished with a typed name; an empty `displayName` in the options of `navigator.credentials.create` at sign-up, when added later, from a recovery link and from a member's invitation (name `<email> (<short name>)`); a passkey sign-in with it. A passkey registered with the second name `山田 花子` had an empty one after the next passkey sign-in, so an empty string does clear it.
+
+Zitadel's default email texts greet with the display name ("こんにちは Fan さん"). No fan receives one: the sign-up email has its own text without a name, and the backend sends the passkey link and the email code itself (`ReturnCode`). The hosted login's `VerifyEmail` mail goes only to an identity whose address is unverified, which sign-up no longer leaves behind.
 
 ### 6. The names already in Zitadel move to the full name
 
@@ -152,6 +157,26 @@ Emitted by the frontend. None carries the name.
 - [Every Zitadel upgrade must rebase two patches instead of one] → The build fails when a patch does not apply, and `register.test.ts` covers the fixed values.
 - [What someone typed at sign-up is not their legal name] → It is only filled in for them: every purchase shows it before use, and Settings changes it.
 - [After `name` is dropped the previous backend release cannot run] → The drop is the last step, after the fan app's promotion.
+
+### Scenarios covered inside the login image
+
+The archive gate does not see the tests inside the login image patches.
+
+@spec-manual components/infrastructure/fan/web/global/hosted-login "Identity without a name" -- unit test in `zitadel-login/patches/0005` (`register.test.ts`), run by the image build, and the container run of 2026-12-30 (decision 5)
+@spec-manual components/infrastructure/fan/web/global/hosted-login "Account named by its email" -- unit test in `zitadel-login/patches/0005` (`user-avatar.test.tsx`), run by the image build, and the account list and signed-in page in the container run of 2026-12-30 (decision 5)
+@spec-manual components/infrastructure/fan/web/global/hosted-login "Fan with a display name" -- unit test in `zitadel-login/patches/0005` (`register-passkey.test.tsx`), run by the image build: the passkey gets an empty second name whatever the identity holds
+@spec-manual components/infrastructure/fan/web/global/hosted-login "Choosing a credential to set up offers no password" -- unit tests in `zitadel-login/patches/0001`, run by the image build; unchanged by this change
+@spec-manual components/infrastructure/fan/web/global/hosted-login "Password sent to the hosted login without its pages" -- unit tests in `zitadel-login/patches/0001`, run by the image build; unchanged by this change
+@spec-manual components/infrastructure/fan/web/global/hosted-login "Name after a change" -- unit test in `zitadel-login/patches/0005` (`login-passkey.test.tsx`), run by the image build
+@spec-manual components/infrastructure/fan/web/global/hosted-login "Browser without support" -- unit tests in `zitadel-login/patches/0002` (`login-passkey.test.tsx`), run by the image build
+@spec-manual components/infrastructure/fan/web/global/hosted-login "Passkey from before" -- unit test in `zitadel-login/patches/0005` (`login-passkey.test.tsx`), run by the image build, and the container run of 2026-12-30 (decision 5)
+@spec-manual components/infrastructure/fan/web/global/hosted-login "Left before the code" -- unit test in `zitadel-login/patches/0003` (`register.test.ts`), run by the image build
+@spec-manual components/infrastructure/fan/web/global/hosted-login "Left after the code" -- unit test in `zitadel-login/patches/0003` (`register.test.ts`), run by the image build
+@spec-manual components/infrastructure/fan/web/global/hosted-login "Somebody else typed the address first" -- unit tests in `zitadel-login/patches/0003` (`register.test.ts`, `verify/page.test.tsx`), run by the image build
+@spec-manual components/infrastructure/fan/web/global/hosted-login "Name from an earlier sign-up" -- unit test in `zitadel-login/patches/0005` (`register.test.ts`), run by the image build, and the container run of 2026-12-30 (decision 5)
+@spec-manual components/infrastructure/fan/web/global/hosted-login "Address already in use" -- unit tests in `zitadel-login/patches/0003` (`register.test.ts`), run by the image build
+@spec-manual components/infrastructure/organizer/web/global/hosted-login "Owner sets up a passkey from the invitation" -- unit test in `zitadel-login/patches/0005` (`register-passkey.test.tsx`), run by the image build, and the container run of 2026-12-30 (decision 5)
+@spec-manual components/infrastructure/organizer/web/global/hosted-login "Fan and owner with the same email" -- unit test in `zitadel-login/patches/0005` (`register-passkey.test.tsx`), run by the image build
 
 ## Migration Plan
 
