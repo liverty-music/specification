@@ -26,3 +26,12 @@ Such a conflict SHALL NOT be reported with a code that a workflow step does not 
 
 - **WHEN** the step of OrderUseCase.Issue that issues the tickets of a charged Order is undone because it deadlocked with a concurrent change
 - **THEN** the step fails with Unavailable, is tried again after 1 second, and the tickets are issued without the workflow being reported for an admin
+
+### Requirement: An admin is alerted of a deadlock
+
+An admin SHALL be alerted in the alert chat when a deadlock happens in the backend's database. The caller tries the change again, so without the alert nobody learns that two changes take their locks in different orders.
+
+#### Scenario: Deadlock between two changes
+
+- **WHEN** the database ends one of two changes because each waited for the other
+- **THEN** an admin is alerted
