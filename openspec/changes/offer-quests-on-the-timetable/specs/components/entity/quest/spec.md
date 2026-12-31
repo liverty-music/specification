@@ -105,10 +105,10 @@ share-tier-list SHALL be open to a fan who follows at least one artist, and SHAL
 - **THEN** share-tier-list is not done there
 
 ### Requirement: share-lineup is done when the share is pressed
-share-lineup SHALL be open to a signed-in fan who has at least one upcoming concert, and SHALL be done once the fan has pressed the share action of an image of their upcoming concerts on this device, whether or not anything was posted.
+share-lineup SHALL be open to a signed-in fan whose live lineup (route/timetable, "The live lineup images") holds a concert or who has a concert to pick for it, and SHALL be done once the fan has pressed the share action of an image of their upcoming concerts on this device, whether or not anything was posted.
 
-#### Scenario: No upcoming concert
-- **WHEN** a signed-in fan has no upcoming concert
+#### Scenario: Nothing to share
+- **WHEN** a signed-in fan's live lineup is empty and there is no concert to pick
 - **THEN** share-lineup is not open
 
 #### Scenario: Share pressed

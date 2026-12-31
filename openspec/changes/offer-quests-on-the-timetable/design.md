@@ -41,10 +41,10 @@ Shares are recorded per device: a share happens on a device and no server record
 `sessionStorage`: `quest.declined` (kinds), `quest.seats` (kind → date key, lane), `quest.opened` (kinds pressed). It survives the sign-up redirect in the same tab. A session is the life of the tab or installed app window.
 
 ### Placement
-Seats are chosen before the rows are rendered, so a ticket's room is part of the first layout and nothing shifts later. Three bands of the window's date indexes (0–1, 5–6, 9–11, as the prototype) give the 5-date distance; a seat is a random empty lane in its band. A declined seat keeps its lane empty.
+Seats are chosen before the rows are rendered, so a ticket's room is part of the first layout and nothing shifts later. Seats are chosen one after another among the empty lanes of the window's dates: the first in date index 0–1, each next one at a random empty lane at least 5 date indexes after the one before, and no more than 2 further (the prototype's spread, with the distance guaranteed). A declined seat keeps its lane empty.
 
 ### Opened ticket and completion
-The opened ticket is a `<dialog>`, so guide moments are already held back. Completion is evaluated when the Timetable attaches and when the Quest's state changes: done and in `quest.opened` → play; done otherwise → drop the ticket.
+The opened ticket is a `<dialog>`, so guide moments are already held back. Completion is evaluated when the Timetable attaches and when the Quest's state changes: done and in `quest.opened` → play; done otherwise → drop the ticket. The kind leaves `quest.opened` when its stamp starts, so it plays once, and when the fan declines it, so a declined ticket never comes back to be stamped.
 
 ### Sound and vibration after a reload
 Browsers give neither before a press on the page. After the sign-up redirect the sign-up ticket is stamped silently; every in-app return keeps the audio context unlocked from the press on the ticket. Accepted; asking for a press first would change the approved motion.

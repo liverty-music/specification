@@ -117,7 +117,7 @@ While the browser blocks notifications, the open push ticket SHALL read 「通�
 - **THEN** the open ticket shows 「通知はブロック中」 and 「もう一度試す」
 
 ### Requirement: A done Quest is stamped and torn
-When a Quest whose ticket the fan opened in this session is done while or before the Timetable is next on screen, that ticket SHALL open and, without a further press, be stamped, give way at the perforation, tear off with paper bits, show the Quest's message, and drop its stub. The fan can press to skip the pause.
+When a Quest whose ticket the fan opened in this session, and did not decline, is done while or before the Timetable is next on screen, that ticket SHALL open once and, without a further press, be stamped, give way at the perforation, tear off with paper bits, show the Quest's message, and drop its stub. The fan can press to skip the pause.
 
 #### Scenario: Followed the fifth artist
 - **WHEN** the fan presses 「アーティストを探す」, follows a fifth artist and comes back to the Timetable
@@ -126,6 +126,14 @@ When a Quest whose ticket the fan opened in this session is done while or before
 #### Scenario: Back without doing it
 - **WHEN** the fan comes back from Discovery still following 4 artists
 - **THEN** no stamp is shown and the follow ticket is in its lane
+
+#### Scenario: Plays once
+- **WHEN** the follow ticket has been torn and the fan leaves and comes back to the Timetable
+- **THEN** no stamp plays again
+
+#### Scenario: Declined, then done elsewhere
+- **WHEN** the fan presses 「あとで」 on the hype ticket, changes a hype level on My Artists and returns
+- **THEN** no ticket is stamped and the hype ticket does not come back
 
 #### Scenario: Back from sign-up
 - **WHEN** the fan pressed 「Sign Up」 on the ticket and completes sign-up
