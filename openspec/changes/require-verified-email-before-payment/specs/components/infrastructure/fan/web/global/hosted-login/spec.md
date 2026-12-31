@@ -165,12 +165,21 @@ Anybody can type anybody's address to sign up and ask for the email again, so on
 
 ### Requirement: The sign-up email carries the code and no name
 
-The sign-up email SHALL be in Japanese when the hosted login is in Japanese and in English otherwise, and SHALL carry the code and say that it can be ignored by somebody who did not sign up. It SHALL NOT greet the fan by a name or call the sign-up an invitation. Its button SHALL open the code screen with the code filled in, without confirming anything: the fan continues. The link SHALL carry the code only where no server receives or logs it. Emails that invite a member to the organizer console SHALL stay as they are.
+The sign-up email SHALL be in Japanese when the hosted login is in Japanese and in English otherwise, and SHALL carry the code and say that it can be ignored by somebody who did not sign up. It SHALL NOT greet the fan by a name or call the sign-up an invitation. Emails that invite a member to the organizer console SHALL stay as they are.
 
 #### Scenario: Japanese sign-up
 
 - **WHEN** a fan signs up in Japanese
 - **THEN** the email is in Japanese, carries the code, and names no person
+
+#### Scenario: Member invitation
+
+- **WHEN** a member is invited to the organizer console
+- **THEN** the invitation email has the text it had before
+
+### Requirement: The sign-up email's button fills the code in
+
+The button of the sign-up email SHALL open the code screen with the code filled in, without confirming anything: the fan continues. The link SHALL carry the code only where no server receives or logs it.
 
 #### Scenario: Button in the email
 
@@ -181,8 +190,3 @@ The sign-up email SHALL be in Japanese when the hosted login is in Japanese and 
 
 - **WHEN** a mail scanner opens every link of the email
 - **THEN** the address is not confirmed and the code still works
-
-#### Scenario: Member invitation
-
-- **WHEN** a member is invited to the organizer console
-- **THEN** the invitation email has the text it had before
