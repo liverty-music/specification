@@ -1,6 +1,6 @@
 ## Purpose
 
-Reads an EmailVerification by its id.
+Reads the EmailVerification with a given id, so that the code of exactly that one is emailed.
 
 ## ADDED Requirements
 

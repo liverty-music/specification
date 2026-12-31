@@ -101,6 +101,9 @@ So a change keeps the fan signed in. The comment in Zitadel's `user_service.prot
 
 The same call with the same values answers 200 and changes nothing. A username another identity has answers AlreadyExists and changes neither the username nor the email. An unknown user id answers NotFound. A `login_hint` with the old name leads to the password screen, so the fan app takes every `login_hint` from `User.email`.
 
+@spec-manual components/infrastructure/fan/web/global/hosted-login "Next sign-in" -- the identity provider's own behaviour: the table above (same account with the same passkey), the preview check of task 5.6, the production check of the account list (cloud-provisioning#1020) and the owner's check of task 5.7
+@spec-manual components/infrastructure/fan/web/global/hosted-login "Still signed in" -- the identity provider's own behaviour: the table above (the access token, the refresh token and the hosted-login session work after the change), and the preview check of task 5.6
+
 Removed in a second proto Release, after the new fan app is live: `ResendEmailVerification` and `VerifyEmail` of `rpc.user.v1`; `SendEmailVerification`, `ResendEmailVerification` and `VerifyEmail` of `rpc.backend.user.v1`; the address in the answer of `IssuePasskeyRegistrationLink`; and the entity message `EmailVerificationCode`, the identity provider's code of 1 to 32 characters. The 6-digit code is the nested message `EmailVerification.Code`, so the old calls keep their type until then. That pull request needs the label `buf skip breaking`. Until then the stable fan app keeps working while the new one is on preview.
 
 ### 6. The emails
@@ -258,6 +261,17 @@ What it costs: a fan leaves for the mail app before the passkey, and cannot put 
 ### Frontend tests of the stories
 
 `stories/change-email-address` is tested end to end in the fan app for "Changed", "Never confirmed" and "Address with an account"; "Not the fan" is about the two emails, which only the backend sends. Of `stories/verify-email-address`, "Verified from Settings" and "Sign up and pay" are tested in the fan app; "Stranger at the mistyped address" is tested in the backend. "Left to look for the email" and "Address typed by a stranger" happen inside the hosted login: the container tests of task 3.5 cover them.
+
+@spec-manual stories/verify-email-address "Left to look for the email" -- the whole story runs inside the hosted login: a unit test in the login image patch, run by `zitadel-login/build.sh`, and the container run of task 3.5 (table of decision 11)
+@spec-manual stories/verify-email-address "Address typed by a stranger" -- the whole story runs inside the hosted login: a unit test in the login image patch, run by `zitadel-login/build.sh`, and the container run of task 3.5 (table of decision 11)
+
+### Scenarios of the brand expression registry
+
+The change removes the registry row "Screen title — Verify Email" with its screen; it adds no coined phrase and graduates none.
+
+@spec-manual components/infrastructure/fan/web/global/i18n "Adding a new brand expression" -- reviewed in the spec change that edits the registry table; the app's registry is asserted by `test/locales/brand-expressions.node.spec.ts`
+@spec-manual components/infrastructure/fan/web/global/i18n "Removing a graduated expression" -- reviewed in the spec change that edits the registry table
+@spec-manual components/infrastructure/fan/web/global/i18n "Registry SHALL NOT include deprecated colloquial terms" -- reviewed in the spec change that edits the registry table
 
 ### Another change that names the removed screen
 
