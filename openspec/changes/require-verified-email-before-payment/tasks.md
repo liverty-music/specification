@@ -69,7 +69,7 @@ Each code task lands its tests, one per scenario of the specs it names, marked w
 ## 9. frontend: the success display
 
 - [x] 9.1 `email-verification-sheet`: the shape while the code is checked and the verified step (design decision 7), with one component test or story per scenario of "The sheet shows that the address is verified". Verify with a Playwright walk of `stories/verify-email-address` "Verified from Settings" at a phone size that the verified step shows and the sheet then closes.
-- [ ] 9.2 Release, once no pre-release of another change is held on preview. Verify that the stable fan app serves the release.
+- [x] 9.2 Release, once no pre-release of another change is held on preview. Verify that the stable fan app serves the release.
 
 ## 10. cloud-provisioning: the email's button fills the code in, and a code works for a day
 
