@@ -4,12 +4,17 @@
 
 ### Requirement: ListTop returns the artists with upcoming concerts that are offered to fans
 
-ArtistUseCase.ListTop SHALL take a country, a tag of at most 50 characters and a limit from 0 to 100, ignore the tag, and return the artists Artist.ListTop lists for the country and the limit, in that order: those offered to fans (mbid_status Verified and activity_ended false) when they were read. It SHALL register no artist and call no external service. A limit of 0 means 50.
+ArtistUseCase.ListTop SHALL take a country, a tag of at most 50 characters and a limit from 0 to 100, ignore the tag, and return, of the artists Artist.ListTop lists for the country and in that order, those offered to fans (mbid_status Verified and activity_ended false) when they were read, at most the limit, counted after leaving out the others. It SHALL register no artist and call no external service. A limit of 0 means 50.
 
 #### Scenario: Fan in Japan
 
 - **WHEN** ListTop is called with the country "Japan" and a limit of 50
 - **THEN** it returns the artists Artist.ListTop lists for Japan that are offered to fans, in that order
+
+#### Scenario: Artists not offered to fans
+
+- **WHEN** ListTop is called for Japan with a limit of 2, and Artist.ListTop lists an Unverified artist, an artist whose activity has ended, C and E
+- **THEN** it returns C and E, in that order
 
 #### Scenario: Tag given
 
@@ -35,7 +40,7 @@ ArtistUseCase.ListTop SHALL answer from a read of Artist.ListTop sent less than 
 #### Scenario: Another limit
 
 - **WHEN** ListTop is called for Japan with a limit of 2, and then with a limit of 0
-- **THEN** Artist.ListTop is read once, and the calls return its first 2 and first 50 artists
+- **THEN** Artist.ListTop is read once, and the calls return the first 2 and the first 50 of its artists that are offered to fans
 
 #### Scenario: Countries that are not recognized
 
