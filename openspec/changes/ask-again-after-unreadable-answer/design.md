@@ -10,7 +10,7 @@ See proposal.md for the motivation. What was measured, from the LLM generations 
 - **A broken answer came only in several text parts.** An answer arrives as one or more text parts, which the backend joins. In December, 55 answers had several text parts and 2 of them were broken; 568 had one part and none was broken. This points to the places where the parts are joined, but does not prove it: the log keeps the first 1,000 characters, and both answers broke later.
 - **Google does not describe this case.** The page on structured output says "While output is syntactically correct JSON, always validate values in your application" (ai.google.dev, read on 2026-12-31). The same page marks structured output together with Google Search and URL context, which both searches use, as Preview. No page read says what to do with an answer that is not JSON.
 - **An answer can take minutes.** Concert searches use the cheaper service tier: half of the answers arrive within 32 seconds, 95% within 9 minutes, and a request is given up after 15 minutes.
-- **An answer costs about 0.02 USD in tokens**, a broken one included.
+- **A broken answer is billed, a refused request is not.** An answer costs about 0.02 USD in tokens, and the two broken ones cost the same. A request answered with an HTTP 4xx or 5xx, such as the 503 of a busy service, is "Not billed" (ai.google.dev, Billing, "Am I charged for failed, blocked, or canceled requests?", read on 2026-12-31).
 
 Both searchers already send a second request in one case: when the service rejects the first one as invalid, they send it again without the report of the tool calls.
 
@@ -39,7 +39,7 @@ There is no wait before the second request. A wait helps a busy service, and her
 
 Alternatives considered:
 
-- **Fail with Unavailable, so that the background search tries again after 1 minute.** This was the first idea and changes the fewest lines. But that retry is made for a busy service, which does not bill: it goes on for 20 hours, about 25 requests. A model that breaks every answer would be billed 25 times for each artist, and an admin would hear of it 20 hours later. The error kind of the search would also say "unavailable" for a service that answered.
+- **Fail with Unavailable, so that the background search tries again after 1 minute.** This was the first idea and changes the fewest lines. But that retry is made for a busy service, whose refusals are not billed: it goes on for 20 hours, about 25 requests. A model that breaks every answer would be billed 25 times for each artist, and an admin would hear of it 20 hours later. The error kind of the search would also say "unavailable" for a service that answered.
 - **A retry limit of its own in the background search.** It needs a new error code, a second count beside the 20 hours and the same again in the search for ticket sales. One repeated request inside the searcher gives the same result with one rule.
 - **Repairing the JSON.** A repaired text can hold a wrong date or venue, and fans would see it.
 
