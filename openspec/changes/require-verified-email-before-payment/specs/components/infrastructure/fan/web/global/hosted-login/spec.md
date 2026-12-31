@@ -101,9 +101,19 @@ After a fan typed an email address to sign up, the hosted login SHALL email a co
 - **WHEN** a fan who has not typed the code opens the address of the passkey screen
 - **THEN** no passkey can be registered
 
-### Requirement: The sign-up code works for 72 hours and three tries
+### Requirement: The sign-up code works for 24 hours and three tries
 
-The sign-up code SHALL have 6 characters, capital letters and digits. It SHALL work once, for 72 hours, until a newer one is sent or three wrong codes were typed. The code screen SHALL say which address the code went to and SHALL show no name, and SHALL offer to send another one and to go back and type another address.
+The sign-up code SHALL have 6 characters, capital letters and digits. It SHALL work once, for 24 hours, until a newer one is sent or three wrong codes were typed. The code screen SHALL say which address the code went to and SHALL show no name, and SHALL offer to send another one and to go back and type another address. The invite code in an Organizer owner's invitation SHALL work for 24 hours too, and its code screen SHALL offer to send another one.
+
+#### Scenario: Code used after a day
+
+- **WHEN** a fan types the code more than 24 hours after it was sent
+- **THEN** the code is refused, and a new one can be sent
+
+#### Scenario: Owner invitation opened after a day
+
+- **WHEN** an Organizer owner opens the invitation more than 24 hours after it was sent and continues
+- **THEN** the code is refused, and the owner can have a new invitation sent from the code screen
 
 #### Scenario: Wrong three times
 
@@ -155,12 +165,17 @@ Anybody can type anybody's address to sign up and ask for the email again, so on
 
 ### Requirement: The sign-up email carries the code and no name
 
-The sign-up email SHALL be in Japanese when the hosted login is in Japanese and in English otherwise, and SHALL carry the code and say that it can be ignored by somebody who did not sign up. It SHALL NOT greet the fan by a name or call the sign-up an invitation. A link in it SHALL NOT carry the code. Emails that invite a member to the organizer console SHALL stay as they are.
+The sign-up email SHALL be in Japanese when the hosted login is in Japanese and in English otherwise, and SHALL carry the code and say that it can be ignored by somebody who did not sign up. It SHALL NOT greet the fan by a name or call the sign-up an invitation. Its button SHALL open the code screen with the code filled in, without confirming anything: the fan continues. The link SHALL carry the code only where no server receives or logs it. Emails that invite a member to the organizer console SHALL stay as they are.
 
 #### Scenario: Japanese sign-up
 
 - **WHEN** a fan signs up in Japanese
 - **THEN** the email is in Japanese, carries the code, and names no person
+
+#### Scenario: Button in the email
+
+- **WHEN** a fan presses the button of the email, on any device
+- **THEN** the code screen opens with the code filled in, and the address is confirmed only when the fan continues
 
 #### Scenario: Link opened by a mail scanner
 

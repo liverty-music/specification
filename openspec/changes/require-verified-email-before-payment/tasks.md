@@ -71,3 +71,9 @@ Each code task lands its tests, one per scenario of the specs it names, marked w
 - [ ] 9.1 `email-verification-sheet`: the shape while the code is checked and the verified step (design decision 7), with one component test or story per scenario of "The sheet shows that the address is verified". Verify with a Playwright walk of `stories/verify-email-address` "Verified from Settings" at a phone size that the verified step shows and the sheet then closes.
 - [ ] 9.2 Release, once no pre-release of another change is held on preview. Verify that the stable fan app serves the release.
 
+## 10. cloud-provisioning: the email's button fills the code in, and a code works for a day
+
+- [ ] 10.1 The sign-up email's link carries the code after `#`, and the code screen fills it in without submitting (patch 0007). Unit tests, and containers with a mail catcher
+- [ ] 10.2 Invite codes work for 24 hours (a Pulumi resource for the instance's secret generator), and the sign-up email text says so and names the button. Both in one prod `pulumi up` by the owner
+- [ ] 10.3 Verify in prod with a throwaway address: the button opens the code screen with the code filled in, and the email says 24 hours
+
