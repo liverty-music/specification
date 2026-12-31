@@ -225,7 +225,7 @@ Without the change, the test of "The service worker is requested" failed with `E
 **50 guest calls a second do not hold at today's size.** The run of 10 minutes with the nightly amounts started at 21:57:00 UTC (run 52622134824; 2 senders of 25 calls and 8.5 first visits a second each):
 
 - Every call succeeded for the first 50 seconds. From 21:57:50 most failed: 24,607 of 30,004 calls answered 503 and 175 got no answer within 10 seconds. The fan API logged 19,961 times `no database connection became free`. Successful calls then took about 6 seconds.
-- The CPU of Cloud SQL (`db-f1-micro`) rose to 39% and then stayed at about 23%, with its memory at 100%. That looks like a shared core that has used up its burst, which is an inference. It served 80 to 100 calls every 10 seconds from then on.
+- The CPU of Cloud SQL (`db-f1-micro`) rose to 39% and then stayed at about 23%. (`database/memory/utilization` read 100%, as it did in every hour from 2026-12-29 to 2026-12-31, so it says nothing; `database/memory/components` showed 26% to 43% used and 49% to 68% free during the run, and the swap between 204 and 294 MB.) The CPU looks like a shared core that has used up its burst, which is an inference. It served 80 to 100 calls every 10 seconds from then on.
 - CPU of fan-api: 30% to 54% of its 200m. CPU of the 2 fan-web Pods: 65% to 82% of their 100m. Database connections of `liverty-music`: 9 to 11, of which the fan API's pool has 2.
 - Sign-in was affected, because Zitadel shares the database: the sign-in token probe failed 30 times between 22:02:40 and 22:09:10 UTC. The alerts "Fan API Server Errors", "Fan API Slow Responses" and "Fan API ERROR Log" opened. No Pod restarted. At 22:09:55 the fan API and `auth.liverty-music.app` answered in under 0.2 seconds again.
 - First visits passed: p95 256 ms and 184 ms in the two jobs, no failures.
@@ -285,3 +285,19 @@ The concert calls (`ListByArtist`, `ListByArtists`) therefore pick from the top 
 `ListSimilar` is still asked for the top 50 only, in setup and in the load: it registers the similar artists not registered yet and announces each, so asking for further ones would add artists to production.
 
 Runs before this date picked every call from the top 50, so they are not strictly comparable with later ones.
+
+**Baseline with this mix, before the guest reads are made cheaper.** Run 52898772657, backend v1.212.0, 3 guest calls and 17 first visits a second for 10 minutes, load from about 04:08 UTC on 2026-12-31, 8 hours after the run before it. It passed: p95 of guest calls 318 ms, of first visits 264 ms, no failure among 73,265 requests, no dropped iteration, and no ERROR log of the backend or Zitadel.
+
+| Cloud SQL during the run | Value |
+|---|---|
+| CPU | 19% to 23% (about 16% with no load) |
+| Swap | 210 MB at the start, 298 MB at the end |
+| Memory (`database/memory/components`) | 31% to 39% used, 6% to 11% cache, 54% to 58% free |
+| Query time by query, total | 11.3 s |
+| Similar list lookup (`artist_similar_mbids`, `musicbrainz.artists`) | 3.0 s, 26% (744 calls, 4.0 ms each) |
+| Registered artists read by MBID | 2.0 s, 18% (764 calls, 2.6 ms each) |
+| Zitadel `projections.current_states` | 1.3 s, 12% |
+| Concerts, `ListByArtist` and `ListByArtists` | 0.2 s, 2% (744 calls of 0.2 ms, 152 of 0.9 ms) |
+
+The concert queries were cheaper per call than with the top 50 only (0.9 ms and 3.1 ms in the run of 2026-12-30 11:17 UTC). The likely reason, an inference: 104 artists had an upcoming concert, the top 50 are among them, so at least 364 of the 468 have none. So in this mix the concert reads are a small part of the database time, and the 60 second reuse can take away little of it at 3 calls a second.
+
