@@ -18,7 +18,7 @@ The Timetable SHALL show a quest ticket only in a lane that holds no concert car
 - **THEN** no ticket is shown in that lane
 
 ### Requirement: At most one ticket on a screen
-Tickets SHALL be placed at least 5 dates apart, at random among the empty lanes that allow it. A ticket that finds no such lane SHALL not be shown. Each ticket SHALL keep its date and lane until the session ends, and SHALL move to another empty lane only when its lane is given a concert.
+Tickets SHALL be placed at least 5 dates apart, at random among the empty lanes that allow it. A ticket that finds no such lane SHALL not be shown. Each ticket SHALL keep its date and lane until the session ends, and SHALL move only when its lane is given a concert, to an empty lane at least 5 dates from every other ticket; when none is, it SHALL not be shown.
 
 #### Scenario: One per screen
 - **WHEN** the Timetable shows three tickets on a 412 px by 915 px screen
