@@ -80,11 +80,6 @@ message User {
 
   reserved 3;
 
-  // Always empty. It was meant for a name from the identity provider, which no
-  // User ever had. Read display_name for the name the User chose, and full_name
-  // for the 本人確認 name. A later release removes this field.
-  string name = 5 [deprecated = true];
-
   // The user's home area — the geographic region where the user regularly attends
   // live events without considering it a trip (遠征).
   // Used as the baseline for proximity classification: events in the home area
@@ -141,11 +136,13 @@ message User {
 
   // Field 9 was the 本人確認 details as one value, replaced by full_name and
   // phone_number. Field 4 was the identity provider's id under its former name,
-  // replaced by provider_user_id. Field 8 was a verification level that was
+  // replaced by provider_user_id. Field 5 was a name from the identity provider
+  // that was never populated; full_name and display_name hold the User's names.
+  // Field 8 was a verification level that was
   // never populated; a client reads the caller's Active IdentityVerification
   // instead.
-  reserved 4, 8, 9;
-  reserved "holder_identity", "external_id", "verification_level";
+  reserved 4, 5, 8, 9;
+  reserved "holder_identity", "name", "external_id", "verification_level";
 }
 
 // Home is the first-level Area where a user regularly attends live events
