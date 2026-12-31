@@ -231,6 +231,10 @@ The patch adds five rules to this path (2026-12-30, found while the patch was re
 
 **An expired owner invitation.** The invite code of an Organizer owner lives 24 hours too. Its owner gets a new one alone: the old link still opens the code screen, continuing says the invite could not be verified, and "Resend" on that screen sends a new invitation whose link leads to the passkey (measured on containers with Zitadel v4.23.2 and the patched login, 2026-12-31). No admin action is needed.
 
+@spec-manual components/infrastructure/fan/web/global/hosted-login "Code used after a day" -- the identity provider refuses an expired invite code; `ZitadelInviteCodeGenerator` (cloud-provisioning, unit test of the request) sets the 24 hours, live from the owner's prod `pulumi up` (task 10.2)
+@spec-manual components/infrastructure/fan/web/global/hosted-login "Button in the email" -- unit tests of login image patch 0007 (`verify-form.test.tsx`, `verification-email.test.ts`), run by `zitadel-login/build.sh`; containers 2026-12-31: the field holds the code, opening sends it to no server and verifies nothing, continuing verifies
+@spec-manual components/infrastructure/fan/web/global/hosted-login "Owner invitation opened after a day" -- containers 2026-12-31 with Zitadel v4.23.2: the expired code is refused and "Resend" sends a new invitation that leads to the passkey screen
+
 **Rate limit.** The load balancer has none: no Cloud Armor policy exists in the project, and it was left out until the public launch because it costs a fixed amount ([cloud-provisioning#899](https://github.com/liverty-music/cloud-provisioning/pull/899)). The limit per identity above is the only one. It does not stop somebody from typing many different addresses; that needs a limit per client address at the edge.
 
 @spec-manual components/infrastructure/fan/web/global/hosted-login "Passkey screen opened without the code" -- a unit test in the login image patch, run by `zitadel-login/build.sh`, and the container run of task 3.5 (table above)
