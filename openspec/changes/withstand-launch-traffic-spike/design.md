@@ -263,3 +263,7 @@ Run 5 met the requirements (no guest call failed; 226 of about 71,000 requests o
 | 5 | 11:17 | 620 ms | 256 ms |
 
 The p95 of a run is measured from the GitHub runner. At the load balancer, run 5 took 0.6 to 1 s at the 95th percentile in its first 2 minutes and about 0.2 s after them, with no rise at the end. The CPU of Cloud SQL rose to 24% by the end of that run, close to the level at which the runs of 5 calls a second slowed, so the margin above 3 calls may be small.
+
+### The first scheduled run (2026-12-31 UTC)
+
+The run set to 19:05 UTC on 2026-12-30 started at 00:25:56 UTC, 09:25 in Japan (run 52870282478), and passed: p95 of guest calls 252 ms, of first visits 197 ms, nothing failed or left out. Its start is why the cluster starts the night's run now (decision 5). The CronJob `load-test-nightly` was applied to prod at 02:09 UTC and its token synced.
