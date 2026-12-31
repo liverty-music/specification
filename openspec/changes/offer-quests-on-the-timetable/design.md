@@ -41,7 +41,7 @@ Shares are recorded per device: a share happens on a device and no server record
 `sessionStorage`: `quest.declined` (kinds), `quest.seats` (kind → date key, lane), `quest.opened` (kinds pressed). It survives the sign-up redirect in the same tab. A session is the life of the tab or installed app window.
 
 ### Placement
-Seats are chosen before the rows are rendered, so a ticket's room is part of the first layout and nothing shifts later. Seats are chosen one after another among the empty lanes of the window's dates: the first in date index 0–1, each next one at a random empty lane at least 5 date indexes after the one before, and no more than 2 further (the prototype's spread, with the distance guaranteed). A declined seat keeps its lane empty.
+Seats are chosen before the rows are rendered, so a ticket's room is part of the first layout and nothing shifts later. Seats are chosen one after another among the empty lanes of the window's dates: the first at random in date index 0–1, each next one at random among the empty lanes 5 to 7 date indexes after the one before (the prototype's spread, with the distance guaranteed). When those dates have no empty lane, the earliest later date that has one is used. A declined seat keeps its lane empty.
 
 ### Opened ticket and completion
 The opened ticket is a `<dialog>`, so guide moments are already held back. Completion is evaluated when the Timetable attaches and when the Quest's state changes: done and in `quest.opened` → play; done otherwise → drop the ticket. The kind leaves `quest.opened` when its stamp starts, so it plays once, and when the fan declines it, so a declined ticket never comes back to be stamped.

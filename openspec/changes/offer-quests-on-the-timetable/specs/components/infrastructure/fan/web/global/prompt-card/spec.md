@@ -1,5 +1,32 @@
 # Spec Delta
 
+## ADDED Requirements
+
+### Requirement: No prompt card while the home-area prompt is open
+
+While the home-area prompt asks for the fan's home area on the screen, no prompt card SHALL be shown there.
+
+#### Scenario: Right after sign-up
+- **WHEN** a fan who is offered installing has just signed up and opens My Artists
+- **THEN** the install card is shown without waiting for any dialog
+
+#### Scenario: The home area is asked first
+- **WHEN** a guest without a home area opens My Artists and the home-area prompt opens
+- **THEN** no prompt card is shown until the prompt has closed, and no shown event is sent while it is open
+
+### Requirement: The My Artists prompt card's action
+
+Pressing Sign Up on the sign-up card SHALL start sign-up as the story stories/sign-up-or-sign-in describes, with the My Artists prompt as its start. Pressing Install on the install card SHALL install the app as home-screen-install "Installing by platform" describes.
+
+#### Scenario: Sign up from the My Artists card
+- **WHEN** a guest presses Sign Up on the card on My Artists
+- **THEN** sign-up starts with the My Artists prompt as its start
+
+#### Scenario: Install from the card on Android
+- **WHEN** a signed-in fan on Chrome for Android, whose browser offered its install prompt, presses Install on the card
+- **THEN** the browser's install dialog opens
+
+
 ## MODIFIED Requirements
 
 ### Requirement: One prompt card at the top of the list
@@ -62,30 +89,6 @@ Signing up SHALL remove the sign-up card, and installing the app SHALL remove th
 - **WHEN** a signed-in fan opens the app from the home screen
 - **THEN** My Artists shows no prompt card
 
-### Requirement: No prompt card while the home-area prompt or post-signup dialog is up
-
-While the home-area prompt asks for the fan's home area on the screen, no prompt card SHALL be shown there.
-
-#### Scenario: The post-signup dialog is open
-- **WHEN** a fan who is offered installing has just signed up and opens My Artists
-- **THEN** the install card is shown without waiting for any dialog
-
-#### Scenario: The home area is asked first
-- **WHEN** a guest without a home area opens My Artists and the home-area prompt opens
-- **THEN** no prompt card is shown until the prompt has closed, and no shown event is sent while it is open
-
-### Requirement: The prompt card's action
-
-Pressing Sign Up on the sign-up card SHALL start sign-up as the story stories/sign-up-or-sign-in describes, with the My Artists prompt as its start. Pressing Install on the install card SHALL install the app as home-screen-install "Installing by platform" describes.
-
-#### Scenario: Sign up from the Timetable card
-- **WHEN** a guest presses Sign Up on the card on My Artists
-- **THEN** sign-up starts with the My Artists prompt as its start
-
-#### Scenario: Install from the card on Android
-- **WHEN** a signed-in fan on Chrome for Android, whose browser offered its install prompt, presses Install on the card
-- **THEN** the browser's install dialog opens
-
 ### Requirement: Prompt cards are reported
 
 The fan app SHALL send one usage analytics event the first time a prompt card is shown on a visit to My Artists, and one when the fan closes it, each stating the card (sign-up or install) and the screen. The events SHALL obey the analytics opt-out.
@@ -121,3 +124,13 @@ While the sign-up card is shown, it SHALL be the only prompt to sign up on the s
 #### Scenario: The concert sheet's notification button
 - **WHEN** a guest who saw the sign-up card on My Artists opens a concert sheet and presses 🔔
 - **THEN** sign-up starts, as the concert sheet states
+
+## REMOVED Requirements
+
+### Requirement: The prompt card's action
+**Reason**: Its scenario named the removed Timetable card
+**Migration**: Replaced by "The My Artists prompt card's action"
+
+### Requirement: No prompt card while the home-area prompt or post-signup dialog is up
+**Reason**: The post-signup dialog is gone
+**Migration**: Replaced by "No prompt card while the home-area prompt is open"
