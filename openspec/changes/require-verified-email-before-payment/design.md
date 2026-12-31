@@ -220,7 +220,7 @@ The patch adds five rules to this path (2026-12-30, found while the patch was re
 | Address with a passkey | refused, no email |
 | Passkey screen opened directly, without the code | it renders, and "Continue" is refused ("Missing code for user-based registration") |
 | Mistyped address | "Back" leads to the sign-up page; the new address gets its own code |
-| Link of the email opened in another browser | the address stays unconfirmed and the code still works; the code typed there also works and ends at the default redirect |
+| Link of the email opened in another browser | the code is filled in there (task 10.1; empty before it) and the address stays unconfirmed until the fan continues; continuing works and ends at the default redirect |
 | Member invitation in an organization without registration | link keeps the code, also after "Resend code"; sign-up stays disabled there |
 | Fifth sign-up within 10 minutes with one address | 3 emails in all; the owner finishes with the last code |
 | Sign-up in a Japanese, English and German browser | the Japanese text, the English text, the English text; each carries the code, none a name |
@@ -254,7 +254,7 @@ The patch adds five rules to this path (2026-12-30, found while the patch was re
 
 **The payment gates stay, the sheet before a payment goes.** Only Users from before this change can still be unverified: production had 10 Users on 2026-12-29. They verify from Settings; whose accounts they are is checked in task 5.8. One of them who starts a payment first is told so and led to Settings: the app knows `User.email_verified`, and without this a screen would look for the reason in the sale or in the tickets the fan holds. Each of the four screens states it in its own spec.
 
-**The email.** Zitadel sends it. Its text for `InviteUser` greets by name and speaks of an invitation, so the product organization gets its own text in Japanese and English. The organizations of Organizers keep theirs. The Pulumi provider (0.2.0) has no resource for this text, so it is a dynamic resource over the Management API (`PUT /text/message/invite_user/{language}`), as the login translation is. The patch leaves the code out of the link (and the auth request with it): a link is opened in the browser of the mail app or by a scanner, where the sign-up did not start.
+**The email.** Zitadel sends it. Its text for `InviteUser` greets by name and speaks of an invitation, so the product organization gets its own text in Japanese and English. The organizations of Organizers keep theirs. The Pulumi provider (0.2.0) has no resource for this text, so it is a dynamic resource over the Management API (`PUT /text/message/invite_user/{language}`), as the login translation is. A link is opened in the browser of the mail app or by a scanner, where the sign-up did not start, so the patch puts the code after `#`, where opening the link confirms nothing, and leaves the auth request out.
 
 Alternatives:
 
