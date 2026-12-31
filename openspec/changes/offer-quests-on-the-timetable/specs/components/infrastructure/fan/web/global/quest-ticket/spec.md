@@ -116,6 +116,13 @@ While the browser blocks notifications, the open push ticket SHALL read 「通�
 - **WHEN** the fan presses 「通知をオンにする」 and blocks
 - **THEN** the open ticket shows 「通知はブロック中」 and 「もう一度試す」
 
+### Requirement: The push ticket says when registration fails
+When the browser allows notifications and registering it for push fails, the open push ticket SHALL say 「通知を登録できなかったよ。設定からもう一度試してね。」 with the button 「もう一度試す」, and the push Quest SHALL stay open.
+
+#### Scenario: Allowed but not registered
+- **WHEN** the fan allows notifications from the push ticket and registration fails
+- **THEN** the ticket shows 「通知を登録できなかったよ。設定からもう一度試してね。」 and no stamp plays
+
 ### Requirement: A done Quest is stamped and torn
 When a Quest whose ticket the fan opened in this session, and did not decline, is done while or before the Timetable is next on screen, that ticket SHALL open once and, without a further press, be stamped, give way at the perforation, tear off with paper bits, show the Quest's message, and drop its stub. The fan can press to skip the pause.
 
@@ -147,11 +154,11 @@ A Quest done without the fan having opened its ticket in this session SHALL simp
 - **THEN** the Timetable shows no install ticket and plays no stamp
 
 ### Requirement: The next ticket takes the freed place
-After the stamp and tear, the next open Quest in priority order that is neither shown nor declined SHALL flutter into another empty lane near the freed one. When no Quest is left, a snack SHALL say 「これで全部です。新しいチケットはもう出ません。」, or, if some were declined, 「「あとで」にしたチケットは、開き直すと戻ります。」
+After the stamp and tear, the next open Quest in priority order, neither shown nor declined, SHALL flutter into the empty lane nearest the freed one, other than it, that is at least 5 dates from every other ticket, or else into the freed lane. When no Quest is left, a snack SHALL say 「これで全部です。新しいチケットはもう出ません。」, or, if some were declined, 「「あとで」にしたチケットは、開き直すと戻ります。」
 
 #### Scenario: Next in line
 - **WHEN** the follow ticket is torn and journey is next in priority
-- **THEN** the journey ticket flutters in
+- **THEN** the journey ticket flutters in, at least 5 dates from every other ticket
 
 ### Requirement: Paper sounds and vibration
 Opening, declining, stamping, tearing and a new ticket's entrance SHALL each play a paper sound, and vibrate on devices that can, following the app's sound mute setting. Sound and vibration SHALL be given only where the browser allows them; after a reload with no press on the page since, the motion plays without them.

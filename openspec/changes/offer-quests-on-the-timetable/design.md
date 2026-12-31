@@ -41,7 +41,7 @@ Shares are recorded per device: a share happens on a device and no server record
 `sessionStorage`: `quest.declined` (kinds), `quest.seats` (kind → date key, lane), `quest.opened` (kinds pressed). It survives the sign-up redirect in the same tab. A session is the life of the tab or installed app window.
 
 ### Placement
-Seats are chosen before the rows are rendered, so a ticket's room is part of the first layout and nothing shifts later. Seats are chosen one after another among the empty lanes of the window's dates: the first at random in date index 0–1, each next one at random among the empty lanes 5 to 7 date indexes after the one before (the prototype's spread, with the distance guaranteed). When those dates have no empty lane, the earliest later date that has one is used. A declined seat keeps its lane empty.
+Seats are chosen before the rows are rendered, so a ticket's room is part of the first layout and nothing shifts later. Seats are chosen one after another among the empty lanes of the window's dates: the first at random in date index 0–1, each next one at random among the empty lanes 5 to 7 date indexes after the one before (the prototype's spread, with the distance guaranteed). When those dates have no empty lane, the earliest date after them that has one is used, so the distance still holds. A replacement ticket takes the nearest other empty lane that keeps the distance, or the freed lane, which always does. A declined seat keeps its lane empty.
 
 ### Opened ticket and completion
 The opened ticket is a `<dialog>`, so guide moments are already held back. Completion is evaluated when the Timetable attaches and when the Quest's state changes: done and in `quest.opened` → play; done otherwise → drop the ticket. The kind leaves `quest.opened` when its stamp starts, so it plays once, and when the fan declines it, so a declined ticket never comes back to be stamped.
@@ -63,6 +63,8 @@ The ticket component and its drawings are imported lazily; Dela Gothic One is re
 | hype | How far / would you go? | Choose, per artist, how far away a show can be and still reach you. | Set your hype | Go that distance. |
 | share-tier-list | Share / your / tier list | Share your own travel tier list as one image. | See tier list | Look for other fans' tier lists too! |
 | share-lineup | Your {year} / lineup? | Pick 3 shows you're going to and get a festival-style poster. | Make a poster | Pin it on your profile! |
+
+Registration failed: 「通知を登録できなかったよ。設定からもう一度試してね。」 / "We couldn't turn alerts on. Try again from Settings." (new copy, not in the prototype).
 
 Blocked push: "Alerts are / blocked" / "Allow notifications in your browser settings and we'll tell you about new shows right away." / "Try again". 「あとで」 is "Later". Snacks: "That's all. No more new tickets." and "Tickets you set aside come back when you reopen the app."
 

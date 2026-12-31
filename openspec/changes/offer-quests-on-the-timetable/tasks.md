@@ -26,3 +26,7 @@
 - [ ] 3.13 After checking for held pre-releases, publish a `fan-web` pre-release to `preview.liverty-music.app`; verify there with a Chrome performance trace (4× CPU) that the Timetable's first paint of dates is no slower than on production and that scrolling past the tickets drops no frames
 - [ ] 3.14 Ask the owner to check the preview on the Android device (motion, sound, vibration, legibility, sign-up, install, push) and approve
 - [ ] 3.15 Promote to production and verify on `https://liverty-music.app` that tickets appear and complete, with read-only checks and the `quest.ticket.shown` event arriving in PostHog
+
+## 4. specification (before the archive)
+
+- [ ] 4.1 Edit the Purpose of `global/prompt-card` (My Artists only), `global/celebration-overlay` (no post-signup tier) and `global/notification-prompt` (the push quest ticket instead of the post-signup offer) on the change's branch; verify no Purpose names a removed surface
