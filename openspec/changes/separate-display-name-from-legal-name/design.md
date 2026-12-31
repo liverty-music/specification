@@ -215,3 +215,7 @@ The copy run of task 5.2 ran in production on 2026-12-30, after task 3.4 and bef
 | Unusable typed name, already `Fan`, or without a User | 0 |
 
 After the run all 11 Users have a full name, none is `Fan Fan`, and a second dry run copies nothing. The overwrite run is therefore expected to cover 11 identities. The Migration Plan places it after the fan app promotion (task 4.11), so its approval (task 5.3) is asked then.
+
+## Findings from the overwrite run
+
+The owner approved the run of task 5.3, and it ran in production on 2026-12-31. It overwrote 11 identities; a read-only check then found all three name fields `Fan` in all 11. One further identity has no User (it did not exist at the copy run) and was left as it is. Open in task 5.3: the sign-in with an existing passkey, and the removal of the program.
