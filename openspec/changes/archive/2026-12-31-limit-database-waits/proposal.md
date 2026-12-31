@@ -33,6 +33,6 @@ No screen or fan action changes, so no analytics event is needed.
 
 ## Impact
 
-- **backend**: the connection pool (`internal/infrastructure/database/rdb`), the wiring of the API servers (`internal/di`), the payment calls under a lock, the catalog import, the two `AtlasMigration` resources and `AGENTS.md`. One release.
+- **backend**: the connection pool (`internal/infrastructure/database/rdb`), the wiring of the API servers (`internal/di`), the payment calls under a lock, the catalog import, the rules for migrations, and `AGENTS.md`. One release.
 - **cloud-provisioning**: one alert and one database flag, which need a prod `pulumi up` by the owner, and the runbook `workflow-needs-admin.md`.
 - **Behaviour a fan could notice**: a call that waits more than 5 seconds for another call's lock now fails with Unavailable, where it waited up to 30 seconds before.

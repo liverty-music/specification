@@ -67,11 +67,11 @@ The issue asked for one. Each case it would cover is already covered:
 - A statement whose process is gone ends through D1.
 - What remains is a statement whose process still waits for it. A job's may run for 67.7 s by design, so the jobs would need values of their own, and the worker's would fail as D2 describes.
 
-`rdb/entry_create.go` keeps its 10 seconds for the creation of a LotteryEntry or ResaleEntry. They serve a rule of the draw (it starts only when no creation can still be under way), not the health of the database.
+`rdb/entry_create.go` keeps its `statement_timeout` of 10 seconds for the creation of a LotteryEntry or ResaleEntry. It serves a rule of the draw (it starts only when no creation can still be under way), not the health of the database. The `lock_timeout` of 10 seconds beside it goes: a statement's time includes its wait for a lock, so it added nothing, and it would replace the 5 seconds of an API call with 10.
 
 ### D4. Calls to the payment provider under a User's lock
 
-`FollowPlanUseCase.Subscribe` runs in an API call, so the 30 seconds of the call already end it. `UserUseCase.RunApplyEmailChange` runs in the worker without such a limit: Stripe's client waits 30 seconds for each try and tries 3 times, so the lock could be held for more than 90 seconds, and D1 would then end the transaction while Stripe may still apply the address. `setCustomerEmail` (backend `internal/usecase/user_email_change.go`) therefore gives the call a deadline of 30 seconds. The step then fails with DeadlineExceeded, and the workflow tries it again.
+`FollowPlanUseCase.Subscribe` runs in an API call, so the 30 seconds of the call already end it. `UserUseCase.RunApplyEmailChange` runs in the worker without such a limit: Stripe's client waits 30 seconds for each try and tries 3 times, so the lock could be held for more than 90 seconds, and D1 would then end the transaction while Stripe may still apply the address. `setCustomerEmail` (backend `internal/usecase/user_email_change.go`) therefore gives the call a deadline of 30 seconds. The step then fails with Unavailable, as when Stripe cannot be reached, and the workflow tries it again.
 
 The living spec allowed only Subscribe, while the code and backend `AGENTS.md` name both. The delta of `database-decisions` corrects the spec.
 
@@ -79,18 +79,20 @@ The living spec allowed only Subscribe, while the code and backend `AGENTS.md` n
 
 PostgreSQL reports the end of an idle transaction as 25P03. `pgErrorCodes` (backend `rdb/errors.go`) does not know it, so it would be an unknown error, and an unknown error ends a workflow for good. It is added as Unavailable. A lock wait that ran out (55P03) is mapped already.
 
-### D6. Migrations get the limit from the connection of the migration tool
+### D6. Each migration sets its own limit
 
-`spec.credentials.parameters` of both `AtlasMigration` resources (backend `k8s/atlas/base/atlas-migration.yaml` and `reference-data-migration.yaml`) gains `lock_timeout: 5s`. The Atlas Operator puts the parameters into the query of the connection URL (v0.8.0, `api/v1alpha1/target.go`), and `atlas migrate apply` with such a URL ran a migration whose session showed 5 s (2026-12-30). The Operator tries a failed migration again, up to 20 times by default (`backoffLimit`).
+A migration that runs in a transaction starts with `SET LOCAL lock_timeout = '5s';`, as six migrations of December 2026 already do, and the Atlas Operator tries a failed one again, up to 20 times by default (`backoffLimit`). A test in `migrationtest` requires the line in every file newer than this change, and `scripts/areas` writes it into the reference data it generates.
 
-A migration in a transaction that needs longer sets `SET LOCAL lock_timeout` itself. Alternative: the rule and the CI check the issue proposes for every migration. They would check for a line that these migrations do not need any more.
+**Migrations without a transaction** (`-- atlas:txmode none`) build and drop indexes with `CONCURRENTLY` and get no limit. Such a build waits for every open transaction on the table, but nothing queues behind it, so it can wait as long as it needs.
 
-**Migrations without a transaction** (`-- atlas:txmode none`) build and drop indexes with `CONCURRENTLY`, and the limit does harm there. Such a build waits for every open transaction on the table, but nothing queues behind it, so it can wait as long as it needs. A build that is cut leaves an index marked invalid: queries do not use it, and a unique one does not prove that the values already stored are unique. A test on PostgreSQL 18 with Atlas 1.3.0 (2026-12-30) showed what follows. The build failed after 5 s. The next try found the name taken, skipped `CREATE INDEX CONCURRENTLY IF NOT EXISTS`, dropped the old index and reported success, with only the invalid index left. `SET LOCAL` has no effect outside a transaction.
+They get another rule, which the same test checks: no `IF NOT EXISTS` after `CREATE INDEX CONCURRENTLY`. A build that is cut, for example by a closed connection, leaves an index marked invalid: queries do not use it, and a unique one does not prove that the values already stored are unique. With `IF NOT EXISTS` the next try finds the name taken, goes on, drops the old index and reports success (PostgreSQL 18 with Atlas 1.3.0, 2026-12-30). Without it, the next try stops at the build and names the index, and the old index stays. Someone then drops the invalid index, and the next try builds it again. The SQL that DBOS prints contains `IF NOT EXISTS`; we leave it out when we paste it, and the test that compares our migrations with the module ignores that difference.
 
-Such a file therefore has two fixed parts, and a test in `migrationtest` requires both in every file newer than this change:
+**Alternative: a check for invalid indexes at the end of the file**, which the plan had chosen. It fails too late: the statements between the build and the end, such as the `DROP INDEX` of the old index, have already run.
 
-- It starts with `SET lock_timeout = 0;`. The other statements of the file then wait without a limit too, as they do today. The SQL that DBOS prints mixes both kinds and has to stay as printed.
-- It ends with a `DO` block that raises an exception when `pg_index` holds an index with `indisvalid = false`, and names it. This catches a build cut for any reason, also a closed connection: Atlas then went on by itself in a new connection, and only this block stopped it. The migration keeps failing until someone drops the index and builds it again. Production holds no invalid index today (429 indexes, 2026-12-30), so the check does not fail on an old one.
+**Alternative: a parameter of the operator's connection**, which the plan had chosen because no migration would have to set the limit. It also applies to the files without a transaction, so each of them would have to lift it with `SET lock_timeout = 0;`. That does not hold. Two runs with Atlas 1.3.0 showed it (2026-12-30):
+
+- After a failed statement the next try goes on from that statement, in a new connection, and does not run the `SET` again: the rest of the file had the 5 seconds back, and would cut an index build.
+- The `SET` stays in the session: the next file of the same run, one with a transaction, waited without a limit.
 
 ### D7. The import counts the changes before it writes
 
@@ -131,7 +133,7 @@ The runbook `docs/runbooks/workflow-needs-admin.md` says that a failed workflow 
 
 ## Migration Plan
 
-1. backend: merge. The migration limit is live at once, because production follows `main`. The other limits come with the release.
+1. backend: merge. From then on CI requires the limit in every new migration (D6); nothing changes in production yet. The other limits come with the release.
 2. backend: release, then read the start-up lines of each process.
 3. cloud-provisioning: merge, then the owner runs the prod `pulumi up`. The flag does not restart the database.
 

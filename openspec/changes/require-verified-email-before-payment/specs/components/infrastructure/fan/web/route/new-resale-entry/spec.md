@@ -2,14 +2,14 @@
 
 ### Requirement: The card step needs a verified email
 
-When a fan whose email is not verified reaches the card step, the screen SHALL open the email verification sheet before it authorizes the card, and SHALL go on to the card step once the address is verified. When AuthorizeCard fails with FailedPrecondition, the screen SHALL read the User again and open the sheet when the email is not verified, before it looks for another reason.
+When a fan whose email is not verified reaches the card step, the screen SHALL ask for no card, SHALL say that the email address has to be verified first, and SHALL offer to open Settings. When AuthorizeCard fails with FailedPrecondition, the screen SHALL read the User again and say the same when the email is not verified, before it looks for another reason.
 
 #### Scenario: Not verified
 
-- **WHEN** a fan whose email is not verified continues from the personal details and verifies the address in the sheet
-- **THEN** the card step opens with the name, phone number and count the fan had given
+- **WHEN** a fan whose email is not verified continues from the personal details
+- **THEN** no card is asked for, and the screen says that the address has to be verified and offers Settings
 
-#### Scenario: Put off
+#### Scenario: Refused by the server
 
-- **WHEN** the fan closes the sheet
-- **THEN** the personal details step is shown with what the fan typed and no card is asked for
+- **WHEN** AuthorizeCard fails with FailedPrecondition and the User read again has an email that is not verified
+- **THEN** the screen says that the address has to be verified, and gives no other reason
