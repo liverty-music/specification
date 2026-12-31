@@ -1,7 +1,7 @@
 ## 1. cloud-provisioning
 
-- [ ] 1.1 In `scripts/__tests__/candidate-release-version.test.ts`, check that the containers of `fan-api` and `fan-api-candidate` read `TELEMETRY_SERVICE_VERSION` from the Pod label `app.kubernetes.io/version`. Verify that the check fails when the overlay's patch is removed.
-- [ ] 1.2 Annotate that test with `@spec` for `components/infrastructure/fan/web/global/app-shell` "Held release on the preview address" and "Production address while a release is held", and for `components/infrastructure/backend/process/trace-propagation` "Held fan API". Verify that `scripts/check-scenario-coverage.py state-the-release-being-served --worktree` in `specification` finds the three.
+- [ ] 1.1 In `scripts/__tests__/candidate-release-version.test.ts`, check that the first container of every Deployment and CronJob of the `backend` production overlay reads `TELEMETRY_SERVICE_VERSION` from its Pod label `app.kubernetes.io/version`, and that the Pod carries that label. Verify that the check fails when the overlay's patch is removed.
+- [ ] 1.2 Annotate that test with `@spec` for `components/infrastructure/fan/web/global/app-shell` "Held release on the preview address" and "Production address while a release is held", and for `components/infrastructure/backend/process/trace-propagation` "Held fan API" and "Job of a release". Verify that `scripts/check-scenario-coverage.py state-the-release-being-served --worktree` in `specification` finds the four.
 
 ## 2. frontend
 
