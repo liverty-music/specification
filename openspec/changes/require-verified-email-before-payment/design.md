@@ -235,6 +235,8 @@ The patch adds five rules to this path (2026-12-30, found while the patch was re
 @spec-manual components/infrastructure/fan/web/global/hosted-login "Button in the email" -- unit tests of login image patch 0007 (`verify-form.test.tsx`, `verification-email.test.ts`), run by `zitadel-login/build.sh`; containers 2026-12-31: the field holds the code, opening sends it to no server and verifies nothing, continuing verifies
 @spec-manual components/infrastructure/fan/web/global/hosted-login "Owner invitation opened after a day" -- containers 2026-12-31 with Zitadel v4.23.2: the expired code is refused and "Resend" sends a new invitation that leads to the passkey screen
 
+**The button, checked in production** (2026-12-31, image `v4.23.2-lm.f26cbbba79c6`, a throwaway account on `blackhole.postmarkapp.com`): the Japanese email says 24 hours and names the button, its link carries the code after `#`, opening it in another browser fills the field and sends the code to no server, continuing leads to the passkey, and the account was then deleted from Settings.
+
 **Rate limit.** The load balancer has none: no Cloud Armor policy exists in the project, and it was left out until the public launch because it costs a fixed amount ([cloud-provisioning#899](https://github.com/liverty-music/cloud-provisioning/pull/899)). The limit per identity above is the only one. It does not stop somebody from typing many different addresses; that needs a limit per client address at the edge.
 
 @spec-manual components/infrastructure/fan/web/global/hosted-login "Passkey screen opened without the code" -- a unit test in the login image patch, run by `zitadel-login/build.sh`, and the container run of task 3.5 (table above)
