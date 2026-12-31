@@ -1,7 +1,7 @@
 ## 1. specification: events and policy
 
 - [ ] 1.1 Add `welcome.opening.viewed` and `welcome.sound.played` with the properties of design.md decision 3 to `docs/analytics/event-catalog.md`, the exception for `$feature/<flag key>` to its naming rule, and the warning not to break results down by that property; point the row of `welcome.hero.viewed` to the requirement "The opening reports which film was seen, heard and left" and list its film values there; replace the references to the non-existent capability `product-analytics`; verify that the rows are on `main`, where frontend CI reads them
-- [ ] 1.2 Allow device-assigned experiments before sign-in in `docs/analytics/feature-flag-policy.md` and remove its references to the non-existent capability `feature-flag-management` (decision 4); verify that `git grep -E "feature-flag-management|product-analytics. capability" docs` finds nothing outside `consent-architecture-survey.html`, a dated survey
+- [ ] 1.2 Allow device-assigned experiments before sign-in in `docs/analytics/feature-flag-policy.md` and remove its references to the non-existent capability `feature-flag-management` (decision 4); verify that `git grep -E 'feature-flag-management|`product-analytics`' -- docs` finds nothing once 1.1 is done too
 
 ## 2. frontend: the sounds
 

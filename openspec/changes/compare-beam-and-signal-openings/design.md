@@ -50,6 +50,7 @@ PostHog describes this set-up in "How to run Experiments without Feature Flags" 
 - **The property on the exposure event wins.** Once the Experiment runs, the SDK evaluates the flag by itself and adds PostHog's own variant as `$feature/welcome-opening-film` to every event that does not set it. PostHog's page states that a value passed to `capture` takes precedence. On all other events that property is meaningless here: break results down by `film`, never by `$feature/welcome-opening-film`. The event catalogue says so.
 - **Variant names.** PostHog's page allows any names and takes the first variant as the baseline when none is called `control`. The provider's field description still asks for a variant called `control`. If the provider or the API refuses the names, the variant for Beam is called `control`, and the app maps `beam` to it in the one place that sets the property.
 - **The flag is never read by the app.** It exists because an Experiment needs one.
+- **By hand: the scopes of the management key.** Pulumi creates the flag and the Experiment with the personal API key `pulumi-posthog-management-<YYYYMMDD>`, which lacks `feature_flag:write` and `experiment:write`. The owner adds them in PostHog's settings, because the API refuses API keys here: `PersonalApiKeySelfAccessPermission` in PostHog's `posthog/api/personal_api_key.py` lets a personal API key only retrieve itself (read on 2026-12-31). The key's value stays the same, so ESC needs no change (cloud-provisioning `docs/runbooks/posthog-bigquery-export.md`).
 
 ### 3. The analytics events
 
