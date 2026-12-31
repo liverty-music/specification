@@ -37,7 +37,7 @@ When a signed-in fan's follow or unfollow is refused, the app SHALL take back th
 
 ### Requirement: Choices about one artist are saved in the fan's order
 
-When a signed-in fan makes several choices about one artist, the app SHALL send each only after the one before it was answered, so that the account ends as the fan's last choice says. Once the fan has made a later choice about the artist, the app SHALL NOT send a failed earlier one a second time and SHALL show no message about it.
+When a signed-in fan makes several choices about one artist, the app SHALL send each only after the one before it was answered, so that the account ends as the fan's last choice says. Once the fan has followed or unfollowed the artist again, the app SHALL NOT send a failed earlier choice a second time and SHALL show no message about it.
 
 #### Scenario: Unfollow right after a follow
 
@@ -48,6 +48,15 @@ When a signed-in fan makes several choices about one artist, the app SHALL send 
 
 - **WHEN** an unfollow of Vaundy fails after the fan has already followed Vaundy again
 - **THEN** the unfollow is not sent a second time, no failure message is shown and the account follows Vaundy
+
+### Requirement: A level picked on a follow goes with it
+
+When a signed-in fan picks a hype level for an artist whose follow is still being saved and the follow is refused, the app SHALL say that the follow failed, as it does without the level, and SHALL NOT send the level.
+
+#### Scenario: Follow refused after a level was picked
+
+- **WHEN** the fan follows Ado, sets Ado to Away before the follow is saved, and the follow is refused at the plan's limit
+- **THEN** the app says that the limit is reached, Away is not sent and Ado is not shown as followed
 
 ### Requirement: A follow list that arrives after sign-out is dropped
 
