@@ -267,3 +267,13 @@ The p95 of a run is measured from the GitHub runner. At the load balancer, run 5
 ### The first scheduled run (2026-12-31 UTC)
 
 The run set to 19:05 UTC on 2026-12-30 started at 00:25:56 UTC, 09:25 in Japan (run 52870282478), and passed: p95 of guest calls 252 ms, of first visits 197 ms, nothing failed or left out. Its start is why the cluster starts the night's run now (decision 5). The CronJob `load-test-nightly` was applied to prod at 02:09 UTC and its token synced.
+
+### The artists a run asks about (from 2026-12-31)
+
+The fan API is about to reuse an artist's concerts for 60 seconds. A run that picks from the 50 top artists only would find 48% of its `ListByArtist` calls already read at 3 calls a second and 80% at 10, computed for one pod and a uniform pick, so it would overstate what production holds.
+
+The concert calls (`ListByArtist`, `ListByArtists`) therefore pick from the top 50 artists and the artists their similar lists name with `limit` 30: **468 artists** in production on 2026-12-31. The same computation gives 8% at 3 calls a second, 22% at 10 and 65% at the launch rate of 50. The launch traffic follows popular artists more often than a uniform pick does, so a run finds fewer calls already read than the launch will.
+
+`ListSimilar` is still asked for the top 50 only, in setup and in the load: it registers the similar artists not registered yet and announces each, so asking for further ones would add artists to production.
+
+Runs before this date picked every call from the top 50, so they are not strictly comparable with later ones.

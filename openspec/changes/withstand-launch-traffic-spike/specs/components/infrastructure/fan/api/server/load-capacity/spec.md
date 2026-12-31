@@ -29,6 +29,14 @@ A load test of production SHALL start every guest call and first visit on time w
 - **WHEN** a file of a first visit is never answered during a load test
 - **THEN** the load test still starts every first visit on time
 
+### Requirement: A load test of production asks about artists beyond the top list
+A load test of production SHALL ask for the concerts of the top artists and of the artists their similar lists name, so that what the fan API reuses between calls does not let a run pass a load the launch traffic would not. It SHALL ask for the similar lists of the top artists only, so that a run registers no artist a guest opening a top artist would not.
+
+#### Scenario: The artists a run asks about
+- **WHEN** a load test of production runs
+- **THEN** it asks for concerts of artists beyond the top list
+- **AND** it asks for the similar lists of top artists only
+
 ### Requirement: A load test of production runs every night
 A load test of production SHALL start every night at 04:05 in Japan. A night whose run does not pass, or starts no run, SHALL be reported as the Issue "Nightly load test failing" of cloud-provisioning, and a passing night SHALL close that Issue.
 
