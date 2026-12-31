@@ -77,3 +77,8 @@ Each code task lands its tests, one per scenario of the specs it names, marked w
 - [x] 10.2 Invite codes work for 24 hours (a Pulumi resource for the instance's secret generator), and the sign-up email text says so and names the button. Both in one prod `pulumi up` by the owner
 - [x] 10.3 Verify in prod with a throwaway address: the button opens the code screen with the code filled in, and the email says 24 hours
 
+
+## 11. Findings of the verification of 3.9, 9 and 10
+
+- [ ] 11.1 cloud-provisioning, login image and its settings (**goes live**): sign-up accepts only a plain address (scenario "Address written another way"; add its `@spec-manual` line); the limit of 3 also holds for the verification email of an identity that can sign in; a fan who used the email's button comes back to the app signed in when the same browser started the sign-up (or the owner accepts landing signed out, and the requirement says so); the code leaves the address bar and history once read; a code taken from the fragment drops `requestId`; the resent owner invitation names "Liverty Music Organizer", not "Zitadel Login". Verify with unit tests, containers and a production check.
+- [ ] 11.2 frontend, `email-verification-sheet` (released): the hidden buttons of the code step take no input while the code is checked; confirming again keeps the focus in the code field; "Verified on another device" shows the User's email, not the address the sheet held. Verify with one component test each.

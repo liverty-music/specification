@@ -151,7 +151,7 @@ Typing an address to sign up whose identity has no passkey and no password SHALL
 
 ### Requirement: One address gets few sign-up emails
 
-Anybody can type anybody's address to sign up and ask for the email again, so one address SHALL get at most 3 sign-up emails in 10 minutes, whatever the browser sends with the request. Past that no email is sent and the code screen opens as before.
+Anybody can type anybody's address to sign up and ask for the email again, so one address SHALL get at most 3 sign-up emails in 10 minutes, whatever the browser sends with the request. Past that no email is sent and the code screen opens as before. Sign-up SHALL accept only a plain address, with no quotes, brackets or comments, which would name the same mailbox another way.
 
 #### Scenario: Address typed again and again
 
@@ -162,6 +162,11 @@ Anybody can type anybody's address to sign up and ask for the email again, so on
 
 - **WHEN** someone who typed another person's address changes the code screen's address in the browser and asks for a new email five times within 10 minutes
 - **THEN** no more than 3 emails reach that address in those 10 minutes
+
+#### Scenario: Address written another way
+
+- **WHEN** somebody asks to sign up with `"fan"@example.com`
+- **THEN** it is refused and no email is sent
 
 ### Requirement: The sign-up email carries the code and no name
 
