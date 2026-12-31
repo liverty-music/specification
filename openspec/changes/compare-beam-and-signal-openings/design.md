@@ -29,6 +29,8 @@ A new `OpeningFilmChoice` service decides once per visit, before the player star
 2. The device holds an assignment (`StorageKeys.welcomeOpeningFilm`, `beam` or `signal`, through `src/adapter/storage/`): play it.
 3. Otherwise pick `beam` or `signal` with equal probability, store it, play it. A value that is neither counts as none.
 
+The service also holds the assignment in memory. Where the browser refuses to store it (a private window), the guest would otherwise get the other film on coming back to Welcome in the same visit, and one person would count for both films.
+
 It returns the film and whether it was assigned; only an assigned film is counted. The route reads `film` from the router's `queryParams`.
 
 Alternative: `posthog.getFeatureFlag`. The film would wait for the SDK and its request, or start with a default and change. Bootstrapping a flag needs a server that renders the page, which Welcome does not have.

@@ -4,7 +4,7 @@
 
 ### Requirement: Each device sees either Beam or Signal
 
-When the address names no film, the opening SHALL play Beam or Signal. On the first visit the app SHALL assign one of the two to the device at random, each with a probability of 50%, without waiting for any answer from a server, and SHALL keep the assignment on the device. Every later visit on that device SHALL play the assigned film. A device that cannot keep the assignment SHALL be assigned a film on each visit.
+When the address names no film, the opening SHALL play Beam or Signal. On the first visit the app SHALL assign one of the two to the device at random, each with a probability of 50%, without waiting for any answer from a server, and SHALL keep the assignment on the device. Every later visit on that device SHALL play the assigned film. A device that cannot keep the assignment SHALL play the same film until the app is loaded again, and SHALL then be assigned a film anew.
 
 #### Scenario: First visit
 - **WHEN** a guest opens `/welcome` on a device without an assignment
@@ -19,8 +19,9 @@ When the address names no film, the opening SHALL play Beam or Signal. On the fi
 - **THEN** Signal plays
 
 #### Scenario: The device keeps nothing
-- **WHEN** the browser refuses to store the assignment
-- **THEN** Beam or Signal plays, and no error is shown
+- **GIVEN** the browser refuses to store the assignment
+- **WHEN** a guest opens Welcome, leaves it for another screen and comes back without loading the app again
+- **THEN** Beam or Signal plays, the same one both times, and no error is shown
 
 ### Requirement: The address can name the opening film
 
