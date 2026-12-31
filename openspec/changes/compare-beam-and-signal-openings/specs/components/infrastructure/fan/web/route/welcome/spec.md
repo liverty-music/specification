@@ -69,11 +69,15 @@ Beam and Signal SHALL each have a sound of their own. The opening SHALL start si
 
 ### Requirement: The sound keeps to the picture
 
-While the sound is on, it SHALL be heard within 0.1 seconds of the movement it belongs to. It SHALL stop whenever the picture stands still (paused, outside the viewport, in the background, or taken away by the browser) and SHALL go on from the same moment with the picture. The slow movement of the finished name SHALL be silent. A tap on the finished name that makes the bleed burst SHALL play the film's short tap sound.
+While the sound is on, it SHALL be heard within 0.1 seconds of the movement it belongs to, allowing for the output delay the browser reports. It SHALL stop whenever the picture stands still (paused, outside the viewport, in the background, or taken away by the browser) and SHALL go on from the same moment with the picture. The slow movement of the finished name SHALL be silent. A tap on the finished name that makes the bleed burst SHALL play the film's short tap sound.
 
 #### Scenario: Pause and continue with sound
 - **WHEN** the visitor pauses the film 1 second after its start with the sound on, and continues 10 seconds later
 - **THEN** nothing is heard during the pause, and the sound goes on from 1 second
+
+#### Scenario: Slow headphones
+- **WHEN** the browser reports an output delay of 0.2 seconds and the visitor turns the sound on
+- **THEN** the sound starts 0.2 seconds into itself, so that what is heard matches the picture
 
 #### Scenario: Scrolling away
 - **WHEN** the visitor scrolls to Screen 1 while the sound plays

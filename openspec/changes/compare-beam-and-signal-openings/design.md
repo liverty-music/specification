@@ -91,7 +91,7 @@ The two sounds are cut from recordings, which cannot be synthesized in the brows
 
 `OpeningPlayer` reports two more moments to its owner: the clock runs from film time *t*, and the clock stands. Every start, pause, scroll, background and lost context already passes through these two points in the player (`update` and `stopLoop`), so the sound needs no rules of its own for them.
 
-An `OpeningSound` class receives them. On "runs from *t*" it starts the decoded sound at *t* plus the output latency the browser reports (`AudioContext.outputLatency`); on "stands" it stops it. `AudioEngine` gains one method that plays a decoded buffer from an offset through the master gain, and one that decodes a file; volume and mute therefore keep their single home.
+An `OpeningSound` class receives them. On "runs from *t*" it starts the decoded sound at *t* plus the output latency the browser reports (`AudioContext.outputLatency`); on "stands" it stops it. Chrome has the property since 102 and Safari since 18.4 (MDN browser-compat-data, read on 2026-12-31), so every supported browser has it and no fallback is needed; a reported 0 means no correction. `AudioEngine` gains one method that plays a decoded buffer from an offset through the master gain, and one that decodes a file; volume and mute therefore keep their single home.
 
 Turning the sound on: the tap unlocks the context, the files of this film are fetched and decoded while the picture goes on, then the film plays from its start with the sound. If that fails, the control returns to "off" and the reason is logged. A tap on the finished name plays the tap sound only when `countTap` accepts the tap, so the 0.6-second rule stays in one place.
 
@@ -111,6 +111,7 @@ No value on this screen comes from an RPC; the film is the app's own choice, and
 ## Risks / Trade-offs
 
 - [Few visitors turn the sound on, so the sound hardly affects the result] → `welcome.sound.played` shows the share; the result is read as film plus sound.
+- [Bluetooth headphones can add 0.1 seconds and more] → the sound starts that much further in, so it matches the picture but loses its first moment, which can be the first burst of LIVE. Holding the film back instead would delay the picture the visitor asked for. A headset that reports less than its real delay stays out of step; no browser tells the app.
 - [The ads bring fewer than 3,200 visitors in 8 weeks] → the end is fixed before the start. Without a clear difference the result is recorded as "no difference confirmed", and the owner chooses.
 - [Nobody has heard the final mix on a phone's speaker] → the owner listens on Android before the archive. No iPhone is available; iOS stays unverified, and there the hardware mute switch silences the sound, as with all sounds of the app.
 - [Launching the Experiment turns the flag on in PostHog, which Pulumi would see as drift] → the change that starts the Experiment sets `active: true` on the flag together with the state `running`.
