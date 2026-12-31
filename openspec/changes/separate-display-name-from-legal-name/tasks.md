@@ -35,6 +35,7 @@ This change runs beside `require-verified-email-before-payment` (below: the emai
 - [x] 4.7 The admin console's Users screen reads the display name; no source file reads the User's `name` any more. Verify with one test per scenario of `components/infrastructure/admin/web/route/users` that changed.
 - [x] 4.8 The E2E tests of `stories/put-my-name-on-shared-images`, one per scenario.
 - [ ] 4.9 Set `display_name.changed` to active in the catalogue with a specification pull request, because the preview already sends it. Then publish the pre-release. Verify on preview, in Chrome: the name set as a guest, on the tier list image, kept through sign-up, and changed in Settings.
+- [ ] 4.12 From the owner's preview check (2026-12-31): label the display name 「ニックネーム」 (EN "Nickname") on the sheet, Settings and the Privacy Policy, and shorten the sheet's text. Release it to preview before 4.10 is approved.
 - [ ] 4.10 Owner: check on `https://preview.liverty-music.app` with an Android phone and approve: put a name on the tier list, share it, change and remove it in Settings, look at the two live lineup images.
 - [ ] 4.11 Promote. Verify that the stable fan app and the admin console serve the release and that `display_name.changed` arrives in PostHog without a name.
 

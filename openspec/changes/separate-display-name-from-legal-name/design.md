@@ -152,7 +152,7 @@ Emitted by the frontend. None carries the name.
 ## Risks / Trade-offs
 
 - [How Android shows a passkey whose second name is empty was not seen] → The standard and web.dev both prescribe it. The owner checks it on Android right after the login image goes live; reverting that one line of the patch restores the present look.
-- [A fan sets a legal name or an offensive one as display name] → The sheet says that it is public and need not be the real name. Only the fan's own images show it, so the fan is the one who posts it.
+- [A fan sets a legal name or an offensive one as display name] → The field is labelled a nickname, and the sheet says that it appears on shared images. Only the fan's own images show it, so the fan is the one who posts it.
 - [The login image goes live before the E2E sign-up helper is updated] → The production E2E sign-up test fails in between. The helper is the first frontend task and needs no release; no fan is affected.
 - [Every Zitadel upgrade must rebase two patches instead of one] → The build fails when a patch does not apply, and `register.test.ts` covers the fixed values.
 - [What someone typed at sign-up is not their legal name] → It is only filled in for them: every purchase shows it before use, and Settings changes it.
