@@ -1,6 +1,6 @@
 # Tasks
 
-Repositories: cloud-provisioning (sections 1 to 6), frontend (task 5.1, only if fan-web's cache headers need a fix), backend (sections 7 and 8). A scenario that only production can show (a node lost, a drain, a burst from outside) is covered by an `@spec-manual` exemption that names the read-only production check that showed it; every other scenario gets an `@spec`-annotated test.
+Repositories: cloud-provisioning (sections 1 to 6 and 10), frontend (task 5.1, only if fan-web's cache headers need a fix), backend (sections 7 and 8). A scenario that only production can show (a node lost, a drain, a burst from outside) is covered by an `@spec-manual` exemption that names the read-only production check that showed it; every other scenario gets an `@spec`-annotated test.
 
 ## 1. cloud-provisioning: alerts that see what a fan sees (fan/api/server/availability, fan/web/global/page-delivery, fan/web/global/hosted-login, backend/process/failure-alerts)
 
@@ -60,6 +60,10 @@ Repositories: cloud-provisioning (sections 1 to 6), frontend (task 5.1, only if 
 - [ ] 9.2 Check in PostHog that spike detection is turned on, so that the error-spike alert of 1.5 can fire (only the alert resource was verified)
 - [ ] 9.3 Owner step: send one email to `support@liverty-music.app` from another address and confirm it arrives (the routing rule exists in prod; delivery was not tried)
 
+## 10. cloud-provisioning: full load test before the launch (fan/api/server/load-capacity)
+
+- [ ] 10.1 After sections 2 and 3 and task 4.2, and before the launch, run the full load test: step 10 of [cloud-provisioning#991](https://github.com/liverty-music/cloud-provisioning/issues/991), which follows its steps 2 to 8 (step 4, the CPU of fan-api and fan-web, and step 7 have no task in this change). At a quiet hour with the owner's OK (owner step), start `load-test.yml` by hand with 17 first visits and 200 guest calls a second for 10 minutes, 50 calls for each of 4 instances. Verify that fewer than 1% of requests fail, 95% of calls are answered within 1 second, no Pod restarts and database connections stay below the limit, then annotate `load-test/launch-traffic.test.js` with "Share of the launch traffic". Before the archive, add to the Purpose of the main spec `load-capacity` where the 50 comes from: 10,000 guests in 10 minutes make about 200 calls a second, shared by the 4 instances the fan API may grow to
+
 ## Handover (2026-12-11)
 
 The implementing session was archived here. Sections 1 and 5 to 8 are merged, released (backend v1.180.2, frontend v1.191.3) and verified in prod; no prod `pulumi up` is pending.
@@ -70,6 +74,7 @@ Sections 2 to 4 wait, by the owner's decision of 2026-12-10, until a few days be
 - Section 3 has not been written.
 - The policy of 4.1 was merged as cloud-provisioning#896 and reverted by cloud-provisioning#899: revert the revert, then attach it through fan-api's `GCPBackendPolicy`.
 - 4.3 needs 1 to 2 weeks of real traffic after 4.2.
+- 10.1, the full load test, runs after 4.2 and before the launch; it does not wait for 4.3.
 - Raise the monthly billing budget (10,000 JPY) with them: the bill goes from about 8,800 to about 14,800 JPY.
 
 After the last task: `/opsx:verify`, fix its findings, then the archive PR from this worktree (branch `worktree-prepare-production-for-public-launch`, which holds all progress and is not yet merged into `main`), and remove the change's worktrees.

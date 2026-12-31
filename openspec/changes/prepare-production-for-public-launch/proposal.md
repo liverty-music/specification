@@ -23,6 +23,7 @@ The fan web app opens to the public this month, with ads on X and YouTube. Produ
 ### Modified Capabilities
 
 - `components/infrastructure/fan/api/server/rate-limiting`: adds the edge per-address limit and the attack-pattern rules with their observation and enforcement modes and alerts; states that the per-user and per-IP limits apply per API replica.
+- `components/infrastructure/fan/api/server/load-capacity`: adds that each fan API instance answers 50 guest calls a second in production, verified by the full load test before the launch. The requirement comes from `withstand-launch-traffic-spike`, which creates the capability with its requirements on the load test itself.
 - `components/infrastructure/fan/web/global/page-delivery`: adds that built files are served from the edge cache while a new release reaches the browser on the next load, and that an admin is alerted when the app cannot be reached from outside or its certificate nears expiry.
 - `components/infrastructure/fan/web/global/hosted-login`: adds that the sign-in service keeps serving through the loss of one replica, and that an admin is alerted when a sign-in cannot complete even though the service reports itself healthy.
 
