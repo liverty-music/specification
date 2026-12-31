@@ -301,3 +301,6 @@ Runs before this date picked every call from the top 50, so they are not strictl
 
 The concert queries were cheaper per call than with the top 50 only (0.9 ms and 3.1 ms in the run of 2026-12-30 11:17 UTC). The likely reason, an inference: 104 artists had an upcoming concert, the top 50 are among them, so at least 364 of the 468 have none. So in this mix the concert reads are a small part of the database time, and the 60 second reuse can take away little of it at 3 calls a second.
 
+### The guest reads made cheaper, v1.213.0 (released 2026-12-31, backend#1216)
+
+Every backend workload ran v1.213.0 at 05:50 UTC, and no alert had opened by 05:51. The fan API pod was ready with 0 restarts and had logged no warning or error. Its memory was 20 MiB at the start and 39 MiB after the first reads (limit 256 MiB; the pod before it used 51 MiB after 4 hours). Each of the four reads was called as a guest and answered 200: `ArtistService.ListTop` for Japan (50 artists), `ListSimilar` for the first of them (48 artists, all registered), `ConcertService.ListByArtist` (52 concerts, the same answer on a second call) and `ListByArtists` of three artists (155 concerts). What the release changes under load is measured by task 5.8. The release also carries backend#1215 and backend#1217 of `separate-display-name-from-legal-name`.
