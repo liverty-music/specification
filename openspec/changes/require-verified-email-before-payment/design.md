@@ -244,6 +244,7 @@ The patch adds five rules to this path (2026-12-30, found while the patch was re
 @spec-manual components/infrastructure/fan/web/global/hosted-login "Password sent to the hosted login without its pages" -- unchanged by this change; unit tests of the password refusal in the login image patch, run by `zitadel-login/build.sh`
 @spec-manual components/infrastructure/fan/web/global/hosted-login "Picked after a change" -- unit tests in the login image patch, run by `zitadel-login/build.sh`, and the container run and production check of task 3.8
 @spec-manual components/infrastructure/fan/web/global/hosted-login "Account deleted" -- a unit test in the login image patch, run by `zitadel-login/build.sh`
+@spec-manual components/infrastructure/fan/web/global/hosted-login "Code screen address changed" -- unit tests of the resend without `invite=true` and with another spelling of the user ID in the login image patch `0006`, run by `zitadel-login/build.sh`; a container run (6 emails on the old image, 3 on the new) and the production check of task 3.9
 
 **The verified state of the User.** The pre-access-token webhook of the fan API adds `email_verified`, from `user.human.is_email_verified` of Zitadel's payload, next to `email`. `UserService.Create` reads it from the token and gives it to `UserUseCase.Create`, which stores it (`NewUser`). Decision 1 rejected Zitadel's flag for the Users that exist, because the old link let a stranger set it for an account that already had a passkey. Here it is set before the identity has any credential, by the person who then registers it. An identity that comes without it, for example one made through Zitadel's API, becomes a User whose email is not verified, and the gates hold.
 
@@ -259,6 +260,8 @@ Alternatives:
 - The product creates the identity after its own code: the sign-up form, the code and its email would move to the fan app, next to the hosted login that still registers the passkey.
 
 What it costs: a fan leaves for the mail app before the passkey, and cannot put it off. How many give up there is not known; the plan before asked for the same code right after the sign-up, but let the fan go on without it.
+
+The limit holds because the login app decides which email to send from the identity (it cannot sign in yet and its organization allows registration), never from what the browser sends, and counts by the user ID as Zitadel spells it (patch `0006`, task 3.9). The count is kept per login Pod; production runs one, so a second replica or a restart would let more through.
 
 ### Frontend tests of the stories
 
