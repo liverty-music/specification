@@ -59,7 +59,7 @@ A migration that runs in a transaction SHALL wait at most 5 seconds for each loc
 
 ### Requirement: An index built beside running calls is complete
 
-A migration that builds or drops an index while calls go on changing the table SHALL wait without a limit for the changes that are open, because no call waits behind it. When an index is left that the database cannot use, the migration SHALL fail and name the index.
+A migration that builds or drops an index while calls go on changing the table SHALL wait without a limit for the changes that are open, because no call waits behind it. When a build was interrupted and left an index that the database cannot use, the next try SHALL fail, name that index, and keep the index it was to replace.
 
 #### Scenario: Index built while a change is open
 
@@ -68,5 +68,5 @@ A migration that builds or drops an index while calls go on changing the table S
 
 #### Scenario: Index build that was interrupted
 
-- **WHEN** the build of an index was interrupted and the migration is tried again
-- **THEN** the migration fails and names the index
+- **WHEN** the build of an index that replaces another one was interrupted, and the migration is tried again
+- **THEN** the migration fails and names the index, and the index it was to replace is still there
