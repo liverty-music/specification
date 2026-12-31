@@ -28,3 +28,18 @@ A load test of production SHALL start every guest call and first visit on time w
 
 - **WHEN** a file of a first visit is never answered during a load test
 - **THEN** the load test still starts every first visit on time
+
+### Requirement: A load test of production runs every night
+A load test of production SHALL start every night at 04:05 in Japan. A night whose run does not pass, or starts no run, SHALL be reported as the Issue "Nightly load test failing" of cloud-provisioning, and a passing night SHALL close that Issue.
+
+#### Scenario: The night's run starts
+- **WHEN** it is 04:05 in Japan
+- **THEN** a load test of production starts with the nightly amounts
+
+#### Scenario: A night's run does not pass
+- **WHEN** the night's run fails
+- **THEN** the Issue is opened, or commented on when it is open
+
+#### Scenario: A night without a run
+- **WHEN** no run of the night started in the last 24 hours
+- **THEN** the Issue is opened, or commented on when it is open
