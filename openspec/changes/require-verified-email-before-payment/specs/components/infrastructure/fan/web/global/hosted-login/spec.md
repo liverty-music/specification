@@ -6,7 +6,7 @@ No page of the hosted login SHALL let a person set a password on an identity: no
 
 #### Scenario: Sign-up offers only a passkey
 
-- **WHEN** a person opens the hosted login's sign-up page from the fan app and fills in their name and email
+- **WHEN** a person opens the hosted login's sign-up page from the fan app and fills in their email
 - **THEN** the page offers no Password choice, and continuing takes them to the code screen and, after the right code, to passkey registration
 
 #### Scenario: Choosing a credential to set up offers no password
@@ -38,7 +38,7 @@ No page of the hosted login SHALL let a person set a password on an identity: no
 
 ### Requirement: A passkey sign-in keeps the passkey's name current
 
-After a fan signed in with a passkey, the hosted login SHALL give the browser the current sign-in name and display name of that identity, so the device's password manager shows them on the fan's passkeys. Where the browser or the password manager does not support this, the sign-in SHALL go on as before, without an error.
+After a fan signed in with a passkey, the hosted login SHALL give the browser the current sign-in name of that identity, so the device's password manager shows it on the fan's passkeys. Where the browser or the password manager does not support this, the sign-in SHALL go on as before, without an error.
 
 #### Scenario: Name after a change
 
@@ -117,7 +117,7 @@ The sign-up code SHALL have 6 characters, capital letters and digits. It SHALL w
 
 ### Requirement: An unfinished sign-up goes on with the same address
 
-Typing an address to sign up whose identity has no passkey and no password SHALL go on with that identity under the name typed now and in the language of this sign-up: a new code is sent and the code screen opens, on any device and whoever typed the address first. An address whose identity can already sign in SHALL be refused as before, and no code SHALL be sent to it.
+Typing an address to sign up whose identity has no passkey and no password SHALL go on with that identity in the language of this sign-up: a new code is sent and the code screen opens, on any device and whoever typed the address first. An address whose identity can already sign in SHALL be refused as before, and no code SHALL be sent to it.
 
 #### Scenario: Left before the code
 
@@ -132,7 +132,7 @@ Typing an address to sign up whose identity has no passkey and no password SHALL
 #### Scenario: Somebody else typed the address first
 
 - **WHEN** a stranger typed `fan@example.com` by mistake and left, and the person it belongs to signs up with it
-- **THEN** that person gets the code and the account under the name they typed, and the stranger's browser cannot register a passkey for it
+- **THEN** that person gets the code and the account, and the stranger's browser cannot register a passkey for it
 
 #### Scenario: Address already in use
 
@@ -141,12 +141,17 @@ Typing an address to sign up whose identity has no passkey and no password SHALL
 
 ### Requirement: One address gets few sign-up emails
 
-Anybody can type anybody's address to sign up, so one address SHALL get at most 3 sign-up emails in 10 minutes. Past that no email is sent and the code screen opens as before.
+Anybody can type anybody's address to sign up and ask for the email again, so one address SHALL get at most 3 sign-up emails in 10 minutes, whatever the browser sends with the request. Past that no email is sent and the code screen opens as before.
 
 #### Scenario: Address typed again and again
 
 - **WHEN** an address is typed to sign up five times within 10 minutes
 - **THEN** 3 emails are sent in all, and the unused last code still works
+
+#### Scenario: Code screen address changed
+
+- **WHEN** someone who typed another person's address changes the code screen's address in the browser and asks for a new email five times within 10 minutes
+- **THEN** no more than 3 emails reach that address in those 10 minutes
 
 ### Requirement: The sign-up email carries the code and no name
 

@@ -161,6 +161,8 @@ Alternatives:
 @spec-manual components/infrastructure/fan/web/global/hosted-login "Browser without support" -- a unit test of the passkey sign-in in the login image patch, run by `zitadel-login/build.sh`
 @spec-manual components/infrastructure/fan/web/global/hosted-login "Another origin" -- `curl https://auth.liverty-music.app/.well-known/webauthn` answers 404 (task 3.4)
 
+Since `separate-display-name-from-legal-name` shipped its login patch, the sign-up asks for no name and the call passes an empty display name. The requirements of this change name neither, and that change rewrites them when it archives.
+
 ### 9. The key
 
 `email-verification-code-key`: 32 random bytes from Pulumi (`random.RandomBytes`), stored in GSM and synced to the fan API, its candidate and the workflow worker by the `fan-api-backend-secrets` ExternalSecret. The stored value is the standard base64 of the 32 bytes; the processes read it from `EMAIL_VERIFICATION_CODE_KEY` and decode it. Both refuse to start without it outside `local`. Replacing it breaks only the codes sent within the last hour.
