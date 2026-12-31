@@ -65,6 +65,11 @@ ListSimilar SHALL leave out, before it applies the limit, a registered similar a
 - **WHEN** ListSimilar is called for an artist whose mbid is A, its stored list holds B, and the catalog has merged B into A
 - **THEN** ListSimilar leaves B out
 
+#### Scenario: Registered under the MBID the given artist was merged into
+
+- **WHEN** ListSimilar is called for a registered artist whose mbid is A, the catalog has merged A into B, another artist is registered under B and the stored list holds B
+- **THEN** ListSimilar leaves it out
+
 #### Scenario: Artist gone from the catalog
 
 - **WHEN** the catalog holds no artist with a stored MBID, has not merged it, and no artist is registered under it
