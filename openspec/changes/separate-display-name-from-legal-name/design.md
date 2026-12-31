@@ -218,4 +218,8 @@ After the run all 11 Users have a full name, none is `Fan Fan`, and a second dry
 
 ## Findings from the overwrite run
 
-The owner approved the run of task 5.3, and it ran in production on 2026-12-31. It overwrote 11 identities; a read-only check then found all three name fields `Fan` in all 11. One further identity has no User (it did not exist at the copy run) and was left as it is. Open in task 5.3: the sign-in with an existing passkey, and the removal of the program.
+The owner approved the run of task 5.3, and it ran in production on 2026-12-31. It overwrote 11 identities; a read-only check then found all three name fields `Fan` in all 11. One further identity has no User (it did not exist at the copy run) and was left as it is. The program is removed (liverty-music/backend#1217). Open in task 5.3: the sign-in with an existing passkey.
+
+## Findings from dropping users.name
+
+The migration of decision 4, step 3 applied in production on 2026-12-31 (liverty-music/backend#1215), after a read-only query showed an empty name in all 11 rows. The column is gone, every workload is ready, and none logged an error in the 10 minutes after it. Open in task 5.4: the check that an announcement of a User with a display name holds none. No User had one yet; a sign-in of a User who has one records `USER.signed_in`, which can then be read.
