@@ -13,4 +13,4 @@
 
 ## 3. frontend: release
 
-- [ ] 3.1 Merge and release. With the production test user, hold back the answer of `FollowService.List` in the browser, unfollow an artist meanwhile, and verify on `https://liverty-music.app` that the artist stays off the list after the answer arrives. Follow the artist again afterwards.
+- [x] 3.1 Merge and release. With the production test user, hold back the answer of `FollowService.List` in the browser, unfollow an artist meanwhile, and verify on `https://liverty-music.app` that the artist stays off the list after the answer arrives. Follow the artist again afterwards. Done on 2026-12-31 with fan-web v1.219.1. The test user followed nobody, so the test Artist was followed for the check and the user follows nobody again: both answers of `List` held back still named the Artist, `Unfollow` was saved, and after they arrived the list and the list kept on the device were empty.
