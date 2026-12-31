@@ -127,6 +127,8 @@ The notice to the old address follows the OWASP Authentication Cheat Sheet, "Cha
 
 The code field is one `<input inputmode="numeric" autocomplete="one-time-code">`, not six boxes, so paste, autofill and screen readers work.
 
+The sheet says in itself that the address is verified, and closes afterwards. Closing at once, with a snack bar, was the first build; on preview the owner saw the sheet drop the moment the pasted code was accepted and could not tell what had happened. The owner approved the replacement on 2026-12-31 from an HTML sample: a shape that morphs while the code is checked (M3 loading indicator), then a mark that grows with a check, small shapes thrown out and the address (an M3 Expressive hero moment), closing about 2 seconds later with no button. M3 has no success component, so the check, the small shapes and the sizes are this app's own. The path is morphed in script (`verification-mark`), because Safari cannot morph it from a stylesheet. The code step stays in the DOM, only unseen, so the field keeps the focus and the number keyboard when the code is refused. It releases directly, without a preview: it changes one sheet, and component, Storybook and Playwright tests cover it.
+
 The sheet opens only from Settings. For the address step the fan returns there from the hosted login through `FreshSignInService`, whose screens are fixed paths; Settings is one more. The typed address waits in `sessionStorage`.
 
 ### 8. The hosted login renames passkeys at each sign-in

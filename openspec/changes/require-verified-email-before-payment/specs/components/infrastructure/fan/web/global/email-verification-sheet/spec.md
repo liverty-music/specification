@@ -25,17 +25,50 @@ On opening, the sheet SHALL read the fan's EmailVerification (EmailVerificationS
 
 ### Requirement: The code step takes the code in one field
 
-The code step SHALL say that a 6-digit code was sent and to which address, and that it works for 1 hour. It SHALL have one field that opens the number keyboard, takes a pasted code and offers a code the device suggests. Once 6 digits are in, it SHALL confirm them (EmailVerificationService.Confirm) without another tap and accept no input until the answer. On success the sheet SHALL close and a message SHALL say 「メールアドレスを確認しました」.
+The code step SHALL say that a 6-digit code was sent and to which address, and that it works for 1 hour. It SHALL have one field that opens the number keyboard, takes a pasted code and offers a code the device suggests. Once 6 digits are in, it SHALL confirm them (EmailVerificationService.Confirm) without another tap and accept no input until the answer. On success the sheet SHALL show that the address is verified.
 
 #### Scenario: Pasted code
 
 - **WHEN** the fan pastes `123456` copied from the email's subject
-- **THEN** the code is confirmed at once and the sheet closes
+- **THEN** the code is confirmed at once and the sheet shows the address as verified
 
 #### Scenario: Pasted with spaces
 
 - **WHEN** the fan pastes ` 123 456 `
 - **THEN** the code confirmed is `123456`
+
+### Requirement: The sheet shows that the code is being checked
+
+While the code is checked, the sheet SHALL show a changing shape and 「確認しています」 in place of the code step, and SHALL keep the focus in the code field.
+
+#### Scenario: Code being checked
+
+- **WHEN** 6 digits are in and Confirm has not answered
+- **THEN** the sheet shows the shape and 「確認しています」, and the code field keeps the focus
+
+### Requirement: The sheet shows that the address is verified
+
+On success the sheet SHALL show a check mark, 「メールアドレスを確認しました」 and the address, announced to screen readers, and SHALL close on its own about 2 seconds later. It SHALL do the same when asking for a new code finds the address already verified. When the sheet was closed before the answer, a message SHALL say it instead. With reduced motion nothing SHALL grow, be drawn or fly.
+
+#### Scenario: Verified
+
+- **WHEN** Confirm succeeds for the typed code
+- **THEN** the sheet shows a check mark, 「メールアドレスを確認しました」 and the address, and then closes on its own
+
+#### Scenario: Verified on another device
+
+- **WHEN** the fan taps 「コードを再送」 for an address that was verified meanwhile on another device
+- **THEN** the sheet shows the address as verified and then closes
+
+#### Scenario: Closed while the code is checked
+
+- **WHEN** the fan closes the sheet before Confirm answers, and it succeeds
+- **THEN** a message says 「メールアドレスを確認しました」
+
+#### Scenario: Reduced motion
+
+- **WHEN** a fan whose device asks for reduced motion confirms a code
+- **THEN** the check mark appears without growing, drawing or flying shapes
 
 ### Requirement: A refused code is explained in the sheet
 
@@ -129,7 +162,7 @@ The sign-in the address step asks for SHALL return the fan to Settings with the 
 
 ### Requirement: Opening, closing and verifying are recorded
 
-The app SHALL record one analytics event each time the sheet opens, is closed without verifying, and verifies an address. Closing SHALL state the step it was closed at, and verifying whether the address was a changed one. None SHALL carry an address or a code. The events SHALL obey the analytics opt-out.
+The app SHALL record one analytics event each time the sheet opens, is closed without verifying, and verifies an address. Closing SHALL state the step it was closed at, and verifying whether the address was a changed one. Closing while the verified address is shown SHALL NOT count as closing without verifying. None SHALL carry an address or a code. The events SHALL obey the analytics opt-out.
 
 #### Scenario: Closed at the code
 
