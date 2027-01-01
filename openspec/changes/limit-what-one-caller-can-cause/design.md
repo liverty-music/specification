@@ -200,6 +200,19 @@ The eleventh subscription: `Create` locks the User's row, upserts, and deletes a
 
 Rollback: the previous backend version does not use the function. Workflows of the new names that are still running need the version that knows them, as in every release.
 
+## Production check
+
+Backend v1.215.0, released 2027-01-02 at 03:47 JST after the Stripe Sandbox E2E run 53180992872.
+
+| Check | Result |
+|---|---|
+| Rollout | every workload on v1.215.0 and ready |
+| Migrations | up to `20270101180056`, applied |
+| Nightly load test, 04:05 JST (run 53185098264) | failed on the files of the fan web app: 32% had no answer within 10 s. The calls to the fan API had no failure, p95 672 ms |
+| The same load again, 04:26 JST (run 53187657674), same Pods | passed: no failure; p95 352 ms for the files, 287 ms for the calls |
+
+The failure is not of this change. A fan-web Pod may use 0.1 CPU, and the load takes up to 97% of that, so a backlog at the start does not clear. `prepare-production-for-public-launch` task 3.1 raises it.
+
 ## Scenarios no automated test can verify
 
 @spec-manual components/infrastructure/fan/web/global/hosted-login "Metrics asked for from outside" -- the sign-in service runs in production only. After the setting of cloud-provisioning#1044 is live, request the path from outside the cluster and expect 404. A test in cloud-provisioning fails when the setting is removed. Checked on 2027-01-01 at 16:05 UTC, after the rollout: 404.
