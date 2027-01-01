@@ -24,3 +24,18 @@ The orb SHALL play a swirl animation when a new artist color is injected, making
 - **THEN** each follow SHALL inject its own color independently
 - **AND** the speed increase SHALL start again from its full 2x on each injection, and SHALL NOT add up
 - **AND** the particle count SHALL remain constant
+
+### Requirement: Orb pulse on follow
+
+The central Music discovery orb SHALL pulse each time an artist is followed, providing visual feedback that the selection was registered. With reduced motion the pulse SHALL brighten the orb without changing the size of anything it draws.
+
+#### Scenario: Bubble tap triggers orb pulse
+- **WHEN** a bubble is tapped and the follow operation succeeds
+- **THEN** the orb SHALL respond to the updated follow count
+- **AND** the orb SHALL play a pulse animation
+- **AND** the orb's base glow intensity SHALL increase according to the easing curve
+
+#### Scenario: Pulse during reduced motion preference
+- **WHEN** a user with `prefers-reduced-motion: reduce` enabled follows an artist
+- **THEN** the orb SHALL brighten for about 300ms
+- **AND** the glow and the particles SHALL keep their size while it does

@@ -7,4 +7,5 @@
 ## 2. frontend: cite the corrected scenarios (components/infrastructure/fan/web/global/artist-bubbles, components/infrastructure/fan/web/global/email-verification-sheet)
 
 - [ ] 2.1 Write a test of the orb with a second follow half a second after the first: both colors are in it, the added speed is 2x again and not more, and the number of particles is the same ("Multiple rapid follows")
-- [ ] 2.2 Annotate the component test of the first code with "Verified on another device before the first code"
+- [ ] 2.2 Write a test of `celebrate()` for "Bubble tap triggers orb pulse", and annotate the test of the orb with reduced motion with "Pulse during reduced motion preference"
+- [ ] 2.3 Annotate the component test of the first code with "Verified on another device before the first code"
