@@ -23,4 +23,4 @@
 
 ## 4. frontend (after verification)
 
-- [ ] 4.1 Tighten the tests the verification found weak: the lower limit of a Timetable card's artist name, the event title on the concert page, the order and the checkout, the confirm dialog's heading, the offline test, and the hook's missing space between scripts; each new assertion fails without the behavior it checks
+- [x] 4.1 Tighten the tests the verification found weak: the lower limit of a Timetable card's artist name, the event title on the concert page, the order and the checkout, the confirm dialog's heading, the offline test, and the hook's missing space between scripts; each new assertion fails without the behavior it checks
