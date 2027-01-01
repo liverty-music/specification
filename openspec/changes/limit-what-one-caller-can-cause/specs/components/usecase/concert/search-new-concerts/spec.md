@@ -30,24 +30,24 @@ After recording the ConcertSearch as pending, SearchNewConcerts SHALL start the 
 
 ## ADDED Requirements
 
-### Requirement: Fans' actions start at most 600 searches in 30 days
+### Requirement: A follow starts no search once 70 Artists were searched in 24 hours
 
-When a fan's follow runs SearchNewConcerts, it SHALL record a SearchStartedByFan for the whole product (LimitedAction.Record) with the limit of 600 in 30 days, which TicketSaleDiscoveryUseCase.DiscoverForArtist shares. It SHALL do so only once nothing speaks against the search, just before it records the ConcertSearch. When it does not fit, SearchNewConcerts SHALL start no search and leave the Artist without a ConcertSearch.
+When a fan's follow runs SearchNewConcerts and 70 or more Artists were searched in the last 24 hours, whatever started those searches (ConcertSearch.CountSince), SearchNewConcerts SHALL start no search and leave the Artist without a ConcertSearch. The daily run SHALL go on whatever this count is. The number is a default, configurable per environment.
 
-#### Scenario: Many new fans on one day
+#### Scenario: New fan
 
-- **WHEN** 5 searches were started by fans' actions in the last 30 days and fans follow 200 never-searched Artists within one day
-- **THEN** 200 SearchStartedByFan are recorded and each search starts at once
+- **WHEN** 21 Artists were searched in the last 24 hours and a fan follows 25 never-searched Artists
+- **THEN** 25 searches start at once
 
-#### Scenario: Artist that is not searched
+#### Scenario: Many searches already
 
-- **WHEN** 30 fans follow an Artist an active Organizer represents, which has no ConcertSearch
-- **THEN** no search starts and no SearchStartedByFan is recorded
+- **WHEN** 70 Artists were searched in the last 24 hours and a fan follows a never-searched Artist
+- **THEN** no search starts and the Artist has no ConcertSearch
 
-#### Scenario: Daily run
+#### Scenario: Daily run after many follows
 
-- **WHEN** the daily run searches 15 Artists
-- **THEN** no SearchStartedByFan is recorded
+- **WHEN** 70 Artists were searched in the last 24 hours and 15 others are due in the daily run
+- **THEN** the daily run searches all 15
 
 ### Requirement: A daily run starts at most 40 searches, the longest overdue first
 
@@ -75,16 +75,16 @@ The daily run SHALL take the followed Artists by the time since when a search is
 
 ### Requirement: SearchNewConcerts tells whether it started a search
 
-SearchNewConcerts SHALL tell its caller whether it started a background search. When it starts none because nothing is due, the Artist is not to be searched, or the limit on fans' searches is used up, it SHALL succeed and say so; that is no failure.
+SearchNewConcerts SHALL tell its caller whether it started a background search. When it starts none because nothing is due, the Artist is not to be searched, or a follow finds 70 Artists searched already, it SHALL succeed and say so; that is no failure.
 
 #### Scenario: Fresh ConcertSearch
 
 - **WHEN** SearchNewConcerts runs for an Artist whose ConcertSearch is fresh
 - **THEN** it succeeds and says that no search started, and the daily run does not count the Artist
 
-#### Scenario: Limit of fans' searches used up
+#### Scenario: Follow after many searches
 
-- **WHEN** a follow runs SearchNewConcerts and the SearchStartedByFan does not fit
+- **WHEN** a follow runs SearchNewConcerts and 70 Artists were searched in the last 24 hours
 - **THEN** it succeeds and says that no search started
 
 #### Scenario: Search started

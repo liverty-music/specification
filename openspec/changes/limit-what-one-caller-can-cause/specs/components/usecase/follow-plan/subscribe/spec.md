@@ -13,19 +13,3 @@ Subscribe SHALL run one after the other with the fan's other Subscribe calls and
 
 - **WHEN** a fan's first payment for Hall is completed while their second Subscribe waits for its turn
 - **THEN** the second Subscribe fails with FailedPrecondition and starts nothing
-
-## ADDED Requirements
-
-### Requirement: Subscribe counts as a payment attempt
-
-Before it starts a subscription, Subscribe SHALL record a PaymentAttempt for the fan (LimitedAction.Record) with the limit of 20 in 24 hours, which every way of starting a payment shares. When it does not fit, Subscribe SHALL fail with ResourceExhausted and start nothing. A call refused for another reason SHALL record nothing.
-
-#### Scenario: Limit used up
-
-- **WHEN** a fan on LiveHouse has 20 PaymentAttempts in the last 24 hours and subscribes to Hall
-- **THEN** Subscribe fails with ResourceExhausted and no subscription is started
-
-#### Scenario: Already paying
-
-- **WHEN** a fan at Hall calls Subscribe and is refused
-- **THEN** no PaymentAttempt is recorded

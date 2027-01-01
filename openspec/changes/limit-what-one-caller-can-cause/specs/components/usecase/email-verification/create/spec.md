@@ -2,7 +2,7 @@
 
 ### Requirement: One address gets at most 3 verification emails in 60 minutes
 
-Create SHALL record a VerificationEmail for the address, letter case ignored, whoever asks (LimitedAction.Record), with the limit of 3 in 60 minutes. When it does not fit, Create SHALL fail with ResourceExhausted and store and start nothing.
+Create SHALL accept at most 3 calls for one address in any 60 minutes, letter case ignored, whoever asks. A further call SHALL fail with ResourceExhausted and store and start nothing. Each running instance of the fan API counts for itself, as for "At most 3 verifications per 10 minutes per User".
 
 #### Scenario: Several Users name one address
 
@@ -16,14 +16,9 @@ Create SHALL record a VerificationEmail for the address, letter case ignored, wh
 
 ### Requirement: One User asks for at most 10 verification emails in 24 hours
 
-Create SHALL record a VerificationEmail for the User (LimitedAction.Record) with the limit of 10 in 24 hours, beside the limit of 3 in 10 minutes. When it does not fit, Create SHALL fail with ResourceExhausted and store and start nothing.
+Create SHALL accept at most 10 calls per User in any 24 hours, beside the limit of 3 in 10 minutes and counted in the same way. A further call SHALL fail with ResourceExhausted and store and start nothing.
 
 #### Scenario: Eleventh code in a day
 
 - **WHEN** a User asked for 10 codes in the last 24 hours and asks for another
 - **THEN** Create fails with ResourceExhausted and no email is sent
-
-#### Scenario: Limit used up before a release
-
-- **WHEN** a User asked for 3 codes in the last 5 minutes and the fan API is replaced by a new version
-- **THEN** a fourth call still fails with ResourceExhausted

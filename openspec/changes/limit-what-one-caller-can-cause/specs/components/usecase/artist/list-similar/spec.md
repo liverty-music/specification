@@ -1,10 +1,10 @@
 ## ADDED Requirements
 
-### Requirement: New similar artists share the limit on new artists
+### Requirement: No similar artist is registered after 1,500 new ones in 60 minutes
 
-Before it registers new artists, ArtistUseCase.ListSimilar SHALL record an ArtistRegistration with their number as the amount for the whole product (LimitedAction.Record), with the limit of 1,500 in 60 minutes that ArtistUseCase.Search shares. When it does not fit, ListSimilar SHALL register none of them and return the registered ones as usual.
+When 1,500 or more Artists were registered in the last 60 minutes (Artist.CountRegisteredSince), ArtistUseCase.ListSimilar SHALL register none and return the registered ones as usual. ArtistUseCase.Search has the same limit.
 
-#### Scenario: Limit used up
+#### Scenario: Many new artists already
 
-- **WHEN** 1,500 new artists were registered in the last 60 minutes and 5 of the 50 similar artists are not registered
+- **WHEN** 1,500 Artists were registered in the last 60 minutes and 5 of the 50 similar artists are not registered
 - **THEN** ListSimilar returns the offered ones of the other 45 and registers nothing

@@ -9,6 +9,11 @@ A backend process SHALL NOT keep a database change or a lock open while it waits
 - **WHEN** the payment provider takes 20 seconds to answer and 30 fans subscribe to Hall at the same time
 - **THEN** the other fans' calls are served, and no call fails for lack of a database connection
 
+#### Scenario: One fan repeats a call
+
+- **WHEN** one fan sends Subscribe 20 times at the same time
+- **THEN** the other fans' calls are served meanwhile
+
 #### Scenario: Two changes of one fan
 
 - **WHEN** a fan's email changes while the fan's Subscribe waits for the payment provider

@@ -3,7 +3,7 @@
 See proposal.md for the motivation. What exists today, read on 2027-01-01:
 
 - The fan API limits requests per User and per client address, in the memory of each process.
-- Three limits on effects exist, also in memory (`slidingWindowLimiter`): verification codes per User, passkey recovery per address and client, sign-in links per Organizer. A deployment empties them, and each instance counts for itself.
+- Three limits on effects exist, in memory (`slidingWindowLimiter`): verification codes per User, passkey recovery per address and client, sign-in links per Organizer. A deployment empties them, and each instance counts for itself.
 - `follow_creations` already limits new follows per User and day in the database, under the User's row lock.
 - Paid plans are on sale in production: the payment mode there is live.
 - The daily concert search takes every followed artist whose search is due, in one run.
@@ -25,49 +25,51 @@ Measured in production:
 
 ## Goals / Non-Goals
 
-**Goals:** nobody can use up, by calls the request limit allows, an email reputation, a monthly budget, a queue or a card check that all fans share. Ordinary use never meets a limit.
+**Goals:** nobody can use up, by calls the request limit allows, an email reputation, a monthly budget, a queue or the database connections that all fans share. Ordinary use never meets a limit.
 
 **Non-Goals:**
 
-- Protection of the sign-up against automated accounts. It is an open decision of the owner in `prepare-production-for-public-launch`. The limits for the whole product hold whatever the number of accounts; the limits per User do not.
+- Protection of the sign-up against automated accounts. It is an open decision of the owner in `prepare-production-for-public-launch`. The limits on searches and new artists hold whatever the number of accounts; the limits per User do not.
 - The limit per client address at the edge, the number of instances, and alerts on spending and emails: `prepare-production-for-public-launch`.
-- A limit on holding tickets: `guard-ticket-sales-against-misuse`.
+- Selling tickets and everything an Organizer does, including how long tickets are held and how many ticket sale searches a day makes: specification#1847. Ticket sale searches need no limit for the launch, because a series is searched once in 10 days: 205 series have upcoming concerts, so at most about 20 a day, and 15 were made in the last three weeks.
 - Moving the registration of similar artists out of the call (liverty-music/backend#1214). This change bounds it.
 
 ## Decisions
 
-### 1. One entity counts every limited effect
+### 1. No new mechanism for counting
 
-Table `limited_actions`: `id` (UUIDv7, primary key), `action`, `subject`, `user_id` (null unless the subject is a User; foreign key, on delete cascade), `amount`, `create_time`, with an index on (`action`, `subject`, `create_time`). `LimitedActionRepository.Record(ctx, action, subject, amount, limits...)` takes a transaction-scoped advisory lock on (`action`, `subject`), sums the amounts within each limit's time, and inserts and returns how much more fits, or fails with ResourceExhausted. The rule whether an amount fits is a pure function of the entity package.
+Each limit uses what is there:
 
-- **Lock**: every path that inserts for a subject takes the same advisory lock, so nothing is let through between the sum and the insert.
-- **Email and client addresses** are stored as an HMAC-SHA-256 with a key derived from a secret the process already has, so the table names nobody.
-- **Removal**: the existing daily maintenance deletes rows older than 30 days, the longest limit.
-- The three in-memory limiters move to it and `slidingWindowLimiter` is removed. `follow_creations` stays: it counts calendar days and is written with the follow under the User's lock, which a second mechanism would not make simpler.
+| Limit | How it counts |
+|---|---|
+| Verification emails per address and per User | two more `slidingWindowLimiter`, beside the one `EmailVerification.Create` has |
+| Searches on a follow | the rows of `concert_searches` whose `search_time` is in the last 24 hours; each searched artist has one |
+| New artists | the rows of `artists` whose `id`, a UUIDv7, was made in the last 60 minutes; the primary key serves the query |
 
-Alternatives: a limiter per case in memory (a deployment empties it, and production is about to run several instances); Redis or Valkey (another service to run for a few writes a minute).
+- **Emails in memory**: with the 2 to 4 instances of the fan API an address can get up to 12 emails in 60 minutes instead of 3, and a deployment starts the count again. Both are still far from what makes an email service suspend an account.
+- **Searches and artists without a lock**: the count is read before the search starts or the artist is stored, so a few calls at the same moment can all pass. The numbers leave room for that, so neither count takes a lock.
 
-### 2. Where Record runs
+Alternative: an entity LimitedAction with a table, a lock per subject and a daily removal, which counts every effect exactly and across instances. It adds an entity, an operation and a maintenance step for an exactness that none of the limits needs.
 
-Record always runs before the effect and in its own transaction. An effect that fails after Record stays counted, which `EmailVerification.Create` already requires for its limit of 3 in 10 minutes ("counting those that failed for another reason"). `Create` records for the User first and for the address second, so a User whose limit is used up cannot use up the limit of an address. A search that a follow starts is recorded in `SearchNewConcerts`, after the checks that may skip it, because an Artist an Organizer represents never gets a ConcertSearch and every follow of it would count. A discovery that tracking starts is recorded once per artist, in a step of its own between the one that finds the series and the one that calls `SearchPublishedSales`. Only the last of these is tried up to 3 times, so the tries count as one; the cost of failed calls is part of the ¥2.3 in decision 4. That is the safe side: a failed search or payment may have cost money too.
+### 2. Where the limits are checked
+
+`EmailVerification.Create` asks the limits per User first and the limit per address last, so a User whose limit is used up cannot use up the limit of an address. `SearchNewConcerts` counts after the checks that may skip the search, because an Artist an Organizer represents is never searched.
 
 ### 3. The numbers
 
 | What | Limit | Basis |
 |---|---|---|
-| VerificationEmail per address | 3 in 60 minutes | the same as passkey recovery has |
-| VerificationEmail per User | 3 in 10 minutes, 10 in 24 hours | the first exists; the second is an estimate: three full tries of the first |
-| Daily concert run | 40 searches | measured: decision 4 |
-| Daily ticket sale run | 10 searches | measured: at most 2 a day so far; a series is searched every 10 days, so 10 a day serve 100 artists with tracked concerts |
-| SearchStartedByFan, whole product | 600 in 30 days | what the monthly budget leaves: decision 4 |
-| ArtistRegistration, whole product | 1,500 in 60 minutes | the look-ups start one per second and an artist needs two, so 1,800 artists an hour is the most they work off; six times the busiest hour |
-| PaymentAttempt per User | 20 in 24 hours | an estimate: ten lottery entries and as many repeated ones |
+| Verification emails per address | 3 in 60 minutes | the same as passkey recovery has |
+| Verification emails per User | 3 in 10 minutes, 10 in 24 hours | the first exists; the second is an estimate: three full tries of the first |
+| Daily concert run | 40 artists | measured: decision 4 |
+| Searches on a follow | none once 70 artists were searched in 24 hours | what the monthly budget allows a day: decision 4 |
+| New artists, whole product | none once 1,500 were registered in 60 minutes | the look-ups start one per second and an artist needs two, so 1,800 artists an hour is the most they work off; six times the busiest hour |
 | Requests per signed-in fan | 10 a second, burst 100 | measured: 7 times the busiest 10 seconds of a person; the merge at sign-up sends 60 calls at once |
 | PushSubscription per User | 10 | measured: 3 times the most a User has |
 | Request, notice from Stripe | 256 KiB, 1 MiB | far above the longest text of 2,048 characters; the largest notice is measured in task 2.1 |
 | Name search | 100 characters | measured: twice the longest artist name |
 
-The estimates have no measurement, because the product has no ordinary users yet. Every number is configuration, and the first weeks after the launch are looked at (task 3.6).
+The estimates have no measurement, because the product has no ordinary users yet. Every number is configuration, and the first weeks after the launch are looked at (task 3.5).
 
 ### 4. Searches: the interval decides how many are needed
 
@@ -85,29 +87,29 @@ The production average of 20 a day confirms it, and a simulation of the daily ru
 | 1,000 | 137 | 17 days | ¥17,000 |
 | 2,000 | 275 | 42 days | ¥44,000 |
 
-**The budget.** 40 + 10 searches a day are 1,500 in 30 days, and fans' actions add at most 600: 2,100 searches, about ¥4,800 of the ¥5,500 and 4,200 of the 5,000 free queries ("5,000 free search queries per month ... then $14 per 1,000", ai.google.dev, Grounding with Google Search, Pricing). One day has at most 650 searches, below the "default daily cap of 1,500 grounded API requests per day" of the same page. So the monthly spending limit, which stops every search until the next month, is not reached.
+**What starts a search.** A fan cannot ask for a search. Two things start one: the daily run over the followed artists, and the first follow of an artist nobody followed before, so that a new fan sees concerts at once instead of the next evening. The first follow happens once per artist, whoever follows it later.
 
-**Why fans' searches are counted over 30 days.** Each artist has one follower in 141 of 173 cases, so a new fan with 25 follows needs up to 25 searches. A limit of 20 a day would be used up by the first new fan of a day. New fans come in bursts, and the money is counted by the month. One account can follow 50 new artists a day, so it needs 12 days to use up the 600. New artists then wait for the daily run.
+**Why a follow needs a limit.** A fan can follow 50 new artists a day (an existing limit). Two accounts that follow 50 artists nobody followed before and drop them again, day after day, cost about ¥230 a day on top of the daily run and use up the monthly budget of ¥5,500 in about 20 days. Then every search stops until the next month, for every fan.
+
+**The budget.** ¥5,500 a month at ¥2.3 a search are about 80 searches a day. 70 in 24 hours leave a margin: 2,100 in 30 days, about ¥4,800 and 4,200 of the 5,000 free queries ("5,000 free search queries per month ... then $14 per 1,000", ai.google.dev, Grounding with Google Search, Pricing). Of the 70, the daily run takes at most 40 (21 today), so at least 30 new artists a day are searched at once (49 today). The others wait for a daily run. The daily run itself ignores the 70, so follows can never stop it.
 
 **The order.** The run sorts by the time since when an artist is due. Under load every artist then waits the same number of days longer, an active artist is still searched sooner than a quiet one, and nobody can push others back by following new artists. Taking never-searched artists first would let 40 new follows a day stop every other search. `FollowRepository.ListAll` also returns the time of the oldest present follow, and the new `ConcertSearchRepository.ListByArtists` reads the searches at once. The time since when a search is due is a pure function of ConcertSearch beside `IsFresh`, and `SearchNewConcerts` decides by it whether to skip, so the order and the skip cannot disagree. `SearchNewConcerts` tells its caller whether it started a search.
-
-Ticket sale searches are few, so their run only shuffles the artists. Sorting them would need a second time in the database, because a failed search is not recorded and a failing artist would stay first every day.
 
 The log line of the daily run shows how many artists are left and how long the first has been due. When artists are left for a week, the owner decides between a higher budget and longer intervals. `measure-official-page-change-detection` examines how to search less often for the same result.
 
 Retries of one search for a busy service are not counted: a refused call costs nothing. A call that times out may be billed; 769 calls failed in the measured period, and the ¥2.3 above already holds their cost.
 
-### 5. Payments
+### 5. No limit on starting payments
 
-`AuthorizeCard` (three) and `Subscribe` record a PaymentAttempt after all other checks and before they call Stripe. This stops an account that starts payment after payment.
+Many calls to Stripe cost nothing and harm no other fan. Stripe limits an account to 100 requests a second in live mode (docs.stripe.com/rate-limits), which the limit per signed-in fan keeps far away, and it protects against the trying of stolen cards itself: the Payment Element has "many automated and manual controls in place to mitigate card testing, including rate limiters, AI models, CAPTCHA triggers, ongoing reviews, and so on" (docs.stripe.com/disputes/prevention/card-testing). So this change counts neither payments nor declined cards.
 
-It does not count the cards that are tried on one payment. The fan app uses Stripe's Payment Element, for which Stripe has "many automated and manual controls in place to mitigate card testing, including rate limiters, AI models, CAPTCHA triggers, ongoing reviews, and so on" (docs.stripe.com/disputes/prevention/card-testing). Counting declined cards ourselves would need another webhook event, a workflow and a way to end a pending subscription, to repeat what Stripe does with more information than we have.
-
-Alternatives: our own CAPTCHA (Stripe shows one when it suspects a payment); Radar rules on velocity (a paid plan, and outside the code).
+What does harm others is a database connection that waits for Stripe: decision 6.
 
 ### 6. Subscribe without a lock during the call
 
-`Subscribe` checks the fan and the plan, then starts the workflow `start-follow-plan`, ordered by User id (`InOrderOf`), and waits for it as `SetTier` does (`awaitForCaller`). The workflow creates or reuses the customer, stores its id, sets the email and starts the subscription. It returns the subscription's id, not the payment secret, because results of workflows are stored; `Subscribe` then reads the secret from Stripe.
+`Subscribe` calls Stripe while it holds the lock on the fan's row, and each further call of the same fan waits for that lock. Every one of them holds one of the 10 database connections of the instance, so one fan who sends 10 calls at once takes all of them for as long as Stripe needs to answer, and the app answers nobody else.
+
+Instead, `Subscribe` checks the fan and the plan, then starts the workflow `start-follow-plan`, ordered by User id (`InOrderOf`), and waits for it as `SetTier` does (`awaitForCaller`). The workflow creates or reuses the customer, stores its id, sets the email and starts the subscription. It returns the subscription's id, not the payment secret, because results of workflows are stored; `Subscribe` then reads the secret from Stripe.
 
 The step of `ApplyEmailChange` that sets the customer's email goes into the same order of the same User, so the later email wins without a database lock. The implementation first lists every transaction in `internal/usecase` whose body calls an external port, and treats each the same way; reading the code found these two.
 
@@ -125,15 +127,15 @@ Alternative: a second, lower limit for calls that change something. It would nee
 
 | Protection | Without it | What it adds |
 |---|---|---|
-| Emails, searches, payment starts | the email service suspends the account, the searches stop for a month, the payment provider rates the account as risky: each hits every fan | one table and one operation, which also replace three limiters in memory |
-| Order of the daily run | an artist is not searched for weeks when others push in | one sort |
-| New artists | the look-ups fall behind by hours | one more call of the same operation |
+| Emails | the email service suspends the account, and nobody can verify an address | two more limits of an existing kind |
+| Searches | the searches stop for a month for every fan | one sort and one count |
+| New artists | the look-ups fall behind by hours | one count |
 | Requests per fan | one account slows the database for all | two numbers |
 | Push addresses | the backend sends requests to an address a caller chose | one function that exists in two places today |
 | Sizes | a few large requests use up the memory | one setting per server and a length per field |
-| No lock during a call | a slow payment provider blocks the fan API, whose pool has 10 connections | one workflow, built like the one of `SetTier` |
+| No lock during a call | one fan, or a slow payment provider, blocks the fan API, whose pool has 10 connections | one workflow, built like the one of `SetTier`; an exception in the rules of the backend goes away |
 
-Left out because they add more than they protect: counting declined cards, a second limit for changes, and a try time for ticket sale searches.
+Left out because they add more than they protect: an entity that counts effects, a limit on payments, counting declined cards, and a second limit for calls that change something.
 
 ### 9. Push addresses
 
@@ -152,16 +154,16 @@ The eleventh subscription: `Create` locks the User's row, upserts, and deletes a
 
 ## Risks / Trade-offs
 
-- [A limit for the whole product can be used up by one caller, and then others wait] → It only delays: a search waits for a daily run, for up to 30 days, and a new artist for the next hour. The admin is told, and the edge limit per address stops a single source.
-- [One account tries many stolen cards on one payment] → Left to Stripe's own protection (decision 5). Stripe's dashboard shows blocked payments.
+- [A limit for the whole product can be used up by one caller, and then others wait] → It only delays: a search waits for a daily run, and a new artist for the next hour. The admin is told, and the edge limit per address stops a single source.
+- [One account tries many stolen cards] → Left to Stripe's own protection (decision 5). Stripe's dashboard shows blocked payments.
 - [Several people behind one address] → No new limit counts per client address.
-- [The estimates are wrong] → Every number is configuration. The access log shows each refusal, and the first weeks after the launch are looked at (task 3.6).
+- [The estimates are wrong] → Every number is configuration. The access log shows each refusal, and the first weeks after the launch are looked at (task 3.5).
 - [A browser with another push service, such as a fork of Chrome] → It cannot get notifications. The first task lists the hosts in use.
 
 ## Migration Plan
 
 1. Proto Release with the maximum lengths. Old clients keep working.
-2. Backend migration: the new table. It applies on merge, before the release uses it.
-3. Backend release. From then on no subscription with another host can be stored. Those stored before, if task 2.1 finds any, are deleted by a second migration, merged after the rollout (task 3.5).
+2. Backend migration: the database function that starts the new workflow, and its grants. It applies on merge, before the release uses it.
+3. Backend release. From then on no subscription with another host can be stored. Those stored before, if task 2.1 finds any, are deleted by a second migration, merged after the rollout (task 3.4).
 
-Rollback: the previous backend version ignores the table. Workflows of the new names that are still running need the version that knows them, as in every release.
+Rollback: the previous backend version does not use the function. Workflows of the new names that are still running need the version that knows them, as in every release.
