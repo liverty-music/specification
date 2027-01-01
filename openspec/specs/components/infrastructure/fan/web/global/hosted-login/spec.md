@@ -336,7 +336,7 @@ The load balancer SHALL write a log entry for every request to a sign-in server,
 
 ### Requirement: A passkey sign-in keeps the passkey's name current
 
-After a fan signed in with a passkey, the hosted login SHALL give the browser the current sign-in name of that identity, so the device's password manager shows it on the fan's passkeys. Where the browser or the password manager does not support this, the sign-in SHALL go on as before, without an error.
+After a fan signed in with a passkey, the hosted login SHALL give the browser the current sign-in name of that identity and an empty display name, so the device's password manager shows the sign-in name alone on the fan's passkeys. Where the browser or the password manager does not support this, the sign-in SHALL go on as before, without an error.
 
 #### Scenario: Name after a change
 
@@ -347,6 +347,11 @@ After a fan signed in with a passkey, the hosted login SHALL give the browser th
 
 - **WHEN** the browser cannot rename passkeys
 - **THEN** the fan signs in and returns to the app as usual
+
+#### Scenario: Passkey from before
+
+- **WHEN** a fan whose passkey still has a second name from an earlier sign-up signs in with it in a browser that supports it
+- **THEN** the passkey has no second name any more
 
 ### Requirement: Only the hosted login may use its passkeys
 
@@ -425,7 +430,7 @@ The sign-up code SHALL have 6 characters, capital letters and digits. It SHALL w
 
 ### Requirement: An unfinished sign-up goes on with the same address
 
-Typing an address to sign up whose identity has no passkey and no password SHALL go on with that identity in the language of this sign-up: a new code is sent and the code screen opens, on any device and whoever typed the address first. An address whose identity can already sign in SHALL be refused as before, and no code SHALL be sent to it.
+Typing an address to sign up whose identity has no passkey and no password SHALL go on with that identity in the language of this sign-up: a new code is sent and the code screen opens, on any device and whoever typed the address first. A name the identity still holds from an earlier sign-up SHALL be removed. An address whose identity can already sign in SHALL be refused as before, and no code SHALL be sent to it.
 
 #### Scenario: Left before the code
 
@@ -441,6 +446,11 @@ Typing an address to sign up whose identity has no passkey and no password SHALL
 
 - **WHEN** a stranger typed `fan@example.com` by mistake and left, and the person it belongs to signs up with it
 - **THEN** that person gets the code and the account, and the stranger's browser cannot register a passkey for it
+
+#### Scenario: Name from an earlier sign-up
+
+- **WHEN** a sign-up for `fan@example.com` was left when the page still asked for a name, with `山田 花子` typed, and somebody signs up with that address now
+- **THEN** the identity no longer holds `山田 花子`
 
 #### Scenario: Address already in use
 
@@ -518,3 +528,39 @@ The button of the sign-up email SHALL open the code screen with the code filled 
 
 - **WHEN** a mail scanner opens every link of the email
 - **THEN** the address is not confirmed and the code still works
+
+### Requirement: Sign-up asks for the email address only
+
+The hosted login's sign-up page SHALL ask for the email address and for no name. The identity it creates SHALL hold no name the person gave.
+
+#### Scenario: One field
+- **WHEN** a person opens the sign-up page from the fan app
+- **THEN** the page has one field, the email address, and no field for a first name, a last name or any other name
+
+#### Scenario: Identity without a name
+- **WHEN** the person enters `fan@example.com` and continues
+- **THEN** their identity is created with no name of theirs, and the sign-up goes on with the code sent to that address
+
+#### Scenario: Account named by its email
+- **WHEN** the fan who signed up with `fan@example.com` sees their account on a page of the hosted login, such as the account list
+- **THEN** the account is named `fan@example.com`, and no other name is shown for it
+
+### Requirement: A passkey carries the email and no second name
+
+A passkey registered at the hosted login SHALL be given the person's sign-in name as its name and an empty display name, whether it is registered at sign-up, added later or registered from a recovery link.
+
+#### Scenario: Passkey of a new fan
+- **WHEN** `fan@example.com` registers a passkey at sign-up
+- **THEN** the passkey's name is `fan@example.com` and its display name is empty
+
+#### Scenario: Fan with a display name
+- **WHEN** a fan whose display name is `りん` adds a passkey
+- **THEN** the passkey does not contain `りん`
+
+### Requirement: The sign-in field asks for the email address
+
+The hosted login's sign-in screen SHALL label its one input as the email address, in Japanese and in English.
+
+#### Scenario: Sign-in field asks for the email address
+- **WHEN** a fan opens the sign-in screen from the fan app
+- **THEN** the input is labelled メールアドレス in Japanese and Email in English, and no page text calls it a login name

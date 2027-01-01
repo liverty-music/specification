@@ -2,7 +2,7 @@
 
 ## Purpose
 
-A User is a person registered on Liverty Music, linked to exactly one identity at the identity provider; it carries the contact address, display name, preferred display language and optional home area used to personalize concert notifications and proximity. A Home is a value owned by one User: the geographic area where the user regularly attends live events without considering it a trip (遠征).
+A User is a person registered on Liverty Music, linked to exactly one identity at the identity provider; it carries the contact address, the optional display name shown on the images the User shares, and the preferred display language and optional home area used to personalize concert notifications and proximity. A Home is a value owned by one User: the geographic area where the user regularly attends live events without considering it a trip (遠征).
 
 User
 
@@ -12,7 +12,7 @@ User
 | provider user ID | the identity provider's ID for the User | required; non-empty; no two Users share it |
 | email | primary contact and account address | required; an email address of at most 165 characters; no two Users share it, letter case ignored |
 | email verified | whether the User confirmed the email with a code sent to it | required; true or false; set from the sign-up when the User is created, true after EmailVerification.Confirm |
-| name | display name taken from the identity provider | required; may be empty text |
+| display name | the public name the User chose, shown on shared images | optional; absent until the User chooses one; rule in "Display name" |
 | preferred language | display language for the UI and notifications | required; exactly two lowercase letters (ISO 639-1, e.g. `ja`, `en`); given when the User is created |
 | time zone | the time zone in which the User's notifications show times | optional; an IANA time zone name (e.g. `Asia/Tokyo`); absent or unknown means Asia/Tokyo |
 | home | the user's home area | optional; absent until the user selects an area |
@@ -55,7 +55,7 @@ erDiagram
 
 ### Requirement: A new User gets a fresh identifier
 
-A new User SHALL receive a fresh id when it is created, distinct from every other User's id, and SHALL keep the provider user ID, email, name and preferred language it was created with.
+A new User SHALL receive a fresh id when it is created, distinct from every other User's id, and SHALL keep the provider user ID, email and preferred language it was created with, and the display name when it was created with one.
 
 #### Scenario: New User
 
@@ -177,3 +177,43 @@ A new User's email SHALL be verified when the person typed the code emailed to t
 
 - **WHEN** a User's email is not verified and the identity provider reports the address as verified after the User was created
 - **THEN** the User's email is still not verified
+
+### Requirement: Display name
+
+A User's display name, when present, SHALL be 1 to 20 characters, counted as Unicode code points. Its first character SHALL be a letter, a number, a punctuation mark, a symbol or not yet assigned in Unicode, and its last SHALL NOT be white space. It SHALL contain no control character, no line or paragraph separator, no character that changes the writing direction and no blank letter or symbol (U+115F, U+1160, U+2800, U+3164, U+FFA0). Two Users MAY have the same display name.
+
+#### Scenario: Japanese name with an emoji
+- **WHEN** a display name is `りん🎸`, `miku❤️` or `ライブ 大好き`
+- **THEN** it is valid
+
+#### Scenario: Emoji newer than the server
+- **WHEN** a display name is one emoji that the server's version of Unicode does not have yet
+- **THEN** it is valid
+
+#### Scenario: Too long
+- **WHEN** a display name has 21 characters
+- **THEN** it is invalid
+
+#### Scenario: White space at an end
+- **WHEN** a display name is ` りん`, `りん ` or a single full-width space
+- **THEN** it is invalid
+
+#### Scenario: Line break or direction change
+- **WHEN** a display name contains a line break or U+202E
+- **THEN** it is invalid
+
+#### Scenario: Invisible characters only
+- **WHEN** a display name consists of U+200D alone or of U+3164 alone
+- **THEN** it is invalid
+
+#### Scenario: Same name as another User
+- **WHEN** two Users both have the display name `りん`
+- **THEN** both are valid
+
+### Requirement: A display name comes only from the User
+
+A User SHALL have a display name only when the User chose one. It SHALL NOT be derived from the User's full name, email address or anything the identity provider holds; a User who chose none has none.
+
+#### Scenario: Never chosen
+- **WHEN** a User has the full name 山田 花子 and the email `hanako@example.com` and never chose a display name
+- **THEN** the User has no display name

@@ -8,7 +8,7 @@ Registers the signed-in person as a User, or returns their existing User when th
 
 ### Requirement: Input is checked before anything is stored
 
-Create SHALL take a new User's provider user ID, email, name and preferred language and, optionally, a Home. It SHALL fail with InvalidArgument and store nothing when the Home is invalid or when the preferred language is missing or not valid, in the terms of the User entity.
+Create SHALL take a new User's provider user ID, email and preferred language and, optionally, a Home and a display name. It SHALL fail with InvalidArgument and store nothing when the Home or the display name is invalid or when the preferred language is missing or not valid, in the terms of the User entity.
 
 #### Scenario: Invalid home
 
@@ -25,9 +25,14 @@ Create SHALL take a new User's provider user ID, email, name and preferred langu
 - **WHEN** Create is called without a preferred language
 - **THEN** it fails with InvalidArgument and no User is stored
 
+#### Scenario: Invalid display name
+
+- **WHEN** Create is called with a display name of 21 characters
+- **THEN** it fails with InvalidArgument and no User is stored
+
 ### Requirement: A registered identity gets its existing user back
 
-When User.Create fails with AlreadyExists, Create SHALL look the identity up with User.GetByProviderUserID. When a User is found, Create SHALL return that User unchanged: its email, name, home and preferred language are not overwritten by the new values. When no User has the provider user ID, the email belongs to another identity and Create SHALL fail with AlreadyExists. When the lookup fails for any other reason, Create SHALL fail with the lookup's error.
+When User.Create fails with AlreadyExists, Create SHALL look the identity up with User.GetByProviderUserID. When a User is found, Create SHALL return that User unchanged: its email, display name, home and preferred language are not overwritten by the new values, nor filled in when absent. When no User has the provider user ID, the email belongs to another identity and Create SHALL fail with AlreadyExists. When the lookup fails for any other reason, Create SHALL fail with the lookup's error.
 
 #### Scenario: Same identity again
 
@@ -43,6 +48,11 @@ When User.Create fails with AlreadyExists, Create SHALL look the identity up wit
 
 - **WHEN** User.Create fails with AlreadyExists and the following User.GetByProviderUserID fails with Unavailable
 - **THEN** Create fails with Unavailable
+
+#### Scenario: Display name given for an existing User
+
+- **WHEN** Create is called with the display name `りん` for an identity whose User has none
+- **THEN** it returns the stored User without a display name
 
 ### Requirement: A new identity is registered with its language
 
