@@ -16,8 +16,8 @@ Current code (frontend `9d781ae`):
 
 ## Decisions
 
-### 会員証 is not promised
-The prototype's sign-up ticket reads 「会員証をつくろう！」. No membership card, number or screen exists. The hook is 「このパス／誰のもの？」 and the body 「メールアドレスと Passkey で、かんたんに登録できるよ！プッシュ通知も受け取れるよ」; the MEMBER pass drawing stays. Alternative (owner's call): define a membership card as its own entity and screen, which adds a `components/entity` spec, a screen and possibly a proto field to this change.
+### 会員証 stays as written
+The owner keeps the prototype's sign-up copy (2027-01-01): 「会員証をつくろう！」 is intentional wording for creating an account. No membership card entity, number or screen is added.
 
 ### ポスター, not フライヤー
 The same image is 「ポスター」 (`lineupShare.poster`) in the app, so the ticket uses it.
@@ -56,7 +56,7 @@ The ticket component and its drawings are imported lazily; Dela Gothic One is re
 | Quest | hook | text | button | done |
 |---|---|---|---|---|
 | follow | Follow / your / artists! | Follow them and turn alerts on, and we'll tell you about new shows | Find artists | Now find a show to go to! |
-| sign-up | Whose pass / is this? | Sign up in no time with your email and a passkey! You can get push alerts too | Sign Up | Next, put it on your home screen |
+| sign-up | Get your / member pass! | Make your member pass in no time with your email and a passkey! You can get push alerts too | Sign Up | Next, put it on your home screen |
 | install | Put it on / your home screen | Open your timetable any time. Push alerts too! | Install | Next, try push alerts! |
 | push | New shows / by push | We'll tell you when the artists you follow announce a show! | Turn on alerts | Now just wait for the news |
 | journey | Which show / are you after? | See where each show's ticket stands, from applying to paying. | Pick a show | You won't miss it now! |
