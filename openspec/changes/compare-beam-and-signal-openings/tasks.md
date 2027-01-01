@@ -32,5 +32,5 @@
 
 ## 6. specification: after the release
 
-- [ ] 6.1 Move `welcome.film.selected` to "Removed events" and mark `welcome.opening.viewed` and `welcome.sound.played` `active` in `docs/analytics/event-catalog.md`, after 4.1 saw PostHog receive both; verify that the rows are on `main`
+- [x] 6.1 Move `welcome.film.selected` to "Removed events" and mark `welcome.opening.viewed` and `welcome.sound.played` `active` in `docs/analytics/event-catalog.md`, after 4.1 saw PostHog receive both; verify that the rows are on `main`
 - [ ] 6.2 (owner) Open `https://liverty-music.app/welcome?film=beam` and `?film=signal` on a PC and on Android, turn the sound on and approve both films with their sounds; verify that the approval is recorded in design.md
