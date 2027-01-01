@@ -11,6 +11,7 @@ User
 | id | the user's platform identifier | required; assigned when the User is created and never changes |
 | provider user ID | the identity provider's ID for the User | required; non-empty; no two Users share it |
 | email | primary contact and account address | required; an email address of at most 165 characters; no two Users share it, letter case ignored |
+| email verified | whether the User confirmed the email with a code sent to it | required; true or false; set from the sign-up when the User is created, true after EmailVerification.Confirm |
 | name | display name taken from the identity provider | required; may be empty text |
 | preferred language | display language for the UI and notifications | required; exactly two lowercase letters (ISO 639-1, e.g. `ja`, `en`); given when the User is created |
 | time zone | the time zone in which the User's notifications show times | optional; an IANA time zone name (e.g. `Asia/Tokyo`); absent or unknown means Asia/Tokyo |
@@ -33,10 +34,12 @@ Events announced about it:
 |-------|--------------|---------|
 | User.Created | User.Create | the User's id, provider user ID and email address |
 | User.SignedIn | User.RecordLogin | the User with its new last login time |
+| User.EmailChanged | EmailVerification.Confirm | the User's id, the previous email and whether that one was verified |
 
 ```mermaid
 erDiagram
   User ||--o| Home : "lives in"
+  User ||--o| EmailVerification : "confirms an address with"
   User ||--o{ Follow : "follows artists through"
   User ||--o{ TicketJourney : "tracks events through"
   User ||--o{ PushSubscription : "receives push on"
@@ -155,3 +158,22 @@ A Home's reference point, the home area's centroid from which NEARBY distances a
 
 - **WHEN** the reference point of the Area `KR-11` changes after a User set a Home of `KR-11`
 - **THEN** that User's Home has the new reference point
+
+### Requirement: A User's email is verified only by a code sent to it
+
+A new User's email SHALL be verified when the person typed the code emailed to that address during sign-up, and SHALL NOT be verified otherwise. An email that is not verified SHALL become verified only when the User confirms it with the code of an EmailVerification (EmailVerification.Confirm). A verified email SHALL stay verified until the User's email changes.
+
+#### Scenario: New User
+
+- **WHEN** a User is created for a person who typed the code during sign-up
+- **THEN** its email is verified
+
+#### Scenario: New User without the code
+
+- **WHEN** a User is created for an identity whose address nobody confirmed
+- **THEN** its email is not verified
+
+#### Scenario: Address verified at the identity provider later
+
+- **WHEN** a User's email is not verified and the identity provider reports the address as verified after the User was created
+- **THEN** the User's email is still not verified

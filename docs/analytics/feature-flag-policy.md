@@ -1,6 +1,6 @@
 # Feature Flag Operational Policy
 
-This document defines the operational policy for PostHog feature flags as implemented by the OpenSpec capability `feature-flag-management`. Every PostHog feature flag created against the Liverty Music project MUST follow this policy.
+This document is the operational policy for PostHog feature flags. Every PostHog feature flag created against the Liverty Music project MUST follow this policy.
 
 ## When to create a flag
 
@@ -43,9 +43,20 @@ Example:
 
 ## Evaluation rules
 
-- **Significant experiments** (anything whose variant influences revenue, conversion, or per-user behaviour) MUST be evaluated only after `posthog.identify()` has completed. This defers experiment exposure to after identification, so analytics records only post-identification variant assignments; users in a treatment arm still see a deterministic, bounded control→treatment transition at the moment `identify` completes (matching the corresponding scenario in `specs/feature-flag-management/spec.md`), but variant churn for the rest of the session is eliminated.
+- **Significant experiments** (anything whose variant influences revenue, conversion, or per-user behaviour) MUST be evaluated only after `posthog.identify()` has completed, except on a screen seen before sign-in ([Experiments before sign-in](#experiments-before-sign-in)). This defers experiment exposure to after identification, so analytics records only post-identification variant assignments; users in a treatment arm still see a deterministic, bounded control→treatment transition at the moment `identify` completes, but variant churn for the rest of the session is eliminated.
 - **Release toggles, geographic gates, and emergency kill switches** MAY be evaluated against the anonymous identifier when the variant difference is harmless to bucket flips (e.g. show or hide a landing-page section).
 - **Default values are mandatory**. Every flag evaluation in frontend and backend code MUST specify a default that represents the safe, conservative behaviour. A CI check fails any evaluation lacking a default.
+
+### Experiments before sign-in
+
+A visitor who has not signed in is never identified, so an experiment on such a screen (Welcome, for example) cannot wait for `posthog.identify()`. The app assigns the variant itself, and PostHog only counts:
+
+- **Assign on the device.** The app picks the variant at random and keeps it on the device. It does not change when the visitor signs in, which is what the rule above protects against.
+- **Never read the flag.** An Experiment needs a flag, whose key and variants name the groups. The app does not evaluate it.
+- **Send the exposure event from the app**, when the visitor sees the variant, with the property `$feature/<flag key>` set to the variant. Set this event as the Experiment's exposure event. Any other event can carry PostHog's own variant under that property, so never break results down by it.
+- **A visitor who opens the screen on two devices counts as two** until they sign in on both.
+
+PostHog describes the set-up in [How to run Experiments without Feature Flags](https://posthog.com/docs/experiments/running-experiments-without-feature-flags).
 
 ### Frontend evaluation
 

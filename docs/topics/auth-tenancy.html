@@ -458,7 +458,7 @@ footer { padding: 30px 0 40px; color: var(--muted); font-size: .82rem; }
       <tbody>
         <tr><th scope="row">アプリ</th><td>fan app</td><td>organizer console (fan app とも admin console とも別のアプリ)</td><td>admin console</td></tr>
         <tr><th scope="row">Organization</th><td><code>liverty-music</code> (1 つ)</td><td>Organizer 1 社につき 1 つ。名前は short name</td><td><code>admin</code> (1 つ)</td></tr>
-        <tr><th scope="row">アカウントの作られ方</th><td>本人が hosted login で登録</td><td>管理者が Organizer を作ると、オーナーに招待メールが届く。自己登録はできない</td><td>Google Workspace のアカウント</td></tr>
+        <tr><th scope="row">アカウントの作られ方</th><td>本人が hosted login で登録 (メールに届くコードを入れてから、パスキーを作る)</td><td>管理者が Organizer を作ると、オーナーに招待メールが届く。自己登録はできない</td><td>Google Workspace のアカウント</td></tr>
         <tr><th scope="row">サインイン</th><td>メールを入力 → パスキー</td><td>メールを入力 → パスキー。Organizer が自社の IdP を連携していればそれも使える</td><td>Google Workspace の IdP 経由</td></tr>
         <tr><th scope="row">パスワード</th><td>なし (自動 E2E テスト用のファンだけ例外)</td><td>なし</td><td>Google Workspace 側 (この仕様の範囲外)</td></tr>
         <tr><th scope="row">パスキーを失ったら</th><td>確認済みメールへのリンクで自分で再登録</td><td>管理者が本人を確認し、失ったパスキーを削除してから、登録リンクを送る (画面は無く、手順書で行う)</td><td>この仕様の範囲外</td></tr>
@@ -475,9 +475,9 @@ footer { padding: 30px 0 40px; color: var(--muted); font-size: .82rem; }
   <figure>
     <p class="scroll-hint">図は横にスクロールできます。</p>
     <div class="fig" role="region" aria-label="ファンの登録シーケンス" tabindex="0">
-      <svg viewBox="0 0 1000 590" role="img" aria-labelledby="su-t su-d">
+      <svg viewBox="0 0 1000 670" role="img" aria-labelledby="su-t su-d">
         <title id="su-t">ファンの登録シーケンス</title>
-        <desc id="su-d">ファンが Sign Up を押すと fan app は PKCE で Zitadel の hosted login にリダイレクトする。ファンはメールを入れてパスキーを作る。Zitadel はパスキー追加の通知を webhook で送り、まだ User が無いので記録処理は 30 秒ごとに最大 10 分待つ。hosted login は /auth/callback に戻し、fan app は fan API の Create を呼ぶ。新しい User なら User.Created が出て確認メールが送られる。User が見つかるとパスキーが記録され、パスキー追加のメールが届く。最後にファンは始めた画面に戻る。</desc>
+        <desc id="su-d">ファンが Sign Up を押すと fan app は PKCE で Zitadel の hosted login にリダイレクトする。ファンが名前とメールを入れると、Zitadel がコードのメールを送る。コードを入れるとパスキーを作れる。Zitadel はパスキー追加の通知を webhook で送り、まだ User が無いので記録処理は 30 秒ごとに最大 10 分待つ。hosted login は /auth/callback に戻し、fan app は fan API の Create を呼ぶ。新しい User はサインインのトークンが示す確認済みの状態で保存され、User.Created が出る。User が見つかるとパスキーが記録され、パスキー追加のメールが届く。最後にファンは始めた画面に戻る。</desc>
 
         <!-- participants -->
         <g font-size="12.5" text-anchor="middle">
@@ -488,12 +488,12 @@ footer { padding: 30px 0 40px; color: var(--muted); font-size: .82rem; }
           <rect x="660" y="10" width="170" height="46" rx="6" class="box"/><text x="745" y="30" class="b">非同期の処理</text><text x="745" y="47" font-size="11" class="t-muted">イベント・ワークフロー</text>
           <rect x="860" y="10" width="130" height="46" rx="6" class="box"/><text x="925" y="38" class="b">ファンの受信箱</text>
         </g>
-        <line x1="70" y1="56" x2="70" y2="578" class="life"/>
-        <line x1="225" y1="56" x2="225" y2="578" class="life"/>
-        <line x1="395" y1="56" x2="395" y2="578" class="life"/>
-        <line x1="565" y1="56" x2="565" y2="578" class="life"/>
-        <line x1="745" y1="56" x2="745" y2="578" class="life"/>
-        <line x1="925" y1="56" x2="925" y2="578" class="life"/>
+        <line x1="70" y1="56" x2="70" y2="658" class="life"/>
+        <line x1="225" y1="56" x2="225" y2="658" class="life"/>
+        <line x1="395" y1="56" x2="395" y2="658" class="life"/>
+        <line x1="565" y1="56" x2="565" y2="658" class="life"/>
+        <line x1="745" y1="56" x2="745" y2="658" class="life"/>
+        <line x1="925" y1="56" x2="925" y2="658" class="life"/>
 
         <g font-size="12" text-anchor="middle">
           <line x1="70" y1="95" x2="223" y2="95" class="arr"/>
@@ -503,45 +503,48 @@ footer { padding: 30px 0 40px; color: var(--muted); font-size: .82rem; }
           <text x="310" y="125" class="lbl">リダイレクト (PKCE)</text>
 
           <line x1="70" y1="172" x2="393" y2="172" class="arr-fan"/>
-          <text x="300" y="165" class="lbl">名前・メール → パスキーを作成</text>
+          <text x="232" y="165" class="lbl">名前・メールを入力</text>
 
-          <line x1="395" y1="212" x2="743" y2="212" class="arr"/>
-          <text x="570" y="205" class="lbl">パスキー追加の通知 (署名つき webhook)</text>
-          <rect x="655" y="222" width="180" height="44" rx="4" class="note"/>
-          <text x="745" y="240" font-size="11">User がまだ無い → 30 秒ごと</text>
-          <text x="745" y="257" font-size="11">に探し直す (最大 10 分)</text>
+          <line x1="395" y1="212" x2="923" y2="212" class="arr"/>
+          <text x="660" y="205" class="lbl">コードのメール (24 時間)</text>
 
-          <line x1="395" y1="295" x2="227" y2="295" class="arr"/>
-          <text x="310" y="288" class="lbl">/auth/callback へ戻す</text>
+          <line x1="70" y1="252" x2="393" y2="252" class="arr-fan"/>
+          <text x="232" y="245" class="lbl">コードを入力 → パスキーを作成</text>
 
-          <line x1="225" y1="332" x2="563" y2="332" class="arr-fan"/>
-          <text x="395" y="325" class="lbl">Create (表示言語, ホーム ※任意)</text>
-          <rect x="478" y="342" width="174" height="44" rx="4" class="note"/>
-          <text x="565" y="360" font-size="11">新規 → User を保存</text>
-          <text x="565" y="377" font-size="11">登録済み → 既存のまま返す</text>
+          <line x1="395" y1="292" x2="743" y2="292" class="arr"/>
+          <text x="570" y="285" class="lbl">パスキー追加の通知 (署名つき webhook)</text>
+          <rect x="655" y="302" width="180" height="44" rx="4" class="note"/>
+          <text x="745" y="320" font-size="11">User がまだ無い → 30 秒ごと</text>
+          <text x="745" y="337" font-size="11">に探し直す (最大 10 分)</text>
 
-          <line x1="565" y1="410" x2="227" y2="410" class="arr-d"/>
-          <text x="395" y="403" class="lbl">User (端末が identity ごとに覚える)</text>
+          <line x1="395" y1="375" x2="227" y2="375" class="arr"/>
+          <text x="310" y="368" class="lbl">/auth/callback へ戻す</text>
 
-          <line x1="565" y1="445" x2="743" y2="445" class="arr"/>
-          <text x="654" y="438" class="lbl">User.Created</text>
+          <line x1="225" y1="412" x2="563" y2="412" class="arr-fan"/>
+          <text x="395" y="405" class="lbl">Create (表示言語, ホーム ※任意)</text>
+          <rect x="478" y="422" width="174" height="44" rx="4" class="note"/>
+          <text x="565" y="440" font-size="11">新規 → User を保存</text>
+          <text x="565" y="457" font-size="11">登録済み → 既存のまま返す</text>
 
-          <line x1="745" y1="480" x2="923" y2="480" class="arr"/>
-          <text x="834" y="473" class="lbl">確認メール (1 時間)</text>
+          <line x1="565" y1="490" x2="227" y2="490" class="arr-d"/>
+          <text x="395" y="483" class="lbl">User (端末が identity ごとに覚える)</text>
 
-          <line x1="745" y1="515" x2="923" y2="515" class="arr"/>
-          <text x="834" y="508" class="lbl">「パスキー追加」メール</text>
+          <line x1="565" y1="525" x2="743" y2="525" class="arr"/>
+          <text x="654" y="518" class="lbl">User.Created</text>
 
-          <line x1="225" y1="555" x2="72" y2="555" class="arr-fan"/>
-          <text x="147" y="548" class="lbl">始めた画面へ戻る</text>
+          <line x1="745" y1="565" x2="923" y2="565" class="arr"/>
+          <text x="834" y="558" class="lbl">「パスキー追加」メール</text>
+
+          <line x1="225" y1="635" x2="72" y2="635" class="arr-fan"/>
+          <text x="147" y="628" class="lbl">始めた画面へ戻る</text>
         </g>
       </svg>
     </div>
-    <figcaption>パスキーは User より先にできます。だから記録処理は User を最大 10 分待ちます。10 分たっても User が無ければ記録しません。戻る先は「始めた画面が戻り先を求めていればその画面、そうでなければ Timetable」です。</figcaption>
+    <figcaption>コードのメールは、登録の途中で Zitadel が送ります。コードは大文字と数字の 6 文字で 24 時間有効、3 回間違えると使えなくなります (送り直せます)。メールのボタンを押すと、コードが入った状態でコード画面が開きます。確認されるのは、ファンがそのまま先へ進んだときです。コードを入れるまでパスキーは作れないので、登録を終えたファンは全員、確認済みのアドレスを持ちます。途中でやめても、同じアドレスでもう一度登録すれば続きから進めます。他人が打ち間違えて使ったアドレスでも、持ち主は自分の名前で登録できます。パスキーは User より先にできるので、記録処理は User を最大 10 分待ちます。10 分たっても User が無ければ記録しません。戻る先は「始めた画面が戻り先を求めていればその画面、そうでなければ Timetable」です。</figcaption>
   </figure>
 
   <h3>User はどう決まるか</h3>
-  <p class="prose">1 つの User は Zitadel の identity 1 つ (<code>provider user ID</code>) にひも付きます。fan app は「この identity の User はこれ」と端末で覚え、サインアウトで忘れます。忘れたあとは次のサインインでまた Create を呼びます。Create がメールとして保存するのはトークンの identity のメールで、リクエストに書かれたメールは使いません。別の identity が同じメール (大文字小文字を区別しない) を使っていれば Create は <code>AlreadyExists</code> になりますが、fan app はエラーを記録するだけで、ファンはそのままアプリを使えます。</p>
+  <p class="prose">1 つの User は Zitadel の identity 1 つ (<code>provider user ID</code>) にひも付きます。fan app は「この identity の User はこれ」と端末で覚え、サインアウトで忘れます。忘れたあとは次のサインインでまた Create を呼びます。Create がメールとして保存するのはトークンの identity のメールで、リクエストに書かれたメールは使いません。そのアドレスが確認済みかどうかも、トークン (<code>email_verified</code>) だけを見て、新しい User に保存します。別の identity が同じメール (大文字小文字を区別しない) を使っていれば Create は <code>AlreadyExists</code> になりますが、fan app はエラーを記録するだけで、ファンはそのままアプリを使えます。</p>
   <p class="prose">起動のたびに、fan app はほかの個人向けリクエストより先に <code>UserUseCase.Get</code> で User を読み直します。表示言語は User の <code>preferred language</code> が勝ち、端末が覚えていた言語は捨てます。ホームが未設定なら、登録時ではなく次に Timetable か My Artists を開いたときに聞きます。</p>
 </section>
 
@@ -606,10 +609,15 @@ footer { padding: 30px 0 40px; color: var(--muted); font-size: .82rem; }
 <!-- 5 -->
 <section id="passkey" aria-labelledby="h-passkey">
   <h2 id="h-passkey">5. パスキーとメール確認と復旧 <span class="tag fan">ファン</span></h2>
-  <p class="prose">ファンのサインイン手段はパスキーだけです。だから「パスキーを全部失ったら戻れない」状態を作らないことが、この節の目的です。戻り道は確認済みのメールアドレス 1 本なので、メール確認がその前提になります。</p>
+  <p class="prose">ファンのサインイン手段はパスキーだけです。だから「パスキーを全部失ったら戻れない」状態を作らないことが、この節の目的です。戻り道は確認済みのメールアドレス 1 本なので、メール確認がその前提になります。支払いに関するメールもそのアドレスに届くので、確認していないアドレスでは支払いも始められません。</p>
 
   <h3>メール確認</h3>
-  <p class="prose">新しい User ができると、User の表示言語で確認メールが届きます。リンクは 1 時間有効で、どの端末で開いてもサインインなしで確認できます。ただしリンクを開いただけでは確認されません。画面に出る「メールアドレスを確認する」ボタンを押したときだけ確認され、メールを自動で開くセキュリティソフトが勝手に確認してしまうことを防いでいます。期限切れや使用済みのリンクは拒否され、Settings から送り直せます (1 人あたり 10 分に 3 回まで)。確認リンクの検証は、送信元ごとに 60 分 10 回、同じ User id に 60 分 5 回までです。存在しない User と間違ったコードは同じエラーになり、User がいるかどうかは分かりません。</p>
+  <p class="prose">アドレスが確認済みかどうかは、Liverty Music の User が持ちます (Zitadel の値を読むのは、User を作るときの 1 回だけです)。hosted login で登録したファンは、登録中のコードで最初から確認済みです。コードが登録の一部になる前に登録したファンは、Settings のメール欄を開き、メールに届く 6 桁のコードを入れて確認します。コードは 1 時間有効で、試せるのは 5 回まで、コードの発行は 1 人あたり 10 分に 3 回までです (「コードを再送」は 60 秒後から)。コードを入力できるのはサインインしている本人だけなので、メールを受け取っただけの人は何も確認できません。</p>
+  <p class="prose">確認していないうちは、プランへの加入、チケットの購入、抽選の応募、リセールの応募を始められず (<code>FailedPrecondition</code>)、画面は Settings へ案内します。パスキー復旧のリンクも送りません。</p>
+
+  <h3>メールアドレスの変更</h3>
+  <p class="prose">Settings のメール欄から変えられます。直近 5 分以内のサインインが必要で、新しいアドレスに届くコードを入れるまで何も変わりません。古いアドレスが確認済みなら、変更のリクエスト時と完了時に、そのアドレスへお知らせが届きます。新しいアドレスを別のアカウントが使っていても画面の見え方は同じで、そのアドレスの持ち主にはコードの無いメールが届きます。</p>
+  <p class="prose">完了すると、User のアドレスが替わり、Zitadel のメールとサインイン名、決済事業者の顧客のメールが後を追って新しいアドレスになります。サインインは切れず、パスキーもそのまま使えます。パスキーに表示される名前は、次にパスキーでサインインしたときに hosted login が新しいアドレスへ書き換えます。</p>
 
   <h3>パスキーを全部失ったとき</h3>
   <figure>
@@ -871,7 +879,7 @@ footer { padding: 30px 0 40px; color: var(--muted); font-size: .82rem; }
         <li><span class="q">ファン本人のための呼び出しは、トークンの identity から User を引く</span><span class="no">User が無い → NotFound</span></li>
         <li class="end"><span class="q">リクエストは User id を持たない</span>いつも呼び出した本人の User だけを読み書きする</li>
       </ol>
-      <p class="exc">例外:<br>公開の読み取り (Concert の <code>Get</code> と <code>ListBy…</code>、Artist の <code>ListTop</code> <code>ListSimilar</code> <code>Search</code>、TicketSale の <code>ListByEvent</code>) は、ゲストもトークンなしで呼べる。<br><code>UserService.Create</code> はトークンの identity を使うが、User はまだ無いので引かない。<br>Artist の <code>List</code> <code>Create</code> はサインインが要るが、User は引かない。<br><code>RequestPasskeyRecovery</code> と <code>VerifyEmail</code> はトークンなしで受ける (サインインできない人のため)。代わりに送信元ごとに 60 分 10 回まで。</p>
+      <p class="exc">例外:<br>公開の読み取り (Concert の <code>Get</code> と <code>ListBy…</code>、Artist の <code>ListTop</code> <code>ListSimilar</code> <code>Search</code>、TicketSale の <code>ListByEvent</code>) は、ゲストもトークンなしで呼べる。<br><code>UserService.Create</code> はトークンの identity を使うが、User はまだ無いので引かない。<br>Artist の <code>List</code> <code>Create</code> はサインインが要るが、User は引かない。<br><code>RequestPasskeyRecovery</code> はトークンなしで受ける (サインインできない人のため)。代わりに送信元ごとに 60 分 10 回まで。</p>
     </div>
     <div class="gcol org">
       <h3>organizer API</h3>
@@ -900,14 +908,13 @@ footer { padding: 30px 0 40px; color: var(--muted); font-size: .82rem; }
     <table>
       <thead><tr><th scope="col">呼び出し元</th><th scope="col">identity service に頼める操作</th></tr></thead>
       <tbody>
-        <tr><td>fan API</td><td>確認メールのコードでアドレスを確認済みにする。これ以外は拒否</td></tr>
-        <tr><td>workflow worker</td><td>確認コードの発行／パスキー登録リンクの発行／アカウントを削除中のファンの identity の削除</td></tr>
+        <tr><td>workflow worker</td><td>変更されたメールアドレスの反映 (メールとサインイン名)／パスキー登録リンクの発行／アカウントを削除中のファンの identity の削除／Organizer の Organization の検索と削除</td></tr>
         <tr><td>admin console API</td><td>Organizer の Organization の作成・Provision・停止・削除</td></tr>
-        <tr><td>それ以外 (organizer API など)</td><td>届かない</td></tr>
+        <tr><td>それ以外 (fan API、organizer API など)</td><td>届かない</td></tr>
       </tbody>
     </table>
   </div>
-  <p class="prose">Zitadel からバックエンドへの webhook は 3 つあり、どれもクラスタ内からしか受けず、署名の無いものは 401 で拒否します。1 つはサインインの通知 (<code>login-events</code>) で、対話的なサインインの時刻を User に記録します。1 つはパスキーの追加・削除の通知 (<code>passkey-events</code>) で、ファンの Organization の分だけ記録します。もう 1 つ (<code>pre-access-token</code>) はアクセストークンの発行直前に呼ばれ、メールが確認済みなら <code>email</code> クレームを足します。決済の通知 (<code>payment-events</code>) は Stripe からで、別の webhook です。</p>
+  <p class="prose">Zitadel からバックエンドへの webhook は 3 つあり、どれもクラスタ内からしか受けず、署名の無いものは 401 で拒否します。1 つはサインインの通知 (<code>login-events</code>) で、対話的なサインインの時刻を User に記録します。1 つはパスキーの追加・削除の通知 (<code>passkey-events</code>) で、ファンの Organization の分だけ記録します。もう 1 つ (<code>pre-access-token</code>) はアクセストークンの発行直前に呼ばれ、メールのある利用者には <code>email</code> と、確認済みかどうかを示す <code>email_verified</code> のクレームを足します。決済の通知 (<code>payment-events</code>) は Stripe からで、別の webhook です。</p>
 </section>
 
 <!-- 10 -->
@@ -921,9 +928,10 @@ footer { padding: 30px 0 40px; color: var(--muted); font-size: .82rem; }
         <tr><td>Organization と Organizer は同じもの</td><td>Organization は Zitadel のサインインの単位で DB に行がない。Organizer は事業者で DB にある。<code>provider organizer ID</code> でつながる</td><td>Organizer の停止で Organization も消えると思い込む。停止では identity が止まるだけで Organization は残る</td></tr>
         <tr><td>同じメールなら同じ人のアカウント</td><td>Organization が違えば別の identity・別のパスキー。どちらからも他方へは入れない</td><td>ファンのアカウントで Organizer の画面に入れる穴を作る。console が Organization を指定せずにサインインを始めると、ファンのアカウントに一致する</td></tr>
         <tr><td>URL の <code>?org=</code> や <code>?org_id=</code> で Organizer が決まる</td><td>決めるのはトークンの Organization。URL はログイン画面を選ぶ目印だけ</td><td>URL を書き換えるだけで他社のデータが見える</td></tr>
-        <tr><td>メール確認はおまけ</td><td>パスキー復旧のリンクは確認済みのアドレスにしか送らない</td><td>未確認のファンはパスキーを失うと戻れない。しかも画面は誰にでも同じ答えなので、本人は送られないことに気付けない</td></tr>
+        <tr><td>メール確認はおまけ</td><td>支払いはどれも確認済みのアドレスでしか始まらず、パスキー復旧のリンクも確認済みのアドレスにしか送らない</td><td>未確認のファンは支払いを始められず、パスキーを失うと戻れない。復旧の画面は誰にでも同じ答えなので、本人は送られないことに気付けない</td></tr>
         <tr><td>「該当なし」を知らせないのはバグ</td><td>パスキー復旧と Organizer のリンク送信は、アドレスの有無で答えも時間も変えない仕様</td><td>「このメールは未登録です」と出すと、誰が会員かを第三者に教えてしまう</td></tr>
         <tr><td>パスキーと <code>WalletPublicKey</code> は似たもの</td><td><code>WalletPublicKey</code> は入場 QR を署名する端末の鍵。1 User に 1 つで、新しい端末で登録すると置き換わる。サインインには使わない</td><td>端末を替えると古い端末の入場コードが会場で拒否されることを見落とす</td></tr>
+        <tr><td>確認済みかどうかは Zitadel を見る</td><td>見るのは Liverty Music の User。Zitadel の値は User を作るときにだけ読む</td><td>変更の直後など、Zitadel と User がずれる間に誤った判断をする</td></tr>
         <tr><td>トークンはタイマーで早めに更新するもの</td><td>起動時・前面復帰時・401 のときだけ、1 本ずつ更新する</td><td>rotation の競合で <code>RefreshTokenInvalid</code> になり、ファンが強制ログアウトされる</td></tr>
         <tr><td>パスワードを禁じるにはローカル認証を切ればよい</td><td>ローカル認証 (<code>UserLogin</code> / <code>allowUsernamePassword</code>) はパスキーのサインインも兼ねるので有効のまま。パスワードを設定するページを not-found にし、identity にパスワードを付けない</td><td>ログイン画面に入力欄が出ず、誰もサインインできなくなる</td></tr>
         <tr><td>Organizer の Organization でも、未知のメールは隠すべき</td><td>Organizer の Organization では未知のメールを「不明」と知らせる設定にしている。ファンの Organization では隠す</td><td>隠す設定にすると、メールを入力してパスキーでサインインする流れが壊れる (本番で確認済み)</td></tr>
@@ -971,20 +979,22 @@ footer { padding: 30px 0 40px; color: var(--muted); font-size: .82rem; }
         <tr><td>Organizer の属性 (short name の規則と予約語、owner email、provider organizer ID)、状態遷移、active のときだけメンバーに応える</td><td><code>components/entity/organizer/spec.md</code></td></tr>
         <tr><td>User と identity の 1 対 1、メールの一意性 (大文字小文字を区別しない、165 文字以内)</td><td><code>components/entity/user/spec.md</code>, <code>components/entity/user/create/spec.md</code></td></tr>
         <tr><td>登録は自分で選んだボタンからだけ、戻り先、Create で User を決める、サインアウトで忘れる</td><td><code>stories/sign-up-or-sign-in/spec.md</code></td></tr>
-        <tr><td>Create が既存の User を返す、AlreadyExists、確認メールの送信と再試行</td><td><code>components/usecase/user/create/spec.md</code></td></tr>
-        <tr><td>Create はメールをトークンの identity から取る、User id を持たない per-user 呼び出し、トークン不要の 2 つの呼び出し、退会の 5 分ルール</td><td><code>components/adapter/fan/api/rpc/user/spec.md</code></td></tr>
+        <tr><td>Create が既存の User を返す、AlreadyExists、確認済みの状態を引き継ぐ、メールは送らない</td><td><code>components/usecase/user/create/spec.md</code>, <code>components/adapter/fan/api/rpc/user/spec.md</code></td></tr>
+        <tr><td>Create はメールをトークンの identity から取る、User id を持たない per-user 呼び出し、トークン不要の呼び出しは <code>RequestPasskeyRecovery</code> だけ、退会の 5 分ルール</td><td><code>components/adapter/fan/api/rpc/user/spec.md</code></td></tr>
         <tr><td>起動時に User と言語を復元する、起動時のサイレントリフレッシュ</td><td><code>stories/restore-session-on-cold-start/spec.md</code></td></tr>
         <tr><td>タイマーなし、3 つの更新時点、single-flight、再送は 1 回、セッション切れの扱い、ゲストの 401</td><td><code>stories/maintain-authenticated-session/spec.md</code></td></tr>
         <tr><td>トークン寿命 30 分・30 日・90 日、パスキーのみのポリシー、パスワード設定ページの not-found、ログイン画面の言語、登録リンクと追加の条件</td><td><code>components/infrastructure/fan/web/global/hosted-login/spec.md</code></td></tr>
-        <tr><td>確認メールのリンク 1 時間、Settings から再送</td><td><code>stories/verify-email-address/spec.md</code>, <code>components/entity/user/send-verification/spec.md</code>, <code>components/entity/user/verify-email/spec.md</code></td></tr>
-        <tr><td>再送は 1 人 10 分に 3 回、確認の試行は送信元 10 回・User id 5 回 (60 分)、未知の User と誤コードを同じエラーにする</td><td><code>components/usecase/user/resend-email-verification/spec.md</code>, <code>components/usecase/user/verify-email/spec.md</code></td></tr>
+        <tr><td>登録中のコード、やり直せること、以前からのファンは Settings で確認</td><td><code>stories/verify-email-address/spec.md</code>, <code>components/infrastructure/fan/web/global/hosted-login/spec.md</code></td></tr>
+        <tr><td>6 桁のコード、1 時間・5 回、10 分に 3 回まで、60 秒後の再送</td><td><code>components/entity/email-verification/spec.md</code>, <code>components/usecase/email-verification/create/spec.md</code>, <code>components/infrastructure/fan/web/global/email-verification-sheet/spec.md</code></td></tr>
+        <tr><td>アドレスの変更、古いアドレスへのお知らせ、使用中のアドレス、Zitadel と決済事業者への反映</td><td><code>stories/change-email-address/spec.md</code>, <code>components/usecase/user/apply-email-change/spec.md</code>, <code>components/usecase/user/notify-email-change/spec.md</code></td></tr>
+        <tr><td>未確認のアドレスでは支払いを始められない</td><td><code>components/usecase/follow-plan/subscribe/spec.md</code>, <code>components/usecase/checkout/authorize-card/spec.md</code>, <code>components/usecase/lottery-entry/authorize-card/spec.md</code>, <code>components/usecase/resale-entry/authorize-card/spec.md</code></td></tr>
         <tr><td>パスキー復旧の流れ、答えを変えない、回数制限</td><td><code>stories/recover-sign-in-after-losing-passkeys/spec.md</code>, <code>components/usecase/user/request-passkey-recovery/spec.md</code>, <code>components/usecase/user/send-passkey-recovery-link/spec.md</code></td></tr>
         <tr><td>登録リンクは確認済みアドレスだけ、1 時間・1 回限り、既存パスキーは残る</td><td><code>components/entity/user/send-passkey-registration-link/spec.md</code></td></tr>
         <tr><td>パスキー管理 (別端末への追加、最後の 1 つは削除不可、変更のメール)</td><td><code>stories/manage-passkeys/spec.md</code>, <code>components/entity/user/send-passkey-change-email/spec.md</code>, <code>components/usecase/user/notify-passkey-change/spec.md</code></td></tr>
         <tr><td>Passkey は表示用の記録で正本は Zitadel、一覧は Zitadel を読まない</td><td><code>components/entity/passkey/spec.md</code>, <code>components/usecase/passkey/list/spec.md</code></td></tr>
         <tr><td>パスキー記録は User を 30 秒ごと最大 10 分待つ</td><td><code>components/usecase/passkey/record-change/spec.md</code></td></tr>
         <tr><td>passkey-events webhook (署名、クラスタ内、product org だけ、500 は再送されない)</td><td><code>components/adapter/fan/api/webhook/passkey-events/spec.md</code></td></tr>
-        <tr><td>pre-access-token webhook (確認済みメールを <code>email</code> クレームに足す、署名検証)</td><td><code>components/adapter/fan/api/webhook/pre-access-token/spec.md</code></td></tr>
+        <tr><td>pre-access-token webhook (<code>email</code> と <code>email_verified</code> クレームを足す、署名検証)</td><td><code>components/adapter/fan/api/webhook/pre-access-token/spec.md</code></td></tr>
         <tr><td>Organizer の作成手順、失敗時の扱い</td><td><code>components/usecase/organizer/create/spec.md</code>, <code>components/usecase/organizer/reconcile-provisioning/spec.md</code></td></tr>
         <tr><td>Provision の内容 (オーナー identity、identity 名、招待メール)</td><td><code>components/entity/organization/provision/spec.md</code></td></tr>
         <tr><td>招待メール 1 通、コードを URL に載せない、管理者による復旧</td><td><code>stories/bootstrap-owner-credentials-on-first-sign-in/spec.md</code></td></tr>
