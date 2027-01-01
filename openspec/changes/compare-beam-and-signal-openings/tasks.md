@@ -7,7 +7,7 @@
 
 - [x] 2.1 Synthesize the two film sounds and the two tap sounds in `src/routes/welcome/opening/sounds/`, loaded when the visitor turns the sound on (decision 5); verify with browser tests that each begins with its film, that both films are at -18 LUFS and both taps at -22 LUFS within 1, a peak below 0.93, a loss of at most 5 dB without the range below 400 Hz, and the rise at the moments of decision 5
 - [x] 2.2 Make the sounds without holding the picture (decision 5); verify by measurement, with the main thread slowed down four times, that no step takes longer than about 0.1 seconds
-- [ ] 2.3 (owner) Listen to the finished sounds beside the version chosen on 2027-01-01; verify that the approval is recorded in design.md
+- [x] 2.3 (owner) Listen to the finished sounds beside the version chosen on 2027-01-01; verify that the approval is recorded in design.md
 
 ## 3. frontend: the opening
 

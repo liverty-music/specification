@@ -76,7 +76,7 @@ The policy names an OpenSpec capability `feature-flag-management`, and the event
 
 ### 5. The sounds are synthesized in the browser
 
-Like every other sound of the app, the two sounds are made from Web Audio nodes: oscillators, noise, filters and envelopes. The owner compared them with mixes of recordings by ear, film beside film, and chose synthesis for both on 2027-01-01, knowing that files are ready sooner (table below).
+Like every other sound of the app, the two sounds are made from Web Audio nodes: oscillators, noise, filters and envelopes. The owner compared them with mixes of recordings by ear, film beside film, and chose synthesis for both on 2027-01-01, knowing that files are ready sooner (table below). The same day they heard the finished sounds beside that version and approved both for the release.
 
 - **What they follow.** Bass Cut sounds only while Signal's picture tears (from 0.06 s with LIVE, 0.44 s with LIBERTY, 1.08 to 1.90 s while the words meet, 1.92 s when LIVERTY stands) and opens as MUSIC appears. Rhodes scratches while Beam's record turns (0.03, 0.74 and 1.38 s), then plays a low note at 1.84 s as LIVERTY settles and the upper chord at 2.17 s as the light writes MUSIC.
 - **Where the values come from.** Pitches, overtones and levels were measured on the recordings the first mixes used (Freesound 236932, 401010, 117511 and 556722, all CC0 1.0). No recording is part of the app or of the repository.
