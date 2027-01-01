@@ -1,16 +1,18 @@
+# components/infrastructure/fan/web/global/display-name-sheet Specification
+
 ## Purpose
 
 The display name sheet is the bottom sheet where a guest or a signed-in fan chooses, changes or removes the display name that the images they share show. The Tier view and Settings open it.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: The sheet asks for one public name
 
-The sheet SHALL hold one field, 「表示名」 (EN "Display name"), and a save action. The field SHALL hold the current display name, or be empty when there is none; it SHALL NOT suggest the fan's full name or email address. The sheet SHALL say that the name appears on the images the fan shares, and that it need not be the real name.
+The sheet SHALL hold one field, 「ニックネーム」 (EN "Nickname") for the display name, and a save action. The field SHALL hold the current display name, or be empty when there is none; it SHALL NOT suggest the fan's full name or email address. The sheet SHALL say that the name appears on the images the fan shares.
 
 #### Scenario: No display name yet
 - **WHEN** a signed-in fan whose full name is 山田 花子 and who has no display name opens the sheet
-- **THEN** the field is empty, and the sheet says that the name appears on shared images and need not be the real name
+- **THEN** the field is empty, and the sheet says that the name appears on shared images
 
 #### Scenario: Changing it
 - **WHEN** a fan with the display name `りん` opens the sheet

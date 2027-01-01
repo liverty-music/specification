@@ -88,11 +88,16 @@ A further patch in `cloud-provisioning/zitadel-login/patches`, on top of those o
 - `register-form.tsx` shows the email field only.
 - `registerUser` takes no names. `addHumanUser` sends given name, family name and display name as the fixed value `Fan`. This is a **workaround** for Zitadel's required fields; it goes away when zitadel/zitadel#4386 is done. The identities of Organizer members already do so with `Owner` as given and family name; their display name is the user name.
 - For an identity without a credential, the patch of `require-verified-email-before-payment` writes the typed name and the language before it sends the code. It now writes the fixed value in all three name fields, and the language as before. The write stays: an identity left unfinished before this image can hold a name a stranger typed, and the copy run of decision 6 would make it the fan's full name.
+- The hosted login shows the display name on its account list, its signed-in page and the header of its other pages. It shows the sign-in name instead wherever the display name is the fixed value `Fan`, so that no account is called `Fan` (found while implementing; scenario "Account named by its email"). An identity that still holds a typed name shows it until the overwrite run of decision 6.
 - `register-passkey.tsx` sets `publicKey.user.displayName` to the empty string before `navigator.credentials.create`. This holds for every passkey made there, a fan's or an Organizer member's, because both use the same page. A member's passkey carries `<email> (<short name>)` twice today, as its name and as its second name; it loses the repetition, and the name still tells it apart from the same person's fan passkey.
 
 Where `require-verified-email-before-payment` calls `signalCurrentUserDetails`, which takes both names, it passes the display name of the identity. This change passes the empty string instead. That an empty string clears a second name was not measured; task 3.2 does it. An existing passkey keeps its second name until that call runs on its device.
 
 *Alternatives.* The email as Zitadel's display name: a copy that every email change would have to update, and the standard asks for an empty string. Asking for a display name at sign-up: one more field in the step where fans drop out, before they have anything to put the name on.
+
+*Verified on 2026-12-30* with the built image against a local Zitadel v4.23.2, in Chrome with a virtual authenticator: one field on the sign-up page, then the code screen; `Fan` in all three name fields, also for an identity left unfinished with a typed name; an empty `displayName` in the options of `navigator.credentials.create` at sign-up, when added later, from a recovery link and from a member's invitation (name `<email> (<short name>)`); a passkey sign-in with it. A passkey registered with the second name `山田 花子` had an empty one after the next passkey sign-in, so an empty string does clear it.
+
+Zitadel's default email texts greet with the display name ("こんにちは Fan さん"). No fan receives one: the sign-up email has its own text without a name, and the backend sends the passkey link and the email code itself (`ReturnCode`). The hosted login's `VerifyEmail` mail goes only to an identity whose address is unverified, which sign-up no longer leaves behind.
 
 ### 6. The names already in Zitadel move to the full name
 
@@ -142,16 +147,42 @@ Emitted by the frontend. None carries the name.
 
 ### Approval before archive
 
-**Needed, and the approval on preview counts as it**, together with the owner's sign-up check. The change alters the UI and sign-up and drops a column.
+**Needed, and the approval on preview counts as it**, together with the owner's sign-up check. The change alters the UI and sign-up and drops a column. Both are given: the owner approved v1.219.1 on preview on 2026-12-31, and on 2027-01-01 signed up a new account in production on Android without a problem.
 
 ## Risks / Trade-offs
 
 - [How Android shows a passkey whose second name is empty was not seen] → The standard and web.dev both prescribe it. The owner checks it on Android right after the login image goes live; reverting that one line of the patch restores the present look.
-- [A fan sets a legal name or an offensive one as display name] → The sheet says that it is public and need not be the real name. Only the fan's own images show it, so the fan is the one who posts it.
+- [A fan sets a legal name or an offensive one as display name] → The field is labelled a nickname, and the sheet says that it appears on shared images. Only the fan's own images show it, so the fan is the one who posts it.
 - [The login image goes live before the E2E sign-up helper is updated] → The production E2E sign-up test fails in between. The helper is the first frontend task and needs no release; no fan is affected.
 - [Every Zitadel upgrade must rebase two patches instead of one] → The build fails when a patch does not apply, and `register.test.ts` covers the fixed values.
 - [What someone typed at sign-up is not their legal name] → It is only filled in for them: every purchase shows it before use, and Settings changes it.
 - [After `name` is dropped the previous backend release cannot run] → The drop is the last step, after the fan app's promotion.
+
+## Findings from the login image rollout
+
+liverty-music/cloud-provisioning#1021 went live on 2026-12-30 (image `v4.23.2-lm.05aa304d694e`, ArgoCD `Synced Healthy`). Checked in production: the sign-up page has one text field, `email`, and the E2E password test user signs in. A passkey sign-up and sign-in were not run in production; task 4.2 does it on Android.
+
+### Scenarios covered inside the login image
+
+The archive gate does not see the tests inside the login image patches.
+
+@spec-manual components/infrastructure/fan/web/global/hosted-login "Sign-in field asks for the email address" -- unit test in `zitadel-login/patches/0009` (`username-form-label.test.tsx`), run by the image build, and the production sign-in screen (task 3.5)
+@spec-manual components/infrastructure/organizer/web/global/hosted-login "Member's sign-in field asks for the email address" -- unit test in `zitadel-login/patches/0009` (`username-form-label.test.tsx`), run by the image build, and the production sign-in screen (task 3.5)
+@spec-manual components/infrastructure/fan/web/global/hosted-login "Identity without a name" -- unit test in `zitadel-login/patches/0005` (`register.test.ts`), run by the image build, and the container run of 2026-12-30 (decision 5)
+@spec-manual components/infrastructure/fan/web/global/hosted-login "Account named by its email" -- unit test in `zitadel-login/patches/0005` (`user-avatar.test.tsx`), run by the image build, and the account list and signed-in page in the container run of 2026-12-30 (decision 5)
+@spec-manual components/infrastructure/fan/web/global/hosted-login "Fan with a display name" -- unit test in `zitadel-login/patches/0005` (`register-passkey.test.tsx`), run by the image build: the passkey gets an empty second name whatever the identity holds
+@spec-manual components/infrastructure/fan/web/global/hosted-login "Choosing a credential to set up offers no password" -- unit tests in `zitadel-login/patches/0001`, run by the image build; unchanged by this change
+@spec-manual components/infrastructure/fan/web/global/hosted-login "Password sent to the hosted login without its pages" -- unit tests in `zitadel-login/patches/0001`, run by the image build; unchanged by this change
+@spec-manual components/infrastructure/fan/web/global/hosted-login "Name after a change" -- unit test in `zitadel-login/patches/0005` (`login-passkey.test.tsx`), run by the image build
+@spec-manual components/infrastructure/fan/web/global/hosted-login "Browser without support" -- unit tests in `zitadel-login/patches/0002` (`login-passkey.test.tsx`), run by the image build
+@spec-manual components/infrastructure/fan/web/global/hosted-login "Passkey from before" -- unit test in `zitadel-login/patches/0005` (`login-passkey.test.tsx`), run by the image build, and the container run of 2026-12-30 (decision 5)
+@spec-manual components/infrastructure/fan/web/global/hosted-login "Left before the code" -- unit test in `zitadel-login/patches/0003` (`register.test.ts`), run by the image build
+@spec-manual components/infrastructure/fan/web/global/hosted-login "Left after the code" -- unit test in `zitadel-login/patches/0003` (`register.test.ts`), run by the image build
+@spec-manual components/infrastructure/fan/web/global/hosted-login "Somebody else typed the address first" -- unit tests in `zitadel-login/patches/0003` (`register.test.ts`, `verify/page.test.tsx`), run by the image build
+@spec-manual components/infrastructure/fan/web/global/hosted-login "Name from an earlier sign-up" -- unit test in `zitadel-login/patches/0005` (`register.test.ts`), run by the image build, and the container run of 2026-12-30 (decision 5)
+@spec-manual components/infrastructure/fan/web/global/hosted-login "Address already in use" -- unit tests in `zitadel-login/patches/0003` (`register.test.ts`), run by the image build
+@spec-manual components/infrastructure/organizer/web/global/hosted-login "Owner sets up a passkey from the invitation" -- unit test in `zitadel-login/patches/0005` (`register-passkey.test.tsx`), run by the image build, and the container run of 2026-12-30 (decision 5)
+@spec-manual components/infrastructure/organizer/web/global/hosted-login "Fan and owner with the same email" -- unit test in `zitadel-login/patches/0005` (`register-passkey.test.tsx`), run by the image build
 
 ## Migration Plan
 
@@ -167,3 +198,32 @@ This change does not wait for the archive of `require-verified-email-before-paym
 | MODIFIED requirements, this archive | its archive | they are rewritten from the main spec |
 
 Rollback: until the second migration every release can go back to the previous one. A display name already stored is then not shown and not lost.
+
+## Findings from the backend release
+
+v1.211.0 was released on 2026-12-30 and applied migration `20261230055559_add_user_display_name`. Read-only in production after the rollout: all backend workloads run v1.211.0, `users.display_name` exists, `fan_api` may update it, and none of the 11 Users has a `name` or a display name.
+
+No announcement had been recorded since the release, and no User had a display name, so task 2.5's check that an announcement holds no display name could not be made. The encoder and repository tests cover it; task 5.4 repeats it in production, after the preview has given some User a display name.
+
+## Findings from the copy run
+
+The copy run of task 5.2 ran in production on 2026-12-30, after task 3.4 and before the fan app promotion (nothing in it depends on the fan app).
+
+| | Count |
+|---|---|
+| Identities listed | 11 |
+| User already had a full name, kept (md5 of each unchanged) | 3 |
+| Full name copied | 8 |
+| Unusable typed name, already `Fan`, or without a User | 0 |
+
+After the run all 11 Users have a full name, none is `Fan Fan`, and a second dry run copies nothing. The overwrite run is therefore expected to cover 11 identities. The Migration Plan places it after the fan app promotion (task 4.11), so its approval (task 5.3) is asked then.
+
+## Findings from the overwrite run
+
+The owner approved the run of task 5.3, and it ran in production on 2026-12-31. It overwrote 11 identities; a read-only check then found all three name fields `Fan` in all 11. One further identity has no User (it did not exist at the copy run) and was left as it is. The program is removed (liverty-music/backend#1217). The owner then signed in with an existing passkey (2027-01-01).
+
+## Findings from dropping users.name
+
+The migration of decision 4, step 3 applied in production on 2026-12-31 (liverty-music/backend#1215), after a read-only query showed an empty name in all 11 rows. The column is gone, every workload is ready, and none logged an error in the 10 minutes after it. The owner then saved a display name and signed in: the `USER.signed_in` announcement of that sign-in carries the email and neither the display name nor the full name.
+
+The owner also reported that the sign-in screen labels its email field with the login name label (ログイン名) instead of Email; handed to the cloud-provisioning session, cause not yet looked into.

@@ -5,7 +5,7 @@ story; read the story itself in its spec.
 
 **The spec is the source.** Each story lives in
 `openspec/specs/stories/<story>/spec.md`: its Purpose (condensed to one line
-below), an `eventmodeling` diagram of the flow (33 of the 40 have one), and
+below), an `eventmodeling` diagram of the flow (34 of the 41 have one), and
 its requirements and scenarios. The tests cite those scenarios with
 `@spec stories/<story> "<scenario>"`; the last column lists the files that do.
 
@@ -22,7 +22,7 @@ To see a fan story's screens in order, run the frontend's
 Keep this index in step: a change that adds, renames or removes a story
 updates its row. The Tests column was read from the `main` branches of
 `frontend` and `backend` on 2026-11-21; the rows added or changed since,
-on 2026-12-31.
+on 2026-12-31 or later.
 
 ## Fans: getting started
 
@@ -48,6 +48,7 @@ on 2026-12-31.
 | [find-concerts-nearby](../openspec/specs/stories/find-concerts-nearby/spec.md) | A signed-in fan finds concerts near their area in a period and follows from one. | [frontend: `find-concerts-nearby.spec.ts`](https://github.com/liverty-music/frontend/blob/main/e2e/functional/find-concerts-nearby.spec.ts) |
 | [open-a-shared-event-link](../openspec/specs/stories/open-a-shared-event-link/spec.md) | A fan opens a shared event link and lands on the event's public page. | [frontend: `open-a-shared-event-link.authenticated.spec.ts`](https://github.com/liverty-music/frontend/blob/main/e2e/prod/open-a-shared-event-link.authenticated.spec.ts)<br>[frontend: `open-a-shared-event-link.guest.spec.ts`](https://github.com/liverty-music/frontend/blob/main/e2e/prod/open-a-shared-event-link.guest.spec.ts) |
 | [recommend-liverty-music-to-a-friend](../openspec/specs/stories/recommend-liverty-music-to-a-friend/spec.md) | A fan shares the app, images or a Concert page, without being identified. | [frontend: `recommend-liverty-music-to-a-friend.guest.spec.ts`](https://github.com/liverty-music/frontend/blob/main/e2e/prod/recommend-liverty-music-to-a-friend.guest.spec.ts)<br>[frontend: `recommend-tier-list.spec.ts`](https://github.com/liverty-music/frontend/blob/main/e2e/functional/recommend-tier-list.spec.ts) |
+| [put-my-name-on-shared-images](../openspec/specs/stories/put-my-name-on-shared-images/spec.md) | A fan puts a name of their own choosing on the images they share, before or after they have an account. | [frontend: `put-my-name-on-shared-images.spec.ts`](https://github.com/liverty-music/frontend/blob/main/e2e/functional/put-my-name-on-shared-images.spec.ts) |
 
 ## Fans: notifications
 
