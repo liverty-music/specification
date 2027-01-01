@@ -110,9 +110,19 @@ What does harm others is a database connection that waits for Stripe: decision 6
 
 `Subscribe` calls Stripe while it holds the lock on the fan's row, and each further call of the same fan waits for that lock. Every one of them holds one of the 10 database connections of the instance, so one fan who sends 10 calls at once takes all of them, and that instance answers nobody else until Stripe has answered or the waiting calls give up after 5 seconds (`lock_timeout`). The fan can repeat this.
 
-Instead, `Subscribe` checks the fan and the plan, then starts the workflow `start-follow-plan`, ordered by User id (`InOrderOf`), and waits for it as `SetTier` does (`awaitForCaller`). The workflow creates or reuses the customer, stores its id, sets the email and starts the subscription. It returns the subscription's id, not the payment secret, because results of workflows are stored; `Subscribe` then reads the secret from Stripe.
+Instead, `Subscribe` checks the fan and the plan, then starts the workflow `start-follow-plan`, ordered by User id (`InOrderOf`), and waits for it as `SetTier` does (`awaitForCaller`). The workflow creates or reuses the customer, stores its id, sets the email and starts the subscription. It returns the subscription's id, not the payment secret, because results of workflows are stored; `Subscribe` then reads the secret from Stripe with `FollowPlan.GetSubscription`, which therefore also returns the secret of a first payment that can still be made (`components/entity/follow-plan/get-subscription`).
 
 The step of `ApplyEmailChange` that sets the customer's email goes into the same order of the same User, so the later email wins without a database lock. The implementation first lists every transaction in `internal/usecase` whose body calls an external port, and treats each the same way; reading the code found these two.
+
+On 2027-01-02 every call in `internal/usecase` that runs a body in a transaction (`Transactor`, `Transaction`, and the `Prepare` of each email) was traced to the ports it reaches. Three calls reach an external port:
+
+| Transaction | Call |
+|---|---|
+| `FollowPlanUseCase.Subscribe`, the first `LockUser` | `FollowPlan.StartSubscription` |
+| `FollowPlanUseCase.Subscribe`, the second `LockUser` | `FollowPlan.SetCustomerEmail` |
+| the step of `ApplyEmailChange` that sets the customer's email | `FollowPlan.SetCustomerEmail` |
+
+The transaction of `create-from-discovered` reaches code that can ask the place catalog, but runs it with the places sealed, so it calls nothing outside the database.
 
 `Sync`, `SetTier` and `StopRenewal` stay in the order of their subscription and store under the User's lock, which no longer spans a call. A plan can become active in the moment between the second reading and the call to Stripe; the subscription started then waits for a payment nobody makes and lapses.
 
