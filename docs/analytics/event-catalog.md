@@ -26,7 +26,7 @@ Properties are classified into three layers. The fan app enforces part of this i
 
 ## User identity
 
-The `distinct_id` of a signed-in fan's events is the platform-internal `UserId` (UUID), never the Zitadel `sub` claim. Before the sign-in, a fan's events carry a random id of the browser and no property that maps to a real account; the sign-in joins them to the account (`components/infrastructure/fan/web/global/analytics`).
+The `distinct_id` of a signed-in fan's events is the platform-internal `UserId` (UUID), never the Zitadel `sub` claim. Before the sign-in, a fan's events carry a random id of the browser and no property that maps to a real account; the sign-in joins them to the account (requirement "Every sign-up and sign-in is tied to the visitor", which the change `prepare-fan-web-for-public-launch` adds to `components/infrastructure/fan/web/global/analytics`).
 
 ## OpenTelemetry bridge
 
