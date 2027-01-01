@@ -18,3 +18,8 @@ A ConcertSearch SHALL be due since the latest of its search time, the moment it 
 
 - **WHEN** the search of 10 January at 18:00 failed and nothing was found in the last 14 days
 - **THEN** it is due since 10 January at 18:00
+
+#### Scenario: Pending search
+
+- **WHEN** the search of 10 January at 18:00 is still pending, the pending timeout is 20 hours and nothing was found in the last 14 days
+- **THEN** it is due since 11 January at 14:00
