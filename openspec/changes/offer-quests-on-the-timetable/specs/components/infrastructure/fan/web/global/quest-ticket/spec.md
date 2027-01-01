@@ -18,7 +18,7 @@ The Timetable SHALL show a quest ticket only in a lane that holds no concert car
 - **THEN** no ticket is shown in that lane
 
 ### Requirement: Tickets stand apart
-Tickets SHALL be placed at least 4 dates apart, the first in one of the first two dates and each further one in the earliest date that far on with an empty lane, at random among its empty lanes. A ticket that finds no lane SHALL not be shown. Each SHALL keep its date and lane until the session ends, and SHALL move only when its lane is given a concert, to an empty lane at least 4 dates from every other ticket.
+Tickets SHALL be placed at least 4 dates apart, the first in one of the first two dates and each further one in the earliest date that far on with an empty lane, at random among its empty lanes. A ticket that finds no lane SHALL not be shown. Each SHALL keep its date and lane until the session ends. It SHALL move, to an empty lane at least 4 dates from every other ticket, only when its lane is given a concert, its date is gone, or changed dates leave it fewer than 4 dates from another ticket.
 
 #### Scenario: Spread down the list
 - **WHEN** the Timetable shows three tickets and every date has an empty lane
@@ -161,7 +161,7 @@ After the stamp and tear, the next open Quest in priority order, neither shown n
 - **THEN** the journey ticket flutters in, at least 4 dates from every other ticket
 
 ### Requirement: Paper sounds and vibration
-Opening, declining, stamping, tearing and a new ticket's entrance SHALL each play a paper sound, and vibrate on devices that can, following the app's sound mute setting. Sound and vibration SHALL be given only where the browser allows them; after a reload with no press on the page since, the motion plays without them.
+Opening, declining, stamping, tearing and a new ticket's entrance SHALL each play a paper sound unless sound is muted in the app. Each but the entrance SHALL also vibrate on devices that can, muted or not. Sound and vibration SHALL be given only where the browser allows them; after a reload with no press on the page since, the motion plays without them.
 
 #### Scenario: Stamp and tear
 - **WHEN** a ticket is completed after the fan came back inside the app, with sound not muted
@@ -215,7 +215,7 @@ The hook, text and button of each ticket, and the message after it is done, SHAL
 - **THEN** its hook reads 「2027年の参戦予定は？」
 
 ### Requirement: Quest tickets are reported
-The fan app SHALL send one usage analytics event the first time a ticket is shown in a session, one each time it is opened, one when it is declined, and one when a Quest the fan opened from a ticket is done, each naming the Quest's kind. The events SHALL obey the analytics opt-out.
+The fan app SHALL send one usage analytics event the first time a ticket is shown in a session, one each time it is opened, one when it is declined, and one when the ticket of a done Quest the fan opened is stamped, each naming the Quest's kind. The events SHALL obey the analytics opt-out.
 
 #### Scenario: Declined ticket
 - **WHEN** a fan sees the install ticket, opens it and presses 「あとで」
