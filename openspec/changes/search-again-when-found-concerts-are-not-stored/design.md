@@ -11,7 +11,7 @@ See proposal.md for the motivation. Two workflows take part, both run by the wor
 
 **Goals:**
 
-- The last find time never says more than what is stored.
+- At the last find time, every concert of the batch is stored or staged for review.
 
 **Non-Goals:**
 
@@ -25,6 +25,8 @@ See proposal.md for the motivation. Two workflows take part, both run by the wor
 `RunCreateFromDiscovered` calls `ConcertSearchRepository.MarkFound` at the end of its `create` transaction step, after the batch is stored. The repository's query joins the transaction of the step, so the concerts and the find commit together. No order of failures can leave one without the other. The write stays inside an existing step, so a run that started before the release can still be replayed.
 
 `concertCreationUseCase` gets the `ConcertSearchRepository` as a new dependency. `markSearchFound` and its separate time limit are deleted.
+
+A batch that finds every event already stored records the find too. The search took those concerts for new, so the next search would take them for new again and start the same batch: without the record the same paid search would repeat every 4 to 7 days instead of after the discovery window.
 
 Alternatives considered:
 

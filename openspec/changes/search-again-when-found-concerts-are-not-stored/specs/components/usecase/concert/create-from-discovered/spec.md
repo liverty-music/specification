@@ -2,7 +2,7 @@
 
 ### Requirement: A completed batch records the find
 
-When a batch completes, CreateFromDiscovered SHALL record the find for its Artist (ConcertSearch.MarkFound), together with what the batch stored: both are kept or neither is. A batch that stages every event for review, or finds every event already stored, completes as well. A batch that fails SHALL leave the last find time unchanged.
+When a batch completes, CreateFromDiscovered SHALL record the find for its Artist (ConcertSearch.MarkFound), together with what the batch stored: both are kept or neither is. A batch that stages every event for review, or finds every event already stored, completes as well: a repeated search would find the same concerts again. A batch that fails SHALL leave the last find time unchanged.
 
 #### Scenario: Batch completes
 
@@ -13,6 +13,11 @@ When a batch completes, CreateFromDiscovered SHALL record the find for its Artis
 
 - **WHEN** a batch stages its only event for review
 - **THEN** the last find time of the Artist's ConcertSearch is the time the batch staged it
+
+#### Scenario: Everything is already stored
+
+- **WHEN** the only event of a batch is one the Artist already has
+- **THEN** nothing is added, and the last find time of the Artist's ConcertSearch is the time the batch completed
 
 #### Scenario: Batch fails
 

@@ -24,7 +24,7 @@ None.
 
 - `components/usecase/concert/search-new-concerts` (also Purpose: the sequence diagram no longer calls ConcertSearch.MarkFound): the background search no longer records the find.
 - `components/usecase/concert/create-from-discovered` (also Purpose: the sequence diagram calls ConcertSearch.MarkFound at the end): a batch that completes records it.
-- `components/entity/concert-search` (Purpose): the meaning of the last find time becomes "when new concerts that a search found were last stored or staged for review". Its requirements do not change.
+- `components/entity/concert-search` (Purpose): the meaning of the last find time becomes "when a batch of found concerts last completed: each of them was then stored or staged for review". Its requirements do not change.
 
 `components/entity/concert-search/mark-found` is unchanged: it sets the last find time to the current time, whoever calls it.
 
