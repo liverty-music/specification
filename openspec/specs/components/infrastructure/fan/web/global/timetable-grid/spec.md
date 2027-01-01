@@ -55,7 +55,7 @@ The system SHALL display live events in a three-column equal-width timeline layo
   - `[data-stage="near"]`: `--color-stage-near` (cyan)
   - `[data-stage="away"]`: `--color-stage-away` (magenta)
 - **AND** text color SHALL be the `surface` color role (dark) for contrast against the vibrant backgrounds
-- **AND** the labels SHALL read `HOME`, `NEAR` and `AWAY` (the lane names of the Brand Expression Registry) in the `headline-small` type style, so they are in the brand typeface at weight 400, in uppercase text
+- **AND** the labels SHALL read `HOME`, `NEAR` and `AWAY` (the lane names of the Brand Expression Registry) in the `headline-small` type style and the logo typeface at weight 400, in uppercase text
 - **AND** the header row SHALL stay at the top of the timetable while the lanes scroll beneath it, with an opaque background
 
 #### Scenario: Lane 1 - HOME STAGE
@@ -77,8 +77,8 @@ The system SHALL display live events in a three-column equal-width timeline layo
 #### Scenario: Dynamic artist name font sizing
 - **WHEN** rendering an artist name within a lane card
 - **THEN** the system SHALL use CSS container queries to dynamically size the font
-- **AND** the font size SHALL use `clamp(12px, 5cqi, 24px)` or equivalent container-relative sizing
-- **AND** the minimum font size SHALL be 12px to ensure readability
+- **AND** the font size SHALL use `clamp(14px, 8cqi, 32px)` or equivalent container-relative sizing
+- **AND** the minimum font size SHALL be 14px to ensure readability
 - **AND** long artist names SHALL wrap with `overflow-wrap: break-word`
 - **AND** card height SHALL expand to accommodate line breaks (no fixed height, no text truncation)
 
