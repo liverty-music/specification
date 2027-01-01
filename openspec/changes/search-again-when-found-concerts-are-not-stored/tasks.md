@@ -1,8 +1,8 @@
 ## 1. backend: record the find with the stored batch (components/usecase/concert/create-from-discovered, components/usecase/concert/search-new-concerts)
 
-- [ ] 1.1 Call `MarkFound` at the end of the `create` transaction step of `RunCreateFromDiscovered` (D1). Verify it with one test per scenario of "A completed batch records the find". "Batch completes", "Batch fails" and "The find cannot be recorded" run against PostgreSQL, because they are about what commits together; "Batch fails" and "The find cannot be recorded" read the stored events and the last find time afterwards
-- [ ] 1.2 Skip the step `hand-on` in new runs of `search-concerts`, under a patch (D2). Verify it with one test per scenario of "The background search records no find", and with a replay test in which a run that recorded the step before the release completes. "Productive search" and "The found concerts could not be stored" fail before the change and pass after it
-- [ ] 1.3 Correct the comments that describe the old moment: `ConcertSearch.LastFindTime`, `ConcertSearchRepository.MarkFound`, `SearchFreshness` and the column `concert_searches.last_find_time` (a migration that changes only the comment). Verify that the schema check of the migrations passes
+- [x] 1.1 Call `MarkFound` at the end of the `create` transaction step of `RunCreateFromDiscovered` (D1). Verify it with one test per scenario of "A completed batch records the find". "Batch completes", "Batch fails" and "The find cannot be recorded" run against PostgreSQL, because they are about what commits together; "Batch fails" and "The find cannot be recorded" read the stored events and the last find time afterwards
+- [x] 1.2 Skip the step `hand-on` in new runs of `search-concerts`, under a patch (D2). Verify it with one test per scenario of "The background search records no find", and with a replay test in which a run that recorded the step before the release completes. "Productive search" and "The found concerts could not be stored" fail before the change and pass after it
+- [x] 1.3 Correct the comments that describe the old moment: `ConcertSearch.LastFindTime`, `ConcertSearchRepository.MarkFound`, `SearchFreshness` and the column `concert_searches.last_find_time` (a migration that changes only the comment). Verify that the schema check of the migrations passes
 
 ## 2. backend: release and production check
 
