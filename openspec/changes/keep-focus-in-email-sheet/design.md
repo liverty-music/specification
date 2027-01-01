@@ -29,8 +29,18 @@ then disabled and loses the focus, and the step has no other field to take it. T
 `show` does not call it. `load` and `sendFirstCode` show the
 failed view (`loadFailed`) for the two failures of the retry requirement. The requirement covers only a server that
 cannot be reached: a Create refused with ResourceExhausted shows the code step ("A new code can be sent after 60
-seconds"), and one refused with FailedPrecondition, an address verified on another device between Get and Create,
-belongs to "The sheet shows that the address is verified".
+seconds"), and one refused with FailedPrecondition is left out because the code is wrong there (next section).
+
+## Gaps found in the app, not fixed here
+
+This change touches no app code. Both gaps go to the owner as a follow-up.
+
+- When the address is verified on another device between Get and the first Create, Create fails with
+  FailedPrecondition and `sendFirstCode` shows the failed view. "The sheet shows that the address is verified" asks
+  for the verified view, as `resend` shows it.
+- When 「再試行」 fails again, the tapped button was removed while loading and no field takes the focus, so the focus
+  leaves the sheet. Sending an address that fails probably does the same, since its button is disabled while sending;
+  this one is read from the code and not reproduced.
 
 ## Risks / Trade-offs
 
