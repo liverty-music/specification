@@ -28,7 +28,7 @@ Each code task lands its tests, one per scenario of the specs it names, marked w
 
 - [x] 4.1 Upgrade the generated package, and check every screen that calls a method with a new limit (the email sheet, the artist search, the plan list, Settings notifications, follow and hype): a ResourceExhausted answer shows a message that says to try later, not that the thing was not found. Verify with one component test per screen that lacks it today.
 - [x] 4.2 Limit the search field to 100 characters. Verify with a component test and, in a local build with Playwright, by pasting 200 characters.
-- [ ] 4.3 Release the fan web app. Verify in production that a search, a follow and a hype change work.
+- [x] 4.3 Release the fan web app. Verify in production that a search, a follow and a hype change work.
 
 ## 5. cloud-provisioning: metrics of the sign-in service
 

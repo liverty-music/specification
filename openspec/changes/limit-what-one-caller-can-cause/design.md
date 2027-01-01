@@ -213,6 +213,8 @@ Backend v1.215.0, released 2027-01-02 at 03:47 JST after the Stripe Sandbox E2E 
 
 The failure is not of this change. A fan-web Pod may use 0.1 CPU, and the load takes up to 97% of that, so a backlog at the start does not clear. `prepare-production-for-public-launch` task 3.1 raises it.
 
+Fan web app v1.225.0, released 2027-01-02, checked at 05:18 JST with the E2E test fan in Chrome against production: the search field takes 100 characters, a search finds the artist, the follow is kept, and a hype change from Nearby to Away is still there after a reload. No call was refused, and the pages raised no error.
+
 ## Scenarios no automated test can verify
 
 @spec-manual components/infrastructure/fan/web/global/hosted-login "Metrics asked for from outside" -- the sign-in service runs in production only. After the setting of cloud-provisioning#1044 is live, request the path from outside the cluster and expect 404. A test in cloud-provisioning fails when the setting is removed. Checked on 2027-01-01 at 16:05 UTC, after the rollout: 404.
