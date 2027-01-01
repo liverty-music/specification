@@ -105,3 +105,12 @@ To look up a followed artist's official site, Follow SHALL read the artist (Arti
 
 - **WHEN** the artist's MBID is corrected while the catalog is asked for the site of the old MBID
 - **THEN** no site is stored, and the daily refresh reads the artist again under its new MBID
+
+### Requirement: The official site look-up ends after 5 minutes
+
+Follow SHALL give up the background look-up of an artist's official site after 5 minutes, so that look-ups that get no answer do not pile up.
+
+#### Scenario: Look-up that does not end
+
+- **WHEN** the catalog gives no answer to the look-up that a new Follow started
+- **THEN** the look-up is given up after 5 minutes
