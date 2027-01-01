@@ -33,4 +33,28 @@
 ## 6. specification: after the release
 
 - [x] 6.1 Move `welcome.film.selected` to "Removed events" and mark `welcome.opening.viewed` and `welcome.sound.played` `active` in `docs/analytics/event-catalog.md`, after 4.1 saw PostHog receive both; verify that the rows are on `main`
-- [ ] 6.2 (owner) Open `https://liverty-music.app/welcome?film=beam` and `?film=signal` on a PC and on Android, turn the sound on and approve both films with their sounds; verify that the approval is recorded in design.md
+
+## 7. frontend: the waiting screen
+
+- [ ] 7.1 Draw the two waiting pictures as scenes of the opening player (decision 8, values of `prototype/index.html`); verify browser tests for "The waiting picture", "The waiting picture rests out of sight", "Pausing the waiting picture" and the flash limit of "No opening film flashes" on both pictures and the 0.5 seconds after the tap
+- [ ] 7.2 Give the opening its states, the button over the picture, "Tap to play" and the controls after 4 seconds (decision 8); verify component tests for "A tap starts Beam", "A tap starts Signal", "A swipe is no tap", "Keyboard", "A film that plays by itself", "The words appear", "A tap before the words", "The picture's name", "Pause and continue", "The first picture comes quickly" and "The first picture comes late", and a story per state at 320px and 1280px
+- [ ] 7.3 Make the sound while the opening waits and start it with the film (decisions 5 and 6); verify tests for every scenario of "The opening film plays with its sound" and "The visitor can silence the opening film", and that the E2E test hears one sound per tap
+- [ ] 7.4 Send `welcome.opening.viewed` from the waiting picture on; verify the tests of "An assigned film", "Hearing the film" and "A still picture is not counted"
+
+## 8. frontend: the way through the screens
+
+- [ ] 8.1 Put the opening and Screen 1 into one sticky layer with snap points, `inert` and the fade (decision 10), and remove `setScrolled`; verify tests for "First sight of Welcome", "Reaching Screen 1", "A phone on its side", "Reduced motion fades" and "Reduced motion jumps", and that the demo still starts when it is scrolled into view
+- [ ] 8.2 Add the changes of Beam, of Signal and of Screen 1 into the demo; verify browser tests for "Through the letters of Beam", "Signal's line", "Back again" and "Demo begins on scroll entry" at 412×860 and 1280×720, with pictures of the steps in the PR
+- [ ] 8.3 Hold the page while the visitor's film plays (decision 9); verify tests for every scenario of "The page holds still while the visitor's film plays"; "A tap while the page still scrolls" fails without the return to the start
+- [ ] 8.4 Extend the E2E test of the opening: under the production Content-Security-Policy, tap, film with sound, name, scroll control, Screen 1, demo, for both films; verify it passes in Chromium and WebKit against the built app
+- [ ] 8.5 In a pull request of its own, remove the fallbacks for browsers without `animation-timeline` and their exception in `AGENTS.md` "Supported browsers", because Safari has had it since version 26; the `timeline-trigger` fallback stays, because Safari has no such property; verify that `git grep "@supports (animation-timeline"` finds nothing in `src` and that the stories of the bottom sheet, the timetable and the quest ticket pass in WebKit
+
+## 9. frontend: preview and release
+
+- [ ] 9.1 Merge, wait for the image of the merge commit and publish a pre-release; verify on `https://preview.liverty-music.app/welcome` in an automated browser that both films go from the tap to the demo without an error
+- [ ] 9.2 (owner) Open `https://preview.liverty-music.app/welcome?film=beam` and `?film=signal` on a PC and on Android, with sound, and approve them; verify that the approval is recorded in design.md
+- [ ] 9.3 Promote it; verify on `https://liverty-music.app/welcome` that a new device waits with Beam or Signal and that PostHog receives `welcome.opening.viewed` before the tap and `welcome.sound.played` after it
+
+## 10. specification: after the second release
+
+- [ ] 10.1 Say in the rows of `welcome.opening.viewed` and `welcome.sound.played` in `docs/analytics/event-catalog.md` that the first counts from the waiting picture on and the second also shows who tapped, and in issue #1807 that each variant is a film with its waiting screen, sound and change into Screen 1; verify both on GitHub
