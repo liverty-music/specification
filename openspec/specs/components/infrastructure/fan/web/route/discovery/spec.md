@@ -446,53 +446,7 @@ The system SHALL manage Artists view resources efficiently while the bubble fiel
 
 #### Scenario: Tab reactivation
 - **WHEN** the user returns to the Discovery tab
-- **THEN** the bubble field SHALL be drawn again from the cached field, as "Discovery bubble pool caching on re-entry" states
-
-### Requirement: Discovery bubble pool caching on re-entry
-The system SHALL cache the last successfully generated bubble field (`Artist[]`) in a single app-lifetime store so that discovery page re-entries can paint real artists immediately without waiting on network RPCs. There SHALL be exactly one authoritative bubble-field cache; the raw `listTop` SWR cache and the display-field cache SHALL NOT be maintained as two independent snapshots of the same field.
-
-#### Scenario: Re-entry paints cached artists instantly
-- **WHEN** the user navigates to Discovery after a prior visit
-- **AND** at least one cached artist is not yet followed
-- **THEN** the bubble field SHALL be initialized from the cached field synchronously while the page loads
-- **AND** followed artists SHALL be excluded as part of producing the field
-- **AND** no ghost bubbles SHALL be shown
-- **AND** any background refresh SHALL reconcile the field via a non-destructive delta (see "Re-entry preserves the in-session bubble field"), NOT a wholesale replacement that recomposes or shrinks the visible field
-
-#### Scenario: Re-entry with all cached artists already followed
-- **WHEN** the user navigates to Discovery after a prior visit
-- **AND** every artist in the cached field has since been followed
-- **THEN** producing the field SHALL exclude all of them, leaving the field empty (no stale bubbles rendered)
-- **AND** the background refresh SHALL run immediately and refill the field with fresh artists
-- **AND** the field SHALL remain empty until the refresh completes (ghost placeholder bubbles are NOT shown on the cached-but-filtered path, unlike a cold visit)
-
-#### Scenario: Cache excludes followed artists on re-entry
-- **WHEN** the cached bubble field contains artists that the user has since followed
-- **THEN** those artists SHALL be excluded when the field is produced
-- **AND** the followed artists SHALL NOT appear as bubbles in the physics engine
-
-#### Scenario: Cold visit uses ghost bubbles
-- **WHEN** Discovery is shown for the first time in the page and no field has been built yet (the initial load is still running)
-- **THEN** the route SHALL initialize with ghost placeholder bubbles
-- **AND** ghost bubbles SHALL switch to real artists in place as artists arrive (per seed on the similar-seed path, all at once on the top-artists path)
-
-#### Scenario: Initial load starts during start-up when the app opens on Discovery
-- **WHEN** the page is opened on Discovery
-- **THEN** the initial load SHALL start during app start-up, without waiting for the route to load: once the session is known; for a signed-in fan, at once when follows are kept on the device for the account (see "Seeds come from the follows kept on the device"), otherwise after the follow list; and for a guest, during onboarding or after it, after restoring the persisted follows
-- **AND** if the field is built before the route shows it, the route SHALL show those artists directly, without ghost placeholder bubbles
-- **AND** the route SHALL NOT start a second initial load while the start-up load is running
-
-#### Scenario: Seeds come from the follows kept on the device
-- **WHEN** a signed-in fan's follow list has been loaded on this device before, for the same account
-- **AND** the app opens on Discovery
-- **THEN** the start-up initial load SHALL choose its seeds from the followed artists kept from that load, without waiting for this session's follow list
-- **AND** the field SHALL still exclude the artists in the follow list current when the field is set
-- **AND** signing out SHALL remove the kept follows, and another account SHALL NOT use them
-
-#### Scenario: Cache is updated after each successful load
-- **WHEN** an initial load or refresh completes successfully
-- **THEN** the resulting field SHALL be persisted to the single bubble-field cache
-- **AND** the next re-entry SHALL use the updated field
+- **THEN** the bubble field SHALL be drawn again from the cached field, as "Coming back to Discovery shows the bubbles at once" states
 
 ### Requirement: Re-entry preserves the in-session bubble field
 Within a session, navigating away from Discovery and back SHALL preserve the field the user was viewing rather than re-deriving it. When the cached field is fresh (within a 15-minute cache TTL), the system SHALL reuse it and apply only a non-destructive delta; it SHALL NOT perform a wholesale replacement that recomposes the field or reduces it below the 30-bubble display floor.
@@ -942,31 +896,9 @@ Switching views SHALL rewrite the address (`/discovery?view=concerts` or `/disco
 - **THEN** the address becomes `/discovery?view=concerts`
 - **AND** going back leaves Discovery as it would have without the switch
 
-### Requirement: Concerts view uses ListByLocation
-
-The Concerts view on Discovery SHALL call `ConcertService.ListByLocation` and keep its result for the visit, so switching away from it and back does not fetch it again.
-
-#### Scenario: Concerts view result cached independently
-
-- **WHEN** the user switches to the Concerts view and `ListByLocation` returns a result
-- **THEN** the result SHALL be kept for the visit
-- **AND** switching to the artist bubbles and back to the Concerts view SHALL reuse the kept result when the area and date range have not changed
-
-#### Scenario: Cache invalidated on filter change
-
-- **WHEN** the user changes the area or date preset in the Concerts view
-- **THEN** the Concerts view cache SHALL be invalidated
-- **AND** `ListByLocation` SHALL be called again with the new parameters
-
-#### Scenario: The bubble field is kept while the Concerts view is shown
-
-- **WHEN** the fan switches from the artist bubbles to the Concerts view and back
-- **THEN** the bubble field SHALL show the same artists it showed before the switch
-- **AND** no follow made before the switch SHALL be lost
-
 ### Requirement: Concerts view list
 
-The Concerts view SHALL display concerts returned by `ConcertService.ListByLocation` using the same concert timetable as the timetable, with HOME and NEARBY lanes only. The list SHALL build only a window of dates around where the fan is looking and keep every group aligned with the stage header, as the timetable requirement "The timetable renders a window of dates around the fan" states for the timetable.
+The Concerts view SHALL display concerts returned by `ConcertService.ListByLocation` using the same concert timetable as the timetable, with HOME and NEARBY lanes only. The list SHALL build only a window of dates around where the fan is looking and keep every group aligned with the stage header, as "The timetable renders a window of dates around the fan" and "Every date group's lanes align with the stage header" state for the timetable.
 
 #### Scenario: HOME and NEARBY lanes rendered
 
@@ -1878,3 +1810,65 @@ Assistive technology SHALL find each shown artist's bubble as a button named by 
 #### Scenario: Ghost placeholders
 - **WHEN** a cold visit shows ghost placeholder bubbles
 - **THEN** the bubble field has no button for them, and each artist's button is there once the artist's bubble has replaced its ghost
+
+### Requirement: The Concerts view keeps what it has loaded during a visit
+
+While the fan stays on Discovery, the Concerts view SHALL show again, without reading them anew, the concerts of an area and period it has already loaded. Another area or period is loaded when it is first chosen. The bubble field stays as it was behind the view.
+
+#### Scenario: Concerts view result cached independently
+
+- **WHEN** the fan switches to the artist bubbles and back to the Concerts view
+- **THEN** the same concerts are shown without being loaded again
+
+#### Scenario: Another area or period is loaded
+
+- **WHEN** the fan chooses an area or period not yet loaded in this visit
+- **THEN** its concerts are loaded and shown
+
+#### Scenario: The bubble field is kept while the Concerts view is shown
+
+- **WHEN** the fan switches from the artist bubbles to the Concerts view and back
+- **THEN** the bubble field shows the same artists
+- **AND** no follow made before the switch is lost
+
+### Requirement: Coming back to Discovery shows the bubbles at once
+
+Coming back to Discovery SHALL show the artists the fan saw there, without those followed since, and without waiting for the network. They are kept while the app stays open, and within 15 minutes are not replaced as a whole. When the app opens on Discovery, loading starts at once, from the follows kept on the device when there are any.
+
+#### Scenario: Re-entry paints cached artists instantly
+
+- **WHEN** the fan returns to Discovery and at least one of the earlier artists is not followed
+- **THEN** those artists are shown at once, without the followed ones and without ghost bubbles
+
+#### Scenario: Re-entry with all cached artists already followed
+
+- **WHEN** the fan has followed every earlier artist and returns
+- **THEN** the field is empty, without ghost bubbles, until new artists arrive
+
+#### Scenario: Cache excludes followed artists on re-entry
+
+- **WHEN** the fan returns after following some of the artists
+- **THEN** those artists are not bubbles
+
+#### Scenario: Cold visit uses ghost bubbles
+
+- **WHEN** Discovery is shown for the first time and no artists have arrived
+- **THEN** ghost bubbles are shown and turn into artists as they arrive
+
+#### Scenario: Initial load starts during start-up when the app opens on Discovery
+
+- **WHEN** the app is opened on Discovery
+- **THEN** the artists start loading before the screen is built
+- **AND** artists that arrive before it is shown appear without ghost bubbles, and they are not loaded twice
+
+#### Scenario: Seeds come from the follows kept on the device
+
+- **WHEN** a signed-in fan whose follows were read on this device before opens the app on Discovery
+- **THEN** the artists are chosen from those follows without waiting for them to be read again
+- **AND** an artist followed now is not a bubble
+- **AND** signing out removes them, and another account does not use them
+
+#### Scenario: Cache is updated after each successful load
+
+- **WHEN** new artists arrive and the fan leaves and comes back
+- **THEN** the new artists are shown

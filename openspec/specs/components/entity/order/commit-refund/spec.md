@@ -72,7 +72,7 @@ CommitRefund SHALL fail with InvalidArgument, changing nothing, when the refund 
 
 ### Requirement: The Order's status decides what a recorded refund does
 
-What the refund CommitRefund records does SHALL follow the Order rule "What recording a refund does by the Order's status", judged on the Order's status and Disputes when the refund is recorded. When the Order is Pending or Void, CommitRefund SHALL fail with FailedPrecondition and change nothing: such an Order was never paid, so a refund recorded against it is an error, not a repeat.
+What the refund CommitRefund records does SHALL follow the Order rule "What recording a refund does by the Order's status" or "Recording a refund on an Order that is not Paid", judged on the Order's status and Disputes when the refund is recorded. When the Order is Pending or Void, CommitRefund SHALL fail with FailedPrecondition and change nothing: such an Order was never paid, so a refund recorded against it is an error, not a repeat.
 
 #### Scenario: Order never paid
 - **WHEN** CommitRefund is called for an Order that is Pending or Void

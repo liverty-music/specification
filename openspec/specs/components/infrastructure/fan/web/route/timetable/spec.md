@@ -10,14 +10,6 @@ Presents a fan's personalized view of upcoming concerts for followed artists, wi
 
 When the timetable loads at `/timetable?concert=:id` (for example, from a tapped push notification), it SHALL automatically open the detail sheet for concert `:id` once the authoritative concert list has resolved, and SHALL derive the timetable's artist filter from that concert. The `concert` query parameter is the same one the detail sheet writes on manual open, so a deep-link and a manual card tap converge on the same URL and the same state.
 
-The auto-open SHALL resolve the concert against the authoritative `listByFollower` fetch that the timetable already performs — NOT against a cache first-paint, and without any additional get-by-id RPC, timer, or optimistic pre-open. When the concert is absent from the resolved list (for example, the recipient unfollowed the artist after the notification was sent, or the concert carries an invalid date / unresolved performer), the timetable SHALL degrade gracefully: apply the artist filter if derivable and leave the sheet closed, never surfacing an error.
-
-#### Scenario: Deep-link opens the concert after the authoritative fetch resolves
-
-- **WHEN** the timetable loads at `/timetable?concert=<concertId>` and the `listByFollower` fetch resolves with a concert whose id is `<concertId>`
-- **THEN** the system SHALL open that concert's detail sheet
-- **AND** the sheet SHALL NOT be opened from a stale cache first-paint before the authoritative fetch resolves
-
 #### Scenario: Deep-link derives the artist filter from the opened concert
 
 - **WHEN** a concert sheet is auto-opened from a `/timetable?concert=:id` deep-link
@@ -28,6 +20,20 @@ The auto-open SHALL resolve the concert against the authoritative `listByFollowe
 - **WHEN** the fan closes a detail sheet that was auto-opened from a `/timetable?concert=:id` deep-link
 - **THEN** the URL SHALL revert via `history.replaceState` without triggering router navigation
 - **AND** the timetable already mounted behind the sheet SHALL be revealed without a re-fetch
+
+### Requirement: A deep link waits for the fetched concert list
+
+The auto-open of a deep-linked concert sheet SHALL resolve the concert against the authoritative `listByFollower` fetch that the timetable already performs — NOT against a cache first-paint, and without any additional get-by-id RPC, timer, or optimistic pre-open.
+
+#### Scenario: Deep-link opens the concert after the authoritative fetch resolves
+
+- **WHEN** the timetable loads at `/timetable?concert=<concertId>` and the `listByFollower` fetch resolves with a concert whose id is `<concertId>`
+- **THEN** the system SHALL open that concert's detail sheet
+- **AND** the sheet SHALL NOT be opened from a stale cache first-paint before the authoritative fetch resolves
+
+### Requirement: A deep link to an absent concert opens no sheet
+
+When the deep-linked concert is absent from the resolved list (for example, the recipient unfollowed the artist after the notification was sent, or the concert carries an invalid date / unresolved performer), the timetable SHALL degrade gracefully: apply the artist filter if derivable and leave the sheet closed, never surfacing an error.
 
 #### Scenario: Target concert absent degrades to filter-only
 
@@ -290,7 +296,7 @@ Side effects that must only run once a route's data is genuinely present (e.g. t
 
 ### Requirement: Concert cards show the fan's journey status
 
-Each discovered concert's card on the Timetable SHALL show a badge with the fan's ticket journey status for that concert, and no badge when the fan has none. Each first-party concert's card SHALL instead show a purchased badge when the signed-in fan holds at least one Issued Ticket for it, and no badge otherwise; the fan's journey status is not shown on a first-party card. A guest sees no badges, as the story stories/track-ticket-journey states. When the fan's journey statuses or tickets cannot be loaded, the Timetable SHALL still show the concerts, without the badges that depend on them and without an error message.
+Each discovered concert's card on the Timetable SHALL show a badge with the fan's ticket journey status for that concert, and no badge when the fan has none. Each first-party concert's card SHALL instead show a purchased badge when the signed-in fan holds at least one Issued Ticket for it, and no badge otherwise; the fan's journey status is not shown on a first-party card. A guest sees no badges, as the story stories/track-ticket-journey states.
 
 #### Scenario: Tracked concert
 
@@ -302,11 +308,6 @@ Each discovered concert's card on the Timetable SHALL show a badge with the fan'
 - **WHEN** the fan has no journey for a discovered concert
 - **THEN** that concert's card shows no badge
 
-#### Scenario: Statuses cannot be loaded
-
-- **WHEN** the concerts load but the fan's journey statuses fail to load
-- **THEN** the concerts are shown without badges and no error is shown
-
 #### Scenario: Purchased first-party concert
 
 - **WHEN** a signed-in fan holds 2 Issued Tickets for a first-party concert
@@ -316,6 +317,15 @@ Each discovered concert's card on the Timetable SHALL show a badge with the fan'
 
 - **WHEN** a signed-in fan has set a journey status for a first-party concert but holds no Issued Ticket for it
 - **THEN** that concert's card shows no badge
+
+### Requirement: Concerts are shown without the badges that cannot be loaded
+
+When the fan's journey statuses or tickets cannot be loaded, the Timetable SHALL still show the concerts, without the badges that depend on them and without an error message.
+
+#### Scenario: Statuses cannot be loaded
+
+- **WHEN** the concerts load but the fan's journey statuses fail to load
+- **THEN** the concerts are shown without badges and no error is shown
 
 ### Requirement: Concerts the fan's hype level matches are highlighted
 
@@ -341,7 +351,24 @@ work for it. Rendering cost is dominated by main-thread work, not by network or
 backend latency, so this contract constrains main-thread rendering only; the
 backend/RPC path is out of scope.
 
-Measurements are taken on the reference profile — a mid-tier mobile device (e.g.
+#### Scenario: Off-screen timetable content is not styled or laid out eagerly
+
+- **WHEN** the timetable holds more dates than fit in the viewport
+- **THEN** dates outside the rendered window SHALL contribute no building,
+  style, layout or paint work to the entry or re-entry interaction
+
+#### Scenario: Viewport-scoping off-screen content does not regress sticky headers or shift layout
+
+- **WHEN** a fan scrolls across multiple date groups, including groups added to
+  the window while scrolling
+- **THEN** the date separator's sticky behavior is intentional and consistent
+  across groups (either it persists at the top or it hands off at each group
+  boundary — not a mix), and no cumulative layout shift is introduced (CLS stays 0)
+  as groups are added
+
+### Requirement: Timetable rendering is measured on the reference profile
+
+Measurements of the timetable's rendering cost SHALL be taken on the reference profile — a mid-tier mobile device (e.g.
 Pixel 8) or a desktop emulating it with 4× CPU throttling — against a recorded
 pre-change baseline, on an account whose timetable holds at least 200 dates.
 
@@ -359,21 +386,6 @@ pre-change baseline, on an account whose timetable holds at least 200 dates.
 - **WHEN** an authenticated fan with a populated timetable loads the timetable
 - **THEN** the main-thread time to render the timetable once its data arrives,
   measured on the reference profile, SHALL be at most 200 ms
-
-#### Scenario: Off-screen timetable content is not styled or laid out eagerly
-
-- **WHEN** the timetable holds more dates than fit in the viewport
-- **THEN** dates outside the rendered window SHALL contribute no building,
-  style, layout or paint work to the entry or re-entry interaction
-
-#### Scenario: Viewport-scoping off-screen content does not regress sticky headers or shift layout
-
-- **WHEN** a fan scrolls across multiple date groups, including groups added to
-  the window while scrolling
-- **THEN** the date separator's sticky behavior is intentional and consistent
-  across groups (either it persists at the top or it hands off at each group
-  boundary — not a mix), and no cumulative layout shift is introduced (CLS stays 0)
-  as groups are added
 
 ### Requirement: Highlighted card visuals must not drive continuous rendering work
 
@@ -402,10 +414,7 @@ The timetable's data-independent structure — the stage header naming
 the lanes, and the lane columns themselves — SHALL be painted as soon as the
 route's view attaches, before any concert data is available. While data is
 pending the view SHALL present a placeholder shaped like the timetable, and it
-SHALL NOT present an empty state. An empty state SHALL be shown only once a load
-has settled and genuinely returned no concerts; it SHALL NOT be derived from the
-rendered group count alone, which cannot distinguish "not yet assigned" from
-"genuinely zero".
+SHALL NOT present an empty state.
 
 #### Scenario: Frame appears before any concert data
 
@@ -414,6 +423,13 @@ rendered group count alone, which cannot distinguish "not yet assigned" from
 - **AND** a timetable-shaped loading placeholder SHALL occupy the lanes
 - **AND** neither the "no concerts" empty state nor the guest empty state SHALL
   be rendered
+
+### Requirement: The timetable's empty state waits for a settled load
+
+An empty state of the timetable SHALL be shown only once a load
+has settled and genuinely returned no concerts; it SHALL NOT be derived from the
+rendered group count alone, which cannot distinguish "not yet assigned" from
+"genuinely zero".
 
 #### Scenario: Empty state waits for a settled load
 
@@ -424,16 +440,13 @@ rendered group count alone, which cannot distinguish "not yet assigned" from
 ### Requirement: Re-entry restores the date the fan was looking at
 
 On re-entry to a timetable the fan has already seen, the cached content SHALL be
-restored showing the same date group the fan left it on, at any scroll depth.
+restored at the date group the fan left it on, at any scroll depth.
 
 The position SHALL be remembered as the date it identifies, not as a pixel
-offset, because the dates above it are not all built after the trip and a pixel
-offset would denote a different place. The window SHALL be built around the
-remembered date, so the date exists when the view is positioned on it and the
+offset, because the dates above it are not all built after the trip and an
+offset would denote a different place. The window SHALL be built around
+that date, so the date exists when the view is positioned on it and the
 fan never sees the timetable at the top first.
-
-A date that is no longer in the list SHALL leave the window at the nearest
-later date rather than fail.
 
 #### Scenario: Re-entry restores the same date, at any depth
 
@@ -443,6 +456,11 @@ later date rather than fail.
   showed when they left
 - **AND** this SHALL hold as far down the timetable as the content goes, not only
   near the top
+
+### Requirement: Re-entry goes to the nearest later date when the remembered one is gone
+
+On re-entry, a remembered date that is no longer in the list SHALL leave the window at the nearest
+later date rather than fail.
 
 #### Scenario: The anchored date is gone
 
@@ -459,8 +477,6 @@ render. The re-entry render SHALL be bounded by the rendered window, so that pag
 identity and the restored timetable appear in the tap's next paint within the
 interaction budget, whatever the number of loaded dates. Reflecting timetable
 render state SHALL NOT be performed in a pre-activation route lifecycle hook.
-Re-entry SHALL NOT lose the background refresh, the data-ready
-celebration/onboarding latch, or an in-flight deep-link resolution.
 
 #### Scenario: Header and nav switch before the timetable renders
 
@@ -471,6 +487,11 @@ celebration/onboarding latch, or an in-flight deep-link resolution.
   most 200 ms on the reference profile
 - **AND** the render work for that interaction SHALL be bounded by the rendered
   window, not by the full set of loaded date groups
+
+### Requirement: Re-entry keeps what loading the timetable does
+
+Re-entry to the timetable SHALL NOT lose the background refresh, the data-ready
+celebration/onboarding latch, or an in-flight deep-link resolution.
 
 #### Scenario: Deferring the render preserves load-path side effects
 
@@ -486,19 +507,30 @@ The timetable SHALL build only the date groups in a window around where the fan
 is looking, not every loaded date. On a first visit the window starts at the
 first date; on re-entry it starts at the date the fan left the timetable on;
 after a month jump it starts at the first date of the target month, and the
-dates between the old window and the target are not built. As the fan scrolls
-toward either edge of the window, further dates SHALL be added on that side
-before the fan reaches the edge, so scrolling never stops at an artificial end.
-Adding dates above the fan SHALL NOT move what the fan is looking at. While a
-month jump is still scrolling, no dates SHALL be added; adding resumes when the
-scroll ends. Dates outside the window SHALL NOT be built. Lane alignment with
-the stage header SHALL hold for every group.
+dates between the old window and the target are not built. Dates outside the window SHALL NOT be built.
 
 #### Scenario: Only the window is built
 
 - **WHEN** a timetable with 225 loaded dates is first displayed or restored on re-entry
 - **THEN** at most 24 date groups SHALL be built
 - **AND** the number built SHALL NOT depend on how many dates are loaded
+
+#### Scenario: A month jump builds only around the target month
+
+- **WHEN** the fan jumps from November to a December that starts 40 loaded dates later
+- **THEN** at most 24 date groups SHALL be built after the jump
+- **AND** the November dates the fan scrolled past SHALL be built again only when
+  the fan scrolls up to them, with the date the fan is looking at staying where
+  it is on screen
+
+### Requirement: The window of dates grows as the fan scrolls
+
+As the fan scrolls
+toward either edge of the timetable's window of dates, further dates SHALL be added on that side
+before the fan reaches the edge, so scrolling never stops at an artificial end.
+Adding dates above the fan SHALL NOT move what the fan is looking at. While a
+month jump is still scrolling, no dates SHALL be added; adding resumes when the
+scroll ends.
 
 #### Scenario: Scrolling down reaches every later date
 
@@ -514,13 +546,10 @@ the stage header SHALL hold for every group.
 - **AND** the date the fan is looking at SHALL stay where it is on screen while
   they are added
 
-#### Scenario: A month jump builds only around the target month
+### Requirement: Every date group's lanes align with the stage header
 
-- **WHEN** the fan jumps from November to a December that starts 40 loaded dates later
-- **THEN** at most 24 date groups SHALL be built after the jump
-- **AND** the November dates the fan scrolled past SHALL be built again only when
-  the fan scrolls up to them, with the date the fan is looking at staying where
-  it is on screen
+Lane alignment with
+the stage header SHALL hold for every date group the timetable builds.
 
 #### Scenario: Lanes stay aligned in every built group
 
@@ -529,7 +558,7 @@ the stage header SHALL hold for every group.
 
 ### Requirement: Closing the detail sheet keeps the timetable's filters in the URL
 
-When the concert sheet closes by the sheet's own means (light dismiss or swipe down), the URL SHALL return to the timetable URL the fan was on when the sheet opened, its query parameters included and `concert` removed, so the URL always restores the timetable the fan is looking at. A sheet auto-opened from a `/timetable?concert=:id` deep-link SHALL close to the timetable URL carrying the artist filter the deep-link derived. Closing SHALL still revert the URL via `history.replaceState` without triggering router navigation, and closing by the browser back button SHALL remain the browser's own navigation.
+When the concert sheet closes by the sheet's own means (light dismiss or swipe down), the URL SHALL return to the timetable URL the fan was on when the sheet opened, its query parameters included and `concert` removed, so the URL always restores the timetable the fan is looking at. Closing SHALL still revert the URL via `history.replaceState` without triggering router navigation, and closing by the browser back button SHALL remain the browser's own navigation.
 
 #### Scenario: Closing keeps the active filters in the URL
 
@@ -537,6 +566,10 @@ When the concert sheet closes by the sheet's own means (light dismiss or swipe d
 - **AND** the fan closes the sheet by light dismiss or swipe down
 - **THEN** the URL SHALL be that same filtered timetable URL, query parameters included
 - **AND** reloading that URL SHALL show the same filtered timetable the fan was looking at
+
+### Requirement: Closing a deep-linked sheet keeps the filter it derived
+
+A concert sheet auto-opened from a `/timetable?concert=:id` deep-link SHALL close to the timetable URL carrying the artist filter the deep-link derived.
 
 #### Scenario: Closing a deep-linked sheet returns to the filtered timetable URL
 
@@ -667,7 +700,7 @@ The concert sheet's ticket section SHALL show the ticket sale notification butto
 
 ### Requirement: Month-jump buttons move the timetable between months
 
-The timetable SHALL offer two month-jump buttons, previous month and next month, side by side in one capsule above the action menu. The previous-month button SHALL move the timetable so that the first date of the month before the month at the top of the screen is at the top; the next-month button SHALL do the same for the month after it. A button SHALL be hidden when no loaded date lies in a month in its direction. In a browser that can tell whether a list has been scrolled from its top, both buttons SHALL stay hidden until the fan has scrolled the timetable away from its top; in other browsers the buttons SHALL be shown from the start. In every browser the rule that hides a button with no month in its direction SHALL still apply, and both buttons SHALL be hidden while the action menu's action list is open. Each button SHALL show an icon only, and SHALL be named for assistive technology with the target month (for example "12月へ移動" / "Go to December"). The move SHALL scroll smoothly, and SHALL be instant when the fan has asked the system for reduced motion. A move SHALL NOT add a browser history entry.
+The timetable SHALL offer two month-jump buttons, previous month and next month, side by side in one capsule above the action menu. The previous-month button SHALL move the timetable so that the first date of the month before the month at the top of the screen is at the top; the next-month button SHALL do the same for the month after it. A move SHALL NOT add a browser history entry.
 
 #### Scenario: Next month from the middle of November
 
@@ -679,6 +712,10 @@ The timetable SHALL offer two month-jump buttons, previous month and next month,
 
 - **WHEN** the top of the screen shows a December date, November has loaded dates, and the fan taps the previous-month button
 - **THEN** the timetable shows the first loaded November date at the top of the screen
+
+### Requirement: When a month-jump button is hidden
+
+In every browser a month-jump button SHALL be hidden when no loaded date lies in a month in its direction, and both SHALL be hidden while the action menu's action list is open. In a browser that can tell whether a list has been scrolled from its top, both buttons SHALL also stay hidden until the fan has scrolled the timetable away from its top; in other browsers they SHALL be shown from the start.
 
 #### Scenario: No month in that direction
 
@@ -700,10 +737,18 @@ The timetable SHALL offer two month-jump buttons, previous month and next month,
 - **WHEN** the fan opens the action menu's action list
 - **THEN** both month-jump buttons are hidden until the list closes
 
+### Requirement: A month-jump button is an icon named with its target month
+
+Each month-jump button SHALL show an icon only, and SHALL be named for assistive technology with the target month (for example "12月へ移動" / "Go to December").
+
 #### Scenario: Named for assistive technology
 
 - **WHEN** a screen reader focuses the next-month button while the top of the screen shows a November date
 - **THEN** it announces the move to December in the active language
+
+### Requirement: A month jump scrolls smoothly unless motion is reduced
+
+The move of a month-jump button SHALL scroll smoothly, and SHALL be instant when the fan has asked the system for reduced motion.
 
 #### Scenario: Reduced motion
 
@@ -759,7 +804,7 @@ The guest timetable SHALL show only the concert dates the signed-in timetable wo
 
 ### Requirement: The month-jump capsule is translucent
 
-The month-jump capsule SHALL be a translucent surface with a thin light edge, so the timetable's cards and their glow show through it, in place of an opaque disc. It SHALL NOT raise the timetable's median frame time while scrolling by more than 5 percent over the same scroll without the capsule, measured on the reference profile (4x CPU throttling); where blurring what is behind it would exceed that, the capsule SHALL be translucent without the blur. Its icon SHALL stay legible over the brightest card glow behind it, and its buttons keep their 48 px touch targets.
+The month-jump capsule SHALL be a translucent surface with a thin light edge, so the timetable's cards and their glow show through it, in place of an opaque disc. Its icon SHALL stay legible over the brightest card glow behind it, and its buttons keep their 48 px touch targets.
 
 #### Scenario: A translucent capsule
 
@@ -771,6 +816,10 @@ The month-jump capsule SHALL be a translucent surface with a thin light edge, so
 - **WHEN** the capsule is over a card that is lit by its glow
 - **THEN** the card's color shows through the capsule and the capsule's icon stays legible
 
+### Requirement: The month-jump capsule keeps scrolling cheap
+
+The month-jump capsule SHALL NOT raise the timetable's median frame time while scrolling by more than 5 percent over the same scroll without the capsule, measured on the reference profile (4x CPU throttling); where blurring what is behind it would exceed that, the capsule SHALL be translucent without the blur.
+
 #### Scenario: Scrolling stays as cheap
 
 - **WHEN** the fan scrolls the timetable with the capsule shown on the reference profile
@@ -778,33 +827,51 @@ The month-jump capsule SHALL be a translucent surface with a thin light edge, so
 
 ### Requirement: The live lineup images
 
-The live lineup images SHALL show the upcoming concerts of one calendar year that the fan's Ticket Journey marks as Paid, Tracking, Applied or Unpaid, and no other concert: not one marked Lost, and not one without a journey. The year SHALL be the current year in Japan, or the next one in December. The filters set on Timetable SHALL NOT change the images. Each concert SHALL show its date, its artist's name and its venue's name. When several Artists perform, the concert's artist SHALL be the one the fan follows at the highest hype level, the earliest in display order among equals, as in a Notification (components/entity/notification).
-
-There SHALL be two images of the same concerts, each carrying the app's name and the title 「2027 参戦予定」 (with the year in question), and no hashtag, closing line or address: the hashtag 「#2027年参戦予定」 goes into the text of the post (global/share-preview), and the address is the post's link. The height those took SHALL go to the concerts:
-- **Festival poster**: the artists as a festival's line-up, the name larger the higher the artist's hype level. With 4 artists or fewer, and no concert in the band, each artist SHALL have a line of its own and the whole line-up SHALL grow, by up to 2.4 times, to fill the room between the title and the crowd (below 「チケット狙い中」 when it is shown), keeping the order of the sizes; this applies only when they fit that room at the samples' sizes, and with more artists, or when they do not fit, the poster keeps the sizes of the samples. Paid concerts form the line-up and the others stand under it in a smaller band; when no concert is Paid, the others form the line-up themselves, under 「チケット狙い中」.
-- **Festival timetable**: three columns, AWAY STAGE, NEARBY STAGE and HOME STAGE, chosen by the artist's hype level and not by the distance to the venue, and one row for each month that has a concert; concerts in the same column and month are stacked.
-
-In both, every concert SHALL be drawn in one style, in its artist's colour (the poster's names with their glow, the timetable's cards filled), whether it is Paid or not (the owner's check of 2026-12-18: white outlines looked poor); a Tracking, Applied or Unpaid concert differs only by its place, under 「チケット狙い中」 where the poster has a band. An artist at Watch SHALL be drawn as one at Home. The images SHALL show at most 12 concerts, Paid ones first and the soonest first among each, and say how many more there are when they leave any out. No text SHALL overlap other text or run off an image.
+The live lineup images SHALL show the upcoming concerts of one calendar year that the fan's Ticket Journey marks as Paid, Tracking, Applied or Unpaid, and no other concert: not one marked Lost, and not one without a journey. The filters set on Timetable SHALL NOT change the images. Each concert SHALL show its date, its artist's name and its venue's name.
 
 #### Scenario: Ticket Journey decides what is drawn
 - **WHEN** a fan in December 2026 has a 2027 concert marked Paid, one marked Tracking, one marked Lost and one with no journey
 - **THEN** both images show the Paid concert and the Tracking concert in one style, the Tracking one under 「チケット狙い中」 where the poster has a band, and neither of the others
 
-#### Scenario: A poster of few artists fills its area
-- **WHEN** a fan has 3 concerts of 3 artists at Nearby
-- **THEN** the poster shows the 3 names one to a line down the middle, each larger than a Nearby name of the samples, and the lines end above the crowd
+### Requirement: The artist a live lineup image names
 
-#### Scenario: Every concert has one style
-- **WHEN** a fan has one Paid concert and four Tracking concerts
-- **THEN** on the poster all five names are in their artists' colours with a glow, and on the timetable all five cards are filled; no name or card is in outline or dashed
-
-#### Scenario: The column does not tell where the fan lives
-- **WHEN** a fan living in Tokyo has an artist at Away and a Paid concert of that artist in Tokyo
-- **THEN** the festival timetable shows the concert under AWAY STAGE
+When several Artists perform in a concert of the live lineup images, the concert's artist SHALL be the one the fan follows at the highest hype level, the earliest in display order among equals, as in a Notification (components/entity/notification).
 
 #### Scenario: Several artists play one concert
 - **WHEN** a fan with Ado at Nearby and Vaundy at Away has a Paid concert where both perform
 - **THEN** each image shows the concert once, under Vaundy and at the Away level
+
+### Requirement: The two live lineup images and their year
+
+There SHALL be two live lineup images of the same concerts, the festival poster and the festival timetable, each carrying the app's name and the title 「2027 参戦予定」 with the year in question: the current year in Japan, or the next one in December. They SHALL carry no hashtag, closing line or address, and the height those took SHALL go to the concerts: the hashtag 「#2027年参戦予定」 goes into the text of the post (global/share-preview), and the address is the post's link.
+
+#### Scenario: This year's concerts in December
+- **WHEN** a fan on 2026-12-20 has a Paid concert on 2026-12-28 and one on 2027-02-20
+- **THEN** the images are titled 2027 and show only the concert on 2027-02-20
+
+### Requirement: The festival poster's line-up
+
+The festival poster SHALL show the artists as a festival's line-up, the name larger the higher the artist's hype level. Paid concerts form the line-up and the others stand under it in a smaller band; when no concert is Paid, the others form the line-up themselves, under 「チケット狙い中」.
+
+#### Scenario: No concert is Paid
+- **WHEN** every concert of the live lineup is Tracking, Applied or Unpaid
+- **THEN** the festival poster shows them as its line-up under 「チケット狙い中」, with no smaller band
+
+### Requirement: A festival poster of few artists grows to fill its room
+
+On a festival poster with 4 artists or fewer, and no concert in the band, each artist SHALL have a line of its own and the whole line-up SHALL grow, by up to 2.4 times, to fill the room between the title and the crowd (below 「チケット狙い中」 when it is shown), keeping the order of the sizes; this applies only when they fit that room at the samples' sizes, and with more artists, or when they do not fit, the poster keeps the sizes of the samples.
+
+#### Scenario: A poster of few artists fills its area
+- **WHEN** a fan has 3 concerts of 3 artists at Nearby
+- **THEN** the poster shows the 3 names one to a line down the middle, each larger than a Nearby name of the samples, and the lines end above the crowd
+
+### Requirement: The festival timetable's columns and rows
+
+The festival timetable SHALL have three columns, AWAY STAGE, NEARBY STAGE and HOME STAGE, chosen by the artist's hype level and not by the distance to the venue, and one row for each month that has a concert; concerts in the same column and month are stacked.
+
+#### Scenario: The column does not tell where the fan lives
+- **WHEN** a fan living in Tokyo has an artist at Away and a Paid concert of that artist in Tokyo
+- **THEN** the festival timetable shows the concert under AWAY STAGE
 
 #### Scenario: A full year
 - **WHEN** a fan has 12 marked concerts in 2027, one in each month
@@ -814,9 +881,17 @@ In both, every concert SHALL be drawn in one style, in its artist's colour (the 
 - **WHEN** a fan has three marked concerts in May, all of artists at Away
 - **THEN** the festival timetable stacks the three under AWAY STAGE in the row of May
 
-#### Scenario: This year's concerts in December
-- **WHEN** a fan on 2026-12-20 has a Paid concert on 2026-12-28 and one on 2027-02-20
-- **THEN** the images are titled 2027 and show only the concert on 2027-02-20
+### Requirement: Every concert of a live lineup image has one style
+
+In both live lineup images, every concert SHALL be drawn in one style, in its artist's colour (the poster's names with their glow, the timetable's cards filled), whether it is Paid or not (the owner's check of 2026-12-18: white outlines looked poor); a Tracking, Applied or Unpaid concert differs only by its place, under 「チケット狙い中」 where the poster has a band. An artist at Watch SHALL be drawn as one at Home.
+
+#### Scenario: Every concert has one style
+- **WHEN** a fan has one Paid concert and four Tracking concerts
+- **THEN** on the poster all five names are in their artists' colours with a glow, and on the timetable all five cards are filled; no name or card is in outline or dashed
+
+### Requirement: A live lineup image shows at most 12 concerts
+
+The live lineup images SHALL show at most 12 concerts, Paid ones first and the soonest first among each, and say how many more there are when they leave any out. No text SHALL overlap other text or run off an image.
 
 #### Scenario: More concerts than fit
 - **WHEN** a fan has 20 marked concerts in 2027
@@ -826,11 +901,17 @@ In both, every concert SHALL be drawn in one style, in its artist's colour (the 
 
 Timetable SHALL offer a share action to a signed-in fan whenever it shows at least one upcoming concert, and SHALL NOT offer it to a guest: a guest has no Ticket Journey, so the images would always be empty, and account-only features are hidden from guests (stories/roam-app-as-guest "Account-Only Features Hidden, Not Blocked"). A guest shares the tier list from My Artists instead.
 
-When the live lineup holds fewer than 3 concerts and there is a concert to offer (see "Picking concerts by tearing their tickets"), the action SHALL open that screen. Otherwise it SHALL open the share preview (global/share-preview) with the two live lineup images, the festival poster first; a live lineup with no concert and nothing to offer SHALL say 「2027年の参戦予定は、まだ空っぽ」 (with the year) and offer no share button. When the Ticket Journeys cannot be read the preview SHALL say so and offer to try again. The share's address SHALL carry the campaign values of a timetable share (stories/recommend-liverty-music-to-a-friend), and its usage analytics event SHALL state which images were shared and how many concerts they show.
+#### Scenario: A guest sees no share action
+- **WHEN** a guest opens a Timetable that shows 12 concerts
+- **THEN** the Timetable offers no share action
 
-#### Scenario: Share the live lineup
-- **WHEN** a signed-in fan with 5 concerts in the live lineup uses the share action, keeps the poster selected and completes the share
-- **THEN** the share sheet receives the festival poster and the Welcome address with `utm_campaign=timetable`, and one share event with the outcome completed, the poster and 5 concerts is sent
+#### Scenario: Nothing to share
+- **WHEN** Timetable shows no upcoming concert
+- **THEN** the share action is not offered
+
+### Requirement: What Timetable's share action opens
+
+When the live lineup holds fewer than 3 concerts and there is a concert to offer (see "Which concerts the picking screen offers"), Timetable's share action SHALL open the screen for picking concerts. Otherwise it SHALL open the share preview (global/share-preview) with the two live lineup images, the festival poster first; a live lineup with no concert and nothing to offer SHALL say 「2027年の参戦予定は、まだ空っぽ」 (with the year) and offer no share button.
 
 #### Scenario: Fewer than 3 concerts marked
 - **WHEN** a signed-in fan with 1 concert in the live lineup, and followed artists with other concerts that year, uses the share action
@@ -840,25 +921,41 @@ When the live lineup holds fewer than 3 concerts and there is a concert to offer
 - **WHEN** a signed-in fan with no marked concert of that year, and no concert to offer, uses the share action
 - **THEN** the preview says the year's plans are still empty, and offers no share button
 
-#### Scenario: A guest sees no share action
-- **WHEN** a guest opens a Timetable that shows 12 concerts
-- **THEN** the Timetable offers no share action
+### Requirement: The share preview says when Ticket Journeys cannot be read
+
+When the Ticket Journeys cannot be read, the share preview opened from Timetable SHALL say so and offer to try again.
 
 #### Scenario: Ticket Journeys cannot be read
 - **WHEN** a signed-in fan uses the share action and reading the Ticket Journeys fails
 - **THEN** the preview says the images could not be made and offers to try again
 
-#### Scenario: Nothing to share
-- **WHEN** Timetable shows no upcoming concert
-- **THEN** the share action is not offered
+### Requirement: What a timetable share carries and reports
+
+The address of a timetable share SHALL carry the campaign values of a timetable share (stories/recommend-liverty-music-to-a-friend), and its usage analytics event SHALL state which images were shared and how many concerts they show.
+
+#### Scenario: Share the live lineup
+- **WHEN** a signed-in fan with 5 concerts in the live lineup uses the share action, keeps the poster selected and completes the share
+- **THEN** the share sheet receives the festival poster and the Welcome address with `utm_campaign=timetable`, and one share event with the outcome completed, the poster and 5 concerts is sent
 
 ### Requirement: Picking concerts by tearing their tickets
 
-Timetable SHALL have a screen of its own, at `timetable/pick`, for a signed-in fan to mark concerts by tearing paper tickets; it is not a sheet, and going back returns to the Timetable. It SHALL offer the upcoming concerts of the live lineup's year by followed artists that have no Ticket Journey and are not first-party, those matching the fan's hype first and the soonest first, taking one concert of each artist before a second of any. It SHALL show them as a stack of tickets drawn like the virtual ticket, one on top, and three places for stubs holding the concerts already in the live lineup.
+Timetable SHALL have a screen of its own, at `timetable/pick`, for a signed-in fan to mark concerts by tearing paper tickets; it is not a sheet, and going back returns to the Timetable. It SHALL show the concerts it offers ("Which concerts the picking screen offers") as a stack of tickets drawn like the virtual ticket, one on top, and three places for stubs holding the concerts already in the live lineup.
 
-Pulling the top ticket to the right SHALL tear it along its perforation: the stub stays, goes to the stubs and marks the concert Tracking. Pulling it to the left SHALL throw it away, saving nothing; it comes round again after the others. Without dragging, tapping the stub or 「ちぎって Interest!」 SHALL tear it, tapping 「見送る」 SHALL throw it away, and the right and left arrow keys SHALL do the same. Tapping a stub torn on this screen SHALL bring its ticket back and remove the Tracking; a stub of a concert marked earlier SHALL NOT be removable here. When saving or removing fails, the screen SHALL return to what is saved and say so. Tearing and throwing SHALL sound like paper unless the fan has turned sound off, and with reduced motion the tickets SHALL change without flying.
+#### Scenario: Going back
+- **WHEN** a fan on this screen goes back
+- **THEN** the Timetable is shown and the torn concerts are marked Tracking on it
 
-When the stubs reach 3, or no concert is left to offer and at least 1 stub is held, the screen SHALL show the festival poster large, with 「共有する」, which hands the poster to the share sheet, and 「もっと追加」, which returns to the stack. While 3 or more stubs are held, the stack SHALL offer 「ポスターを見る」 to show the poster again. When the Ticket Journeys mark no concert as Paid, the poster draws the others as its line-up (see "The live lineup images").
+### Requirement: Which concerts the picking screen offers
+
+The screen for picking concerts SHALL offer the upcoming concerts of the live lineup's year by followed artists that have no Ticket Journey and are not first-party, those matching the fan's hype first and the soonest first, taking one concert of each artist before a second of any.
+
+#### Scenario: One concert of each artist first
+- **WHEN** a fan whose hype matches 2 concerts of Ado, on 1 and 2 May, and 1 concert of Vaundy, on 3 May, opens the screen with no Ticket Journey for them
+- **THEN** the tickets come in the order Ado on 1 May, Vaundy on 3 May, Ado on 2 May
+
+### Requirement: Pulling a ticket tears it or throws it away
+
+Pulling the top ticket to the right SHALL tear it along its perforation: the stub stays, goes to the stubs and marks the concert Tracking. Pulling it to the left SHALL throw it away, saving nothing; it comes round again after the others. Tearing and throwing SHALL sound like paper unless the fan has turned sound off, and with reduced motion the tickets SHALL change without flying.
 
 #### Scenario: Tear a ticket
 - **WHEN** a fan pulls the top ticket to the right past the tear
@@ -868,25 +965,37 @@ When the stubs reach 3, or no concert is left to offer and at least 1 stub is he
 - **WHEN** a fan pulls the top ticket to the left
 - **THEN** the next ticket is on top and nothing is saved
 
+### Requirement: Tickets can be torn and thrown away without dragging
+
+Without dragging, tapping the top ticket's stub or 「ちぎって Interest!」 SHALL tear it, tapping 「見送る」 SHALL throw it away, and the right and left arrow keys SHALL do the same.
+
 #### Scenario: Without dragging
 - **WHEN** a fan taps the stub of the top ticket, then taps 「見送る」
 - **THEN** the first concert is marked Tracking and the second is thrown away
+
+### Requirement: A stub torn on the picking screen can be put back
+
+Tapping a stub torn on the picking screen SHALL bring its ticket back and remove the Tracking; a stub of a concert marked earlier SHALL NOT be removable there.
 
 #### Scenario: Put a stub back
 - **WHEN** a fan taps a stub torn on this screen
 - **THEN** that ticket is on top again and the concert has no Ticket Journey
 
+### Requirement: The picking screen shows what is saved
+
+When saving or removing a Tracking fails on the picking screen, the screen SHALL return to what is saved and say so.
+
 #### Scenario: Saving fails
 - **WHEN** a fan tears a ticket and saving the Tracking fails
 - **THEN** the ticket is on top again, no stub is added and the screen says it could not be saved
 
+### Requirement: The festival poster shows once 3 stubs are held
+
+When the picking screen's stubs reach 3, or no concert is left to offer and at least 1 stub is held, the screen SHALL show the festival poster large, with 「共有する」, which hands the poster to the share sheet, and 「もっと追加」, which returns to the stack. While 3 or more stubs are held, the stack SHALL offer 「ポスターを見る」 to show the poster again. When the Ticket Journeys mark no concert as Paid, the poster draws the others as its line-up (see "The festival poster's line-up").
+
 #### Scenario: The third stub
 - **WHEN** a fan with 2 concerts in the live lineup tears a ticket
 - **THEN** the festival poster with the 3 concerts is shown with 「共有する」 and 「もっと追加」
-
-#### Scenario: Going back
-- **WHEN** a fan on this screen goes back
-- **THEN** the Timetable is shown and the torn concerts are marked Tracking on it
 
 ### Requirement: The Timetable opens where the fan left it, its prompt card included
 
@@ -932,7 +1041,7 @@ Tapping a discovered concert's card SHALL open its sheet over the Timetable. Tap
 
 ### Requirement: A failed reload keeps the concerts on screen
 
-When a later load of the Timetable fails, the concerts already shown SHALL stay, and no error page replaces them.
+When the Timetable reads the concerts on screen again, for the same date, home area and follows, and that fails, they SHALL stay, and no error page replaces them.
 
 #### Scenario: A reload fails
 
@@ -1020,3 +1129,29 @@ Every text of the concert sheet SHALL be shown in the language the app is set to
 
 - **WHEN** a concert has no known open time
 - **THEN** the sheet shows no open time, neither its label nor a dash
+
+### Requirement: A picked date whose concerts cannot be read is reported
+
+When a signed-in fan picks another date and its concerts cannot be read, the Timetable SHALL say that they could not be loaded, offer a retry and show no concerts of the previous date. The date filter and the address SHALL keep the picked date. The error SHALL go once the concerts are read.
+
+#### Scenario: The concerts of the picked date cannot be read
+
+- **WHEN** the Timetable shows the concerts from today on, and a signed-in fan picks a past date whose concerts cannot be read
+- **THEN** the Timetable says they could not be loaded and offers a retry
+- **AND** no concert is shown
+- **AND** the date filter and the address name the picked date
+
+#### Scenario: The retry succeeds
+
+- **WHEN** the fan retries and the concerts are read
+- **THEN** the concerts from the picked date on replace the error
+
+#### Scenario: The fan goes back to the previous date
+
+- **WHEN** the error is shown and the fan picks the previous date again
+- **THEN** the concerts of that date replace the error
+
+#### Scenario: Back to the foreground after a failed load
+
+- **WHEN** the error is shown, the installed app returns to the foreground and the concerts are read
+- **THEN** the concerts replace the error

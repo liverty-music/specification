@@ -20,6 +20,10 @@ end
 break name or phone number missing or invalid
   Note over UC: fail with InvalidArgument
 end
+UC->>User: Get
+break email not verified
+  Note over UC: FailedPrecondition
+end
 UC->>User: UpdatePersonalDetails
 alt Checkout has no card authorization
   UC->>CardAuthorization: Create "the Checkout's amount"
@@ -72,3 +76,12 @@ AuthorizeCard SHALL fail with InvalidArgument when the full name or phone number
 #### Scenario: Domestic-format phone number
 - **WHEN** the fan authorizes their card with the phone number `090-1234-5678`
 - **THEN** AuthorizeCard fails with InvalidArgument, the User is unchanged and no card authorization is opened
+
+### Requirement: AuthorizeCard needs a verified email
+
+AuthorizeCard SHALL read the fan (User.Get) and fail with FailedPrecondition when the fan's email is not verified, before the fan's personal details are stored or a card authorization is opened, because emails about the payment go to that address.
+
+#### Scenario: Email not verified
+
+- **WHEN** a fan authorizes their card for their holding Checkout and their email is not verified
+- **THEN** AuthorizeCard fails with FailedPrecondition, the User is unchanged, the hold continues and no card authorization is opened

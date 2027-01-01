@@ -51,7 +51,7 @@ Create SHALL fail with AlreadyExists and store nothing when another User already
 
 ### Requirement: A created User is announced with it
 
-When Create stores a new User, it SHALL announce the User as created (User.Created) together with it: both are stored or neither is. The announcement SHALL carry the User with its id, provider user ID and email address, and SHALL NOT carry its full name, phone number or the display name given by the identity provider. When Create fails with AlreadyExists, it SHALL announce nothing. When the announcement cannot be recorded, Create SHALL fail with Unavailable and no User SHALL be stored.
+When Create stores a new User, it SHALL announce the User as created (User.Created) together with it: both are stored or neither is. The announcement SHALL carry the User with its id, provider user ID and email address, and SHALL NOT carry its full name, phone number or display name. When Create fails with AlreadyExists, it SHALL announce nothing. When the announcement cannot be recorded, Create SHALL fail with Unavailable and no User SHALL be stored.
 
 #### Scenario: New user
 
@@ -104,4 +104,20 @@ When Create stores a Home, it SHALL store the Home as the code of its first-leve
 #### Scenario: Level 1 that is no first-level Area
 
 - **WHEN** Create runs with a Home of level 1 `FR-33`
+- **THEN** Create fails with InvalidArgument and no User is stored
+
+### Requirement: Create stores the display name it is given
+
+When Create is given a display name, the stored and returned User SHALL carry it; when it is given none, the User SHALL have none. Create SHALL fail with InvalidArgument and store nothing when the display name breaks the User's display name rule.
+
+#### Scenario: Create with a display name
+- **WHEN** Create runs with the display name `りん`
+- **THEN** the returned User has the display name `りん`
+
+#### Scenario: Create without a display name
+- **WHEN** Create runs without a display name
+- **THEN** the returned User has no display name
+
+#### Scenario: Invalid display name
+- **WHEN** Create runs with a display name of 21 characters
 - **THEN** Create fails with InvalidArgument and no User is stored

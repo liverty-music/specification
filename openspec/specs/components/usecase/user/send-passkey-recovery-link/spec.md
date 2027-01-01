@@ -11,7 +11,7 @@ SendPasskeyRecoveryLink SHALL run when UserUseCase.RequestPasskeyRecovery starts
 
 #### Scenario: Fan with a verified address
 
-- **WHEN** RequestPasskeyRecovery starts SendPasskeyRecoveryLink for a User whose identity's address is verified
+- **WHEN** RequestPasskeyRecovery starts SendPasskeyRecoveryLink for a User whose email is verified
 - **THEN** the User receives one email with a passkey registration link
 
 #### Scenario: Unverified address

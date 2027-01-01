@@ -17,19 +17,18 @@ The identity service SHALL be the only backend process that holds a credential f
 ### Requirement: The identity service makes every change to an identity
 
 The identity service SHALL make every change to an identity at the identity provider, on a request from:
-- from the workflow worker: verification codes, passkey registration links, deleting a removed account's identity, and finding and deleting an Organizer's Organization;
-- from the fan API: confirming an email address with the code from a verification email, and nothing else;
+- from the workflow worker: a changed email address, passkey registration links, deleting a removed account's identity, and finding and deleting an Organizer's Organization;
 - from the admin console API: creating, provisioning and deactivating an Organizer's Organization.
 
 #### Scenario: Fan requests a verification resend
 
 - **WHEN** a signed-in fan requests a verification resend through the fan API
-- **THEN** the fan API starts the request, the workflow worker asks the identity service for a new code, and the workflow worker emails the code to the address
+- **THEN** the workflow worker emails a new code to the address, and the identity service is not asked
 
 #### Scenario: Fan confirms an email address
 
-- **WHEN** a fan confirms their address from the email verification screen
-- **THEN** the fan API asks the identity service to confirm it with the code, and the identity service confirms it
+- **WHEN** a fan confirms a new address
+- **THEN** the workflow worker asks the identity service to give it to the fan's identity, and the fan API asks it nothing
 
 #### Scenario: Fan deletes their account
 
@@ -47,17 +46,17 @@ The identity service SHALL take no requests from outside the cluster. Each calli
 
 #### Scenario: Operation outside the caller's set
 
-- **WHEN** the fan API or the admin console API asks the identity service to delete a fan identity
+- **WHEN** the admin console API asks the identity service to delete a fan identity
 - **THEN** the request is refused and the identity is unchanged
 
 #### Scenario: Fan API asks for another operation
 
-- **WHEN** the fan API asks the identity service to send a verification email or to create an Organizer's Organization
-- **THEN** the request is refused and nothing changes
+- **WHEN** the fan API sends any request to the identity service
+- **THEN** it does not reach the identity service and nothing changes
 
 #### Scenario: Process with no access
 
-- **WHEN** any process other than the workflow worker, the admin console API and the fan API sends a request to the identity service
+- **WHEN** any process other than the workflow worker and the admin console API sends a request to the identity service
 - **THEN** the request does not reach the identity service
 
 #### Scenario: Request from outside the cluster
