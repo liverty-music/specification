@@ -2,12 +2,12 @@ Each code task lands its tests, one per scenario of the specs it names, marked w
 
 ## 1. specification: maximum lengths
 
-- [ ] 1.1 Give every string of a fan request a `max_len` (`components/infrastructure/fan/api/server/request-size`). Verify that CI reports no breaking change, and that a listing of the fan requests in the pull request shows no string without one.
-- [ ] 1.2 Cut the proto Release. Verify that the generated Go and TypeScript packages of that version can be installed.
+- [x] 1.1 Give every string of a fan request a `max_len` (`components/infrastructure/fan/api/server/request-size`). Verify that CI reports no breaking change, and that a listing of the fan requests in the pull request shows no string without one.
+- [x] 1.2 Cut the proto Release. Verify that the generated Go and TypeScript packages of that version can be installed.
 
 ## 2. backend: limits
 
-- [ ] 2.1 Read-only in production: list the hosts of the stored push subscriptions again, and the size of the largest notices from Stripe in its event log. Record the results in design.md; stop and ask the owner if a host in use is not in decision 9.
+- [x] 2.1 Read-only in production: list the hosts of the stored push subscriptions again, and the size of the largest notices from Stripe in its event log. Record the results in design.md; stop and ask the owner if a host in use is not in decision 9.
 - [ ] 2.2 The limits per address and per day of `components/usecase/email-verification/create`, with `slidingWindowLimiter`.
 - [ ] 2.3 The limit of `components/usecase/artist/search` and `components/usecase/artist/list-similar` (`components/entity/artist`, `components/entity/artist/count-registered-since`), with the error log line an admin is alerted by. Verify with `EXPLAIN` that the count uses the primary key.
 - [ ] 2.4 The order and the limit of the daily run, and the limit on a follow (`components/entity/follow/list-all`, `components/entity/concert-search`, `list-by-artists` and `count-since`, `components/usecase/concert/search-new-concerts`, `search-new-concerts-on-first-follow`). Verify the order against PostgreSQL, and with a simulated run over 60 days with 500 followed artists that no artist waits more than 2 days longer than another one of its interval.
@@ -28,6 +28,10 @@ Each code task lands its tests, one per scenario of the specs it names, marked w
 - [ ] 4.2 Limit the search field to 100 characters. Verify with a component test and, in a local build with Playwright, by pasting 200 characters.
 - [ ] 4.3 Release the fan web app. Verify in production that a search, a follow and a hype change work.
 
-## 5. specification: diagrams
+## 5. cloud-provisioning: metrics of the sign-in service
 
-- [ ] 5.1 Update the Purpose diagrams of `components/usecase/concert/search-new-concerts` and `components/usecase/follow-plan/subscribe`. Verify with `openspec validate --strict`.
+- [ ] 5.1 Turn the metrics endpoint off (`components/infrastructure/fan/web/global/hosted-login`). Verify from outside that it answers 404 and that the sign-in probe still succeeds.
+
+## 6. specification: diagrams
+
+- [ ] 6.1 Update the Purpose diagrams of `components/usecase/concert/search-new-concerts` and `components/usecase/follow-plan/subscribe`. Verify with `openspec validate --strict`.

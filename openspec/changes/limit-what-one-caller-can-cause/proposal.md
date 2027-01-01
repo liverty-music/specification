@@ -39,6 +39,7 @@ No new table, entity or service is needed: two more limits of a kind that exists
 - `components/adapter/fan/api/webhook/payment-events`: the size of a notice
 - `components/infrastructure/fan/api/server/rate-limiting`: the lower limit per signed-in fan
 - `components/infrastructure/backend/process/database-waits`: no database change stays open during a call to an external system
+- `components/infrastructure/fan/web/global/hosted-login`: the public address of the sign-in service does not answer with its metrics
 
 `FollowPlan.StartSubscription`, `FollowPlan.SetCustomerEmail` and the other operations of ConcertSearch are used as they are.
 
@@ -47,6 +48,7 @@ No new table, entity or service is needed: two more limits of a kind that exists
 - **specification**: maximum lengths in `rpc.artist.v1`, `rpc.email_verification.v1` and `rpc.user.v1`. No message changes its shape.
 - **backend**: fan API, webhook server, workflow worker, the daily concert search job; one migration that lets the fan API start the new workflow.
 - **frontend**: no new screen. The existing messages for ResourceExhausted are checked where a new limit can answer with it.
+- **cloud-provisioning**: one setting of the sign-in service (cloud-provisioning#1044).
 - **Analytics**: no new event. No screen or fan action is added; a refused call is in the access log.
 - **Not included**: everything about selling tickets and about Organizers, which the public launch does not need. It is collected in an issue (specification#1847).
 - **Other changes**: `prepare-production-for-public-launch` owns the limit per client address at the edge, the number of instances and the alerts on spending and emails. This change does not repeat them. Both edit "Per-user rate limiting for authenticated endpoints"; the one archived second takes over the text of the first.

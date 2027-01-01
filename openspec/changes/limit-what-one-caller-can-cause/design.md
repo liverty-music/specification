@@ -66,7 +66,7 @@ Alternative: an entity LimitedAction with a table, a lock per subject and a dail
 | New artists, whole product | none once 1,500 were registered in 60 minutes | the look-ups start one per second and an artist needs two, so 1,800 artists an hour is the most they work off; six times the busiest hour |
 | Requests per signed-in fan | 10 a second, burst 100 | measured: 7 times the busiest 10 seconds of a person; the merge at sign-up sends 60 calls at once |
 | PushSubscription per User | 10 | measured: 3 times the most a User has |
-| Request, notice from Stripe | 256 KiB, 1 MiB | far above the longest text of 8,192 characters; the largest notice is measured in task 2.1 |
+| Request, notice from Stripe | 256 KiB, 1 MiB | far above the longest text of 8,192 characters; the largest notice of 30 days was 9,043 bytes |
 | Name search | 100 characters | measured: twice the longest artist name |
 | ID token | 8,192 characters | it repeats the email: about 1,500 characters for an email of 40, and about 2,300 for the longest one of 165 |
 
@@ -140,13 +140,13 @@ Left out because they add more than they protect: an entity that counts effects,
 
 ### 9. Push addresses
 
-The accepted hosts are `fcm.googleapis.com`, `*.push.apple.com`, `updates.push.services.mozilla.com` and `*.notify.windows.com`. One function of the entity package parses the address and gives the device family or refuses it; both the RPC and `DeviceFamily` use it. Apple documents `*.push.apple.com`, and Microsoft asks senders to check that the domain is `notify.windows.com`. The other two are the hosts the code recognises today; the first task confirms them against the stored subscriptions.
+The accepted hosts are `fcm.googleapis.com`, `*.push.apple.com`, `updates.push.services.mozilla.com` and `*.notify.windows.com`. One function of the entity package parses the address and gives the device family or refuses it; both the RPC and `DeviceFamily` use it. Apple documents `*.push.apple.com`, and Microsoft asks senders to check that the domain is `notify.windows.com`. The other two are the hosts the code recognises today. On 2027-01-02 all 5 stored subscriptions were on `fcm.googleapis.com`, so no stored row has to be deleted.
 
 The eleventh subscription: `Create` locks the User's row, upserts, and deletes all but the newest 10 in the same transaction.
 
 ### 10. Sizes
 
-`connecthttp.WithReadMaxBytes(256 KiB)` for the fan API, and one `http.MaxBytesReader` around every handler of the webhook server with 1 MiB. Both counts are far above what is sent: the longest field of a fan request, the ID token, has 8,192 characters. A task measures the largest notice Stripe has sent before the limit goes live. The organizer API keeps its limit, because it takes other data.
+`connecthttp.WithReadMaxBytes(256 KiB)` for the fan API, and one `http.MaxBytesReader` around every handler of the webhook server with 1 MiB. Both counts are far above what is sent: the longest field of a fan request, the ID token, has 8,192 characters. The largest of the 24 notices Stripe sent in the 30 days to 2027-01-02 was 9,043 bytes, headers included. The organizer API keeps its limit, because it takes other data.
 
 ### 11. Delivery
 
@@ -159,7 +159,7 @@ The eleventh subscription: `Create` locks the User's row, upserts, and deletes a
 - [One account tries many stolen cards] → Left to Stripe's own protection (decision 5). Stripe's dashboard shows blocked payments.
 - [Several people behind one address] → No new limit counts per client address.
 - [The estimates are wrong] → Every number is configuration. The access log shows each refusal, and the first weeks after the launch are looked at (task 3.5).
-- [A browser with another push service, such as a fork of Chrome] → It cannot get notifications. The first task lists the hosts in use.
+- [A browser with another push service, such as a fork of Chrome] → It cannot get notifications. No stored subscription uses another host.
 
 ## Migration Plan
 
@@ -168,3 +168,7 @@ The eleventh subscription: `Create` locks the User's row, upserts, and deletes a
 3. Backend release. From then on no subscription with another host can be stored. Those stored before, if task 2.1 finds any, are deleted by a second migration, merged after the rollout (task 3.4).
 
 Rollback: the previous backend version does not use the function. Workflows of the new names that are still running need the version that knows them, as in every release.
+
+## Scenarios no automated test can verify
+
+@spec-manual components/infrastructure/fan/web/global/hosted-login "Metrics asked for from outside" -- the sign-in service runs in production only. After the setting of cloud-provisioning#1044 is live, request the path from outside the cluster and expect 404. A test in cloud-provisioning fails when the setting is removed.
