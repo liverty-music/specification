@@ -29,7 +29,8 @@ then disabled and loses the focus, and the step has no other field to take it. T
 `show` does not call it. `load` and `sendFirstCode` show the
 failed view (`loadFailed`) for the two failures of the retry requirement. The requirement covers only a server that
 cannot be reached: a Create refused with ResourceExhausted shows the code step ("A new code can be sent after 60
-seconds"), and one refused with FailedPrecondition is left out because the code is wrong there (next section).
+seconds"), and one refused with FailedPrecondition is left out because the address is
+already verified there, and the app does not show that yet (first gap in the next section).
 
 ## Gaps found in the app, not fixed here
 
