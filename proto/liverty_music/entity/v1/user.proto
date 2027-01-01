@@ -53,18 +53,6 @@ message PhoneNumber {
   }];
 }
 
-// EmailVerificationCode is the one-time code in a User's verification email.
-// It confirms the User's email address while it is the latest code issued for
-// that address and less than 1 hour old. It is a credential and must not be
-// logged.
-message EmailVerificationCode {
-  // The code as issued by the identity provider, 1 to 32 characters.
-  string value = 1 [(buf.validate.field).string = {
-    min_len: 1
-    max_len: 32
-  }];
-}
-
 // TimeZone is an IANA time zone name (e.g., "Asia/Tokyo").
 message TimeZone {
   // The IANA name.
@@ -91,11 +79,6 @@ message User {
   Email email = 2 [(buf.validate.field).required = true];
 
   reserved 3;
-
-  // Always empty. It was meant for a name from the identity provider, which no
-  // User ever had. Read display_name for the name the User chose, and full_name
-  // for the 本人確認 name. A later release removes this field.
-  string name = 5 [deprecated = true];
 
   // The user's home area — the geographic region where the user regularly attends
   // live events without considering it a trip (遠征).
@@ -153,11 +136,13 @@ message User {
 
   // Field 9 was the 本人確認 details as one value, replaced by full_name and
   // phone_number. Field 4 was the identity provider's id under its former name,
-  // replaced by provider_user_id. Field 8 was a verification level that was
+  // replaced by provider_user_id. Field 5 was a name from the identity provider
+  // that was never populated; full_name and display_name hold the User's names.
+  // Field 8 was a verification level that was
   // never populated; a client reads the caller's Active IdentityVerification
   // instead.
-  reserved 4, 8, 9;
-  reserved "holder_identity", "external_id", "verification_level";
+  reserved 4, 5, 8, 9;
+  reserved "holder_identity", "name", "external_id", "verification_level";
 }
 
 // Home is the first-level Area where a user regularly attends live events

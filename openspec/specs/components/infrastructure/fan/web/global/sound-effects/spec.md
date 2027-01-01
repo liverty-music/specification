@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The sounds of the fan app are made in the browser. Before the first one, the browser has to open the device's audio output, and the page stands still while it does. This surface states when the fan app does that preparation, on every screen.
+The fan app plays short sounds on several screens. Before the first one, the browser has to open the device's audio output, and the page stands still while it does. This surface states when the fan app does that preparation, on every screen.
 
 ## Requirements
 
