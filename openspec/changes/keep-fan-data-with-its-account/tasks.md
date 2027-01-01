@@ -25,10 +25,10 @@ Each code task lands its tests, one per scenario of the specs it names, marked w
 
 - [x] 6.1 Move identification, merge, language and the end of onboarding to the first load of the User. Verify with one test per scenario and with the existing E2E test of `merge-guest-data-on-signup`.
 - [x] 6.2 The notice, in Japanese and English, and its event. Verify with one component test per scenario, a Storybook story per state, and with Playwright in a local build whose server refuses the first two calls.
-- [ ] 6.3 Mark `account.load_failed` as live in the event catalog once the release sends it.
+- [x] 6.3 Mark `account.load_failed` as live in the event catalog once the release sends it.
 - [x] 6.4 The official site button through `sanitizeUrl`, which the admin console uses already (components/infrastructure/fan/web/global/concert-sheet). Verify with one component test per scenario, and search the fan app for other links whose address comes from the API.
 
 ## 7. frontend: release
 
-- [ ] 7.1 Publish the release. Verify that the rollout is complete.
-- [ ] 7.2 In production with a test account in Chrome: sign in with notifications on, sign out, and verify read-only in the database that the account's push subscription is gone; sign in again and verify that there is a new one without a prompt; turn notifications off, reload, and verify that there is none. Verify that the Tickets screen works and that the error reports show no new error of this release. If a step fails, roll back to the previous release first.
+- [x] 7.1 Publish the release. Verify that the rollout is complete.
+- [x] 7.2 In production with a test account in Chrome: sign in with notifications on, sign out, and verify read-only in the database that the account's push subscription is gone; sign in again and verify that there is a new one without a prompt; turn notifications off, reload, and verify that there is none. Verify that the Tickets screen works and that the error reports show no new error of this release. If a step fails, roll back to the previous release first.

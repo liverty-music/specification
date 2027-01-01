@@ -77,3 +77,16 @@ An account that can never be loaded leaves only the sign-out. The guest's follow
 ## Migration Plan
 
 One release of the fan web app, straight to production. A fan who turned notifications off before it is subscribed once more at most, as today, and stays off after turning them off again. Rollback: the previous release ignores the new key.
+
+## Production check
+
+Release v1.224.0, 2027-01-02, the E2E test fan in Chrome against production; the rows are the fan's `push_subscriptions`.
+
+| Step | Browser | Rows of this browser |
+|---|---|---|
+| signed in, notifications on | subscribed | 1 |
+| signed out | not subscribed | 0 |
+| signed in again, no prompt | a new subscription | 1, the new one |
+| notifications turned off, page loaded again | not subscribed | 0 |
+
+The Tickets screen opened for the signed-in fan.
