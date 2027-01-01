@@ -50,7 +50,7 @@ While the code is checked, the sheet SHALL show a changing shape and 「確認�
 
 ### Requirement: The sheet shows that the address is verified
 
-On success the sheet SHALL show a check mark, 「メールアドレスを確認しました」 and the address, announced to screen readers, and SHALL close on its own about 2 seconds later. It SHALL do the same when asking for a new code finds the address already verified. When the sheet was closed before the answer, a message SHALL say it instead. With reduced motion nothing SHALL grow, be drawn or fly.
+On success the sheet SHALL show a check mark, 「メールアドレスを確認しました」 and the address, announced to screen readers, and SHALL close on its own about 2 seconds later. It SHALL do the same when asking for a code, the first or a new one, finds the address already verified. When the sheet was closed before the answer, a message SHALL say it instead. With reduced motion nothing SHALL grow, be drawn or fly.
 
 #### Scenario: Verified
 
@@ -60,6 +60,11 @@ On success the sheet SHALL show a check mark, 「メールアドレスを確認�
 #### Scenario: Verified on another device
 
 - **WHEN** the fan taps 「コードを再送」 for an address that was verified meanwhile on another device
+- **THEN** the sheet shows the address as verified and then closes
+
+#### Scenario: Verified on another device before the first code
+
+- **WHEN** the fan opens the sheet for an unverified email, and the address is verified on another device before the sheet asks for the first code
 - **THEN** the sheet shows the address as verified and then closes
 
 #### Scenario: Closed while the code is checked
