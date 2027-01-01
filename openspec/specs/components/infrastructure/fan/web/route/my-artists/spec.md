@@ -188,7 +188,7 @@ The My Artists page SHALL offer an "編集" / "Edit" action in its action menu w
 - **THEN** Edit is not offered
 - **AND** Help is still offered in the launcher
 
-### Requirement: Edit mode hides the action menu until it ends
+### Requirement: Edit mode lasts until Done is pressed
 
 Choosing Edit on the Tier view SHALL enter the Tier view's edit mode ("Edit mode in the Tier view") and close the launcher. While either view is in edit mode the action menu SHALL NOT be shown, so neither Edit nor the Settings item of the tab pages is offered; it SHALL be shown again when edit mode ends. Pressing Done SHALL leave edit mode and hide the list's remove controls.
 
@@ -396,7 +396,7 @@ The Tier view SHALL show the tier list image's title above four rows, top to bot
 
 ### Requirement: What the bands of the Tier view say
 
-Each of the Tier view's three level bands SHALL state, beside the name, which concerts reach the fan by push at that level, in the words of the help's tier table: AWAY 「全てのライブを通知」, NEARBY 「近くのライブも通知」, HOME 「HOMEエリアのライブを通知」. The band of 「画像に載せない」 SHALL hold its name only: the name says what the row does, and a first-time visitor cannot read a note about hype there. Its English label SHALL be 「Keep off the image」. The English locale SHALL show equivalent texts.
+Each of the Tier view's three level bands SHALL state, beside the name, which concerts reach the fan by push at that level, in the words of the help's tier table: AWAY 「全てのライブを通知」, NEARBY 「近くのライブも通知」, HOME 「HOMEエリアのライブを通知」. The band of 「画像に載せない」 SHALL hold its name only: the name says what the row does, and a first-time visitor cannot read a note about hype there. Its English label SHALL be 「Keep off the image」. The English locale SHALL show an equivalent of every text of the Tier view.
 
 #### Scenario: The kept-off row has one label
 - **WHEN** a fan opens the Tier view
@@ -708,7 +708,7 @@ From the start of a move every drop target of the Tier view SHALL look like a pl
 
 ### Requirement: A card selected by tap stays in its row's band
 
-A Tier view card selected by tap SHALL stay visible, selected, in its own row's band after the row's name, cut with 「…」 when its name is longer than the space left; a tap on it SHALL end the selection. Only the source row of a tap selection SHALL show a card in its band.
+A Tier view card selected by tap SHALL stay visible, selected, in its own row's band after the row's name, cut with 「…」 when its name is longer than the space left; a tap on it SHALL end the selection, and the rows and the cards SHALL return as they were, at the scroll position they had. Only the source row of a tap selection SHALL show a card in its band.
 
 #### Scenario: Tap selection on a small screen
 - **WHEN** a fan on a 320 × 568 px screen taps the card 「ずっと真夜中でいいのに。」 under NEARBY
