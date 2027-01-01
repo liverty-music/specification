@@ -14,7 +14,7 @@ See proposal.md for the motivation. What shapes the approach:
 
 ## Goals / Non-Goals
 
-**Goals:** one rule for which typeface a text takes; no wait and no blank for a name while the font loads; no cost for a fan who never opens a screen with the brand typeface beyond its first file.
+**Goals:** one rule for which typeface a text takes; no wait and no blank for a name while the font loads; no font file fetched by a fan who never opens a screen with the brand typeface.
 
 **Non-Goals:** changing the body typeface (the owner kept Noto Sans JP after comparing M PLUS 1, IBM Plex Sans JP and others); the shared images drawn on a canvas; the virtual ticket's designs; any typeface of the consoles.
 
@@ -47,24 +47,25 @@ The owner asked for the "side quest card" in 851マカポップ; that is the que
 
 Alternative: a table of the font's advances, generated with the font files. Rejected: it is right only for 851マカポップ, so a line would pass the ticket's edge in the fallback typeface.
 
-In the small ticket the longest lines are about 16 to 18 px at a 112 px lane, thinner than in Dela Gothic One. The plan page shows both, and the owner decides with the plan whether the quest ticket changes.
+In the small ticket the longest lines are about 16 to 18 px at a 112 px lane, thinner than in Dela Gothic One. The owner compared both on 2027-01-01 and chose 851マカポップ.
 
 ### Font files: generated once, kept in the repository
 
 `scripts/generate-brand-typeface.py`, run with a pinned `fonttools`, reads the original font and writes WOFF2 files and their `@font-face` rules into `src/styles/brand-typeface/`. They are committed: the font has not changed since 2022, and a build does not depend on the maker's site. A README there names the maker, the version, the terms and the command.
 
-- **First file:** the characters of the app's fixed brand texts in Japanese and English (Welcome, prompt cards, celebration, quest tickets) and ASCII. 207 characters, 24 KB.
+- **The file of fixed texts:** the characters of the app's fixed brand texts in Japanese and English (Welcome, prompt cards, celebration, quest tickets) and ASCII. 207 characters, 24 KB, where Welcome's texts alone would take about 110 KB from the other files.
 - **The other files:** the remaining characters with a drawn glyph, split by the unicode ranges Google Fonts uses for Noto Sans JP. About 124 files, 2.4 MB in all; a name takes 3 to 6 of them, 30 to 60 KB.
 - Characters with an empty glyph are left out of the files and of `unicode-range`, so the browser draws them in Noto Sans JP.
-- A unit test reads the translations and fails when a fixed brand text has a character outside the first file, so that a new text is noticed.
+- A character added later to a fixed text comes from the other files until the script is run again, so nothing has to guard it.
 
 Alternatives: one file (4.4 MB, far more than any name needs); only the 2,136 jōyō kanji (names use 髙, 﨑, 凛 and the like); splitting at build time (a Python step in every build for output that never changes).
 
 ### Loading
 
 - `font-display: swap` on every face: the name is readable at once and changes when the font arrives. `optional` would leave the first visit in Noto Sans JP for good, and `block` would hide names.
-- The first file is preloaded from `index.html`, so it arrives alongside the scripts and Welcome's title is normally drawn once. 24 KB is small enough to ask for on every start, and it is cached as immutable afterwards.
-- The first file's `@font-face` is in the main stylesheet. The rules of the other files are a stylesheet of their own, loaded after the first render, so that they do not delay it.
+- All the `@font-face` rules are one stylesheet, loaded after the first render, so that no screen waits for it. A font file is then fetched when a text on the page needs it.
+- Nothing is preloaded. Welcome begins with the opening, whose name is in Righteous, and the hero title is a screen below it. The title is laid out from the start, so the browser fetches its file while the opening film plays, which takes up to 4 seconds to complete the name. A visitor who scrolls sooner on a slow connection sees the title change once, like any name.
+- The quest ticket waits for its font as it does today (`questFonts`), now for this stylesheet and the brand typeface.
 - The files stay out of the precache through a `globIgnores` entry, which `verify-precache` checks: 2.4 MB at install is not worth a name's look offline.
 
 ### Preview
@@ -77,7 +78,7 @@ Needed, since the UI changes; the approval on the preview is that approval, and 
 
 ## Risks / Trade-offs
 
-- [A title wraps differently when the font arrives, since 851マカポップ is narrower than Noto Sans JP] → Accepted for names, which are data; the fixed texts come from the preloaded file.
+- [A title wraps differently when the font arrives, since 851マカポップ is narrower than Noto Sans JP] → Accepted for names, which are data, and for Welcome's title, which is normally loaded before the visitor reaches it.
 - [The prompt card's title takes two lines on a 360 px screen, and the card grows from about 124 px to 160 px] → Accepted and written in the `prompt-card` spec. It is on My Artists only.
 - [A name mixes typefaces when it has a character 851マカポップ does not draw, such as Hangul] → The name stays complete and readable.
 - [Coarse outlines at large sizes, which the maker warns about] → The largest use is 45 px (`ticket-stage-artist`); checked on the preview.

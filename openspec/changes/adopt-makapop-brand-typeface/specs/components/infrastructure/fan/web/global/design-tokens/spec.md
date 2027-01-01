@@ -72,7 +72,7 @@ Righteous, the typeface of the Liverty Music logo, SHALL set the app's name wher
 
 ### Requirement: The brand typeface never holds text back
 
-Text in the brand typeface SHALL be readable at once in Noto Sans JP or the device's Japanese font, and SHALL change to the brand typeface when it arrives. The characters of Welcome's hero title SHALL be requested with the page, not after the app has started. A character the brand typeface does not draw SHALL be drawn in Noto Sans JP, never left blank. Installing the app's offline files SHALL NOT download the brand typeface.
+Text in the brand typeface SHALL be readable at once in Noto Sans JP or the device's Japanese font, and SHALL change to the brand typeface when it arrives. Loading it SHALL NOT delay the first render. A character the brand typeface does not draw SHALL be drawn in Noto Sans JP, never left blank. Installing the app's offline files SHALL NOT download the brand typeface.
 
 #### Scenario: Slow connection
 
@@ -81,8 +81,8 @@ Text in the brand typeface SHALL be readable at once in Noto Sans JP or the devi
 
 #### Scenario: First visit to Welcome
 
-- **WHEN** a visitor opens Welcome for the first time
-- **THEN** the font file with the hero title's characters is requested before the app's first render
+- **WHEN** a visitor opens Welcome for the first time and the opening fills the viewport
+- **THEN** the font file with the hero title's characters is requested then, before the visitor scrolls to the title
 
 #### Scenario: A character the typeface does not draw
 

@@ -1,11 +1,10 @@
 ## 1. frontend: fonts and tokens
 
-- [ ] 1.1 Add `scripts/generate-brand-typeface.py` and commit its output in `src/styles/brand-typeface/` (first file, the other files, `@font-face` rules) with a README naming the maker, version 1.01, the terms and the command; verify that a second run gives the same files and that no generated file holds a character with an empty glyph
-- [ ] 1.2 Add a unit test that every character of the fixed brand texts in `ja` and `en` is in the first file; verify it fails when a character outside it is added to a text
-- [ ] 1.3 Point every shared type style at the plain typeface; set `--md-ref-typeface-brand` to 851マカポップ and add `--typeface-logo` in the fan tokens; remove the organizer's `--md-ref-typeface-brand`; add the `.typeface-brand` utility; update `test/shared/m3-sys-tokens.spec.ts`; verify that the organizer's Storybook images do not change
-- [ ] 1.4 Move the ticket print, handoff pass, swap glyph, quest stub and seal, lane names, Welcome's opening name and the Timetable card's artist name to `--typeface-logo`; verify with the Storybook visual project that none of their images change
-- [ ] 1.5 Preload the first file from `index.html`, load the rules of the other files after the first render, and keep all of them out of the precache; `verify-precache` covers "Offline files"; verify on a build served with the production Content-Security-Policy that the first file is requested before the entry script runs and fetched once
-- [ ] 1.6 Load 851マカポップ in `.storybook/fonts.ts`, so that stories are drawn in it
+- [ ] 1.1 Add `scripts/generate-brand-typeface.py` and commit its output in `src/styles/brand-typeface/` (the file of fixed texts, the other files, `@font-face` rules) with a README naming the maker, version 1.01, the terms and the command; verify that a second run gives the same files and that no generated file holds a character with an empty glyph
+- [ ] 1.2 Point every shared type style at the plain typeface; set `--md-ref-typeface-brand` to 851マカポップ and add `--typeface-logo` in the fan tokens; remove the organizer's `--md-ref-typeface-brand`; add the `.typeface-brand` utility; update `test/shared/m3-sys-tokens.spec.ts`; verify that the organizer's Storybook images do not change
+- [ ] 1.3 Move the ticket print, handoff pass, swap glyph, quest stub and seal, lane names, Welcome's opening name and the Timetable card's artist name to `--typeface-logo`; verify with the Storybook visual project that none of their images change
+- [ ] 1.4 Load the stylesheet of the font rules after the first render and keep the font files out of the precache; `verify-precache` covers "Offline files"; verify on a build served with the production Content-Security-Policy that Welcome's first render does not wait for the stylesheet and that the file of fixed texts is fetched once, while the opening is on the screen
+- [ ] 1.5 Load 851マカポップ in `.storybook/fonts.ts`, so that stories are drawn in it
 
 ## 2. frontend: surfaces
 
