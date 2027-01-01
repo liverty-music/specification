@@ -59,6 +59,8 @@ Whether a sign-out clears the guest follows is decided by a mark on the device (
 
 An account that can never be loaded leaves only the sign-out. The guest's follows then stay on the device, because they were never merged and belong to the person who tries again with the right account.
 
+The merge runs beside the screen that is open, usually the Timetable, which would otherwise keep a list read before the last `Follow` for up to 24 hours. `FollowStore.merges` counts the merges that sent a follow; the Timetable observes it and reads again. An event would be missed by a Timetable that is loaded but not yet attached; a count can be compared. After a successful "Try again" the notice opens the current screen again, because any screen, not only the Timetable, may have failed without the User.
+
 ### 6. Analytics event
 
 `account.load_failed`, sent by the frontend, with `error_kind` (unavailable, already_exists, failed_precondition, other) and `during` (sign_in, start).
@@ -89,4 +91,4 @@ Release v1.224.0, 2027-01-02, the E2E test fan in Chrome against production; the
 | signed in again, no prompt | a new subscription | 1, the new one |
 | notifications turned off, page loaded again | not subscribed | 0 |
 
-The Tickets screen opened for the signed-in fan.
+The Tickets screen opened for the signed-in fan, and PostHog had no exception in the 3 hours after the release.

@@ -6,7 +6,7 @@ Tells a signed-in fan that their account could not be loaded, and how to go on. 
 
 ### Requirement: A failed account load is shown with a way to try again
 
-While a fan is signed in and the app could neither read nor create their User, the app SHALL show a notice on every screen that says the account could not be loaded and that nothing the fan saved on this device is lost, with an action to try again. The notice SHALL disappear once the User is loaded.
+While a fan is signed in and the app could neither read nor create their User, the app SHALL show a notice on every screen that says the account could not be loaded and that nothing the fan saved on this device is lost, with an action to try again. The notice SHALL disappear once the User is loaded. When trying again loaded it, the screen SHALL read again what it could not read before.
 
 #### Scenario: Server unreachable after sign-up
 
@@ -16,7 +16,7 @@ While a fan is signed in and the app could neither read nor create their User, t
 #### Scenario: Trying again works
 
 - **WHEN** the fan presses the action and the User is created
-- **THEN** the notice disappears and the 5 follows are merged and shown
+- **THEN** the notice disappears, the 5 follows are merged, and the Timetable shows their concerts
 
 #### Scenario: Offline fan with a loaded account
 
