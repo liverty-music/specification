@@ -18,7 +18,7 @@ The Timetable SHALL show a quest ticket only in a lane that holds no concert car
 - **THEN** no ticket is shown in that lane
 
 ### Requirement: Tickets stand apart
-Tickets SHALL be placed at least 4 dates apart, so the second and third are met early in the list; a tall screen can show two at once. The first SHALL stand in one of the first two dates, and each further one in the fourth date after the one before, or else the earliest later date with an empty lane, at random among that date's empty lanes. A ticket that finds no such lane SHALL not be shown. Each ticket SHALL keep its date and lane until the session ends, and SHALL move only when its lane is given a concert, to an empty lane at least 4 dates from every other ticket; when none is, it SHALL not be shown.
+Tickets SHALL be placed at least 4 dates apart, the first in one of the first two dates and each further one in the earliest date that far on with an empty lane, at random among its empty lanes. A ticket that finds no lane SHALL not be shown. Each SHALL keep its date and lane until the session ends, and SHALL move only when its lane is given a concert, to an empty lane at least 4 dates from every other ticket.
 
 #### Scenario: Spread down the list
 - **WHEN** the Timetable shows three tickets and every date has an empty lane
