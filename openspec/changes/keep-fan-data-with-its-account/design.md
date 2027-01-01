@@ -55,7 +55,7 @@ The boot task that reconciled leftover guest follows is removed: the first load 
 
 Whether a sign-out clears the guest follows is decided by a mark on the device (`guest.accountLoaded`), set when the merge is asked for: it has to survive a restart between the load and the sign-out.
 
-`UserStore` keeps the state of the last load (loading, loaded, failed with its kind). The notice reads it; it calls `ensureLoaded` again. Nothing on it comes from an RPC.
+`UserStore` keeps the state of the last load (loading, loaded, failed with its kind). The notice reads it; it calls `ensureLoaded` again. Nothing on it comes from an RPC. For an account that cannot be created it names only the follows as kept, because its one way on is a sign-out, and every sign-out removes the home area and the display name so that the next person on the device does not get them.
 
 An account that can never be loaded leaves only the sign-out. The guest's follows then stay on the device, because they were never merged and belong to the person who tries again with the right account.
 

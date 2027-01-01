@@ -25,12 +25,12 @@ While a fan is signed in and the app could neither read nor create their User, t
 
 ### Requirement: An account that cannot be created leads to support
 
-When creating the User fails with AlreadyExists or FailedPrecondition, trying again cannot help. The notice SHALL then say that the account cannot be used, and offer to sign out and to write to support instead of trying again. Signing out from there SHALL keep the follows saved as a guest.
+When creating the User fails with AlreadyExists or FailedPrecondition, trying again cannot help. The notice SHALL then say that the account cannot be used and, in place of the sentence that nothing is lost, that the artists followed on this device stay there after a sign-out. It SHALL offer to sign out and to write to support instead of trying again. Signing out from there SHALL keep the follows saved as a guest; the home area and the display name are removed, as at every sign-out.
 
 #### Scenario: Address of another account
 
 - **WHEN** creating the User fails with AlreadyExists
-- **THEN** the notice offers to sign out and to write to support, and no action to try again
+- **THEN** the notice says that the followed artists stay, offers to sign out and to write to support, and no action to try again
 
 ### Requirement: A failed account load is reported once per session
 
