@@ -31,7 +31,7 @@ Every figure that counts fans SHALL leave out all events of an internal person, 
 #### Scenario: What an internal person did before the sign-up
 
 - **WHEN** a team member looks at Welcome signed out and then signs up, and is marked as an internal person
-- **THEN** neither the visit nor the sign-up is counted
+- **THEN** neither the visit, which the sign-up joined to the account (`components/infrastructure/fan/web/global/analytics`), nor the sign-up is counted
 
 #### Scenario: A visit to the preview
 
