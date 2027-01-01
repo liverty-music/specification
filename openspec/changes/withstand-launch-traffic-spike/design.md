@@ -276,6 +276,12 @@ The p95 of a run is measured from the GitHub runner. At the load balancer, run 5
 
 The run set to 19:05 UTC on 2026-12-30 started at 00:25:56 UTC, 09:25 in Japan (run 52870282478), and passed: p95 of guest calls 252 ms, of first visits 197 ms, nothing failed or left out. Its start is why the cluster starts the night's run now (decision 5). The CronJob `load-test-nightly` was applied to prod at 02:09 UTC and its token synced.
 
+### The first run the cluster started (2026-12-31 19:05 UTC)
+
+The CronJob's Job completed in 8 seconds, and the run it dispatched as `liverty-music-cluster-bot` was created at 19:05:05 UTC, 04:05 in Japan (run 53022208373). It ran on backend v1.213.0, 14 hours after the run before it, and passed: p95 of guest calls 172 ms, of first visits 238 ms, no failure among 73,272 requests, no dropped iteration, and no ERROR log of the backend or Zitadel. Cloud SQL stayed at 17% to 19% CPU, its swap rose from 226 MB to 280 MB, and 28% to 33% of its memory was used.
+
+The run reported its own result: the job `Report the night's run` succeeded, and no Issue was open to close. `load-test-watch.yml`, started by hand at 00:51 UTC, found the run and skipped its report. Neither has opened an Issue yet; the reusable workflow both call has opened and closed the Issue `CI failing on main` in frontend.
+
 ### The artists a run asks about (from 2026-12-31)
 
 The fan API is about to reuse an artist's concerts for 60 seconds. A run that picks from the 50 top artists only would find 48% of its `ListByArtist` calls already read at 3 calls a second and 80% at 10, computed for one pod and a uniform pick, so it would overstate what production holds.
