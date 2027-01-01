@@ -1,0 +1,33 @@
+Each code task lands its tests, one per scenario of the specs it names, marked with the scenario.
+
+## 1. specification: the analytics event
+
+- [ ] 1.1 Add `account.load_failed` with the properties of design decision 6 to `docs/analytics/event-catalog.md` as dormant. Verify that the catalog check of CI passes.
+
+## 2. frontend: reproduce first
+
+- [ ] 2.1 Write a failing Playwright test for each of: tickets left after a rejected session at the start, a guest's follow lost between two tabs, a consent purpose turned on again by an older tab, notifications subscribed again after turning them off. Quote the failures in the pull request and correct design.md where the code behaves differently than read.
+
+## 3. frontend: end of a session (stories/maintain-authenticated-session)
+
+- [ ] 3.1 `endSession` for all five ends, with every store of design decision 1 subscribed before the session is restored. Verify with one test per scenario and with a test that lists every key and database the app writes and fails for one that is neither cleared nor named as staying.
+- [ ] 3.2 The other tabs (decision 2). Verify "Sign-out in another tab" with Playwright in two pages of one browser context.
+
+## 4. frontend: push (components/infrastructure/fan/web/global/app-shell, components/infrastructure/fan/web/route/settings)
+
+- [ ] 4.1 `PushService.end()` in `endSession`, recovery only with a loaded User, and the choice to stay off. Verify with one test per scenario and by running the flow sign-in, sign-out, sign-in with Playwright in a local build.
+
+## 5. frontend: several tabs (stories/merge-guest-data-on-signup, components/infrastructure/fan/web/route/settings)
+
+- [ ] 5.1 Guest follows and consent read before each write and follow the `storage` event. Verify with one test per scenario; the tests of 2.1 pass.
+
+## 6. frontend: the account (components/infrastructure/fan/web/global/account-load-notice, stories/merge-guest-data-on-signup)
+
+- [ ] 6.1 Move identification, merge, language and the end of onboarding to the first load of the User. Verify with one test per scenario and with the existing E2E test of `merge-guest-data-on-signup`.
+- [ ] 6.2 The notice, in Japanese and English, and its event. Verify with one component test per scenario, a Storybook story per state, and with Playwright in a local build whose server refuses the first two calls.
+- [ ] 6.3 Mark `account.load_failed` as live in the event catalog once the release sends it.
+
+## 7. frontend: release
+
+- [ ] 7.1 Publish a pre-release. Owner: on the preview with an Android phone, sign in with notifications on, sign out, and check that a test notification no longer arrives; sign in again and check that one does; turn notifications off and restart the app. Approve the promotion in the frontend session.
+- [ ] 7.2 Promote the release. Verify in production that signing in, signing out and the Tickets screen work with a test account, and that the error reports show no new error of this release.
