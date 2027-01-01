@@ -1,5 +1,113 @@
 ## MODIFIED Requirements
 
+### Requirement: Event-Driven Auth-Boundary Transitions
+
+Guest→authenticated transition and sign-out SHALL be handled per-store via
+domain events, with no central orchestrator and no cross-store completion
+barrier. Each store SHALL clear its own guest data when its own migration
+completes.
+
+#### Scenario: Home and language migrate as Create-time inputs
+- **WHEN** a guest signs up
+- **THEN** the sign-up flow SHALL read home and language from the user
+  store's guest view and pass them to the user-create call as inputs
+- **AND** the user store SHALL persist them, switch its current user to the
+  authenticated entity, and remove the guest home area from the device
+- **AND** no post-creation event SHALL be required to migrate home or language
+
+#### Scenario: Follows migrate after a guest authenticates
+- **WHEN** a guest authenticates (sign-up OR returning sign-in)
+- **THEN** a `GuestMigrationRequested` event SHALL be published when the User
+  is first loaded after every successful authentication (not gated on sign-up),
+  so guest follows are not lost when a returning user signs in
+- **AND** the follow store SHALL migrate guest follows and hype to the backend
+  using idempotent calls now that a user id exists (a no-op when the queue is
+  empty)
+- **AND** the follow store SHALL clear its own guest localStorage on success
+- **AND** follow migration SHALL be best-effort (a failed item SHALL be logged
+  and SHALL NOT block the remaining items)
+
+#### Scenario: Sign-out clears each store independently
+- **WHEN** the user signs out
+- **THEN** a `SignedOut` event SHALL be published
+- **AND** each store SHALL clear its own state independently
+- **AND** clearing SHALL be idempotent and order-independent across stores
+
+#### Scenario: Sign-out evicts user-specific caches
+- **WHEN** the user signs out
+- **THEN** any store that caches user-specific data (e.g. the follow store's
+  followed-artist projections) SHALL evict that cache
+- **AND** a subsequent visitor on the same browser SHALL NOT see the previous
+  user's cached data
+- **AND** cache-only stores holding only non-user-specific public resources
+  (e.g. a top-artists list) MAY retain their cache
+
+### Requirement: Data Merge on Authentication
+
+The system SHALL sync locally stored guest data to the backend after
+successful authentication, using a per-store, event-driven transition with no
+central orchestrator. Home and language SHALL be migrated as Create-time
+inputs; follows and hype SHALL be migrated by the follow store after the user
+exists, reading hype and who set it from the unified `guest.followedArtists` entries.
+
+#### Scenario: Guest hype merged from follow entries
+
+- **WHEN** Passkey authentication completes successfully
+- **AND** `guest.followedArtists` contains entries whose hype the guest set (`hypeSetBy === 'fan'`)
+- **THEN** the system SHALL call `FollowService.SetHype` for each such artist as part of the merge sequence, including an entry the guest set to `DEFAULT_HYPE`
+- **AND** an artist's hype call SHALL occur after that artist's follow call succeeds
+
+#### Scenario: Successful data merge
+
+- **WHEN** authentication completes successfully for a guest who has onboarding data
+- **THEN** the system SHALL call `UserService.Get` and, when there is no
+  account, `UserService.Create` with the user's email, home, and preferred
+  language (home/language read from the guest's stored preferences)
+- **AND** on sign-up the system SHALL switch to the authenticated entity and
+  remove the guest home area from the device
+- **AND** on a returning sign-in the system SHALL also switch to the
+  authenticated entity and remove the guest home area from the device — guest
+  preferences are discarded, the existing account's saved values win
+- **AND** on **every** successful authentication (sign-up AND returning sign-in)
+  the system SHALL publish a `GuestMigrationRequested` event once the User is
+  loaded
+- **AND** the follow store SHALL call `FollowService.Follow` (and `FollowService.SetHype` for
+  a hype the guest set) for each artist in `guest.followedArtists`, then clear its
+  own guest follow localStorage on success
+
+#### Scenario: Identity already has an account
+
+- **WHEN** a guest signs in with an identity that already has an account
+- **THEN** `UserService.Get` finds that account, `UserService.Create` is not
+  called, and the follow migration continues
+- **AND** the guest-chosen home and preferred language SHALL NOT be applied to
+  the pre-existing account — the returning user's saved account preferences win
+  (only follows merge, as they are additive)
+
+#### Scenario: Guest follow at the default level does not overwrite the account's level
+
+- **WHEN** the account already follows an artist at Away and the guest followed
+  the same artist at the default Nearby without choosing a level
+- **THEN** after the merge the account still follows the artist at Away
+- **AND** follows the account stored before the default became Nearby keep
+  their stored level
+
+#### Scenario: Guest's chosen Nearby is kept as the fan's choice
+
+- **WHEN** a guest set an artist to Nearby on My Artists and signs up
+- **THEN** after the merge the account follows the artist at Nearby, set by the fan
+
+#### Scenario: Merge progress indication
+
+- **WHEN** sign-up is in progress
+- **THEN** the system SHALL display a loading indicator on the sign-in callback
+  screen
+- **AND** the system SHALL NOT navigate away until **user creation** completes
+  (the awaited Create call)
+- **AND** the system SHALL NOT block navigation on follow migration, which runs
+  in the background via `GuestMigrationRequested` (best-effort); failed items are
+  healed by boot reconciliation rather than retried in-flight
+
 ### Requirement: Guest data is removed after a merge and at sign-out, never on Welcome
 
 The app SHALL remove a guest's follows, home area and display name from the device once they are
@@ -15,7 +123,7 @@ Welcome keeps their follows, which are merged into the account.
 
 #### Scenario: Cleanup on sign-out
 
-- **WHEN** the user signs out
+- **WHEN** a user whose account was loaded signs out
 - **THEN** the device holds no guest follows, no guest home area and no guest display name
 
 #### Scenario: Account switch over a lapsed session drops the guest data
@@ -44,3 +152,32 @@ Welcome keeps their follows, which are merged into the account.
 - **WHEN** a guest with 5 follows signs up, creating the User fails with AlreadyExists, and the fan signs out and signs in with their other account
 - **THEN** the 5 follows are merged into that account
 
+## ADDED Requirements
+
+### Requirement: The merge starts when the account is first loaded
+
+The guest's follows SHALL be merged when the User is first loaded after the sign-in, whichever part of the app loaded it, so a failed load right after hosted login only delays the merge. The guest's home area and display name SHALL be kept until then.
+
+#### Scenario: Account loaded at the second try
+
+- **WHEN** a guest with 5 follows signs up, loading the User fails right after hosted login and works a minute later
+- **THEN** the 5 follows are merged then, without a new start of the app
+
+#### Scenario: Loaded again later
+
+- **WHEN** the User is read again later in the session
+- **THEN** no second merge starts
+
+### Requirement: Tabs of one guest keep each other's follows
+
+A change of a guest's follows in one tab SHALL keep the follows and hype levels saved by other tabs since that tab was opened, and every open tab SHALL show them.
+
+#### Scenario: Two tabs follow
+
+- **WHEN** a guest opens the app in two tabs, follows artist A in the first and artist B in the second
+- **THEN** both follows are saved and both tabs show them
+
+#### Scenario: Merged in the meantime
+
+- **WHEN** a guest signs up in one tab, the follows are merged, and an older tab is still open
+- **THEN** the older tab does not save the merged follows as a guest's again

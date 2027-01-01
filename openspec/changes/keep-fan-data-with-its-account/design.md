@@ -66,7 +66,7 @@ An account that can never be loaded leaves only the sign-out. The guest's follow
 
 - [A fan whose session is rejected loses the saved tickets and the device's key for the door] → Both come back at the next sign-in, which needs a network. An offline start does not reject a session.
 - [Waiting for push delays a sign-out] → At most 3 seconds; the sign-out then goes on.
-- [The device's push address changes at each sign-in] → The server replaces it; `limit-what-one-caller-can-cause` keeps at most 10 per fan.
+- [The device's push address changes at each sign-in] → The sign-out removes the old row with `PushSubscriptionService.Delete`. When that fails, the row goes at the next send, because the push service reports the browser gone (`PushSubscription.DeleteGone`). The change `limit-what-one-caller-can-cause` (specification#1842) adds a maximum of 10 per fan.
 
 ## Migration Plan
 

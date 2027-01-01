@@ -15,6 +15,52 @@ When the browser has no active push subscription (e.g., after the push service i
 - **AND** on success the UI toggle SHALL reflect the ON state
 - **AND** the user SHALL NOT be prompted to re-grant notification permission
 
+### Requirement: Push Notification Toggle
+The system SHALL allow users to control push notification delivery for the current browser session. The toggle's displayed state SHALL be derived from the backend push subscription record combined with the browser's `PushManager` state — never from `localStorage`. The memory of "Notifications turned off stay off" is apart from that state and SHALL NOT change what the toggle shows.
+
+#### Scenario: Toggle state on page load — subscribed on this browser
+- **WHEN** the Settings page loads
+- **AND** `PushManager.getSubscription()` returns a non-null subscription
+- **AND** `PushSubscriptionService.Get(endpoint)` returns an existing `PushSubscription`
+- **THEN** the Push Notifications toggle SHALL display ON
+
+#### Scenario: Toggle state on page load — not subscribed on this browser
+- **WHEN** the Settings page loads
+- **AND** `PushManager.getSubscription()` returns `null`
+- **THEN** the Push Notifications toggle SHALL display OFF
+- **AND** the system SHALL NOT call `PushSubscriptionService.Get` for a non-existent endpoint
+
+#### Scenario: Toggle state on page load — browser has subscription but backend does not (self-heal)
+- **WHEN** the Settings page loads
+- **AND** `PushManager.getSubscription()` returns a non-null subscription
+- **AND** `PushSubscriptionService.Get` returns `NOT_FOUND`
+- **THEN** the system SHALL call `PushSubscriptionService.Create` with the browser's existing subscription material
+- **AND** on success, the Push Notifications toggle SHALL display ON
+- **AND** the user SHALL NOT be shown a permission prompt during self-heal
+
+#### Scenario: Toggling notifications ON
+- **WHEN** a user toggles the Push Notifications switch ON
+- **THEN** the system SHALL call `PushManager.subscribe()` and `PushSubscriptionService.Create` with the resulting subscription material
+- **AND** on success, the toggle SHALL reflect ON
+- **AND** the system SHALL remove the memory that notifications were turned off, and SHALL NOT write any `localStorage` flag for the toggle's state
+
+#### Scenario: Toggling notifications OFF (this browser only)
+- **WHEN** a user toggles the Push Notifications switch OFF
+- **THEN** the system SHALL call `PushSubscriptionService.Delete(endpoint)` with the current browser's endpoint
+- **AND** the system SHALL call `PushSubscription.unsubscribe()` on the browser subscription object
+- **AND** other browsers registered by the same user SHALL continue to receive notifications
+- **AND** the browser SHALL remember that notifications were turned off
+- **AND** the toggle SHALL reflect OFF
+
+#### Scenario: Toggle state is not cached in localStorage
+- **WHEN** the Settings page is rendered
+- **THEN** the system SHALL NOT read `localStorage['userNotificationsEnabled']` to determine toggle state
+- **AND** the `userNotificationsEnabled` key SHALL NOT appear in the `StorageKeys` catalog
+
+#### Scenario: Turning OFF while the server cannot be reached
+- **WHEN** a user toggles the switch OFF and `PushSubscriptionService.Delete` fails with Unavailable
+- **THEN** the browser subscription is ended all the same and the toggle SHALL reflect OFF
+
 ## ADDED Requirements
 
 ### Requirement: Notifications turned off stay off
