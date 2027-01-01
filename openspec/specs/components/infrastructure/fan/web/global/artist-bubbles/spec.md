@@ -144,8 +144,8 @@ The orb SHALL play a swirl animation when a new artist color is injected, making
 #### Scenario: Swirl triggers on color injection
 
 - **WHEN** a new artist color is injected into the orb
-- **THEN** the orb's particle rotation speed SHALL increase to 3x normal speed
-- **AND** the speed boost SHALL decay smoothly back to 1x over approximately 1000ms
+- **THEN** the orb's particle rotation speed SHALL increase by 2x normal speed, on top of the speed the follow count gives (see "Effective swirl combines base and transient")
+- **AND** that increase SHALL decay smoothly to none over approximately 1000ms
 - **AND** the glow intensity SHALL temporarily increase by 0.4 (additive with pulse)
 
 #### Scenario: Swirl during reduced motion preference
@@ -159,7 +159,7 @@ The orb SHALL play a swirl animation when a new artist color is injected, making
 
 - **WHEN** a user follows two artists in quick succession (within 1 second)
 - **THEN** each follow SHALL inject its own color independently
-- **AND** the swirl animations SHALL compound (speed boost restarts from 3x on each injection)
+- **AND** the speed increase SHALL start again from its full 2x on each injection, and SHALL NOT add up
 - **AND** the particle count SHALL remain constant
 
 ### Requirement: Stage-level escalation system
@@ -501,13 +501,19 @@ Orbital particles SHALL display trailing arc segments to create a comet-like app
 ---
 
 ### Requirement: Orb pulse on follow
-The central Music discovery orb SHALL pulse each time an artist is followed, providing visual feedback that the selection was registered.
+
+The central Music discovery orb SHALL pulse each time an artist is followed, providing visual feedback that the selection was registered. With reduced motion the pulse SHALL brighten the orb without changing the size of anything it draws.
 
 #### Scenario: Bubble tap triggers orb pulse
 - **WHEN** a bubble is tapped and the follow operation succeeds
 - **THEN** the orb SHALL respond to the updated follow count
 - **AND** the orb SHALL play a pulse animation
 - **AND** the orb's base glow intensity SHALL increase according to the easing curve
+
+#### Scenario: Pulse during reduced motion preference
+- **WHEN** a user with `prefers-reduced-motion: reduce` enabled follows an artist
+- **THEN** the orb SHALL brighten for about 300ms
+- **AND** the glow and the particles SHALL keep their size while it does
 
 ### Requirement: Growing orb behind a fixed bubble floor
 The orb SHALL grow in radius as the user follows more artists, upward from its baseline at the bottom of the bubble field. The floor that bubbles never cross SHALL be set once for a bubble field size: 20 px above the top of the orb at its 3-follow radius, or higher when the page keeps a band at the field's bottom edge clear for a control of its own, so that the floor never lies inside that band. It SHALL NOT move as the orb grows.
