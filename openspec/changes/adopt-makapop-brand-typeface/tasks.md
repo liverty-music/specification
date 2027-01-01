@@ -18,5 +18,9 @@
 ## 3. frontend: release
 
 - [x] 3.1 After `fan-web` v1.221.0 is promoted or withdrawn and no other pre-release is held, publish a pre-release and check on `https://preview.liverty-music.app` that names and invitations are in 851マカポップ, screen titles in Noto Sans JP, and the font files answer 200 with an immutable cache header
-- [ ] 3.2 Owner: check Welcome, the concert sheet, the quest tickets, My Artists and Tickets on the Android phone, and approve
-- [ ] 3.3 Promote to production and verify on `https://liverty-music.app`, read-only, the same points as 3.1
+- [x] 3.2 Owner: check Welcome, the concert sheet, the quest tickets, My Artists and Tickets on the Android phone, and approve
+- [x] 3.3 Promote to production and verify on `https://liverty-music.app`, read-only, the same points as 3.1
+
+## 4. frontend (after verification)
+
+- [ ] 4.1 Tighten the tests the verification found weak: the lower limit of a Timetable card's artist name, the event title on the concert page, the order and the checkout, the confirm dialog's heading, the offline test, and the hook's missing space between scripts; each new assertion fails without the behavior it checks

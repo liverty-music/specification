@@ -22,7 +22,7 @@ See proposal.md for the motivation. What shapes the approach:
 
 ### Type styles are plain, and the brand typeface is applied by role
 
-Every shared type style uses `--md-ref-typeface-plain`. The fan app has two more tokens: `--md-ref-typeface-brand` (851マカポップ, then the plain stack) and `--typeface-logo` (Righteous, then the plain stack). One utility class, `.typeface-brand`, sets the brand typeface next to the element's type style; the stylesheets that read `--md-ref-typeface-brand` today read `--typeface-logo`. The organizer's own `--md-ref-typeface-brand` has no reader left and is removed.
+Every shared type style uses `--md-ref-typeface-plain`. The fan app has two more tokens: `--md-ref-typeface-brand` (851マカポップ, then the plain stack) and `--typeface-logo` (Righteous, then the plain stack). Two utility classes, `.typeface-brand` and `.typeface-logo`, set one of them next to the element's type style; the stylesheets that read `--md-ref-typeface-brand` today read `--typeface-logo`. The organizer's own `--md-ref-typeface-brand` has no reader left and is removed.
 
 Alternative: keep display and headline in the brand typeface and opt functional headings out. Rejected: about 25 functional headings would each carry an exception, a new heading would be wrong by default, and a 22 px artist name would still need an opt-in.
 
