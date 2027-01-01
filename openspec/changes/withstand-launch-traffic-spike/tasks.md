@@ -59,4 +59,4 @@ Order: cloud-provisioning (section 1), backend (sections 2 and 3), frontend (sec
 
 ## 9. cloud-provisioning: findings of the verification (fan/api/server/load-capacity)
 
-- [ ] 9.1 A night's run that is cancelled opens no Issue: report every result other than success as a failure, with a test. The test of "A night without a run" asserts the 24-hour window of the search. The tests of "Production fails during a run" also fail the files of a first visit and assert the 30-second delay. Merge
+- [x] 9.1 A night's run that is cancelled opens no Issue: report every result other than success as a failure, with a test. The test of "A night without a run" asserts the 24-hour window of the search. The tests of "Production fails during a run" also fail the files of a first visit and assert the 30-second delay. Merge
