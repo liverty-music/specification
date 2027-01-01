@@ -32,8 +32,9 @@ only when the owner says in words that the change runs there ("run it here").
 **The only sessions of a change are one per code repository**, which the parent starts after the owner's OK
 (section 3). Never start a session to plan or coordinate a change: it puts a layer between the owner and the
 repository sessions, and it knows the discussion only from a summary. When the owner asks to start the
-implementation of something that has no change yet, begin at section 1 in your own session. The repository sessions
-report the follow-ups they find to the parent (section 6).
+implementation of something that has no change yet, follow section 1: the top-level session begins there itself,
+any other session hands the work up. The repository sessions report the follow-ups they find to the parent
+(section 6).
 
 ## Names
 
@@ -207,9 +208,10 @@ then a repository's session may still get a verify finding to fix (section 4).
 When a session reports a follow-up, or you find one yourself, at any time during the change, tell the owner
 what it is. It starts from the top-level session, whether or not it needs a change of its own:
 
-- **You are the top-level session:** start it once the owner agrees, with a brief that stands on its own. A
-  follow-up that needs a change begins at section 1.
+- **You are the top-level session:** begin it once the owner agrees. A follow-up that needs a change begins at
+  section 1, in your own session. For one that needs no change, start a session with a brief that stands on its own.
 - **You are not:** send the top-level session the brief with `SendMessage`, and tell the owner that the follow-up
-  waits there. The app refuses to start a session on a turn that another session's message began, so the top-level
-  session proposes it as a card (`initiation: "own_initiative"`), and the owner starts it with a click. That click
-  is the owner's agreement; do not relay one (workspace `CLAUDE.md`, "When to stop").
+  waits there. The top-level session asks the owner and then runs a follow-up that needs a change itself. For one
+  that needs no change, it proposes a card (`initiation: "own_initiative"`), because the app refuses to start a
+  session on a turn that another session's message began; the owner's click is the agreement. Do not relay an
+  agreement (workspace `CLAUDE.md`, "When to stop").
