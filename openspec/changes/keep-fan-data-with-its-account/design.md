@@ -1,6 +1,6 @@
 ## Context
 
-See proposal.md for the motivation. Read in the frontend at `8245968f` on 2027-01-01; nothing was reproduced in a browser yet.
+See proposal.md for the motivation. Read in the frontend at `8245968f` on 2027-01-01. The four failures of task 2.1 were then reproduced in a browser, and they behaved as read here.
 
 - `AuthService.signOut`, `signOutLocally`, `prepareForcedReauth` and the account switch in `handleCallback` publish `SignedOut`, and each store clears itself. A rejection while the app starts (`renewOnce`) removes the stored session and publishes nothing. Because the stored session is gone, the next sign-in cannot tell that the account changed either.
 - No subscriber of `SignedOut` touches push. `PushService.resolvePushState` subscribes whenever the permission is granted and the browser has no subscription, for guests too.
@@ -29,12 +29,12 @@ Alternatives: tag the data with the account and clear it only for another one. T
 
 ### 2. Other tabs learn of it by the `storage` event
 
-A tab that sees the stored session removed, or replaced by one of another account (another `sub`), publishes `SignedOut` itself; after a replacement it then loads the app again for the new account. Without this, its next request would carry the new fan's token, because `getAccessToken` takes the stored one. A renewed token of the same account changes nothing. Each write of the ticket store checks that the session is still the one it loaded for. The event is sent to every other document of the same origin and needs no library.
+A tab that sees the stored session removed, or replaced by one of another account (another `sub`), publishes `SignedOut` itself and then loads the app again. It also loads again when a session appears in a tab that had none. A route keeps what it read for itself, so clearing the stores alone would leave the ended session's data on the screen; and a rejection of a lapsed session followed by another sign-in reaches a tab as a removal and then an appearance, not as a replacement. Without this, its next request would carry the new fan's token, because `getAccessToken` takes the stored one. A renewed token of the same account changes nothing. Each write of the ticket store checks that the session is still the one it loaded for. The event is sent to every other document of the same origin and needs no library.
 
 ### 3. Push
 
-- `PushService.end()` calls `PushSubscriptionService.Delete` while the ended session's token is valid and still stored, so not at an account switch, and `unsubscribe()` in every case, each with its own failure. Once the browser has unsubscribed, "the user agent MUST NOT deliver any further push messages" (W3C Push API, `unsubscribe()`). A row that stays on the server goes at the next send, when the push service answers that the address is gone.
-- `resolvePushState` runs when the User is loaded and does nothing without one.
+- `PushService.end()` calls `PushSubscriptionService.Delete` at a sign-out only, the one end with a token the backend accepts: a rejected or expired session has none (and a call made while a rejection is handled would wait for the renewal that is ending the session), and at an account switch the stored token is the new fan's. It calls `unsubscribe()` at every end, each with its own failure. Once the browser has unsubscribed, "the user agent MUST NOT deliver any further push messages" (W3C Push API, `unsubscribe()`). A row that stays on the server goes at the next send, when the push service answers that the address is gone.
+- Push recovery (`resolvePushState`) runs when the User is loaded. Without a User it neither subscribes nor registers anything: it reports the browser's subscription, or `off`.
 - The choice "off on this browser" is one key in local storage, set by the toggle and removed by turning it on or by `endSession`.
 
 Alternative: let the service worker drop messages of another account. It cannot know who is signed in, and browsers require a visible notification for a message.
@@ -45,9 +45,15 @@ Each change reads the stored value, changes it and writes it, in one synchronous
 
 Alternative: Web Locks. They make every follow asynchronous for a gap nobody can hit.
 
+The merge is different: every tab loads the User after a sign-in, and a merge takes several requests, so two tabs would both send it. It holds a Web Lock, and the tab that waited finds the follows gone and the merge receipt written.
+
 ### 5. The account
 
-`UserStore` reports the first time a User is loaded in a session. The identification for analytics, the merge, the language and the end of onboarding move from the callback to that report. The comment in `guest-migration-requested.ts` keeps the request out of `ensureLoaded`, because that runs at the start and on route loads too; the report fires only once per session, and the merge keeps its receipt per account, so a repeated request does nothing.
+`UserStore` reports the first time a User is loaded in a session. The identification for analytics, the merge, the language and the end of onboarding move from the callback to that report. The comment in `guest-migration-requested.ts` keeps the request out of `ensureLoaded`, because that runs at the start and on route loads too; the report fires only once per session, and the merge keeps its receipt per account, so a repeated request does nothing. A write that returns the User counts as a load too, and an answer that arrives after its session ended is dropped.
+
+The boot task that reconciled leftover guest follows is removed: the first load now covers it, and its rule (a receipt with follows left over clears them without sending them again) is part of the merge. A merge that failed is retried at the next page load of each tab instead of once per tab.
+
+Whether a sign-out clears the guest follows is decided by a mark on the device (`guest.accountLoaded`), set when the merge is asked for: it has to survive a restart between the load and the sign-out.
 
 `UserStore` keeps the state of the last load (loading, loaded, failed with its kind). The notice reads it; it calls `ensureLoaded` again. Nothing on it comes from an RPC.
 
