@@ -85,8 +85,12 @@ message CreateRequest {
 
   // The ID token the identity provider issued to the fan app for a sign-in the
   // caller made within the last 5 minutes. Required with an email. It is a
-  // credential and must not be logged.
-  optional string id_token = 2 [(buf.validate.field).string.min_len = 1];
+  // credential and must not be logged. It repeats the caller's email in several
+  // claims, so its maximum is well above the longest other text.
+  optional string id_token = 2 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 8192
+  }];
 }
 
 // CreateResponse returns the EmailVerification the code was sent for.
