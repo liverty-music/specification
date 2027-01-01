@@ -342,3 +342,10 @@ Each run was 10 minutes with 17 first visits a second. The runs of 3 calls a sec
 - **No ERROR log** of the backend or Zitadel in any of these runs.
 
 **The nightly amount stays 3 guest calls a second.** One passing run at 5 and one at 10 are too few to raise it: a night that fails opens an Issue and slows sign-in, and the CPU at 10 calls a second reached 24%, about where the runs of 5 calls a second slowed on 2026-12-30. The amount is set again with the database tier (step 2 of the launch issue).
+
+### The findings of the verification (2027-01-01 UTC)
+
+- **Backend `v1.214.2`** ([backend#1230](https://github.com/liverty-music/backend/pull/1230)) and **`v1.214.3`** ([backend#1231](https://github.com/liverty-music/backend/pull/1231)): a shared read now gets the API's `SERVER_HANDLER_TIMEOUT` instead of 10 seconds. Every backend workload ran each release, the fan API pod was ready with 0 restarts, no alert had opened, and `ArtistService.ListTop`, `ConcertService.ListByArtist` and `ListByArtists` answered 200.
+- **Frontend `v1.220.1`** ([frontend#1490](https://github.com/liverty-music/frontend/pull/1490)): `sw.js` holds no Background Sync queue and no route for `FollowService` or `ArtistService`; the new worker deletes the queue database of earlier releases, which held writes with the fan's access token. All frontend deployments ran it, ready with 0 restarts. Not verified in production: that fan-web drops a caller's `X-Client-Address` (the fan API does not log those two routes, so the Caddy test is the evidence), and that a device still run by the earlier worker replays nothing before the new one takes over, which it may.
+- **cloud-provisioning** ([cloud-provisioning#1040](https://github.com/liverty-music/cloud-provisioning/pull/1040)): a night's run that is cancelled is reported. No cancelled night has happened since.
+

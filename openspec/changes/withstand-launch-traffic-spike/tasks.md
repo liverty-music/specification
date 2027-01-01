@@ -56,7 +56,7 @@ Order: cloud-provisioning (section 1), backend (sections 2 and 3), frontend (sec
 
 ## 8. frontend: findings of the verification (fan/web/global/app-shell)
 
-- [ ] 8.1 Remove the service worker's Background Sync of `FollowService` writes and `ArtistService.Create`, so that a change the screen reported as failed is not applied later; a test annotated "Connection lost during a follow" that fails while a queue exists. Assert that the error is shown in the tests of "The server stays unavailable" and "Checkout confirmation fails". Annotate, or add, the tests of "Backend does not answer", "Backend answers in time" and "No valid timeout configured". In fan-web's `Caddyfile`, drop a caller's `X-Client-Address` from the requests it passes to the fan API, with a test. Merge, release, and verify read-only in production that `sw.js` holds no such queue
+- [x] 8.1 Remove the service worker's Background Sync of `FollowService` writes and `ArtistService.Create`, so that a change the screen reported as failed is not applied later; a test annotated "Connection lost during a follow" that fails while a queue exists. Assert that the error is shown in the tests of "The server stays unavailable" and "Checkout confirmation fails". Annotate, or add, the tests of "Backend does not answer", "Backend answers in time" and "No valid timeout configured". In fan-web's `Caddyfile`, drop a caller's `X-Client-Address` from the requests it passes to the fan API, with a test. Merge, release, and verify read-only in production that `sw.js` holds no such queue
 
 ## 9. cloud-provisioning: findings of the verification (fan/api/server/load-capacity)
 
