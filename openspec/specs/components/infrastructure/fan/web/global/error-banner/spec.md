@@ -108,19 +108,21 @@ Because the fetch outlives `loading()`, a menu-tab route SHALL abort its in-flig
 
 ### Requirement: The banner's text comes from the app's catalog
 
-The error banner SHALL show a title, a message and its button labels from the app's own catalog in the fan's language, and SHALL NOT show the captured error's message or its Error ID. The message SHALL be the same whether or not the error was reported to the team.
-
-| | Japanese | English |
-|---|---|---|
-| title | ⚡️ライブ中にアクシデント発生⚡️ | ⚡️Something went wrong mid-show⚡️ |
-| message | ですが、ご安心ください！<br>エンジニアチームがすぐに原因調査を行います。<br>再発防止のため、メールで簡単に状況を教えてもらえると非常に助かります🙇‍♀️ | But don't worry!<br>Our engineering team will look into it right away.<br>To help keep it from happening again, a quick email about what happened would help us a lot 🙇‍♀️ |
-
-The message is shown as its three lines. The error's message stays in the browser console log and, when the error was not reported, in the report email; the Error ID stays in the report email.
+The error banner SHALL show a title, a message and its button labels from the app's own catalog in the fan's language, and SHALL NOT show the captured error's message or its Error ID. The banner's message SHALL be the same whether or not the error was reported to the team. The error's message stays in the browser console log and, when the error was not reported, in the report email; the Error ID stays in the report email.
 
 #### Scenario: Unhandled error shows fixed copy
 
 - **WHEN** an unhandled promise rejection with the message `Cannot read properties of undefined (reading 'id')` opens the error banner for a fan using Japanese
 - **THEN** the banner shows ⚡️ライブ中にアクシデント発生⚡️ and the message, and neither `Cannot read properties` nor the Error ID appears in the banner
+
+### Requirement: The banner's title and message
+
+The error banner's title and message SHALL be these, the message shown as its three lines:
+
+| | Japanese | English |
+|---|---|---|
+| title | ⚡️ライブ中にアクシデント発生⚡️ | ⚡️Something went wrong mid-show⚡️ |
+| message | ですが、ご安心ください！<br>エンジニアチームがすぐに原因調査を行います。<br>再発防止のため、メールで簡単に状況を教えてもらえると非常に助かります🙇‍♀️ | But don't worry!<br>Our engineering team will look into it right away.<br>To help keep it from happening again, a quick email about what happened would help us a lot 🙇‍♀️ |
 
 #### Scenario: English labels
 
