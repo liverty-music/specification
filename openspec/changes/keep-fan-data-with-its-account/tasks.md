@@ -28,7 +28,7 @@ Each code task lands its tests, one per scenario of the specs it names, marked w
 - [x] 6.3 Mark `account.load_failed` as live in the event catalog once the release sends it.
 - [x] 6.4 The official site button through `sanitizeUrl`, which the admin console uses already (components/infrastructure/fan/web/global/concert-sheet). Verify with one component test per scenario, and search the fan app for other links whose address comes from the API.
 
-- [ ] 6.5 The Timetable reads its concerts again when a merge of guest follows ends, and the screen after a successful try of the notice (components/infrastructure/fan/web/route/timetable, components/infrastructure/fan/web/global/account-load-notice). Found when the implementation was compared with the specs. Verify with Playwright in a local build whose Follow answers come after the concerts, failing without the fix.
+- [x] 6.5 The Timetable reads its concerts again when a merge of guest follows ends, and the screen after a successful try of the notice (components/infrastructure/fan/web/route/timetable, components/infrastructure/fan/web/global/account-load-notice). Found when the implementation was compared with the specs. Verify with Playwright in a local build whose Follow answers come after the concerts, failing without the fix.
 
 ## 7. frontend: release
 

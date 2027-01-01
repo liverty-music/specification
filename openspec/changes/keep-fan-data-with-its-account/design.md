@@ -35,6 +35,7 @@ A tab that sees the stored session removed, or replaced by one of another accoun
 
 - `PushService.end()` calls `PushSubscriptionService.Delete` at a sign-out only, the one end with a token the backend accepts: a rejected or expired session has none (and a call made while a rejection is handled would wait for the renewal that is ending the session), and at an account switch the stored token is the new fan's. It calls `unsubscribe()` at every end, each with its own failure. Once the browser has unsubscribed, "the user agent MUST NOT deliver any further push messages" (W3C Push API, `unsubscribe()`). A row that stays on the server goes at the next send, when the push service answers that the address is gone.
 - Push recovery (`resolvePushState`) runs when the User is loaded. Without a User it neither subscribes nor registers anything: it reports the browser's subscription, or `off`.
+- A registration that the end of the session cuts off leaves no subscription in the browser, whichever step it had reached, and ends in a `SessionEndedError`. Settings, the offers of push and the quest ticket say nothing then: the person who sees the screen is no longer the fan who asked.
 - The choice "off on this browser" is one key in local storage, set by the toggle and removed by turning it on or by `endSession`.
 
 Alternative: let the service worker drop messages of another account. It cannot know who is signed in, and browsers require a visible notification for a message.
@@ -59,7 +60,7 @@ Whether a sign-out clears the guest follows is decided by a mark on the device (
 
 An account that can never be loaded leaves only the sign-out. The guest's follows then stay on the device, because they were never merged and belong to the person who tries again with the right account.
 
-The merge runs beside the screen that is open, usually the Timetable, which would otherwise keep a list read before the last `Follow` for up to 24 hours. `FollowStore.merges` counts the merges that sent a follow; the Timetable observes it and reads again. An event would be missed by a Timetable that is loaded but not yet attached; a count can be compared. After a successful "Try again" the notice opens the current screen again, because any screen, not only the Timetable, may have failed without the User.
+The merge runs beside the screen that is open, usually the Timetable, which would otherwise keep a list read before the last `Follow` for up to 24 hours. `FollowStore.merges` counts the merges that sent a follow; the Timetable observes it and reads again. Another tab may send the follows instead; a signed-in tab learns of it by the `storage` event of `guest.followedArtists` and counts it, too. An event would be missed by a Timetable that is loaded but not yet attached; a count can be compared. After a successful "Try again" the notice opens the current screen again, because any screen, not only the Timetable, may have failed without the User.
 
 ### 6. Analytics event
 
@@ -92,3 +93,5 @@ Release v1.224.0, 2027-01-02, the E2E test fan in Chrome against production; the
 | notifications turned off, page loaded again | not subscribed | 0 |
 
 The Tickets screen opened for the signed-in fan, and PostHog had no exception in the 3 hours after the release.
+
+Release v1.225.0, 2027-01-02, for task 6.5: a guest followed one artist on Discovery and signed in with the E2E test fan. The merge sent the follow, and the Timetable it opened on showed the artist's concerts without a reload. In production the follow was answered before the concerts were read; the other order is what the two Playwright tests of `merge-guest-data-on-signup.spec.ts` hold back (failing without the fix, passing with it).
