@@ -25,9 +25,9 @@
 
 ## 5. cloud-provisioning: the Experiment as a draft
 
-- [ ] 5.1 (owner) Add the scopes `feature_flag:write` and `experiment:write` to the PostHog personal API key `pulumi-posthog-management-<YYYYMMDD>`; verify that the key's page in PostHog lists both
+- [x] 5.1 (owner) Add the scopes `feature_flag:write` and `experiment:write` to the PostHog personal API key `pulumi-posthog-management-<YYYYMMDD>`; verify that the key's page in PostHog lists both
 - [x] 5.2 File the issue in `liverty-music/specification` that starts, ends and evaluates the Experiment, with the conditions of design.md "Migration Plan"; verify that it names the end condition, the metric and the three steps
-- [ ] 5.3 Declare the flag `welcome-opening-film` with the description block of the flag policy (its `[ISSUE]` is that of 5.2) and the Experiment in state `draft` in `src/posthog/components/product-analytics.ts` (decision 2), and add both scopes to `docs/runbooks/frontend-error-tracking.md`; verify that the prod preview shows exactly these two new resources
+- [x] 5.3 Declare the flag `welcome-opening-film` with the description block of the flag policy (its `[ISSUE]` is that of 5.2) and the Experiment in state `draft` in `src/posthog/components/product-analytics.ts` (decision 2), and add both scopes to `docs/runbooks/frontend-error-tracking.md`; verify that the prod preview shows exactly these two new resources
 - [ ] 5.4 (owner) Run the prod `pulumi up` from the Pulumi Cloud console; verify that PostHog shows the Experiment as a draft with the exposure event `welcome.opening.viewed`, the variants `beam` and `signal` and the metrics of decision 2, and that the next preview shows no change to either resource
 
 ## 6. specification: after the release
