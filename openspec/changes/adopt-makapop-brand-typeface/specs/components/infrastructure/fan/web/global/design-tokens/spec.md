@@ -19,7 +19,8 @@ The brand typeface SHALL be 851マカポップ. It SHALL set the names of events
 | lines that introduce the sections of Welcome | headline-small |
 | message of a celebration | display-small |
 | title of a prompt card | title-large |
-| hook of a quest ticket, small and opened | sized to the ticket's width |
+| hook of a small quest ticket | sized to the ticket's width |
+| hook of an opened quest ticket | sized to the ticket's width, 22 px or larger |
 | message of a quest ticket whose Quest is done | 25 px |
 
 #### Scenario: Event title and artist on the concert sheet
