@@ -237,6 +237,15 @@ The patch adds five rules to this path (2026-12-30, found while the patch was re
 
 **The button, checked in production** (2026-12-31, image `v4.23.2-lm.f26cbbba79c6`, a throwaway account on `blackhole.postmarkapp.com`): the Japanese email says 24 hours and names the button, its link carries the code after `#`, opening it in another browser fills the field and sends the code to no server, continuing leads to the passkey, and the account was then deleted from Settings.
 
+@spec-manual components/infrastructure/fan/web/global/hosted-login "Address written another way" -- unit tests of login image patch `0008` (`register.test.ts`), run by `zitadel-login/build.sh`; production 2027-01-01
+@spec-manual components/infrastructure/fan/web/global/hosted-login "Identity that can sign in" -- unit tests of patch `0008` (`verification-email.test.ts`), run by `zitadel-login/build.sh`; containers
+@spec-manual components/infrastructure/fan/web/global/hosted-login "Button in the browser that started the sign-up" -- unit tests of patch `0008` (`sign-up-request.test.ts`, `verify.test.ts`), run by `zitadel-login/build.sh`; production 2027-01-01
+@spec-manual components/infrastructure/fan/web/global/hosted-login "Button in another browser" -- unit tests of patch `0008` (`sign-up-request.test.ts`), run by `zitadel-login/build.sh`; containers
+@spec-manual components/infrastructure/fan/web/global/hosted-login "Link that names a sign-in request" -- unit tests of patch `0008` (`verify-form.test.tsx`), run by `zitadel-login/build.sh`; containers
+@spec-manual components/infrastructure/fan/web/global/hosted-login "Invitation sent again" -- the login app takes the name from `NEXT_PUBLIC_APPLICATION_NAME` (cloud-provisioning `k8s/namespaces/zitadel/base/values.yaml`); containers
+
+**The findings of the later verification, checked in production** (2027-01-01, image `v4.23.2-lm.140aae20fa3d`, task 11.1, a throwaway account that was deleted afterwards): a sign-up with a quoted local part stayed on the register screen and Postmark got no email for it; the email's button, opened in a new tab of the same browser, filled the field, left no code in the address, and continuing led to the passkey and back into the app with `email_verified: true`. The other browser, the limit for an identity that can sign in, the dropped auth request and the name in the resent invitation were checked by unit tests and containers only.
+
 **Rate limit.** The load balancer has none: no Cloud Armor policy exists in the project, and it was left out until the public launch because it costs a fixed amount ([cloud-provisioning#899](https://github.com/liverty-music/cloud-provisioning/pull/899)). The limit per identity above is the only one. It does not stop somebody from typing many different addresses; that needs a limit per client address at the edge.
 
 @spec-manual components/infrastructure/fan/web/global/hosted-login "Passkey screen opened without the code" -- a unit test in the login image patch, run by `zitadel-login/build.sh`, and the container run of task 3.5 (table above)
@@ -260,7 +269,7 @@ The patch adds five rules to this path (2026-12-30, found while the patch was re
 
 **The payment gates stay, the sheet before a payment goes.** Only Users from before this change can still be unverified: production had 10 Users on 2026-12-29. They verify from Settings; whose accounts they are is checked in task 5.8. One of them who starts a payment first is told so and led to Settings: the app knows `User.email_verified`, and without this a screen would look for the reason in the sale or in the tickets the fan holds. Each of the four screens states it in its own spec.
 
-**The email.** Zitadel sends it. Its text for `InviteUser` greets by name and speaks of an invitation, so the product organization gets its own text in Japanese and English. The organizations of Organizers keep theirs. The Pulumi provider (0.2.0) has no resource for this text, so it is a dynamic resource over the Management API (`PUT /text/message/invite_user/{language}`), as the login translation is. A link is opened in the browser of the mail app or by a scanner, where the sign-up did not start, so the patch puts the code after `#`, where opening the link confirms nothing, and leaves the auth request out.
+**The email.** Zitadel sends it. Its text for `InviteUser` greets by name and speaks of an invitation, so the product organization gets its own text in Japanese and English. The organizations of Organizers keep theirs. The Pulumi provider (0.2.0) has no resource for this text, so it is a dynamic resource over the Management API (`PUT /text/message/invite_user/{language}`), as the login translation is. A link is opened in the browser of the mail app or by a scanner, where the sign-up may not have started, so the patch puts the code after `#`, where opening the link confirms nothing, and leaves the auth request out. The browser that started the sign-up keeps that request itself, in a signed cookie bound to the browser and the identity for 1 hour, so continuing there returns the fan to the app, signed in (patch `0008`, task 11.1). The code screen takes the code out of the address once read, and follows no request that a link with a code names.
 
 Alternatives:
 
@@ -271,7 +280,7 @@ Alternatives:
 
 What it costs: a fan leaves for the mail app before the passkey, and cannot put it off. How many give up there is not known; the plan before asked for the same code right after the sign-up, but let the fan go on without it.
 
-The limit holds because the login app decides which email to send from the identity (it cannot sign in yet and its organization allows registration), never from what the browser sends, and counts by the user ID as Zitadel spells it (patch `0006`, task 3.9). The count is kept per login Pod; production runs one, so a second replica or a restart would let more through.
+The limit holds because the login app decides which email to send from the identity (it cannot sign in yet and its organization allows registration), never from what the browser sends, and counts by the user ID as Zitadel spells it (patch `0006`, task 3.9). It holds for every email of that function, also the one to an identity that can sign in (patch `0008`). Sign-up takes only the HTML standard's "valid e-mail address", because Zitadel also takes quotes, brackets and comments, and each such spelling of one mailbox got its own identity and its own emails (patch `0008`). The count is kept per login Pod; production runs one, so a second replica or a restart would let more through.
 
 ### Frontend tests of the stories
 

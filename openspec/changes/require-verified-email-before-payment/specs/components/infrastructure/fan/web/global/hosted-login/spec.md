@@ -149,9 +149,9 @@ Typing an address to sign up whose identity has no passkey and no password SHALL
 - **WHEN** a person types an address whose fan has a passkey
 - **THEN** the sign-up is refused and no code is sent
 
-### Requirement: One address gets few sign-up emails
+### Requirement: One address gets few emails from the hosted login
 
-Anybody can type anybody's address to sign up and ask for the email again, so one address SHALL get at most 3 sign-up emails in 10 minutes, whatever the browser sends with the request. Past that no email is sent and the code screen opens as before. Sign-up SHALL accept only a plain address, with no quotes, brackets or comments, which would name the same mailbox another way.
+Anybody can type anybody's address to sign up and ask for the email again, so one address SHALL get at most 3 sign-up emails in 10 minutes, whatever the browser sends with the request. Past that no email is sent and the code screen opens as before. The same limit SHALL hold for the verification email of an identity that can already sign in. Sign-up SHALL accept only a plain address, with no quotes, brackets or comments, which would name the same mailbox another way.
 
 #### Scenario: Address typed again and again
 
@@ -168,9 +168,14 @@ Anybody can type anybody's address to sign up and ask for the email again, so on
 - **WHEN** somebody asks to sign up with `"fan"@example.com`
 - **THEN** it is refused and no email is sent
 
+#### Scenario: Identity that can sign in
+
+- **WHEN** the verification email of an identity that can sign in is asked for five times within 10 minutes
+- **THEN** 3 emails are sent in all
+
 ### Requirement: The sign-up email carries the code and no name
 
-The sign-up email SHALL be in Japanese when the hosted login is in Japanese and in English otherwise, and SHALL carry the code and say that it can be ignored by somebody who did not sign up. It SHALL NOT greet the fan by a name or call the sign-up an invitation. Emails that invite a member to the organizer console SHALL stay as they are.
+The sign-up email SHALL be in Japanese when the hosted login is in Japanese and in English otherwise, and SHALL carry the code and say that it can be ignored by somebody who did not sign up. It SHALL NOT greet the fan by a name or call the sign-up an invitation. Emails that invite a member to the organizer console SHALL stay as they are, and one sent again from the code screen SHALL name Liverty Music Organizer, as the first does.
 
 #### Scenario: Japanese sign-up
 
@@ -182,14 +187,34 @@ The sign-up email SHALL be in Japanese when the hosted login is in Japanese and 
 - **WHEN** a member is invited to the organizer console
 - **THEN** the invitation email has the text it had before
 
+#### Scenario: Invitation sent again
+
+- **WHEN** an invited member asks the code screen for a new invitation email
+- **THEN** it names Liverty Music Organizer
+
 ### Requirement: The sign-up email's button fills the code in
 
-The button of the sign-up email SHALL open the code screen with the code filled in, without confirming anything: the fan continues. The link SHALL carry the code only where no server receives or logs it.
+The button of the sign-up email SHALL open the code screen with the code filled in, without confirming anything: the fan continues. The link SHALL carry the code only where no server receives or logs it, and the code screen SHALL then take it out of the address. Continuing in the browser that started the sign-up, within 1 hour of it, SHALL bring the fan back to the app signed in; elsewhere the fan ends signed out. Where the fan goes next SHALL NOT be chosen by the link.
 
 #### Scenario: Button in the email
 
 - **WHEN** a fan presses the button of the email, on any device
-- **THEN** the code screen opens with the code filled in, and the address is confirmed only when the fan continues
+- **THEN** the code screen opens with the code filled in and no longer in the address, and the address is confirmed only when the fan continues
+
+#### Scenario: Button in the browser that started the sign-up
+
+- **WHEN** a fan starts to sign up, presses the button in the same browser within 1 hour, continues and registers a passkey
+- **THEN** they are back in the app, signed in
+
+#### Scenario: Button in another browser
+
+- **WHEN** a fan opens the button in another browser, continues and registers a passkey
+- **THEN** the address is confirmed and the fan is not signed in to the app
+
+#### Scenario: Link that names a sign-in request
+
+- **WHEN** a link like the email's button, with its code, also names a sign-in request, and the fan continues
+- **THEN** that request is not followed
 
 #### Scenario: Link opened by a mail scanner
 
