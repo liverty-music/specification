@@ -22,3 +22,12 @@ Create SHALL accept at most 10 calls per User in any 24 hours, beside the limit 
 
 - **WHEN** a User asked for 10 codes in the last 24 hours and asks for another
 - **THEN** Create fails with ResourceExhausted and no email is sent
+
+### Requirement: The limits of the User come before the limit of the address
+
+Create SHALL check both limits of the User before the limit of the address. A call that a limit of the User refuses SHALL NOT count for the address, so a User whose limit is used up cannot use up the limit of somebody's address.
+
+#### Scenario: User over the limit names an address
+
+- **WHEN** a User whose limit is used up calls Create 5 times for `new@example.com`, and then another User asks for a code for that address
+- **THEN** the 5 calls fail with ResourceExhausted, and the other User's code is sent

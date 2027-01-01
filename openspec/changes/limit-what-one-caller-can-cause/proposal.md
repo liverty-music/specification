@@ -28,10 +28,11 @@ No new table, entity or service is needed: two more limits of a kind that exists
 ### Modified Capabilities
 
 - `components/usecase/email-verification/create`: limits per address and per day
-- `components/usecase/concert/search-new-concerts` (also Purpose): at most 40 artists in a daily run, the longest overdue first, and no search on a follow once 70 were made in 24 hours
+- `components/usecase/concert/search-new-concerts` (also Purpose): at most 40 artists in a daily run, the longest overdue first
+- `components/entity/artist`: the id tells when the artist was registered
 - `components/entity/concert-search`: the time since when a search is due
 - `components/entity/follow/list-all`: also returns the time of the oldest follow of each artist
-- `components/usecase/concert/search-new-concerts-on-first-follow`: what happens to a follow on such a day
+- `components/usecase/concert/search-new-concerts-on-first-follow`: no search once 70 artists were searched in 24 hours
 - `components/usecase/artist/search`, `components/usecase/artist/list-similar`: no registration after 1,500 new artists in 60 minutes
 - `components/usecase/follow-plan/subscribe`: the order of a fan's calls, without a lock during the call to the payment provider
 - `components/entity/push-subscription`, `components/entity/push-subscription/create`: known push services, at most 10 per fan

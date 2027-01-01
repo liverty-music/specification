@@ -6,7 +6,7 @@ Counts the Artists registered since a moment, so that a name search can stop reg
 
 ### Requirement: CountRegisteredSince counts the new Artists since a moment
 
-CountRegisteredSince SHALL return how many Artists were registered at or after the given moment, whoever or whatever registered them. It SHALL return 0 when there is none.
+CountRegisteredSince SHALL return how many Artists were registered at or after the given moment, by the time in their ids, whoever or whatever registered them. It SHALL return 0 when there is none.
 
 #### Scenario: Artists before and after
 

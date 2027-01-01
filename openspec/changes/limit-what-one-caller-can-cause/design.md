@@ -53,7 +53,7 @@ Alternative: an entity LimitedAction with a table, a lock per subject and a dail
 
 ### 2. Where the limits are checked
 
-`EmailVerification.Create` asks the limits per User first and the limit per address last, so a User whose limit is used up cannot use up the limit of an address. `SearchNewConcerts` counts after the checks that may skip the search, because an Artist an Organizer represents is never searched.
+`EmailVerification.Create` asks the limits per User first and the limit per address last, so a User whose limit is used up cannot use up the limit of an address. `SearchNewConcertsOnFirstFollow` counts the searches of the last 24 hours before it calls `SearchNewConcerts`, so `SearchNewConcerts` need not know who called it, and the daily run never meets this limit.
 
 ### 3. The numbers
 
@@ -107,7 +107,7 @@ What does harm others is a database connection that waits for Stripe: decision 6
 
 ### 6. Subscribe without a lock during the call
 
-`Subscribe` calls Stripe while it holds the lock on the fan's row, and each further call of the same fan waits for that lock. Every one of them holds one of the 10 database connections of the instance, so one fan who sends 10 calls at once takes all of them for as long as Stripe needs to answer, and the app answers nobody else.
+`Subscribe` calls Stripe while it holds the lock on the fan's row, and each further call of the same fan waits for that lock. Every one of them holds one of the 10 database connections of the instance, so one fan who sends 10 calls at once takes all of them, and that instance answers nobody else until Stripe has answered or the waiting calls give up after 5 seconds (`lock_timeout`). The fan can repeat this.
 
 Instead, `Subscribe` checks the fan and the plan, then starts the workflow `start-follow-plan`, ordered by User id (`InOrderOf`), and waits for it as `SetTier` does (`awaitForCaller`). The workflow creates or reuses the customer, stores its id, sets the email and starts the subscription. It returns the subscription's id, not the payment secret, because results of workflows are stored; `Subscribe` then reads the secret from Stripe.
 
