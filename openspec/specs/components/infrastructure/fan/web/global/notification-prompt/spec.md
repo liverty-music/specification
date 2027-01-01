@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Offers push notifications to a signed-in fan where the fan has just asked for something only push delivers (a hype change on My Artists, the ticket section of the concert sheet) and once after sign-up, and opens the browser's permission prompt only when the fan presses the offer.
+Offers push notifications to a signed-in fan where the fan has just asked for something only push delivers (a hype change on My Artists, the ticket section of the concert sheet), on the push quest ticket of the Timetable and after the first launch from the home screen, and opens the browser's permission prompt only when the fan presses the offer.
 
 ## Requirements
 

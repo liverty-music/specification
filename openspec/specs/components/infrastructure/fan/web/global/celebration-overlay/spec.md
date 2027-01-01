@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Provides an emotional payoff on the Timetable, gated on the timetable being real (region set, data loaded). Fired from a single `maybeCelebrate()` decision point in two tiers: a light (no-confetti) acknowledgement on a guest's first timetable arrival during onboarding, and a full confetti celebration on the post-signup redirect that hands off to the PostSignupDialog. A sign-up started from a concert sheet's ticket sale notification button shows no celebration; the post-signup dialog says what follows instead.
+Marks two first times with a short celebration over the screen: a light one without confetti on a guest's first arrival at the Timetable during onboarding, once the timetable is real (home area set, data loaded), and one with confetti, sound and vibration on the first launch from the home screen (home-screen-install). A sign-up has no celebration of its own; its quest ticket is stamped and torn instead (quest-ticket).
 
 ## Requirements
 

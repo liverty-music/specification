@@ -1,7 +1,7 @@
 # components/infrastructure/fan/web/global/prompt-card Specification
 
 ## Purpose
-The prompt card is the one card at the top of the Timetable and My Artists lists that asks the fan for the next step that makes the app more useful: a guest is asked to sign up, a signed-in fan whose app is not on the home screen is asked to add it. It scrolls with the list, so it never covers a control, and the fan can close it.
+The prompt card is the one card at the top of the My Artists list that asks the fan for the next step that makes the app more useful: a guest is asked to sign up, a signed-in fan whose app is not on the home screen is asked to add it. It scrolls with the list, so it never covers a control, and the fan can close it. The Timetable has no prompt card; its quest tickets (quest-ticket) invite the fan there.
 
 ## Requirements
 

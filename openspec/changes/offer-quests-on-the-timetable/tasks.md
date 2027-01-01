@@ -29,5 +29,5 @@
 
 ## 4. specification (before the archive)
 
-- [ ] 4.1 Edit the Purpose of `global/prompt-card` (My Artists only), `global/celebration-overlay` (no post-signup tier) and `global/notification-prompt` (the push quest ticket instead of the post-signup offer) on the change's branch; verify no Purpose names a removed surface
-- [ ] 4.2 After the `fan-web` release reaches production and `quest.ticket.shown` arrives in PostHog, mark the four `quest.*` events `active` in `docs/analytics/event-catalog.md` on the change's branch; verify the catalogue lists them as `active`
+- [x] 4.1 Edit the Purpose of `global/prompt-card` (My Artists only), `global/celebration-overlay` (no post-signup tier) and `global/notification-prompt` (the push quest ticket instead of the post-signup offer) on the change's branch; verify no Purpose names a removed surface
+- [x] 4.2 After the `fan-web` release reaches production and `quest.ticket.shown` arrives in PostHog, mark the four `quest.*` events `active` in `docs/analytics/event-catalog.md` on the change's branch; verify the catalogue lists them as `active`
