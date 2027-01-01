@@ -56,7 +56,7 @@ One shared performer is enough because a festival's organizer seldom represents 
 
 ### 7. The Concert page follows the sale
 
-A timer runs to the next start or end time among the sales the page already has (`TicketSale.start_time`, `end_time` of `TicketSaleService.ListByEvent`), at most 24 hours ahead, plus a random 0 to 3 seconds after a start. `visibilitychange` covers a sleeping phone. The device's clock can be wrong: when the answer still shows the sale as not open, the page asks again after 5 seconds, at most 3 times.
+A timer runs to the next start or end time among the sales the page already has (`TicketSale.start_time`, `end_time` of `TicketSaleService.ListByEvent`), at most 24 hours ahead, plus a random 0 to 3 seconds after a start. `visibilitychange` covers a sleeping phone. The device's clock can be wrong: when the answer still shows the sale as not open, the page asks again every 5 seconds, at most 3 times.
 
 ### 8. What fans are told
 

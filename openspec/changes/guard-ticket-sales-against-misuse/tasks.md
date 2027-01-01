@@ -28,7 +28,7 @@ Each code task lands its tests, one per scenario of the specs it names, marked w
 - [ ] 6.1 Failed loads on the checkout and the lottery entry screen, like `new-resale-entry-route.ts`. Verify with one test per scenario and with Playwright in a local build whose server refuses the first call.
 - [ ] 6.2 The limit on holds on the checkout, in Japanese and English. Verify with one test per scenario and with Playwright in a local build.
 - [ ] 6.3 The ticket section follows the sale window (design decision 7). Verify with one test per scenario and with Playwright and a fake clock.
-- [ ] 6.4 The text for "sale stopped" on the entry results, and `sanitizeUrl` for the source page. Verify with component tests, one of them with an address that is no web page.
+- [ ] 6.4 The text for "sale stopped" on the entry results, and `sanitizeUrl` for the source page. Verify with component tests, one per scenario of components/infrastructure/fan/web/global/concert-sheet.
 - [ ] 6.5 Release. Verify in production that the Concert, checkout and lottery entry screens open.
 
 ## 7. specification: diagrams

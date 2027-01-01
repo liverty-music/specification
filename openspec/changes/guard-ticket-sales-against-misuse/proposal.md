@@ -32,6 +32,7 @@ Ticket sales are not open yet, so their rules can still change without hurting a
 - `components/usecase/concert/list-by-place`: shows only the concerts a member can prepare
 - `components/entity/series`, `components/entity/concert/search`: a source page is a web page
 - `components/infrastructure/fan/web/route/checkout`, `components/infrastructure/fan/web/route/new-lottery-entry`: failed loads, and the limit on holds
+- `components/infrastructure/fan/web/global/concert-sheet`: opens only web pages
 - `components/infrastructure/fan/web/route/concert`: follows the sale window while it is open
 
 `Event.IsEventPublished` stays as it is for Scanners and for orders already placed or won. `OrganizerUseCase.Deactivate` does not change.

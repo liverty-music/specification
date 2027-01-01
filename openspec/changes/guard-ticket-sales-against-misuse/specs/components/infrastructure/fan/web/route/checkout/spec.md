@@ -42,9 +42,14 @@ When the checkout cannot be loaded because the concert, the sale or the seat typ
 
 ### Requirement: A fan who let too many holds end is told when to come back
 
-When the tickets cannot be held because 3 of the fan's holds for the event ended without a purchase in the last 24 hours, the checkout SHALL say so, name the retry time the failure carries, and link back to the Concert page. It SHALL say on the count step, before the first hold, that tickets are held at most 3 times in 24 hours.
+When the tickets cannot be held because 3 of the fan's holds for the event that started in the last 24 hours ended without a purchase, the checkout SHALL say so, name the retry time the failure carries, and link back to the Concert page. It SHALL say on the count step, before the first hold, that tickets are held at most 3 times in 24 hours.
 
 #### Scenario: Fourth hold refused
 
 - **WHEN** a fan whose three holds expired today continues from the count step
 - **THEN** the screen says why the tickets were not held and when the fan can try again
+
+#### Scenario: Told before the first hold
+
+- **WHEN** a fan opens the count step and holds no tickets yet
+- **THEN** it says that tickets are held at most 3 times in 24 hours without a purchase
