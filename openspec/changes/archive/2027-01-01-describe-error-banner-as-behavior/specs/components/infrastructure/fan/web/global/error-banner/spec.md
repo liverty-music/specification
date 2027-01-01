@@ -153,7 +153,6 @@ With analytics on, an error report SHALL carry the error's type, message and sta
 - **THEN** the error report lists each step with its type (navigation, failed request, action), a label and a time
 - **AND** a navigation step SHALL be labelled with the screen name, a failed-request step with the method name and the error code, and an action step with the action's name
 - **AND** a step SHALL NOT contain text the fan typed, an id, or a query string
-- **AND** the report SHALL list at most the last 30 steps
 
 ### Requirement: Navigating away from a route suppresses its cancelled fetch as an error
 Leaving a menu-tab screen before its content arrives SHALL cancel the request, and the fan SHALL see no error for it.

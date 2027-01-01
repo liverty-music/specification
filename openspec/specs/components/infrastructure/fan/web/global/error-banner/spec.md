@@ -2,25 +2,25 @@
 
 ## Purpose
 
-Catches unhandled application and routing errors, sanitizes and stores them, and surfaces a global error banner so the user is informed without the page crashing, ignoring errors from fetches cancelled by navigation.
+When something fails that the app did not handle, the fan stays on a working page and a banner offers to reload, to close or to email the team, which gets an error report that holds no token. A fetch cancelled because the fan left a screen is not an error.
 
 ## Requirements
 
 ### Requirement: Global Error Handler Registration
-The system SHALL register global error handlers when the application starts, so that every unhandled error and unhandled promise rejection is captured. The handlers SHALL leave the browser's own error log in place, SHALL keep a handler registered earlier by another script working, and SHALL never throw themselves.
+The system SHALL capture every unhandled error and unhandled promise rejection from the moment the application starts. Capturing them SHALL leave the browser's own error log in place, SHALL keep a handler registered earlier by another script working, and SHALL never throw themselves.
 
 #### Scenario: Unhandled synchronous error is caught
 - **WHEN** an unhandled error occurs anywhere in the application
 - **THEN** the system SHALL intercept the error
 - **AND** the system SHALL generate a unique Error ID in the format `ERR-{8-char-hex}`
-- **AND** the system SHALL pass the error to the `ErrorBoundaryService` with the source "unhandled error"
+- **AND** the system SHALL capture the error with the source "unhandled error"
 - **AND** the browser SHALL still log the error to its console
 
 #### Scenario: Unhandled promise rejection is caught
 - **WHEN** a promise rejects without a `.catch()` handler
 - **THEN** the system SHALL intercept the rejection
 - **AND** the system SHALL generate a unique Error ID
-- **AND** the system SHALL pass the rejection reason, as it was rejected, to the `ErrorBoundaryService` with the source "unhandled rejection"
+- **AND** the system SHALL capture the rejection reason, as it was rejected, with the source "unhandled rejection"
 - **AND** the browser SHALL still log the rejection to its console
 
 #### Scenario: An earlier error handler keeps working
@@ -37,74 +37,13 @@ The system SHALL register global error handlers when the application starts, so 
 - **THEN** the system SHALL NOT open the error banner
 - **AND** the system SHALL NOT report the error to the team
 
----
-
-### Requirement: Captured errors are stored and exposed for display
-The system SHALL provide an `ErrorBoundaryService` as a DI singleton that captures, stores, and exposes errors for reactive UI display.
-
-#### Scenario: Error is captured with context
-- **WHEN** `ErrorBoundaryService.captureError(error, context?)` is called
-- **THEN** the service SHALL create an `AppError` object containing the error message, stack trace, timestamp, Error ID, source context, and current route URL
-- **AND** the service SHALL set `currentError` observable to the new `AppError`
-- **AND** the service SHALL append the error to the circular error history buffer (max 20 entries)
-- **AND** the service SHALL log the error via `ILogger`
-
-#### Scenario: User dismisses error
-- **WHEN** the user clicks the 閉じる (Close) button on the error banner
-- **THEN** the service SHALL set `currentError` to `null`
-- **AND** the error SHALL remain in the error history buffer
-
-#### Scenario: Breadcrumb tracking
-- **WHEN** the fan moves to another screen, a request to the backend fails, or the fan performs a key action
-- **THEN** the service SHALL record a step with its type (navigation, failed request, action), a label, a timestamp and the current route
-- **AND** a navigation step SHALL be labelled with the screen name, a failed-request step with the method name and the error code, and an action step with the action's name
-- **AND** a step SHALL NOT contain text the fan typed, an id, or a query string
-- **AND** the service SHALL keep the last 30 steps
-- **AND** with analytics on, the steps SHALL be included in the error report sent to the team
-
-#### Scenario: Same error does not reopen a closed banner
-- **WHEN** the fan closed the banner for an error, and an error with the same message and source is captured again within 60 seconds
-- **THEN** the error SHALL be added to the history and reported to the team
-- **AND** the banner SHALL stay closed
-
-#### Scenario: Same error does not replace the open banner
-- **WHEN** the banner is open for an error and an error with the same message and source is captured again
-- **THEN** the banner SHALL keep the first error, so its report email carries the first error's Error ID
-
-### Requirement: Router Error Handling
-The system SHALL handle navigation errors gracefully using Aurelia 2 router configuration and events.
-
-#### Scenario: Navigation error restores previous route
-- **WHEN** a navigation fails due to an error in `canLoad()` or `loading()` hooks
-- **AND** the environment is production
-- **THEN** the router SHALL restore the previous valid route tree (`restorePreviousRouteTreeOnError: true`)
-- **AND** the error SHALL be captured by `ErrorBoundaryService`
-- **AND** the user SHALL see the error banner while remaining on the last valid page
-
-#### Scenario: Navigation error in development shows error state
-- **WHEN** a navigation fails due to an error in lifecycle hooks
-- **AND** the environment is development
-- **THEN** the router SHALL NOT restore the previous route (`restorePreviousRouteTreeOnError: false`)
-- **AND** the error SHALL be displayed with full stack trace details
-
-#### Scenario: 404 fallback route
-- **WHEN** a user navigates to a URL that does not match any defined route
-- **THEN** the router SHALL display a "Page Not Found" component
-- **AND** the component SHALL provide a link to navigate to the timetable
-
-#### Scenario: Navigation error event subscription
-- **WHEN** a `au:router:navigation-error` event is fired by the router
-- **THEN** the root component SHALL pass the error to `ErrorBoundaryService.captureError()` with context `"router:navigation-error"`
-
----
-
 ### Requirement: Navigating away from a route suppresses its cancelled fetch as an error
-Because the fetch outlives `loading()`, a menu-tab route SHALL abort its in-flight request when the route is deactivated, and an `AbortError` SHALL be treated as a non-error.
+Leaving a menu-tab screen before its content arrives SHALL cancel the request, and the fan SHALL see no error for it.
 
 #### Scenario: Leaving the tab aborts the request
-- **WHEN** the user navigates away from a menu-tab route before its fetch resolves
-- **THEN** the route's deactivation hook SHALL abort the request's `AbortController`
-- **AND** the resulting `AbortError` SHALL NOT be logged as an error or shown to the user
+- **WHEN** the fan leaves a menu-tab screen before its content arrives
+- **THEN** the request SHALL be cancelled
+- **AND** the cancellation SHALL NOT be logged as an error or shown to the fan
 
 ### Requirement: The banner's text comes from the app's catalog
 
@@ -130,29 +69,27 @@ The error banner's title and message SHALL be these, the message shown as its th
 - **THEN** the title, the message and the button labels are in English
 
 ### Requirement: Error banner offers reload, close and an email report
-The system SHALL display an error banner in the root component (`my-app`) when `ErrorBoundaryService.currentError` is set. The banner SHALL offer, in this order, メールで状況を伝える (Tell us what happened by email) as its primary button, ページを読み込み直す (Reload page) and 閉じる (Close). Once the fan has tapped メールで状況を伝える, the banner SHALL also show the contact address, for a fan whose device opens no mail app. The banner SHALL NOT link to GitHub or any other public tracker.
+A captured error SHALL open an error banner over the page, except a repeat that "One error opens the banner once" holds back. The banner SHALL offer, in this order, メールで状況を伝える (Tell us what happened by email) as its primary button, ページを読み込み直す (Reload page) and 閉じる (Close). Once the fan has tapped メールで状況を伝える, the banner SHALL also show the contact address, for a fan whose device opens no mail app. The banner SHALL NOT link to GitHub or any other public tracker.
 
 #### Scenario: Error banner renders with error details
-- **WHEN** `ErrorBoundaryService.currentError` is not null
-- **THEN** the root component SHALL display an error banner overlaying the current page content
+- **WHEN** an error is captured that is not such a repeat
+- **THEN** an error banner SHALL cover part of the current page
 - **AND** the banner SHALL display a user-friendly error message
 - **AND** the banner SHALL NOT display the Error ID
 - **AND** the banner SHALL provide the buttons メールで状況を伝える, ページを読み込み直す and 閉じる, in that order
 
 #### Scenario: Error banner buttons are interactive
-- **WHEN** the error banner dialog is displayed via `showModal()`
-- **THEN** all buttons within the dialog SHALL respond to click and tap events
-- **AND** the dialog element SHALL override the inherited `pointer-events: none` from the parent `<error-banner>` custom element with `pointer-events: auto`
-- **AND** the `::backdrop` pseudo-element SHALL NOT block pointer events from reaching the dialog content
+- **WHEN** the error banner is open
+- **THEN** each of its buttons SHALL respond to a tap and to a click
 
 #### Scenario: Address shown for a device without a mail app
 - **WHEN** the fan taps メールで状況を伝える
-- **THEN** the banner shows メールが開かない場合は、pannpers@pannpers.dev までご連絡ください。 below the button
+- **THEN** the banner shows メールが開かない場合は、support@liverty-music.app までご連絡ください。 below the button
 - **AND** before the first tap the banner does not show it
 
 #### Scenario: Email report opens a pre-filled message
 - **WHEN** the fan taps メールで状況を伝える
-- **THEN** the fan's mail app opens a message to `pannpers@pannpers.dev`, the contact address the terms of service publish, in the same tab
+- **THEN** the fan's mail app opens a message to `support@liverty-music.app`, the support address the terms of service publish, in the same tab
 - **AND** the subject SHALL be アプリがうまく動きませんでした（お問い合わせ番号：<Error ID>）
 - **AND** the body SHALL start with the hint そのとき何をしていたか、ひとことお願いします。 and the example 例：ライブの詳細を開こうとした, followed by blank lines for the fan's text
 - **AND** below a `---` line and ここから下は、そのまま送ってください。, the body SHALL list お問い合わせ番号, 日時 (the time the error was captured, in the fan's time zone) and 画面 (the route path, without its query string)
@@ -166,35 +103,8 @@ The system SHALL display an error banner in the root component (`my-app`) when `
 - **WHEN** the fan taps メールで状況を伝える on the banner of an error that was reported to the team
 - **THEN** the body SHALL NOT contain the error message, the stack or the trace ID
 
----
-
-### Requirement: Error boundary service captures errors and builds the report email
-The `ErrorBoundaryService` SHALL capture application errors, maintain a capped history, track steps, and build the report email.
-
-#### Scenario: Capture error adds to history
-- **WHEN** `captureError` is called with an error
-- **THEN** the error SHALL be added to the history and set as `currentError`
-
-#### Scenario: History is capped
-- **WHEN** the error history exceeds the maximum size
-- **THEN** the oldest entry SHALL be removed
-
-#### Scenario: Sanitize redacts sensitive tokens
-- **WHEN** the report email is built for an unreported error whose message contains a Bearer token or a JWT string
-- **THEN** the email SHALL redact those tokens
-
-#### Scenario: Report email link is constructed correctly
-- **WHEN** the report email link is built for an unreported error whose message is 10,000 characters long
-- **THEN** it SHALL be a `mailto:` link to `pannpers@pannpers.dev` of at most 2,000 characters
-- **AND** its subject SHALL contain the Error ID
-- **AND** spaces in the subject and body SHALL be encoded as `%20`, not `+`
-
-#### Scenario: Dismiss clears current error
-- **WHEN** `dismiss` is called
-- **THEN** `currentError` SHALL be set to `null`
-
 ### Requirement: Every captured error is reported to the team
-Every error the `ErrorBoundaryService` captures SHALL be sent as an error report to the error-reporting service of the app's usage analytics, with analytics on or off, unless the error came from a browser extension. Failing to send a report SHALL NOT throw and SHALL NOT stop the banner from opening.
+Every error the app captures SHALL be sent as an error report to the error-reporting service of the app's usage analytics, with analytics on or off, unless the error came from a browser extension. Failing to send a report SHALL NOT throw and SHALL NOT stop the banner from opening.
 
 #### Scenario: Error is reported with its Error ID and steps
 - **WHEN** a fan with analytics on opens the timetable, then the event detail, and an unhandled error occurs
@@ -217,7 +127,7 @@ Every error the `ErrorBoundaryService` captures SHALL be sent as an error report
 With analytics on, an error report SHALL carry the error's type, message and stack resolved to the app's source; its cause, or a rejection value that is not an error object as it was; the Error ID; the error's source (unhandled error, unhandled rejection, navigation error, or the place that captured it); the steps before it; the current address under the query rule of `components/infrastructure/fan/web/global/analytics`; the app release; and the trace ID of the backend request it came from.
 
 #### Scenario: Failed request carries its trace ID
-- **WHEN** a request to the backend fails with Internal and the error reaches the `ErrorBoundaryService`
+- **WHEN** a request to the backend fails with Internal and the error is captured
 - **THEN** the error report carries the trace ID the request sent to the backend
 - **AND** its steps include a failed-request step with the method name and the code Internal
 
@@ -228,6 +138,12 @@ With analytics on, an error report SHALL carry the error's type, message and sta
 #### Scenario: Rejection with a plain value
 - **WHEN** a promise is rejected with the object `{ code: 3 }` and nothing handles it
 - **THEN** the error report records that value as the rejection, not the text `[object Object]`
+
+#### Scenario: Breadcrumb tracking
+- **WHEN** the fan moves to another screen, a request to the backend fails, or the fan performs a key action, and an error follows with analytics on
+- **THEN** the error report lists each step with its type (navigation, failed request, action), a label and a time
+- **AND** a navigation step SHALL be labelled with the screen name, a failed-request step with the method name and the error code, and an action step with the action's name
+- **AND** a step SHALL NOT contain text the fan typed, an id, or a query string
 
 ### Requirement: An error report holds no token
 No error report, with analytics on or off, SHALL contain authentication tokens, JWTs or OIDC `code`/`state` values; they are redacted before the report leaves the device.
@@ -263,3 +179,45 @@ With analytics off, an error report SHALL carry the error's type, message, stack
 #### Scenario: An error that repeats without end
 - **WHEN** the same error occurs 100 times within a second for a fan with analytics off
 - **THEN** 10 error reports are sent
+
+### Requirement: One error opens the banner once
+Close SHALL close the banner. An error with the same message and source as the open banner's SHALL leave the banner as it is, and one whose banner the fan closed less than 60 seconds ago SHALL NOT reopen it. Such a repeat is still reported to the team.
+
+#### Scenario: User dismisses error
+- **WHEN** the fan taps 閉じる on the error banner
+- **THEN** the banner SHALL close
+
+#### Scenario: Same error does not reopen a closed banner
+- **WHEN** the fan closed the banner for an error, and an error with the same message and source is captured again within 60 seconds
+- **THEN** the error SHALL be reported to the team
+- **AND** the banner SHALL stay closed
+
+#### Scenario: Same error does not replace the open banner
+- **WHEN** the banner is open for an error and an error with the same message and source is captured again
+- **THEN** the banner SHALL keep the first error, so its report email carries the first error's Error ID
+
+### Requirement: The report email opens in any mail app and holds no token
+The report email SHALL stay short enough for a mail app that limits the length of a `mailto:` link, SHALL show spaces as spaces, and SHALL hold no authentication token or JWT.
+
+#### Scenario: Report email link is constructed correctly
+- **WHEN** the fan taps メールで状況を伝える for an unreported error whose message is 10,000 characters long
+- **THEN** the app SHALL open a `mailto:` link to `support@liverty-music.app` of at most 2,000 characters
+- **AND** its subject SHALL contain the Error ID
+- **AND** spaces in the subject and body SHALL be encoded as `%20`, not `+`
+
+#### Scenario: Sanitize redacts sensitive tokens
+- **WHEN** the report email is built for an unreported error whose message contains a Bearer token or a JWT string
+- **THEN** the email SHALL redact those tokens
+
+### Requirement: A failed navigation leaves the fan on the last screen
+When a screen fails to open, the app SHALL keep the fan on the screen shown before, and capture the error with the source "navigation error", so the error banner opens as for any captured error. An address that matches no screen SHALL show a 404 page that links to the Timetable.
+
+#### Scenario: A screen fails to open
+- **WHEN** a fan on one screen opens another that fails while loading, for the first time
+- **THEN** the first screen SHALL stay displayed with its own header
+- **AND** the error banner SHALL open
+
+#### Scenario: 404 fallback route
+- **WHEN** a fan opens an address that matches no screen
+- **THEN** a page saying 404 SHALL be displayed
+- **AND** it SHALL link to the Timetable
