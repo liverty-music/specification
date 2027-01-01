@@ -130,7 +130,7 @@ The living spec `components/infrastructure/backend/process/database-decisions` a
 
 How `start-follow-plan` runs:
 
-- Its one step is tried once, because a caller waits. An expected failure (Unavailable, DeadlineExceeded, FailedPrecondition, NotFound) is its result, so that the caller gets the code and no admin is paged; any other failure is an error of the workflow.
+- The call to Stripe, the store of the customer id and the email are steps of their own, each tried once because a caller waits, so a resumed run goes on with the customer it already has. An expected failure (Unavailable, DeadlineExceeded, FailedPrecondition, NotFound) is its result, so that the caller gets the code and no admin is paged; any other failure is an error of the workflow.
 - A Subscribe whose workflow has not ended after 8 seconds fails with Unavailable; the workflow goes on, and a repeated Subscribe continues with its subscription.
 - The runs of the order of a User wait for each other, so a Subscribe sent while `apply-email-change` of that fan is still retrying waits behind it.
 - Subscribe in the fan API no longer stores the FollowPlan. The release still running does, so `fan_api` keeps INSERT and UPDATE on `app.follow_plans` (listed in `waiting` of the privilege test) until a migration after the release revokes them.
