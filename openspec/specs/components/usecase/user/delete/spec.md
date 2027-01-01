@@ -31,7 +31,7 @@ UC->>User: ForgetRemovedIdentity "90 seconds later"
 
 ### Requirement: Delete removes the user
 
-Delete SHALL load the User through User.Get, failing with NotFound for an unknown User. It SHALL fail with FailedPrecondition, removing nothing, while UserUseCase.ListDeletionBlockers returns any blocker for the User. Otherwise it SHALL start the removal of the User and wait up to 5 seconds for it. The removal SHALL check the blockers again and remove the User through User.Delete, with no blocker created between the check and the removal, and only then remove the User's sign-in identity through User.DeleteIdentity; the User's Orders, Tickets, LotteryEntries, ResaleEntries and ResaleListings remain. Delete SHALL succeed when the removal has not ended within the wait, because it then runs to its end on its own, and when it ends within the wait having removed the User, even if removing the identity failed. When the removal ends within the wait without removing the User, Delete SHALL fail with the removal's failure: FailedPrecondition for a blocker, otherwise the code of the failed step. It SHALL fail with Unavailable when the removal cannot be started, or when the wait for it cannot be read; a started removal goes on, so a later Delete fails with NotFound once that removal has removed the User. Delete serves the fan removing their own account and an admin removing a fan's account alike.
+Delete SHALL load the User through User.Get, failing with NotFound for an unknown User. It SHALL fail with FailedPrecondition, removing nothing, while UserUseCase.ListDeletionBlockers returns any blocker for the User. Otherwise it SHALL start the removal of the User and wait up to 5 seconds for it; the User's Orders, Tickets, LotteryEntries, ResaleEntries and ResaleListings remain. Delete serves a fan removing their own account and an admin removing a fan's.
 
 #### Scenario: Existing user
 
@@ -92,6 +92,33 @@ Delete SHALL load the User through User.Get, failing with NotFound for an unknow
 
 - **WHEN** the User has a ResaleEntry in state Entered
 - **THEN** Delete fails with FailedPrecondition and the User remains
+
+### Requirement: The User is removed before its identity
+
+The removal SHALL check the blockers again and remove the User through User.Delete, with no blocker created between the check and the removal, and only then remove the User's sign-in identity through User.DeleteIdentity.
+
+#### Scenario: Order of the removal
+
+- **WHEN** a removal runs for a User without a blocker
+- **THEN** User.DeleteIdentity is called only after User.Delete succeeded
+
+### Requirement: What Delete answers when its wait ends
+
+Delete SHALL succeed when the removal has not ended within the 5 seconds, because the removal then runs to its end on its own, and when the removal ended having removed the User, even if removing the identity failed. When the removal ended without removing the User, Delete SHALL fail with the removal's failure: FailedPrecondition for a blocker, otherwise the code of the failed step.
+
+#### Scenario: Removal takes longer than the wait
+
+- **WHEN** the removal is still running 5 seconds after it started
+- **THEN** Delete succeeds and the removal goes on
+
+### Requirement: Delete when the database cannot answer
+
+Delete SHALL fail with Unavailable when the removal cannot be started, or when the wait for it cannot be read. A started removal goes on, so a later Delete fails with NotFound once that removal has removed the User.
+
+#### Scenario: Unreachable database during the wait
+
+- **WHEN** the removal has started and the database refuses connections while Delete waits
+- **THEN** Delete fails with Unavailable
 
 ### Requirement: A started removal runs to its end
 

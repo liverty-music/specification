@@ -41,7 +41,7 @@ point fans to features.
 
 ### Requirement: Page-specific Help Content
 
-The help bottom-sheet SHALL display page-specific guide content when opened. Only the active page's content SHALL be rendered. Each page's content SHALL be composed of one or more discrete sub-sections (see "Multi-section help sheet structure"), so the sheet can address multiple topics without conflating them. Help text SHALL describe the controls the page shows today, in the friend voice. Every sheet SHALL end with the 困ったときは section, which tells the fan how to reach support. A section whose feature has a guide moment SHALL end with a 「チュートリアル」 button that replays that moment while the moment's target is on the screen, and SHALL show no such button while it is not, as the guide-moment surface's "Help replays a guide moment" states.
+The help bottom-sheet SHALL show only the active page's guide content, in one or more discrete sub-sections (see "Multi-section help sheet structure"). Help text SHALL describe the page's current controls, in the friend voice. Every sheet SHALL end with the 困ったときは section, which tells the fan how to reach support. A section whose feature has a guide moment SHALL end with a 「チュートリアル」 button that replays it, only while its target is on the screen (guide-moment, "Help replays a guide moment").
 
 #### Scenario: Discovery help content
 
