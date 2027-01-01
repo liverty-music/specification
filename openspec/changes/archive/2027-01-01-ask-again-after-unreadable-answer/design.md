@@ -35,6 +35,10 @@ Both searchers already send a second request in one case: when the service rejec
 
 "The same request" is the form the service accepted. When the service had rejected the report of the tool calls, the repeated request leaves it out too, so a search sends at most three requests.
 
+The two cases do not depend on their order. When the service accepts the first request and rejects the repeated one as invalid, the searcher sends it without the report, as it would have done with a first one. This is possible because the model can read other pages the second time, and some pages break the report. One function, `sendUntilRead`, holds the rule for both searchers.
+
+When the caller has given up by the time an unreadable answer arrives, no second request is sent and the search ends with the caller's cancellation or deadline.
+
 There is no wait before the second request. A wait helps a busy service, and here the service has answered.
 
 Alternatives considered:
@@ -53,7 +57,13 @@ An answer that was stopped (too many tool calls, the output limit) and an answer
 
 For each answer that cannot be read, the searcher logs a warning with the response id, the length of the text, the length of each text part, the position where reading failed, and up to 500 characters before and after it. The lengths of the parts show whether the break is where two parts meet. The position comes from the error of `encoding/json` (`SyntaxError.Offset`, `UnmarshalTypeError.Offset`).
 
+Lengths and the position count characters, not bytes, so that they match the logged text. The position counts from 1; for a text that ends too early it is the last character.
+
 A warning raises no alert. The error of a search that fails after two such answers is logged as an error and raises one, as today. The first 1,000 characters are no longer logged, because the text around the break replaces them.
+
+### D4. No other place reads an answer of Gemini
+
+Task 1.5 searched the backend for calls of `GenerateContent` and for clients of the `genai` package. Only `ConcertSearcher` and `TicketSaleSearcher` have them.
 
 ## Risks / Trade-offs
 
