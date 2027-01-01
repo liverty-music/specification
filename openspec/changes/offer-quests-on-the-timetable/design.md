@@ -93,3 +93,7 @@ The preview shares the production database. A preview of `fan-web` may already b
 ## Migration Plan
 
 `specification` (proto, catalogue) → Release → `backend` release → `frontend` preview → approval → promotion. Rollback: promote the previous `fan-web` release; the added field is ignored by it. Old keys `postSignup.shown` and Timetable entries of `promptCards.closed` are left unread.
+
+## Findings during implementation
+
+- `fan-api` `v1.214.0` (the first release with `hype_set_by` in `FollowService.List`) rolled out healthy on 2027-01-01 with no ERROR entry in `fan-api`. No `FollowService.List` call had arrived by the time of the check, and no automated check signs in on production, so the first signed-in call is still to be confirmed in the logs (task 3.13, on the preview API, which runs the same image).
