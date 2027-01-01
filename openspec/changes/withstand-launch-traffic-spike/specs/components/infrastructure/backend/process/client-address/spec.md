@@ -1,14 +1,14 @@
-# components/infrastructure/backend/process/client-address Specification
+# Spec Delta
 
 ## Purpose
 
 Which address identifies the caller of the fan, admin, organizer and reception APIs. The limits for callers without a sign-in (rate limiting, passkey recovery, sign-in links, unknown link tokens) count by this client address, and the access log records it. A wrong address makes strangers share one limit, or lets a caller escape it.
 
-## Requirements
+## ADDED Requirements
 
 ### Requirement: The client address is the one the load balancer saw
 
-The load balancer SHALL write the address the request came from into the header `X-Client-Address` of every request to an API, replacing a value the caller sent. Every API SHALL use that value as the client address and SHALL NOT read `X-Forwarded-For` for it. When the header is missing or holds no IP address, the client address SHALL be the address of the connection.
+The load balancer SHALL write the address the request came from into the header `X-Client-Address` of every request to an API, replacing a value the caller sent. The fan app's web server SHALL NOT pass a caller's `X-Client-Address` on to the fan API. Every API SHALL use that value as the client address and SHALL NOT read `X-Forwarded-For` for it. When the header is missing or holds no IP address, the client address SHALL be the address of the connection.
 
 #### Scenario: Two callers behind the load balancer
 
@@ -24,6 +24,11 @@ The load balancer SHALL write the address the request came from into the header 
 
 - **WHEN** a request without `X-Client-Address` arrives on a connection from 10.0.0.7
 - **THEN** the client address is 10.0.0.7
+
+#### Scenario: Caller writes the header on a request the fan app passes on
+
+- **WHEN** a caller sends `X-Client-Address` with a request for the sitemap or a link preview to the fan app, which asks the fan API for it
+- **THEN** the fan API receives no value the caller wrote
 
 ### Requirement: A limit reached by one client leaves other clients alone
 

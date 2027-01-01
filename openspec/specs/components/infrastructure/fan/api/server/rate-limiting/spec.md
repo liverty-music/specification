@@ -28,7 +28,7 @@ The system SHALL enforce per-user rate limiting on all authenticated Connect-RPC
 
 ### Requirement: Per-IP rate limiting for unauthenticated endpoints
 
-The system SHALL enforce per-IP rate limiting on public (unauthenticated) Connect-RPC endpoints using a token bucket algorithm keyed on the client address (`components/infrastructure/backend/process/client-address`).
+The system SHALL enforce per-IP rate limiting on public (unauthenticated) Connect-RPC endpoints using a token bucket algorithm keyed on client IP address.
 
 #### Scenario: Anonymous client within rate limit
 
@@ -42,14 +42,10 @@ The system SHALL enforce per-IP rate limiting on public (unauthenticated) Connec
 
 #### Scenario: IP extraction from X-Forwarded-For
 
-- **WHEN** a request holds both `X-Client-Address` and `X-Forwarded-For`
-- **THEN** the system SHALL count it by the address in `X-Client-Address`
-- **AND** SHALL NOT use any entry of `X-Forwarded-For`, whose last entry is the load balancer's own address and whose first entries the caller can write
-
-#### Scenario: Another guest exceeds the rate limit
-
-- **WHEN** one unauthenticated client exceeds the rate limit while a second client at another address sends 1 request per second
-- **THEN** every request of the second client SHALL be processed normally
+- **WHEN** the request contains an `X-Forwarded-For` header (from GKE Ingress/load balancer)
+- **THEN** the system SHALL use the **rightmost** IP entry appended by the trusted GCP load balancer
+- **AND** SHALL NOT use the leftmost entry, which is client-supplied and trivially spoofable
+- **AND** SHALL fall back to `X-Real-Ip`, then an empty string if the header is absent
 
 ### Requirement: Rate limiter interceptor placement
 
