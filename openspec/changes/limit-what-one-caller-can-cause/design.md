@@ -151,6 +151,8 @@ Alternative: run all of `delete-user` in the order of the User. An account would
 
 The limit per signed-in fan is 100 a second today, which lets one account keep the small production database busy. It becomes 10 a second with a burst of 100. Only the two defaults change. The limit for guests stays, because several guests share an address and the nightly load test sends its calls as guests.
 
+A refused `Follow` shows the message of the daily limit of new follows, because both limits answer with ResourceExhausted and nothing else the browser reads. That is accepted: a burst of 100 is more than a fan reaches by tapping, and telling the two apart would need a new error detail for that one call.
+
 Alternative: a second, lower limit for calls that change something. It would need a marker on every reading method of every service, and would not help against reading, which costs the database more than most changes.
 
 ### 8. What the protection is worth
@@ -179,7 +181,7 @@ The eleventh subscription: `Create` locks the User's row, upserts, and deletes a
 
 ### 11. Delivery
 
-- **Preview:** no. No screen changes, and the limits are verified by tests against PostgreSQL and by the Stripe Sandbox E2E.
+- **Preview:** no. On the screens only error messages change and the search field takes at most 100 characters, both checked by component tests; the limits are verified by tests against PostgreSQL and by the Stripe Sandbox E2E.
 - **Approval before archive:** yes. The change touches how a paid plan starts, which is live.
 
 ## Risks / Trade-offs
