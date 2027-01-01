@@ -13,11 +13,11 @@ When the Timetable reads the concerts on screen again, for the same date, home a
 
 ### Requirement: A picked date whose concerts cannot be read is reported
 
-When the fan picks another date and its concerts cannot be read, the Timetable SHALL say that they could not be loaded, offer a retry and show no concerts of the previous date. The date filter and the address SHALL keep the picked date. The error SHALL go once the concerts are read.
+When a signed-in fan picks another date and its concerts cannot be read, the Timetable SHALL say that they could not be loaded, offer a retry and show no concerts of the previous date. The date filter and the address SHALL keep the picked date. The error SHALL go once the concerts are read.
 
 #### Scenario: The concerts of the picked date cannot be read
 
-- **WHEN** the Timetable shows the concerts from today on, and the fan picks a past date whose concerts cannot be read
+- **WHEN** the Timetable shows the concerts from today on, and a signed-in fan picks a past date whose concerts cannot be read
 - **THEN** the Timetable says they could not be loaded and offers a retry
 - **AND** no concert is shown
 - **AND** the date filter and the address name the picked date

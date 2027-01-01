@@ -1,6 +1,6 @@
 ## Why
 
-When a fan picks another date on the Timetable and its concerts cannot be read, the concerts of the previous date stay on screen. The date filter and the address already name the new date, and nothing says that the read failed. A fan who picks a past date to look up a concert sees the old list and concludes that the concert is not there (frontend#1456).
+When a signed-in fan picks another date on the Timetable and its concerts cannot be read, the concerts of the previous date stay on screen. The date filter and the address already name the new date, and nothing says that the read failed. A fan who picks a past date to look up a concert sees the old list and concludes that the concert is not there (frontend#1456). A guest is not affected: the guest's list is read once for all dates, and another date only narrows it.
 
 The living spec asks for this: "When a later load of the Timetable fails, the concerts already shown SHALL stay". That is right when the same concerts are read again, and wrong when the fan asked for others.
 
