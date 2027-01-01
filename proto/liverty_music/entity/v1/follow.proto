@@ -52,6 +52,11 @@ message FollowedArtist {
     (buf.validate.field).required = true,
     (buf.validate.field).enum.defined_only = true
   ];
+  // Who set the hype level.
+  HypeSetBy hype_set_by = 3 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).enum.defined_only = true
+  ];
 }
 
 // Follow is one fan's follow of one Artist with its hype level. FollowedArtist

@@ -31,7 +31,7 @@ An entity behavior that announces SHALL record the announcement together with th
 
 ### Requirement: An announcement never carries the ticket-face identity details or push credentials
 
-An announcement SHALL NOT carry a User's full name, phone number or the display name given by the identity provider, nor a PushSubscription's push address or keys. It MAY carry an email address.
+An announcement SHALL NOT carry a User's full name, phone number or display name, nor a PushSubscription's push address or keys. It MAY carry an email address.
 
 #### Scenario: New push subscription announced
 
@@ -40,7 +40,7 @@ An announcement SHALL NOT carry a User's full name, phone number or the display 
 
 #### Scenario: New user announced
 
-- **WHEN** a User with a full name, a phone number and a display name from the identity provider is announced
+- **WHEN** a User with a full name, a phone number and a display name is announced
 - **THEN** the announcement carries the User's id and email address, and none of the full name, the phone number and the display name
 
 ### Requirement: Work for one receiver is started as a workflow

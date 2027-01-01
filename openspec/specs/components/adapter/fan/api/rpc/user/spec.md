@@ -8,11 +8,11 @@ The fan-facing user service boundary: how it resolves the signed-in caller, whic
 
 ### Requirement: Every user call requires a signed-in caller
 
-Every call to the user service except RequestPasskeyRecovery and VerifyEmail SHALL fail with Unauthenticated when the caller presents no valid sign-in token or the token names no identity, before the request is looked at further. RequestPasskeyRecovery and VerifyEmail SHALL be accepted without a sign-in token, because they serve people who cannot or need not sign in.
+Every call to the user service except RequestPasskeyRecovery SHALL fail with Unauthenticated when the caller presents no valid sign-in token or the token names no identity, before the request is looked at further. RequestPasskeyRecovery SHALL be accepted without a sign-in token, because it serves people who cannot sign in.
 
 #### Scenario: Not signed in
 
-- **WHEN** a caller without a valid sign-in token calls any user service call other than RequestPasskeyRecovery and VerifyEmail
+- **WHEN** a caller without a valid sign-in token calls any user service call other than RequestPasskeyRecovery
 - **THEN** it fails with Unauthenticated and nothing is read or changed
 
 #### Scenario: Recovery request without sign-in
@@ -22,12 +22,12 @@ Every call to the user service except RequestPasskeyRecovery and VerifyEmail SHA
 
 #### Scenario: Email verification without sign-in
 
-- **WHEN** a caller without a sign-in token calls VerifyEmail
-- **THEN** the call is handled and does not fail with Unauthenticated
+- **WHEN** a caller without a sign-in token wants to verify an email address
+- **THEN** no user service call does it, and EmailVerificationService.Confirm fails with Unauthenticated
 
 ### Requirement: Per-user calls act only on the caller's own account
 
-Get, Update, SetPreferredLanguage, SetHome, ResendEmailVerification, ListDeletionBlockers and Delete SHALL name no User: the request carries no User id, and each call acts on the signed-in caller's own User. Get, Update, SetPreferredLanguage, SetHome, ListDeletionBlockers and Delete SHALL resolve the caller's User from the caller's sign-in identity through UserUseCase.ResolveCaller and return its failure unchanged, NotFound when the caller has no User, before any other read or any change. ResendEmailVerification leaves resolving the caller to UserUseCase.ResendEmailVerification.
+Get, Update, SetPreferredLanguage, SetHome, ListDeletionBlockers and Delete SHALL name no User: the request carries no User id, and each call acts on the signed-in caller's own User. They SHALL resolve the caller's User from the caller's sign-in identity through UserUseCase.ResolveCaller and return its failure unchanged, NotFound when the caller has no User, before any other read or any change.
 
 #### Scenario: Own account
 
@@ -65,12 +65,12 @@ Get SHALL return the caller's User as resolved by the per-user check, so the sam
 
 ### Requirement: Create registers the signed-in identity
 
-Create SHALL name no User id. It SHALL take the provider user ID, email and name from the caller's sign-in identity and never from the request; the request SHALL still carry a well-formed email, which is ignored. It SHALL take the preferred language and the optional Home from the request, fail with InvalidArgument when the preferred language is missing or not exactly two lowercase letters or a Home in the request is malformed, and otherwise call UserUseCase.Create and return the User it returns.
+Create SHALL name no User id. It SHALL take the provider user ID and email from the caller's sign-in identity and never from the request; the request SHALL still carry a well-formed email, which is ignored. It SHALL take the preferred language and the optional Home from the request, fail with InvalidArgument when the preferred language is missing or not exactly two lowercase letters or a Home in the request is malformed, and otherwise call UserUseCase.Create and return the User it returns.
 
 #### Scenario: First sign-in
 
 - **WHEN** a signed-in caller whose identity has no User calls Create with preferred language `ja`
-- **THEN** a User is registered with the email and name of the sign-in identity and preferred language `ja`, and returned
+- **THEN** a User is registered with the email of the sign-in identity and preferred language `ja`, and returned
 
 #### Scenario: Request email differs from the identity
 
@@ -130,20 +130,6 @@ SetHome SHALL fail with InvalidArgument when the request carries no Home, or a H
 - **WHEN** a signed-in caller calls SetHome with a well-formed Home
 - **THEN** only the caller's own home is changed, and no other User's home can be named or changed
 
-### Requirement: ResendEmailVerification is decided by the usecase
-
-ResendEmailVerification SHALL call UserUseCase.ResendEmailVerification with the caller's sign-in identity and return its failure unchanged. Resolving the caller, the limit of 3 resends per 10 minutes per User and starting the resend are that usecase's rules; the code itself is sent by UserUseCase.ReissueEmailVerification.
-
-#### Scenario: Caller resends their own email
-
-- **WHEN** a signed-in caller requests a resend for their own unverified account
-- **THEN** the call succeeds once UserUseCase.ResendEmailVerification has started the resend for the caller's User
-
-#### Scenario: Usecase failure returned unchanged
-
-- **WHEN** UserUseCase.ResendEmailVerification fails with ResourceExhausted
-- **THEN** ResendEmailVerification fails with ResourceExhausted
-
 ### Requirement: Update changes the caller's full name and phone number
 
 Update SHALL take a new full name, a new phone number or both, and fail with InvalidArgument, before any usecase runs, when neither is given or a given value breaks the User's personal details rule, including a phone number not in E.164 form; a value not given keeps the current one. It SHALL then run UserUseCase.Update for the caller's User and return the User.
@@ -162,7 +148,7 @@ Update SHALL take a new full name, a new phone number or both, and fail with Inv
 
 ### Requirement: A returned User carries its profile fields
 
-Every user service call that returns a User SHALL return its id, email, provider user ID, name, preferred language, home as country code and level 1, and the User's full name and phone number when set, which the lottery entry and checkout screens prefill. It SHALL NOT return the home's reference point or a verification level.
+Every user service call that returns a User SHALL return its id, email, provider user ID, preferred language, home as country code and level 1, and, when set, its display name and its full name and phone number, which the lottery entry and checkout screens prefill. It SHALL NOT return the home's reference point or a verification level.
 
 #### Scenario: User with home and language
 
@@ -179,9 +165,14 @@ Every user service call that returns a User SHALL return its id, email, provider
 - **WHEN** Get returns a User who gave the full name `山田 花子` and the phone number `+819012345678` in an earlier lottery entry or checkout
 - **THEN** the response carries that full name and phone number
 
+#### Scenario: Display name on another device
+
+- **WHEN** a fan who chose the display name `りん` on one device calls Get on another
+- **THEN** the response carries the display name `りん`
+
 ### Requirement: RequestPasskeyRecovery checks the address and hands it to the usecase
 
-RequestPasskeyRecovery SHALL fail with InvalidArgument when the request carries no email address or one that is not a well-formed address of at most 165 characters. Otherwise it SHALL call UserUseCase.RequestPasskeyRecovery with the address and answer with the same empty success whatever the address. Requests are limited per client, identified by its network address, before the call: a client that made 10 requests in the last 60 minutes SHALL be refused with ResourceExhausted without the usecase running. It SHALL use no sign-in identity even when the caller presents one.
+RequestPasskeyRecovery SHALL fail with InvalidArgument when the request carries no email address or one that is not a well-formed address of at most 165 characters. Otherwise it SHALL call UserUseCase.RequestPasskeyRecovery with the address and answer with the same empty success whatever the address. It SHALL use no sign-in identity even when the caller presents one.
 
 #### Scenario: Well-formed address
 
@@ -193,24 +184,14 @@ RequestPasskeyRecovery SHALL fail with InvalidArgument when the request carries 
 - **WHEN** a caller requests recovery for `not-an-address`
 - **THEN** the call fails with InvalidArgument and nothing is announced
 
+### Requirement: RequestPasskeyRecovery is limited per client
+
+Requests to RequestPasskeyRecovery are limited per client, identified by its network address, before the usecase is called: a client that made 10 requests in the last 60 minutes SHALL be refused with ResourceExhausted without the usecase running.
+
 #### Scenario: Client over its limit
 
 - **WHEN** a client that made 10 requests in the last 60 minutes requests recovery again
 - **THEN** RequestPasskeyRecovery fails with ResourceExhausted and UserUseCase.RequestPasskeyRecovery does not run
-
-### Requirement: VerifyEmail checks the link and hands it to the usecase
-
-VerifyEmail SHALL fail with InvalidArgument when the request carries no User id or one that is not a UUID, or no code or one longer than 32 characters. Otherwise it SHALL call UserUseCase.VerifyEmail with the User id and the code, and return its outcome unchanged. Attempts are limited per client, identified by its network address, before the call: a client that made 10 attempts in the last 60 minutes SHALL be refused with ResourceExhausted without the usecase running. It SHALL use no sign-in identity even when the caller presents one.
-
-#### Scenario: Link from the email
-
-- **WHEN** a caller calls VerifyEmail with a User id and a code
-- **THEN** UserUseCase.VerifyEmail runs for them and its outcome is returned
-
-#### Scenario: Malformed link
-
-- **WHEN** a caller calls VerifyEmail with a User id that is not a UUID
-- **THEN** the call fails with InvalidArgument and the usecase does not run
 
 ### Requirement: ListDeletionBlockers returns what stops the caller's deletion
 
@@ -228,12 +209,7 @@ ListDeletionBlockers SHALL run UserUseCase.ListDeletionBlockers for the caller's
 
 ### Requirement: Delete requires a sign-in within the last 5 minutes
 
-Delete SHALL carry a proof of sign-in issued by the platform's sign-in service to the fan app. It SHALL fail with InvalidArgument, before any usecase runs, when the proof is missing. It SHALL fail with PermissionDenied, removing nothing, when the proof is not validly signed, was issued to another app, names an identity other than the caller's, or shows a sign-in older than 5 minutes. Otherwise it SHALL run UserUseCase.Delete for the caller's User and return an empty response; errors from the usecase SHALL be returned unchanged, so a caller with a blocker fails with FailedPrecondition.
-
-#### Scenario: Fresh sign-in
-
-- **WHEN** a caller with no blocker calls Delete with a proof of their own sign-in 2 minutes ago
-- **THEN** UserUseCase.Delete runs for the caller's User and the call succeeds
+Delete SHALL carry a proof of sign-in issued by the platform's sign-in service to the fan app. It SHALL fail with InvalidArgument, before any usecase runs, when the proof is missing. It SHALL fail with PermissionDenied, removing nothing, when the proof is not validly signed, was issued to another app, names an identity other than the caller's, or shows a sign-in older than 5 minutes.
 
 #### Scenario: Old sign-in
 
@@ -250,7 +226,71 @@ Delete SHALL carry a proof of sign-in issued by the platform's sign-in service t
 - **WHEN** a caller calls Delete without a proof of sign-in
 - **THEN** Delete fails with InvalidArgument and no usecase runs
 
+### Requirement: Delete with an accepted proof runs the usecase
+
+Delete whose proof of sign-in is not refused ("Delete requires a sign-in within the last 5 minutes") SHALL run UserUseCase.Delete for the caller's User and return an empty response; errors from the usecase SHALL be returned unchanged, so a caller with a blocker fails with FailedPrecondition.
+
+#### Scenario: Fresh sign-in
+
+- **WHEN** a caller with no blocker calls Delete with a proof of their own sign-in 2 minutes ago
+- **THEN** UserUseCase.Delete runs for the caller's User and the call succeeds
+
 #### Scenario: Caller with an upcoming ticket
 
 - **WHEN** a caller holding an Issued Ticket for an Event next week calls Delete with a proof of their own sign-in 2 minutes ago
 - **THEN** Delete fails with FailedPrecondition and the User remains
+
+### Requirement: A returned User says whether its email is verified
+
+Every user service call that returns a User SHALL also return whether the User's email is verified, so the fan app knows it before a payment without another call.
+
+#### Scenario: Email not verified
+
+- **WHEN** Get returns a User whose email is not verified
+- **THEN** the response says that the email is not verified
+
+### Requirement: Create takes the verified state from the sign-in token
+
+Create SHALL tell UserUseCase.Create whether the email is verified as the caller's sign-in token states it (`email_verified`), and never from the request. A token that does not state it SHALL count as not verified.
+
+#### Scenario: Token says verified
+
+- **WHEN** a caller whose token carries `email_verified` with true calls Create
+- **THEN** UserUseCase.Create is given the email as verified
+
+#### Scenario: Token does not say
+
+- **WHEN** a caller whose token carries no `email_verified` calls Create
+- **THEN** UserUseCase.Create is given the email as not verified
+
+### Requirement: SetDisplayName changes the caller's display name
+
+SetDisplayName SHALL take an optional display name and no User id. It SHALL fail with InvalidArgument, before the caller is resolved, when the display name breaks the User's display name rule. It SHALL then resolve the caller's User as the other per-user calls do, with the same failures, call UserUseCase.SetDisplayName for that User and return it. A request without a display name removes the stored one.
+
+#### Scenario: Fan chooses a display name
+- **WHEN** a signed-in fan calls SetDisplayName with `りん`
+- **THEN** the returned User has the display name `りん`
+
+#### Scenario: Fan removes it
+- **WHEN** a signed-in fan with a display name calls SetDisplayName without one
+- **THEN** the returned User has no display name
+
+#### Scenario: Malformed display name
+- **WHEN** a signed-in caller whose identity has no User sends a display name of 21 characters
+- **THEN** it fails with InvalidArgument, not NotFound
+
+#### Scenario: Not signed in
+- **WHEN** a caller without a valid sign-in token calls SetDisplayName
+- **THEN** it fails with Unauthenticated and nothing changes
+
+### Requirement: Create takes the display name from the request
+
+Create SHALL accept an optional display name in the request, fail with InvalidArgument when it breaks the User's display name rule, and hand it to UserUseCase.Create. It SHALL NOT take a name from the sign-in identity.
+
+#### Scenario: Guest had chosen one
+- **WHEN** a signed-in caller whose identity has no User calls Create with the display name `りん`
+- **THEN** the returned User has the display name `りん`
+
+#### Scenario: Sign-in identity that carries a name
+- **WHEN** the caller's sign-in identity carries the name `Fan` and the request has no display name
+- **THEN** the returned User has no display name

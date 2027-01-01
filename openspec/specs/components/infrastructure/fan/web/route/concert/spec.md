@@ -20,28 +20,26 @@ For an event with a concert page, the Concert page SHALL show:
 - the Series' cover image, or a brand placeholder when there is none;
 - the Series' title;
 - each performing Artist's name with a follow control;
-- the date with weekday, the doors-open and start times when announced, each written as "OPEN" and "START", at the Venue's local time, labelled as global/i18n "Each kind of time is shown in the zone it belongs to" states for an Event's times (the Venue zone's name and the fan's own times when the fan's browser zone has another offset);
+- the date and times (see below);
 - the venue name and its prefecture as a localized name (never the raw code), with a link that opens the venue in Google Maps;
 - the Series' description, when present;
-- a share control and an add-to-calendar control;
 - a ticket section.
 
-Text the Organizer entered (title, description, venue as listed) SHALL be shown as entered in every display language; labels, dates and times SHALL follow the app's display language. The add-to-calendar control SHALL add the event at its Venue's local time in the Venue's time zone. The page SHALL NOT show the ticket journey status control.
+The page SHALL NOT show the ticket journey status control.
 
 #### Scenario: Event without a cover image
 
 - **WHEN** the Series has no cover image
 - **THEN** the page shows the brand placeholder in its place
 
+### Requirement: The concert page's date and times
+
+The Concert page SHALL show the event's date with weekday and the doors-open and start times when announced, each written as "OPEN" and "START", at the Venue's local time, labelled as global/i18n "Each kind of time is shown in the zone it belongs to" states for an Event's times (the Venue zone's name and the fan's own times when the fan's browser zone has another offset).
+
 #### Scenario: Start time not announced
 
 - **WHEN** the event has a doors-open time of 18:30 at a Venue in Tokyo, no start time, and the fan's browser is set to Japan time
 - **THEN** the page shows "OPEN 18:30" and no START time
-
-#### Scenario: English display language
-
-- **WHEN** the display language is English and the Organizer wrote the title in Japanese
-- **THEN** the title is shown in Japanese and the date and labels in English
 
 #### Scenario: Event abroad
 
@@ -52,6 +50,19 @@ Text the Organizer entered (title, description, venue as listed) SHALL be shown 
 
 - **WHEN** a fan whose browser is set to Japan time opens an event at a Venue in Tokyo with OPEN 17:00 and START 18:00
 - **THEN** the page shows OPEN 17:00 and START 18:00 with no zone
+
+### Requirement: The Organizer's text is shown as entered
+
+On the Concert page, text the Organizer entered (title, description, venue as listed) SHALL be shown as entered in every display language; labels, dates and times SHALL follow the app's display language.
+
+#### Scenario: English display language
+
+- **WHEN** the display language is English and the Organizer wrote the title in Japanese
+- **THEN** the title is shown in Japanese and the date and labels in English
+
+### Requirement: Sharing, and adding to a calendar at the Venue's local time
+
+The Concert page SHALL show a share control and an add-to-calendar control, which SHALL add the event at its Venue's local time in the Venue's time zone.
 
 #### Scenario: Add an event abroad to a calendar
 
@@ -143,9 +154,7 @@ When ConcertService.Get fails with NotFound, the Concert page SHALL show one "ev
 
 ### Requirement: A referral link's code is kept on the device
 
-When the Concert page is opened with a `ref` query parameter whose value, lowercased, is a valid ReferralCode (1 to 32 lowercase ASCII letters, digits or hyphens) and the event loads, the page SHALL keep that lowercased code on the device together with the event's Series and an expiry 7 days after the page was opened, replacing any code kept before (the last link wins). This SHALL happen for guests and signed-in fans alike and SHALL NOT change what the page shows. A `ref` value that is not a valid ReferralCode, a page opened without `ref`, and a page whose event does not load SHALL leave the kept code as it is.
-
-A kept code SHALL stay on the device across sign-up and sign-in, across other tabs and windows of the same browser, and across sign-out, until it expires or a newer valid link replaces it; after its expiry it SHALL be treated as absent. The page SHALL NOT add the code to the sign-up return path, to the links to the checkout and the lottery entry screen, to its share control or to its link preview: the checkout and the entry screen read the kept code from the device.
+When the Concert page is opened with a `ref` query parameter whose value, lowercased, is a valid ReferralCode (1 to 32 lowercase ASCII letters, digits or hyphens) and the event loads, the page SHALL keep that lowercased code on the device together with the event's Series and an expiry 7 days after the page was opened, replacing any code kept before (the last link wins). This SHALL happen for guests and signed-in fans alike and SHALL NOT change what the page shows.
 
 #### Scenario: Guest opens a referral link
 - **WHEN** a guest opens `/concerts/<id>?ref=member-a` of an event of the Series XX Tour 2026 on 1 November at 12:00
@@ -159,17 +168,25 @@ A kept code SHALL stay on the device across sign-up and sign-in, across other ta
 - **WHEN** a guest opens `/concerts/<id>?ref=Member-A`
 - **THEN** the device keeps `member-a`
 
+### Requirement: An opening without a valid code or event leaves the kept code
+
+A `ref` value that is not a valid ReferralCode, a Concert page opened without `ref`, and a Concert page whose event does not load SHALL leave the kept code as it is.
+
 #### Scenario: Malformed code ignored
 - **WHEN** the device keeps `member-a` and the fan opens `/concerts/<id>?ref=member_b`
 - **THEN** the device still keeps `member-a`
 
-#### Scenario: Code survives sign-up
-- **WHEN** a guest opens `/concerts/<id>?ref=member-a`, starts sign-up from the page and completes it
-- **THEN** the app shows `/concerts/<id>` without the query, and the device still keeps `member-a`
-
 #### Scenario: Unknown event
 - **WHEN** a fan opens `/concerts/<id>?ref=member-a` of an event that is not found
 - **THEN** no code is kept
+
+### Requirement: A kept code stays on the device until it expires or is replaced
+
+A kept referral code SHALL stay on the device across sign-up and sign-in, across other tabs and windows of the same browser, and across sign-out, until it expires or a newer valid link replaces it; after its expiry it SHALL be treated as absent. The Concert page SHALL NOT add it to the sign-up return path, to the links to the checkout and the lottery entry screen, to its share control or to its link preview: the checkout and the entry screen read it from the device.
+
+#### Scenario: Code survives sign-up
+- **WHEN** a guest opens `/concerts/<id>?ref=member-a`, starts sign-up from the page and completes it
+- **THEN** the app shows `/concerts/<id>` without the query, and the device still keeps `member-a`
 
 ### Requirement: Sharing and adding to a calendar are reported
 
@@ -181,70 +198,12 @@ When the fan uses the share control or the add-to-calendar control of the Concer
 
 ### Requirement: Ticket section shows the sale and its seat types
 
-The ticket section SHALL read the Event's sales with TicketSaleService.ListByEvent and show one of them: the sale whose window is open, otherwise the next to open, otherwise the last that ended. Sales of one event never overlap, so at most one is open. The section SHALL show the sale's name, that one account may hold up to the Event's per-account limit across all sales, with that limit, and each TicketStock of the Event with its seat type's name and price 税込 (tax-inclusive). Every sale date and time SHALL be shown in the fan's browser time zone, with that zone's name when it is not the sale's time zone (global/i18n "Each kind of time is shown in the zone it belongs to").
-
-For a FirstCome sale:
-- before its start time: the sale's start date and time;
-- within its window, for each TicketStock by its state: Available: an action to buy, adding 残りわずか (few left) when it is LowStock, and never a count; AllHeld: 売り切れ (sold out), with the note that other fans are checking out and that tickets may be available again in a few minutes; SoldOut: 売り切れ;
-- after its end time: that the sale has ended.
-
-For a Lottery sale, the section SHALL show its start and end date and time and, while its window is open, an action to enter for each TicketStock, which opens the lottery entry screen for that sale and TicketStock; outside the window it shows no action.
-
-For each TicketStock whose resale is open, whichever sale is shown, the section SHALL add 公式リセール (official resale) under that seat type, saying that fans who cannot attend can list their tickets from the tickets screen. It SHALL never show how many tickets are listed.
-
-When the signed-in fan already holds or has applied for tickets of a seat type for the Event, the section SHALL offer actions only for that seat type and SHALL say that one account holds tickets of one seat type per date, naming it. When the Event has no sale, the section SHALL show no sale.
-
-The action to buy or to enter SHALL open the checkout or the entry screen for a signed-in fan. For a guest, it SHALL start sign-up and return to the Concert page. The fan's purchased tickets are shown as before.
-
-#### Scenario: On sale with few left
-
-- **WHEN** a guest opens the page of an open first-come sale whose S席, priced 3000 yen, is Available and LowStock
-- **THEN** the section shows S席 3,000円（税込）, 残りわずか and the action to buy, with no count
-
-#### Scenario: Two seat types
-
-- **WHEN** an open first-come sale's event has S席 Available and A席 SoldOut
-- **THEN** the section shows S席 with the action to buy and A席 as 売り切れ
-
-#### Scenario: Guest buys
-
-- **WHEN** a guest taps the action to buy
-- **THEN** sign-up starts and, once it completes, the guest is back on the Concert page
-
-#### Scenario: Not yet on sale
-
-- **WHEN** the first-come sale in the time zone Asia/Tokyo opens on 2026-11-01 10:00 and the fan's browser is set to Japan time
-- **THEN** the section shows 11月1日(日) 10:00 with no zone, each seat type with its price, and no action to buy
-
-#### Scenario: Sale abroad seen from Japan
-
-- **WHEN** the first-come sale in the time zone Asia/Taipei opens on 2027-02-01 12:00 and the fan's browser is set to Japan time
-- **THEN** the section shows the opening as 2月1日(月) 13:00 日本時間
-
-#### Scenario: Temporarily all held
-
-- **WHEN** the open first-come sale's S席 is AllHeld
-- **THEN** the section shows S席 as 売り切れ with the note that tickets may be available again in a few minutes
-
-#### Scenario: Sold out with resale open
-
-- **WHEN** S席, priced 5000 yen, is SoldOut and its resale is open
-- **THEN** the section shows S席 as 売り切れ and 公式リセール with the note that tickets can be listed from the tickets screen, and no action to buy
-
-#### Scenario: Fan already holds another seat type
-
-- **WHEN** a signed-in fan holds 2 S席 tickets for the event and opens the page of an open sale with S席 and A席 Available
-- **THEN** the section offers the action to buy for S席 only and says the fan's tickets for this date are S席
+The ticket section SHALL read the Event's sales with TicketSaleService.ListByEvent and show one of them: the sale whose window is open, otherwise the next to open, otherwise the last that ended. Sales of one event never overlap, so at most one is open. When the Event has no sale, the section SHALL show no sale. The fan's purchased tickets are shown as before.
 
 #### Scenario: Presale over, general sale upcoming
 
 - **WHEN** a lottery presale ended on 10 November and a first-come general sale opens on 20 November, and the fan opens the page on 15 November
 - **THEN** the section shows the general sale's name and its opening date and time
-
-#### Scenario: Lottery open
-
-- **WHEN** a lottery sale named ファンクラブ先行 is open, with S席 priced 8000 yen
-- **THEN** the section shows ファンクラブ先行, its window, S席 8,000円（税込） and the action to enter, which opens the entry screen for that sale and S席
 
 #### Scenario: Every sale ended
 
@@ -256,13 +215,89 @@ The action to buy or to enter SHALL open the checkout or the entry screen for a 
 - **WHEN** no sale names the Event
 - **THEN** the section shows no sale
 
+### Requirement: What the ticket section shows of every sale
+
+Of the sale it shows, the ticket section SHALL show the sale's name, that one account may hold up to the Event's per-account limit across all sales, with that limit, and each TicketStock of the Event with its seat type's name and price 税込 (tax-inclusive). Every sale date and time SHALL be shown in the fan's browser time zone, with that zone's name when it is not the sale's time zone (global/i18n "Each kind of time is shown in the zone it belongs to").
+
+#### Scenario: Not yet on sale
+
+- **WHEN** the first-come sale in the time zone Asia/Tokyo opens on 2026-11-01 10:00 and the fan's browser is set to Japan time
+- **THEN** the section shows 11月1日(日) 10:00 with no zone, each seat type with its price, and no action to buy
+
+#### Scenario: Sale abroad seen from Japan
+
+- **WHEN** the first-come sale in the time zone Asia/Taipei opens on 2027-02-01 12:00 and the fan's browser is set to Japan time
+- **THEN** the section shows the opening as 2月1日(月) 13:00 日本時間
+
+### Requirement: The ticket section of a FirstCome sale
+
+For a FirstCome sale the ticket section SHALL show:
+- before its start time: the sale's start date and time;
+- within its window, for each TicketStock by its state: Available: an action to buy, adding 残りわずか (few left) when it is LowStock, and never a count; AllHeld: 売り切れ (sold out), with the note that other fans are checking out and that tickets may be available again in a few minutes; SoldOut: 売り切れ;
+- after its end time: that the sale has ended.
+
+#### Scenario: On sale with few left
+
+- **WHEN** a guest opens the page of an open first-come sale whose S席, priced 3000 yen, is Available and LowStock
+- **THEN** the section shows S席 3,000円（税込）, 残りわずか and the action to buy, with no count
+
+#### Scenario: Two seat types
+
+- **WHEN** an open first-come sale's event has S席 Available and A席 SoldOut
+- **THEN** the section shows S席 with the action to buy and A席 as 売り切れ
+
+#### Scenario: Temporarily all held
+
+- **WHEN** the open first-come sale's S席 is AllHeld
+- **THEN** the section shows S席 as 売り切れ with the note that tickets may be available again in a few minutes
+
+### Requirement: The ticket section of a Lottery sale
+
+For a Lottery sale, the ticket section SHALL show its start and end date and time and, while its window is open, an action to enter for each TicketStock, which opens the lottery entry screen for that sale and TicketStock; outside the window it shows no action.
+
+#### Scenario: Lottery open
+
+- **WHEN** a lottery sale named ファンクラブ先行 is open, with S席 priced 8000 yen
+- **THEN** the section shows ファンクラブ先行, its window, S席 8,000円（税込） and the action to enter, which opens the entry screen for that sale and S席
+
+### Requirement: Listing for official resale is mentioned under the seat type
+
+For each TicketStock whose resale is open, whichever sale is shown, the ticket section SHALL add 公式リセール (official resale) under that seat type, saying that fans who cannot attend can list their tickets from the tickets screen. It SHALL never show how many tickets are listed.
+
+#### Scenario: Sold out with resale open
+
+- **WHEN** S席, priced 5000 yen, is SoldOut and its resale is open
+- **THEN** the section shows S席 as 売り切れ and 公式リセール with the note that tickets can be listed from the tickets screen, and no action to buy
+
+### Requirement: A fan gets actions only for the seat type they hold
+
+When the signed-in fan already holds or has applied for tickets of a seat type for the Event, the ticket section SHALL offer actions only for that seat type and SHALL say that one account holds tickets of one seat type per date, naming it.
+
+#### Scenario: Fan already holds another seat type
+
+- **WHEN** a signed-in fan holds 2 S席 tickets for the event and opens the page of an open sale with S席 and A席 Available
+- **THEN** the section offers the action to buy for S席 only and says the fan's tickets for this date are S席
+
+### Requirement: The action to buy or to enter needs an account
+
+The ticket section's action to buy or to enter SHALL open the checkout or the entry screen for a signed-in fan. For a guest, it SHALL start sign-up and return to the Concert page.
+
+#### Scenario: Guest buys
+
+- **WHEN** a guest taps the action to buy
+- **THEN** sign-up starts and, once it completes, the guest is back on the Concert page
+
 ### Requirement: Official resale by lottery in the ticket section
 
-When a TicketStock of the Event is SoldOut and its resale is open, the ticket section SHALL show, for that stock, 公式リセール (official resale): that tickets listed by fans who cannot attend are allocated at face value by a daily draw, and an action 公式リセールに申し込む (apply for official resale) that opens the resale entry screen for the stock. It SHALL never show how many tickets are listed or how many fans applied. When the fan already has an Entered resale entry for the Event, the action SHALL instead show 申し込み済み (applied) and open the resale entry screen.
+When a TicketStock of the Event is SoldOut and its resale is open, the ticket section SHALL show, for that stock, 公式リセール (official resale): that tickets listed by fans who cannot attend are allocated at face value by a daily draw, and an action 公式リセールに申し込む (apply for official resale) that opens the resale entry screen for the stock. It SHALL never show how many tickets are listed or how many fans applied.
 
 #### Scenario: Sold out, resale open
 - **WHEN** a guest opens the page of an event whose S席 stock is sold out and whose resale is open
 - **THEN** the ticket section shows 公式リセール for S席 with the action 公式リセールに申し込む and no count
+
+### Requirement: A fan who applied for official resale sees it
+
+When the fan already has an Entered resale entry for the Event, the ticket section's action 公式リセールに申し込む SHALL instead show 申し込み済み (applied) and open the resale entry screen.
 
 #### Scenario: Already applied
 - **WHEN** a fan with an Entered resale entry for the event opens the page
@@ -282,7 +317,7 @@ The concert page SHALL be served at `/concerts/<id>`, where `<id>` is the Event.
 
 ### Requirement: A performer's follow control at the limit
 
-When the fan already follows as many artists as their plan allows (a guest: 30), tapping a performer's follow control SHALL NOT follow the Artist and SHALL open the follow-limit sheet for that Artist; when the server refuses the follow because the fan is at the limit, the control SHALL show the Artist as not followed again and open the same sheet; when the server refuses it because the fan has newly followed 50 artists today, the control SHALL show the Artist as not followed again and a snack SHALL say 「今日フォローできるのは50組までです。明日またお試しください。」
+When the fan already follows as many artists as their plan allows (a guest: 30), tapping a performer's follow control SHALL NOT follow the Artist and SHALL open the follow-limit sheet for that Artist. When the server refuses the follow, the control SHALL show the Artist as not followed again; when it refuses because the fan is at the limit, the same sheet SHALL open, and when because the fan has newly followed 50 artists today, a snack SHALL say 「今日フォローできるのは50組までです。明日またお試しください。」
 
 #### Scenario: Guest at 30
 

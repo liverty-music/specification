@@ -34,7 +34,7 @@ The system SHALL display proper brand identity elements across the application.
 
 ### Requirement: Bootstrap failures SHALL surface a static error page
 
-When any failure occurs between the page load and `Aurelia.start()` (network failure on `/config.json`, JSON parse error, schema validation failure, environment cross-check failure, or a script the app needs to start that cannot be loaded), the SPA SHALL replace the document body with a minimal static error page that identifies the failure category and (in non-production environments) the underlying error message. On it the screen SHALL say in Japanese that the app could not start, offer a button that reloads the page, and show text whose contrast with its background is at least 4.5:1, in the app's own colors. A request for `/config.json` that gets no complete answer within 5 seconds SHALL be reported as a timeout, not as a document that could not be read. The limit SHALL count only the time the answer takes to arrive: an answer that arrived within it SHALL be used, however long the app's own scripts and stylesheets take to load. When a script the app needs to start cannot be loaded and the device is online, the app SHALL first reload itself, at most once in 1 minute, and show the error page only when the script still cannot be loaded. When the script that reports this cannot be loaded either, the page is left to the browser's own reload. The error page SHALL NOT depend on any Aurelia-provided UI primitive, or on the script that failed to load.
+When any failure occurs between the page load and `Aurelia.start()` (network failure on `/config.json`, JSON parse error, schema validation or environment cross-check failure, or a script the app needs to start that cannot be loaded), the SPA SHALL replace the document body with a static error page that identifies the failure category and (in non-production environments) the underlying error message. It SHALL NOT depend on any Aurelia-provided UI primitive, or on the script that failed to load.
 
 #### Scenario: Network failure on /config.json shows error page
 
@@ -49,9 +49,17 @@ When any failure occurs between the page load and `Aurelia.start()` (network fai
 - **THEN** the document body SHALL be replaced with the static error block
 - **AND** the block SHALL name the offending field
 
+### Requirement: The static error page can be read and offers a reload
+
+The static error page SHALL say in Japanese that the app could not start, offer a button that reloads the page, and show text whose contrast with its background is at least 4.5:1, in the app's own colors.
+
 #### Scenario: Readable on the dark theme
 - **WHEN** the error page is shown
 - **THEN** its text has a contrast of at least 4.5:1 with the background
+
+### Requirement: The request for the configuration times out after 5 seconds
+
+A request for `/config.json` that gets no complete answer within 5 seconds SHALL be reported as a timeout, not as a document that could not be read. The limit SHALL count only the time the answer takes to arrive: an answer that arrived within it SHALL be used, however long the app's own scripts and stylesheets take to load.
 
 #### Scenario: Configuration request times out
 - **WHEN** the request for `/config.json` gets no complete answer within 5 seconds
@@ -61,6 +69,10 @@ When any failure occurs between the page load and `Aurelia.start()` (network fai
 - **WHEN** `/config.json` is answered within 5 seconds
 - **AND** the app's scripts and stylesheets finish loading more than 5 seconds after the request started
 - **THEN** the app starts with that configuration
+
+### Requirement: The app reloads itself once when a script it needs to start is missing
+
+When a script the app needs to start cannot be loaded and the device is online, the app SHALL first reload itself, at most once in 1 minute, and show the static error page only when the script still cannot be loaded. When the script that reports this cannot be loaded either, the page is left to the browser's own reload.
 
 #### Scenario: A script needed to start fails once
 - **WHEN** a script the app needs to start cannot be loaded, the device is online, and it loads on the next attempt
@@ -92,12 +104,16 @@ Every request the web apps (fan, admin, organizer) send to the backend SHALL fai
 
 ### Requirement: Push subscription recovered on launch
 
-When the app opens, and again whenever the Service Worker reports that the browser's push subscription changed, the app SHALL check, for a signed-in fan whose account is loaded and who has granted notification permission, whether the server still has the browser's push subscription (PushSubscriptionService.Get). When the server answers NotFound, the app SHALL register the subscription again (PushSubscriptionService.Create) without asking the fan. When permission is not granted, the app SHALL do nothing and SHALL NOT show a permission prompt.
+When the app opens, and again whenever the Service Worker reports that the browser's push subscription changed, the app SHALL check, for a signed-in fan whose account is loaded and who has granted notification permission, whether the server still has the browser's push subscription (PushSubscriptionService.Get). When the server answers NotFound, the app SHALL register the subscription again (PushSubscriptionService.Create) without asking the fan.
 
 #### Scenario: Server lost the subscription
 
 - **WHEN** a signed-in fan with notifications allowed opens the app and the server no longer has the browser's subscription
 - **THEN** the subscription is registered again and the fan keeps receiving pushes without re-enabling them
+
+### Requirement: No push recovery without permission
+
+When the fan has not granted notification permission, the app SHALL do nothing to recover the push subscription and SHALL NOT show a permission prompt.
 
 #### Scenario: Permission not granted
 
@@ -111,21 +127,8 @@ acknowledge a press within the short motion band while they are pressed: a
 state layer over the control, in the control's content colour at the shared
 pressed opacity (Material 3 "States"), that clears on release. A common button
 SHALL also morph its corners toward square while pressed (Material 3 button
-"Shape morph"). No control SHALL scale when pressed, with one exception: the
-handle of a toggle switch grows while pressed (see the Settings route's switch
-requirement). Material 3 defines no press scale for any other control. The
-acknowledgement SHALL be expressed in stylesheets keyed off
-the pressed state, so it costs nothing until a control is pressed and adds no
-per-control work when a screen is built. The clickable hit area SHALL stay
+"Shape morph"). The clickable hit area SHALL stay
 stable while the visual shape changes.
-
-#### Scenario: Pressing a control shows the state layer and shape change
-
-- **WHEN** a user presses a button or tappable card
-- **THEN** a state layer appears over it and clears on release
-- **AND** a common button's corners become smaller (more square) and return on
-  release, while a card keeps its shape
-- **AND** no control other than a toggle switch's handle changes its size (no scale)
 
 #### Scenario: Hit target is preserved during the shape change
 
@@ -139,6 +142,26 @@ stable while the visual shape changes.
 - **THEN** the shape change is not animated but the state layer still confirms
   the press
 
+### Requirement: No control scales when pressed
+
+No control SHALL scale when pressed, with one exception: the
+handle of a toggle switch grows while pressed (see the Settings route's switch
+requirement). Material 3 defines no press scale for any other control.
+
+#### Scenario: Pressing a control shows the state layer and shape change
+
+- **WHEN** a user presses a button or tappable card
+- **THEN** a state layer appears over it and clears on release
+- **AND** a common button's corners become smaller (more square) and return on
+  release, while a card keeps its shape
+- **AND** no control other than a toggle switch's handle changes its size (no scale)
+
+### Requirement: Acknowledging a press costs nothing until a press
+
+The acknowledgement of a press SHALL be expressed in stylesheets keyed off
+the pressed state, so it costs nothing until a control is pressed and adds no
+per-control work when a screen is built.
+
 #### Scenario: Building a screen does no press-related work
 
 - **WHEN** a screen with many tappable cards is built
@@ -147,12 +170,16 @@ stable while the visual shape changes.
 
 ### Requirement: Screen changes follow their navigation level
 
-Every change of the screen shown SHALL animate according to the kind of navigation it is, so the fan sees one screen give way to the next instead of a cut. The navigation bar and the page header SHALL stay in place without fading or moving, whichever screen the change leaves or opens.
+Every change of the screen shown SHALL animate according to the kind of navigation it is ("Switching tabs fades out, then in", "Opening a screen from a page and going back fade alike"), so the fan sees one screen give way to the next instead of a cut. The navigation bar and the page header SHALL stay in place without fading or moving, whichever screen the change leaves or opens.
 
-- **Switching between the tabs of the bottom navigation bar** is a top-level change: the outgoing route SHALL fade out quickly and only then the incoming route SHALL fade in, so that the two are not both visible at full strength. Nothing slides, because top-level destinations are not related to each other and the fan cannot swipe between them. The whole change SHALL take 200 ms or less.
-- **Opening a screen from inside a page, and going back from it** (for example opening a concert's page from the timetable, opening the link of a notification, or moving from a region to its prefectures inside a sheet) is a forward or backward change: the outgoing screen SHALL fade out and the incoming screen SHALL fade in, completing within 500 ms. Going back SHALL use the same motion as going forward.
+#### Scenario: Into the Timetable from another tab
 
-The first screen shown when the app opens (the first load, a deep link or a redirect from the first address) SHALL be shown without animation; a redirect during a later navigation is part of that screen change. Under reduced motion every animated screen change SHALL be a short fade of 100 ms or less and SHALL NOT include any movement.
+- **WHEN** the fan taps the Timetable tab while My Artists, Discovery or Tickets is shown
+- **THEN** the navigation bar's top edge stays at the same position in every frame of the change
+
+### Requirement: Switching tabs fades out, then in
+
+Switching between the tabs of the bottom navigation bar is a top-level change: the outgoing route SHALL fade out quickly and only then the incoming route SHALL fade in, so that the two are not both visible at full strength. Nothing slides, because top-level destinations are not related to each other and the fan cannot swipe between them. The whole change SHALL take 200 ms or less.
 
 #### Scenario: Tab switch
 
@@ -160,6 +187,10 @@ The first screen shown when the app opens (the first load, a deep link or a redi
 - **THEN** the Timetable fades out first and My Artists fades in after it, within 200 ms in total
 - **AND** the two routes are not both at full opacity at the same time
 - **AND** the navigation bar and the page header do not fade
+
+### Requirement: Opening a screen from a page and going back fade alike
+
+Opening a screen from inside a page, and going back from it (for example opening a concert's page from the timetable, opening the link of a notification, or moving from a region to its prefectures inside a sheet) is a forward or backward change: the outgoing screen SHALL fade out and the incoming screen SHALL fade in, completing within 500 ms. Going back SHALL use the same motion as going forward.
 
 #### Scenario: Route change from inside a page
 
@@ -177,29 +208,28 @@ The first screen shown when the app opens (the first load, a deep link or a redi
 - **WHEN** the fan picks a region in the area sheet and its prefectures replace the regions
 - **THEN** the regions fade out and the prefectures fade in, within 500 ms, and going back uses the same motion
 
+### Requirement: The first screen is shown without animation
+
+The first screen shown when the app opens (the first load, a deep link or a redirect from the first address) SHALL be shown without animation; a redirect during a later navigation is part of that screen change.
+
 #### Scenario: Redirect and first load
 
 - **WHEN** the app opens, at a deep link or through a redirect from the first address
 - **THEN** the first route is shown without animation
 - **AND** a redirect during a later navigation is part of that screen change and moves as it does
 
+### Requirement: Screen changes under reduced motion
+
+Under reduced motion every animated screen change SHALL be a short fade of 100 ms or less and SHALL NOT include any movement.
+
 #### Scenario: Reduced motion preference
 
 - **WHEN** the fan has asked the system for reduced motion and taps another tab or opens a concert page
 - **THEN** the new route is shown through a fade of 100 ms or less, with no movement
 
-#### Scenario: Into the Timetable from another tab
-
-- **WHEN** the fan taps the Timetable tab while My Artists, Discovery or Tickets is shown
-- **THEN** the navigation bar's top edge stays at the same position in every frame of the change
-
 ### Requirement: The fan web app served from the preview address calls the preview API
 
-Production serves a release the owner holds (a GitHub pre-release) on a preview address before fans receive it: the fan web app at `https://preview.liverty-music.app` and the fan API at `https://api.preview.liverty-music.app`. A release that is not held goes live at once, and the preview address then shows the same release. When the fan web app is loaded from the preview address, it SHALL send every request to the preview API address, whatever `apiBaseUrl` in `/config.json` says, so that a held web app is always checked together with the held API it will run beside. The same files serve the production address after the release is promoted, so the choice SHALL be made from the address the page was loaded from and not from a value fixed in `/config.json`.
-
-When the page is loaded from any other address, `apiBaseUrl` from `/config.json` SHALL be used as before.
-
-The environment check that compares `/config.json`'s `environment` with the address SHALL treat the preview address as a production address: a production configuration passes, and any other `environment` stops startup with the same error page as any other mismatch.
+Production serves a release the owner holds (a GitHub pre-release) on a preview address before fans receive it: the fan web app at `https://preview.liverty-music.app` and the fan API at `https://api.preview.liverty-music.app`. A release that is not held goes live at once, and the preview address then shows the same release. When the fan web app is loaded from the preview address, it SHALL send every request to the preview API address, whatever `apiBaseUrl` in `/config.json` says.
 
 #### Scenario: Loaded from the preview address
 
@@ -207,10 +237,18 @@ The environment check that compares `/config.json`'s `environment` with the addr
 - **AND** `/config.json` has `apiBaseUrl` `https://api.liverty-music.app`
 - **THEN** every request the app sends to the backend goes to `https://api.preview.liverty-music.app`
 
+### Requirement: The address the page was loaded from chooses the API
+
+A held web app is always checked together with the held API it will run beside, and the same files serve the production address after the release is promoted, so the choice of the API address SHALL be made from the address the page was loaded from and not from a value fixed in `/config.json`. When the page is loaded from any other address than the preview address, `apiBaseUrl` from `/config.json` SHALL be used as before.
+
 #### Scenario: Loaded from the production address
 
 - **WHEN** the fan web app is loaded from `https://liverty-music.app`
 - **THEN** every request the app sends to the backend goes to the `apiBaseUrl` of `/config.json`
+
+### Requirement: The preview address passes as a production address
+
+The environment check that compares `/config.json`'s `environment` with the address SHALL treat the preview address as a production address: a production configuration passes, and any other `environment` stops startup with the same error page as any other mismatch.
 
 #### Scenario: Production configuration on the preview address
 
@@ -268,19 +306,7 @@ A control that a screen docks at its bottom edge (the Done bar of My Artists' ed
 
 ### Requirement: The install dialog shows what the app offers
 
-The web app manifest SHALL give browsers that show a richer install dialog (Chrome on Android) a Japanese description and phone-sized screenshots, so that a fan deciding to install sees what the app does.
-
-The manifest `description` SHALL read 「ホーム画面からワンタップで、好きなアーティストの新着ライブをすぐチェック。公式サイトや SNS のパトロールはもう終わり。Liverty Music が追う。あなたは行くだけ。」, at most 324 characters, and SHALL NOT state that installing is needed to receive notifications.
-
-The manifest SHALL list exactly three screenshots, all for phones (`form_factor` `narrow`), as PNG images of one size, 824 × 1830 px, in this order and with these labels:
-
-| # | screen | label |
-|---|---|---|
-| 1 | Discovery | 気になるアーティストをタップしてフォロー。好きなアーティストがどんどん見つかる |
-| 2 | Timetable | 好きなアーティストのライブがタイムテーブルに集合。HOME・NEAR・AWAY で遠征もひと目でわかる |
-| 3 | Notifications | 新着ライブはすぐお知らせ。もうライブは見逃さない |
-
-The Discovery screenshot SHALL show the field a first visit shows a fan in Japan at the screenshot's width: the Artists ArtistUseCase.ListTop listed for Japan when the screenshots were taken, in its order, as many as the field holds (50 at 412 CSS px), leaving out Liverty Music Band, the test Artist of the production checks. The Timetable and Notifications screenshots SHALL show the welcome preview's artists and shows that existed for them when the screenshots were taken. No screenshot SHALL show any fan's own data. No screenshot for wide (desktop) screens SHALL be listed.
+The web app manifest SHALL give browsers that show a richer install dialog (Chrome on Android) phone-sized screenshots and a Japanese `description`, so that a fan deciding to install sees what the app does: 「ホーム画面からワンタップで、好きなアーティストの新着ライブをすぐチェック。公式サイトや SNS のパトロールはもう終わり。Liverty Music が追う。あなたは行くだけ。」, at most 324 characters. It SHALL NOT state that installing is needed to receive notifications.
 
 #### Scenario: Installing from the install card on an Android phone
 
@@ -288,11 +314,23 @@ The Discovery screenshot SHALL show the field a first visit shows a fan in Japan
 - **THEN** the dialog shows the three screenshots in the order Discovery, Timetable, Notifications
 - **AND** the dialog shows the description 「ホーム画面からワンタップで、好きなアーティストの新着ライブをすぐチェック。…」
 
+### Requirement: The install dialog's three screenshots
+
+The manifest SHALL list exactly three screenshots, all for phones (`form_factor` `narrow`) and none for wide (desktop) screens, as PNG images of one size, 824 × 1830 px, in this order and with these labels:
+
+1. Discovery: 気になるアーティストをタップしてフォロー。好きなアーティストがどんどん見つかる
+2. Timetable: 好きなアーティストのライブがタイムテーブルに集合。HOME・NEAR・AWAY で遠征もひと目でわかる
+3. Notifications: 新着ライブはすぐお知らせ。もうライブは見逃さない
+
 #### Scenario: Every screenshot meets the browser's limits
 
 - **WHEN** the web app manifest is served
 - **THEN** each of its three screenshots is a 824 × 1830 px PNG whose declared size and type match the image served, with `form_factor` `narrow` and a non-empty label
 - **AND** the manifest lists no other screenshot
+
+### Requirement: What the install dialog's screenshots show
+
+The Discovery screenshot SHALL show the field a first visit shows a fan in Japan at its width: the Artists ArtistUseCase.ListTop listed for Japan when it was taken, in its order, as many as the field holds (50 at 412 CSS px), leaving out Liverty Music Band, the test Artist of the production checks. The Timetable and Notifications screenshots SHALL show the welcome preview's artists and shows that existed for them when they were taken. No screenshot SHALL show any fan's own data.
 
 #### Scenario: Screenshots carry no fan's data
 
@@ -303,17 +341,25 @@ The Discovery screenshot SHALL show the field a first visit shows a fan in Japan
 
 ### Requirement: A guest's screen reads nothing that needs an account
 
-A device that keeps no session SHALL call no operation that needs an account, on any screen it can open, including a screen opened by its address. Tickets SHALL show its invitation. A screen that is a signed-in fan's only SHALL send the guest away before it loads: the checkout and the lottery and resale entry screens of a concert to that concert's page, the resale entries and an order to Tickets, and the identity verification return to the Timetable. A fan whose session is kept on the device SHALL NOT be treated as a guest, also while an expired token cannot be renewed, as on an offline start.
+A device that keeps no session SHALL call no operation that needs an account, on any screen it can open, including a screen opened by its address. Tickets SHALL show its invitation.
 
 #### Scenario: A guest's screen reads nothing that needs an account
 
 - **WHEN** a guest opens any screen by its address
 - **THEN** no operation that needs an account is called
 
+### Requirement: A signed-in fan's screen sends a guest away before it loads
+
+A screen that is a signed-in fan's only SHALL send the guest away before it loads: the checkout and the lottery and resale entry screens of a concert to that concert's page, the resale entries and an order to Tickets, and the identity verification return to the Timetable.
+
 #### Scenario: A guest opens a checkout address
 
 - **WHEN** a guest opens the address of a concert's checkout
 - **THEN** the concert's page is shown
+
+### Requirement: A fan with a kept session is not a guest
+
+A fan whose session is kept on the device SHALL NOT be treated as a guest, also while an expired token cannot be renewed, as on an offline start.
 
 #### Scenario: An offline fan with an expired token
 
@@ -485,3 +531,17 @@ The page header SHALL stay at the top of the screen and the navigation bar at it
 
 - **WHEN** a script scrolls the page during a screen change
 - **THEN** the header and the navigation bar stay at the same position in every frame
+
+### Requirement: Each address states the release it serves
+
+The fan web app SHALL state, in Settings and in its analytics events, the release of the address it was loaded from. While the owner holds a release, the preview address SHALL state the held release and the production address SHALL go on stating the release fans use. When no release is held, both SHALL state the same release.
+
+#### Scenario: Held release on the preview address
+
+- **WHEN** fans use v1.218.0, the owner holds v1.219.0, and the fan web app is loaded from `https://preview.liverty-music.app`
+- **THEN** the release it states is v1.219.0
+
+#### Scenario: Production address while a release is held
+
+- **WHEN** fans use v1.218.0, the owner holds v1.219.0, and the fan web app is loaded from `https://liverty-music.app`
+- **THEN** the release it states is v1.218.0

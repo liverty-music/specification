@@ -50,9 +50,8 @@ completes.
 
 ### Requirement: Boot Reconciliation of Unmerged Guest Data
 
-Each store SHALL reconcile leftover guest data at application start (for the
-home area, see "A home area left by a failed sign-in is settled at the next
-start") to heal partial-migration failures, without in-flight retry coordination. A successful
+Each store SHALL reconcile leftover guest data, except the home area and the
+display name (each has its own requirement), at application start to heal partial-migration failures, without in-flight retry coordination. A successful
 migration SHALL write a persistent per-account **guest-merge receipt**; the
 receipt — not the mere presence of guest data — SHALL decide whether a
 reconcile migrates, so reverted state is never resurrected.
@@ -239,7 +238,8 @@ Each action on guest state SHALL have the effect, and come from the origin, that
 | Follow an artist       | Append `{ artist, hype, hypeSetBy }` to follows (skip if exists) | the discovery page or a concert page |
 | Unfollow an artist     | Remove entry by artistId                                | the followed-artists page |
 | Set home area          | Set home ISO-3166-2 code                                | the area selector, also in Settings |
-| Clear all guest data   | Reset follows to `[]` and home to `null`                | the merge of a sign-up or a sign-in, or sign-out |
+| Set display name       | Set the display name, or `null` when it is removed      | the display name sheet  |
+| Clear all guest data   | Reset follows to `[]`, and home and display name to `null` | the merge of a sign-up or a sign-in, or sign-out |
 
 ### Requirement: The merge reports how many follows it carried over
 
@@ -270,26 +270,26 @@ When the merge follows a guest's artist and the account refuses it because it is
 
 ### Requirement: Guest data is removed after a merge and at sign-out, never on Welcome
 
-The app SHALL remove a guest's follows and home area from the device once they are
+The app SHALL remove a guest's follows, home area and display name from the device once they are
 merged into an account, and whatever is left of them at sign-out, or when another account signs in over a lapsed session. Opening Welcome, tapping [Get Started] and starting
 sign-up or sign-in SHALL NOT remove any guest data: the guest who signs in from
 Welcome keeps their follows, which are merged into the account.
 
 #### Scenario: Cleanup after successful migration
 
-- **WHEN** a guest's follows and home area have been merged into an account
-- **THEN** the device holds neither the merged follows nor the home area
+- **WHEN** a guest's follows, home area and display name have been merged into an account
+- **THEN** the device holds none of the merged follows, the home area and the display name
 - **AND** the language last applied on the device is kept
 
 #### Scenario: Cleanup on sign-out
 
 - **WHEN** the user signs out
-- **THEN** the device holds no guest follows and no guest home area
+- **THEN** the device holds no guest follows, no guest home area and no guest display name
 
 #### Scenario: Account switch over a lapsed session drops the guest data
 
-- **WHEN** the device holds guest follows and a guest home area, and an account signs in over the lapsed session of another account
-- **THEN** both are removed, and neither reaches the account that signed in
+- **WHEN** the device holds guest follows, a guest home area and a guest display name, and an account signs in over the lapsed session of another account
+- **THEN** all three are removed, and none reaches the account that signed in
 
 #### Scenario: Home area left by a failed sign-in is gone after sign-out
 
@@ -299,17 +299,17 @@ Welcome keeps their follows, which are merged into the account.
 
 #### Scenario: Get Started keeps the guest data
 
-- **WHEN** a guest who follows artists and chose a home area opens Welcome and taps [Get Started]
-- **THEN** their follows, hype levels and home area are still stored
+- **WHEN** a guest who follows artists, chose a home area and set a display name opens Welcome and taps [Get Started]
+- **THEN** their follows, hype levels, home area and display name are still stored
 
 #### Scenario: Log In on Welcome keeps the guest data for the merge
 
-- **WHEN** a guest who follows artists and chose a home area taps [Log In] on Welcome
-- **THEN** their follows, hype levels and home area are still stored when hosted login opens
+- **WHEN** a guest who follows artists, chose a home area and set a display name taps [Log In] on Welcome
+- **THEN** their follows, hype levels, home area and display name are still stored when hosted login opens
 
 ### Requirement: Guest data accumulates until a sign-up or sign-in merges it
 
-Guest state SHALL be a simple data bag of what a guest chose before signing in (followed artists and home area). It has no named states, only data mutations: it accumulates until a sign-up or a sign-in, and is then cleared as "Guest data is removed after a merge and at sign-out, never on Welcome" states. Following an artist as a guest SHALL be idempotent: following an artist a second time is a no-op.
+Guest state SHALL be a simple data bag of what a guest chose before signing in (followed artists, home area and display name). It has no named states, only data mutations: it accumulates until a sign-up or a sign-in, and is then cleared as "Guest data is removed after a merge and at sign-out, never on Welcome" states. Following an artist as a guest SHALL be idempotent: following an artist a second time is a no-op.
 
 #### Scenario: guest/follow is idempotent
 
@@ -319,7 +319,7 @@ Guest state SHALL be a simple data bag of what a guest chose before signing in (
 #### Scenario: All guest data cleared after a merge
 
 - **WHEN** a sign-up or a sign-in has merged every guest follow into the account
-- **THEN** follows SHALL be reset to `[]` and home to `null`
+- **THEN** follows SHALL be reset to `[]`, and home and display name to `null`
 
 ### Requirement: A home area left by a failed sign-in is settled at the next start
 
@@ -371,3 +371,43 @@ When the fan signs out while the merge is running, the app SHALL send no further
 
 - **WHEN** the merge has followed 2 of a guest's 5 artists and the fan signs out
 - **THEN** the other 3 are not sent and the device holds no guest-merge receipt
+
+### Requirement: A guest's display name moves to the new account
+
+When a guest signs up, the display name kept on the device SHALL be given to the user-create call, also when the account is created only at the next start of the app, and SHALL be removed from the device once the account is loaded. When the guest signs in to an account that already exists, that account SHALL stay as it is and the guest's display name SHALL be removed from the device. A kept value that breaks the User's display name rule SHALL count as none, so that it never stops a sign-up.
+
+#### Scenario: Sign-up
+- **WHEN** a guest with the display name `りん` signs up
+- **THEN** the new account has the display name `りん`, and the device keeps none
+
+#### Scenario: Account created at the next start
+- **WHEN** a guest with the display name `りん` signs up, creating the account fails, and the app starts again
+- **THEN** the account is created with the display name `りん`, and the device keeps none
+
+#### Scenario: Sign-in to an existing account
+- **WHEN** a guest with the display name `りん` signs in to an account whose display name is `Rin`
+- **THEN** the account's display name stays `Rin`, and the device keeps none
+
+#### Scenario: Unusable value on the device
+- **WHEN** the value kept on the device has 21 characters and the guest signs up
+- **THEN** the account is created without a display name
+
+### Requirement: A display name never stays on the device for the next person
+
+The display name of a signed-in fan SHALL NOT be kept in the device's guest data, and a guest display name that an interrupted sign-up left there SHALL be removed at the next start that loads the account, at sign-out, and when another account signs in over a lapsed session.
+
+#### Scenario: Next person on a shared browser
+- **WHEN** a fan with the display name `りん` signs out, and another person then opens the Tier view as a guest on that browser
+- **THEN** the tier list image carries no display name
+
+#### Scenario: Sign-up interrupted before the cleanup
+- **WHEN** the page closed after the account was created and before the device's `りん` was removed, and the fan later signs out
+- **THEN** the device keeps no display name
+
+#### Scenario: Leftover removed at the next start
+- **WHEN** the page closed after the account was created and before the device's `りん` was removed, and the app starts again with the fan still signed in
+- **THEN** the account's display name is unchanged, and once the account is loaded the device keeps no display name
+
+#### Scenario: Another account over a lapsed session
+- **WHEN** the device still holds `りん` from an interrupted sign-up, the fan's session has lapsed, and another person signs in to their own account on that browser
+- **THEN** that account's display name is unchanged and the device keeps no display name

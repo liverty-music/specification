@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Runs the app's background service process, which registers on boot, checks for updates, renews the push subscription when it changes, and bounds all its network calls to a time limit.
+Keeps the installed app working in the background: a new release takes effect without the fan reinstalling anything, notifications keep arriving when the browser replaces the push subscription, opening one is recorded, only the app's own code is cached, and every network call it makes is bounded by a time limit.
 
 ## Requirements
 
@@ -30,17 +30,6 @@ The Service-Worker cache-miss `fetch()` that reads the VAPID public key from `/c
 
 This scenario bounds only the VAPID-key `fetch()`; it does not change how the Service Worker treats an existing or stale subscription endpoint (that behavior remains governed by the `push-notification-service` capability).
 
-### Requirement: Service Worker renews the subscription on pushsubscriptionchange
-
-The Service Worker SHALL handle the `pushsubscriptionchange` event. When the push service rotates or expires the subscription, the Service Worker SHALL obtain a new subscription using the configured VAPID application server key, without any user interaction and without the app UI being open, and SHALL tell any open app window that the subscription changed.
-
-#### Scenario: Renewal cannot obtain a new subscription
-
-- **WHEN** the Service Worker handles `pushsubscriptionchange`
-- **AND** a new subscription cannot be obtained (e.g., permission was revoked)
-- **THEN** the Service Worker SHALL NOT crash the event
-- **AND** the stale endpoint SHALL NOT remain registered as if active
-
 ### Requirement: An app window registers the renewed subscription with the server
 
 The Service Worker cannot act for the signed-in fan, so the new subscription it obtains on `pushsubscriptionchange` SHALL be registered with the server by an open app window at once, or otherwise the next time the app opens (see the app shell), so that browser-initiated subscription churn does not silently end delivery.
@@ -52,22 +41,6 @@ The Service Worker cannot act for the signed-in fan, so the new subscription it 
 - **THEN** the Service Worker SHALL subscribe to the push service for the new subscription
 - **AND** the new subscription SHALL be registered with the server by an open app window, or when the app next opens
 - **AND** the user SHALL continue to receive push notifications without re-enabling them
-
-### Requirement: The app registers its service worker via the platform's PWA registration mechanism
-
-The app SHALL register its service worker through the PWA registration mechanism provided by the build tooling, configured to prompt the user before applying updates (`registerType: 'prompt'`), rather than using a direct low-level registration call. The registration SHALL be invoked at application startup and SHALL be skipped outside production environments.
-
-#### Scenario: Service worker is registered via the PWA registration mechanism in production
-
-- **WHEN** the app loads in a production environment
-- **THEN** the service worker SHALL be registered through the PWA registration mechanism
-- **AND** a direct low-level registration call SHALL NOT exist in the entry point
-
-#### Scenario: Service worker registration is skipped in dev mode
-
-- **WHEN** the app loads under the development server
-- **THEN** the service worker registration SHALL NOT be invoked
-- **AND** no service worker SHALL be registered
 
 ### Requirement: The Service Worker SHALL handle `SKIP_WAITING` messages and claim clients on activate
 
@@ -156,3 +129,17 @@ Every file the service worker stores ahead of use, the page it answers with offl
 #### Scenario: Offline start after such an installation
 - **WHEN** a fan whose service worker was installed during a rollout opens the app without a connection, and the browser's own cache is empty
 - **THEN** the app starts
+
+### Requirement: Notifications keep arriving when the browser replaces the subscription
+
+When the browser replaces a fan's push subscription, notifications SHALL keep arriving: the app gets a new subscription without asking, also while it is closed, and registers it when it is next open. When no new one can be had, nothing is shown and the app keeps working.
+
+#### Scenario: The subscription is replaced
+
+- **WHEN** the browser replaces the subscription while the app is closed
+- **THEN** a new one is made without a prompt and notifications arrive after the app is next opened
+
+#### Scenario: Renewal cannot obtain a new subscription
+
+- **WHEN** the browser replaces the subscription and no new one can be had, such as after permission is withdrawn
+- **THEN** nothing is shown and the app keeps working

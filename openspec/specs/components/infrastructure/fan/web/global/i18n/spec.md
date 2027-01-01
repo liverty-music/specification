@@ -2,7 +2,7 @@
 
 ## Purpose
 
-How the fan app chooses its language and renders localized text: resolving and detecting the language, switching it, keeping it in sync with the account, the product's vocabulary, and localized dates, numbers, area and venue names.
+How the fan app chooses its language and renders localized text: resolving and detecting the language, switching it, keeping it in sync with the account, the product's vocabulary, and localized dates, numbers, area and venue names. It also says how Discovery's country follows the device's time zone.
 
 ## Requirements
 
@@ -101,38 +101,6 @@ After loading the authenticated user's profile, the system SHALL apply the user'
 - **THEN** the system MAY render with the tentative locale until the hydration completes
 - **AND** the system SHALL switch to the DB-sourced locale as soon as hydration resolves
 - **AND** the system SHALL NOT block initial render waiting for hydration
-
-### Requirement: Timezone-based country detection
-The system SHALL detect the user's country from the browser's IANA timezone identifier using `Intl.DateTimeFormat().resolvedOptions().timeZone`.
-
-#### Scenario: Known timezone maps to a country
-- **WHEN** the browser reports a recognized IANA timezone (e.g., `"Asia/Tokyo"`)
-- **THEN** the system SHALL return the corresponding ISO 3166-1 country name (e.g., `"Japan"`)
-- **AND** the mapping SHALL be performed synchronously without user interaction
-
-#### Scenario: Unknown or generic timezone
-- **WHEN** the browser reports `"UTC"`, `"Etc/GMT+9"`, or an unmapped timezone
-- **THEN** the system SHALL return an empty string
-- **AND** the caller SHALL treat empty string as "no country detected" (global fallback)
-
-#### Scenario: API unavailable
-- **WHEN** `Intl.DateTimeFormat` is not available in the browser environment
-- **THEN** the system SHALL return an empty string without throwing an error
-
-### Requirement: Mapping table coverage
-The system SHALL maintain a static mapping table covering major IANA timezones for the countries whose name the top-artist listing (`ArtistService.ListTop`) recognizes, so a fan's country picks the artists with upcoming concerts there first.
-
-#### Scenario: Mapping table entries
-- **WHEN** the mapping table is consulted
-- **THEN** it SHALL include at minimum the following timezone-to-country mappings:
-  - `Asia/Tokyo` → `Japan`
-  - `America/New_York`, `America/Chicago`, `America/Denver`, `America/Los_Angeles` → `United States`
-  - `Europe/London` → `United Kingdom`
-  - `Europe/Berlin`, `Europe/Paris`, `Europe/Rome`, `Europe/Madrid` → their respective countries
-  - `Asia/Seoul` → `South Korea`
-  - `Australia/Sydney`, `Australia/Melbourne` → `Australia`
-  - `America/Toronto`, `America/Vancouver` → `Canada`
-  - `America/Sao_Paulo` → `Brazil`
 
 ### Requirement: Locale-Aware Date and Number Formatting
 The system SHALL format dates and numbers according to the active locale instead of hardcoding `ja-JP`.
@@ -248,7 +216,6 @@ The system SHALL maintain a single registry table in this spec listing every Lay
   - `Screen title — Resale Entry` — JA: `Resale Entry` / EN: `Resale Entry` (key `nav.newResaleEntry`)
   - `Screen title — Resale Entries` — JA: `Resale Entries` / EN: `Resale Entries` (key `nav.resaleEntries`)
   - `Screen title — Can't Sign In` — JA: `Can't Sign In` / EN: `Can't Sign In` (key `nav.signInHelp`)
-  - `Screen title — Verify Email` — JA: `Verify Email` / EN: `Verify Email` (key `nav.verifyEmail`)
   - `Screen title — Welcome` — JA: `Welcome` / EN: `Welcome` (key `nav.welcome`)
   - `Screen title — Privacy & Analytics` — JA: `Privacy & Analytics` / EN: `Privacy & Analytics` (key `nav.consent`)
   - `Screen title — Terms of Service` — JA: `Terms of Service` / EN: `Terms of Service` (key `nav.legalTerms`)
@@ -661,3 +628,30 @@ Before the fan app has chosen a language, the name of its sign-in start-up indic
 #### Scenario: Returning from sign-in
 - **WHEN** the page a fan returns to after signing in shows its indicator before the app has started
 - **THEN** the indicator's name is 「読み込み中」
+
+### Requirement: Discovery's country comes from the device's time zone
+
+The country whose upcoming concerts Discovery favours, on reset, for a fan who follows no artist and to top up a field short of artists, SHALL be that of the device's time zone, taken without asking. A time zone that names no covered country gives the worldwide list.
+
+#### Scenario: Known timezone maps to a country
+
+- **WHEN** Discovery favours a country on a device in the `Asia/Tokyo` time zone
+- **THEN** the artists favour Japan
+
+#### Scenario: Unknown or generic timezone
+
+- **WHEN** the device reports `UTC`, `Etc/GMT+9` or a time zone not covered
+- **THEN** the worldwide list is used
+
+#### Scenario: Mapping table entries
+
+- **WHEN** the device is in one of these time zones
+- **THEN** the artists favour its country, at least for:
+  - `Asia/Tokyo` → `Japan`
+  - `America/New_York`, `America/Chicago`, `America/Denver`, `America/Los_Angeles` → `United States`
+  - `Europe/London` → `United Kingdom`
+  - `Europe/Berlin`, `Europe/Paris`, `Europe/Rome`, `Europe/Madrid` → their respective countries
+  - `Asia/Seoul` → `South Korea`
+  - `Australia/Sydney`, `Australia/Melbourne` → `Australia`
+  - `America/Toronto`, `America/Vancouver` → `Canada`
+  - `America/Sao_Paulo` → `Brazil`

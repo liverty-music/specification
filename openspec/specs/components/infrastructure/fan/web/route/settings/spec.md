@@ -7,9 +7,9 @@ Provides the settings screen where a user manages their account, push notificati
 ## Requirements
 
 ### Requirement: Settings exposes Analytics and Session-replay opt-out toggles
-The settings page SHALL present two independent opt-out toggles under the "Help improve the service" (サービス改善の協力) section: **Analytics** (controls PostHog event capture, identification, and persistent storage) and **Session replay** (controls session recording only). Both SHALL default to on for authenticated users and SHALL be independently controllable. Each SHALL carry a plain-language description. The section SHALL carry one sentence below its toggles with an inline link to the Privacy Policy; it SHALL NOT add a Privacy Policy row of its own (the About section holds the only one).
+The settings page SHALL present two independent opt-out toggles under the サービス改善の協力 section: **Analytics** (controls PostHog event capture, identification, and persistent storage) and **Session replay** (controls session recording only), each with a plain-language description. Both SHALL default to on for authenticated users.
 
-The pre-opt-out field formerly named `marketingMeasurement` SHALL be renamed `sessionReplay`; the persisted consent-state version SHALL bump and migrate prior `v1` payloads.
+The pre-opt-out field formerly named `marketingMeasurement` SHALL be renamed `sessionReplay`; the persisted consent-state version SHALL bump and migrate `v1` payloads.
 
 #### Scenario: Both toggles default to on
 - **WHEN** an authenticated user opens the settings page without having changed either toggle
@@ -21,6 +21,9 @@ The pre-opt-out field formerly named `marketingMeasurement` SHALL be renamed `se
 - **WHEN** the user turns the Session-replay toggle off and leaves Analytics on
 - **THEN** the application SHALL call `posthog.set_config` to stop session recording
 - **AND** the application SHALL continue capturing catalogue events and SHALL keep the identified profile active
+
+### Requirement: The consent section links the Privacy Policy once
+The サービス改善の協力 section SHALL carry one sentence below its toggles with an inline link to the Privacy Policy; it SHALL NOT add a Privacy Policy row of its own (the About section holds the only one).
 
 #### Scenario: One Privacy Policy link next to the toggles
 - **WHEN** the サービス改善の協力 section is displayed
@@ -64,12 +67,7 @@ The system SHALL provide an always-reachable sign-in / sign-up entry point for g
 
 ### Requirement: Stale subscription self-healing on settings load
 
-The system SHALL keep the browser's push subscription and the backend's stored subscription convergent automatically, without requiring user interaction, whenever the user has already granted browser notification permission. Recovery SHALL cover both divergence directions:
-
-- **Backend missing the browser's subscription** — the browser has an active subscription the backend does not know about.
-- **Browser missing a subscription entirely** — the browser has no active subscription (e.g., after the push service invalidated it, a `410 Gone` cleanup on the backend, a PWA reinstall, or site-data clearing), even though permission is still granted.
-
-In the second case, when permission is granted, the system SHALL create a fresh browser subscription with the configured VAPID application server key and register it via `PushSubscriptionService.Create`. The system SHALL NOT leave a permission-granted user silently unsubscribed. When permission is NOT granted, the system SHALL surface an OFF/re-enable affordance rather than silently doing nothing.
+The system SHALL keep the browser's push subscription and the backend's stored subscription convergent automatically, without requiring user interaction, whenever the user has already granted browser notification permission. Recovery SHALL cover both divergence directions: the browser has an active subscription the backend does not know about, and the browser has none (see "A browser that lost its push subscription gets a fresh one").
 
 #### Scenario: Self-heal on settings page load
 
@@ -80,14 +78,16 @@ In the second case, when permission is granted, the system SHALL create a fresh 
 - **AND** on success, the UI toggle SHALL reflect the ON state
 - **AND** the user SHALL NOT be prompted to re-grant notification permission
 
-#### Scenario: No self-heal when browser has no subscription
+#### Scenario: Self-heal failure degrades to OFF
 
-- **WHEN** the settings page loads
-- **AND** `PushManager.getSubscription()` returns `null`
-- **AND** browser notification permission is NOT `granted`
+- **WHEN** the self-heal `subscribe()` or `Create` call fails
 - **THEN** the UI toggle SHALL reflect the OFF state
-- **AND** the system SHALL NOT call `Create` or `Get`
-- **AND** the system SHALL offer the user an affordance to enable notifications
+- **AND** the system SHALL surface the error via standard frontend error handling
+- **AND** SHALL NOT swallow the failure silently
+
+### Requirement: A browser that lost its push subscription gets a fresh one
+
+When the browser has no active push subscription (e.g., after the push service invalidated it, a `410 Gone` cleanup on the backend, a PWA reinstall, or site-data clearing), even though permission is still granted, the system SHALL create a fresh browser subscription with the configured VAPID application server key and register it via `PushSubscriptionService.Create`. The system SHALL NOT leave a permission-granted user silently unsubscribed.
 
 #### Scenario: Auto re-subscribe when browser has no subscription but permission is granted
 
@@ -99,12 +99,18 @@ In the second case, when permission is granted, the system SHALL create a fresh 
 - **AND** on success the UI toggle SHALL reflect the ON state
 - **AND** the user SHALL NOT be prompted to re-grant notification permission
 
-#### Scenario: Self-heal failure degrades to OFF
+### Requirement: Without permission Settings offers to enable push
 
-- **WHEN** the self-heal `subscribe()` or `Create` call fails
+When browser notification permission is NOT granted, the system SHALL surface an OFF/re-enable affordance for push rather than silently doing nothing.
+
+#### Scenario: No self-heal when browser has no subscription
+
+- **WHEN** the settings page loads
+- **AND** `PushManager.getSubscription()` returns `null`
+- **AND** browser notification permission is NOT `granted`
 - **THEN** the UI toggle SHALL reflect the OFF state
-- **AND** the system SHALL surface the error via standard frontend error handling
-- **AND** SHALL NOT swallow the failure silently
+- **AND** the system SHALL NOT call `Create` or `Get`
+- **AND** the system SHALL offer the user an affordance to enable notifications
 
 ### Requirement: Subscription registration failures are observable on the client
 
@@ -173,13 +179,24 @@ The system SHALL provide access to legal and licensing information via in-app ro
 - **THEN** the device's mail app opens a new message to the support email address
 
 ### Requirement: Sign Out
-The system SHALL allow authenticated users to sign out of their account. The Sign Out control SHALL be rendered only when the user is authenticated and SHALL be hidden for guest (unauthenticated) users. It SHALL stand apart from every other control, in a group of its own below the About section with at least 24px between them, so a tap meant for another row never reaches it. Only the Delete account control SHALL come after it. Activating Sign Out SHALL open a modal confirmation dialog whose Cancel control receives initial focus; only confirming SHALL sign the user out, and Cancel or Escape SHALL close the dialog with the user still signed in.
+The system SHALL allow authenticated users to sign out of their account. The Sign Out control SHALL be rendered only when the user is authenticated and SHALL be hidden for guest (unauthenticated) users. It SHALL stand apart from every other control, in a group of its own below the About section with at least 24px between them, so a tap meant for another row never reaches it. Only the Delete account control SHALL come after it.
 
 #### Scenario: Sign out action
 - **WHEN** an authenticated user taps the "Sign Out" button and confirms in the dialog
 - **THEN** the system SHALL clear the user's authentication session
 - **AND** the system SHALL navigate to the Landing Page
 - **AND** the Sign Out button SHALL be visually distinct (e.g., red text) and positioned at the bottom of the settings list, above only the Delete account control
+
+#### Scenario: Sign out apart from account rows
+- **WHEN** an authenticated user views the end of the About section
+- **THEN** the Sign Out control SHALL be in a separate group below it, at least 24px away from the section's last row, not adjoining any row
+
+#### Scenario: Sign out hidden for guests
+- **WHEN** an unauthenticated (guest) user views the Settings page
+- **THEN** the system SHALL NOT render the Sign Out control
+
+### Requirement: Signing out asks for confirmation
+Activating Sign Out SHALL open a modal confirmation dialog whose Cancel control receives initial focus; only confirming SHALL sign the user out, and Cancel or Escape SHALL close the dialog with the user still signed in.
 
 #### Scenario: Sign out asks first
 - **WHEN** an authenticated user taps the "Sign Out" button
@@ -190,17 +207,9 @@ The system SHALL allow authenticated users to sign out of their account. The Sig
 - **WHEN** the user presses Cancel or Escape in the sign-out dialog
 - **THEN** the dialog closes and the user stays signed in on the Settings page
 
-#### Scenario: Sign out apart from account rows
-- **WHEN** an authenticated user views the end of the About section
-- **THEN** the Sign Out control SHALL be in a separate group below it, at least 24px away from the section's last row, not adjoining any row
-
-#### Scenario: Sign out hidden for guests
-- **WHEN** an unauthenticated (guest) user views the Settings page
-- **THEN** the system SHALL NOT render the Sign Out control
-
 ### Requirement: Guest-Adaptive Account Section
 
-The system SHALL adapt the Settings page to authentication state. For guests, the system SHALL present the sign-in / sign-up call to action as a visually emphasized hero placed at the TOP of the Settings page (before the preferences content), and SHALL hide account-bound controls (email address, email verification status, resend-verification, sign-out). For authenticated users, the system SHALL NOT render the guest hero, and the ACCOUNT section, first on the page, SHALL present the existing account controls.
+The system SHALL adapt the Settings page to authentication state. For guests, the system SHALL present the sign-in / sign-up call to action as a visually emphasized hero placed at the TOP of the Settings page (before the preferences content), and SHALL hide account-bound controls (email address, email verification status, sign-out). For authenticated users, the system SHALL NOT render the guest hero, and the ACCOUNT section, first on the page, SHALL present the existing account controls.
 
 #### Scenario: Guest sees a prominent sign-in hero at the top
 
@@ -208,24 +217,24 @@ The system SHALL adapt the Settings page to authentication state. For guests, th
 - **THEN** the system SHALL render a guest call-to-action hero at the top of the page, above the preferences content
 - **AND** the hero SHALL be visually distinct from the standard list cards (e.g. brand-tinted background and a filled primary action)
 - **AND** the hero SHALL offer a primary "ログイン" action and a secondary "新規登録" action that initiate the OIDC sign-in / sign-up flow
-- **AND** the email address row, email-verification badge, and resend-verification button SHALL NOT be rendered
+- **AND** the email address row, its verification badge and its action SHALL NOT be rendered
 
 #### Scenario: Authenticated user sees account controls and no guest hero
 
 - **WHEN** an authenticated user views the Settings page
 - **THEN** the system SHALL NOT render the guest hero
-- **AND** the ACCOUNT section, first on the page, SHALL render the email address, the verification badge and the resend-verification button (when unverified)
+- **AND** the ACCOUNT section, first on the page, SHALL render the email address, its verification badge and its action
 - **AND** the Sign Out control SHALL be rendered in its own group near the bottom of the page
 
 ### Requirement: Guest Language Preference
 
 The system SHALL allow a guest user to change the display language from
 Settings. For guests, the change SHALL apply to the active locale only and
-SHALL NOT call `UserService.SetPreferredLanguage` (no backend persistence is
-possible without an account). The language selector's selected-state indicator
+SHALL NOT call `UserService.SetPreferredLanguage` (nothing is persisted
+without an account). The language selector's selected-state indicator
 and the Language row SHALL derive from an observable current-language
 value — NOT from a one-time read of the active locale that cannot be observed
-for reactivity — so they reflect the active locale reactively for guests.
+— so they reflect the active locale reactively for guests.
 
 #### Scenario: Guest changes language
 
@@ -328,16 +337,6 @@ The language selection UI SHALL be exposed to assistive technology as a single-s
 
 ---
 
-### Requirement: Settings Async Status Live Region
-Asynchronous status changes on the Settings page SHALL be announced to assistive technology via a polite live region rather than updating silently.
-
-#### Scenario: Resend-verification status is announced
-- **WHEN** the resend-verification button transitions between its states (idle → "Sending…" → "Sent")
-- **THEN** the status change SHALL be conveyed through an `aria-live="polite"` region
-- **AND** the email verification badge transition (Verified ↔ Not-verified) SHALL likewise be announced politely
-
----
-
 ### Requirement: Toggle Hint Association And Disabled Push Row
 Descriptive hint text for a toggle row SHALL be programmatically associated with its control, and a control that is unavailable due to missing configuration SHALL remain discoverable by assistive technology.
 
@@ -373,11 +372,19 @@ The account email and its verification badge SHALL be programmatically associate
 
 ### Requirement: The fan edits their name and phone number
 
-The settings screen SHALL show the fan's saved full name and phone number as one row in the Name on your tickets (チケットの名義) section, say that they are shown on the face of the fan's tickets, and let the fan change them with UserService.Update. Tapping the row SHALL open a bottom sheet with the name and phone fields and a save action. A phone number SHALL be entered in the domestic form and sent in E.164 form. Saving a change SHALL first open a modal confirmation dialog that shows the new name and phone number and says that the tickets the fan holds will show them; Cancel SHALL receive initial focus, and only confirming SHALL call UserService.Update.
+The settings screen SHALL show the fan's saved full name and phone number as one row in the Name on your tickets (チケットの名義) section, say that they are shown on the face of the fan's tickets, and let the fan change them with UserService.Update. Tapping the row SHALL open a bottom sheet with the name and phone fields and a save action. A phone number SHALL be entered in the domestic form and sent in E.164 form.
 
 #### Scenario: Fan changes their phone number
 - **WHEN** a fan with the saved phone number 090-1234-5678 opens the row, enters 090-9876-5432, saves and confirms
 - **THEN** UserService.Update is called with `+819098765432`, the sheet closes and the row shows the new number
+
+#### Scenario: No details saved yet
+- **WHEN** a fan who never gave a name or phone number opens the settings screen
+- **THEN** the row says that no name is saved, and tapping it opens the sheet with both fields empty and ready to fill in
+
+### Requirement: Changing the name on the tickets asks for confirmation
+
+Saving a change of the fan's name or phone number SHALL first open a modal confirmation dialog that shows the new name and phone number and says that the tickets the fan holds will show them; Cancel SHALL receive initial focus, and only confirming SHALL call UserService.Update.
 
 #### Scenario: Saving asks first
 - **WHEN** a fan changes their name in the sheet and saves
@@ -387,10 +394,6 @@ The settings screen SHALL show the fan's saved full name and phone number as one
 #### Scenario: Fan cancels the confirmation
 - **WHEN** the fan presses Cancel or Escape in that dialog
 - **THEN** UserService.Update is not called and the sheet stays open with the fan's input
-
-#### Scenario: No details saved yet
-- **WHEN** a fan who never gave a name or phone number opens the settings screen
-- **THEN** the row says that no name is saved, and tapping it opens the sheet with both fields empty and ready to fill in
 
 ### Requirement: Guest hero offers sign-in help
 
@@ -422,7 +425,7 @@ For a signed-in fan, the ACCOUNT section SHALL show a Passkeys row that opens pa
 
 ### Requirement: Passkey management lists, adds and removes passkeys
 
-Passkey management SHALL list every passkey registered for the fan's identity. Each passkey SHALL be shown by its provider name when its Passkey record has one, otherwise by its name, or "Passkey" when it has neither, and SHALL show the date it was added when it has a Passkey record. A passkey without a record (added before records were kept, or whose change was never announced) SHALL be shown by its name without a date. When the Passkey records cannot be read, every passkey SHALL be shown as one without a record. It SHALL offer to add a passkey on the device in hand, which opens the hosted login to create it and returns to passkey management, where the new passkey is listed. When the fan comes back to passkey management from that hosted login, whether the creation finished or the fan went back, passkey management SHALL compare the list with the one before leaving and SHALL say the outcome once per attempt in a snack: that the passkey was added, or that no passkey was added and that a device whose passkey manager already holds one can sign in with it as it is. Before the fan leaves, passkey management SHALL say that a creation that does not finish is left with the hosted login's back action, which returns here. Next to the add action, passkey management SHALL say that no passkey is created when the device's passkey manager already holds one for the account, and that the device can then sign in with it as it is. Each listed passkey SHALL offer removal behind a confirmation that says the passkey is also kept by the device's passkey manager and should be deleted there too; after confirming, the passkey SHALL no longer be listed and SHALL no longer sign in. When only one passkey is listed, its removal SHALL be disabled with the explanation that the last passkey cannot be removed and that another passkey must be added first. When the list cannot be read or a removal fails, passkey management SHALL say so and offer to try again, and SHALL keep the list as it was.
+Passkey management SHALL list every passkey registered for the fan's identity. Each passkey SHALL be shown by its provider name when its Passkey record has one, otherwise by its name, or "Passkey" when it has neither, and SHALL show the date it was added when it has a Passkey record. A passkey without a record (added before records were kept, or whose change was never announced) SHALL be shown by its name without a date; when the records cannot be read, every passkey SHALL be shown so.
 
 #### Scenario: Two passkeys
 
@@ -439,25 +442,27 @@ Passkey management SHALL list every passkey registered for the fan's identity. E
 - **WHEN** a listed passkey named `Windows, Chrome` has no Passkey record
 - **THEN** it is shown as `Windows, Chrome` without a date
 
+### Requirement: Passkey management adds a passkey on the device in hand
+
+Passkey management SHALL offer to add a passkey on the device in hand, which opens the hosted login to create it and returns to passkey management, where the new passkey is listed. Before the fan leaves, it SHALL say that a creation that does not finish is left with the hosted login's back action, which returns here.
+
 #### Scenario: Add a passkey on this device
 
 - **WHEN** the fan taps add and creates a passkey on the device in hand
 - **THEN** passkey management lists one more passkey
 
-#### Scenario: Remove a passkey
+### Requirement: The add action says when no passkey is created
 
-- **WHEN** the fan removes `Windows, Chrome` and confirms
-- **THEN** it is no longer listed and can no longer sign in to the account
+Next to the add action, passkey management SHALL say that no passkey is created when the device's passkey manager already holds one for the account, and that the device can then sign in with it as it is.
 
-#### Scenario: Last passkey
+#### Scenario: Device that already holds a passkey
 
-- **WHEN** only one passkey is listed
-- **THEN** its removal is disabled and the explanation is shown
+- **WHEN** a fan views passkey management
+- **THEN** the add action is accompanied by the note that no passkey is created when the device's passkey manager already holds one for the account
 
-#### Scenario: Removal fails
+### Requirement: Passkey management says how adding a passkey went
 
-- **WHEN** a removal fails
-- **THEN** passkey management says so, offers to try again and still lists the passkey
+When the fan comes back to passkey management from the hosted login it opened to create a passkey, whether the creation finished or the fan went back, passkey management SHALL compare the list with the one before leaving and SHALL say the outcome once per attempt in a snack: that the passkey was added, or that no passkey was added and that a device whose passkey manager already holds one can sign in with it as it is.
 
 #### Scenario: Passkey added
 
@@ -469,24 +474,42 @@ Passkey management SHALL list every passkey registered for the fan's identity. E
 - **WHEN** the fan comes back from the hosted login, by finishing or by going back, and the list is the same as before
 - **THEN** a snack says no passkey was added and that a device whose passkey manager already holds one can sign in with it as it is
 
-#### Scenario: Device that already holds a passkey
+### Requirement: Passkey management removes a passkey after a confirmation
 
-- **WHEN** a fan views passkey management
-- **THEN** the add action is accompanied by the note that no passkey is created when the device's passkey manager already holds one for the account
+Each listed passkey SHALL offer removal behind a confirmation that says the passkey is also kept by the device's passkey manager and should be deleted there too; after confirming, the passkey SHALL no longer be listed and SHALL no longer sign in. When only one passkey is listed, its removal SHALL be disabled with the explanation that the last passkey cannot be removed and that another passkey must be added first.
+
+#### Scenario: Remove a passkey
+
+- **WHEN** the fan removes `Windows, Chrome` and confirms
+- **THEN** it is no longer listed and can no longer sign in to the account
+
+#### Scenario: Last passkey
+
+- **WHEN** only one passkey is listed
+- **THEN** its removal is disabled and the explanation is shown
+
+### Requirement: Passkey management says what failed
+
+When the list of passkeys cannot be read or a removal fails, passkey management SHALL say so and offer to try again, and SHALL keep the list as it was.
+
+#### Scenario: Removal fails
+
+- **WHEN** a removal fails
+- **THEN** passkey management says so, offers to try again and still lists the passkey
 
 ### Requirement: The verification badge shows the current state
 
-For a signed-in fan, the email verification badge SHALL reflect the identity provider's current state of the address, read again each time Settings opens and each time the fan returns to its tab, not only the state at sign-in. In Japanese the badge SHALL read 確認済み for a verified address and 未確認, with the resend action, for an address that is not verified, the word the verification email and the email verification screen use. When the address has been verified since sign-in, on this device or another, the badge SHALL show 確認済み and the resend action SHALL disappear. When the state cannot be read, the badge SHALL keep the last known state.
+For a signed-in fan, the email verification badge SHALL reflect whether the User's email is verified, read again each time Settings opens and each time the fan returns to its tab, not only at sign-in. In Japanese the badge SHALL read 確認済み for a verified address and 未確認 for an address that is not verified. When the address has been verified since sign-in, on this device or another, the badge SHALL show 確認済み. When the state cannot be read, the badge SHALL keep the last known state.
 
 #### Scenario: Verified on another device
 
 - **WHEN** a fan signed in on a laptop before verifying, verifies from their phone, and returns to Settings on the laptop
-- **THEN** the badge shows 確認済み and no resend action is shown
+- **THEN** the badge shows 確認済み and the row's action is 「変更」
 
 #### Scenario: Not yet verified
 
 - **WHEN** a fan whose address is not verified opens Settings in Japanese
-- **THEN** the badge shows 未確認 next to the resend action
+- **THEN** the badge shows 未確認 and the row's action is 「確認する」
 
 #### Scenario: State cannot be read
 
@@ -509,13 +532,17 @@ For a signed-in fan, Settings SHALL show a 「アカウントを削除」 (Delet
 
 ### Requirement: Settings sections follow a fixed order
 
-The Settings page SHALL show its sections in this order: Account (アカウント), Name on your tickets (チケットの名義), Notifications and sound (通知とサウンド), Display and controls (表示と操作), Help improve the service (サービス改善の協力), About (このアプリについて), then the Sign Out group and the Delete account group. Notifications and sound SHALL hold, in this order, Add to home screen (while the fan is offered installing), Push Notifications, Sound Effects and its volume; Display and controls SHALL hold My Home Area, Language, Left-handed mode and Animation. For a guest, the sign-in hero SHALL come first and the sections that need an account (Account, Name on your tickets, Sign Out, Delete account, and the Push Notifications row) SHALL NOT be shown; the remaining sections keep the same relative order.
+The Settings page SHALL show its sections in this order: Account (アカウント), Name on your tickets (チケットの名義), Notifications and sound (通知とサウンド: Add to home screen, while the fan is offered installing, Push Notifications, Sound Effects and its volume, in this order), Display and controls (表示と操作: My Home Area, Language, Left-handed mode and Animation), Help improve the service (サービス改善の協力), About (このアプリについて), then the Sign Out group and the Delete account group.
 
 #### Scenario: Signed-in fan sees the account first
 
 - **WHEN** a signed-in fan opens Settings
 - **THEN** the section titles read, from top to bottom, アカウント, チケットの名義, 通知とサウンド, 表示と操作, サービス改善の協力, このアプリについて
 - **AND** the Sign Out group and then the Delete account group follow About
+
+### Requirement: A guest's Settings start with the sign-in hero
+
+For a guest, the sign-in hero SHALL come first on the Settings page and the sections that need an account (Account, Name on your tickets, Sign Out, Delete account, and the Push Notifications row) SHALL NOT be shown; the remaining sections keep the same relative order.
 
 #### Scenario: Guest sees the hero, then the preferences
 
@@ -543,13 +570,39 @@ When the identity verification (本人確認, identity check) row shows how stro
 
 ### Requirement: Consent toggles invite the fan to help, in plain words
 
-The Settings page SHALL present the analytics consent toggles using labels and descriptions that name the consent *purpose* (what the data is used for) in words a fan without technical knowledge understands, and that invite the fan to help improve the service. They SHALL NOT name the data's processing *geography*, and SHALL NOT call the data anonymous, because a signed-in fan's data is tied to their account. The onboarding consent notice SHALL follow the same rule: its introduction SHALL be true for a guest and for a signed-in fan, so it SHALL NOT call the analytics anonymous and SHALL say that they are linked to the account while the fan is signed in. Each toggle SHALL remain a persistent, user-controlled opt-out for its purpose. The Settings page SHALL NOT present a per-region ("domestic" vs "overseas") processing toggle, and SHALL NOT remove a consent purpose's Settings opt-out while that purpose can be granted at signup.
+The Settings page SHALL present the analytics consent toggles using labels and descriptions that name the consent *purpose* (what the data is used for) in words a fan without technical knowledge understands, and that invite the fan to help improve the service. They SHALL NOT name the data's processing *geography*, and SHALL NOT call the data anonymous, because a signed-in fan's data is tied to their account.
 
-In Japanese the section and toggles SHALL read:
+#### Scenario: No anonymity claim
+
+- **WHEN** either consent toggle's description is shown, in any language
+- **THEN** it SHALL NOT describe the data as anonymous or anonymised
+
+### Requirement: The onboarding consent notice makes no false claim
+
+The onboarding consent notice SHALL follow the rule of the Settings consent toggles: its introduction SHALL be true for a guest and for a signed-in fan, so it SHALL NOT call the analytics anonymous and SHALL say that they are linked to the account while the fan is signed in.
+
+#### Scenario: Consent notice makes no anonymity claim
+
+- **WHEN** the onboarding consent notice's introduction is shown, in any language
+- **THEN** it SHALL NOT describe the data as anonymous or anonymised
+- **AND** it SHALL say that the analytics are linked to the account while the fan is signed in
+
+### Requirement: Each consent purpose keeps its opt-out in Settings
+
+Each analytics consent toggle SHALL remain a persistent, user-controlled opt-out for its purpose. The Settings page SHALL NOT present a per-region ("domestic" vs "overseas") processing toggle, and SHALL NOT remove a consent purpose's Settings opt-out while that purpose can be granted at signup.
+
+#### Scenario: Settings opt-out persists for a purpose granted at signup
+
+- **WHEN** a user granted a consent purpose at the signup consent screen
+- **THEN** the Settings page SHALL render a corresponding toggle that lets the user withdraw that consent
+- **AND** the toggle SHALL reflect the persisted consent state on load
+
+### Requirement: The consent section and the Analytics toggle in Japanese
+
+In Japanese the consent section and its Analytics toggle SHALL read:
 
 - Section 「サービス改善の協力」, introduced by 「Liverty Music はユーザーの皆さんと共に進化していきます。あなたの使い方が、次のアップデートを決める一番の手がかりになります。」
 - Analytics: label 「利用状況を共有する」, description 「どの画面で迷ったか、どこでエラーが起きたかを知って、改善に役立てます。名前・メールアドレス・電話番号などは送りません。オフにすると、利用状況を送らなくなります。エラーの情報はオフでも送りますが、アカウントや直前の操作の情報は付けません。」
-- Session replay: label 「画面操作ログを共有する」, description 「タップやスクロールの流れを、入力内容や画面の文字を伏せて記録します。わかりにくいボタンや迷いやすい手順を見つけるために使います。オフにしても、他の設定には影響しません。」
 
 #### Scenario: Analytics toggle is labeled by its purpose
 
@@ -558,29 +611,16 @@ In Japanese the section and toggles SHALL read:
 - **AND** its label SHALL read 「利用状況を共有する」 in Japanese
 - **AND** its description SHALL say that it is used to find where fans get lost and where errors occur, that name, email address and phone number are not sent, that turning it off stops the usage information, and that error information is still sent then, without the account and the steps before the error
 
+### Requirement: The Session replay toggle in Japanese
+
+In Japanese the Session replay toggle SHALL have the label 「画面操作ログを共有する」 and the description 「タップやスクロールの流れを、入力内容や画面の文字を伏せて記録します。わかりにくいボタンや迷いやすい手順を見つけるために使います。オフにしても、他の設定には影響しません。」
+
 #### Scenario: Session-replay toggle is labeled by its purpose
 
 - **WHEN** the サービス改善の協力 section is rendered
 - **THEN** the second toggle SHALL be bound to the `sessionReplay` consent purpose
 - **AND** its label SHALL read 「画面操作ログを共有する」 in Japanese
 - **AND** its description SHALL say that typed input and on-screen text are hidden in the recording, and that turning it off has no effect on other settings
-
-#### Scenario: No anonymity claim
-
-- **WHEN** either consent toggle's description is shown, in any language
-- **THEN** it SHALL NOT describe the data as anonymous or anonymised
-
-#### Scenario: Consent notice makes no anonymity claim
-
-- **WHEN** the onboarding consent notice's introduction is shown, in any language
-- **THEN** it SHALL NOT describe the data as anonymous or anonymised
-- **AND** it SHALL say that the analytics are linked to the account while the fan is signed in
-
-#### Scenario: Settings opt-out persists for a purpose granted at signup
-
-- **WHEN** a user granted a consent purpose at the signup consent screen
-- **THEN** the Settings page SHALL render a corresponding toggle that lets the user withdraw that consent
-- **AND** the toggle SHALL reflect the persisted consent state on load
 
 ### Requirement: Language preference from the account
 The system SHALL allow users to change the display language of the application. While authenticated, the change SHALL be persisted to the backend user row via `UserService.SetPreferredLanguage` and, once applied, also saved on this device per `components/infrastructure/fan/web/global/i18n` "Language Kept Across Sign-in and Sign-out". Settings SHALL NOT read browser local storage for the language preference: the row and the selector derive from the current user's preferred language.
@@ -628,7 +668,7 @@ Settings SHALL be served at `/settings`.
 
 ### Requirement: The toggle switch is 52 × 32 px and its handle grows while pressed
 
-Each Settings toggle switch SHALL have a track 52 px wide and 32 px high. Its handle SHALL be 16 px across when the switch is off, 24 px across when the switch is on and 28 px across while the switch is pressed, and SHALL move between the two ends over the app's short motion duration. The grown handle SHALL stay inside the track. The switch's activation target stays at least 24 px on both axes, as "Switch remains operable and accessibly separate" states, and the 52 × 32 px track already meets it. Under reduced motion the handle SHALL change size and position without movement between the states.
+Each Settings toggle switch SHALL have a track 52 px wide and 32 px high. Its handle SHALL be 16 px across when the switch is off, 24 px across when the switch is on and 28 px across while the switch is pressed, and SHALL move between the two ends over the app's short motion duration. The grown handle SHALL stay inside the track. The switch's activation target stays at least 24 px on both axes, as "Switch remains operable and accessibly separate" states; the track already meets it.
 
 #### Scenario: Switch is turned on
 
@@ -641,6 +681,10 @@ Each Settings toggle switch SHALL have a track 52 px wide and 32 px high. Its ha
 - **WHEN** the fan presses a switch
 - **THEN** the handle is 28 px across until the press ends
 - **AND** the handle stays inside the track and the switch's size does not change
+
+### Requirement: The toggle switch's handle does not travel under reduced motion
+
+Under reduced motion the handle of a Settings toggle switch SHALL change size and position without movement between the states.
 
 #### Scenario: Reduced motion
 
@@ -659,15 +703,23 @@ The description under a consent row's label SHALL open and close with a height a
 
 ### Requirement: Every Settings row shares one row layout
 
-Every row of every card on the Settings page, with or without an icon, a current state, a switch, an action or a slider, SHALL use one row layout: a 24 px leading place, the label, its supporting text and a trailing place. A row without an icon SHALL keep the leading place empty, so every label of the page starts at the same distance from the card's edge. In a row whose text is one line, the icon, the label and the trailing control SHALL be centred on one another, and the row's content SHALL sit with equal space above and below it. A description SHALL span from the label's start to the card's trailing edge, under the trailing control.
+Every row of every card on the Settings page, with or without an icon, a current state, a switch, an action or a slider, SHALL use one row layout: a 24 px leading place, the label, its supporting text and a trailing place. A row without an icon SHALL keep the leading place empty, so every label of the page starts at the same distance from the card's edge.
 
 #### Scenario: Labels line up
 - **WHEN** a signed-in fan views Settings with sound effects on
 - **THEN** the labels of every row, including the volume row and the About rows, start at the same distance from the card's edge
 
+### Requirement: A one-line Settings row is centred
+
+In a Settings row whose text is one line, the icon, the label and the trailing control SHALL be centred on one another, and the row's content SHALL sit with equal space above and below it.
+
 #### Scenario: A switch row without a description
 - **WHEN** a signed-in fan views the Push Notifications row
 - **THEN** its icon, label and switch are centred on one another and the space above and below them is equal
+
+### Requirement: A Settings row's description spans under its control
+
+A description in a Settings row SHALL span from the label's start to the card's trailing edge, under the trailing control.
 
 #### Scenario: A long description
 - **WHEN** a fan opens the Analytics description on a 360 px wide screen
@@ -790,3 +842,71 @@ Choosing a language in the language sheet SHALL close it, also when it is the la
 
 - **WHEN** applying the choice raises an error other than a failed request
 - **THEN** the sheet stays open
+
+### Requirement: The version row shows the release in use
+
+The About section SHALL hold a row 「バージョン」 (EN "Version") that shows the release version of the fan app, to guests and signed-in fans alike, so that a fan who writes to support can name it. Tapping the row SHALL copy the release version and confirm the copy in a snack. An app without a release version (a local build) SHALL show 「—」 in its place.
+
+#### Scenario: Release shown
+
+- **WHEN** a guest opens Settings in release v1.219.0
+- **THEN** the row バージョン shows `v1.219.0`
+
+#### Scenario: Release copied
+
+- **WHEN** a fan taps the row バージョン in release v1.219.0
+- **THEN** the clipboard holds `v1.219.0`, and a snack confirms the copy
+
+#### Scenario: Local build
+
+- **WHEN** Settings is opened in an app without a release version
+- **THEN** the row バージョン shows 「—」
+
+### Requirement: The email row opens the email verification sheet
+
+For a signed-in fan, the email row SHALL show the User's email and one action that opens the email verification sheet: 「確認する」 for an address that is not verified, and 「変更」 for a verified one. After the sheet verified an address, the row SHALL show it as 確認済み without a reload.
+
+#### Scenario: Not verified
+
+- **WHEN** a fan whose email is not verified taps 「確認する」
+- **THEN** the sheet opens in the code step
+
+#### Scenario: Verified
+
+- **WHEN** a fan whose email is verified, and who has no EmailVerification, taps 「変更」
+- **THEN** the sheet opens in the address step
+
+#### Scenario: Change already asked for
+
+- **WHEN** a fan whose email is verified asked to change to `new@example.com`, closed the sheet and taps 「変更」 again
+- **THEN** the sheet opens in the code step for `new@example.com` and nothing is sent
+
+#### Scenario: Changed
+
+- **WHEN** the fan confirms `new@example.com` in the sheet
+- **THEN** the row shows `new@example.com` as 確認済み
+
+### Requirement: A changed verification badge is announced
+
+Asynchronous status changes on the Settings page SHALL be announced to assistive technology politely, without moving the focus.
+
+#### Scenario: Badge turns verified
+
+- **WHEN** the email verification badge changes from 未確認 to 確認済み
+- **THEN** a screen reader announces it politely
+
+### Requirement: The Account section holds the display name
+
+For a signed-in fan the first row of the Account section SHALL be 「ニックネーム」 (EN "Nickname"), the display name. It SHALL show the fan's display name, or 「未設定」 when there is none, and tapping it SHALL open the display name sheet (global/display-name-sheet). The Name on your tickets (チケットの名義) section SHALL stay the only place on Settings that shows the full name.
+
+#### Scenario: Fan with both names
+- **WHEN** a fan with the display name `りん` and the full name 山田 花子 opens Settings
+- **THEN** the row ニックネーム shows `りん`, and 山田 花子 is shown only under チケットの名義
+
+#### Scenario: Not set
+- **WHEN** a signed-in fan without a display name opens Settings
+- **THEN** the row ニックネーム shows 「未設定」
+
+#### Scenario: Guest
+- **WHEN** a guest opens Settings
+- **THEN** the row ニックネーム is not shown
