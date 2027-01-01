@@ -2,7 +2,7 @@ Each code task lands its tests, one per scenario of the specs it names, marked w
 
 ## 1. specification: the analytics event
 
-- [ ] 1.1 Add `account.load_failed` with the properties of design decision 6 to `docs/analytics/event-catalog.md` as dormant. Verify that the catalog check of CI passes.
+- [x] 1.1 Add `account.load_failed` with the properties of design decision 6 to `docs/analytics/event-catalog.md` as dormant. Verify that the catalog check of CI passes.
 
 ## 2. frontend: reproduce first
 
