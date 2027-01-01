@@ -4,7 +4,7 @@
 
 ### Requirement: Text files are compressed before they are served
 
-The web servers of the fan, admin, organizer and reception apps SHALL send every text file of a build that is the same for each request from a copy the build has already compressed with brotli, to a browser that accepts it. This includes files outside `/assets/`, such as the service worker. A page, written for each request, and `/config.json`, which each environment replaces, SHALL be compressed when they are requested.
+The web servers of the fan, admin, organizer and reception apps SHALL send every text file of a build, its pages and `/config.json` apart, from a copy the build has already compressed with brotli, to a browser that accepts it. This includes files outside `/assets/`, such as the service worker. A page and `/config.json`, which each environment replaces, SHALL be compressed when they are requested, unless the response is under 512 bytes.
 
 #### Scenario: The service worker is requested
 

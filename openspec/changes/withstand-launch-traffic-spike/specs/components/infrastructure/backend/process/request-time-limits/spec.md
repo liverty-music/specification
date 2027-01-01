@@ -37,7 +37,7 @@ The workflow worker and the scheduled jobs SHALL wait for a database connection 
 
 ### Requirement: A call whose caller's time ends is answered as DeadlineExceeded
 
-A caller MAY give a call less time than the server does. When that time ends while the server waits for a database query, or for a database connection that other calls hold, the server SHALL answer the call with DeadlineExceeded.
+A caller MAY give a call less time than the server does. When that time ends while the server waits for a database query, or for a database connection that other calls hold, the server SHALL answer the call with DeadlineExceeded, unless the spec of the usecase names another code for the step that was waiting.
 
 #### Scenario: The caller's time ends during a query
 
