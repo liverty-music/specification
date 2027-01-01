@@ -188,7 +188,7 @@ The My Artists page SHALL offer an "編集" / "Edit" action in its action menu w
 - **THEN** Edit is not offered
 - **AND** Help is still offered in the launcher
 
-### Requirement: Edit mode lasts until Done is pressed
+### Requirement: What edit mode hides and how it ends
 
 Choosing Edit on the Tier view SHALL enter the Tier view's edit mode ("Edit mode in the Tier view") and close the launcher. While either view is in edit mode the action menu SHALL NOT be shown, so neither Edit nor the Settings item of the tab pages is offered; it SHALL be shown again when edit mode ends. Pressing Done SHALL leave edit mode and hide the list's remove controls.
 
