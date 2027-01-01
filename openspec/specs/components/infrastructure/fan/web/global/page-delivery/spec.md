@@ -140,13 +140,17 @@ A release SHALL replace no web server in production before the built files of al
 - **WHEN** a release is published and one of its built files has the name of a file published before, with other content
 - **THEN** the release does not roll out and names the file
 
-### Requirement: A release replaces the fan app's web servers once
+### Requirement: A new version replaces each fan web server once
 
-A release SHALL give the fan app's web servers their new version and the new `/config.json` in one step, so that no web server starts with the version of one release and the configuration of another, and the servers are replaced once. The same SHALL hold for the web server of the preview address.
+When the version that the fan app's web servers run changes, each server SHALL be replaced once, by one that starts with the new version and with the `/config.json` that states it. No server SHALL start with the version of one release and the configuration of another. This applies to the production address when a release is published or a held release is promoted, and to the preview address when a release is published or held.
 
-#### Scenario: A release changes the version that the configuration states
-- **WHEN** a release is published, and `/config.json` states its version
-- **THEN** every web server that starts for it has the release's version and its `/config.json`, and the release replaces each server once
+#### Scenario: A release reaches the production address
+- **WHEN** a release is published, or a held release is promoted
+- **THEN** each web server of the production address is replaced once, and every server started for it has the release's version and the `/config.json` that states it
+
+#### Scenario: A held release reaches the preview address
+- **WHEN** a release is held
+- **THEN** the web server of the preview address is replaced once, by one that has the held version and the `/config.json` that states it, and no server of the production address is replaced
 
 ### Requirement: The running app reloads once for a screen it cannot load
 
