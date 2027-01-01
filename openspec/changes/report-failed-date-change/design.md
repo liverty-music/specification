@@ -1,6 +1,6 @@
 ## Context
 
-See proposal.md for the motivation. `TimetableRoute` (`src/routes/timetable/timetable-route.ts`) has two ways to read concerts:
+See proposal.md for the motivation. `TimetableRoute` (`src/routes/timetable/timetable-route.ts`) has two ways to read concerts. `loadData()` clears `loadError` when it starts, whichever of the two it then takes:
 
 - **The cold load** in `loadData()`. It runs when `ConcertStore.peekDateGroups()` has no rendered timetable for the current home area and date. That is the case on the first visit, for a newly picked date, and after a follow, unfollow or hype change, which drops the rendered timetable. When it fails, it sets `loadError` only if no concert is on screen.
 - **The background refresh** in `refreshInBackground()`. It runs when a rendered timetable exists, and when the installed app returns to the foreground. When it fails, it logs the failure and changes nothing. When it succeeds, it replaces the concerts but leaves `loadError` as it is.
@@ -36,7 +36,7 @@ Alternatives considered:
 
 ## Risks / Trade-offs
 
-- [A fan without a connection who picks another date loses the list on screen] → Picking the previous date again shows it at once: the store still holds it, because a failed load does not replace it.
+- [A fan without a connection who picks another date loses the list on screen] → Picking the previous date again shows it at once: the store still holds it, because a failed load does not replace it, and `loadData()` has cleared the error, so this works offline too.
 
 ## Preview and approval
 
