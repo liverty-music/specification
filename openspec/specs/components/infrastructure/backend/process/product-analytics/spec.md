@@ -1,7 +1,7 @@
 # components/infrastructure/backend/process/product-analytics Specification
 
 ## Purpose
-Whose use of the fan app counts in product analytics. The team and the automated tests use the same app as the fans, and a pre-release is looked at on the preview hostname; their events are recorded, and every figure about fans leaves them out. An **internal person** is a person in product analytics who is a team member or an automated test, not a fan. An **internal email domain** is a configured email domain that only the team and the automated tests use.
+Whose use of the fan app counts in product analytics. The team and the automated tests use the same app as the fans, and a pre-release is looked at on the preview hostname; their events are recorded, and every figure about fans leaves them out. An **internal person** is a person in product analytics who is a team member or an automated test, not a fan: the sign-up marks the person (below), and an admin marks by hand one that the sign-up did not, such as an account from before this rule. An **internal email domain** is a configured email domain that only the team and the automated tests use.
 
 ## Requirements
 

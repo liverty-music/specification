@@ -150,5 +150,5 @@ configuration needed.
 
 The team and the automated tests use the production app, and the preview hostname sends its events to the prod project. Their events are recorded and left out of every figure about fans. The requirement is `components/infrastructure/backend/process/product-analytics`; the settings, how to mark an account the rules do not cover, and how to check the result are in the cloud-provisioning runbook `docs/runbooks/posthog-project-settings.md`, "Traffic that is not a fan's".
 
-- **Accounts:** the backend marks the person of a new User whose email is at an internal email domain with PostHog's person property `$internal_or_test_user`. The email is not sent.
+- **Accounts:** the backend marks the person of a new User whose email is at an internal email domain with PostHog's person property `$internal_or_test_user`. The email is not sent. Accounts from before this rule are marked once by hand when it ships, and so is any later account at another domain.
 - **Hosts:** the project's "internal and test users" filter leaves out the preview hostname and local builds.
