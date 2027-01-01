@@ -2,7 +2,7 @@
 
 The behaviour is in production since fan-web v1.219.4 (liverty-music/frontend#1484). This change only records it.
 
-- Release: none. Preview: none. Only test titles change.
+- Release: none. Preview: none. Only tests change.
 - Approval before archive: not needed. No UI, data or infrastructure changes.
 - Analytics: no event.
 
@@ -26,7 +26,9 @@ then disabled and loses the focus, and the step has no other field to take it. T
 
 `src/components/email-verification-sheet/email-verification-sheet.ts` on frontend `main`: `toAddressStep`,
 `sendToAddress`, `resend` and `reload` call `focusStepField`, which focuses the field of the view then shown;
-`show` does not call it.
+`show` does not call it. `load` and `sendFirstCode` show the
+failed view (`loadFailed`) for the two failures of the retry requirement; a Create refused with ResourceExhausted
+shows the code step instead, as "A new code can be sent after 60 seconds" says.
 
 ## Risks / Trade-offs
 
