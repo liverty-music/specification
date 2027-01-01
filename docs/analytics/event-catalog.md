@@ -26,7 +26,7 @@ Properties are classified into three layers. The fan app enforces part of this i
 
 ## User identity
 
-The `distinct_id` on every event is the platform-internal `UserId` (UUID), never the Zitadel `sub` claim. Anonymous pre-consent events have no `distinct_id` and never include any property that maps to a real account.
+The `distinct_id` of a signed-in fan's events is the platform-internal `UserId` (UUID), never the Zitadel `sub` claim. Before the sign-in, a fan's events carry a random id of the browser and no property that maps to a real account; the sign-in joins them to the account (requirement "Every sign-up and sign-in is tied to the visitor", which the change `prepare-fan-web-for-public-launch` adds to `components/infrastructure/fan/web/global/analytics`).
 
 ## OpenTelemetry bridge
 
@@ -127,7 +127,7 @@ Events that were removed (never fired, duplicated another event, or double-count
 | `ticket.admitted` | backend | ticket | active | `ticket_id`, `event_id` | Entry: tickets admitted at the door | — |
 | `ticket_journey.status_changed` | backend | ticket_journey | active | `event_id`, `to_status`, `set_by`, `trace_id?` | Interest-tier progression (PENDING→TRACKING→ATTENDING), engagement depth. The status before the change is the `to_status` of the fan's previous `ticket_journey.status_changed` for the same `event_id`, derived in PostHog; the backend does not send `from_status`. `set_by` is who set the status: `fan`, `platform` (Applied for a lottery entry, Paid for a paid Order on Liverty Music) or `inference` (Tracking after the fan added the concert to their calendar); a change of `set_by` alone (the fan confirming an inferred status) is announced too | — |
 | `ticket_sale.search.completed` | backend | ticket_sale | active | `artist_id`, `trigger`, `outcome`, `series_count`, `returned_count`, `new_count`, `error_code?` | Published-sale search pipeline health (no fan). `trigger` is what started the search: `daily` (the 21:00 job) or `tracking` (a fan set Tracking on a concert of the Series), to measure how many searches tracking adds and what they find | — |
-| `user.created` | backend | user | active | `signup_month`, `trace_id?` | Acquisition by month, signup funnel, D7/D30 retention cohort | — |
+| `user.created` | backend | user | active | `signup_month`, `trace_id?` | Acquisition by month, signup funnel, D7/D30 retention cohort. Sets the person property `$internal_or_test_user` for a User at an internal email domain | components/infrastructure/backend/process/product-analytics "A new account of our own is marked as an internal person" |
 | `user.signed_in` | backend | user | active | `trace_id?` | Active user trends, returning/active-user retention cohorts | — |
 
 ### Removed events
