@@ -26,6 +26,7 @@ Each code task lands its tests, one per scenario of the specs it names, marked w
 - [ ] 6.1 Move identification, merge, language and the end of onboarding to the first load of the User. Verify with one test per scenario and with the existing E2E test of `merge-guest-data-on-signup`.
 - [ ] 6.2 The notice, in Japanese and English, and its event. Verify with one component test per scenario, a Storybook story per state, and with Playwright in a local build whose server refuses the first two calls.
 - [ ] 6.3 Mark `account.load_failed` as live in the event catalog once the release sends it.
+- [ ] 6.4 The official site button through `sanitizeUrl`, which the admin console uses already (components/infrastructure/fan/web/global/concert-sheet). Verify with one component test per scenario, and search the fan app for other links whose address comes from the API.
 
 ## 7. frontend: release
 
