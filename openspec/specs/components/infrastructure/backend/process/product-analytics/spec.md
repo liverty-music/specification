@@ -45,5 +45,14 @@ Every figure that counts fans SHALL leave out all events of an internal person, 
 
 #### Scenario: Cost for each fan
 
-- **WHEN** the cost for each fan of a month is computed, and in that month two fans, one internal person and one Organizer have events
+- **WHEN** the cost for each fan of a month is computed, and in that month two fans and one internal person have events
 - **THEN** the cost is divided by two fans
+
+### Requirement: An Organizer and a process are not counted as fans
+
+An event about an Organizer, and an event that no person is behind, such as the report of a search the backend ran, SHALL NOT count as activity of a fan in any figure that counts fans.
+
+#### Scenario: Month with an activated Organizer
+
+- **WHEN** two fans have events in a month, one Organizer is activated and the backend reports its searches
+- **THEN** the month has two active fans
