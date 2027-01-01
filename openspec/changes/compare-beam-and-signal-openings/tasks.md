@@ -47,7 +47,7 @@
 - [x] 8.2 Add the changes of Beam, of Signal and of Screen 1 into the demo; verify browser tests for "Through the letters of Beam", "Into the record without a tap", "Signal's line", "Back again" and "Demo begins on scroll entry" at 412×860 and 1280×720, with pictures of the steps in the PR
 - [x] 8.3 Hold the page while the visitor's film plays (decision 9); verify tests for every scenario of "The page holds still while the visitor's film plays"; "A tap while the page still scrolls" fails without the return to the start
 - [ ] 8.4 Extend the E2E test of the opening: under the production Content-Security-Policy, tap, film with sound, name, scroll control, Screen 1, demo, for both films; verify it passes in Chromium and WebKit against the built app
-- [ ] 8.5 In a pull request of its own, remove the fallbacks for browsers without `animation-timeline` and their exception in `AGENTS.md` "Supported browsers", because Safari has had it since version 26; the `timeline-trigger` fallback stays, because Safari has no such property; verify that `git grep "@supports (animation-timeline"` finds nothing in `src` and that the stories of the bottom sheet, the timetable and the quest ticket pass in WebKit
+- [ ] 8.5 In a pull request of its own, remove the fallbacks for browsers without `animation-timeline` or `position-area` (fan app and organizer console) and their exception in `AGENTS.md` "Supported browsers", because Safari has had both since version 26; the `timeline-trigger` fallback stays, because Safari has no such property; verify that `git grep -E "@supports.*(animation-timeline|position-area)"` finds nothing, that the stories of the components pass, and that CI's WebKit tests of the timetable pass
 
 ## 9. frontend: the second release
 

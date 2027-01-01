@@ -30,6 +30,7 @@ None.
 
 - `components/infrastructure/fan/web/route/welcome`: which film plays, the address that names a film, the waiting screens, the tap and the sound of Beam and Signal, the controls without tabs, the hold of the page, the changes between the screens, and the events of the opening.
 - `components/infrastructure/fan/web/global/analytics`: events kept until the analytics SDK is ready are no longer lost when the visitor leaves while they are being sent. Its other rules already remove `?film=` from every event's address and apply the fan's analytics choice to the new events.
+- `components/infrastructure/fan/web/global/bottom-sheet`: the exception for a browser without scroll-driven animations goes, because every supported browser has them.
 
 `components/infrastructure/fan/web/global/sound-effects` keeps its requirements, which cover the new sounds.
 
