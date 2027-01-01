@@ -8,11 +8,11 @@ Each code task lands its tests, one per scenario of the specs it names, marked w
 ## 2. backend: limits
 
 - [x] 2.1 Read-only in production: list the hosts of the stored push subscriptions again, and the size of the largest notices from Stripe in its event log. Record the results in design.md; stop and ask the owner if a host in use is not in decision 9.
-- [ ] 2.2 The limits per address and per day of `components/usecase/email-verification/create`, with `slidingWindowLimiter`.
-- [ ] 2.3 The limit of `components/usecase/artist/search` and `components/usecase/artist/list-similar` (`components/entity/artist`, `components/entity/artist/count-registered-since`), with the error log line an admin is alerted by. Verify with `EXPLAIN` that the count uses the primary key.
-- [ ] 2.4 The order and the limit of the daily run, and the limit on a follow (`components/entity/follow/list-all`, `components/entity/concert-search`, `list-by-artists` and `count-since`, `components/usecase/concert/search-new-concerts`, `search-new-concerts-on-first-follow`). Verify the order against PostgreSQL, and with a simulated run over 60 days with 500 followed artists that no artist waits more than 2 days longer than another one of its interval.
-- [ ] 2.5 `components/entity/push-subscription` and `create`: one function for host and device family, at most 10 per fan. Verify "Two new browsers at once" against PostgreSQL.
-- [ ] 2.6 The lower limit per signed-in fan and the size limits (`components/infrastructure/fan/api/server/rate-limiting`, `request-size`, and `components/adapter/fan/api/webhook/payment-events`).
+- [x] 2.2 The limits per address and per day of `components/usecase/email-verification/create`, with `slidingWindowLimiter`.
+- [x] 2.3 The limit of `components/usecase/artist/search` and `components/usecase/artist/list-similar` (`components/entity/artist`, `components/entity/artist/count-registered-since`), with the error log line an admin is alerted by. Verify with `EXPLAIN` that the count uses the primary key.
+- [x] 2.4 The order and the limit of the daily run, and the limit on a follow (`components/entity/follow/list-all`, `components/entity/concert-search`, `list-by-artists` and `count-since`, `components/usecase/concert/search-new-concerts`, `search-new-concerts-on-first-follow`). Verify the order against PostgreSQL, and with a simulated run over 60 days with 500 followed artists that no artist waits more than 2 days longer than another one of its interval.
+- [x] 2.5 `components/entity/push-subscription` and `create`: one function for host and device family, at most 10 per fan. Verify "Two new browsers at once" against PostgreSQL.
+- [x] 2.6 The lower limit per signed-in fan and the size limits (`components/infrastructure/fan/api/server/rate-limiting`, `request-size`, and `components/adapter/fan/api/webhook/payment-events`).
 
 ## 3. backend: starting a paid plan, and release
 
@@ -30,7 +30,7 @@ Each code task lands its tests, one per scenario of the specs it names, marked w
 
 ## 5. cloud-provisioning: metrics of the sign-in service
 
-- [ ] 5.1 Turn the metrics endpoint off (`components/infrastructure/fan/web/global/hosted-login`). Verify from outside that it answers 404 and that the sign-in probe still succeeds.
+- [x] 5.1 Turn the metrics endpoint off (`components/infrastructure/fan/web/global/hosted-login`). Verify from outside that it answers 404 and that the sign-in probe still succeeds.
 
 ## 6. specification: diagrams
 

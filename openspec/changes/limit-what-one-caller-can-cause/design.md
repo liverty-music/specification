@@ -100,6 +100,8 @@ The log line of the daily run shows how many artists are left and how long the f
 
 Retries of one search for a busy service are not counted: a refused call costs nothing. A call that times out may be billed; 769 calls failed in the measured period, and the ¥2.3 above already holds their cost.
 
+**Verified on 2027-01-02** with the run's own code over 60 days and 500 followed artists in the measured mix: artists of one interval searched on the same day differed in how long they had waited by at most 31 hours (every 14 days), 24 hours (every 4 days) and 27 hours (quiet), and no artist left for later had been due longer than one searched that day.
+
 ### 5. No limit on starting payments
 
 Many calls to Stripe cost nothing and harm no other fan. Stripe limits an account to 100 requests a second in live mode (docs.stripe.com/rate-limits), which the limit per signed-in fan keeps far away, and it protects against the trying of stolen cards itself: the Payment Element has "many automated and manual controls in place to mitigate card testing, including rate limiters, AI models, CAPTCHA triggers, ongoing reviews, and so on" (docs.stripe.com/disputes/prevention/card-testing). So this change counts neither payments nor declined cards.
@@ -181,4 +183,4 @@ Rollback: the previous backend version does not use the function. Workflows of t
 
 ## Scenarios no automated test can verify
 
-@spec-manual components/infrastructure/fan/web/global/hosted-login "Metrics asked for from outside" -- the sign-in service runs in production only. After the setting of cloud-provisioning#1044 is live, request the path from outside the cluster and expect 404. A test in cloud-provisioning fails when the setting is removed.
+@spec-manual components/infrastructure/fan/web/global/hosted-login "Metrics asked for from outside" -- the sign-in service runs in production only. After the setting of cloud-provisioning#1044 is live, request the path from outside the cluster and expect 404. A test in cloud-provisioning fails when the setting is removed. Checked on 2027-01-01 at 16:05 UTC, after the rollout: 404.
