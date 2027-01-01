@@ -163,7 +163,7 @@ No fallback for browsers without `animation-timeline`: no supported one lacks it
 ### 11. Release and approval
 
 - **Preview:** none, by the owner's decision of 2027-01-01. Nobody but the owner and one tester visits Welcome before the ads start.
-- **Approval before archive:** needed, because the change alters the UI and its smoothness, its touch handling and its sound show only on a real phone. The owner checks both films in production, on a PC and on Android; `?film=beam` and `?film=signal` name them. What is not right is fixed in a further release before the Experiment starts.
+- **Approval before archive:** needed, because the change alters the UI and its smoothness, its touch handling and its sound show only on a real phone. The owner checks both films in production, on a PC and on Android; `?film=beam` and `?film=signal` name them. What is not right is fixed in a further release before the Experiment starts. The owner approved both films as released in frontend v1.223.0 on 2027-01-01.
 - The first release (v1.220.2 to now) stays in production until this one replaces it. It shares the stored assignment and the events, so nothing has to be migrated.
 
 ## Risks / Trade-offs

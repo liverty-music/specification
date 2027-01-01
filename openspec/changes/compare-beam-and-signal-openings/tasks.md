@@ -52,7 +52,7 @@
 ## 9. frontend: the second release
 
 - [x] 9.1 Merge, wait for the image of the merge commit and publish a release; verify on `https://liverty-music.app/welcome` in an automated browser that a new device waits with Beam or Signal, that both films go from the tap to the demo without an error, and that PostHog receives `welcome.opening.viewed` before the tap and `welcome.sound.played` after it
-- [ ] 9.2 (owner) Open `https://liverty-music.app/welcome?film=beam` and `?film=signal` on a PC and on Android, with sound, and approve them; verify that the approval is recorded in design.md
+- [x] 9.2 (owner) Open `https://liverty-music.app/welcome?film=beam` and `?film=signal` on a PC and on Android, with sound, and approve them; verify that the approval is recorded in design.md
 
 ## 10. specification: after the second release
 
