@@ -4,7 +4,7 @@
 
 ### Requirement: A call waits at most 3 seconds for a database connection
 
-When all database connections of an API server are in use, a call SHALL wait at most 3 seconds for one and then fail with Unavailable, so that calls the server cannot answer do not hold back those it can. The limit covers only the wait: a query that has its connection keeps the time of its call.
+When all database connections of an API server or of the webhook server are in use, a call or an event SHALL wait at most 3 seconds for one and then fail with Unavailable, so that work the server cannot do does not hold back what it can. The limit covers only the wait: a query that has its connection keeps the time of its call.
 
 #### Scenario: No connection becomes free
 
@@ -28,12 +28,17 @@ When all database connections of an API server are in use, a call SHALL wait at 
 
 ### Requirement: Work that nobody waits for waits for a connection without that limit
 
-The workflow worker and the scheduled jobs SHALL wait for a database connection without the 3-second limit, because nobody waits for their answer. So SHALL work of an API server that has to finish although its caller may be gone: sending a passkey recovery link after its call was answered, and turning off the identities of an Organizer that was deactivated while it was provisioned.
+The workflow worker and the scheduled jobs SHALL wait for a database connection without the 3-second limit, because nobody waits for their answer. So SHALL work of an API server that has to finish although its caller may be gone: sending a passkey recovery link after its call was answered, and turning off the identities of an Organizer that was deactivated while it was provisioned. Such work SHALL end after 30 seconds at the latest.
 
 #### Scenario: Work that has to finish
 
 - **WHEN** work that has to finish although its caller may be gone needs the database while every connection stays in use for more than 3 seconds
-- **THEN** it goes on waiting, within a time limit of its own, and is done when a connection is free
+- **THEN** it goes on waiting and is done when a connection is free, within 30 seconds of its start
+
+#### Scenario: A job finds every connection in use
+
+- **WHEN** a scheduled job needs the database while every connection stays in use for more than 3 seconds
+- **THEN** it goes on waiting and uses the first connection that becomes free
 
 ### Requirement: A call whose caller's time ends is answered as DeadlineExceeded
 
@@ -42,6 +47,11 @@ A caller MAY give a call less time than the server does. When that time ends whi
 #### Scenario: The caller's time ends during a query
 
 - **WHEN** a caller gives a call 1 second and the query it needs takes longer
+- **THEN** the call fails with DeadlineExceeded
+
+#### Scenario: The caller's time ends while waiting for a connection
+
+- **WHEN** a caller gives a call 1 second and every connection stays in use for longer than that
 - **THEN** the call fails with DeadlineExceeded
 
 ### Requirement: A read that calls share gets the time of a call
@@ -57,3 +67,4 @@ A read that several calls share SHALL be given the time an API gives a call, 30 
 
 - **WHEN** a read that calls share stops with a panic
 - **THEN** those calls fail with Internal and the server goes on answering other calls
+- **AND** the fault is logged

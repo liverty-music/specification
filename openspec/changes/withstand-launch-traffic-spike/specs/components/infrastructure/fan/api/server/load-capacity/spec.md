@@ -38,11 +38,11 @@ A load test of production SHALL ask for the concerts of the top artists and of t
 - **AND** it asks for the similar lists of top artists only
 
 ### Requirement: A load test of production runs every night
-A load test of production SHALL start every night at 04:05 in Japan. A night whose run does not pass, or starts no run, SHALL be reported as the Issue "Nightly load test failing" of cloud-provisioning, and a passing night SHALL close that Issue.
+A load test of production SHALL start every night at 04:05 in Japan with 3 guest calls and 17 first visits a second for 10 minutes. A night whose run does not pass, or starts no run, SHALL be reported as the Issue "Nightly load test failing" of cloud-provisioning, and a passing night SHALL close that Issue.
 
 #### Scenario: The night's run starts
 - **WHEN** it is 04:05 in Japan
-- **THEN** a load test of production starts with the nightly amounts
+- **THEN** a load test of production starts with 3 guest calls and 17 first visits a second for 10 minutes
 
 #### Scenario: A night's run does not pass
 - **WHEN** the night's run fails
@@ -51,3 +51,27 @@ A load test of production SHALL start every night at 04:05 in Japan. A night who
 #### Scenario: A night without a run
 - **WHEN** no run of the night started in the last 24 hours
 - **THEN** the Issue is opened, or commented on when it is open
+
+### Requirement: A load test of production passes only within its limits
+
+A load test of production SHALL pass only when under 1% of the guest calls and of the first visits failed, 95% of guest calls were answered within 1,000 ms and of first visits within 500 ms, no request was refused by a client's limit, and every call and visit was started. A run started by hand MAY set another time for guest calls.
+
+#### Scenario: Within the limits
+
+- **WHEN** every request of a load test is answered within 500 ms and none fails
+- **THEN** the load test passes
+
+#### Scenario: Slow guest calls
+
+- **WHEN** the guest calls of a night's load test are answered only after 1,500 ms
+- **THEN** the load test fails
+
+#### Scenario: Slow first visits
+
+- **WHEN** the files of the first visits are answered only after 1,000 ms
+- **THEN** the load test fails
+
+#### Scenario: Some requests fail
+
+- **WHEN** 2% of the guest calls of a load test fail
+- **THEN** the load test fails

@@ -45,6 +45,7 @@ No screen or fan action is added or changed, so no analytics event is needed.
 - `components/usecase/concert/list-by-artist`, `components/usecase/concert/list-by-artists`: the concerts of an artist are read at most once in 60 seconds.
 - `components/entity/concert/list-by-artist`: each Venue carries its coordinates when known.
 - `stories/publish-an-organizer-concert`: a change shows in the lists by artist within 60 seconds.
+- `components/usecase/follow/follow`: the background look-up of an artist's official site ends after 5 minutes.
 - `components/usecase/user/delete`: a busy database during the wait counts as a removal that has not ended. Its longest requirement is split into four, with no other change in behavior.
 - `components/infrastructure/fan/web/route/my-artists`: the one retry of a failed unfollow, which the app has today without a spec.
 - `components/infrastructure/fan/web/global/app-shell`: a read that failed with Unavailable is sent again once, after a random wait; a call that changes something is not.

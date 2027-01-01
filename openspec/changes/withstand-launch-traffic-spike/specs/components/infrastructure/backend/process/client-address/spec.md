@@ -47,3 +47,12 @@ Each access log entry of a request that came through the load balancer SHALL hol
 
 - **WHEN** a request arrives with `X-Forwarded-For: 192.0.2.1,203.0.113.5,198.51.100.1` and `X-Client-Address: 203.0.113.5`
 - **THEN** the entry's `x_client_address` is 203.0.113.5
+
+### Requirement: A request through the load balancer without a client address is logged
+
+When a request that came through the load balancer holds no IP address in `X-Client-Address`, the API SHALL log an error, because all such callers then share one limit.
+
+#### Scenario: Header missing behind the load balancer
+
+- **WHEN** a request that came through the load balancer holds no IP address in `X-Client-Address`
+- **THEN** the API logs an error

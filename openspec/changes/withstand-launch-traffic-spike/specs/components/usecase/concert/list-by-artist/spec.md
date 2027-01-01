@@ -56,3 +56,12 @@ ListByArtist SHALL answer from a read of the Artist's Concerts sent less than 60
 
 - **WHEN** a read fails with Unavailable and ListByArtist is called again
 - **THEN** the Concerts are read again
+
+### Requirement: The reads kept for reuse have a bound
+
+The reads that ListByArtist and ListByArtists keep for reuse SHALL hold at most 10,000 Artists and Concerts together. When a new read would take them over, the oldest SHALL be dropped first and read again at the next call, so that asking for many Artists cannot exhaust the memory.
+
+#### Scenario: More Concerts than are kept
+
+- **WHEN** reads of two Artists hold more than 10,000 Artists and Concerts together, and ListByArtist is called for the first again within 60 seconds
+- **THEN** its Concerts are read again
