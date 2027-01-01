@@ -7,7 +7,7 @@
 
 ### Requirement: A refused request is traced and logged, and a health check is never refused
 
-A request that the rate limiter refuses SHALL leave a trace and an access log entry, as every other request does, so that an operator can see who was refused and when. Health checks SHALL NOT be rate limited.
+A request that the rate limiter refuses SHALL leave a trace and an access log entry, as every other request does, so that who was refused, and when, can be looked up. Health checks SHALL NOT be rate limited.
 
 #### Scenario: Rate-limited request is traced and logged
 

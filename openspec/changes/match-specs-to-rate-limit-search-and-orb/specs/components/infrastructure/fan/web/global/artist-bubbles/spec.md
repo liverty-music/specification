@@ -7,7 +7,7 @@ The orb SHALL play a swirl animation when a new artist color is injected, making
 #### Scenario: Swirl triggers on color injection
 
 - **WHEN** a new artist color is injected into the orb
-- **THEN** the orb's particle rotation speed SHALL increase by 2x normal speed, on top of the speed the follow count already gives (see "Effective swirl combines base and transient"): with no follow yet, from 1x to 3x
+- **THEN** the orb's particle rotation speed SHALL increase by 2x normal speed, on top of the speed the follow count gives (see "Effective swirl combines base and transient")
 - **AND** that increase SHALL decay smoothly to none over approximately 1000ms
 - **AND** the glow intensity SHALL temporarily increase by 0.4 (additive with pulse)
 

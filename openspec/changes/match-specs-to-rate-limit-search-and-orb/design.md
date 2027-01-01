@@ -10,7 +10,7 @@ See proposal.md for the motivation. The fixes themselves ship as bug fixes in th
 
 **Non-Goals:**
 
-- The pulse of the orb with reduced motion. A follow also pulses the orb: the glow gains 0.4 intensity and loses it in 300 ms ("Orb pulse on follow"). The spec has no exception for reduced motion, and the pulse tells the fan that the follow was registered, so it stays.
+- The pulse of the orb with reduced motion. A follow also pulses the orb ("Orb pulse on follow"), which in the code adds a glow of its own for 300 ms, next to the swirl's. "Swirl during reduced motion preference" suppresses the swirl's glow only, and the pulse requirement has no exception for reduced motion: it tells the fan that the follow was registered. So the pulse stays.
 - The check at the start of an attempt when it keeps failing with Unavailable or DeadlineExceeded. The run then ends at its timeout of 24 hours and the ConcertSearch stays pending, as "A failed check read is tried again or fails the background search" accepts ("leaving the ConcertSearch unchanged"). The Artist is still searched again: a pending search that started 20 hours ago or earlier no longer blocks a new one.
 
 ## Decisions
@@ -21,7 +21,7 @@ An order of interceptors is implementation design, and a reader took "before the
 
 ### D2. The orb's speed follows the code, not the old scenario
 
-"Effective swirl combines base and transient" gives the formula `1 + (baseIntensity + swirlIntensity) * 2`, the code follows it, and a test covers it. After the first follow, `baseIntensity` is 0.33, so a follow moves the speed from 1.67x to 3.67x and back. The scenario "3x and back to 1x" leaves `baseIntensity` out. Changing the code instead would remove the effect that the orb turns faster with each follow.
+"Effective swirl combines base and transient" gives the formula `1 + (baseIntensity + swirlIntensity) * 2`, the code follows it, and a test covers it. The follow count is raised before the color goes in, so the speed rests higher after every follow: 1x before the first, then 1.67x, 2x and 2.2x. Each follow adds 2x to it for about a second. The scenario "3x and back to 1x" leaves `baseIntensity` out. Changing the code instead would remove the effect that the orb turns faster with each follow.
 
 ## Risks / Trade-offs
 

@@ -4,7 +4,7 @@ Four small bugs were found by reading the code against the living specs, and are
 
 - **Rate limiting** (backend#1236): the requirement says that the rate limiter runs "before the access log", which is exactly the order that kept refused requests out of the access log. Its scenario asks for the opposite.
 - **Concert search** (backend#1233): a requirement calls two different reads "check read", and no scenario covers a read that fails until the search window of 20 hours has passed.
-- **Discovery orb** (frontend#1495): one requirement says that a follow speeds the particles up to 3x and back to 1x, another that the speed also depends on the follow count. Both hold only before the first follow.
+- **Discovery orb** (frontend#1495): one requirement says that a follow speeds the particles up to 3x and back to 1x, another that the speed also depends on the follow count. With that, no follow ends at 1x: the speed rests at 1.67x after the first follow and at 2.2x after the third.
 - **Email verification sheet** (frontend#1492): only 「コードを再送」 has a scenario for an address already verified on another device, not the first code.
 
 ## What Changes
