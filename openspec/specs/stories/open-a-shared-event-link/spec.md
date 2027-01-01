@@ -42,7 +42,7 @@ A guest SHALL be able to follow a performer on the Concert page, and after signi
 #### Scenario: Guest follows, then signs up
 
 - **WHEN** a guest follows the performer on `/concerts/<id>`, starts sign-up there and completes it
-- **THEN** the app shows `/concerts/<id>` signed in, the performer is among the fan's followed Artists, and no post-signup dialog is shown
+- **THEN** the app shows `/concerts/<id>` signed in, the performer is among the fan's followed Artists, and no celebration overlay is shown
 
 ### Requirement: Notification leads to the concert page
 

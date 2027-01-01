@@ -62,8 +62,8 @@ After the account of a sign-in from any screen is resolved, the guest's follows 
 Each time the fan app sends a person to hosted login to sign up or to sign in, from any screen or control, it SHALL send one usage analytics event just before leaving, stating whether sign-up or sign-in was started and the screen or control it was started from. The event SHALL obey the analytics opt-out. Signing in again to manage passkeys, by a person already signed in, is not a start of sign-in.
 
 #### Scenario: Sign-up from the prompt card
-- **WHEN** a guest taps Sign Up on the Timetable's prompt card
-- **THEN** one event is sent stating sign-up and the Timetable prompt, before the app leaves for hosted login
+- **WHEN** a guest taps Sign Up on the prompt card on My Artists
+- **THEN** one event is sent stating sign-up and the My Artists prompt, before the app leaves for hosted login
 
 #### Scenario: Sign-in from the landing page
 - **WHEN** a visitor taps `[Log In]` on the landing page
@@ -92,7 +92,7 @@ The system SHALL provide Passkey authentication through hosted login. Sign-up an
 
 ### Requirement: The controls that start sign-up
 
-Sign-up SHALL start only from the Sign Up of the prompt card on the Timetable and My Artists, a Concert page, the 「Sign Up」 of the dialog that a guest's press on the ticket sale notification button in the concert sheet opens, the 「Sign Up」 of the out-of-range notice in a guest's concert sheet, the follow-limit sheet, the Plan screen, and Settings.
+Sign-up SHALL start only from the Sign Up of the sign-up quest ticket on the Timetable and of the prompt card on My Artists, a Concert page, the 「Sign Up」 of the dialog that a guest's press on the ticket sale notification button in the concert sheet opens, the 「Sign Up」 of the out-of-range notice in a guest's concert sheet, the follow-limit sheet, the Plan screen, and Settings.
 
 #### Scenario: Sign-up from the ticket sale notification button
 
@@ -111,13 +111,11 @@ Sign-in SHALL start only from the Log In link on the landing page, the Plan scre
 - **THEN** the system SHALL redirect the person to hosted login
 - **AND** the request SHALL include the correct Client ID and PKCE challenge
 
-### Requirement: The app resolves the account and opens a screen after hosted login
-
+### Requirement: The app opens a screen after hosted login
 After hosted login returns to `/auth/callback`, the app SHALL resolve the account as "A sign-in from any screen resolves the account" states and SHALL then open the screen the person started from when that screen asked to be returned to, and the Timetable otherwise.
 
-#### Scenario: Sign-up from the Timetable's prompt card
-
-- **WHEN** a guest presses Sign Up on the Timetable's prompt card and completes sign-up
+#### Scenario: Sign-up from the sign-up quest ticket
+- **WHEN** a guest presses Sign Up on the sign-up quest ticket and completes sign-up
 - **THEN** the account is resolved and the Timetable opens
 
 #### Scenario: Sign-up from a concert page returns to it

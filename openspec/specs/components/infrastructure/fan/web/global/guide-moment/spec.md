@@ -64,7 +64,7 @@ The requirements of this surface about the look, the words and the sound SHALL a
 
 ### Requirement: One guide moment at a time, never over another interruption
 
-At most one guide SHALL be shown at a time, the Welcome demo's guide included. A guide moment SHALL NOT appear while a bottom sheet, a dialog, the home-area prompt, the celebration overlay or the post-signup dialog is open, except a moment whose target is inside the open concert sheet. When two moments are due at once, the one whose screen is shown SHALL appear and the other SHALL wait for its own conditions again.
+At most one guide SHALL be shown at a time, the Welcome demo's guide included. A guide moment SHALL NOT appear while a bottom sheet, a dialog, the home-area prompt, the celebration overlay or a quest ticket is open, except a moment whose target is inside the open concert sheet. When two moments are due at once, the one whose screen is shown SHALL appear and the other SHALL wait for its own conditions again.
 
 #### Scenario: A dialog over the concert sheet
 - **WHEN** a guest presses the 🔔 button and the sign-up dialog opens over the concert sheet
@@ -76,7 +76,7 @@ At most one guide SHALL be shown at a time, the Welcome demo's guide included. A
 
 ### Requirement: A guide moment held back by an open surface appears after it closes
 
-A guide moment that was due while a bottom sheet, a dialog, the home-area prompt, the celebration overlay or the post-signup dialog was open SHALL appear once, after that surface closes, if the fan is still on the same screen.
+A guide moment that was due while a bottom sheet, a dialog, the home-area prompt, the celebration overlay or a quest ticket was open SHALL appear once, after that surface closes, if the fan is still on the same screen.
 
 #### Scenario: Home-area prompt open
 - **WHEN** a moment becomes due on the Timetable while the home-area prompt is open
@@ -84,7 +84,7 @@ A guide moment that was due while a bottom sheet, a dialog, the home-area prompt
 
 ### Requirement: A guide moment ends when the fan acts or moves on
 
-A guide moment SHALL end when the fan uses its target, taps the dimmed area outside it, presses Escape, or leaves the screen, or when a bottom sheet, a dialog, the home-area prompt, the celebration overlay or the post-signup dialog opens over it, and SHALL leave nothing on screen. A tap on the LED wall SHALL NOT end it. A moment that such a surface ended before it counted as seen SHALL appear once more after the surface closes, if the fan is still on the same screen.
+A guide moment SHALL end when the fan uses its target, taps the dimmed area outside it, presses Escape, or leaves the screen, or when a bottom sheet, a dialog, the home-area prompt, the celebration overlay or a quest ticket opens over it, and SHALL leave nothing on screen. A tap on the LED wall SHALL NOT end it. A moment that such a surface ended before it counted as seen SHALL appear once more after the surface closes, if the fan is still on the same screen.
 
 #### Scenario: Tap elsewhere
 - **WHEN** the fan taps the dimmed area of a shown moment

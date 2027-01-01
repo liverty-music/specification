@@ -8,7 +8,7 @@ Offers push notifications to a signed-in fan where the fan has just asked for so
 
 ### Requirement: The permission answer is reported
 
-After the fan answers the browser's push-permission request, the fan app SHALL send one usage analytics event with the answer (granted, denied, or dismissed without an answer) and where the request started: the hype snack on My Artists (the notification prompt), the concert sheet, the post-signup sheet, the sheet after the first launch from the home screen, Settings, or checkout.
+After the fan answers the browser's push-permission request, the fan app SHALL send one usage analytics event with the answer (granted, denied, or dismissed without an answer) and where the request started: the hype snack on My Artists (the notification prompt), the concert sheet, the push quest ticket, the sheet after the first launch from the home screen, Settings, or checkout.
 
 #### Scenario: Fan denies
 - **WHEN** the fan presses 「オンにする」 on the push offer and then blocks notifications in the browser's request
@@ -34,12 +34,12 @@ The notification prompt SHALL be the app's own offer to turn on push notificatio
 
 ### Requirement: Where the push offer appears
 
-The push offer SHALL appear only in these places: the first step of the post-signup sheet (stated by the post-signup dialog surface), the sheet after the first launch from the home screen (stated by home-screen-install), the hype snack on My Artists (stated by the My Artists screen), next to the push line of the ticket section and of the out-of-range notice in the concert sheet (stated by the concert sheet surface), and the checkout's completion screen (stated by the checkout screen).
+The push offer SHALL appear only in these places: the push quest ticket on the Timetable (stated by the quest ticket surface), the sheet after the first launch from the home screen (stated by home-screen-install), the hype snack on My Artists (stated by the My Artists screen), next to the push line of the ticket section and of the out-of-range notice in the concert sheet (stated by the concert sheet surface), and the checkout's completion screen (stated by the checkout screen).
 
 #### Scenario: Offer after sign-up
 
-- **WHEN** a fan completes sign-up and closes the celebration
-- **THEN** the post-signup sheet's first step offers push notifications
+- **WHEN** a fan completes sign-up and reaches the Timetable with push open
+- **THEN** the push quest ticket offers push notifications
 
 #### Scenario: Offer after a hype change
 
@@ -62,7 +62,7 @@ No screen or surface other than the places where the push offer appears SHALL sh
 
 #### Scenario: No offer on other screens
 
-- **WHEN** an eligible fan uses Discovery, the Timetable outside the concert sheet, Tickets or a Concert page
+- **WHEN** an eligible fan uses Discovery, the Timetable outside the push quest ticket and the concert sheet, Tickets or a Concert page
 - **THEN** no push offer appears
 
 ### Requirement: Push offer eligibility
@@ -122,17 +122,3 @@ When the fan blocks notifications in the browser's permission prompt opened from
 
 - **WHEN** the fan closes the browser prompt without answering
 - **THEN** no snack appears
-
-### Requirement: Only the post-signup offer is limited
-
-The post-signup sheet SHALL show its offer once per sign-up. The offers in the hype snack and in the concert sheet SHALL have no limit of their own: each appears whenever its surface shows it and the fan is eligible, because the fan has just asked for something only push delivers.
-
-#### Scenario: Every hype change with push off
-
-- **WHEN** an eligible fan saw the offer in the hype snack, let it go unanswered, and saves another hype change in the same session
-- **THEN** the hype snack offers push notifications again
-
-#### Scenario: After several unanswered offers
-
-- **WHEN** an eligible fan has let the offer go unanswered 5 times and opens the concert sheet of an event they track
-- **THEN** the push line of the ticket section still offers push notifications

@@ -314,7 +314,7 @@ In a browser that cannot start an animation when an element comes into view, eac
 
 ### Requirement: Each date lists its concerts by stage
 
-On the Timetable, the Welcome demo and the Concerts view (no AWAY lane), each date of the Timetable Grid SHALL list its concerts under its date separator, each card in the lane of its stage (Three-Lane Timetable Grid Layout). A lane with no concert on a date SHALL show a dash (「—」). A screen reader SHALL read the dates as a list and each date's lanes as a list. Tapping a card opens its concert, as each screen's route spec states.
+On the Timetable, the Welcome demo and the Concerts view (no AWAY lane), each date of the Timetable Grid SHALL list its concerts under its date separator, each card in the lane of its stage (Three-Lane Timetable Grid Layout). A lane with no concert on a date SHALL show a dash (「—」), or on the Timetable a quest ticket in its place (quest-ticket). A screen reader SHALL read the dates as a list and each date's lanes as a list. Tapping a card opens its concert, as each screen's route spec states.
 
 #### Scenario: A date's concerts are in their stages' lanes
 
