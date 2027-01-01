@@ -6,14 +6,9 @@ Lists the registered artists with upcoming concerts, those with the most upcomin
 
 ## Requirements
 
-### Requirement: ListTop returns every artist with an upcoming concert
+### Requirement: ListTop returns offered artists with an upcoming concert
 
-ListTop SHALL return every registered artist that performs in at least one upcoming concert: a concert visible to fans (a discovered concert, or a published concert of a public first-party series, so never a cancelled or draft one) whose date at its venue is today or later. Which of them are offered to fans, and how many, is the caller's choice.
-
-#### Scenario: Artists not offered to fans
-
-- **WHEN** ListTop is called with the country "Japan", A has 4 upcoming concerts in Japan but is Unverified, B has 3 and its activity has ended, and C has 2
-- **THEN** it returns A, B and C, each with its mbid_status and activity_ended
+ListTop SHALL return the registered artists offered to fans (mbid_status Verified and activity_ended false) that perform in at least one upcoming concert: a concert visible to fans (a discovered concert, or a published concert of a public first-party series, so never a cancelled or draft one) whose date at its venue is today or later.
 
 #### Scenario: Past and cancelled concerts
 
@@ -32,16 +27,16 @@ ListTop SHALL return every registered artist that performs in at least one upcom
 
 ### Requirement: ListTop lists the artists with upcoming concerts, the country's first
 
-ListTop SHALL list first the artists with an upcoming concert at a venue in the given country, ordered by their number of upcoming concerts in that country, most first; then the other artists with an upcoming concert anywhere, ordered by their number of upcoming concerts, most first. Artists with the same number keep a stable order. An artist is listed once.
+ListTop SHALL list first the artists with an upcoming concert at a venue in the given country, ordered by their number of upcoming concerts in that country, most first; then, when fewer than the limit, the other artists with an upcoming concert anywhere, ordered by their number of upcoming concerts, most first. Artists with the same number keep a stable order. An artist is listed once.
 
 #### Scenario: Country with concerts
 
-- **WHEN** ListTop is called with the country "Japan", artist A has 4 upcoming concerts in Japan, B has 2, C has 1 and D has 5 only in Korea
-- **THEN** it returns A, B, C and D, in that order
+- **WHEN** ListTop is called with the country "Japan" and a limit of 3, artist A has 4 upcoming concerts in Japan, B has 2, C has 1 and D has 5 only in Korea
+- **THEN** it returns A, B and C, in that order
 
 #### Scenario: Country with too few artists
 
-- **WHEN** ListTop is called with the country "Japan", and only A has an upcoming concert in Japan while D has 5 in Korea and E has 2 in Taiwan
+- **WHEN** ListTop is called with the country "Japan" and a limit of 3, and only A has an upcoming concert in Japan while D has 5 in Korea and E has 2 in Taiwan
 - **THEN** it returns A, D and E, in that order
 
 #### Scenario: Country name that is not an ISO short name
@@ -51,7 +46,7 @@ ListTop SHALL list first the artists with an upcoming concert at a venue in the 
 
 ### Requirement: ListTop takes the fan app's country name, which may be empty
 
-ListTop SHALL take a country, given as the English country name the fan app derives from the device's time zone (for example "Japan", "United States", "South Korea"). When the country is empty or is not a name ListTop recognizes, every artist is ordered by its upcoming concerts anywhere.
+ListTop SHALL take a country, given as the English country name the fan app derives from the device's time zone (for example "Japan", "United States", "South Korea"), and a limit. When the country is empty or is not a name ListTop recognizes, every artist is ordered by its upcoming concerts anywhere.
 
 #### Scenario: Country not given
 
@@ -62,6 +57,15 @@ ListTop SHALL take a country, given as the English country name the fan app deri
 
 - **WHEN** ListTop is called with the country "Atlantis"
 - **THEN** it returns the same artists as with no country
+
+### Requirement: ListTop returns at most the limit of offered artists
+
+ListTop SHALL return at most the limit, counted after leaving out the artists not offered to fans, so it returns the limit whenever that many offered artists have an upcoming concert; a limit of 0 means 50.
+
+#### Scenario: Artists not offered to fans
+
+- **WHEN** ListTop is called with the country "Japan" and a limit of 2, A has 4 upcoming concerts in Japan but is Unverified, B has 3 and its activity has ended, and C and E have 2 and 1
+- **THEN** it returns C and E, in that order
 
 ### Requirement: ListTop reports a store failure
 

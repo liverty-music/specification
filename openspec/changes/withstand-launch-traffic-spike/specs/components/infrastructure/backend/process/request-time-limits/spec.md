@@ -16,6 +16,11 @@ When all database connections of an API server are in use, a call SHALL wait at 
 - **WHEN** a connection becomes free 1 second after a call began to wait for it
 - **THEN** the call uses it and is answered
 
+#### Scenario: Slow query
+
+- **WHEN** a call gets a connection at once and its query takes 5 seconds
+- **THEN** the call is answered
+
 #### Scenario: Waiting for a workflow that is running
 
 - **WHEN** a fan's account deletion has started its workflow and no connection becomes free to read the workflow's result
@@ -30,11 +35,6 @@ The workflow worker and the scheduled jobs SHALL wait for a database connection 
 - **WHEN** work that has to finish although its caller may be gone needs the database while every connection stays in use for more than 3 seconds
 - **THEN** it goes on waiting, within a time limit of its own, and is done when a connection is free
 
-#### Scenario: Slow query
-
-- **WHEN** a call gets a connection at once and its query takes 5 seconds
-- **THEN** the call is answered
-
 ### Requirement: A call whose caller's time ends is answered as DeadlineExceeded
 
 A caller MAY give a call less time than the server does. When that time ends while the server waits for a database query, or for a database connection that other calls hold, the server SHALL answer the call with DeadlineExceeded, unless the spec of the usecase names another code for the step that was waiting.
@@ -44,3 +44,16 @@ A caller MAY give a call less time than the server does. When that time ends whi
 - **WHEN** a caller gives a call 1 second and the query it needs takes longer
 - **THEN** the call fails with DeadlineExceeded
 
+### Requirement: A read that calls share gets the time of a call
+
+A read that several calls share SHALL be given the time an API gives a call, 30 seconds from when the read starts, however long the calls waiting for it have left. When that time ends, those still waiting SHALL fail with Unavailable. An unexpected fault inside the read SHALL fail them with Internal and leave the server serving.
+
+#### Scenario: Shared read over the limit
+
+- **WHEN** a read that two calls wait for is still running 30 seconds after it started
+- **THEN** both calls fail with Unavailable
+
+#### Scenario: Fault inside a shared read
+
+- **WHEN** a read that calls share stops with a panic
+- **THEN** those calls fail with Internal and the server goes on answering other calls
