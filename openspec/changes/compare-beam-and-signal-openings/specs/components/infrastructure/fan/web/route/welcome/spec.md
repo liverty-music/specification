@@ -224,7 +224,7 @@ Welcome SHALL send three events, each at most once per visit to the page and wit
 
 ### Requirement: The opening shows only the service name
 
-Welcome SHALL begin with the opening, a screen that comes before Screen 1 (the hero) and Screen 2 (the demo) and fills the viewport. The opening SHALL show the service name "Liverty Music", played as an opening film, before it the waiting picture of Beam or Signal, and the scroll control, its only button that can be seen. It SHALL show no headline, body text, language choice, `[Get Started]` or `[Log In]`; those stay on the screens below.
+Welcome SHALL begin with the opening, a screen that comes before Screen 1 (the hero) and Screen 2 (the demo) and fills the viewport. The opening SHALL show the service name "Liverty Music", played as an opening film, and before it the waiting picture of Beam or Signal. Besides the waiting picture itself, which takes the tap, its only control SHALL be the scroll control. It SHALL show no headline, body text, language choice, `[Get Started]` or `[Log In]`; those stay on the screens below.
 
 #### Scenario: First sight of Welcome
 - **WHEN** a guest opens `/welcome`
