@@ -4,7 +4,7 @@
 
 ### Requirement: Each device sees either Beam or Signal
 
-When the address names no film, the opening SHALL play Beam or Signal. On the first visit the app SHALL assign one of the two to the device at random, each with a probability of 50%, without waiting for any answer from a server, and SHALL keep the assignment on the device. Every later visit on that device SHALL play the assigned film. A device that cannot keep the assignment SHALL be assigned a film on each visit.
+When the address names no film, the opening SHALL play Beam or Signal. On the first visit the app SHALL assign one of the two to the device at random, each with a probability of 50%, without waiting for any answer from a server, and SHALL keep the assignment on the device. Every later visit on that device SHALL play the assigned film. A device that cannot keep the assignment SHALL play the same film until the app is loaded again, and SHALL then be assigned a film anew.
 
 #### Scenario: First visit
 - **WHEN** a guest opens `/welcome` on a device without an assignment
@@ -19,8 +19,9 @@ When the address names no film, the opening SHALL play Beam or Signal. On the fi
 - **THEN** Signal plays
 
 #### Scenario: The device keeps nothing
-- **WHEN** the browser refuses to store the assignment
-- **THEN** Beam or Signal plays, and no error is shown
+- **GIVEN** the browser refuses to store the assignment
+- **WHEN** a guest opens Welcome, leaves it for another screen and comes back without loading the app again
+- **THEN** Beam or Signal plays, the same one both times, and no error is shown
 
 ### Requirement: The address can name the opening film
 
@@ -51,6 +52,10 @@ Beam and Signal SHALL each have a sound of their own. The opening SHALL start si
 - **WHEN** the visitor turns the sound on
 - **THEN** the film plays from its start, and its sound is heard
 
+#### Scenario: The sound is not ready yet
+- **WHEN** the visitor turns the sound on and the app is still loading or making it
+- **THEN** the film goes on without sound, the sound control states that the sound is off, and the film starts over with its sound once it is ready
+
 #### Scenario: Turning the sound off
 - **WHEN** the visitor turns the sound off 1 second into the film
 - **THEN** the sound stops, and the film goes on from the same picture
@@ -64,7 +69,7 @@ Beam and Signal SHALL each have a sound of their own. The opening SHALL start si
 - **THEN** the opening shows no sound control
 
 #### Scenario: The sound cannot be loaded
-- **WHEN** the visitor turns the sound on while the device is offline and the sound was never loaded
+- **WHEN** the visitor turns the sound on and the app cannot load or make it, for example because the device is offline
 - **THEN** the film goes on without sound, and the sound control states that the sound is off
 
 ### Requirement: The sound keeps to the picture
