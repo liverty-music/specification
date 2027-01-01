@@ -27,8 +27,10 @@ then disabled and loses the focus, and the step has no other field to take it. T
 `src/components/email-verification-sheet/email-verification-sheet.ts` on frontend `main`: `toAddressStep`,
 `sendToAddress`, `resend` and `reload` call `focusStepField`, which focuses the field of the view then shown;
 `show` does not call it. `load` and `sendFirstCode` show the
-failed view (`loadFailed`) for the two failures of the retry requirement; a Create refused with ResourceExhausted
-shows the code step instead, as "A new code can be sent after 60 seconds" says.
+failed view (`loadFailed`) for the two failures of the retry requirement. The requirement covers only a server that
+cannot be reached: a Create refused with ResourceExhausted shows the code step ("A new code can be sent after 60
+seconds"), and one refused with FailedPrecondition, an address verified on another device between Get and Create,
+belongs to "The sheet shows that the address is verified".
 
 ## Risks / Trade-offs
 

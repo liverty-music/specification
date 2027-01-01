@@ -2,7 +2,7 @@
 
 ### Requirement: The sheet offers a retry when it cannot show the fan's step
 
-When the sheet cannot read the fan's EmailVerification, or Create fails on opening for any reason but ResourceExhausted, the sheet SHALL stay open, say that it could not load, announced to screen readers, and offer 「再試行」. 「再試行」 SHALL read the EmailVerification again and go on as on opening.
+When Get, or the Create that sends the first code on opening, cannot reach the server, the sheet SHALL stay open, say that it could not load, announced to screen readers, and offer 「再試行」. 「再試行」 SHALL read the EmailVerification again and go on as on opening.
 
 #### Scenario: Step cannot be read
 
