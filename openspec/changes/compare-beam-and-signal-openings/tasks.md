@@ -34,7 +34,7 @@
 
 - [x] 6.1 Move `welcome.film.selected` to "Removed events" and mark `welcome.opening.viewed` and `welcome.sound.played` `active` in `docs/analytics/event-catalog.md`, after 4.1 saw PostHog receive both; verify that the rows are on `main`
 
-## 7. frontend: the waiting screen
+## 7. frontend: the waiting picture
 
 - [x] 7.1 Draw the two waiting pictures as scenes of the opening player (decision 8, values of `prototype/index.html`); verify browser tests for "The waiting picture", "The waiting picture rests out of sight" and the flash limit of "No opening film flashes" on both pictures and the 0.5 seconds after the tap
 - [x] 7.2 Give the opening its states, the button over the picture, "Tap to play" and the scroll control after 4 seconds, and remove the sound and pause controls of 3.4 with their strings, icons, stories and tests (decisions 7 and 8); verify component tests for "A tap starts Beam", "A tap starts Signal", "A swipe is no tap", "Keyboard", "A film that plays by itself", "The words appear", "A tap before the words", "The picture's name", "The first picture comes quickly" and "The first picture comes late", and a story per state at 320px and 1280px
@@ -56,4 +56,4 @@
 
 ## 10. specification: after the second release
 
-- [x] 10.1 Say in the rows of `welcome.opening.viewed` and `welcome.sound.played` in `docs/analytics/event-catalog.md` that the first counts from the waiting picture on and the second also shows who tapped, and in issue #1807 that each variant is a film with its waiting screen, sound and change into Screen 1; verify both on GitHub
+- [x] 10.1 Say in the rows of `welcome.opening.viewed` and `welcome.sound.played` in `docs/analytics/event-catalog.md` that the first counts from the waiting picture on and the second also shows who tapped, and in issue #1807 that each variant is a film with its waiting picture, sound and change into Screen 1; verify both on GitHub

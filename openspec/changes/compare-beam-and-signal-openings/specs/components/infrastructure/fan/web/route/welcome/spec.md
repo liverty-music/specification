@@ -72,7 +72,7 @@ On every visit, an opening whose film is Beam or Signal SHALL first show that fi
 - **WHEN** a guest opens `/welcome?film=warp`
 - **THEN** Warp plays without a tap
 
-### Requirement: The waiting screen says what a tap does
+### Requirement: The waiting picture says what a tap does
 
 When the visitor has not tapped 4 seconds after the waiting picture appeared, the opening SHALL fade in the words "Tap to play", thin and dimmed, below Beam's record or inside Signal's ring, and with them the scroll control. The words SHALL be the same in every language and SHALL go with the tap. The name of the picture for assistive technology SHALL begin with these words and go on in the visitor's language, from the first moment.
 
@@ -318,6 +318,18 @@ An opening film SHALL take the same time on every device: the complete name SHAL
 #### Scenario: Out of sight
 - **WHEN** the visitor scrolls to Screen 1 or Screen 2 and returns to the opening 30 seconds later
 - **THEN** nothing was drawn for the opening in between, and the film continues from the picture it stopped at
+
+### Requirement: No opening film flashes
+
+No opening film and no waiting picture SHALL flash more than 3 times within any 1 second over more than 25% of the opening. A flash is a pair of opposing changes in relative luminance of 10% or more of the maximum where the darker one is below 0.80, as WCAG 2.2 success criterion 2.3.1 defines a general flash.
+
+#### Scenario: Every film stays within the limit
+- **WHEN** each of the six films is measured on a phone-shaped and on a PC-shaped screen, from its start through two repeats of its slow movement, with and without taps on the name
+- **THEN** in every 1-second window at most 25% of the picture flashes more than 3 times
+
+#### Scenario: Every waiting picture stays within the limit
+- **WHEN** the waiting pictures of Beam and Signal are measured on a phone-shaped and on a PC-shaped screen, while they wait and through a tap into the film
+- **THEN** in every 1-second window at most 25% of the picture flashes more than 3 times
 
 ## REMOVED Requirements
 

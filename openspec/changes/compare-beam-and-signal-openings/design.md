@@ -17,7 +17,7 @@ See proposal.md for the motivation. What shapes the approach:
 **Non-Goals:**
 
 - Comparing with Horizon, today's first film.
-- Measuring the sound, the waiting screen or the change into Screen 1 alone. Each variant is a film together with all three; `welcome.sound.played` tells how many heard it.
+- Measuring the sound, the waiting picture or the change into Screen 1 alone. Each variant is a film together with all three; `welcome.sound.played` tells how many heard it.
 - Starting, ending and evaluating the Experiment (Migration Plan).
 - Sounds for the other four films.
 
@@ -186,7 +186,7 @@ No fallback for browsers without `animation-timeline`: no supported one lacks it
 1. specification: catalogue and policy, so that frontend's CI accepts the new events.
 2. frontend: one release. From then on visitors see Beam or Signal and the exposure event is recorded. Rollback: the previous release; a stored assignment is ignored by it. (Done on 2027-01-01.)
 3. cloud-provisioning: the flag and the Experiment as a draft, after PostHog has received the new events. The owner first adds the scopes `feature_flag:write` and `experiment:write` to the management key and later runs the prod `pulumi up`.
-4. frontend: a second release with the waiting screens (decision 11). It must be in production before the Experiment starts: the two releases are different experiences, and an Experiment counts only from its start. Rollback: the previous release.
+4. frontend: a second release with the waiting pictures (decision 11). It must be in production before the Experiment starts: the two releases are different experiences, and an Experiment counts only from its start. Rollback: the previous release.
 5. specification: `welcome.film.selected` moves to "Removed events", and an issue takes over the rest:
    - **Start**, on the day the ads start: state `running` and flag `active: true`, and the owner's `pulumi up`. The flag's `KILL_DATE`, 90 days after its creation by the policy, is renewed then, with the start as the reason.
    - **End**, at 3,200 exposed visitors or 8 weeks after the start, whichever comes first. Results are not acted on earlier.
