@@ -275,7 +275,7 @@ removed when content resolves, and SHALL not introduce layout shift when replace
 - **THEN** the skeleton shows a static placeholder without a shimmer animation
 
 ### Requirement: Data-ready side effects gate on observed data arrival
-Side effects that must only run once a route's data is genuinely present (e.g. the Timetable post-signup/guest celebration and the onboarding-completion latch) SHALL be triggered by observing the arrival of that data, NOT by relying on the router having awaited the fetch before the view attaches. Every arrival of the timetable SHALL count as an arrival, including one served from concert data already fetched earlier in the same session.
+Side effects that must only run once a route's data is genuinely present (e.g. the Timetable guest celebration and the onboarding-completion latch) SHALL be triggered by observing the arrival of that data, NOT by relying on the router having awaited the fetch before the view attaches. Every arrival of the timetable SHALL count as an arrival, including one served from concert data already fetched earlier in the same session.
 
 #### Scenario: Celebration fires only once the timetable is real
 - **WHEN** the Timetable loads data non-blocking and the data arrives after the view has attached
@@ -997,14 +997,6 @@ When the picking screen's stubs reach 3, or no concert is left to offer and at l
 - **WHEN** a fan with 2 concerts in the live lineup tears a ticket
 - **THEN** the festival poster with the 3 concerts is shown with 「共有する」 and 「もっと追加」
 
-### Requirement: The Timetable opens where the fan left it, its prompt card included
-
-When the fan comes back to the Timetable from another screen, what was at the top of its list SHALL be at the top again. A prompt card above the first date counts as part of the list.
-
-#### Scenario: Left at the top under the install card
-- **WHEN** a fan who sees the install card above the first date goes to My Artists and comes back
-- **THEN** the install card is at the top of the Timetable, with the first date below it
-
 ### Requirement: Concerts are listed by date
 
 The Timetable SHALL list the concerts of the artists the fan follows, grouped by date with the earliest first. When the concerts cannot be read on the first load, the fan sees that they could not be loaded and can try again.
@@ -1155,3 +1147,10 @@ When a signed-in fan picks another date and its concerts cannot be read, the Tim
 
 - **WHEN** the error is shown, the installed app returns to the foreground and the concerts are read
 - **THEN** the concerts replace the error
+
+### Requirement: The Timetable opens where the fan left it
+When the fan comes back to the Timetable from another screen, what was at the top of its list SHALL be at the top again.
+
+#### Scenario: Back from My Artists
+- **WHEN** a fan who scrolled down the Timetable goes to My Artists and comes back
+- **THEN** the same date is at the top

@@ -141,12 +141,12 @@ When a guest who pressed the ticket sale notification button on a concert's deta
 
 #### Scenario: Sign-up abandoned
 
-- **WHEN** a guest presses the button, chooses 「Sign Up」, leaves hosted login without signing up, and later signs up from the Timetable's prompt card
+- **WHEN** a guest presses the button, chooses 「Sign Up」, leaves hosted login without signing up, and later signs up from the sign-up quest ticket
 - **THEN** the fan has no journey for that event
 
 #### Scenario: Guest chooses later
 - **WHEN** a guest presses the button and chooses 「あとで」
-- **THEN** no sign-up starts and, after a later sign-up from the Timetable's prompt card, the fan has no journey for that event
+- **THEN** no sign-up starts and, after a later sign-up from the sign-up quest ticket, the fan has no journey for that event
 
 ### Requirement: Tearing a ticket starts tracking it
 

@@ -101,7 +101,7 @@ journey
       Press 🔔 on a concert: 4: Guest, Signed-in fan
       Choose Sign Up in the dialog: 4: Guest, Hosted login
     section 登録して通知を受け取る
-      Sign up from the card or 🔔: 4: Guest, Hosted login
+      Sign up from the quest ticket, the card or 🔔: 4: Guest, Hosted login
       Turn push on: 3: Signed-in fan
     section 近くのライブを探す
       Open the Concerts view: 4: Signed-in fan
@@ -156,7 +156,8 @@ journey
 
 ### タイムテーブルを見る (Timetable)
 
-Source: `route/timetable`, `global/home-area-selector`, `global/celebration-overlay`.
+Source: `route/timetable`, `global/home-area-selector`, `global/celebration-overlay`,
+`global/quest-ticket`, `stories/complete-a-quest`.
 
 - With no home area, the home-area prompt dims the screen except the HOME
   column, which shows empty cards: 「あなたの HOME を選択してね。HOMEで開催されるライブがここに並ぶよ！」.
@@ -166,8 +167,12 @@ Source: `route/timetable`, `global/home-area-selector`, `global/celebration-over
   Onboarding latches as completed on a meaningful arrival (at least one follow).
 - An empty Timetable offers 「アーティストを探す」 (Discovery) and, to a
   signed-in fan only, 「ライブを探す」 (the Concerts view).
-- A guest sees the sign-up card 「新着ライブ通知を受け取ろう！」 [Sign Up] at the top of the list, and no
-  share action.
+- Once onboarding is complete, up to three quest tickets stand among the concert
+  cards, the first on the first date. Each offers one Quest (entity/quest), highest
+  priority first: follow, sign-up, install, push, journey, hype, share-tier-list,
+  share-lineup. A Quest the fan does from its ticket stamps and tears it.
+  「あとで」 puts the ticket away until the next session.
+- The Timetable has no prompt card, and a guest sees no share action.
 
 ### 推しを見せる (My Artists, the tier list)
 
@@ -214,7 +219,7 @@ journey
       Press 🔔: 5: Guest
       Read the dialog and choose Sign Up: 4: Guest
       Back on the same sheet, tracking: 4: Guest, Hosted login
-      Turn push on after closing the sheet: 3: Signed-in fan
+      Turn push on from the sheet or the quest ticket: 3: Signed-in fan
     section Signed-in fan
       Press 🔔: 5: Signed-in fan
       Set Applied, Unpaid, Paid or Lost: 3: Signed-in fan
@@ -226,8 +231,8 @@ journey
   「通知に必要なアカウントは無料ですぐに作成できるよ！」 with 「あとで」 and
   「Sign Up」. 「Sign Up」 starts sign-up that tracks the concert.
 - After that sign-up the Timetable reopens the concert's sheet with no
-  celebration; closing the sheet opens the post-signup dialog on
-  「あとはプッシュ通知をオンにするだけ！」.
+  celebration. Push is then offered by the push line of the sheet and by the push
+  quest ticket on the Timetable.
 - The out-of-range notice offers to widen the hype level for a concert the
   level does not cover (「Sign Up」 for a guest's push offer).
 
@@ -242,17 +247,17 @@ Source: `route/my-artists`, `global/page-help`.
 
 ### 登録して通知を受け取る
 
-Source: `stories/sign-up-or-sign-in`, `global/prompt-card`,
-`global/post-signup-dialog`, `global/notification-prompt`.
+Source: `stories/sign-up-or-sign-in`, `global/quest-ticket`, `global/prompt-card`,
+`global/notification-prompt`.
 
-- Sign-up starts only from a control the fan chooses: the Timetable and My
-  Artists sign-up card, a Concert page, the 🔔 dialog's 「Sign Up」, the out-of-range
-  notice's 「Sign Up」 and Settings. While the card shows, no snack, other
-  card or guide moment offers sign-up.
-- After a sign-up (not from 🔔, not from a Concert page) the post-signup
-  celebration plays: 「ようこそ！もうライブは見逃さない」 /
-  「新着ライブは」「Liverty Music にお任せ！」, then the post-signup dialog asks
-  for push and the home-screen install, one thing per step.
+- Sign-up starts only from a control the fan chooses: the sign-up quest ticket on
+  the Timetable, the sign-up card on My Artists, a Concert page, the 🔔 dialog's
+  「Sign Up」, the out-of-range notice's 「Sign Up」, the follow-limit sheet, the Plan
+  screen and Settings. While the card shows, no snack, other card or guide moment
+  offers sign-up.
+- A sign-up has no celebration or dialog of its own. A fan who signed up from the
+  sign-up quest ticket comes back to the Timetable and sees it stamped and torn.
+  The install and push quest tickets then offer the home-screen install and push.
 - Seen guide moments stay seen, and artists kept off the tier list stay kept
   off, through sign-up and sign-in on the same device.
 
@@ -293,10 +298,9 @@ A guide moment never shows while one marked **blocks moments** is open.
 | Follow snack | Discovery | A follow finds upcoming concerts | No |
 | Home-area prompt | Timetable | No home area | Yes |
 | Light celebration | Timetable | First meaningful arrival in onboarding | Yes |
-| Post-signup celebration | Timetable | After a sign-up, not from 🔔 or a Concert page | Yes |
-| Post-signup dialog | Timetable | After the celebration, or after closing the sheet of a 🔔 sign-up | Yes |
-| Sign-up card | Timetable, My Artists | A guest | No |
-| Install card | Timetable, My Artists | A signed-in fan who is offered installing | No |
+| Quest ticket | Timetable | Onboarding complete, no filter, a Quest to do | Only while a ticket is open |
+| Sign-up card | My Artists | A guest | No |
+| Install card | My Artists | A signed-in fan who is offered installing | No |
 | Hype snack | My Artists, list view | A signed-in fan's hype change with the dots | No |
 | Push offer | Concert sheet, hype snack | Push is off for this browser | No |
 | Out-of-range notice | Concert sheet | The hype level does not cover the concert | No |
@@ -337,7 +341,7 @@ with the fix the specs now hold.
 | Discovery | The Concerts view hid behind an icon-only tile | The swap tile's moment |
 | Concerts view | The area and the period hid behind the action menu | The filter's moment and the label 「エリアと期間を変える」 |
 | Concert sheet | A guest's 🔔 jumped to hosted sign-up with no word of why | The 🔔 sign-up dialog |
-| After a 🔔 sign-up | The fan came back to a confetti celebration and a notification step about new concerts, not the concert asked about | No celebration; the push step after the sheet, 「あとはプッシュ通知をオンにするだけ！」 |
+| After a 🔔 sign-up | The fan came back to a confetti celebration and a notification step about new concerts, not the concert asked about | No celebration or dialog after a sign-up; the sheet's push line and the push quest ticket offer push |
 | Concerts view, Timetable | A guest was asked for an area twice | No Concerts view for a guest |
 | Timetable, My Artists | A home-area sheet asked on arrival with no word of what the home changes | The home-area prompt, on the Timetable's HOME column |
 | First session | Three things were taught before the fan saw any value: the home-area sheet, a moment on the My Artists tab and one on the 🔥 dots | One moment, on the Tier view |

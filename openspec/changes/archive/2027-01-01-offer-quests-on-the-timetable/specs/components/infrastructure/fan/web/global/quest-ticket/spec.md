@@ -6,31 +6,57 @@ The quest ticket is a paper drink-ticket-shaped card that offers one Quest among
 
 ## ADDED Requirements
 
-### Requirement: Tickets sit only in empty lanes
-The Timetable SHALL show a quest ticket only in a lane that holds no concert card, in place of the lane's dash. It SHALL show the Quests that are open, not done and not declined, highest priority first, at most three tickets at once.
+### Requirement: Which tickets the Timetable shows
+The Timetable SHALL show the Quests that are open, not done and not declined, highest priority first, at most three tickets at once. A ticket SHALL take a lane that holds no concert card, in place of the lane's dash, except as "The first view holds a ticket" states.
 
 #### Scenario: Three of five
 - **WHEN** five Quests are open and not done
-- **THEN** the three of highest priority are shown, each in an empty lane
+- **THEN** the three of highest priority are shown
 
 #### Scenario: A lane with a concert
-- **WHEN** a lane holds a concert card
+- **WHEN** a lane of the fifth date holds a concert card
 - **THEN** no ticket is shown in that lane
 
-### Requirement: At most one ticket on a screen
-Tickets SHALL be placed at least 5 dates apart, at random among the empty lanes that allow it. A ticket that finds no such lane SHALL not be shown. Each ticket SHALL keep its date and lane until the session ends, and SHALL move only when its lane is given a concert, to an empty lane at least 5 dates from every other ticket; when none is, it SHALL not be shown.
+### Requirement: The first view holds a ticket
+While there is a ticket to show, the first SHALL stand at the top of a lane of the Timetable's first date, so that it is on the screen when the Timetable opens, before any scroll. It SHALL take an empty lane, at random when there are several. When every lane of that date holds a concert, it SHALL stand above the concerts of the lane that holds the fewest, and no concert SHALL be hidden.
 
-#### Scenario: One per screen
-- **WHEN** the Timetable shows three tickets on a 412 px by 915 px screen
-- **THEN** no scroll position shows two of them
+#### Scenario: The Timetable opens
+- **WHEN** a fan with an open Quest opens the Timetable on a 360×640 screen
+- **THEN** one whole ticket is on the screen without scrolling
+
+#### Scenario: Every lane of the first date holds a concert
+- **WHEN** the first date has two HOME concerts, one NEAR concert and two AWAY concerts
+- **THEN** the first ticket stands above the NEAR concert, and all five concerts are shown
+
+### Requirement: Further tickets stand apart
+Each further ticket SHALL be placed in the earliest date at least 4 dates after the one before that has an empty lane, at random among its empty lanes. One that finds no lane SHALL not be shown. A place SHALL keep its date and lane until the session ends, and SHALL change only when its lane is given a concert, its date is gone, its ticket was declined, or it no longer meets the distance or the first view.
+
+#### Scenario: Spread down the list
+- **WHEN** the Timetable shows three tickets and every date has an empty lane
+- **THEN** the second is 4 dates after the first and the third 4 dates after the second
 
 #### Scenario: Same place after leaving
-- **WHEN** the fan goes to My Artists and back
+- **WHEN** the fan goes to My Artists and back, with the same Quests open
 - **THEN** each ticket is in the same date and lane
 
 #### Scenario: Few dates
-- **WHEN** the Timetable has fewer than 6 dates
-- **THEN** at most one ticket is shown
+- **WHEN** the Timetable has fewer than 5 dates
+- **THEN** one ticket is shown, in the first date
+
+### Requirement: Tickets stand in priority order
+Each time the Timetable opens, its tickets SHALL stand from top to bottom in the priority order of their Quests, whatever places they had before. While the Timetable stays open, a ticket SHALL NOT change places with another.
+
+#### Scenario: Sign-up stands above hype
+- **WHEN** a guest opens the Timetable with sign-up, hype and share-tier-list open
+- **THEN** the sign-up ticket is first, hype second and share-tier-list third
+
+#### Scenario: A Quest of higher priority opens later
+- **WHEN** the hype and share-tier-list tickets were shown, install becomes open, and the fan opens the Timetable again in the same session
+- **THEN** install is first, hype second and share-tier-list third
+
+#### Scenario: After a completed Quest
+- **WHEN** the follow ticket was torn, share-tier-list took its place above sign-up and hype, and the fan leaves the Timetable and returns
+- **THEN** sign-up is first, hype second and share-tier-list third
 
 ### Requirement: An empty Timetable shows the tickets in one row
 When the Timetable has no concert to show, up to three quest tickets SHALL stand in one row of the three lanes under the empty-state text and its links.
@@ -62,11 +88,11 @@ A small ticket SHALL show the Quest's drawing, its hook set to the ticket's full
 - **THEN** it reads 「新着ライブは」「プッシュ通知で」 and is named 「チケット: 新着ライブは プッシュ通知で」
 
 ### Requirement: A ticket flutters in
-A ticket that comes into view for the first time in a visit SHALL flutter down into its lane from back to front within 1.4 s, after the date's concert cards have been dealt, and a band of light SHALL cross it once. Its foil seal SHALL shift as the list scrolls.
+A ticket that comes into view for the first time in a visit SHALL start, as soon as its edge shows, to flutter down into its lane from back to front within 1.4 s, so that a fan who is scrolling sees it arrive, and a band of light SHALL cross it once. Its foil seal SHALL shift as the list scrolls.
 
 #### Scenario: Scrolling to a ticket
 - **WHEN** a date with a ticket scrolls into view
-- **THEN** its concert cards are dealt first and the ticket flutters in after them
+- **THEN** the ticket starts to flutter in while only its edge is in view
 
 ### Requirement: Opening a ticket
 Pressing a ticket SHALL lift it out of its lane, flip it and open it large in the middle of the screen over a dimmed Timetable, within 0.9 s. The open ticket SHALL show the drawing, hook, text, action button, 「あとで」 and stub, and SHALL tilt and shift its foil under the fan's finger.
@@ -154,14 +180,14 @@ A Quest done without the fan having opened its ticket in this session SHALL simp
 - **THEN** the Timetable shows no install ticket and plays no stamp
 
 ### Requirement: The next ticket takes the freed place
-After the stamp and tear, the next open Quest in priority order, neither shown nor declined, SHALL flutter into the empty lane nearest the freed one, other than it, that is at least 5 dates from every other ticket, or else into the freed lane. When no Quest is left, a snack SHALL say 「これで全部です。新しいチケットはもう出ません。」, or, if some were declined, 「「あとで」にしたチケットは、開き直すと戻ります。」
+After the stamp and tear, the next open Quest in priority order, neither shown nor declined, SHALL flutter into the empty lane nearest the freed one, other than it, that is at least 4 dates from every other ticket, or else into the freed lane. After the first ticket it SHALL stay on the first date. When no Quest is left, a snack SHALL say 「これで全部です。新しいチケットはもう出ません。」, or, if some were declined, 「「あとで」にしたチケットは、開き直すと戻ります。」
 
 #### Scenario: Next in line
 - **WHEN** the follow ticket is torn and journey is next in priority
-- **THEN** the journey ticket flutters in, at least 5 dates from every other ticket
+- **THEN** the journey ticket flutters in, at least 4 dates from every other ticket
 
 ### Requirement: Paper sounds and vibration
-Opening, declining, stamping, tearing and a new ticket's entrance SHALL each play a paper sound, and vibrate on devices that can, following the app's sound mute setting. Sound and vibration SHALL be given only where the browser allows them; after a reload with no press on the page since, the motion plays without them.
+Opening, declining, stamping, tearing and a new ticket's entrance SHALL each play a paper sound unless sound is muted in the app. Each but the entrance SHALL also vibrate on devices that can, muted or not. Sound and vibration SHALL be given only where the browser allows them; after a reload with no press on the page since, the motion plays without them.
 
 #### Scenario: Stamp and tear
 - **WHEN** a ticket is completed after the fan came back inside the app, with sound not muted
@@ -215,7 +241,7 @@ The hook, text and button of each ticket, and the message after it is done, SHAL
 - **THEN** its hook reads 「2027年の参戦予定は？」
 
 ### Requirement: Quest tickets are reported
-The fan app SHALL send one usage analytics event the first time a ticket is shown in a session, one each time it is opened, one when it is declined, and one when a Quest the fan opened from a ticket is done, each naming the Quest's kind. The events SHALL obey the analytics opt-out.
+The fan app SHALL send one usage analytics event the first time a ticket is shown in a session, one each time it is opened, one when it is declined, and one when the ticket of a done Quest the fan opened is stamped, each naming the Quest's kind. The events SHALL obey the analytics opt-out.
 
 #### Scenario: Declined ticket
 - **WHEN** a fan sees the install ticket, opens it and presses 「あとで」
