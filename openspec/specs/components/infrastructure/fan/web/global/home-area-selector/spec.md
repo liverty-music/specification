@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Provides the shared control that lets a user select and see their home area preference, used consistently in both onboarding and settings.
+Provides the shared control in which a fan or guest chooses an area. The Timetable's home-area prompt and Settings save the choice as the home area; Discovery's Concerts view uses it as the area of that view and leaves the home area as it is.
 
 ## Requirements
 
@@ -101,11 +101,11 @@ Wherever the fan app asks for an area (the home-area prompt, Settings and the Co
 
 ### Requirement: The home area is called HOMEエリア
 
-Every screen of the fan app SHALL call the home area `HOMEエリア` in Japanese. The choices SHALL be titled `HOMEエリアを選択` and say, in the app's friend voice, what the area is for.
+Every screen of the fan app SHALL call the home area `HOMEエリア` in Japanese. Where Settings offers the choices, they SHALL be titled `HOMEエリアを選択` and say, in the app's friend voice, what the area is for. The Concerts view's choices do not set the home area and have their own words (Discovery's "The area choices of the Concerts view say that the home area stays").
 
 #### Scenario: The words over the choices
 
-- **WHEN** the area choices are shown in Japanese
+- **WHEN** the area choices are shown in Settings in Japanese
 - **THEN** the title reads `HOMEエリアを選択` and the line under it reads `住んでるエリアを教えてね！近くのライブを HOME に並べるよ`
 
 #### Scenario: One name for the home area

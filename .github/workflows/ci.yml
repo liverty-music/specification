@@ -67,10 +67,6 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     env:
-      # The id of the `liverty-music-ci-reader` App, only so that a step `if`
-      # can tell whether the secret is set (the `secrets` context is not
-      # available there). It is not a secret; the private key is.
-      CI_READER_APP_ID: ${{ secrets.CI_READER_APP_ID }}
       OPENSPEC_TELEMETRY: "0"
       DO_NOT_TRACK: "1"
     steps:
@@ -194,18 +190,14 @@ jobs:
 
       # Archive happens after the implementation PRs merge, so their main
       # branches must carry an @spec-annotated test for every ADDED/MODIFIED
-      # scenario (or an @spec-manual exemption in the change). The repos are
-      # public, so an anonymous shallow clone works today. With the
-      # `liverty-music-ci-reader` App configured (the CI_READER_APP_ID and
-      # CI_READER_APP_PRIVATE_KEY secrets), the clone authenticates with a
-      # one-hour token that can only read the contents of the three
-      # repositories, so it keeps working when one of them turns private
-      # (cloud-provisioning docs/runbooks/repository-visibility.md and
-      # ci-reader-app.md). A key that is set but wrong fails the mint step
-      # instead of falling back to the anonymous clone.
+      # scenario (or an @spec-manual exemption in the change).
+      # cloud-provisioning is private, so the clone needs a token: a one-hour
+      # one of the `liverty-music-ci-reader` App, which can only read the
+      # contents of the three repositories (cloud-provisioning
+      # docs/runbooks/ci-reader-app.md).
       - name: Mint a read-only token for the implementing repositories
         id: reader-token
-        if: steps.archived.outputs.names != '' && env.CI_READER_APP_ID != ''
+        if: steps.archived.outputs.names != ''
         uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3
         with:
           app-id: ${{ secrets.CI_READER_APP_ID }}
@@ -224,12 +216,10 @@ jobs:
         env:
           TOKEN: ${{ steps.reader-token.outputs.token }}
         run: |
-          if [ -n "${TOKEN}" ]; then
-            export GIT_CONFIG_COUNT=1
-            export GIT_CONFIG_KEY_0=http.https://github.com/.extraheader
-            GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "${TOKEN}" | base64 -w0)"
-            export GIT_CONFIG_VALUE_0
-          fi
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0=http.https://github.com/.extraheader
+          GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "${TOKEN}" | base64 -w0)"
+          export GIT_CONFIG_VALUE_0
           for r in backend frontend cloud-provisioning; do
             git clone --quiet --depth 1 "https://github.com/liverty-music/${r}.git" "${RUNNER_TEMP}/repos/${r}"
           done
