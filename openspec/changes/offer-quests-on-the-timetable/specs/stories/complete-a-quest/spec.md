@@ -22,7 +22,7 @@ A fan who does a Quest from its quest ticket SHALL see that ticket stamped and t
 
 #### Scenario: Guest changes a hype level from the ticket
 - **WHEN** a guest who follows 5 artists opens the hype ticket, presses 「Hype を決める」, moves an artist to Away and returns to the Timetable
-- **THEN** the hype ticket is stamped and torn, the next ticket flutters in, and no hype ticket is shown after the app is opened again
+- **THEN** the hype ticket is stamped and torn, and no hype ticket is shown after the app is opened again
 
 #### Scenario: Signed-in fan turns push on from the ticket
 - **WHEN** a signed-in fan opens the push ticket, presses 「通知をオンにする」 and allows

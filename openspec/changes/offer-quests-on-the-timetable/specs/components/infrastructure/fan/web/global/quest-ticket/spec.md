@@ -18,7 +18,7 @@ The Timetable SHALL show a quest ticket only in a lane that holds no concert car
 - **THEN** no ticket is shown in that lane
 
 ### Requirement: At most one ticket on a screen
-Tickets SHALL be placed at least 5 dates apart, at random among the empty lanes that allow it. A ticket that finds no such lane SHALL not be shown. Each ticket SHALL keep its date and lane until the session ends, and SHALL move only when its lane is given a concert, to an empty lane at least 5 dates from every other ticket; when none is, it SHALL not be shown.
+Tickets SHALL be placed at least 7 dates apart, at random among the empty lanes that allow it. A ticket that finds no such lane SHALL not be shown. Each ticket SHALL keep its date and lane until the session ends, and SHALL move only when its lane is given a concert, to an empty lane at least 7 dates from every other ticket; when none is, it SHALL not be shown.
 
 #### Scenario: One per screen
 - **WHEN** the Timetable shows three tickets on a 412 px by 915 px screen
@@ -29,7 +29,7 @@ Tickets SHALL be placed at least 5 dates apart, at random among the empty lanes 
 - **THEN** each ticket is in the same date and lane
 
 #### Scenario: Few dates
-- **WHEN** the Timetable has fewer than 6 dates
+- **WHEN** the Timetable has fewer than 8 dates
 - **THEN** at most one ticket is shown
 
 ### Requirement: An empty Timetable shows the tickets in one row
@@ -154,11 +154,11 @@ A Quest done without the fan having opened its ticket in this session SHALL simp
 - **THEN** the Timetable shows no install ticket and plays no stamp
 
 ### Requirement: The next ticket takes the freed place
-After the stamp and tear, the next open Quest in priority order, neither shown nor declined, SHALL flutter into the empty lane nearest the freed one, other than it, that is at least 5 dates from every other ticket, or else into the freed lane. When no Quest is left, a snack SHALL say 「これで全部です。新しいチケットはもう出ません。」, or, if some were declined, 「「あとで」にしたチケットは、開き直すと戻ります。」
+After the stamp and tear, the next open Quest in priority order, neither shown nor declined, SHALL flutter into the empty lane nearest the freed one, other than it, that is at least 7 dates from every other ticket, or else into the freed lane. When no Quest is left, a snack SHALL say 「これで全部です。新しいチケットはもう出ません。」, or, if some were declined, 「「あとで」にしたチケットは、開き直すと戻ります。」
 
 #### Scenario: Next in line
 - **WHEN** the follow ticket is torn and journey is next in priority
-- **THEN** the journey ticket flutters in, at least 5 dates from every other ticket
+- **THEN** the journey ticket flutters in, at least 7 dates from every other ticket
 
 ### Requirement: Paper sounds and vibration
 Opening, declining, stamping, tearing and a new ticket's entrance SHALL each play a paper sound, and vibrate on devices that can, following the app's sound mute setting. Sound and vibration SHALL be given only where the browser allows them; after a reload with no press on the page since, the motion plays without them.
