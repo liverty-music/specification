@@ -36,7 +36,7 @@ While the fan stays on Discovery, the Concerts view SHALL show again, without re
 
 ### Requirement: Coming back to Discovery shows the bubbles at once
 
-Coming back to Discovery SHALL show the artists the fan saw there, without those followed since, and without waiting for the network. They are kept while the app stays open, and within 15 minutes are not replaced as a whole. When the app opens on Discovery, loading starts at once, choosing from the follows kept on the device.
+Coming back to Discovery SHALL show the artists the fan saw there, without those followed since, and without waiting for the network. They are kept while the app stays open, and within 15 minutes are not replaced as a whole. When the app opens on Discovery, loading starts at once, from the follows kept on the device when there are any.
 
 #### Scenario: Re-entry paints cached artists instantly
 

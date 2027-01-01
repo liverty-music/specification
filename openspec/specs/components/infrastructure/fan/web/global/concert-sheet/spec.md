@@ -381,6 +381,11 @@ The concert sheet SHALL display the artist's hero image as a hero section above 
 - **WHEN** the detail sheet opens for any artist
 - **THEN** no request for the artist's image goes to the image catalog's host
 
+#### Scenario: Opened from the Concerts view
+
+- **WHEN** the fan opens a discovered concert, of an artist with a hero, from the Concerts view
+- **THEN** the sheet shows the hero
+
 ### Requirement: The concert sheet's hero is fetched at the width the screen needs
 The hero SHALL offer every width of the artist's hero and SHALL state that it is shown at the full width of the screen, so that the browser fetches the narrowest width that is at least as wide as the hero in device pixels (the screen's width times its pixel density), or the widest width when none is.
 

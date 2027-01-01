@@ -16,7 +16,7 @@
 
 ### Requirement: Discovery's country comes from the device's time zone
 
-The country whose upcoming concerts Discovery favours, for a fan who follows no artist and on reset, SHALL be that of the device's time zone, taken without asking. A time zone that names no covered country gives the worldwide list.
+The country whose upcoming concerts Discovery favours, on reset, for a fan who follows no artist and to top up a field short of artists, SHALL be that of the device's time zone, taken without asking. A time zone that names no covered country gives the worldwide list.
 
 #### Scenario: Known timezone maps to a country
 
