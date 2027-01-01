@@ -50,9 +50,9 @@ Each access log entry of a request that came through the load balancer SHALL hol
 
 ### Requirement: A request through the load balancer without a client address is logged
 
-When a request that came through the load balancer holds no IP address in `X-Client-Address`, the API SHALL log an error, because all such callers then share one limit.
+When an API counts a caller by client address and the request came through the load balancer without an IP address in `X-Client-Address`, the API SHALL log an error, because all such callers then share one limit.
 
 #### Scenario: Header missing behind the load balancer
 
-- **WHEN** a request that came through the load balancer holds no IP address in `X-Client-Address`
+- **WHEN** a call without a sign-in that came through the load balancer holds no IP address in `X-Client-Address`
 - **THEN** the API logs an error

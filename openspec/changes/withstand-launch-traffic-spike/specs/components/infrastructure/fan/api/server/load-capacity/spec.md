@@ -54,7 +54,7 @@ A load test of production SHALL start every night at 04:05 in Japan with 3 guest
 
 ### Requirement: A load test of production passes only within its limits
 
-A load test of production SHALL pass only when under 1% of the guest calls and of the first visits failed, 95% of guest calls were answered within 1,000 ms and of first visits within 500 ms, no request was refused by a client's limit, and every call and visit was started. A run started by hand MAY set another time for guest calls.
+A load test of production SHALL pass only when under 1% of the requests of each kind failed, 95% of guest calls were answered within 1,000 ms and 95% of the requests of first visits within 500 ms, no request was refused by a client's limit, and every call and visit was started. A run started by hand MAY set another time for guest calls.
 
 #### Scenario: Within the limits
 
