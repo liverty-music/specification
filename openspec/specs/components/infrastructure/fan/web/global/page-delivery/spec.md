@@ -140,6 +140,14 @@ A release SHALL replace no web server in production before the built files of al
 - **WHEN** a release is published and one of its built files has the name of a file published before, with other content
 - **THEN** the release does not roll out and names the file
 
+### Requirement: A release replaces the fan app's web servers once
+
+A release SHALL give the fan app's web servers their new version and the new `/config.json` in one step, so that no web server starts with the version of one release and the configuration of another, and the servers are replaced once. The same SHALL hold for the web server of the preview address.
+
+#### Scenario: A release changes the version that the configuration states
+- **WHEN** a release is published, and `/config.json` states its version
+- **THEN** every web server that starts for it has the release's version and its `/config.json`, and the release replaces each server once
+
 ### Requirement: The running app reloads once for a screen it cannot load
 
 When the file of a screen the fan opens in the running app cannot be loaded and the device is online, the app SHALL reload itself, at most once in 1 minute. When it may not reload again, the app SHALL keep the screen that is shown. A file fetched ahead that cannot be loaded SHALL NOT make the app reload.
