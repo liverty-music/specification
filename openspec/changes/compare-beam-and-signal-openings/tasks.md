@@ -43,7 +43,7 @@
 
 ## 8. frontend: the way through the screens
 
-- [ ] 8.1 Put the opening and Screen 1 into one sticky layer with snap points, `inert` and the fade (decision 10), and remove `setScrolled`; verify tests for "First sight of Welcome", "Reaching Screen 1", "A phone on its side", "Reduced motion fades" and "Reduced motion jumps", and that the demo still starts when it is scrolled into view
+- [ ] 8.1 Put the opening and Screen 1 into one sticky layer with snap points, `inert` and the fade (decision 10), and remove `setScrolled`; verify tests for "First sight of Welcome", "Reaching Screen 1", "Out of sight", "Scrolling away", "A phone on its side", "Reduced motion fades" and "Reduced motion jumps", and that the demo still starts when it is scrolled into view
 - [ ] 8.2 Add the changes of Beam, of Signal and of Screen 1 into the demo; verify browser tests for "Through the letters of Beam", "Signal's line", "Back again" and "Demo begins on scroll entry" at 412×860 and 1280×720, with pictures of the steps in the PR
 - [ ] 8.3 Hold the page while the visitor's film plays (decision 9); verify tests for every scenario of "The page holds still while the visitor's film plays"; "A tap while the page still scrolls" fails without the return to the start
 - [ ] 8.4 Extend the E2E test of the opening: under the production Content-Security-Policy, tap, film with sound, name, scroll control, Screen 1, demo, for both films; verify it passes in Chromium and WebKit against the built app

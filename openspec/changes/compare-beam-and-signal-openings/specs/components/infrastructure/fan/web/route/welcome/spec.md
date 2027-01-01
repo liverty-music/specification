@@ -186,7 +186,7 @@ When the content of Screen 1 is taller than the viewport, the visitor SHALL be a
 
 ### Requirement: The sound keeps to the picture
 
-While the sound is on, it SHALL be heard within 0.1 seconds of the movement it belongs to, allowing for the output delay the browser reports. It SHALL stop whenever the picture stands still (paused, outside the viewport, in the background, or taken away by the browser) and SHALL go on from the same moment with the picture. The slow movement of the finished name SHALL be silent. A tap on the finished name that makes the bleed burst SHALL play the film's short tap sound.
+While the sound is on, it SHALL be heard within 0.1 seconds of the movement it belongs to, allowing for the output delay the browser reports. It SHALL stop whenever the picture stands still (paused, behind Screen 1 or Screen 2, in the background, or taken away by the browser) and SHALL go on from the same moment with the picture. The slow movement of the finished name SHALL be silent. A tap on the finished name that makes the bleed burst SHALL play the film's short tap sound.
 
 #### Scenario: Pause and continue with sound
 - **WHEN** the visitor pauses the film 1 second after its start with the sound on, and continues 10 seconds later
@@ -342,6 +342,18 @@ When preview data is available, the landing page SHALL present a single guided p
 - **THEN** the system SHALL play a sequential transition — the notification is dismissed, and only after it has fully left does the timetable appear — so the two views never overlap
 - **WHEN** reduced motion is preferred
 - **THEN** the system SHALL present the timetable directly without transition motion
+
+### Requirement: The opening film keeps time and rests out of sight
+
+An opening film SHALL take the same time on every device: the complete name SHALL stand within 4 seconds of the start and stay, with a slow movement that repeats. On a device that draws late, the picture SHALL lose resolution instead of slowing down. The film SHALL stand still while Screen 1 or Screen 2 has taken the place of the opening or the page is in the background, and SHALL continue from the same picture when it is seen again.
+
+#### Scenario: A slow device
+- **WHEN** a device needs 30 milliseconds to draw a picture at full resolution on a 60 Hz display
+- **THEN** the picture's resolution is lowered, and LIVERTY MUSIC still stands complete within 4 seconds
+
+#### Scenario: Out of sight
+- **WHEN** the visitor scrolls to Screen 1 or Screen 2 and returns to the opening 30 seconds later
+- **THEN** nothing was drawn for the opening in between, and the film continues from the picture it stopped at
 
 ## REMOVED Requirements
 

@@ -149,7 +149,7 @@ Until now Screen 1 slid over a fixed picture that dimmed. Now the opening and Sc
 - **Signal, "one line":** the picture shrinks to a line of light, which opens as Screen 1.
 - **Everything else fades:** the other four films, a still picture and the name as text. This is the default, and the two others replace it.
 - **No code runs per scroll step.** `setScrolled` of the player and its shader value go; CSS is the only home of the changes.
-- **Screens that are not in view are `inert`**, because all three are in the viewport for the browser. What counts as seen (`welcome.hero.viewed`, the start of the demo) follows the snap points.
+- **Screens that are not in view are `inert`**, because all three are in the viewport for the browser. What counts as seen follows the snap points: `welcome.hero.viewed`, the start of the demo, and the rest of the film and its sound once Screen 1 has taken the opening's place.
 - **A low screen:** Screen 1 scrolls inside its layer when its content is taller than the viewport, so its buttons stay within reach.
 
 No fallback for browsers without `animation-timeline`: no supported one lacks it. Alternative: the View Transitions API. It plays a change once at its own pace; here the visitor's finger sets the pace and can turn back.
