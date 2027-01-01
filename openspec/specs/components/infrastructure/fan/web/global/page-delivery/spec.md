@@ -146,7 +146,7 @@ When the version that the fan app's web servers run changes, each server SHALL b
 
 #### Scenario: A release reaches the production address
 - **WHEN** a release is published, or a held release is promoted
-- **THEN** each web server of the production address is replaced once, and every server started for it has the release's version and the `/config.json` that states it
+- **THEN** each web server of the production address, and the one of the preview address if it ran another version, is replaced once, and every server started for it has the release's version and the `/config.json` that states it
 
 #### Scenario: A held release reaches the preview address
 - **WHEN** a release is held
