@@ -19,20 +19,24 @@ import "liverty_music/entity/v1/follow.proto";
 service FollowService {
   // Follow establishes a follow relationship between the current user and an artist.
   // This personalization allows the system to notify users about concerts.
+  // Following an artist the caller already follows succeeds and changes nothing.
   //
   // Possible errors:
-  // - NOT_FOUND: The specified artist ID does not exist.
   // - FAILED_PRECONDITION: The caller already follows as many artists as the
   //   follow limit of their FollowPlan's tier allows.
   // - RESOURCE_EXHAUSTED: The caller has newly followed 50 artists today (JST),
   //   counting artists unfollowed again.
-  // - INTERNAL: An error occurred while persisting the relationship.
+  // - UNAVAILABLE: The follow could not be stored now. The call can be retried.
+  // - INTERNAL: The specified artist ID does not exist, or an error occurred
+  //   while persisting the relationship.
   rpc Follow(FollowRequest) returns (FollowResponse);
 
-  // Unfollow removes an existing follow relationship.
+  // Unfollow removes an existing follow relationship. Unfollowing an artist the
+  // caller does not follow succeeds and changes nothing.
   //
   // Possible errors:
-  // - NOT_FOUND: The user was not following the specified artist.
+  // - UNAVAILABLE: The follow could not be removed now. The call can be retried.
+  // - INTERNAL: An error occurred while removing the relationship.
   rpc Unfollow(UnfollowRequest) returns (UnfollowResponse);
 
   // List retrieves the caller's Follows: every artist the authenticated user

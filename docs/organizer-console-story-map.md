@@ -198,9 +198,9 @@ journey
 - A published date's venue and date cannot change. To move it, cancel the date
   and add a new one.
 - The start time cannot change once tickets for that date are on sale.
-- 中止 cannot be undone; fans are told once. A draft date that is cancelled is
-  removed from the concert; when fans already see it, they keep seeing what they
-  see now.
+- 中止 cannot be undone. Fans who bought a ticket or wait for a lottery result
+  are told once; followers are not. A draft date that is cancelled is removed
+  from the concert; when fans already see it, they keep seeing what they see now.
 
 ### Sell by lottery or first come (guide chapter `sell`)
 
