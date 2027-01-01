@@ -23,7 +23,7 @@
 - [x] 3.10 Remove the post-signup dialog, the post-signup celebration path, the Timetable prompt card and their texts, tests and flags; keep the My Artists prompt card and the first-launch confetti; verify `grep` finds no `postSignup` outside migration notes
 - [x] 3.11 Add the `stories/complete-a-quest` E2E test and update the E2E tests that used the removed surfaces; verify the functional project passes
 - [x] 3.12 Add `@spec` annotations for every added or modified scenario of this change and verify the scenario coverage script reports none missing
-- [ ] 3.13 After checking for held pre-releases, publish a `fan-web` pre-release to `preview.liverty-music.app`; verify there with a Chrome performance trace (4× CPU) that the Timetable's first paint of dates is no slower than on production and that scrolling past the tickets drops no frames
+- [x] 3.13 After checking for held pre-releases, publish a `fan-web` pre-release to `preview.liverty-music.app`; verify there with a Chrome performance trace (4× CPU) that the Timetable's first paint of dates is no slower than on production and that scrolling past the tickets drops no frames
 - [x] 3.14 Ask the owner to check the preview on the Android device (motion, sound, vibration, legibility, sign-up, install, push) and approve
 - [x] 3.15 Promote to production and verify on `https://liverty-music.app` that tickets appear and complete, with read-only checks and the `quest.ticket.shown` event arriving in PostHog
 
