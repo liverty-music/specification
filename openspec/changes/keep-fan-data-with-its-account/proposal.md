@@ -21,7 +21,7 @@ After the public launch a browser will be used by more than one person, in more 
 ### Modified Capabilities
 
 - `stories/maintain-authenticated-session`: one way to end a session, in every tab
-- `stories/merge-guest-data-on-signup`: the merge starts when the account is first loaded; two tabs keep all guest follows
+- `stories/merge-guest-data-on-signup`: the merge starts when the account is first loaded; two tabs keep all guest follows; an account that cannot be loaded costs a guest nothing
 - `components/infrastructure/fan/web/global/app-shell`: push ends with the session and is recovered only for a fan who did not turn it off
 - `components/infrastructure/fan/web/route/settings`: notifications turned off stay off; a consent choice holds in every tab
 

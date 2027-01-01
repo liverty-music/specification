@@ -1,29 +1,46 @@
-## ADDED Requirements
+## MODIFIED Requirements
 
-### Requirement: The merge starts when the account is first loaded
+### Requirement: Guest data is removed after a merge and at sign-out, never on Welcome
 
-The guest's follows SHALL be merged when the User is first loaded after the sign-in, whichever part of the app loaded it, so a failed load right after hosted login only delays the merge. The guest's home area and display name SHALL be kept until then.
+The app SHALL remove a guest's follows, home area and display name from the device once they are
+merged into an account, and whatever is left of them at sign-out, or when another account signs in over a lapsed session. At a sign-out of a fan whose User was never loaded, the follows SHALL stay. Opening Welcome, tapping [Get Started] and starting
+sign-up or sign-in SHALL NOT remove any guest data: the guest who signs in from
+Welcome keeps their follows, which are merged into the account.
 
-#### Scenario: Account loaded at the second try
+#### Scenario: Cleanup after successful migration
 
-- **WHEN** a guest with 5 follows signs up, loading the User fails right after hosted login and works a minute later
-- **THEN** the 5 follows are merged then, without a new start of the app
+- **WHEN** a guest's follows, home area and display name have been merged into an account
+- **THEN** the device holds none of the merged follows, the home area and the display name
+- **AND** the language last applied on the device is kept
 
-#### Scenario: Loaded again later
+#### Scenario: Cleanup on sign-out
 
-- **WHEN** the User is read again later in the session
-- **THEN** no second merge starts
+- **WHEN** the user signs out
+- **THEN** the device holds no guest follows, no guest home area and no guest display name
 
-### Requirement: Tabs of one guest keep each other's follows
+#### Scenario: Account switch over a lapsed session drops the guest data
 
-A change of a guest's follows in one tab SHALL keep the follows and hype levels saved by other tabs since that tab was opened, and every open tab SHALL show them.
+- **WHEN** the device holds guest follows, a guest home area and a guest display name, and an account signs in over the lapsed session of another account
+- **THEN** all three are removed, and none reaches the account that signed in
 
-#### Scenario: Two tabs follow
+#### Scenario: Home area left by a failed sign-in is gone after sign-out
 
-- **WHEN** a guest opens the app in two tabs, follows artist A in the first and artist B in the second
-- **THEN** both follows are saved and both tabs show them
+- **WHEN** a guest with a home area signs in, their account cannot be loaded, and
+  they sign out
+- **THEN** the next visitor on this device has no home area
 
-#### Scenario: Merged in the meantime
+#### Scenario: Get Started keeps the guest data
 
-- **WHEN** a guest signs up in one tab, the follows are merged, and an older tab is still open
-- **THEN** the older tab does not save the merged follows as a guest's again
+- **WHEN** a guest who follows artists, chose a home area and set a display name opens Welcome and taps [Get Started]
+- **THEN** their follows, hype levels, home area and display name are still stored
+
+#### Scenario: Log In on Welcome keeps the guest data for the merge
+
+- **WHEN** a guest who follows artists, chose a home area and set a display name taps [Log In] on Welcome
+- **THEN** their follows, hype levels, home area and display name are still stored when hosted login opens
+
+#### Scenario: Sign-out from an account that cannot be created
+
+- **WHEN** a guest with 5 follows signs up, creating the User fails with AlreadyExists, and the fan signs out and signs in with their other account
+- **THEN** the 5 follows are merged into that account
+

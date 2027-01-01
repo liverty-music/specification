@@ -10,8 +10,8 @@ Each code task lands its tests, one per scenario of the specs it names, marked w
 
 ## 3. frontend: end of a session (stories/maintain-authenticated-session)
 
-- [ ] 3.1 `endSession` for all five ends, with every store of design decision 1 subscribed before the session is restored. Verify with one test per scenario and with a test that lists every key and database the app writes and fails for one that is neither cleared nor named as staying.
-- [ ] 3.2 The other tabs (decision 2). Verify "Sign-out in another tab" with Playwright in two pages of one browser context.
+- [ ] 3.1 `endSession` for all five ends, keeping the new session at an account switch, with every store of design decision 1 subscribed before the session is restored. Verify with one test per scenario and with a test that lists every key and database the app writes and fails for one that is neither cleared nor named as staying.
+- [ ] 3.2 The other tabs (decision 2). Verify "Sign-out in another tab" and "Another account in another tab" with Playwright in two pages of one browser context.
 
 ## 4. frontend: push (components/infrastructure/fan/web/global/app-shell, components/infrastructure/fan/web/route/settings)
 

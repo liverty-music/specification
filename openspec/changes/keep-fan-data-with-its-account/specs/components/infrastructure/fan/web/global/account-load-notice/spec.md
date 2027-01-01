@@ -25,7 +25,7 @@ While a fan is signed in and the app could neither read nor create their User, t
 
 ### Requirement: An account that cannot be created leads to support
 
-When creating the User fails with AlreadyExists or FailedPrecondition, trying again cannot help. The notice SHALL then say that the account cannot be used, and offer to sign out and to write to support instead of trying again.
+When creating the User fails with AlreadyExists or FailedPrecondition, trying again cannot help. The notice SHALL then say that the account cannot be used, and offer to sign out and to write to support instead of trying again. Signing out from there SHALL keep the follows saved as a guest.
 
 #### Scenario: Address of another account
 

@@ -2,7 +2,7 @@
 
 ### Requirement: Every end of a session clears the same data on the device
 
-A session SHALL end in the same way for a sign-out, a forced logout, a session rejected while the app starts, a sign-in with another account and a deleted account. The app SHALL clear the fan's tickets and personal details, follows, filters, notification history, unfinished checkouts and verifications, and the analytics identity. The language, the kept referral code and what a guest may see offline SHALL stay.
+A session SHALL end in the same way for a sign-out, a forced logout, a session rejected while the app starts, a sign-in with another account and a deleted account. The app SHALL clear the fan's tickets and personal details, follows, filters, notification history, unfinished checkouts and verifications, and the analytics identity. The language, the kept referral code, what a guest may see offline and a guest's follows that were never merged SHALL stay as their own requirements say.
 
 #### Scenario: Session rejected while the app starts
 
@@ -26,9 +26,14 @@ A session SHALL end in the same way for a sign-out, a forced logout, a session r
 
 ### Requirement: A session that ends in one tab ends in every tab
 
-When a session ends in one tab, every other tab of the app in that browser SHALL clear the same data, save nothing of the fan any more, and show the app as for a guest.
+When a session ends in one tab, every other tab of the app in that browser SHALL clear the same data, save nothing of the fan any more, and show the app as for a guest, or for the account that signed in instead. A renewal of the same account's session SHALL NOT count as an end.
 
 #### Scenario: Sign-out in another tab
 
 - **WHEN** a fan has the Tickets screen open in two tabs and signs out in one
 - **THEN** the other tab shows no ticket any more, and the tickets are not saved on the device again
+
+#### Scenario: Another account in another tab
+
+- **WHEN** two tabs hold the lapsed session of fan A, with A's tickets on the screen, and fan B signs in in one of them
+- **THEN** B stays signed in, and the other tab shows nothing of A and continues as B
