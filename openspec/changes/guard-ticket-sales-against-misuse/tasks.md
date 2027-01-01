@@ -10,8 +10,8 @@ Each code task lands its tests, one per scenario of the specs it names, marked w
 
 ## 3. backend: events on sale (components/entity/event/is-event-on-sale)
 
-- [ ] 3.1 `IsEventOnSale`, used by the six usecases that take new money or show sales (design decision 3). Verify with one test per scenario, and that a Scanner still admits a Ticket of a deactivated Organizer's Event.
-- [ ] 3.2 The lottery and resale draws with the new lost reason, its migration and its Notification text in Japanese and English. Verify with one test per scenario.
+- [ ] 3.1 `IsEventOnSale`, used by the six usecases that take new money or show sales and by `LotteryEntry.Create` (design decisions 3 and 4). Verify with one test per scenario, and that a Scanner still admits a Ticket of a deactivated Organizer's Event.
+- [ ] 3.2 The lottery and resale draws with the new lost reason, its migration, and its email and Notification text in Japanese and English. Verify with one test per scenario.
 - [ ] 3.3 `ReleaseDueSettlements` withholds. Verify with one test per scenario.
 
 ## 4. backend: Series (components/entity/series, components/usecase/concert/list-by-place, components/entity/concert/search)

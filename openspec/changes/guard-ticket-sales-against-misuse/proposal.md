@@ -23,8 +23,10 @@ Ticket sales are not open yet, so their rules can still change without hurting a
 - `components/entity/checkout/get-or-create-held`: the limit on holds that end without a purchase
 - `components/usecase/checkout/start`, `components/usecase/order/place`, `components/usecase/lottery-entry/authorize-card`, `components/usecase/resale-entry/authorize-card`, `components/usecase/resale-listing/create`, `components/usecase/ticket-sale/list-by-event` (also Purpose diagrams): need an Event that is on sale instead of only PUBLISHED
 - `components/adapter/fan/api/rpc/checkout`: the limit on holds reaches the fan with a retry time
-- `components/usecase/lottery-entry/draw`, `components/entity/lottery-entry/persist-draw-outcome`, `components/usecase/resale-entry/draw`: nobody wins for an Event that is not on sale
+- `components/entity/lottery-entry/create`, `components/usecase/lottery-entry/confirm`: no entry is stored for an Event that is not on sale
+- `components/usecase/lottery-entry/draw`, `components/entity/lottery-entry/persist-draw-outcome`, `components/usecase/resale-entry/draw`, `components/entity/resale-entry/persist-draw-outcome`: nobody wins for an Event that is not on sale
 - `components/entity/lottery-entry`, `components/entity/resale-entry` (also Purpose): the lost reason "sale stopped"
+- `components/entity/notification`, `components/usecase/notification/send-lottery-loss`, `components/usecase/notification/send-resale-entry-ended`, `stories/win-tickets-in-a-lottery`: what fans are told and shown for it
 - `components/usecase/settlement/release-due-settlements`: pays nothing to a deactivated Organizer
 - `components/entity/series/create-draft`, `components/entity/series/update`: which discovered Event a date can be
 - `components/usecase/concert/list-by-place`: shows only the concerts a member can prepare

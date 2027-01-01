@@ -21,7 +21,7 @@ When GetOrCreateHeld makes a holding Checkout of the User for the TicketStock Re
 
 ### Requirement: At most 3 holds without a purchase per event in 24 hours
 
-GetOrCreateHeld SHALL hold nothing and fail with FailedPrecondition and a retry time, 24 hours after the create time of the first of the three, when the User has no holding Checkout for the TicketStock and 3 of the User's holds for the event, whatever the seat type, ended without a purchase, as Expired or Released, in the last 24 hours. Checkouts that replaced one another SHALL count as one hold.
+GetOrCreateHeld SHALL hold nothing and fail with FailedPrecondition and a retry time, 24 hours after the create time of the first of the three, when the User has no holding Checkout for the TicketStock and 3 of the User's holds for the event, whatever the seat type, ended without a purchase, as Expired or Released, in the last 24 hours. Checkouts that replaced one another SHALL count as one hold, and as none when one of them was placed as an order.
 
 #### Scenario: Fourth hold
 
@@ -32,6 +32,11 @@ GetOrCreateHeld SHALL hold nothing and fail with FailedPrecondition and a retry 
 
 - **WHEN** a fan changed the count four times within one hold, which then expired
 - **THEN** it counts as one hold and the fan can start another
+
+#### Scenario: Bought after changing the count
+
+- **WHEN** a fan changed the count, bought the tickets within that hold, and two later holds for the event expired today
+- **THEN** the hold of the purchase does not count and the fan can start another Checkout within the per-account limit
 
 #### Scenario: Another event
 

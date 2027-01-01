@@ -26,7 +26,7 @@ See proposal.md for the motivation. Read in the backend and frontend on 2027-01-
 
 ### 2. Three holds per User and Event in 24 hours
 
-`GetOrCreateHeld` counts the distinct pairs of TicketStock and hold expiry among the User's Expired and Released Checkouts of the Event, created in the last 24 hours. It counts after `lockUserForOrder`, which every start, entry and order of a User takes, so two starts at once cannot both pass. Expired but still Held Checkouts count as ended.
+`GetOrCreateHeld` counts the distinct pairs of TicketStock and hold expiry among the User's Expired and Released Checkouts of the Event, created in the last 24 hours, and leaves out a pair that also has a Committed or Completed Checkout, which is a hold that led to a purchase. It counts after `lockUserForOrder`, which every start, entry and order of a User takes, so two starts at once cannot both pass. Expired but still Held Checkouts count as ended.
 
 Three holds are 45 minutes, enough to fetch another card or ask a friend, and a fan who only changes the count uses one. A fan whose payment fails after the order was placed uses one as well.
 
@@ -42,7 +42,7 @@ Alternative: `Deactivate` cancels the Events. Cancelling starts refunds and tell
 
 ### 4. Draws end the entries
 
-An Organizer cannot be reactivated, so entries would wait for ever and their card authorizations would lapse. The draw ends them as lost, with the reason "sale stopped". "Concert cancelled" would be a false statement to fans.
+An Organizer cannot be reactivated, so entries would wait for ever and their card authorizations would lapse. The draw ends them as lost, with the reason "sale stopped". "Concert cancelled" would be a false statement to fans. An entry whose card was authorized before the deactivation is refused when it is stored: `LotteryEntry.Create` asks the same question as `AuthorizeCard`. A resale entry stored in that moment ends at the next draw.
 
 ### 5. A discovered Event needs a performer of the Organizer
 
