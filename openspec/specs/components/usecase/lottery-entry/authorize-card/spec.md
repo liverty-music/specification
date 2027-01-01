@@ -44,6 +44,10 @@ UC->>LotteryEntry: ListByTicketSaleAndUser
 break already entered for the event
   Note over UC: FailedPrecondition
 end
+UC->>User: Get
+break email not verified
+  Note over UC: FailedPrecondition
+end
 UC->>User: UpdatePersonalDetails
 UC->>CardAuthorization: Create "stock, count and code"
 Note over UC: returns the id and secret, stores no Order and no LotteryEntry
@@ -129,3 +133,12 @@ It SHALL store no Order and no LotteryEntry, and failures of the operations it c
 #### Scenario: Payment provider unavailable
 - **WHEN** CardAuthorization.Create fails with Unavailable
 - **THEN** AuthorizeCard fails with Unavailable
+
+### Requirement: AuthorizeCard needs a verified email
+
+AuthorizeCard SHALL read the fan (User.Get) and fail with FailedPrecondition when the fan's email is not verified, before the fan's personal details are stored or a card authorization is opened, because emails about the payment go to that address.
+
+#### Scenario: Email not verified
+
+- **WHEN** a fan authorizes their card in an open lottery and their email is not verified
+- **THEN** AuthorizeCard fails with FailedPrecondition, the User is unchanged and no card authorization is opened

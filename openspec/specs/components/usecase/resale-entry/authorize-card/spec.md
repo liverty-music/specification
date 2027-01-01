@@ -3,6 +3,39 @@
 ## Purpose
 ResaleEntryUseCase.AuthorizeCard opens the card authorization a fan's official resale (公式リセール) application is paid with, for a ticket count of one sold-out TicketStock.
 
+```mermaid
+sequenceDiagram
+autonumber
+participant UC as ResaleEntryUseCase.AuthorizeCard
+participant TicketStock
+participant Event
+participant Order
+participant User
+participant CardAuthorization
+UC->>TicketStock: Get
+break ticket count or identity details invalid
+  Note over UC: InvalidArgument, or FailedPrecondition above the per-account limit
+end
+UC->>Event: IsEventPublished
+break resale not open, or event not published
+  Note over UC: FailedPrecondition
+end
+UC->>Order: GetHeldForEvent
+break the application does not fit the event
+  Note over UC: FailedPrecondition
+end
+break verification required and no Active IdentityVerification
+  Note over UC: FailedPrecondition
+end
+UC->>User: Get
+break email not verified
+  Note over UC: FailedPrecondition
+end
+UC->>User: UpdatePersonalDetails
+UC->>CardAuthorization: Create
+Note over UC: return the CardAuthorization
+```
+
 ## Requirements
 
 ### Requirement: Card authorized for an application while resale is open
@@ -48,3 +81,17 @@ AuthorizeCard SHALL fail with FailedPrecondition when the fan does not hold an A
 #### Scenario: Verification required
 - **WHEN** a sale of the event requires verification and the fan holds none
 - **THEN** AuthorizeCard fails with FailedPrecondition
+
+### Requirement: AuthorizeCard needs a verified email
+
+AuthorizeCard SHALL read the fan (User.Get) and fail with FailedPrecondition when the fan's email is not verified, before the fan's personal details are stored or a card authorization is opened, because emails about the payment go to that address. For a verified fan it SHALL store the given full name and phone number on the User (User.UpdatePersonalDetails) before it opens the card authorization.
+
+#### Scenario: Email not verified
+
+- **WHEN** a fan asks to apply for a sold-out stock whose resale is open and their email is not verified
+- **THEN** AuthorizeCard fails with FailedPrecondition, the User is unchanged and no card authorization is opened
+
+#### Scenario: Identity details kept
+
+- **WHEN** a verified fan's application passes every check
+- **THEN** the User has the given full name and phone number when the card authorization is opened
