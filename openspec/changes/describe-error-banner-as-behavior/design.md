@@ -16,4 +16,4 @@ Requirements state what a fan sees; platform choices move here.
 
 ## Risks / Trade-offs
 
-- [The other change's branch still holds its `global/error-banner` delta] → its session is told to drop it when it merges `main`.
+- [`prepare-fan-web-for-public-launch` still holds a `global/error-banner` delta, which can no longer be archived] → its session is told to drop that delta and to point its task 4.7 at the tests of the living spec.

@@ -29,6 +29,7 @@ The fan web app opens to the public this month, with ads on X and YouTube aimed 
 - `components/infrastructure/fan/web/global/analytics`: click identifiers travel like campaign values; the newly measured moments.
 - `components/infrastructure/fan/web/global/link-preview`: the served Concert page HTML also carries what search engines read.
 - `components/infrastructure/fan/web/global/legal-document`: the 外部送信 disclosure and the support address.
+- `components/infrastructure/fan/web/global/error-banner`: the report email goes to the support address.
 - `components/infrastructure/fan/web/global/page-help`: up-to-date content and a contact section.
 - `components/infrastructure/fan/web/route/welcome`: `[Get Started]` reaches Discovery through the handoff dialog in an in-app browser; when the onboarding-started event is sent.
 - `components/infrastructure/fan/web/route/concert`: shared links carry the share's campaign values.
