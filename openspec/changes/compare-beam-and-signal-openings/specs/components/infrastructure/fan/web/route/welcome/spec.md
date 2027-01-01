@@ -153,24 +153,10 @@ Welcome SHALL send three events, each at most once per visit to the page and eac
 
 Welcome SHALL begin with the opening, a screen that comes before Screen 1 (the hero) and Screen 2 (the demo) and fills the viewport. The opening SHALL show the service name "Liverty Music", played as an opening film, and the controls of the opening: the sound, pause and scroll controls. It SHALL show no headline, body text, language choice, `[Get Started]` or `[Log In]`; those stay on the screens below.
 
-The scroll control SHALL be a button of at least 48×48px with a localized name, shown once the name is complete. Activating it SHALL scroll to Screen 1, smoothly by default and with a jump under reduced motion. The visitor SHALL be able to scroll at any moment, before the name is complete too.
-
 #### Scenario: First sight of Welcome
 - **WHEN** a guest opens `/welcome`
 - **THEN** the opening fills the viewport and plays an opening film of the service name
 - **AND** the headline, the language choice, `[Get Started]` and `[Log In]` are outside the viewport
-
-#### Scenario: The scroll control leads to Screen 1
-- **WHEN** the visitor activates the scroll control
-- **THEN** Screen 1 comes into view with its headline
-
-#### Scenario: Scrolling before the name is complete
-- **WHEN** the visitor scrolls 1 second after the page opened
-- **THEN** Screen 1 comes into view, and nothing holds the visitor on the opening
-
-#### Scenario: Reduced motion jumps
-- **WHEN** the device asks for reduced motion and the visitor activates the scroll control
-- **THEN** Screen 1 is shown without a scroll animation
 
 ### Requirement: The service name is there without a film
 
@@ -193,6 +179,10 @@ The opening SHALL show the service name as text that fills the width of the scre
 ### Requirement: Tabs switch the opening film
 **Reason**: Welcome compares Beam with Signal. A visitor who tries several films no longer belongs to one of them, and the tabs drew attention away from the way on to Screen 1.
 **Migration**: `/welcome?film=<name>` plays any of the six films ("The address can name the opening film").
+
+### Requirement: The film tabs can be read, reached and kept in view
+**Reason**: The opening has no tabs any more.
+**Migration**: As for "Tabs switch the opening film".
 
 ### Requirement: The visitor can pause the opening film
 **Reason**: Without tabs, no tab ends a pause; turning the sound on does.
