@@ -42,4 +42,4 @@ None.
 - **specification**: `docs/analytics/event-catalog.md` (two new guest events, one new backend event, new properties) and the query for the screen of a server event. No proto change: the announcement carries the existing `FollowPlan` message.
 - **backend**: `FollowPlanRepository.Upsert`, the subject `FOLLOW_PLAN.changed` and its analytics receiver. No migration.
 - **frontend**: the quest board, the share controls, the Concert page, the notification center, the service worker and the follow store.
-- **cloud-provisioning**: none. The North Star counts fans who opened a new-concert notification, so it starts to count those who open it from the notification center.
+- **cloud-provisioning**: the runbook `docs/runbooks/analytics-dashboards.md` only. The North Star counts fans who opened a new-concert notification, so it starts to count those who open it from the notification center, and the runbook says from which release.

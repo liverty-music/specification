@@ -105,7 +105,7 @@ The query cannot tell Discovery's artist bubbles from its Concerts view, which s
 ## Risks / Trade-offs
 
 - [`quest.completed` changes its meaning at the release] → the catalogue names the release; `ticket_opened` = true comes closest to the old meaning. There are no fans' figures to keep yet.
-- [The North Star rises when the center's openings start to count] → the catalogue and the runbook of the insight say from which release.
+- [The North Star rises when the center's openings start to count] → the catalogue and the runbook of the insight (cloud-provisioning `docs/runbooks/analytics-dashboards.md`, "North Star") say from which release.
 - [The fan app's Analytics setting does not stop the backend's events, and `follow_plan.changed` is one more of them] → not made here, and not solved here: see Open Questions.
 
 ## Migration Plan

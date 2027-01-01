@@ -24,7 +24,11 @@
 - [ ] 4.2 Extend `e2e/functional/quest-ticket.spec.ts` so that a Quest done without opening its ticket sends one `quest.completed`, a stamped one sends one, and with analytics off none is sent. Verify that the spec passes in Chromium and WebKit
 - [ ] 4.3 Release the frontend. Verify in production with a test account: open a Concert page and an item in the notification center, complete a Quest without its ticket, and find `concert.detail.viewed` (`concert_page`), `notification.opened` (`notification_center`) and one `quest.completed` (`ticket_opened` false) in PostHog
 
-## 5. specification: close-out
+## 5. cloud-provisioning: runbook of the North Star
 
-- [ ] 5.1 Add the events table with FollowPlan.Changed (announced by FollowPlan.Upsert, carries the FollowPlan as stored) to the Purpose of `components/entity/follow-plan`. Verify with `openspec validate --specs --strict`
-- [ ] 5.2 Start the `analytics-drift` workflow by hand once both releases have sent events. Verify that it reports none of this change's events as unlisted
+- [ ] 5.1 Say in `docs/runbooks/analytics-dashboards.md`, "North Star", that from the frontend release of task 4.3 the insight also counts openings from the notification center, and that `source` tells them apart. Done when the pull request is merged and names that release
+
+## 6. specification: close-out
+
+- [ ] 6.1 Add the events table with FollowPlan.Changed (announced by FollowPlan.Upsert, carries the FollowPlan as stored) to the Purpose of `components/entity/follow-plan`. Verify with `openspec validate --specs --strict`
+- [ ] 6.2 Start the `analytics-drift` workflow by hand once both releases have sent events. Verify that it reports none of this change's events as unlisted
