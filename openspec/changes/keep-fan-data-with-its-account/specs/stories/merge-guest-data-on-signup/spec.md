@@ -184,7 +184,8 @@ Each action on guest state SHALL have the effect, and come from the origin, that
 | Unfollow an artist     | Remove entry by artistId                                | the followed-artists page |
 | Set home area          | Set home ISO-3166-2 code                                | the area selector, also in Settings |
 | Set display name       | Set the display name, or `null` when it is removed      | the display name sheet  |
-| Clear all guest data   | Reset follows to `[]`, and home and display name to `null` | the merge of a sign-up or a sign-in, or sign-out of a fan whose User was loaded |
+| Clear the guest follows | Remove the merged follows at a merge; otherwise reset follows to `[]` | the merge of a sign-up or a sign-in, sign-out of a fan whose User was loaded, or another account signing in over a lapsed session |
+| Clear the guest home area and display name | Set home and display name to `null` | the merge of a sign-up or a sign-in, every sign-out, or another account signing in over a lapsed session |
 
 ## ADDED Requirements
 
