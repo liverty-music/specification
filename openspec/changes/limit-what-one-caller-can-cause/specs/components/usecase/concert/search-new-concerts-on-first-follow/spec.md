@@ -1,3 +1,19 @@
+## MODIFIED Requirements
+
+### Requirement: Only a never-searched Artist is searched
+
+SearchNewConcertsOnFirstFollow SHALL read the Artist's ConcertSearch (ConcertSearch.GetByArtistID). When the Artist has never been searched (NotFound), it SHALL run SearchNewConcerts for the Artist, unless "No search on a follow once 70 Artists were searched in 24 hours" holds it back. When a ConcertSearch exists, whatever its status, it SHALL start no search and succeed. Follows of one never-searched Artist announced together may each run it; SearchNewConcerts stores no concert twice.
+
+#### Scenario: Artist never searched
+
+- **WHEN** SearchNewConcertsOnFirstFollow runs for an Artist with no ConcertSearch and 21 Artists were searched in the last 24 hours
+- **THEN** SearchNewConcerts runs for the Artist
+
+#### Scenario: Artist searched before
+
+- **WHEN** SearchNewConcertsOnFirstFollow runs for an Artist that has a ConcertSearch
+- **THEN** no search starts and SearchNewConcertsOnFirstFollow succeeds
+
 ## ADDED Requirements
 
 ### Requirement: No search on a follow once 70 Artists were searched in 24 hours
