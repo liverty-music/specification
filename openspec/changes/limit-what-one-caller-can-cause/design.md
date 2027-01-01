@@ -198,7 +198,7 @@ The eleventh subscription: `Create` locks the User's row, upserts, and deletes a
 2. Backend migration: the database function that starts the new workflow, and its grants. It applies on merge, before the release uses it.
 3. Backend release. From then on no subscription with another host can be stored. Those stored before, if task 2.1 finds any, are deleted by a second migration, merged after the rollout (task 3.4).
 
-Rollback: the previous backend version does not use the function. Workflows of the new names that are still running need the version that knows them, as in every release.
+Rollback: the previous backend version does not use the function. Since migration `20270101180056` (task 3.6), `fan_api` may no longer write FollowPlans, which a version before v1.215.0 does when a subscription starts: a rollback to one needs a migration that grants those writes again, first. Workflows of the new names that are still running need the version that knows them, as in every release.
 
 ## Production check
 
