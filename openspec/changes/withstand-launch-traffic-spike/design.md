@@ -278,21 +278,21 @@ The run set to 19:05 UTC on 2026-12-30 started at 00:25:56 UTC, 09:25 in Japan (
 
 ### The first run the cluster started (2026-12-31 19:05 UTC)
 
-The CronJob's Job completed in 8 seconds, and the run it dispatched as `liverty-music-cluster-bot` was created at 19:05:05 UTC, 04:05 in Japan (run 53022208373). It ran on backend v1.213.0, 14 hours after the run before it, and passed: p95 of guest calls 172 ms, of first visits 238 ms, no failure among 73,272 requests, no dropped iteration, and no ERROR log of the backend or Zitadel. Cloud SQL stayed at 17% to 19% CPU, its swap rose from 226 MB to 280 MB, and 28% to 33% of its memory was used.
+The CronJob's Job completed in 8 seconds, and the run it dispatched as `liverty-music-cluster-bot` was created at 19:05:05 UTC, 04:05 in Japan (run 53022208373). It ran on backend v1.213.0, 13 hours after the run before it, and passed: p95 of guest calls 172 ms, of first visits 238 ms, no failure among 73,272 requests, no dropped iteration, and no ERROR log of the backend or Zitadel. Cloud SQL stayed at 17% to 19% CPU, its swap rose from 226 MB to 280 MB, and 28% to 33% of its memory was used.
 
 The run reported its own result: the job `Report the night's run` succeeded, and no Issue was open to close. `load-test-watch.yml`, started by hand at 00:51 UTC, found the run and skipped its report. Neither has opened an Issue yet; the reusable workflow both call has opened and closed the Issue `CI failing on main` in frontend.
 
 ### The artists a run asks about (from 2026-12-31)
 
-The fan API is about to reuse an artist's concerts for 60 seconds. A run that picks from the 50 top artists only would find 48% of its `ListByArtist` calls already read at 3 calls a second and 80% at 10, computed for one pod and a uniform pick, so it would overstate what production holds.
+The fan API reuses an artist's concerts for 60 seconds, across `ListByArtist` and `ListByArtists`, which asks for 5 artists at once. A run that picks from the 50 top artists only would find 75% of the reads of an artist's concerts already made at 3 calls a second and 91% at 10, so it would overstate what production holds. The share is computed for one pod and a uniform pick as n / (1 + n), where n is how often one artist is asked for in 60 seconds.
 
-The concert calls (`ListByArtist`, `ListByArtists`) therefore pick from the top 50 artists and the artists their similar lists name with `limit` 30: **468 artists** in production on 2026-12-31. The same computation gives 8% at 3 calls a second, 22% at 10 and 65% at the launch rate of 50. The launch traffic follows popular artists more often than a uniform pick does, so a run finds fewer calls already read than the launch will.
+The concert calls therefore pick from the top 50 artists and the artists their similar lists name with `limit` 30: **468 artists** in production on 2026-12-31. The same computation gives 24% at 3 calls a second, 52% at 10 and 84% at the launch rate of 50. The launch traffic follows popular artists more often than a uniform pick does, so a run finds fewer reads already made than the launch will. (Corrected 2027-01-01: the shares first given here left out the artists `ListByArtists` asks for.)
 
 `ListSimilar` is still asked for the top 50 only, in setup and in the load: it registers the similar artists not registered yet and announces each, so asking for further ones would add artists to production.
 
 Runs before this date picked every call from the top 50, so they are not strictly comparable with later ones.
 
-**Baseline with this mix, before the guest reads are made cheaper.** Run 52898772657, backend v1.212.0, 3 guest calls and 17 first visits a second for 10 minutes, load from about 04:08 UTC on 2026-12-31, 8 hours after the run before it. It passed: p95 of guest calls 318 ms, of first visits 264 ms, no failure among 73,265 requests, no dropped iteration, and no ERROR log of the backend or Zitadel.
+**Baseline with this mix, before the guest reads are made cheaper.** Run 52898772657, backend v1.212.0, 3 guest calls and 17 first visits a second for 10 minutes, load from about 04:08 UTC on 2026-12-31, 3.5 hours after the run before it. It passed: p95 of guest calls 318 ms, of first visits 264 ms, no failure among 73,265 requests, no dropped iteration, and no ERROR log of the backend or Zitadel.
 
 | Cloud SQL during the run | Value |
 |---|---|
@@ -310,3 +310,30 @@ The concert queries were cheaper per call than with the top 50 only (0.9 ms and 
 ### The guest reads made cheaper, v1.213.0 (released 2026-12-31, backend#1216)
 
 Every backend workload ran v1.213.0 at 05:50 UTC, and no alert had opened by 05:51. The fan API pod was ready with 0 restarts and had logged no warning or error. Its memory was 20 MiB at the start and 39 MiB after the first reads (limit 256 MiB; the pod before it used 51 MiB after 4 hours). Each of the four reads was called as a guest and answered 200: `ArtistService.ListTop` for Japan (50 artists), `ListSimilar` for the first of them (48 artists, all registered), `ConcertService.ListByArtist` (52 concerts, the same answer on a second call) and `ListByArtists` of three artists (155 concerts). What the release changes under load is measured by task 5.8. The release also carries backend#1215 and backend#1217 of `separate-display-name-from-legal-name`.
+
+### The guest reads under load after v1.213.0 (task 5.8, 2026-12-31 and 2027-01-01 UTC)
+
+Each run was 10 minutes with 17 first visits a second. The runs of 3 calls a second are the baseline before the release, one by hand after it and the night's run. All five passed the thresholds of the load test.
+
+| | 3 calls/s, before | 3 calls/s | 3 calls/s, night | 5 calls/s | 10 calls/s |
+|---|---|---|---|---|---|
+| Run | 52898772657 | 52911625688 | 53022208373 | 53064813949 | 53071743726 |
+| Backend | v1.212.0 | v1.213.0 | v1.213.0 | v1.213.0 | v1.213.0 |
+| Load from (UTC) | 31st 04:08 | 31st 05:54 | 31st 19:06 | 1st 00:51 | 1st 01:52 |
+| Since the run before | 3.5 h | 1.5 h | 13 h | 5.5 h | 50 min |
+| p95 of guest calls / first visits (ms) | 318 / 264 | 371 / 332 | 172 / 238 | 150 / 229 | 538 / 466 |
+| Failed requests | 0 of 73,265 | 0 of 73,271 | 0 of 73,272 | 0 of 74,471 | 286 of 77,465, all of first visits |
+| Load balancer, median of each guest read (ms) | 156 to 175 | 155 to 168 | 108 to 123 | 106 to 121 | 136 to 150 |
+| Cloud SQL CPU | 19% to 23% | 17% to 20% | 17% to 19% | 16% to 22% | 18% to 24% |
+| Swap, start to end (MB) | 210 to 298 | 231 to 276 | 226 to 280 | 212 to 269 | 242 to 262 |
+| Memory used (`memory/components`) | 31% to 39% | 28% to 32% | 28% to 33% | 29% to 34% | 31% to 39% |
+| Query time, database `liverty-music`, all queries, 11 min | 9.8 s | 6.5 s | 6.4 s | 7.9 s | 13.7 s |
+| fan API CPU, of its limit | 4% to 7% | 4% to 6% | 4% to 8% | 6% to 10% | 9% to 18% |
+
+- **What the release changed.** At 3 calls a second the query time of `liverty-music` fell by about a third, and 5 and 10 calls a second passed once each, though on 2026-12-30 the CPU carried them for about 8 and 4.5 minutes. One run each does not show that they always pass: before the release, 5 calls a second passed 3 of 6 runs.
+- **The median latency did not change much** at 3 calls a second, since it is mostly the network. The p95 is not a measure of the release: about 5% of the requests of a run take about 0.5 s more than the rest, and the p95 jumps by that much when their share crosses 5%.
+- **Query time by query.** The similar list (`artist_similar_mbids`, one query since the release) takes 3.8 ms a call: 4.8 s of the query time at 5 calls a second and 9.5 s at 10, more than any other query. The query time is taken from `insights/aggregate`, which counts every query. Query Insights' figures by query were incomplete after the release: they held none of the similar list in the run of 3 calls a second and part of it in the night's run, and in no run the concert read of `ListByArtist`: the concert reads they held are as many as the `ListByArtists` calls.
+- **Failed first visits at 10 calls a second.** Between 02:01:55 and 02:02:09 UTC, 286 requests of files of the fan app got no answer in 10 seconds. At 02:02:04 the fan web pod on one node failed a readiness check, and the load balancer counted 200 requests with no backend selected. The rollout of backend v1.214.0, of another change, had started at 02:01, with new pods on that node from 02:01:49. The pod did not restart; its memory rose from 86 to 121 MiB of 128 in that minute. The cause is not known. It is the symptom of run 5 of 2026-12-30, which is in step 4 of [cloud-provisioning#991](https://github.com/liverty-music/cloud-provisioning/issues/991). The guest calls all answered.
+- **No ERROR log** of the backend or Zitadel in any of these runs.
+
+**The nightly amount stays 3 guest calls a second.** One passing run at 5 and one at 10 are too few to raise it: a night that fails opens an Issue and slows sign-in, and the CPU at 10 calls a second reached 24%, about where the runs of 5 calls a second slowed on 2026-12-30. The amount is set again with the database tier (step 2 of the launch issue).

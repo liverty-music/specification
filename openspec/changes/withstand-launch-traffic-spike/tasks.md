@@ -41,7 +41,7 @@ Order: cloud-provisioning (section 1), backend (sections 2 and 3), frontend (sec
 - [x] 5.5 Turn on the schedule at 04:05 in Japan, and verify that the first scheduled run passes (verified on the first run the cluster starts, see 5.7)
 - [x] 5.6 The requirement of 50 calls a second moved to `prepare-production-for-public-launch` (design.md decision 5): remove the annotation of "Share of the launch traffic" from the load test and say in the runbook where the requirement is
 - [x] 5.7 GitHub started the first scheduled run 5 hours late: the prod cluster starts the night's run at 04:05 instead (design.md decision 5), and a night that does not pass or does not start opens an Issue
-- [ ] 5.8 Mix artists beyond the top 50 into the load test, run it at 3, 5 and 10 guest calls a second, and record what the backend release changed
+- [x] 5.8 Mix artists beyond the top 50 into the load test, run it at 3, 5 and 10 guest calls a second, and record what the backend release changed
 
 ## 6. specification: the delta of the change that waits for the launch
 
