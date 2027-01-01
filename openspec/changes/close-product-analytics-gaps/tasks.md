@@ -20,7 +20,7 @@
 
 ## 4. frontend: completed Quests (global/quest-ticket)
 
-- [ ] 4.1 Keep the open Quests and their opened tickets on the device for each fan, and send `quest.completed` with `ticket_opened` from the quest board instead of from the stamp; judge push only once the registration is read. Verify with one unit test per scenario of "A completed Quest is reported once" and "Signing in completes only the sign-up Quest"
+- [ ] 4.1 Keep the open Quests and their opened tickets on the device for each fan, and send `quest.completed` with `ticket_opened` from the quest board instead of from the stamp; judge push only once the registration is read. Verify with one unit test per scenario of "A completed Quest is reported once" and "A new account completes only the sign-up Quest"
 - [ ] 4.2 Extend `e2e/functional/quest-ticket.spec.ts` so that a Quest done without opening its ticket sends one `quest.completed`, a stamped one sends one, and with analytics off none is sent. Verify that the spec passes in Chromium and WebKit
 - [ ] 4.3 Release the frontend. Verify in production with a test account: open a Concert page and an item in the notification center, complete a Quest without its ticket, and find `concert.detail.viewed` (`concert_page`), `notification.opened` (`notification_center`) and one `quest.completed` (`ticket_opened` false) in PostHog
 

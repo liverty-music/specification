@@ -44,16 +44,26 @@ When the Timetable finds a Quest done that it earlier found open and not done fo
 - **WHEN** the completed event of a Quest was sent and the fan opens the Timetable again
 - **THEN** it is not sent again
 
-### Requirement: Signing in completes only the sign-up Quest
+### Requirement: A new account completes only the sign-up Quest
 
-When a guest signs in or signs up, the fan app SHALL report the sign-up Quest as completed, and SHALL judge every other Quest anew from the account: one the account has already done SHALL send no completed event.
+When a guest becomes a signed-in fan, every Quest SHALL be judged anew from the account, as if the Timetable had not seen it before, with one exception: when a new account was created and the Timetable had found sign-up open for the guest, the completed event of sign-up SHALL be sent. Signing in to an existing account SHALL send no completed event for what the account has already done, sign-up included.
 
 #### Scenario: Guest signs up
 
-- **WHEN** a guest to whom the Timetable showed the sign-up ticket signs up and returns to the Timetable
+- **WHEN** a guest to whom the Timetable showed the sign-up ticket creates an account and returns to the Timetable
 - **THEN** one completed event is sent, naming sign-up
 
 #### Scenario: Returning fan signs in on a new device
 
-- **WHEN** a guest who follows no artist opens the Timetable and then signs in to an account that follows 20 artists
-- **THEN** the completed event of sign-up is sent and none of follow
+- **WHEN** a guest who follows no artist opens the Timetable and then signs in to an existing account that follows 20 artists
+- **THEN** no completed event is sent, neither of follow nor of sign-up
+
+#### Scenario: Signing out and in again
+
+- **WHEN** a fan signs out, opens the Timetable as a guest and signs in to the same account
+- **THEN** no completed event is sent for sign-up
+
+#### Scenario: Sign-up before the first Timetable
+
+- **WHEN** a guest who never opened the Timetable signs up from a Concert page and then opens the Timetable
+- **THEN** no completed event is sent for sign-up

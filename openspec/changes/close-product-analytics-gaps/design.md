@@ -69,7 +69,7 @@ The board keeps, in `localStorage`, the kinds it found open and not done, each w
 
 The event's time is therefore the visit, not the action. The action has its own event (`follow.created`, `pwa.install.answered`, `push_subscription.subscribed`, ...).
 
-The record belongs to one fan. A sign-out clears it. A sign-in keeps only `sign-up`, and the next look at the Timetable fills in the rest from the account. Otherwise a fan who signs in on a new device would complete, in one moment, everything the account did long ago. The cost is small: a guest who follows a fifth artist and signs up before seeing the Timetable again is not counted for `follow`.
+The record belongs to one fan, so a sign-out and a sign-in both clear it, and the next look at the Timetable fills it from the account. Otherwise a fan who signs in on a new device would complete, in one moment, everything the account did long ago. One kind is carried over: `sign-up`, and only when the sign-in created the account. The user store knows this, because it calls `UserService.Create` only after `Get` found no User. An account is created once, so signing out and in again never repeats the event. The cost is small: a guest who follows a fifth artist and signs up before seeing the Timetable again is not counted for `follow`.
 
 The push Quest is judged only once the browser's registration has been read. Before that the board assumes an allowed browser is registered, which would count a permission without a subscription.
 
