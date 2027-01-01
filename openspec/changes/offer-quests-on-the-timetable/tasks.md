@@ -6,7 +6,7 @@
 
 ## 2. backend
 
-- [ ] 2.1 Return `hype_set_by` from the Follow mapper of `FollowService.List`, with a unit test for "One level chosen by the fan"; verify it fails without the mapping
+- [x] 2.1 Return `hype_set_by` from the Follow mapper of `FollowService.List`, with a unit test for "One level chosen by the fan"; verify it fails without the mapping
 - [ ] 2.2 Release, and verify in production that the rollout is healthy and `FollowService.List` logs no errors
 
 ## 3. frontend
