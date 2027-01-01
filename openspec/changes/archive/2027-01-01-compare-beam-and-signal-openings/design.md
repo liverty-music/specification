@@ -17,7 +17,7 @@ See proposal.md for the motivation. What shapes the approach:
 **Non-Goals:**
 
 - Comparing with Horizon, today's first film.
-- Measuring the sound, the waiting screen or the change into Screen 1 alone. Each variant is a film together with all three; `welcome.sound.played` tells how many heard it.
+- Measuring the sound, the waiting picture or the change into Screen 1 alone. Each variant is a film together with all three; `welcome.sound.played` tells how many heard it.
 - Starting, ending and evaluating the Experiment (Migration Plan).
 - Sounds for the other four films.
 
@@ -151,6 +151,11 @@ Until now Screen 1 slid over a fixed picture that dimmed. Now the opening and Sc
 - **Everything else fades:** the other four films, a still picture and the name as text. This is the default, and the two others replace it.
 - **No code runs per scroll step.** `setScrolled` of the player and its shader value go; CSS is the only home of the changes.
 - **Screens that are not in view are `inert`**, because all three are in the viewport for the browser. What counts as seen follows the snap points: `welcome.hero.viewed`, the start of the demo, and the rest of the film and its sound once Screen 1 has taken the opening's place.
+- **The focus goes along.** An `inert` screen loses the focus, and the next Tab would start at the top of the page. Where the focus was in the screen left behind, it moves to the screen that comes.
+- **A control glides the page in 1.3 seconds** (`src/lib/dom/glide.ts`): the scroll control and the button that leads to the demo. The browser's own smooth scroll took about half a second in Chromium, too short to see one screen change into the other. A wheel or a finger takes over at once, and under reduced motion the page jumps.
+- **Screen 1 comes before the opening in the document**, so that the opening paints over it without a `z-index`, which frontend's stylesheets do not use. Assistive technology meets only the screen in view, so it still reads the opening first.
+- **The demo's content comes ahead of its section.** With the section alone, the screen was empty between the moment Screen 1 had gone and the moment the notification came in.
+- **The page shows no scrollbar.** Holding the page would take the bar away and change the width of the picture at the tap.
 - **A low screen:** Screen 1 scrolls inside its layer when its content is taller than the viewport, so its buttons stay within reach.
 
 No fallback for browsers without `animation-timeline`: no supported one lacks it. Alternative: the View Transitions API. It plays a change once at its own pace; here the visitor's finger sets the pace and can turn back.
@@ -158,7 +163,7 @@ No fallback for browsers without `animation-timeline`: no supported one lacks it
 ### 11. Release and approval
 
 - **Preview:** none, by the owner's decision of 2027-01-01. Nobody but the owner and one tester visits Welcome before the ads start.
-- **Approval before archive:** needed, because the change alters the UI and its smoothness, its touch handling and its sound show only on a real phone. The owner checks both films in production, on a PC and on Android; `?film=beam` and `?film=signal` name them. What is not right is fixed in a further release before the Experiment starts.
+- **Approval before archive:** needed, because the change alters the UI and its smoothness, its touch handling and its sound show only on a real phone. The owner checks both films in production, on a PC and on Android; `?film=beam` and `?film=signal` name them. What is not right is fixed in a further release before the Experiment starts. The owner approved both films as released in frontend v1.223.0 on 2027-01-01.
 - The first release (v1.220.2 to now) stays in production until this one replaces it. It shares the stored assignment and the events, so nothing has to be migrated.
 
 ## Risks / Trade-offs
@@ -181,7 +186,7 @@ No fallback for browsers without `animation-timeline`: no supported one lacks it
 1. specification: catalogue and policy, so that frontend's CI accepts the new events.
 2. frontend: one release. From then on visitors see Beam or Signal and the exposure event is recorded. Rollback: the previous release; a stored assignment is ignored by it. (Done on 2027-01-01.)
 3. cloud-provisioning: the flag and the Experiment as a draft, after PostHog has received the new events. The owner first adds the scopes `feature_flag:write` and `experiment:write` to the management key and later runs the prod `pulumi up`.
-4. frontend: a second release with the waiting screens (decision 11). It must be in production before the Experiment starts: the two releases are different experiences, and an Experiment counts only from its start. Rollback: the previous release.
+4. frontend: a second release with the waiting pictures (decision 11). It must be in production before the Experiment starts: the two releases are different experiences, and an Experiment counts only from its start. Rollback: the previous release.
 5. specification: `welcome.film.selected` moves to "Removed events", and an issue takes over the rest:
    - **Start**, on the day the ads start: state `running` and flag `active: true`, and the owner's `pulumi up`. The flag's `KILL_DATE`, 90 days after its creation by the policy, is renewed then, with the start as the reason.
    - **End**, at 3,200 exposed visitors or 8 weeks after the start, whichever comes first. Results are not acted on earlier.

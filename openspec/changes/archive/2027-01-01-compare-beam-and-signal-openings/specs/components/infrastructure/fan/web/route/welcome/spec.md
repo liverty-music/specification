@@ -72,7 +72,7 @@ On every visit, an opening whose film is Beam or Signal SHALL first show that fi
 - **WHEN** a guest opens `/welcome?film=warp`
 - **THEN** Warp plays without a tap
 
-### Requirement: The waiting screen says what a tap does
+### Requirement: The waiting picture says what a tap does
 
 When the visitor has not tapped 4 seconds after the waiting picture appeared, the opening SHALL fade in the words "Tap to play", thin and dimmed, below Beam's record or inside Signal's ring, and with them the scroll control. The words SHALL be the same in every language and SHALL go with the tap. The name of the picture for assistive technology SHALL begin with these words and go on in the visitor's language, from the first moment.
 
@@ -151,6 +151,18 @@ The opening and Screen 1 SHALL stay in place while one changes into the other as
 #### Scenario: Reduced motion fades
 - **WHEN** the device asks for reduced motion and the visitor scrolls to Screen 1
 - **THEN** the opening fades into Screen 1, and nothing grows, shrinks or moves
+
+### Requirement: Only the screen in view can be reached
+
+Of the opening, Screen 1 and Screen 2, only the one in view SHALL be reachable by keyboard and by assistive technology. When the keyboard focus is in the screen the visitor leaves, it SHALL go on to the screen that comes into view.
+
+#### Scenario: One screen at a time
+- **WHEN** Screen 1 is in view
+- **THEN** the controls of Screen 1 can be reached, and those of the opening and of the demo cannot
+
+#### Scenario: The keyboard goes along
+- **WHEN** the visitor activates the scroll control with Enter, Screen 1 comes into view and they press Tab
+- **THEN** the focus is on the first control of Screen 1
 
 ### Requirement: Screen 1 can be read on a low screen
 
@@ -306,6 +318,46 @@ An opening film SHALL take the same time on every device: the complete name SHAL
 #### Scenario: Out of sight
 - **WHEN** the visitor scrolls to Screen 1 or Screen 2 and returns to the opening 30 seconds later
 - **THEN** nothing was drawn for the opening in between, and the film continues from the picture it stopped at
+
+### Requirement: No opening film flashes
+
+No opening film and no waiting picture SHALL flash more than 3 times within any 1 second over more than 25% of the opening. A flash is a pair of opposing changes in relative luminance of 10% or more of the maximum where the darker one is below 0.80, as WCAG 2.2 success criterion 2.3.1 defines a general flash.
+
+#### Scenario: Every film stays within the limit
+- **WHEN** each of the six films is measured on a phone-shaped and on a PC-shaped screen, from its start through two repeats of its slow movement, with and without taps on the name
+- **THEN** in every 1-second window at most 25% of the picture flashes more than 3 times
+
+#### Scenario: Every waiting picture stays within the limit
+- **WHEN** the waiting pictures of Beam and Signal are measured on a phone-shaped and on a PC-shaped screen, while they wait and through a tap into the film
+- **THEN** in every 1-second window at most 25% of the picture flashes more than 3 times
+
+### Requirement: Passkey Authentication CTA
+
+The landing page SHALL offer unauthenticated users a primary `[Get Started]` CTA and a secondary `[Log In]` CTA, both as `<button>` elements, whether or not onboarding is complete. When the timetable preview is unavailable and Screen 2 is not rendered, both SHALL stand inline within Screen 1, so that there is always a way to start onboarding or sign in.
+
+#### Scenario: Without preview data — CTAs fall back to Screen 1
+
+- **WHEN** an unauthenticated user visits `/` and preview data is unavailable (no Screen 2)
+- **THEN** the system SHALL display the `[Get Started]` and `[Log In]` buttons inline on Screen 1 below the hero copy
+- **AND** the system SHALL NOT render the scroll-affordance button (since there is no Screen 2 to scroll to)
+- **AND** Screen 1 SHALL fill the viewport, as it does when Screen 2 follows
+
+#### Scenario: Get Started initiates onboarding without clearing guest data
+
+- **WHEN** an unauthenticated user taps `[Get Started]` (on Screen 2 or the Screen 1 fallback)
+- **THEN** the system SHALL navigate to `/discovery`
+- **AND** the system SHALL NOT clear the artists the guest follows or the guest's home
+
+#### Scenario: Log In initiates OAuth sign-in
+
+- **WHEN** an unauthenticated user taps `[Log In]` (on Screen 2 or the Screen 1 fallback)
+- **THEN** the system SHALL initiate the Zitadel OIDC sign-in flow
+
+#### Scenario: No alternative auth methods displayed
+
+- **WHEN** the landing page is displayed
+- **THEN** the system SHALL NOT display email/password fields or social login buttons (Google, Spotify, etc.)
+- **AND** Passkey SHALL be the sole authentication method
 
 ## REMOVED Requirements
 
