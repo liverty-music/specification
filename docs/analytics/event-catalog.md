@@ -1,6 +1,6 @@
 # Analytics Event Catalogue
 
-This document is the single source of truth for every product-analytics event emitted by Liverty Music. It is referenced by the OpenSpec capability `product-analytics` and is the authority that frontend and backend event-name constants are reviewed against.
+This document is the single source of truth for every product-analytics event emitted by Liverty Music. It is the authority that frontend and backend event-name constants are reviewed against.
 
 - **Frontend constants**: [`frontend/src/services/analytics-events.ts`](https://github.com/liverty-music/frontend/blob/main/src/services/analytics-events.ts)
 - **Backend constants**: [`backend/internal/usecase/analytics_events.go`](https://github.com/liverty-music/backend/blob/main/internal/usecase/analytics_events.go)
@@ -13,12 +13,12 @@ Every change that adds, removes, or renames an event MUST update this catalogue.
 ## Naming conventions
 
 - **Event name**: `<domain>.<action>[.<qualifier>][.<outcome>]`, lowercase, dot-separated, snake_case segments. Matches `^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){1,3}$`. The optional qualifier supports four-segment names like `ticket.lottery.entry.submitted`.
-- **Property keys**: snake_case, lowercase. Matches `^[a-z][a-z0-9_]*$`.
+- **Property keys**: snake_case, lowercase. Matches `^[a-z][a-z0-9_]*$`. The one exception is `$feature/<flag key>` on the exposure event of an experiment whose variant the app assigns itself: PostHog fixes that name ([feature flag policy](feature-flag-policy.md#experiments-before-sign-in)).
 - **Outcomes**: `requested`, `submitted`, `initiated` (frontend intent); `completed`, `accepted`, `rejected`, `failed`, `verified`, `served`, `assigned`, `delivered`, `dismissed`, `opened` (state-confirming).
 
 ## PII handling
 
-Properties are classified into three layers per the `product-analytics` capability:
+Properties are classified into three layers. The fan app enforces part of this in code (`components/infrastructure/fan/web/global/analytics` "Sensitive categories never leave the app"):
 
 - **Block**: email, phone, real name, address, exact birth date, payment details, raw IP, ZK proof / commitment values. Never sent.
 - **Bucketize**: birth year (decade bucket), signup month, region (prefecture only), ticket price (bucket like `3000-4999`).
@@ -103,7 +103,9 @@ Events that were removed (never fired, duplicated another event, or double-count
 | `timetable.shared` | frontend | timetable | active | `outcome`, `concert_count`, `images`, `has_display_name`, `trace_id?` | Word of mouth: the live lineup images shared. `outcome` is `completed`, `cancelled` or `downloaded`. `images` is `poster`, `timetable` or `both`. `has_display_name` says whether the image carried a display name; absent from events sent before the release of `separate-display-name-from-legal-name` | components/infrastructure/fan/web/route/timetable "Share an image of upcoming concerts" |
 | `web.vitals` | frontend | web | active | `name`, `value`, `rating`, `navigation_type`, `route` | Core Web Vitals by route | — |
 | `welcome.film.selected` | frontend | welcome | active | `film`, `trace_id?` | Which opening films visitors try. `film` is the film selected: `horizon`, `scratch`, `beam`, `signal`, `cross` or `warp` | components/infrastructure/fan/web/route/welcome "The opening is measured" |
-| `welcome.hero.viewed` | frontend | welcome | active | `film`, `trace_id?` | Share of `/welcome` page views that get past the opening to Screen 1. Sent once per visit to the page. `film` is the film selected then, with the values of `welcome.film.selected` | components/infrastructure/fan/web/route/welcome "The opening is measured" |
+| `welcome.hero.viewed` | frontend | welcome | active | `film`, `trace_id?` | Share of `/welcome` page views that get past the opening to Screen 1. Sent once per visit to the page. `film` is the film of the visit: `horizon`, `scratch`, `beam`, `signal`, `cross` or `warp` | components/infrastructure/fan/web/route/welcome "The opening reports which film was seen, heard and left" |
+| `welcome.opening.viewed` | frontend | welcome | dormant | `film`, `$feature/welcome-opening-film`, `trace_id?` | Exposure event of the Experiment `welcome-opening-film`: the first picture of the film assigned to the device was drawn. Sent once per visit to the page, and not for a film the address names, not under reduced motion and not while the text stands in for the film. Both properties hold the film, `beam` or `signal`. Break results down by `film`: on every other event, `$feature/welcome-opening-film` is a value PostHog's SDK adds, not the film the visitor saw | components/infrastructure/fan/web/route/welcome "The opening reports which film was seen, heard and left" |
+| `welcome.sound.played` | frontend | welcome | dormant | `film`, `trace_id?` | Share of visitors who hear the opening film's sound. Sent once per visit to the page. `film` is `beam` or `signal` | components/infrastructure/fan/web/route/welcome "The opening reports which film was seen, heard and left" |
 | `$ai_generation` | backend | ai | active | PostHog LLM analytics properties (`$ai_*`) | LLM cost and latency per request. The name is PostHog's, so it does not follow the naming convention | — |
 | `artist.represented` | backend | artist | active | `organizer_id`, `artist_id`, `trace_id?` | Organizer↔artist roster growth. Keyed on `organizer_id` | — |
 | `checkout.expired` | backend | checkout | active | `checkout_id`, `ticket_stock_id`, `ticket_count` | Purchase funnel: a hold that lapsed | — |
@@ -126,7 +128,7 @@ Events that were removed (never fired, duplicated another event, or double-count
 
 ### Removed events
 
-The following events were removed from the collected set. Each is recorded here with the reason so a future reviewer can see why the name is intentionally absent (and MUST NOT be silently re-added — see the anti-phantom requirement in the `product-analytics` capability).
+The following events were removed from the collected set. Each is recorded here with the reason so a future reviewer can see why the name is intentionally absent (and MUST NOT be silently re-added).
 
 | Event name | Source | Removal reason |
 | --- | --- | --- |
@@ -153,7 +155,7 @@ The following events were removed from the collected set. Each is recorded here 
 
 ### Sign-in source notes
 
-- `user.signed_in` is sourced from a Zitadel Actions v2 **event execution** on `session.user.checked`: the backend `/account-login-event` webhook records the sign-in (User.RecordLogin), which announces `USER.signed_in`, and the receiver `track-user-signed-in` records it under the same name in lower case. `session.user.checked` is stored once per interactive login through the hosted Login UI; a silent `refresh_token` grant touches only the `oidc_session` aggregate and a machine `jwt_profile` grant never creates a Login-UI session, so the event is emitted **exactly once per interactive login and never on token refresh or machine grant** — the sign-in metric is never inflated. An event execution is fire-and-forget and cannot alter the auth request/response (unlike the reverted `response`-on-`CreateSession` approach, which broke sign-in). The event was named `account.login`, then `account.signin`, and took its subject's name in `align-event-names-with-entities`; see the anti-phantom / naming notes in the `product-analytics` capability.
+- `user.signed_in` is sourced from a Zitadel Actions v2 **event execution** on `session.user.checked`: the backend `/account-login-event` webhook records the sign-in (User.RecordLogin), which announces `USER.signed_in`, and the receiver `track-user-signed-in` records it under the same name in lower case. `session.user.checked` is stored once per interactive login through the hosted Login UI; a silent `refresh_token` grant touches only the `oidc_session` aggregate and a machine `jwt_profile` grant never creates a Login-UI session, so the event is emitted **exactly once per interactive login and never on token refresh or machine grant** — the sign-in metric is never inflated. An event execution is fire-and-forget and cannot alter the auth request/response (unlike the reverted `response`-on-`CreateSession` approach, which broke sign-in). The event was named `account.login`, then `account.signin`, and took its subject's name in `align-event-names-with-entities`.
 - **Signup is represented by `user.created`, not a separate `account.signup.completed` event.** Signup occurs at the same instant `user.created` is emitted, so a distinct completion event would double-count signups; `account.signup.completed` is therefore an alias of `user.created` and is not emitted. (The former FE pre-consent `account.signup.started` intent event was removed — it never fired; see the Removed events section.)
 
 ## Funnels and dashboards
