@@ -146,7 +146,7 @@ When the search service rejects the request, SearchPublishedSales SHALL fail wit
 
 SearchPublishedSales SHALL call the search service once per search, and again only in these cases, each at most once:
 
-- The service rejects a request as invalid: the same request without the optional report of the search service's own tool calls.
+- The service rejects a request, the first or a repeated one, as invalid: the same request without the optional report of the search service's own tool calls.
 - A result ends normally but cannot be read, because it has no text or its text is not the structured result asked for: the same request, in the form the service accepted.
 
 #### Scenario: Invalid request recovered without the tool report
@@ -156,6 +156,18 @@ SearchPublishedSales SHALL call the search service once per search, and again on
 #### Scenario: Unreadable result, then a readable one
 - **WHEN** the first result cannot be read and the second lists one sale
 - **THEN** SearchPublishedSales returns that sale
+
+#### Scenario: Repeated request rejected as invalid
+- **WHEN** the first result cannot be read, the service rejects the repeated request as invalid, and its result for the request without the tool-call report lists one sale
+- **THEN** SearchPublishedSales returns that sale after those three requests
+
+### Requirement: An unreadable result is not asked for again once the caller has stopped
+
+When a result cannot be read and the caller has cancelled SearchPublishedSales or the caller's deadline has passed by then, SearchPublishedSales SHALL NOT send the request again, and SHALL fail with Canceled or DeadlineExceeded.
+
+#### Scenario: Unreadable result after the caller stopped
+- **WHEN** the caller cancels SearchPublishedSales during a request, and a result that cannot be read still arrives
+- **THEN** SearchPublishedSales fails with Canceled after that one request
 
 ### Requirement: Each external call reports its usage
 

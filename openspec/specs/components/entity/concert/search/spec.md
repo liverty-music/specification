@@ -328,7 +328,7 @@ Search SHALL NOT send a request again because it failed, except as "An invalid r
 
 ### Requirement: An invalid request is sent once more without the tool report
 
-When the external service rejects the request as invalid, Search SHALL send it once more without the optional report of the external service's own tool calls, and SHALL fail with an error only if that request is rejected too.
+When the external service rejects the request as invalid, Search SHALL send it once more without the optional report of the external service's own tool calls, and SHALL fail with an error only if that request is rejected too. This also holds when the rejected request is the repeat of one whose response could not be read.
 
 #### Scenario: Invalid request recovered without the tool report
 - **WHEN** the external service rejects the request as invalid and accepts it without the tool-call report
@@ -337,6 +337,10 @@ When the external service rejects the request as invalid, Search SHALL send it o
 #### Scenario: Invalid request rejected twice
 - **WHEN** the external service rejects the request as invalid with and without the tool-call report
 - **THEN** Search fails with an error after those two requests
+
+#### Scenario: Repeated request rejected as invalid
+- **WHEN** the external service's first response cannot be read, it rejects the repeated request as invalid, and it lists two concerts in its response to the request without the tool-call report
+- **THEN** Search returns the two concerts after those three requests
 
 ### Requirement: A permanent failure or the caller's deadline fails Search
 
@@ -352,7 +356,7 @@ A permanent failure (such as a refused account) and the caller's own deadline or
 
 ### Requirement: Search ends with its caller
 
-Search SHALL end its call to the external service as soon as the caller cancels Search or the caller's deadline passes, and SHALL NOT wait for the answer. Whatever the external service answers, Search SHALL then fail with Canceled when the caller cancelled it, and with DeadlineExceeded when the caller's deadline passed.
+Search SHALL end its call to the external service as soon as the caller cancels Search or the caller's deadline passes, and SHALL NOT wait for the answer or send another request. Whatever the external service answers, Search SHALL then fail with Canceled when the caller cancelled it, and with DeadlineExceeded when the caller's deadline passed.
 
 #### Scenario: Caller stops during a call
 - **WHEN** the caller cancels Search one minute into a call that the external service would answer after an hour
@@ -361,6 +365,10 @@ Search SHALL end its call to the external service as soon as the caller cancels 
 #### Scenario: Caller deadline passes during a call
 - **WHEN** the caller's deadline passes one minute into a call that the external service would answer after an hour
 - **THEN** Search fails with DeadlineExceeded at that moment
+
+#### Scenario: Unreadable response after the caller stopped
+- **WHEN** the caller cancels Search during a call, and a response that cannot be read still arrives
+- **THEN** Search fails with Canceled after that one request
 
 ### Requirement: A response that cannot be read is asked for once more
 
