@@ -26,7 +26,7 @@ See proposal.md for the motivation. Read in the backend and frontend on 2027-01-
 
 ### 2. Three holds per User and Event in 24 hours
 
-`GetOrCreateHeld` counts the distinct pairs of TicketStock and hold expiry among the User's Expired and Released Checkouts of the Event, created in the last 24 hours, and leaves out a pair that also has a Committed or Completed Checkout, which is a hold that led to a purchase. It counts after `lockUserForOrder`, which every start, entry and order of a User takes, so two starts at once cannot both pass. Expired but still Held Checkouts count as ended.
+A hold starts with the first Checkout of a chain of replacements. All of them share its hold expiry, so the start is the hold expiry minus 15 minutes, whichever Checkout is read. `GetOrCreateHeld` counts the distinct pairs of TicketStock and hold expiry among the User's Expired and Released Checkouts of the Event whose hold started in the last 24 hours, and leaves out a pair that also has a Committed or Completed Checkout, which is a hold that led to a purchase. It counts after `lockUserForOrder`, which every start, entry and order of a User takes, so two starts at once cannot both pass. Expired but still Held Checkouts count as ended.
 
 Three holds are 45 minutes, enough to fetch another card or ask a friend, and a fan who only changes the count uses one. A fan whose payment fails after the order was placed uses one as well.
 
@@ -60,7 +60,7 @@ A timer runs to the next start or end time among the sales the page already has 
 
 ### 8. What fans are told
 
-`CheckoutService.Start` answers the fourth hold with FailedPrecondition and a new message `HoldLimitReached` with `retry_time`, sent as a Connect error detail. The checkout has no such detail today and infers the reason by reading the sales again, which would name the per-account limit here. The backend and the fan app use error details for the first time.
+`CheckoutService.Start` answers the fourth hold with FailedPrecondition and a new message `HoldLimitReached` with `retry_time` (24 hours after the first of the three holds started), sent as a Connect error detail. The checkout has no such detail today and infers the reason by reading the sales again, which would name the per-account limit here. The backend and the fan app use error details for the first time.
 
 ### 9. Delivery
 
