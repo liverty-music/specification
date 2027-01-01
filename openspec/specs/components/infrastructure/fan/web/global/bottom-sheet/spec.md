@@ -42,7 +42,7 @@ A bottom sheet SHALL enter by moving up from below the bottom edge of the screen
 
 ### Requirement: A bottom sheet's backdrop on entry
 
-The backdrop of a sheet that cannot be dismissed, and of any sheet in a browser without scroll-driven animations, SHALL fade in over the `md.sys.motion.duration.medium4` duration (400 ms); a dismissable sheet's backdrop follows the scroll position.
+The backdrop of a sheet that cannot be dismissed SHALL fade in over the `md.sys.motion.duration.medium4` duration (400 ms); a dismissable sheet's backdrop follows the scroll position.
 
 #### Scenario: Backdrop of a sheet that cannot be dismissed
 
@@ -203,7 +203,7 @@ A closing sheet SHALL slide down off the screen, or go at once with reduced moti
 
 #### Scenario: The page clears with the swipe
 
-- **WHEN** the fan swipes a dismissable sheet down, in a browser with scroll-driven animations
+- **WHEN** the fan swipes a dismissable sheet down
 - **THEN** the dimming fades with it
 
 #### Scenario: Smooth unless motion is reduced
