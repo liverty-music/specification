@@ -21,12 +21,7 @@ A scheduled job SHALL record each run as a trace. A job that processes artists o
 
 ### Requirement: Work outside a unit of work records no trace
 
-A unit of work is an API request, the handling of an event, a job run or a workflow run. A backend process SHALL record a database query or an outgoing call in a trace only when it makes the query or call while it handles a unit of work. A query or call made outside any unit of work, such as a periodic check that runs in the background of a process or a refresh of the database connection's credentials, SHALL record no trace. Every log line written outside a unit of work SHALL still carry a trace id.
-
-#### Scenario: Background check that finds nothing
-
-- **WHEN** a periodic check in the background of the fan API queries the database every minute and finds nothing to do
-- **THEN** no trace is recorded for the check, and its log lines carry a trace id
+A unit of work is an API request, the handling of an event, a job run or a workflow run. A backend process SHALL record a database query or an outgoing call in a trace only when it makes the query or call while it handles a unit of work. A query or call made outside any unit of work, such as a periodic check that runs in the background of a process or a refresh of the database connection's credentials, SHALL record no trace.
 
 #### Scenario: Database credential refresh
 
@@ -37,6 +32,15 @@ A unit of work is an API request, the handling of an event, a job run or a workf
 
 - **WHEN** a fan's API request runs a database query
 - **THEN** the query is recorded in the request's trace, as a child of the request
+
+### Requirement: Every log line outside a unit of work carries a trace id
+
+Every log line written outside a unit of work SHALL still carry a trace id.
+
+#### Scenario: Background check that finds nothing
+
+- **WHEN** a periodic check in the background of the fan API queries the database every minute and finds nothing to do
+- **THEN** no trace is recorded for the check, and its log lines carry a trace id
 
 ### Requirement: A scheduled workflow records only the work it starts
 
@@ -84,3 +88,17 @@ A trace that a backend process records SHALL be readable in the tracing service 
 
 - **WHEN** a fan's API request is recorded in a trace and the request ends
 - **THEN** the trace is readable in the tracing service of the same environment within 1 minute, and its spans name that environment's cloud project
+
+### Requirement: A trace names the release that recorded it
+
+Every backend process SHALL state the version of the release it runs in the traces it records. While the owner holds a release of the fan API, the fan API of the preview address SHALL state the held release and the fan API that fans use SHALL go on stating its own, so that a failed request of the held release is not counted under the release fans use.
+
+#### Scenario: Held fan API
+
+- **WHEN** fans use release 1.212.0 of the fan API and the owner holds 1.213.0
+- **THEN** the traces of the preview address's fan API state 1.213.0, and those of the fan API that fans use state 1.212.0
+
+#### Scenario: Job of a release
+
+- **WHEN** a scheduled job of release 1.212.0 runs
+- **THEN** the trace of the run states 1.212.0

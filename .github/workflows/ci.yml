@@ -80,7 +80,7 @@ jobs:
           fetch-depth: 0
 
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 26
 
@@ -107,11 +107,11 @@ jobs:
             exit 1
           fi
 
-      # Structural validity of every main spec. Not strict: strict mode also
-      # fails on the CLI's built-in advice, such as a minimum Purpose length,
-      # which this store does not require.
+      # Structural validity of every main spec. Strict, so that a requirement
+      # text over 500 characters (`rules.specs` in openspec/config.yaml) fails
+      # here, and with it the archive of a change that brings one.
       - name: Validate main specs
-        run: openspec validate --specs --no-interactive
+        run: openspec validate --specs --strict --no-interactive
 
       # Every main spec and active delta sits on a liverty-clean-arch path.
       # Also a pre-commit hook, which does not run where pre-commit is not
@@ -206,7 +206,7 @@ jobs:
       - name: Mint a read-only token for the implementing repositories
         id: reader-token
         if: steps.archived.outputs.names != '' && env.CI_READER_APP_ID != ''
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3
         with:
           app-id: ${{ secrets.CI_READER_APP_ID }}
           private-key: ${{ secrets.CI_READER_APP_PRIVATE_KEY }}

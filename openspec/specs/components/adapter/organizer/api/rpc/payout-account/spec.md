@@ -8,17 +8,7 @@ The organizer-facing payout account boundary: it resolves the caller's own Organ
 
 ### Requirement: The caller must be a member of their own active Organizer
 
-Every request SHALL carry a valid sign-in, or fail with Unauthenticated. The sign-in SHALL be issued for the organizer console and grant organizer-console roles in exactly one Organization, or the request fails with PermissionDenied. The boundary SHALL resolve the caller's Organizer through OrganizerUseCase.ResolveCaller with that Organization and return its failure unchanged: PermissionDenied when no Organizer is linked or it is provisioning, without revealing whether an Organizer exists, and FailedPrecondition when it is deactivated.
-
-#### Scenario: Not signed in
-
-- **WHEN** a request has no valid sign-in
-- **THEN** it fails with Unauthenticated
-
-#### Scenario: Roles in several Organizations
-
-- **WHEN** the sign-in grants organizer-console roles in two Organizations
-- **THEN** it fails with PermissionDenied
+The boundary SHALL resolve the caller's Organizer through OrganizerUseCase.ResolveCaller with the Organization of the caller's sign-in and return its failure unchanged: PermissionDenied when no Organizer is linked or it is provisioning, without revealing whether an Organizer exists, and FailedPrecondition when it is deactivated.
 
 #### Scenario: Organization with no Organizer
 
@@ -29,6 +19,20 @@ Every request SHALL carry a valid sign-in, or fail with Unauthenticated. The sig
 
 - **WHEN** the caller's Organizer is deactivated
 - **THEN** it fails with FailedPrecondition
+
+### Requirement: Every payout account request carries an organizer-console sign-in
+
+Every request SHALL carry a valid sign-in, or fail with Unauthenticated. The sign-in SHALL be issued for the organizer console and grant organizer-console roles in exactly one Organization, or the request fails with PermissionDenied.
+
+#### Scenario: Not signed in
+
+- **WHEN** a request has no valid sign-in
+- **THEN** it fails with Unauthenticated
+
+#### Scenario: Roles in several Organizations
+
+- **WHEN** the sign-in grants organizer-console roles in two Organizations
+- **THEN** it fails with PermissionDenied
 
 ### Requirement: Get reads the caller's own account
 

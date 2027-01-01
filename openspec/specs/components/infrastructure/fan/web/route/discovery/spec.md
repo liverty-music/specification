@@ -111,23 +111,13 @@ Each search result item SHALL use the entire row as the interactive tap area, re
 ---
 
 ### Requirement: Physics-Based Bubble Animation
-The system SHALL implement smooth, natural bubble movement using physics simulation. With a field showing 50 bubbles on the frame reference setup, the bubble field SHALL keep a median frame interval of at most 17 ms and a 95th-percentile frame interval of at most 34 ms while the fan does not touch it, and in the 2.5 s after a tap on a bubble no frame SHALL take longer than 200 ms and at most 5 frames SHALL take longer than 50 ms, each as the median of about 5 runs. The frame reference setup is desktop Chrome with GPU rendering, device emulation at a 412 × 1,200 px viewport (where the field shows 50 bubbles) and 4x CPU throttling, on a guest's field of 50 artists, on a computer on mains power. The bounds hold with motion enabled; decorative animations elsewhere on the screen count toward them.
+The system SHALL implement smooth, natural bubble movement using physics simulation. Its frame bounds are measured on the frame reference setup: desktop Chrome with GPU rendering, device emulation at a 412 × 1,200 px viewport (where the field shows 50 bubbles) and 4x CPU throttling, on a guest's field of 50 artists, on a computer on mains power, with motion enabled and the decorative animations elsewhere on the screen running, which count toward the bounds.
 
 #### Scenario: Realistic bubble physics
 - **WHEN** artist bubbles are displayed
 - **THEN** the system SHALL use a physics engine (e.g., Matter.js, D3.js force simulation)
 - **AND** bubbles SHALL float, bounce, and interact naturally
 - **AND** performance SHALL be optimized for mobile devices using component optimization or Canvas/WebGL rendering
-
-#### Scenario: Idle field of 50 bubbles
-- **WHEN** a guest's field of 50 bubbles is shown about 5 times on the frame reference setup and the fan does not touch it
-- **THEN** the median over those runs of the median frame interval is at most 17 ms
-- **AND** the median over those runs of the 95th-percentile frame interval is at most 34 ms
-
-#### Scenario: Tap on a bubble in a field of 50
-- **WHEN** the fan taps an artist bubble in a field of 50, about 5 times on the frame reference setup, and each time similar artists arrive and enter the field
-- **THEN** the median over those runs of the longest frame in the 2.5 s after the tap is at most 200 ms
-- **AND** the median over those runs of the number of frames longer than 50 ms in that window is at most 5
 
 #### Scenario: Bubbles at rest stay where they are
 - **WHEN** the bubbles have come to rest and the fan does not touch the field
@@ -141,6 +131,22 @@ The system SHALL implement smooth, natural bubble movement using physics simulat
 #### Scenario: Bubbles that come back to a full field come to rest apart
 - **WHEN** the answers for a follow's similar artists push bubbles out of the field and a later answer brings some of them back, so they enter a field where other bubbles already rest
 - **THEN** once the field is at rest no bubble rests on top of another: no two bubbles overlap by a third of the smaller radius or more
+
+### Requirement: An untouched field of 50 bubbles keeps its frame intervals
+With a field showing 50 bubbles on the frame reference setup (see "Physics-Based Bubble Animation"), the bubble field SHALL keep a median frame interval of at most 17 ms and a 95th-percentile frame interval of at most 34 ms while the fan does not touch it, each as the median of about 5 runs.
+
+#### Scenario: Idle field of 50 bubbles
+- **WHEN** a guest's field of 50 bubbles is shown about 5 times on the frame reference setup and the fan does not touch it
+- **THEN** the median over those runs of the median frame interval is at most 17 ms
+- **AND** the median over those runs of the 95th-percentile frame interval is at most 34 ms
+
+### Requirement: A tap on a bubble in a field of 50 stays within its frame bounds
+With a field showing 50 bubbles on the frame reference setup (see "Physics-Based Bubble Animation"), in the 2.5 s after a tap on a bubble no frame SHALL take longer than 200 ms and at most 5 frames SHALL take longer than 50 ms, each as the median of about 5 runs.
+
+#### Scenario: Tap on a bubble in a field of 50
+- **WHEN** the fan taps an artist bubble in a field of 50, about 5 times on the frame reference setup, and each time similar artists arrive and enter the field
+- **THEN** the median over those runs of the longest frame in the 2.5 s after the tap is at most 200 ms
+- **AND** the median over those runs of the number of frames longer than 50 ms in that window is at most 5
 
 ### Requirement: Bubble pool initialization based on followed-artist count
 The system SHALL initialize the bubble pool differently based on whether the user follows any artists. On page load, the system SHALL hydrate the follow state from the persisted store before initializing the pool. The pool SHALL be loaded the same way at every screen size: it holds up to 50 artists, the field shows the leading ones up to the number its size allows, and the rest wait in the pool to enter the field later.
@@ -233,17 +239,26 @@ When a user follows an artist and the similar-artist lookup returns no new (unse
 - **THEN** the system SHALL spawn only the 5 unseen artists as new bubbles
 - **AND** the previously seen artists SHALL NOT reappear on the canvas
 
-### Requirement: Bubble Field Consistency and Capacity Enforcement
+### Requirement: The display field is the single source of truth for the artist bubbles
 
 The discovery page SHALL manage the current display field (`Artist[]`) as the
 single source of truth for which artist bubbles are shown, and every other
 representation — the physics bodies, any cache — SHALL be a derived
 projection of that field. The bubbles shown are the field's leading members,
 up to the number the bubble field's size allows; the members after them wait
-in the field to be shown. Pool state and physics state SHALL be synchronized
+in the field to be shown. No representation other than the field SHALL hold authoritative membership.
+
+#### Scenario: Removing a bubble synchronizes pool and physics
+- **WHEN** an artist bubble is removed from the field (e.g., followed)
+- **THEN** the discovery page SHALL remove it from the field AND the physics projection SHALL remove the body
+- **AND** the next field member waiting to be shown, if any, SHALL enter the field
+- **AND** no orphaned physics bodies SHALL remain
+
+### Requirement: Bubble Field Consistency and Capacity Enforcement
+
+Pool state and physics state SHALL be synchronized
 such that, at rest, the rendered physics-body count equals the number of field
-members shown, including after a background refresh replaces the field. No
-representation other than the field SHALL hold authoritative membership. The
+members shown, including after a background refresh replaces the field. The
 discovery page SHALL enforce a 50-bubble capacity limit on the field by
 coordinating pool eviction with physics fade-out in a single atomic operation.
 
@@ -251,12 +266,6 @@ coordinating pool eviction with physics fade-out in a single atomic operation.
 - **WHEN** new artist bubbles are added to the field
 - **THEN** the discovery page SHALL update the field AND the physics projection SHALL reconcile to it
 - **AND** the physics body count SHALL equal the number of field members shown after the operation
-
-#### Scenario: Removing a bubble synchronizes pool and physics
-- **WHEN** an artist bubble is removed from the field (e.g., followed)
-- **THEN** the discovery page SHALL remove it from the field AND the physics projection SHALL remove the body
-- **AND** the next field member waiting to be shown, if any, SHALL enter the field
-- **AND** no orphaned physics bodies SHALL remain
 
 #### Scenario: Eviction synchronizes pool and physics
 - **WHEN** new members put first in the field push shown bubbles past the number the field shows, or members past 50 leave the field
@@ -313,16 +322,19 @@ The system SHALL provide a reset operation that discards the current bubble fiel
 - **AND** the pool count and physics body count SHALL be equal after reset completes
 
 ### Requirement: Initial load tops up a sparse discovery field
-When the user already follows artists, the initial load seeds bubbles from those artists' similar artists. Because the similar lists shrink as follow count grows (seeds are capped, the per-seed limit shrinks, and deduplication removes followed and overlapping artists), the system SHALL top up the field with global top artists whenever the deduplicated seed-similar results fall below 30 bubbles. Similar artists SHALL keep priority. This guarantees the field is never empty and stays reasonably full regardless of how many artists the user follows. Whether global top artists are appended SHALL be decided only by the 30-bubble rule, independent of when they were requested.
+When the user already follows artists, the initial load seeds bubbles from those artists' similar artists. Because the similar lists shrink as follow count grows (seeds are capped, the per-seed limit shrinks, and deduplication removes followed and overlapping artists), the system SHALL top up the field with global top artists whenever the deduplicated seed-similar results fall below 30 bubbles.
+
+#### Scenario: Empty seed-similar still fills the field
+- **WHEN** the similar lookups resolve to nothing (no matches, errors, or all results deduped away)
+- **THEN** the system SHALL fill the field with global top artists rather than leaving it empty
 
 #### Scenario: Sparse seed-similar results are topped up
 - **WHEN** the initial load takes the similar-seed path and the deduplicated similar results are below 30 bubbles
 - **THEN** the system SHALL append global top artists (deduplicated against followed and already-included artists) up to the bubble cap
 - **AND** the similar artists SHALL retain priority order ahead of the top-artist fillers
 
-#### Scenario: Empty seed-similar still fills the field
-- **WHEN** the similar lookups resolve to nothing (no matches, errors, or all results deduped away)
-- **THEN** the system SHALL fill the field with global top artists rather than leaving it empty
+### Requirement: Only the 30-bubble rule decides the top-up, and similar artists keep priority
+Similar artists SHALL keep priority. Whether global top artists are appended SHALL be decided only by the 30-bubble rule, independent of when they were requested. The top-up with global top artists guarantees the field is never empty and stays reasonably full regardless of how many artists the user follows.
 
 #### Scenario: Sufficient seed-similar results are not diluted
 - **WHEN** the deduplicated similar results meet or exceed 30 bubbles
@@ -333,7 +345,7 @@ When the user already follows artists, the initial load seeds bubbles from those
 - **THEN** the top-up SHALL be applied without starting a new `ArtistService.ListTop` call after the seed lookups finish
 
 ### Requirement: Physics layer is a pure projection of the field
-The physics/canvas layer SHALL render the leading members of the field it is given, up to the number of bubbles the bubble field's size allows, and SHALL NOT own any other bubble policy. It SHALL NOT apply the 50-bubble capacity cap, deduplication, or followed-artist exclusion; those are guaranteed upstream by the field owner. The physics layer SHALL expose a reconcile operation that diffs its current bodies against a target `Artist[]` and applies only the additions and removals needed to match it. As a safety net it SHALL never hold more than 50 active bodies; an addition beyond 50 SHALL be skipped and logged, never dropped silently and never thrown.
+The physics/canvas layer SHALL render the leading members of the field it is given, up to the number of bubbles the bubble field's size allows, and SHALL NOT own any other bubble policy. It SHALL NOT apply the 50-bubble capacity cap, deduplication, or followed-artist exclusion; those are guaranteed upstream by the field owner. It SHALL expose a reconcile operation that diffs its current bodies against a target `Artist[]` and applies only the additions and removals needed to match it.
 
 #### Scenario: Reconcile to a target list
 - **WHEN** the physics layer is asked to reconcile to a target field
@@ -345,16 +357,19 @@ The physics/canvas layer SHALL render the leading members of the field it is giv
 - **THEN** the fading-out bodies SHALL NOT count against capacity such that new artists are dropped
 - **AND** every artist among the target's members shown SHALL receive a body
 
-#### Scenario: Physics never silently drops a target member
-- **WHEN** a reconcile target is applied
-- **THEN** the physics layer SHALL NOT silently discard any target artist due to a capacity check
-- **AND** if the 50-body safety cap is ever hit, the skipped additions SHALL be logged rather than dropped silently
-
 #### Scenario: Stale bodies removed on artist set replacement
 - **WHEN** the canvas receives a new set of real (non-ghost) artists
 - **AND** the physics engine already holds bodies from a previous artist set
 - **THEN** bodies whose artist is not in the new set SHALL be faded out and removed
 - **AND** the total active body count SHALL remain within 50 throughout the transition
+
+### Requirement: The physics layer never holds more than 50 active bodies
+As a safety net the physics layer SHALL never hold more than 50 active bodies; an addition beyond 50 SHALL be skipped and logged, never dropped silently and never thrown.
+
+#### Scenario: Physics never silently drops a target member
+- **WHEN** a reconcile target is applied
+- **THEN** the physics layer SHALL NOT silently discard any target artist due to a capacity check
+- **AND** if the 50-body safety cap is ever hit, the skipped additions SHALL be logged rather than dropped silently
 
 ### Requirement: Bubble invariants are applied once at the field boundary
 The invariants — exclude followed artists, deduplicate by name/id/mbid, and enforce the 50-bubble capacity — SHALL be applied exactly once, when the field owner produces or updates the field. Downstream consumers (router hooks, reset/search flows, the physics layer) SHALL NOT re-apply these invariants independently.
@@ -431,53 +446,7 @@ The system SHALL manage Artists view resources efficiently while the bubble fiel
 
 #### Scenario: Tab reactivation
 - **WHEN** the user returns to the Discovery tab
-- **THEN** the bubble field SHALL be drawn again from the cached field, as "Discovery bubble pool caching on re-entry" states
-
-### Requirement: Discovery bubble pool caching on re-entry
-The system SHALL cache the last successfully generated bubble field (`Artist[]`) in a single app-lifetime store so that discovery page re-entries can paint real artists immediately without waiting on network RPCs. There SHALL be exactly one authoritative bubble-field cache; the raw `listTop` SWR cache and the display-field cache SHALL NOT be maintained as two independent snapshots of the same field.
-
-#### Scenario: Re-entry paints cached artists instantly
-- **WHEN** the user navigates to Discovery after a prior visit
-- **AND** at least one cached artist is not yet followed
-- **THEN** the bubble field SHALL be initialized from the cached field synchronously while the page loads
-- **AND** followed artists SHALL be excluded as part of producing the field
-- **AND** no ghost bubbles SHALL be shown
-- **AND** any background refresh SHALL reconcile the field via a non-destructive delta (see "Re-entry preserves the in-session bubble field"), NOT a wholesale replacement that recomposes or shrinks the visible field
-
-#### Scenario: Re-entry with all cached artists already followed
-- **WHEN** the user navigates to Discovery after a prior visit
-- **AND** every artist in the cached field has since been followed
-- **THEN** producing the field SHALL exclude all of them, leaving the field empty (no stale bubbles rendered)
-- **AND** the background refresh SHALL run immediately and refill the field with fresh artists
-- **AND** the field SHALL remain empty until the refresh completes (ghost placeholder bubbles are NOT shown on the cached-but-filtered path, unlike a cold visit)
-
-#### Scenario: Cache excludes followed artists on re-entry
-- **WHEN** the cached bubble field contains artists that the user has since followed
-- **THEN** those artists SHALL be excluded when the field is produced
-- **AND** the followed artists SHALL NOT appear as bubbles in the physics engine
-
-#### Scenario: Cold visit uses ghost bubbles
-- **WHEN** Discovery is shown for the first time in the page and no field has been built yet (the initial load is still running)
-- **THEN** the route SHALL initialize with ghost placeholder bubbles
-- **AND** ghost bubbles SHALL switch to real artists in place as artists arrive (per seed on the similar-seed path, all at once on the top-artists path)
-
-#### Scenario: Initial load starts during start-up when the app opens on Discovery
-- **WHEN** the page is opened on Discovery
-- **THEN** the initial load SHALL start during app start-up, without waiting for the route to load: once the session is known; for a signed-in fan, at once when follows are kept on the device for the account (see "Seeds come from the follows kept on the device"), otherwise after the follow list; and for a guest, during onboarding or after it, after restoring the persisted follows
-- **AND** if the field is built before the route shows it, the route SHALL show those artists directly, without ghost placeholder bubbles
-- **AND** the route SHALL NOT start a second initial load while the start-up load is running
-
-#### Scenario: Seeds come from the follows kept on the device
-- **WHEN** a signed-in fan's follow list has been loaded on this device before, for the same account
-- **AND** the app opens on Discovery
-- **THEN** the start-up initial load SHALL choose its seeds from the followed artists kept from that load, without waiting for this session's follow list
-- **AND** the field SHALL still exclude the artists in the follow list current when the field is set
-- **AND** signing out SHALL remove the kept follows, and another account SHALL NOT use them
-
-#### Scenario: Cache is updated after each successful load
-- **WHEN** an initial load or refresh completes successfully
-- **THEN** the resulting field SHALL be persisted to the single bubble-field cache
-- **AND** the next re-entry SHALL use the updated field
+- **THEN** the bubble field SHALL be drawn again from the cached field, as "Coming back to Discovery shows the bubbles at once" states
 
 ### Requirement: Re-entry preserves the in-session bubble field
 Within a session, navigating away from Discovery and back SHALL preserve the field the user was viewing rather than re-deriving it. When the cached field is fresh (within a 15-minute cache TTL), the system SHALL reuse it and apply only a non-destructive delta; it SHALL NOT perform a wholesale replacement that recomposes the field or reduces it below the 30-bubble display floor.
@@ -553,7 +522,8 @@ The tap and landing sounds SHALL honor the user's existing mute and volume prefe
 
 #### Scenario: Audio unlocked within a user gesture
 - **WHEN** audio has not yet been unlocked by a user gesture
-- **THEN** no AudioContext SHALL be forcibly started outside a gesture, consistent with the existing lazy-unlock behavior
+- **THEN** no sound output SHALL be started before that gesture
+- **AND** sound prepared before it (global/sound-effects) SHALL stay stopped until then
 
 ### Requirement: Followed count reflects localStorage state
 The count of followed artists SHALL update at once whenever the fan follows, unfollows, or clears all followed artists, so that everything that shows the count changes immediately. The orb's intensity SHALL grow with the follows made during the current visit to Discovery.
@@ -628,14 +598,14 @@ The system SHALL provide instant feedback about available live events with a sna
 - **AND** the bubble absorption animation SHALL proceed normally
 
 ### Requirement: Revealed bubble names fade in on real time
-When a bubble appears (a ghost switching to a real artist, or a new artist added to the field), its artist name SHALL become readable within 300 ms of real time, at any frame rate down to 10 frames per second. The fade-in SHALL follow elapsed real time and SHALL NOT slow down when frames take longer. The 300 ms count until the name is on screen: work that prepares the name for drawing outside the frame SHALL NOT make the name appear later.
+When a bubble appears (a ghost switching to a real artist, or a new artist added to the field), its artist name SHALL fade in on elapsed real time, not slower when frames take longer. A name already prepared SHALL be readable within 300 ms, at any frame rate down to 10 frames per second. Any other name SHALL fade in as soon as it is prepared; 50 at once in a bled-in field, within 600 ms on the frame reference setup without CPU throttling. Preparing names SHALL NOT hold up the field's frames.
 
 #### Scenario: Normal frame rate
-- **WHEN** a ghost bubble switches to a real artist and frames arrive every 16 ms
+- **WHEN** a ghost bubble switches to a real artist whose name is prepared, and frames arrive every 16 ms
 - **THEN** the artist name is drawn within 300 ms of the switch
 
 #### Scenario: Slow frames
-- **WHEN** a ghost bubble switches to a real artist and frames arrive every 100 ms
+- **WHEN** a ghost bubble switches to a real artist whose name is prepared, and frames arrive every 100 ms
 - **THEN** the artist name is drawn within 300 ms of the switch, not after the longer time a 32 ms per-frame cap would imply
 
 #### Scenario: Reduced motion
@@ -643,31 +613,37 @@ When a bubble appears (a ghost switching to a real artist, or a new artist added
 - **THEN** the artist name is readable no later than with motion enabled
 
 #### Scenario: Name preparation has not finished
-- **WHEN** a ghost bubble switches to a real artist on a cold load, before the work that prepares that name for faster drawing has finished
-- **THEN** the artist name is still drawn within 300 ms of the switch
-- **AND** the name looks the same before and after that work finishes
+- **WHEN** a ghost bubble switches to a real artist before that artist's name is prepared
+- **THEN** the bubble's body is drawn without the name, and the field keeps drawing frames
+- **AND** the name fades in from the first frame after it is prepared, instead of appearing at full strength
+
+#### Scenario: Fifty artists arrive at once
+- **WHEN** 50 artists replace the ghosts of a guest's field at once, after the ghosts have bled in, 10 times on the frame reference setup without CPU throttling
+- **THEN** the median over those runs of the time until all 50 names are readable is at most 600 ms
 
 ### Requirement: Cold-load reveal timings are reported
-On a cold visit to Discovery (the first time Discovery is shown in the page, including when the start-up load already built the field), the fan app SHALL send exactly one usage analytics event once all bubbles show artist names, carrying the time from the moment Discovery was opened to: the first bubble drawn (a ghost placeholder, or an artist when the artists arrive before any ghost is drawn), the first artist name drawn, and every bubble showing an artist name, in milliseconds. A name counts as drawn in the frame in which it is on screen. The moment Discovery was opened is the start of the page load when Discovery is the first page of the visit, and the start of the in-app navigation otherwise; the event SHALL state which of the two applies. It SHALL also state which initial-load path ran (top artists or similar seeds) and the number of seeds. Re-entries that paint a cached field SHALL NOT send this event. A visit whose bubble field is paused (search mode, the Concerts view, a hidden page) at any time before every bubble shows an artist name SHALL NOT send this event: the field draws no frame while it is paused, so the paused time would be counted as time to reveal. The event SHALL obey the analytics consent setting and the query-string rule of the analytics surface.
-
-#### Scenario: Cold visit with followed artists
-- **WHEN** a fan who follows artists opens Discovery with no cached field and analytics on
-- **THEN** one event is sent with the similar-seed path, the seed count, whether Discovery was the first page, and the three timings in milliseconds
+On a cold visit to Discovery (the first time Discovery is shown in the page, including when the start-up load already built the field), the fan app SHALL send exactly one usage analytics event once all bubbles show artist names, carrying the time from the moment Discovery was opened to: the first bubble drawn (a ghost placeholder, or an artist when the artists arrive before any ghost is drawn), the first artist name drawn, and every bubble showing an artist name, in milliseconds.
 
 #### Scenario: Artists arrive before a ghost is drawn
 - **WHEN** a cold visit's artists arrive before the first ghost bubble is drawn
 - **THEN** one event is sent, with the time to the first bubble drawn taken from the first artist bubble
 
+### Requirement: The reveal-timing event's start, drawn names and initial-load path
+The moment Discovery was opened is the start of the page load when Discovery is the first page of the visit, and the start of the in-app navigation otherwise; the cold-load reveal-timing event SHALL state which of the two applies. It SHALL also state which initial-load path ran (top artists or similar seeds) and the number of seeds. A name counts as drawn in the frame in which it is on screen.
+
+#### Scenario: Cold visit with followed artists
+- **WHEN** a fan who follows artists opens Discovery with no cached field and analytics on
+- **THEN** one event is sent with the similar-seed path, the seed count, whether Discovery was the first page, and the three timings in milliseconds
+
 #### Scenario: A name appears after its bubble
 - **WHEN** an artist bubble is fully shown and its name appears on screen in a later frame
 - **THEN** the first-name and all-names times are taken from the frames in which the names appeared
 
+### Requirement: A re-entry or a paused field sends no reveal-timing event
+Re-entries that paint a cached field SHALL NOT send the cold-load reveal-timing event. A visit whose bubble field is paused (search mode, the Concerts view, a hidden page) at any time before every bubble shows an artist name SHALL NOT send this event: the field draws no frame while it is paused, so the paused time would be counted as time to reveal.
+
 #### Scenario: Re-entry
 - **WHEN** the fan returns to Discovery within the session and the cached field is painted
-- **THEN** no reveal-timing event is sent
-
-#### Scenario: Analytics off
-- **WHEN** the fan has turned analytics off in Settings
 - **THEN** no reveal-timing event is sent
 
 #### Scenario: Leaving before the reveal completes
@@ -677,6 +653,13 @@ On a cold visit to Discovery (the first time Discovery is shown in the page, inc
 #### Scenario: Field paused before the reveal completes
 - **WHEN** a fan opens Discovery with no cached field and analytics on, and before every bubble shows an artist name the field is paused (the page is hidden because the fan switched to another app or opened Discovery in a background tab, Discovery opens on or switches to the Concerts view, or the fan enters search mode), and the fan later returns to the bubbles and every bubble shows an artist name
 - **THEN** no reveal-timing event is sent for that visit
+
+### Requirement: The reveal-timing event obeys the analytics consent setting
+The cold-load reveal-timing event SHALL obey the analytics consent setting and the query-string rule of the analytics surface.
+
+#### Scenario: Analytics off
+- **WHEN** the fan has turned analytics off in Settings
+- **THEN** no reveal-timing event is sent
 
 ### Requirement: Ghost placeholder bubbles ignore taps
 A ghost placeholder bubble SHALL NOT respond to a tap or to keyboard selection: no follow, no similar-artist request, no sound or haptic feedback. Real artist bubbles shown next to ghost bubbles during a progressive reveal SHALL respond to taps as usual.
@@ -690,12 +673,15 @@ A ghost placeholder bubble SHALL NOT respond to a tap or to keyboard selection: 
 - **THEN** the artist is followed and similar artists are requested once the initial load has finished, as for any tap
 
 ### Requirement: Cold load meets a time budget
-On the reference setup, a cold load of Discovery SHALL draw the first artist name within 6.0 s of the start of the page load for a signed-in fan with followed artists, and within 3.0 s for a guest, each as the median of about 10 loads. The time to the first bubble and from the first bubble to the first name SHALL be measured and recorded with each release of this work, but are not held to a bound: drawing the ghost bubbles sooner lengthens the second without making the fan wait longer. The reference setup is desktop Chrome with device emulation at a 375 px viewport, DevTools' "Slow 4G" network throttling and 4x CPU throttling (the Lighthouse mobile profile), and the HTTP cache enabled, on a repeat visit (the app's code already cached). The times are those reported by the cold-load reveal timings (`ghosts_ms`, `first_name_ms`). A first visit, which downloads the app's code, is reported but not held to the bounds.
+On the reference setup, a cold load of Discovery SHALL draw the first artist name within 6.0 s of the start of the page load for a signed-in fan with followed artists, as the median of about 10 loads. The reference setup is desktop Chrome with device emulation at a 375 px viewport, DevTools' "Slow 4G" network throttling and 4x CPU throttling (the Lighthouse mobile profile), and the HTTP cache enabled, on a repeat visit (the app's code already cached; a first visit is reported but not bounded).
 
 #### Scenario: Signed-in fan with followed artists
 - **WHEN** a signed-in fan who follows artists opens Discovery about 10 times on the reference setup
 - **THEN** the median time from the start of the page load to the first artist name is at most 6.0 s
 - **AND** the median times to the first bubble and from the first bubble to the first name are recorded
+
+### Requirement: A guest's cold load meets a time budget, and each release records the times
+On the same reference setup a guest's cold load SHALL draw the first artist name within 3.0 s, as the median of about 10 loads. For every fan the time to the first bubble and from the first bubble to the first name SHALL be measured and recorded with each release of this work, but not held to a bound: drawing the ghost bubbles sooner lengthens the second without making the fan wait longer. All these times are those of the cold-load reveal timings (`ghosts_ms`, `first_name_ms`).
 
 #### Scenario: Guest
 - **WHEN** a guest who follows no artists opens Discovery about 10 times on the reference setup
@@ -704,7 +690,7 @@ On the reference setup, a cold load of Discovery SHALL draw the first artist nam
 
 ### Requirement: A guest's follows and the ready timetable are reported
 
-While the fan is a guest, each follow that takes effect SHALL send one usage analytics event with the artist and the number of artists the guest now follows; a signed-in fan's follow is reported by the server. When the onboarding progress in the page header is shown as the link to the Timetable (it is hidden while search results are shown), the page SHALL send one usage analytics event with the number of followed artists and of artists with concerts at that moment, at most once per visit to Discovery.
+While the fan is a guest, each follow that takes effect SHALL send one usage analytics event with the artist and the number of artists the guest now follows; a signed-in fan's follow is reported by the server. When the onboarding progress in the page header is shown as the link to the Timetable (it is hidden while search results are shown), the page SHALL send one usage analytics event with the number of followed artists and of artists with concerts at that moment.
 
 #### Scenario: Guest follows a fifth artist
 - **WHEN** a guest who follows 4 artists follows another
@@ -718,9 +704,17 @@ While the fan is a guest, each follow that takes effect SHALL send one usage ana
 - **WHEN** an onboarding fan's follow from search results makes the header progress ready
 - **THEN** no timetable-ready event is sent until the search is closed and the header progress is shown
 
+### Requirement: The timetable-ready event is sent at most once per visit
+
+The page SHALL send the timetable-ready usage analytics event at most once per visit to Discovery.
+
+#### Scenario: Header progress shown again in the same visit
+- **WHEN** the timetable-ready event has been sent, and the fan opens and closes search in the same visit to Discovery so that the header progress is shown again as the link to the Timetable
+- **THEN** no second timetable-ready event is sent
+
 ### Requirement: Following artists on Discovery
 
-The system SHALL provide an engaging, gamified interface for users to discover and follow artists from the catalog's artist listings. A guest's follows are kept on the device and not sent to the server; a signed-in fan's follows are sent to the server. After each follow the system SHALL look up the artist's concerts already in the catalog and count the followed artists that have upcoming concerts; it SHALL NOT start a concert search itself (a first follow starts one on the server, as the story stories/follow-an-artist describes). A follow SHALL show at once; following an artist that is already followed SHALL change nothing; when a signed-in fan's follow fails, it SHALL be undone, the artist's bubble returns and an error snack is shown, except as follows. When the fan already follows as many artists as their plan allows (a guest: 30), the follow SHALL NOT be made and the follow-limit sheet SHALL open for the tapped artist instead; when the server refuses a follow because the fan is at the limit, the follow SHALL be undone, the bubble returns and the same sheet opens, with no error snack. When the server refuses it because the fan has newly followed 50 artists today, the follow SHALL be undone and a snack SHALL say 「今日フォローできるのは50組までです。明日またお試しください。」 This applies to a follow from a bubble and from a search result alike. While the fan is onboarding, the onboarding progress in the page header SHALL show how close the timetable is to ready and SHALL turn into a link to the Timetable when ready. Navigation to the Timetable is never forced. While the onboarding progress is below 100%, the Timetable tab of the bottom navigation keeps the fan on Discovery (story complete-onboarding, "Onboarding is one latched state"); from 100% on, the fan opens the Timetable at their own pace.
+The system SHALL provide an engaging, gamified interface for users to discover and follow artists from the catalog's artist listings. A guest's follows are kept on the device and not sent to the server; a signed-in fan's follows are sent to the server.
 
 #### Scenario: Guest user follows artist via bubble tap
 
@@ -735,12 +729,9 @@ The system SHALL provide an engaging, gamified interface for users to discover a
 - **WHEN** a guest follows an artist
 - **THEN** the follow is kept on the device at hype level Nearby
 
-#### Scenario: Ready timetable is offered without a spotlight
+### Requirement: A follow looks up the artist's concerts in the catalog
 
-- **WHEN** an onboarding fan's follows reach the ready value of the onboarding progress
-- **THEN** the header progress becomes the 「完成しました！」 link
-- **AND** no guide is shown on the bottom navigation
-- **AND** the fan MAY open the Timetable from the Timetable tab whenever they choose
+After each follow the system SHALL look up the artist's concerts already in the catalog and count the followed artists that have upcoming concerts; it SHALL NOT start a concert search itself (a first follow starts one on the server, as the story stories/follow-an-artist describes).
 
 #### Scenario: Pre-seeded follows on page reload
 
@@ -753,6 +744,10 @@ The system SHALL provide an engaging, gamified interface for users to discover a
 - **WHEN** the lookup for a followed artist finds at least one concert in the catalog
 - **THEN** the system SHALL display a snack notification indicating the artist has upcoming events
 
+### Requirement: A follow shows at once and is undone when it fails
+
+A follow SHALL show at once; following an artist that is already followed SHALL change nothing; when a signed-in fan's follow fails, it SHALL be undone, the artist's bubble returns and an error snack is shown, except for a follow that the follow limit or the daily cap of 50 newly followed artists stops. This applies to a follow from a bubble and from a search result alike.
+
 #### Scenario: Following an already-followed artist
 
 - **WHEN** a fan taps an artist they already follow
@@ -763,6 +758,10 @@ The system SHALL provide an engaging, gamified interface for users to discover a
 - **WHEN** a signed-in fan follows an artist and the follow fails
 - **THEN** the artist is no longer shown as followed and its bubble returns to the field
 - **AND** an error snack tells the fan that the follow failed
+
+### Requirement: A follow past the plan's limit opens the follow-limit sheet
+
+When the fan already follows as many artists as their plan allows (a guest: 30), the follow SHALL NOT be made and the follow-limit sheet SHALL open for the tapped artist instead; when the server refuses a follow because the fan is at the limit, the follow SHALL be undone, the bubble returns and the same sheet opens, with no error snack. This applies to a follow from a bubble and from a search result alike.
 
 #### Scenario: Signed-in fan at the limit taps a bubble
 
@@ -780,50 +779,38 @@ The system SHALL provide an engaging, gamified interface for users to discover a
 - **THEN** no follow is kept on the device and the follow-limit sheet opens with the Sign Up invitation
 - **AND** the sheet stays open until the fan closes it, also when the bubble was tapped on a touch screen
 
+### Requirement: A follow past the daily cap is undone with a snack
+
+When the server refuses a follow because the fan has newly followed 50 artists today, the follow SHALL be undone and a snack SHALL say 「今日フォローできるのは50組までです。明日またお試しください。」 This applies to a follow from a bubble and from a search result alike.
+
 #### Scenario: Daily cap reached
 
 - **WHEN** a signed-in fan follows an artist and the server refuses it because the fan has newly followed 50 artists today
 - **THEN** the follow is undone and a snack says 今日フォローできるのは50組までです。明日またお試しください。
 
+### Requirement: The onboarding progress links to the Timetable without forcing navigation
+
+While the fan is onboarding, the onboarding progress in the page header SHALL show how close the timetable is to ready and SHALL turn into a link to the Timetable when ready. Navigation to the Timetable is never forced. While the onboarding progress is below 100%, the Timetable tab of the bottom navigation keeps the fan on Discovery (story complete-onboarding, "The Timetable tab is held until the onboarding progress is 100%"); from 100% on, the fan opens the Timetable at their own pace.
+
+#### Scenario: Ready timetable is offered without a spotlight
+
+- **WHEN** an onboarding fan's follows reach the ready value of the onboarding progress
+- **THEN** the header progress becomes the 「完成しました！」 link
+- **AND** no guide is shown on the bottom navigation
+- **AND** the fan MAY open the Timetable from the Timetable tab whenever they choose
+
 ### Requirement: Swap tile switches between the Artists view and the Concerts view
 
-Discovery SHALL show a swap tile beside the orb to a signed-in fan, and no swap tile to a guest. The tile SHALL sit inside the band below the floor that bubbles never cross, so that no bubble and no part of the orb is ever drawn under the tile and the bubble field keeps the same size it has without the tile. The tile SHALL sit on the dominant-hand side of the orb, just outside the largest size the orb can grow to: on a 375 px wide screen, right-handed, its centre is between 260 px and 300 px from the left edge. In left-handed mode (the action menu's handedness setting) it SHALL be mirrored to the left of the orb.
-
-The tile's icon SHALL draw two arrows in a loop, one magenta and one cyan. The glyph of the view on screen SHALL be drawn large over the arrows, and the glyph of the other view SHALL be drawn as a small badge in the tile's bottom corner: the artist bubbles are three bubbles (purple, teal and gold) with small sparkles, and the Concerts view is a ticket marked LIVE with a white location pin. The tile SHALL show no text label. Its accessible name SHALL name the view a tap leads to: 「ライブ」 on the artist bubbles and 「アーティスト」 on the Concerts view (English: "Concerts" and "Artists").
-
-A tap SHALL switch the view. The arrows SHALL make a half turn, always in the same direction, while the two glyphs trade places and sizes with a spring motion, and the view SHALL turn over like a card (the old view turns edge-on, then the new one turns in); the whole motion SHALL end within 700 ms. With a reduced-motion preference the view and the icon SHALL change through a fade of at most 100 ms, without movement.
+Discovery SHALL show a swap tile beside the orb to a signed-in fan, and no swap tile to a guest. A tap SHALL switch the view. The tile SHALL show no text label. Its accessible name SHALL name the view a tap leads to: 「ライブ」 on the artist bubbles and 「アーティスト」 on the Concerts view (English: "Concerts" and "Artists").
 
 #### Scenario: A guest sees no swap tile
 - **WHEN** a guest opens Discovery
 - **THEN** no swap tile is shown and the bubble field has the same size it has for a signed-in fan
 
-#### Scenario: The tile never covers the bubble field
-- **WHEN** Discovery shows the artist bubbles on a 375 px wide screen for a fan whose orb has reached its largest size
-- **THEN** no bubble and no part of the orb is drawn under the swap tile
-- **AND** the bubble field has the same height as it would without the tile
-
-#### Scenario: Switching to the Concerts view
-- **WHEN** the fan taps the swap tile on the artist bubbles
-- **THEN** Discovery shows the Concerts view: the stage header directly under the page header, and the concert list
-- **AND** the tile shows the ticket glyph large and the bubbles as the corner badge, and its accessible name is 「アーティスト」
-
 #### Scenario: Switching back to the artist bubbles
 - **WHEN** the fan taps the swap tile on the Concerts view
 - **THEN** Discovery shows the artist bubbles and the search bar again
 - **AND** the tile shows the bubbles large and the ticket as the corner badge, and its accessible name is 「ライブ」
-
-#### Scenario: Reduced motion
-- **WHEN** a fan with a reduced-motion preference taps the swap tile
-- **THEN** the view and the icon change through a fade of at most 100 ms, and neither the tile's arrows nor the view turns
-
-#### Scenario: Left-handed mode
-- **WHEN** the fan has turned on left-handed mode
-- **THEN** the swap tile sits to the left of the orb, mirrored
-
-#### Scenario: A snack bar is open
-- **WHEN** a snack bar opens on Discovery, for example after a follow that finds concerts
-- **THEN** the snack bar sits above the swap tile, as "Snack bars sit above the bottom navigation and any floating control" states, and the tile does not move
-- **AND** the tile stays tappable
 
 #### Scenario: Search mode
 - **WHEN** the fan types in the search bar
@@ -833,22 +820,52 @@ A tap SHALL switch the view. The arrows SHALL make a half turn, always in the sa
 - **WHEN** the action menu action arc is open on Discovery
 - **THEN** a tap on the swap tile only closes the arc, as for any page content under the arc's scrim
 
+### Requirement: The swap tile never covers the bubble field
+
+The swap tile SHALL sit inside the band below the floor that bubbles never cross, so that no bubble and no part of the orb is ever drawn under the tile and the bubble field keeps the same size it has without the tile.
+
+#### Scenario: The tile never covers the bubble field
+- **WHEN** Discovery shows the artist bubbles on a 375 px wide screen for a fan whose orb has reached its largest size
+- **THEN** no bubble and no part of the orb is drawn under the swap tile
+- **AND** the bubble field has the same height as it would without the tile
+
+#### Scenario: A snack bar is open
+- **WHEN** a snack bar opens on Discovery, for example after a follow that finds concerts
+- **THEN** the snack bar sits above the swap tile, as "A snack stays clear of floating controls" states, and the tile does not move
+- **AND** the tile stays tappable
+
+### Requirement: The swap tile sits on the dominant-hand side of the orb
+
+The swap tile SHALL sit on the dominant-hand side of the orb, just outside the largest size the orb can grow to: on a 375 px wide screen, right-handed, its centre is between 260 px and 300 px from the left edge. In left-handed mode (the action menu's handedness setting) it SHALL be mirrored to the left of the orb.
+
+#### Scenario: Left-handed mode
+- **WHEN** the fan has turned on left-handed mode
+- **THEN** the swap tile sits to the left of the orb, mirrored
+
+### Requirement: The swap tile's icon draws the view on screen large and the other as a badge
+
+The swap tile's icon SHALL draw two arrows in a loop, one magenta and one cyan. The glyph of the view on screen SHALL be drawn large over the arrows, and the glyph of the other view SHALL be drawn as a small badge in the tile's bottom corner: the artist bubbles are three bubbles (purple, teal and gold) with small sparkles, and the Concerts view is a ticket marked LIVE with a white location pin.
+
+#### Scenario: Switching to the Concerts view
+- **WHEN** the fan taps the swap tile on the artist bubbles
+- **THEN** Discovery shows the Concerts view: the stage header directly under the page header, and the concert list
+- **AND** the tile shows the ticket glyph large and the bubbles as the corner badge, and its accessible name is 「アーティスト」
+
+### Requirement: Switching views animates the swap tile and turns the view over
+
+When a tap on the swap tile switches the view, the tile's arrows SHALL make a half turn, always in the same direction, while the two glyphs trade places and sizes with a spring motion, and the view SHALL turn over like a card (the old view turns edge-on, then the new one turns in); the whole motion SHALL end within 700 ms. With a reduced-motion preference the view and the icon SHALL change through a fade of at most 100 ms, without movement.
+
+#### Scenario: Reduced motion
+- **WHEN** a fan with a reduced-motion preference taps the swap tile
+- **THEN** the view and the icon change through a fade of at most 100 ms, and neither the tile's arrows nor the view turns
+
 ### Requirement: Discovery's view is addressable and remembered
 
-Discovery SHALL open on the Concerts view when its address carries `view=concerts` and the fan is signed in, at any onboarding state. A guest SHALL always get the artist bubbles, whatever the address carries, and the address SHALL then read `/discovery`. Switching views SHALL rewrite the address (`/discovery?view=concerts` or `/discovery`) without adding a history entry. Without `view=concerts` in the address, Discovery SHALL open on the view the fan used last on the same device, except while the fan is onboarding, when it SHALL open on the artist bubbles. When the device cannot keep that choice, Discovery SHALL open on the artist bubbles.
+Discovery SHALL open on the Concerts view when its address carries `view=concerts` and the fan is signed in, at any onboarding state. Without `view=concerts` in the address, Discovery SHALL open on the view a signed-in fan used last on the same device, except while the fan is onboarding, when it SHALL open on the artist bubbles. When the device cannot keep that choice, Discovery SHALL open on the artist bubbles.
 
 #### Scenario: Link to the Concerts view
 - **WHEN** the fan opens `/discovery?view=concerts`
 - **THEN** Discovery shows the Concerts view
-
-#### Scenario: A guest follows a link to the Concerts view
-- **WHEN** a guest opens `/discovery?view=concerts`
-- **THEN** Discovery shows the artist bubbles and the address becomes `/discovery`
-
-#### Scenario: Switching rewrites the address
-- **WHEN** the fan switches from the artist bubbles to the Concerts view
-- **THEN** the address becomes `/discovery?view=concerts`
-- **AND** going back leaves Discovery as it would have without the switch
 
 #### Scenario: The last view is remembered
 - **WHEN** a fan whose onboarding is complete leaves Discovery on the Concerts view and later opens Discovery from the bottom navigation
@@ -862,31 +879,26 @@ Discovery SHALL open on the Concerts view when its address carries `view=concert
 - **WHEN** the device's storage is unavailable and the fan opens `/discovery`
 - **THEN** Discovery shows the artist bubbles
 
-### Requirement: Concerts view uses ListByLocation
+### Requirement: A guest always gets the artist bubbles
 
-The Concerts view on Discovery SHALL call `ConcertService.ListByLocation` and keep its result for the visit, so switching away from it and back does not fetch it again.
+A guest SHALL always get the artist bubbles, whatever the address carries, and the address SHALL then read `/discovery`.
 
-#### Scenario: Concerts view result cached independently
+#### Scenario: A guest follows a link to the Concerts view
+- **WHEN** a guest opens `/discovery?view=concerts`
+- **THEN** Discovery shows the artist bubbles and the address becomes `/discovery`
 
-- **WHEN** the user switches to the Concerts view and `ListByLocation` returns a result
-- **THEN** the result SHALL be kept for the visit
-- **AND** switching to the artist bubbles and back to the Concerts view SHALL reuse the kept result when the area and date range have not changed
+### Requirement: Switching views rewrites the address without a history entry
 
-#### Scenario: Cache invalidated on filter change
+Switching views SHALL rewrite the address (`/discovery?view=concerts` or `/discovery`) without adding a history entry.
 
-- **WHEN** the user changes the area or date preset in the Concerts view
-- **THEN** the Concerts view cache SHALL be invalidated
-- **AND** `ListByLocation` SHALL be called again with the new parameters
-
-#### Scenario: The bubble field is kept while the Concerts view is shown
-
-- **WHEN** the fan switches from the artist bubbles to the Concerts view and back
-- **THEN** the bubble field SHALL show the same artists it showed before the switch
-- **AND** no follow made before the switch SHALL be lost
+#### Scenario: Switching rewrites the address
+- **WHEN** the fan switches from the artist bubbles to the Concerts view
+- **THEN** the address becomes `/discovery?view=concerts`
+- **AND** going back leaves Discovery as it would have without the switch
 
 ### Requirement: Concerts view list
 
-The Concerts view SHALL display concerts returned by `ConcertService.ListByLocation` using the same concert timetable as the timetable, with HOME and NEARBY lanes only. The list SHALL build only a window of dates around where the fan is looking and keep every group aligned with the stage header, as the timetable requirement "The timetable renders a window of dates around the fan" states for the timetable. Tapping a card SHALL open the concert the same way as on the timetable: a first-party concert opens its Concert page, a discovered concert opens the concert sheet. A card SHALL show the matched or unmatched treatment and the journey badge by the same rules as the timetable: an artist the fan follows is matched by its hype level and the concert's lane, an artist the fan does not follow is never matched, and a concert the fan has a journey for shows its journey badge. A change of the fan's journey or hype level SHALL show on the cards without reloading the view.
+The Concerts view SHALL display concerts returned by `ConcertService.ListByLocation` using the same concert timetable as the timetable, with HOME and NEARBY lanes only. The list SHALL build only a window of dates around where the fan is looking and keep every group aligned with the stage header, as "The timetable renders a window of dates around the fan" and "Every date group's lanes align with the stage header" state for the timetable.
 
 #### Scenario: HOME and NEARBY lanes rendered
 
@@ -906,6 +918,10 @@ The Concerts view SHALL display concerts returned by `ConcertService.ListByLocat
 - **THEN** Discovery SHALL display an empty-state message explaining that no concerts were found for the selected area and date range
 - **AND** the empty state SHALL suggest a longer period or another area, while the filter stays one tap away in the launcher
 
+### Requirement: A card in the Concerts view opens its concert as on the timetable
+
+Tapping a card in the Concerts view SHALL open the concert the same way as on the timetable: a first-party concert opens its Concert page, a discovered concert opens the concert sheet.
+
 #### Scenario: First-party concert opens its concert page
 
 - **WHEN** the fan taps the card of a concert whose Series belongs to an Organizer in the Concerts view's list
@@ -915,6 +931,10 @@ The Concerts view SHALL display concerts returned by `ConcertService.ListByLocat
 
 - **WHEN** the fan opens a discovered concert from the Concerts view's list and closes the detail sheet
 - **THEN** Discovery SHALL still show the Concerts view with the same area, date range and scroll position
+
+### Requirement: Concerts view cards show the timetable's matched state and journey badge
+
+A card in the Concerts view SHALL show the matched or unmatched treatment and the journey badge by the same rules as the timetable: an artist the fan follows is matched by its hype level and the concert's lane, an artist the fan does not follow is never matched, and a concert the fan has a journey for shows its journey badge. A change of the fan's journey or hype level SHALL show on the cards without reloading the view.
 
 #### Scenario: Followed artist matched by hype and lane
 
@@ -982,12 +1002,26 @@ Every user-facing date and date-range in the Concerts view's filter SHALL be for
 
 ### Requirement: The Concerts view's period is chosen in a date-range sheet and its preset is kept
 
-The Concerts view SHALL expose its date filter as the period row of the Concerts view's filter sheet (see "Concerts view's filters open from the action launcher"); a tap on the row SHALL open one date-range bottom sheet. The sheet SHALL offer three quick presets (今週末, 7日以内, 30日以内) and a directly-editable custom range (start/end date fields), so a custom range is adjusted without any intermediate menu or drill-down. There is no standalone "カスタム" preset chip; custom selection is simply editing the date fields. The last quick preset the fan applied SHALL be kept on the device and applied on the fan's next visit to the Concerts view; a custom range SHALL NOT be kept, and a visit after one starts from 7日以内. The kept preset SHALL be cleared at sign-in, sign-up and sign-out, with the area override. Without a kept preset the view SHALL start from 7日以内.
+The Concerts view SHALL expose its date filter as the period row of the Concerts view's filter sheet (see "Concerts view's filters open from the action launcher"); a tap on the row SHALL open one date-range bottom sheet. The last quick preset the fan applied SHALL be kept on the device and applied on the fan's next visit to the Concerts view; a custom range SHALL NOT be kept, and a visit after one starts from 7日以内.
 
 #### Scenario: Period row opens the range sheet in one tap
 
 - **WHEN** the user taps the period row of the filter sheet
 - **THEN** a date-range bottom sheet SHALL open containing both the quick presets and editable start/end date fields
+
+#### Scenario: A preset is kept for the next visit
+
+- **WHEN** the fan applies 今週末, leaves Discovery, reloads the app and opens the Concerts view again
+- **THEN** the view SHALL load 今週末's range, computed from the new day's date
+
+#### Scenario: A custom range is not kept
+
+- **WHEN** the fan applies a custom range from 2026-08-12 to 2026-08-20 and opens the Concerts view again on a later visit
+- **THEN** the view SHALL load 7日以内
+
+### Requirement: The date-range sheet offers three quick presets and an editable custom range
+
+The date-range sheet of the Concerts view SHALL offer three quick presets (今週末, 7日以内, 30日以内) and a directly-editable custom range (start/end date fields), so a custom range is adjusted without any intermediate menu or drill-down. There is no standalone "カスタム" preset chip; custom selection is simply editing the date fields.
 
 #### Scenario: Available quick presets
 
@@ -1038,15 +1072,9 @@ The Concerts view SHALL expose its date filter as the period row of the Concerts
 - **AND** the UI SHALL prevent the inclusive range from exceeding 30 days
 - **AND** an inline hint SHALL communicate an invalid range and block applying it
 
-#### Scenario: A preset is kept for the next visit
+### Requirement: The kept preset is cleared at sign-in, sign-up and sign-out
 
-- **WHEN** the fan applies 今週末, leaves Discovery, reloads the app and opens the Concerts view again
-- **THEN** the view SHALL load 今週末's range, computed from the new day's date
-
-#### Scenario: A custom range is not kept
-
-- **WHEN** the fan applies a custom range from 2026-08-12 to 2026-08-20 and opens the Concerts view again on a later visit
-- **THEN** the view SHALL load 7日以内
+The Concerts view's kept date preset SHALL be cleared at sign-in, sign-up and sign-out, with the area override. Without a kept preset the view SHALL start from 7日以内.
 
 #### Scenario: The device keeps nothing
 
@@ -1055,13 +1083,7 @@ The Concerts view SHALL expose its date filter as the period row of the Concerts
 
 ### Requirement: The Concerts view's area is chosen in the filter sheet and kept on the device
 
-The Concerts view SHALL present the current reference area as the area row of the Concerts view's filter sheet, and allow the user to override it by opening the shared `home-area-selector` from that row. The view SHALL call `ConcertService.ListByLocation` with the code of the area in use, the override when one is kept and the fan's home area otherwise, and SHALL send no coordinates: the server finds the area's reference point, so the view keeps no table of area centres. The override SHALL be kept on the device, never on the user's account, and SHALL be used on the fan's next visit to the Concerts view. Choosing the fan's own home area SHALL clear the override, so the view follows the home area again when it changes. Signing in, signing up and signing out SHALL clear the override and the kept date preset, so no one inherits another person's filter on a shared device.
-
-#### Scenario: Default area is user home
-
-- **WHEN** the Concerts view opens for an authenticated user who has set a home area and the device keeps no override
-- **THEN** the area row SHALL display the user's home area name (prefecture display name)
-- **AND** `ListByLocation` SHALL be called with the home area's code (`JP-13` for 東京都) as its area, and with no coordinates
+The Concerts view SHALL present the current reference area as the area row of the Concerts view's filter sheet, and allow the user to override it by opening the shared `home-area-selector` from that row. The override SHALL be kept on the device, never on the user's account, and SHALL be used on the fan's next visit to the Concerts view.
 
 #### Scenario: Area override via HomeAreaSelector
 
@@ -1077,18 +1099,6 @@ The Concerts view SHALL present the current reference area as the area row of th
 - **THEN** the area row SHALL display 大阪府 and the concerts SHALL be those near 大阪府
 - **AND** the user's home area SHALL still be 東京都
 
-#### Scenario: Choosing the home area clears the override
-
-- **WHEN** the user has an override of 大阪府, chooses 東京都 (their home area) and later changes their home area to 神奈川県
-- **THEN** the Concerts view SHALL use 神奈川県
-
-#### Scenario: Signing in, signing up or signing out clears the kept filter
-
-- **WHEN** a fan who chose 大阪府 and 今週末 signs out and another fan whose home area is 東京都 signs in on the same device
-- **THEN** the Concerts view SHALL use 東京都 and 7日以内, and the filter item SHALL be in its default state
-- **WHEN** a fan who chose 大阪府 signs out and another fan signs in on the same device
-- **THEN** the Concerts view SHALL use the second fan's home area
-
 #### Scenario: Area override for unauthenticated user
 
 - **WHEN** an unauthenticated user follows a link to the Concerts view
@@ -1102,14 +1112,35 @@ The Concerts view SHALL present the current reference area as the area row of th
 - **AND** until an area is chosen, the area row of the filter sheet SHALL prompt the fan to choose one
 - **AND** the chosen area SHALL be kept on the device as the override, not as the fan's home area
 
+### Requirement: The Concerts view lists concerts by the code of the area in use
+
+The Concerts view SHALL call `ConcertService.ListByLocation` with the code of the area in use, the override when one is kept and the fan's home area otherwise, and SHALL send no coordinates: the server finds the area's reference point, so the view keeps no table of area centres.
+
+#### Scenario: Default area is user home
+
+- **WHEN** the Concerts view opens for an authenticated user who has set a home area and the device keeps no override
+- **THEN** the area row SHALL display the user's home area name (prefecture display name)
+- **AND** `ListByLocation` SHALL be called with the home area's code (`JP-13` for 東京都) as its area, and with no coordinates
+
+### Requirement: The area override is cleared by choosing the home area and at sign-in or out
+
+Choosing the fan's own home area SHALL clear the Concerts view's area override, so the view follows the home area again when it changes. Signing in, signing up and signing out SHALL clear the override and the kept date preset, so no one inherits another person's filter on a shared device.
+
+#### Scenario: Choosing the home area clears the override
+
+- **WHEN** the user has an override of 大阪府, chooses 東京都 (their home area) and later changes their home area to 神奈川県
+- **THEN** the Concerts view SHALL use 神奈川県
+
+#### Scenario: Signing in, signing up or signing out clears the kept filter
+
+- **WHEN** a fan who chose 大阪府 and 今週末 signs out and another fan whose home area is 東京都 signs in on the same device
+- **THEN** the Concerts view SHALL use 東京都 and 7日以内, and the filter item SHALL be in its default state
+- **WHEN** a fan who chose 大阪府 signs out and another fan signs in on the same device
+- **THEN** the Concerts view SHALL use the second fan's home area
+
 ### Requirement: Concerts view's filters open from the action launcher
 
-The Concerts view SHALL show no filter control above the timetable: the stage header SHALL sit directly under the page header, as on the timetable. The action menu SHALL offer a filter item while the Concerts view is shown (see the action menu Menu's per-route actions), labelled 「エリアと期間を変える」 (EN "Change area and dates"); the Timetable's filter item keeps its own label. The filter item SHALL open the Concerts view's filter sheet, which holds two rows, the area and the period, each showing its current value and opening its own selector. The filter item SHALL show its active state while the area differs from the fan's home area or the period differs from 7日以内. Changing a filter SHALL never change the timetable's height.
-
-#### Scenario: Stage header under the page header
-
-- **WHEN** the Concerts view is shown on a 375 px wide screen
-- **THEN** the top edge of the stage header SHALL touch the bottom edge of the page header, with no row between them
+The action menu SHALL offer a filter item while the Concerts view is shown (see the action menu Menu's per-route actions), labelled 「エリアと期間を変える」 (EN "Change area and dates"); the Timetable's filter item keeps its own label. The filter item SHALL open the Concerts view's filter sheet, which holds two rows, the area and the period, each showing its current value and opening its own selector.
 
 #### Scenario: Filter item opens the filter sheet
 
@@ -1123,6 +1154,24 @@ The Concerts view SHALL show no filter control above the timetable: the stage he
 - **WHEN** the fan taps the period row of the filter sheet
 - **THEN** the filter sheet SHALL close and the date-range sheet SHALL open
 
+### Requirement: The Concerts view's filters take no height from the timetable
+
+The Concerts view SHALL show no filter control above the timetable: the stage header SHALL sit directly under the page header, as on the timetable. Changing a filter SHALL never change the timetable's height.
+
+#### Scenario: Stage header under the page header
+
+- **WHEN** the Concerts view is shown on a 375 px wide screen
+- **THEN** the top edge of the stage header SHALL touch the bottom edge of the page header, with no row between them
+
+#### Scenario: Timetable height is unaffected by filter interaction
+
+- **WHEN** the fan opens the filter sheet, opens either selector, or changes any filter
+- **THEN** the height of the concert timetable SHALL NOT change as a result
+
+### Requirement: The filter item shows when a filter differs from its default
+
+The Concerts view's filter item SHALL show its active state while the area differs from the fan's home area or the period differs from 7日以内.
+
 #### Scenario: Filter item shows its active state
 
 - **WHEN** the area is the fan's home area and the period is 7日以内
@@ -1130,41 +1179,46 @@ The Concerts view SHALL show no filter control above the timetable: the stage he
 - **WHEN** the fan applies 今週末, or chooses an area other than their home area
 - **THEN** the filter item SHALL be in its active state
 
-#### Scenario: Timetable height is unaffected by filter interaction
-
-- **WHEN** the fan opens the filter sheet, opens either selector, or changes any filter
-- **THEN** the height of the concert timetable SHALL NOT change as a result
-
 ### Requirement: Discovery frame timings are reported
-On each visit to Discovery, the fan app SHALL send one usage analytics event about the frames of the artist bubbles when the visit ends: the fan leaves Discovery, switches to the Concerts view, or hides the page. The event SHALL carry, over the frames in which the bubble field was shown and running: the number of frames measured, the median and 95th-percentile frame interval in milliseconds, the longest frame in milliseconds, the number of frames longer than 50 ms, and the number of bubbles shown when the visit ended. It SHALL also state whether bubble names were prepared off the main thread on this device. Time while the field is paused (search mode, the Concerts view, a hidden page) SHALL NOT count. A visit with fewer than 30 measured frames SHALL NOT send the event. The event SHALL obey the analytics consent setting and the query-string rule of the analytics surface.
-
-#### Scenario: Fan leaves Discovery after browsing bubbles
-- **WHEN** the fan, with analytics on, watches and taps the bubbles for 10 s and then opens another tab of the app
-- **THEN** one frame-timing event is sent with the frame count, the median and 95th-percentile intervals, the longest frame, the count of frames over 50 ms, the bubble count, and whether names were prepared off the main thread
-
-#### Scenario: Paused time is left out
-- **WHEN** the fan opens search mode for 20 s during a visit and then leaves Discovery
-- **THEN** the event counts only the frames drawn while search mode was off
-
-#### Scenario: Visit too short to measure
-- **WHEN** the fan leaves Discovery before 30 frames of the bubble field were measured
-- **THEN** no frame-timing event is sent for that visit
+On each visit to Discovery, the fan app SHALL send one usage analytics event about the frames of the artist bubbles when the visit ends: the fan leaves Discovery, switches to the Concerts view, or hides the page. A visit with fewer than 30 measured frames SHALL NOT send the event. The event SHALL obey the analytics consent setting and the query-string rule of the analytics surface.
 
 #### Scenario: One event per visit
 - **WHEN** the fan hides the page, comes back, and later leaves Discovery
 - **THEN** exactly one frame-timing event is sent for that visit, when the page was hidden
 
+#### Scenario: Visit too short to measure
+- **WHEN** the fan leaves Discovery before 30 frames of the bubble field were measured
+- **THEN** no frame-timing event is sent for that visit
+
 #### Scenario: Analytics off
 - **WHEN** the fan has turned analytics off in Settings
 - **THEN** no frame-timing event is sent
 
+### Requirement: The frame-timing event carries the frame and bubble figures of the visit
+The frame-timing event of a visit to Discovery SHALL carry, over the frames in which the bubble field was shown and running: the number of frames measured, the median and 95th-percentile frame interval in milliseconds, the longest frame in milliseconds, the number of frames longer than 50 ms, and the number of bubbles shown when the visit ended. It SHALL also state whether bubble names were prepared off the main thread on this device.
+
+#### Scenario: Fan leaves Discovery after browsing bubbles
+- **WHEN** the fan, with analytics on, watches and taps the bubbles for 10 s and then opens another tab of the app
+- **THEN** one frame-timing event is sent with the frame count, the median and 95th-percentile intervals, the longest frame, the count of frames over 50 ms, the bubble count, and whether names were prepared off the main thread
+
+### Requirement: Paused time does not count in the frame timings
+Time while the bubble field is paused (search mode, the Concerts view, a hidden page) SHALL NOT count in the frame-timing event.
+
+#### Scenario: Paused time is left out
+- **WHEN** the fan opens search mode for 20 s during a visit and then leaves Discovery
+- **THEN** the event counts only the frames drawn while search mode was off
+
 ### Requirement: The bubble field's guide moment
 
-While the artist bubbles are shown to a fan who follows no artist (on the device for a guest, on the account for a signed-in fan), Discovery SHALL show a guide moment once the first artist name has appeared in the bubble field: its target is the bubble field, so that the rest of the screen is dimmed and the field keeps the border and glow, without singling out any bubble and without lighting the orb, with the line 「気になるアーティストをタップしてフォローしよう！」 (EN "Tap an artist you like to follow!"). The fan's first follow, from a bubble or from a search result, SHALL end it and count as using it. It SHALL NOT appear over bubbles that show no name yet, and SHALL NOT appear to a fan who follows at least one artist.
+While the artist bubbles are shown to a fan who follows no artist (on the device for a guest, on the account for a signed-in fan), Discovery SHALL show a guide moment once the first artist name has appeared in the bubble field: its target is the bubble field, so that the rest of the screen is dimmed and the field keeps the border and glow, without singling out any bubble and without lighting the orb, with the line 「気になるアーティストをタップしてフォローしよう！」 (EN "Tap an artist you like to follow!").
 
 #### Scenario: A new guest opens Discovery
 - **WHEN** a guest who follows no artist opens Discovery and the first artist name appears
 - **THEN** the screen is dimmed except the bubble field, and 「気になるアーティストをタップしてフォローしよう！」 is shown on the tutorial screen
+
+### Requirement: The first follow ends the bubble field's guide moment
+
+The fan's first follow, from a bubble or from a search result, SHALL end the bubble field's guide moment and count as using it. The bubble field's guide moment SHALL NOT appear over bubbles that show no name yet, and SHALL NOT appear to a fan who follows at least one artist.
 
 #### Scenario: Follow from search
 - **WHEN** that guest follows an artist from a search result
@@ -1176,13 +1230,21 @@ While the artist bubbles are shown to a fan who follows no artist (on the device
 
 ### Requirement: The swap tile's guide moment
 
-When a signed-in fan whose onboarding is complete and who follows at least one artist opens the artist bubbles and has never switched Discovery's view on this device, Discovery SHALL show a guide moment on the swap tile with the line 「すぐに行けるライブも見てみよう！」 (EN "There are concerts you can go to soon!"). A tap on the swap tile SHALL end it and count as using it. It SHALL NOT appear to a guest, to a fan in onboarding, or to a fan who follows no artist; for that fan the bubble field's moment comes first, and this moment waits until the fan follows an artist.
+When a signed-in fan whose onboarding is complete and who follows at least one artist opens the artist bubbles and has never switched Discovery's view on this device, Discovery SHALL show a guide moment on the swap tile with the line 「すぐに行けるライブも見てみよう！」 (EN "There are concerts you can go to soon!"). A tap on the swap tile SHALL end it and count as using it.
 
 #### Scenario: First visit after onboarding
 - **WHEN** a signed-in fan whose onboarding is complete opens Discovery on the artist bubbles for the first time on this device
 - **THEN** the screen is dimmed except the swap tile, and 「すぐに行けるライブも見てみよう！」 is shown on the tutorial screen
 - **WHEN** the fan taps the swap tile
 - **THEN** Discovery shows the Concerts view and the moment does not appear again on this device
+
+#### Scenario: Fan who switched before
+- **WHEN** a signed-in fan who has switched to the Concerts view on this device opens Discovery
+- **THEN** the swap tile's moment does not appear
+
+### Requirement: The swap tile's guide moment waits for onboarding and a first follow
+
+The swap tile's guide moment SHALL NOT appear to a guest, to a fan in onboarding, or to a fan who follows no artist; for that fan the bubble field's moment comes first, and the swap tile's guide moment waits until the fan follows an artist.
 
 #### Scenario: Fan who signed up with no follows
 - **WHEN** a fan who signed up without following any artist opens Discovery on the artist bubbles
@@ -1192,10 +1254,6 @@ When a signed-in fan whose onboarding is complete and who follows at least one a
 
 #### Scenario: Fan in onboarding
 - **WHEN** a signed-in fan in onboarding opens Discovery
-- **THEN** the swap tile's moment does not appear
-
-#### Scenario: Fan who switched before
-- **WHEN** a signed-in fan who has switched to the Concerts view on this device opens Discovery
 - **THEN** the swap tile's moment does not appear
 
 ### Requirement: The Concerts view's guide moment
@@ -1241,7 +1299,7 @@ The search bar SHALL be 56 px tall on every phone, the M3 search bar's height (`
 - **THEN** the search bar is 56 px tall
 
 ### Requirement: Search shows its progress and outcome
-The search mode, the clear button and the restored Artists view SHALL follow the query as the fan types, without waiting for the search to be sent. While a searchable query is waiting to be sent or is being answered, the screen SHALL show the results it already has, or a loading state when it has none, and SHALL NOT show the no-results message. A search that finds no artist, including one that fails with NotFound, SHALL show the no-results message and no snack. A search that fails otherwise SHALL clear the results, SHALL show neither loading nor the no-results message, and SHALL show a warning snack saying the search did not complete; at most one such snack SHALL be visible or waiting at a time.
+The search mode, the clear button and the restored Artists view SHALL follow the query as the fan types, without waiting for the search to be sent. While a searchable query is waiting to be sent or is being answered, the screen SHALL show the results it already has, or a loading state when it has none, and SHALL NOT show the no-results message. A search that finds no artist, including one that fails with NotFound, SHALL show the no-results message and no snack.
 
 #### Scenario: Typing before the search is sent
 - **WHEN** the fan types the first characters of a query
@@ -1256,6 +1314,9 @@ The search mode, the clear button and the restored Artists view SHALL follow the
 - **WHEN** the search fails with NotFound
 - **THEN** the no-results message SHALL be shown
 - **AND** no snack SHALL be shown
+
+### Requirement: A failed search clears the results and shows a warning snack
+A search that fails other than with NotFound SHALL clear the results, SHALL show neither loading nor the no-results message, and SHALL show a warning snack saying the search did not complete; at most one such snack SHALL be visible or waiting at a time.
 
 #### Scenario: Search times out
 - **WHEN** the search fails with DeadlineExceeded
@@ -1275,11 +1336,21 @@ The search mode, the clear button and the restored Artists view SHALL follow the
 - **THEN** no search request SHALL be sent
 
 ### Requirement: Following an Ambiguous search result asks which namesake the fan means
-When the fan follows a search result whose mbid_status is Ambiguous, Discovery SHALL first read its namesakes with CatalogArtistService.ListByArtist and open a bottom sheet titled 「{name}」は複数います。フォローするアーティストを選んでください。, listing each namesake in the returned order on one row: its local_name (its name when it has none) and, on a second line, its description (its disambiguation when it has none), its country in Japanese (日本, 韓国) when known and its begin year as 「{year}〜」 when known, the second line cut with an ellipsis when it does not fit. Choosing a row SHALL call ArtistService.ChooseNamesake and follow the artist it returns, with the follow and absorption of a search result; キャンセル or closing the sheet SHALL follow nothing. When exactly one namesake is returned, Discovery SHALL follow its artist without opening the sheet. An Ambiguous search result SHALL show no image. When reading the namesakes or the choice fails, Discovery SHALL follow nothing and show the snack of a failed follow.
+When the fan follows a search result whose mbid_status is Ambiguous, Discovery SHALL first read its namesakes with CatalogArtistService.ListByArtist and open a bottom sheet titled 「{name}」は複数います。フォローするアーティストを選んでください。, listing each namesake in the returned order on one row. When exactly one namesake is returned, Discovery SHALL follow its artist without opening the sheet. An Ambiguous search result SHALL show no image.
+
+#### Scenario: One namesake recorded
+- **WHEN** the fan follows an Ambiguous search result with exactly one recorded namesake
+- **THEN** no sheet opens and the artist ChooseNamesake returns for it is followed
+
+### Requirement: Each namesake row shows its name, description, country and begin year
+In the sheet that lists the namesakes of an Ambiguous search result, each namesake's row SHALL show its local_name (its name when it has none) and, on a second line, its description (its disambiguation when it has none), its country in Japanese (日本, 韓国) when known and its begin year as 「{year}〜」 when known, the second line cut with an ellipsis when it does not fit.
 
 #### Scenario: Two namesakes
 - **WHEN** the fan follows the search result "Lisa", which is Ambiguous with LiSA (日本の歌手, JP, 1987) and BLACKPINK's Lisa recorded
 - **THEN** the sheet lists 「LiSA」 with 「日本の歌手 ・ 日本 ・ 1987〜」 and the second namesake, and nothing is followed yet
+
+### Requirement: Choosing a namesake follows it, and closing or failing follows nothing
+Choosing a row in the sheet of namesakes SHALL call ArtistService.ChooseNamesake and follow the artist it returns, with the follow and absorption of a search result; キャンセル or closing the sheet SHALL follow nothing. When reading the namesakes or the choice fails, Discovery SHALL follow nothing and show the snack of a failed follow.
 
 #### Scenario: Namesake chosen
 - **WHEN** the fan chooses LiSA in the sheet
@@ -1288,10 +1359,6 @@ When the fan follows a search result whose mbid_status is Ambiguous, Discovery S
 #### Scenario: Sheet closed
 - **WHEN** the fan taps キャンセル
 - **THEN** the sheet closes and nothing is followed
-
-#### Scenario: One namesake recorded
-- **WHEN** the fan follows an Ambiguous search result with exactly one recorded namesake
-- **THEN** no sheet opens and the artist ChooseNamesake returns for it is followed
 
 ### Requirement: Bubble field deduplication
 The system SHALL remove duplicate and already-followed artists from the bubble field. The followed artists SHALL be the fan's current follows at the moment the field is produced or updated.
@@ -1308,7 +1375,7 @@ The system SHALL remove duplicate and already-followed artists from the bubble f
 - **AND** already-seen artists from prior fetches SHALL be excluded
 
 ### Requirement: Discovery debounces search and discards stale responses
-The Discovery screen SHALL send an artist search 2000 ms after the fan's last input in the search bar, or at once when the fan presses Enter (the keyboard's search key) there. An Enter that confirms an input method conversion SHALL NOT send a search. The screen SHALL search the query with leading and trailing white space removed, and SHALL NOT search an empty query or a query that is a single half-width Latin letter or digit; for such a single letter or digit it SHALL show neither results, nor loading, nor the no-results message. One query SHALL NOT be sent again while it is being answered or after it has been answered, until the query changes. A query whose search failed SHALL be sent again only when the fan presses Enter, until the query changes.
+The Discovery screen SHALL send an artist search 2000 ms after the fan's last input in the search bar, or at once when the fan presses Enter (the keyboard's search key) there. An Enter that confirms an input method conversion SHALL NOT send a search.
 
 When the query changes, the fan clears it or the fan leaves Discovery, the screen SHALL cancel the search being answered, and nothing that search returns or fails with SHALL change the screen.
 
@@ -1322,22 +1389,9 @@ When the query changes, the fan clears it or the fan leaves Discovery, the scree
 - **THEN** one search request SHALL be sent at once
 - **AND** no second request SHALL be sent when 2000 ms have passed since the last input
 
-#### Scenario: Enter on an answered query
-- **WHEN** the fan presses Enter on a query that has already been answered
-- **THEN** no search request SHALL be sent
-
 #### Scenario: Enter that confirms a conversion
 - **WHEN** the fan presses Enter to confirm a Japanese conversion in the search bar
 - **THEN** no search request SHALL be sent at that moment
-
-#### Scenario: Single letter or digit
-- **WHEN** the query is `a` or `7` and 2000 ms pass or the fan presses Enter
-- **THEN** no search request SHALL be sent
-- **AND** neither results, loading nor the no-results message SHALL be shown
-
-#### Scenario: Single non-Latin character
-- **WHEN** the query is `嵐` and 2000 ms pass
-- **THEN** a search request for `嵐` SHALL be sent
 
 #### Scenario: Stale search response is discarded
 - **WHEN** the search query changes again before a previous search responds
@@ -1356,6 +1410,25 @@ When the query changes, the fan clears it or the fan leaves Discovery, the scree
 #### Scenario: Clear search restores Artists view
 - **WHEN** the fan clears the search
 - **THEN** the search query SHALL be emptied and the bubble canvas SHALL resume
+
+### Requirement: Discovery does not search an empty query or a single letter or digit
+The Discovery screen SHALL search the query with leading and trailing white space removed, and SHALL NOT search an empty query or a query that is a single half-width Latin letter or digit; for such a single letter or digit it SHALL show neither results, nor loading, nor the no-results message.
+
+#### Scenario: Single letter or digit
+- **WHEN** the query is `a` or `7` and 2000 ms pass or the fan presses Enter
+- **THEN** no search request SHALL be sent
+- **AND** neither results, loading nor the no-results message SHALL be shown
+
+#### Scenario: Single non-Latin character
+- **WHEN** the query is `嵐` and 2000 ms pass
+- **THEN** a search request for `嵐` SHALL be sent
+
+### Requirement: One query is sent again only after a failure and on Enter
+One query SHALL NOT be sent again while it is being answered or after it has been answered, until the query changes. A query whose search failed SHALL be sent again only when the fan presses Enter, until the query changes.
+
+#### Scenario: Enter on an answered query
+- **WHEN** the fan presses Enter on a query that has already been answered
+- **THEN** no search request SHALL be sent
 
 ### Requirement: Artists view on the Discovery tab
 The system SHALL provide the onboarding Artists view as a reusable discovery experience on the Discovery tab, with a simplified grid layout. After following an artist, the Discovery page SHALL call `ConcertService.ListByArtist` to check for existing concerts and update the onboarding progress. The page SHALL NOT call `SearchNewConcerts` directly.
@@ -1427,43 +1500,7 @@ The Discovery search bar SHALL hold one control in its trailing slot at a time: 
 - **THEN** the Reset control takes the trailing slot again
 
 ### Requirement: Onboarding progress in the page header
-While the fan is onboarding, the Discovery screen SHALL show, at the trailing end of the page header, how close the fan's timetable is to ready, so that it takes no height from the bubble field. Its value SHALL be (followed artists without a found concert) / 5 + (followed artists with a found concert) / 3, capped at 1, where a concert is found for an artist when the catalog lookup after its follow returns at least one concert. Below 1 it SHALL show a ring filled to the value in the same gradient the onboarding progress bar used, the text 「完成まで」 and the value in percent; the ring SHALL move to a new value with a short animation (none with a reduced-motion preference). At 1 it SHALL become a link labelled 「完成しました！」 that opens the Timetable, with an icon of the finished timetable that invites the tap in place of an arrow; its accessible name also says where it leads (「タイムテーブルを見る」). For a fan whose onboarding story is the tier list (stories/recommend-liverty-music-to-a-friend "A friend from a tier list makes one first"), the link SHALL instead be labelled 「次へ」, open My Artists on the Tier view, carry the Tier view's glyph in place of the timetable icon, and its accessible name also says where it leads (「Tier 表を作る」). A concert is found only when it is on or after today's date in Japan; a lookup that returns only past concerts finds none. It SHALL expose its value to assistive technology as a progress value from 0 to 100 percent, labelled 「タイムテーブル完成まで」. It SHALL be shown only on Discovery's artist bubbles: hidden in search mode and on the Concerts view, and not shown once onboarding is complete. When the notification bell also shows in the header, the progress SHALL sit before the bell.
-
-#### Scenario: Follow without a found concert
-- **WHEN** an onboarding fan with no follows follows an artist whose catalog lookup returns no concert
-- **THEN** the header progress shows 20 percent
-
-#### Scenario: Follow with a found concert
-- **WHEN** an onboarding fan with no follows follows an artist whose catalog lookup returns 2 concerts
-- **THEN** the header progress first shows 20 percent after the follow, and 33 percent once the lookup returns
-
-#### Scenario: Every follow advances the progress
-- **WHEN** an onboarding fan follows 2 artists with found concerts and then 1 artist without a found concert
-- **THEN** the header progress moves from 67 percent to 87 percent
-
-#### Scenario: Ready by follows alone
-- **WHEN** an onboarding fan follows 5 artists and no lookup finds a concert
-- **THEN** the header progress becomes the 「完成しました！」 link
-
-#### Scenario: Ready by found concerts
-- **WHEN** an onboarding fan follows 3 artists and each lookup finds at least one concert
-- **THEN** the header progress becomes the 「完成しました！」 link
-
-#### Scenario: Only past concerts
-- **WHEN** an onboarding fan with no follows follows an artist whose catalog lookup returns 4 concerts, all before today
-- **THEN** the header progress shows 20 percent, and no snack says that concerts were found
-
-#### Scenario: A friend from a tier list
-- **WHEN** an onboarding guest who arrived from a shared tier list reaches a value of 1
-- **THEN** the header progress becomes the 「次へ」 link, and tapping it opens My Artists on the Tier view
-
-#### Scenario: Button opens the Timetable
-- **WHEN** the fan taps the 「完成しました！」 link
-- **THEN** the Timetable opens
-
-#### Scenario: Already ready when Discovery opens
-- **WHEN** an onboarding guest whose stored follows already reach a value of 1 opens Discovery
-- **THEN** the link is shown as soon as the follows and their lookups are restored, without a further follow
+While the fan is onboarding, the Discovery screen SHALL show, at the trailing end of the page header, how close the fan's timetable is to ready, so that it takes no height from the bubble field. This onboarding progress SHALL be shown only on Discovery's artist bubbles: hidden in search mode and on the Concerts view, and not shown once onboarding is complete. When the notification bell also shows in the header, the progress SHALL sit before the bell.
 
 #### Scenario: The progress takes no height from the bubble field
 - **WHEN** the header progress is shown on a 375 px wide screen
@@ -1478,24 +1515,66 @@ While the fan is onboarding, the Discovery screen SHALL show, at the trailing en
 - **WHEN** a fan whose onboarding is complete opens Discovery
 - **THEN** no onboarding progress is shown in the page header
 
+### Requirement: The progress value counts follows with and without a found concert
+The value of the onboarding progress in the page header SHALL be (followed artists without a found concert) / 5 + (followed artists with a found concert) / 3, capped at 1, where a concert is found for an artist when the catalog lookup after its follow returns at least one concert. A concert is found only when it is on or after today's date in Japan; a lookup that returns only past concerts finds none.
+
+#### Scenario: Follow with a found concert
+- **WHEN** an onboarding fan with no follows follows an artist whose catalog lookup returns 2 concerts
+- **THEN** the header progress first shows 20 percent after the follow, and 33 percent once the lookup returns
+
+#### Scenario: Follow without a found concert
+- **WHEN** an onboarding fan with no follows follows an artist whose catalog lookup returns no concert
+- **THEN** the header progress shows 20 percent
+
+#### Scenario: Every follow advances the progress
+- **WHEN** an onboarding fan follows 2 artists with found concerts and then 1 artist without a found concert
+- **THEN** the header progress moves from 67 percent to 87 percent
+
+#### Scenario: Only past concerts
+- **WHEN** an onboarding fan with no follows follows an artist whose catalog lookup returns 4 concerts, all before today
+- **THEN** the header progress shows 20 percent, and no snack says that concerts were found
+
+### Requirement: The progress is a filling ring below 1 and a progress value to assistive technology
+Below 1 the onboarding progress in the page header SHALL show a ring filled to the value in the same gradient the onboarding progress bar used, the text 「完成まで」 and the value in percent; the ring SHALL move to a new value with a short animation (none with a reduced-motion preference). The progress SHALL expose its value to assistive technology as a progress value from 0 to 100 percent, labelled 「タイムテーブル完成まで」.
+
 #### Scenario: Screen reader
 - **WHEN** assistive technology reads the header progress at 40 percent
 - **THEN** it announces the label 「タイムテーブル完成まで」 and a progress value of 40 percent
 
+### Requirement: At 1 the progress becomes a link to the Timetable
+At a value of 1 the onboarding progress in the page header SHALL become a link labelled 「完成しました！」 that opens the Timetable, with an icon of the finished timetable that invites the tap in place of an arrow; its accessible name also says where it leads (「タイムテーブルを見る」).
+
+#### Scenario: Ready by follows alone
+- **WHEN** an onboarding fan follows 5 artists and no lookup finds a concert
+- **THEN** the header progress becomes the 「完成しました！」 link
+
+#### Scenario: Ready by found concerts
+- **WHEN** an onboarding fan follows 3 artists and each lookup finds at least one concert
+- **THEN** the header progress becomes the 「完成しました！」 link
+
+#### Scenario: Button opens the Timetable
+- **WHEN** the fan taps the 「完成しました！」 link
+- **THEN** the Timetable opens
+
+#### Scenario: Already ready when Discovery opens
+- **WHEN** an onboarding guest whose stored follows already reach a value of 1 opens Discovery
+- **THEN** the link is shown as soon as the follows and their lookups are restored, without a further follow
+
+### Requirement: For the tier list onboarding story the link leads to the Tier view
+For a fan whose onboarding story is the tier list (stories/recommend-liverty-music-to-a-friend "A friend from a tier list makes one first"), the link that the onboarding progress in the page header becomes at 1 SHALL, instead of 「完成しました！」, be labelled 「次へ」, open My Artists on the Tier view, carry the Tier view's glyph in place of the timetable icon, and its accessible name also says where it leads (「Tier 表を作る」).
+
+#### Scenario: A friend from a tier list
+- **WHEN** an onboarding guest who arrived from a shared tier list reaches a value of 1
+- **THEN** the header progress becomes the 「次へ」 link, and tapping it opens My Artists on the Tier view
+
 ### Requirement: The bubble field's size sets how many bubbles it shows
 
-The bubble field SHALL take every height between the search bar and the bottom navigation bar. Its floor (the line no bubble crosses) SHALL stay in one place for a visit, set as the artist-bubbles surface states; while the swap tile is shown, the floor SHALL stay at least 12 px above the tile's top, and SHALL move only when the field itself changes size. The number of bubbles the field shows at once SHALL be 75 % of the field's area above its floor divided by 4,480 px² (the mean area of a bubble), rounded down, and at least 15 and at most 50. It SHALL be worked out from the field's measured size, at every screen width alike, and again whenever the field changes size; a follow, the orb's growth and the arrival of artists SHALL NOT change it. Every bubble SHALL keep its size whatever the count. The field SHALL fade out at its top edge, so that bubbles dissolve toward the search bar rather than being cut off.
-
-The orb SHALL sit at the bottom centre of the field on one baseline at every screen width: the FAB in the navigation bar's notch covers the orb's bottom edge by 12 px, and the orb grows upward from that baseline.
+The number of bubbles the field shows at once SHALL be 75 % of the field's area above its floor divided by 4,480 px² (the mean area of a bubble), rounded down, and at least 15 and at most 50. It SHALL be worked out from the field's measured size, at every screen width alike, and again whenever the field changes size; a follow, the orb's growth and the arrival of artists SHALL NOT change it. Every bubble SHALL keep its size whatever the count.
 
 #### Scenario: A tall phone shows about 30 bubbles
 - **WHEN** a guest opens Discovery and the bubble field is 412 px wide and 578 px tall (a Pixel-class phone in a browser)
 - **THEN** the field shows 30 bubbles
 - **AND** no bubble is drawn on top of another at rest
-
-#### Scenario: A short field keeps its bubbles clear of the swap tile
-- **WHEN** a signed-in fan opens Discovery and the bubble field is 375 px wide and 330 px tall, where the floor over the 3-follow orb would lie 99 px above the field's bottom edge
-- **THEN** the floor lies 12 px above the swap tile's top, 118 px above the bottom edge, and no bubble at rest is drawn under the tile
 
 #### Scenario: A short narrow phone shows fewer bubbles
 - **WHEN** a guest opens Discovery and the bubble field is 375 px wide and 381 px tall
@@ -1517,30 +1596,66 @@ The orb SHALL sit at the bottom centre of the field on one baseline at every scr
 - **WHEN** the field changes size, for example because the fan turns the phone
 - **THEN** the field shows the number of bubbles its new area holds
 
-#### Scenario: The FAB overlaps the orb's bottom edge
-- **WHEN** Discovery shows the artist bubbles at any screen width
-- **THEN** the FAB covers the bottom 12 px of the orb, and the orb's bottom stays at the same place as the orb grows
+### Requirement: The bubble field fills the space and keeps its floor for a visit
+
+The bubble field SHALL take every height between the search bar and the bottom navigation bar. Its floor (the line no bubble crosses) SHALL stay in one place for a visit, set as the artist-bubbles surface states; while the swap tile is shown, the floor SHALL stay at least 12 px above the tile's top, and SHALL move only when the field itself changes size.
+
+#### Scenario: A short field keeps its bubbles clear of the swap tile
+- **WHEN** a signed-in fan opens Discovery and the bubble field is 375 px wide and 330 px tall, where the floor over the 3-follow orb would lie 99 px above the field's bottom edge
+- **THEN** the floor lies 12 px above the swap tile's top, 118 px above the bottom edge, and no bubble at rest is drawn under the tile
+
+### Requirement: The bubble field fades out at its top edge
+
+The bubble field SHALL fade out at its top edge, so that bubbles dissolve toward the search bar rather than being cut off.
 
 #### Scenario: Bubble area top edge fades gracefully
 - **WHEN** artist bubbles are rendered near the top boundary of the Discovery canvas
 - **THEN** the bubble area SHALL apply a fade-out at its top edge so that bubbles dissolve toward the search bar rather than being hard-clipped at the boundary
 
+### Requirement: The orb sits on one baseline at the bottom centre of the field
+
+The orb SHALL sit at the bottom centre of the field on one baseline at every screen width: the FAB in the navigation bar's notch covers the orb's bottom edge by 12 px, and the orb grows upward from that baseline.
+
+#### Scenario: The FAB overlaps the orb's bottom edge
+- **WHEN** Discovery shows the artist bubbles at any screen width
+- **THEN** the FAB covers the bottom 12 px of the orb, and the orb's bottom stays at the same place as the orb grows
+
 ### Requirement: The first bubble field bleeds in
 
-When Discovery draws a field for the first time on a visit (the ghost bubbles of a cold load, or the artists when they arrive before any ghost is drawn), each bubble SHALL bleed into the field instead of appearing in one frame: a soft glow in the bubble's colour SHALL spread from its centre first, then the bubble's body SHALL fade in over 700 ms without overshoot while it rises about 10 px into place and grows from 82% to its full size with a slight overshoot, over 900 ms. Bubbles SHALL start in a scattered order, all within 650 ms of the first. The artist name keeps its own timing ("Revealed bubble names fade in on real time"). Re-entry that paints the cached field SHALL show the bubbles in place with no entrance, and bubbles that join a field already on screen (similar artists) keep their own entrance. The entrance SHALL hold the frame bounds of "Physics-Based Bubble Animation". Under reduced motion each bubble SHALL fade in over at most 100 ms without moving or growing.
+When Discovery draws a field for the first time on a visit (the ghost bubbles of a cold load, or the artists when they arrive before any ghost is drawn), each bubble SHALL bleed into the field: a soft glow in the bubble's colour SHALL spread from its centre first, then the bubble's body SHALL fade in over 700 ms without overshoot while it rises about 10 px into place and grows from 82% to its full size with a slight overshoot, over 900 ms.
+
+#### Scenario: First field starts with artists
+- **WHEN** the page is opened on Discovery and the artists arrive before any ghost bubble is drawn
+- **THEN** the artist bubbles bleed in as the ghosts of a cold visit do
+
+### Requirement: The first field's bubbles start in a scattered order
+
+When Discovery draws a field for the first time on a visit, bubbles SHALL start in a scattered order, all within 650 ms of the first.
 
 #### Scenario: Cold visit
 - **WHEN** a guest opens Discovery with no cached field
 - **THEN** each bubble's glow appears before its body, the bodies fade in and rise into place over about 700 to 900 ms, and the bubbles do not all start in the same frame
 - **AND** every bubble has started within 650 ms of the first
 
+### Requirement: Names, joining bubbles and a cached field keep their own entrance
+
+Re-entry that paints the cached field SHALL show the bubbles in place with no entrance, and bubbles that join a field already on screen keep their own entrance. When the first field bleeds in, the artist name keeps its own timing ("Revealed bubble names fade in on real time").
+
 #### Scenario: Re-entry
 - **WHEN** the fan returns to Discovery within the session and the cached field is painted
 - **THEN** the bubbles are shown in place with no entrance
 
+### Requirement: The first field's entrance stays within the frame budget
+
+When Discovery draws a field for the first time on a visit, in the first 2.2 s the 95th-percentile frame interval SHALL be at most 34 ms on the frame reference setup without CPU throttling.
+
 #### Scenario: Frame budget holds
-- **WHEN** a guest's field of 50 bubbles bleeds in about 5 times on the frame reference setup
-- **THEN** the median over those runs of the 95th-percentile frame interval during the entrance is at most 34 ms
+- **WHEN** a guest's field of 50 ghosts bleeds in and its artists arrive 300 ms after the first ghost, 10 times on the frame reference setup without CPU throttling
+- **THEN** the median over those runs of the 95th-percentile frame interval in the first 2.2 s after the first bubble is drawn is at most 34 ms
+
+### Requirement: Under reduced motion the first field fades in without moving
+
+When Discovery draws a field for the first time on a visit, under reduced motion each bubble SHALL fade in over at most 100 ms without moving or growing.
 
 #### Scenario: Reduced motion
 - **WHEN** the fan has asked for reduced motion and opens Discovery with no cached field
@@ -1596,3 +1711,164 @@ Behind the search bar and the bubbles, the Artists view SHALL show faint shafts 
 #### Scenario: Search and the Concerts view
 - **WHEN** the fan searches, or switches to the Concerts view
 - **THEN** the light shafts, the rippling light and the air bubbles are not shown, and they are shown again when the fan returns to the bubble field
+
+### Requirement: The entrance's frames are reported
+The frame-timing event of a visit ("Discovery frame timings are reported") SHALL also carry, when the first bubble field bled in on that visit, the figures of the first 2.2 s after the first bubble was drawn: the number of frames, the 95th-percentile frame interval and the longest frame in milliseconds. It SHALL leave them out when no field bled in, or when the visit ended or the field was paused before those 2.2 s were over.
+
+#### Scenario: Cold visit is reported with its entrance
+- **WHEN** a guest opens Discovery with no cached field, watches the bubbles for 10 s and opens another tab of the app
+- **THEN** the frame-timing event carries the frame count, the 95th-percentile interval and the longest frame of the entrance, beside those of the whole visit
+
+#### Scenario: Re-entry has no entrance to report
+- **WHEN** the fan returns to Discovery within the session and later leaves it
+- **THEN** the frame-timing event of that visit carries no figures of an entrance
+
+#### Scenario: Entrance cut short
+- **WHEN** a guest opens Discovery with no cached field and opens search mode 1 s after the first bubble is drawn
+- **THEN** the frame-timing event of that visit carries no figures of an entrance
+
+### Requirement: The first bubble field's entrance does not stop for sound
+
+While the first bubble field bleeds in ("The first bubble field bleeds in"), Discovery SHALL NOT stop to prepare sound, whether or not the fan taps. A fan who tapped before arriving SHALL hear the sounds asked for during the entrance. A tap during the entrance with no sound prepared yet SHALL act as any tap, without its sound.
+
+#### Scenario: A fan who only watches
+- **WHEN** a guest opens Discovery directly and does not tap while the first bubble field bleeds in
+- **THEN** no sound is prepared until the entrance is over
+
+#### Scenario: A fan who comes from Welcome
+- **WHEN** a guest taps 「アーティストをフォローする」 on Welcome and the first bubble field bleeds in on Discovery
+- **THEN** no sound is prepared during the entrance
+- **AND** the tutorial line's notes are heard from its first character
+
+#### Scenario: A tap during the entrance
+- **WHEN** a guest who opened Discovery directly makes their first tap on an artist bubble while the field still bleeds in
+- **THEN** the artist is followed and the bubble bursts, with no sound and without the entrance stopping
+- **AND** a tap after the entrance has its sound
+
+#### Scenario: Sound Effects off
+- **WHEN** a fan with Sound Effects off opens Discovery with no cached field and taps a bubble during the entrance
+- **THEN** no sound is prepared and the entrance does not stop
+
+### Requirement: A bubble shows the whole artist name
+An artist's bubble SHALL show the artist's whole name in at most 5 centred lines that stay inside the round bubble and take at most 85% of its width, in the largest font size that fits, from 38% of the radius down to 10 px. A word SHALL be split only when the name does not fit otherwise at 10 px; Japanese text may break between any two characters, but no line SHALL start with a small kana, 「ー」 or closing punctuation. A name that still does not fit SHALL end in "…".
+
+#### Scenario: A long name on the smallest bubble
+- **WHEN** Discovery shows ASIAN KUNG-FU GENERATION on a bubble with a radius of 30 px
+- **THEN** every letter of the name is shown, at 10 px or larger, and no line is wider than 85% of the bubble
+
+#### Scenario: A long Japanese name on the smallest bubble
+- **WHEN** Discovery shows 東京フィルハーモニー交響楽団 on a bubble with a radius of 30 px
+- **THEN** every character of the name is shown, and no line starts with 「ィ」 or 「ー」
+
+#### Scenario: A smaller font size keeps a word whole
+- **WHEN** Discovery shows THE ORAL CIGARETTES on a bubble with a radius of 38 px, where CIGARETTES is too wide at 38% of the radius and fits at a size above 10 px
+- **THEN** CIGARETTES is shown on one line, in the smaller size
+
+#### Scenario: A short last word
+- **WHEN** Discovery shows PEOPLE 1 on a bubble with a radius of 33 px
+- **THEN** PEOPLE is not split, and 1 is separated from it by a space or a line break
+
+#### Scenario: A name that cannot fit
+- **WHEN** Discovery shows Aperture Science Psychoacoustics Laboratory on a bubble with a radius of 30 px
+- **THEN** the name starts with "Aperture" and its last line ends in "…"
+- **AND** no line runs past the bubble's edge
+
+#### Scenario: A short name
+- **WHEN** Discovery shows Ado on a bubble with a radius of 40 px
+- **THEN** the name is on one line, in a font size of 38% of the radius
+
+### Requirement: Artist bubbles are buttons for assistive technology
+Assistive technology SHALL find each shown artist's bubble as a button named by the artist's whole name, also when the bubble shortens it. A ghost placeholder, a leaving bubble and an artist waiting out of sight SHALL have no button. The field SHALL be one tab stop, in which the arrow keys move the focus; the focused bubble SHALL have a visible ring. Pressing the button SHALL do what a tap on the bubble does. When the focused bubble is no longer shown, the focus SHALL move to another.
+
+#### Scenario: Moving through the bubbles
+- **WHEN** a fan reaches the bubble field with the Tab key and presses the right arrow key
+- **THEN** the focus moves to the next artist's button, whose accessible name is that artist's name, and the ring is drawn around that bubble
+- **AND** pressing the Tab key again leaves the bubble field
+
+#### Scenario: A shortened name is read whole
+- **WHEN** a screen reader reaches the bubble that shows "Aperture Science…"
+- **THEN** the button's name is "Aperture Science Psychoacoustics Laboratory"
+
+#### Scenario: Following with the keyboard
+- **WHEN** Vaundy's bubble has the focus and the fan presses Enter
+- **THEN** Vaundy is followed and the bubble bursts as after a tap
+- **AND** the focus is on another artist's button, not lost to the page
+
+#### Scenario: Following from a screen reader
+- **WHEN** a screen reader activates Vaundy's button without a key press or a touch on the bubble
+- **THEN** Vaundy is followed as after a tap
+
+#### Scenario: Artists waiting out of sight
+- **WHEN** the field holds 50 artists and shows 30 bubbles
+- **THEN** the bubble field has 30 buttons, one for each artist shown
+- **AND** when an artist waiting out of sight gets a bubble, that artist's button is added
+
+#### Scenario: The focused bubble is pushed out of sight
+- **WHEN** Vaundy's bubble has the focus and new artists push it out of sight, so that Vaundy waits in the field behind the shown bubbles
+- **THEN** Vaundy's button is gone and the focus is on the button of an artist still shown
+
+#### Scenario: Ghost placeholders
+- **WHEN** a cold visit shows ghost placeholder bubbles
+- **THEN** the bubble field has no button for them, and each artist's button is there once the artist's bubble has replaced its ghost
+
+### Requirement: The Concerts view keeps what it has loaded during a visit
+
+While the fan stays on Discovery, the Concerts view SHALL show again, without reading them anew, the concerts of an area and period it has already loaded. Another area or period is loaded when it is first chosen. The bubble field stays as it was behind the view.
+
+#### Scenario: Concerts view result cached independently
+
+- **WHEN** the fan switches to the artist bubbles and back to the Concerts view
+- **THEN** the same concerts are shown without being loaded again
+
+#### Scenario: Another area or period is loaded
+
+- **WHEN** the fan chooses an area or period not yet loaded in this visit
+- **THEN** its concerts are loaded and shown
+
+#### Scenario: The bubble field is kept while the Concerts view is shown
+
+- **WHEN** the fan switches from the artist bubbles to the Concerts view and back
+- **THEN** the bubble field shows the same artists
+- **AND** no follow made before the switch is lost
+
+### Requirement: Coming back to Discovery shows the bubbles at once
+
+Coming back to Discovery SHALL show the artists the fan saw there, without those followed since, and without waiting for the network. They are kept while the app stays open, and within 15 minutes are not replaced as a whole. When the app opens on Discovery, loading starts at once, from the follows kept on the device when there are any.
+
+#### Scenario: Re-entry paints cached artists instantly
+
+- **WHEN** the fan returns to Discovery and at least one of the earlier artists is not followed
+- **THEN** those artists are shown at once, without the followed ones and without ghost bubbles
+
+#### Scenario: Re-entry with all cached artists already followed
+
+- **WHEN** the fan has followed every earlier artist and returns
+- **THEN** the field is empty, without ghost bubbles, until new artists arrive
+
+#### Scenario: Cache excludes followed artists on re-entry
+
+- **WHEN** the fan returns after following some of the artists
+- **THEN** those artists are not bubbles
+
+#### Scenario: Cold visit uses ghost bubbles
+
+- **WHEN** Discovery is shown for the first time and no artists have arrived
+- **THEN** ghost bubbles are shown and turn into artists as they arrive
+
+#### Scenario: Initial load starts during start-up when the app opens on Discovery
+
+- **WHEN** the app is opened on Discovery
+- **THEN** the artists start loading before the screen is built
+- **AND** artists that arrive before it is shown appear without ghost bubbles, and they are not loaded twice
+
+#### Scenario: Seeds come from the follows kept on the device
+
+- **WHEN** a signed-in fan whose follows were read on this device before opens the app on Discovery
+- **THEN** the artists are chosen from those follows without waiting for them to be read again
+- **AND** an artist followed now is not a bubble
+- **AND** signing out removes them, and another account does not use them
+
+#### Scenario: Cache is updated after each successful load
+
+- **WHEN** new artists arrive and the fan leaves and comes back
+- **THEN** the new artists are shown

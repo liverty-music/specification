@@ -7,9 +7,7 @@ How the fan app's usage analytics treats the addresses of the app's own pages: a
 
 ### Requirement: Analytics events carry no query string of the app's own addresses
 
-Before any usage analytics event leaves the device, the fan app SHALL remove the query string and the fragment from every address in the event that points at the app's own origin, including the current address, the first address of the visit and the address the fan came from inside the app. Addresses of other sites SHALL be sent as they are. This SHALL apply to every event the app sends, whether or not the fan is signed in, and SHALL NOT change which events are sent or when.
-
-An error report (`components/infrastructure/fan/web/global/error-banner`) is the one exception, and it applies to its current address only. On that address the query keys `artists`, `journey` and `from` SHALL be kept with their values, because the timetable they configure cannot be reproduced without them. Every other key and the fragment SHALL be removed. The value of `ref` SHALL never be sent; the error report SHALL state only whether the current address had a `ref` key. The first address of the visit and the address the fan came from SHALL be stripped as for every other event.
+Before any usage analytics event leaves the device, the fan app SHALL remove the query string and the fragment from every address that points at the app's own origin, including the current address, the first address of the visit and the address the fan came from inside the app. Addresses of other sites SHALL be sent as they are. This SHALL apply to every event, signed in or not, and SHALL NOT change which events are sent or when. Exception: "An error report keeps the timetable's query keys".
 
 #### Scenario: Event on a referral link
 - **WHEN** a fan opens `/concerts/<id>?ref=member-a` with analytics on and the page sends an analytics event
@@ -25,23 +23,35 @@ An error report (`components/infrastructure/fan/web/global/error-banner`) is the
 
 #### Scenario: Analytics off
 - **WHEN** the fan has turned analytics off in Settings
-- **THEN** no analytics event is sent, as before
+- **THEN** no analytics event is sent, except an error report under the rules of `components/infrastructure/fan/web/global/error-banner` and the report of a failed start under the rules of `components/infrastructure/fan/web/global/app-shell`
 
-#### Scenario: Error report on a filtered timetable
-- **WHEN** an error is reported while the fan is on `/timetable?artists=a1,a2&journey=tour&from=welcome&utm_source=x#top`
-- **THEN** the error report's current address is `/timetable?artists=a1,a2&journey=tour&from=welcome` on the app's origin
-
-#### Scenario: Error report on a referral link
-- **WHEN** an error is reported while the fan is on `/concerts/<id>?ref=member-a`
-- **THEN** the error report's current address is `/concerts/<id>`, no address in the report contains `member-a`, and the report states that a `ref` key was present
+#### Scenario: Report of a failed start keeps no query
+- **WHEN** a fan with analytics on opens `/timetable?artists=a1,a2&from=welcome` and the app fails to start (`components/infrastructure/fan/web/global/app-shell`)
+- **THEN** the report's current address is `/timetable` on the app's origin
 
 #### Scenario: Other events keep the timetable filter out
 - **WHEN** the fan is on `/timetable?artists=a1` and the page sends an analytics event that is not an error report
 - **THEN** the event's current address is `/timetable`, without `?artists=a1`
 
+### Requirement: An error report keeps the timetable's query keys
+
+In an error report (`components/infrastructure/fan/web/global/error-banner`) sent with analytics on, the current address SHALL keep the query keys `artists`, `journey` and `from` with their values, because the timetable they configure cannot be reproduced without them. Every other key and the fragment SHALL be removed from it, and the report's other addresses SHALL be stripped as for every other event.
+
+#### Scenario: Error report on a filtered timetable
+- **WHEN** an error is reported while a fan with analytics on is on `/timetable?artists=a1,a2&journey=tour&from=welcome&utm_source=x#top`
+- **THEN** the error report's current address is `/timetable?artists=a1,a2&journey=tour&from=welcome` on the app's origin
+
+### Requirement: An error report never carries the referral code
+
+The value of the query key `ref` SHALL never be sent in an error report; the error report SHALL state only whether the current address had a `ref` key.
+
+#### Scenario: Error report on a referral link
+- **WHEN** an error is reported while the fan is on `/concerts/<id>?ref=member-a`
+- **THEN** the error report's current address is `/concerts/<id>`, no address in the report contains `member-a`, and the report states that a `ref` key was present
+
 ### Requirement: Every screen change and every leave is recorded
 
-With analytics on, the fan app SHALL send one page view each time the fan arrives on a screen, including the first screen of a visit and every in-app navigation, and one page leave when the fan leaves the app or closes the tab. Both SHALL follow the query-string rule of this surface. A navigation that stays on the same screen and only changes its query string SHALL NOT send a page view. The one exception is a screen the fan leaves before the SDK is ready (see "Analytics does not delay Discovery's first artist name"): it sends neither.
+With analytics on, the fan app SHALL send one page view each time the fan arrives on a screen, including the first screen of a visit and every in-app navigation, and one page leave when the fan leaves the app or closes the tab. Both SHALL follow the query-string rule of this surface. A navigation that only changes the query string of the same screen SHALL NOT send a page view. A screen the fan leaves before the SDK is ready sends neither (see "The first page view waits for the analytics SDK").
 
 #### Scenario: In-app navigation
 - **WHEN** a fan with analytics on moves from Welcome to Discovery and then to the Timetable
@@ -96,7 +106,7 @@ Every analytics event sent from a page of the fan app SHALL state whether the fa
 - **THEN** the event states that the app runs in a browser tab
 
 ### Requirement: Analytics does not delay Discovery's first artist name
-When the app is opened on Discovery, the analytics SDK and the session recorder SHALL start loading only once the first artist name is drawn, the fan moves to another screen, the app sends an error report (`components/infrastructure/fan/web/global/error-banner`), or 10 s pass. The first 100 events the app itself captures before the SDK is ready SHALL be kept and sent once it is, and later ones dropped; signing out discards the kept ones. The screen the fan is on when the SDK becomes ready gets its page view then, once; a screen the fan left before that gets none. A visit that ends before then sends nothing, except that a start of sign-up or sign-in is kept on the device and sent when the SDK next loads (`stories/sign-up-or-sign-in`).
+When the app is opened on Discovery, the analytics SDK and the session recorder SHALL start loading only once the first artist name is drawn, the fan moves to another screen, the app sends an error report (`components/infrastructure/fan/web/global/error-banner`), or 10 s pass.
 
 #### Scenario: A fan opens Discovery
 - **WHEN** a fan opens the app on Discovery and no artist name is drawn yet
@@ -106,6 +116,17 @@ When the app is opened on Discovery, the analytics SDK and the session recorder 
 #### Scenario: An error before the first artist name
 - **WHEN** the app sends an error report on Discovery before an artist name is drawn
 - **THEN** the analytics SDK is requested
+
+#### Scenario: Discovery draws no artist name
+- **WHEN** 10 s pass on Discovery without an artist name
+- **THEN** the analytics SDK is requested
+
+#### Scenario: The fan leaves Discovery early
+- **WHEN** the fan moves to another screen before an artist name is drawn
+- **THEN** the analytics SDK is requested
+
+### Requirement: Events captured before the analytics SDK is ready are kept
+The first 100 events the app itself captures before the analytics SDK is ready SHALL be kept and sent once it is, and later ones dropped; signing out discards the kept ones. A visit that ends before the SDK is ready sends nothing, except that a start of sign-up or sign-in is kept on the device and sent when the SDK next loads (`stories/sign-up-or-sign-in`).
 
 #### Scenario: An event before the SDK is ready
 - **WHEN** the app captures an event before the SDK is ready
@@ -123,6 +144,9 @@ When the app is opened on Discovery, the analytics SDK and the session recorder 
 - **WHEN** the fan signs out after the app captured an event and before the SDK is ready
 - **THEN** the event is not sent
 
+### Requirement: The first page view waits for the analytics SDK
+The screen the fan is on when the analytics SDK becomes ready SHALL get its page view then, once; a screen the fan left before that gets none.
+
 #### Scenario: A fan stays on Discovery
 - **WHEN** the SDK becomes ready while the fan is still on Discovery
 - **THEN** one page view is sent for Discovery
@@ -130,14 +154,6 @@ When the app is opened on Discovery, the analytics SDK and the session recorder 
 #### Scenario: A screen left before the SDK is ready
 - **WHEN** the fan moves from Discovery to the Timetable before the SDK is ready
 - **THEN** one page view is sent, for the Timetable
-
-#### Scenario: Discovery draws no artist name
-- **WHEN** 10 s pass on Discovery without an artist name
-- **THEN** the analytics SDK is requested
-
-#### Scenario: The fan leaves Discovery early
-- **WHEN** the fan moves to another screen before an artist name is drawn
-- **THEN** the analytics SDK is requested
 
 ### Requirement: Sensitive categories never leave the app
 
@@ -158,3 +174,22 @@ Before an event leaves the app, the app SHALL remove every property whose name s
 #### Scenario: A name that only contains the letters of a filtered word
 - **WHEN** an event carries `images`, `page_name`, `message_count`, `trace_source` and `reunion_tour`
 - **THEN** the event is sent with all of them unchanged
+
+### Requirement: Events state the app's release
+Every analytics event sent from a page of the fan app SHALL state the release version of the app that sent it, the same one Settings shows, including after the fan turns analytics off and on again or signs out. An app without a release version (a local build) SHALL leave it out. Events the service worker sends, which run outside any page, do not state it.
+
+#### Scenario: Event of a released app
+- **WHEN** a fan uses release v1.214.0 and an event is sent
+- **THEN** the event states release v1.214.0
+
+#### Scenario: Release after analytics is turned off and on again
+- **WHEN** a fan turns analytics off and then on again in Settings, and an event is sent
+- **THEN** the event states the release of the app
+
+#### Scenario: Local build
+- **WHEN** the app runs without a release version and an event is sent
+- **THEN** the event carries no release version
+
+#### Scenario: First start after a release
+- **WHEN** a device loads a page of release v1.215.0 while the service worker of v1.214.0 is still in control, and an event is sent
+- **THEN** the event states release v1.215.0

@@ -8,7 +8,7 @@ Registers the signed-in person as a User, or returns their existing User when th
 
 ### Requirement: Input is checked before anything is stored
 
-Create SHALL take a new User's provider user ID, email, name and preferred language and, optionally, a Home. It SHALL fail with InvalidArgument and store nothing when the Home is invalid or when the preferred language is missing or not valid, in the terms of the User entity.
+Create SHALL take a new User's provider user ID, email and preferred language and, optionally, a Home and a display name. It SHALL fail with InvalidArgument and store nothing when the Home or the display name is invalid or when the preferred language is missing or not valid, in the terms of the User entity.
 
 #### Scenario: Invalid home
 
@@ -25,9 +25,14 @@ Create SHALL take a new User's provider user ID, email, name and preferred langu
 - **WHEN** Create is called without a preferred language
 - **THEN** it fails with InvalidArgument and no User is stored
 
+#### Scenario: Invalid display name
+
+- **WHEN** Create is called with a display name of 21 characters
+- **THEN** it fails with InvalidArgument and no User is stored
+
 ### Requirement: A registered identity gets its existing user back
 
-When User.Create fails with AlreadyExists, Create SHALL look the identity up with User.GetByProviderUserID. When a User is found, Create SHALL return that User unchanged: its email, name, home and preferred language are not overwritten by the new values. When no User has the provider user ID, the email belongs to another identity and Create SHALL fail with AlreadyExists. When the lookup fails for any other reason, Create SHALL fail with the lookup's error.
+When User.Create fails with AlreadyExists, Create SHALL look the identity up with User.GetByProviderUserID. When a User is found, Create SHALL return that User unchanged: its email, display name, home and preferred language are not overwritten by the new values, nor filled in when absent. When no User has the provider user ID, the email belongs to another identity and Create SHALL fail with AlreadyExists. When the lookup fails for any other reason, Create SHALL fail with the lookup's error.
 
 #### Scenario: Same identity again
 
@@ -44,38 +49,10 @@ When User.Create fails with AlreadyExists, Create SHALL look the identity up wit
 - **WHEN** User.Create fails with AlreadyExists and the following User.GetByProviderUserID fails with Unavailable
 - **THEN** Create fails with Unavailable
 
-### Requirement: A verification email follows every new user
+#### Scenario: Display name given for an existing User
 
-User.Create announces each new User it stores (components/entity/user/create); Create itself SHALL announce nothing. Each announced new User SHALL cause User.SendVerification to run for that User's provider user ID; when Create returns an existing User, nothing is announced or sent. The send SHALL go through EmailUseCase.Send, so the User gets one verification email. SendVerification SHALL be given to Send with a limit of 4 sends and no other retry; when Send fails, the send is given up, which is reported for an admin. The User stays created. When User.Create fails with Unavailable because the new User cannot be announced, Create SHALL fail with Unavailable and no User is stored. When email verification is not configured, the announcement is accepted and no email is sent.
-
-#### Scenario: New user
-
-- **WHEN** Create stores a new User
-- **THEN** a verification email is sent to the User's address
-
-#### Scenario: User already existed
-
-- **WHEN** Create returns an already registered User
-- **THEN** no verification email is sent
-
-#### Scenario: Sending keeps failing
-
-- **WHEN** none of the 4 sends of EmailUseCase.Send is accepted or reported and it fails with Unavailable
-- **THEN** the send is given up and the User stays created
-
-#### Scenario: Announcing fails
-
-- **WHEN** User.Create fails with Unavailable because the new User cannot be announced
-- **THEN** Create fails with Unavailable, no User is stored and no verification email is sent
-
-#### Scenario: Verification not configured
-
-- **WHEN** a new User is announced while email verification is not configured
-- **THEN** no email is sent and the User stays created
-
-#### Scenario: A send with an unknown outcome
-- **WHEN** the first try times out before the mail service accepted the email
-- **THEN** a later try sends it, at least 1 minute after the first
+- **WHEN** Create is called with the display name `りん` for an identity whose User has none
+- **THEN** it returns the stored User without a display name
 
 ### Requirement: A new identity is registered with its language
 
@@ -95,3 +72,36 @@ When no User exists for the provider user ID or the email, Create SHALL call Use
 
 - **WHEN** Create is called for the identity of a removed User
 - **THEN** it fails with FailedPrecondition and no User is stored
+
+### Requirement: Create sends no email
+
+Create SHALL send no email and SHALL start none. The address was confirmed during sign-up, before the User exists. When User.Create fails with Unavailable because the new User cannot be announced, Create SHALL fail with Unavailable and no User is stored.
+
+#### Scenario: New user without an email
+
+- **WHEN** Create stores a new User
+- **THEN** no email is sent to the User's address
+
+#### Scenario: New user cannot be announced
+
+- **WHEN** User.Create fails with Unavailable because the new User cannot be announced
+- **THEN** Create fails with Unavailable and no User is stored
+
+### Requirement: A new User takes the verified state it is given
+
+Create SHALL also take whether the email was verified during the sign-up, and SHALL store it with a new User. For an existing User, Create SHALL leave the verified state as it is.
+
+#### Scenario: Confirmed during sign-up
+
+- **WHEN** Create stores a new User whose email is given as verified
+- **THEN** the returned User's email is verified
+
+#### Scenario: Not confirmed during sign-up
+
+- **WHEN** Create stores a new User whose email is given as not verified
+- **THEN** the returned User's email is not verified
+
+#### Scenario: Existing User
+
+- **WHEN** Create is called for a registered identity whose User's email is not verified, with the email given as verified
+- **THEN** the returned User's email is not verified

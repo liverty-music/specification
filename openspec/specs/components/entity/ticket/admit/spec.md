@@ -7,22 +7,26 @@ Admits one Ticket through a Scanner at a given time, at most once, together with
 
 ### Requirement: Admit sets the admit time once
 
-Admit SHALL take a Ticket, a Scanner and a time. When the Ticket is admissible, Admit SHALL set its admit time to the given time, store an Admission naming the Ticket, the Scanner and the time, and report Admitted. Checking, setting and recording SHALL be one indivisible step, so that an admitted Ticket always has its Admission and of any number of concurrent Admit calls for the same Ticket exactly one reports Admitted. When the Ticket is not admissible, Admit SHALL change nothing and report why ("Admit reports why a Ticket is not admissible"). Admit SHALL fail with NotFound when no Ticket has the id.
+Admit SHALL take a Ticket, a Scanner and a time. When the Ticket is admissible, Admit SHALL set its admit time to the given time, store an Admission naming the Ticket, the Scanner and the time, and report Admitted. Checking, setting and recording SHALL be one indivisible step, so that an admitted Ticket always has its Admission and of any number of concurrent Admit calls for the same Ticket exactly one reports Admitted.
 
 #### Scenario: First admission
 
 - **WHEN** an Issued Ticket with no admit time is admitted through `受付1` at 18:32
 - **THEN** its admit time is 18:32, an Admission with `受付1` and 18:32 is stored, and Admit reports Admitted
 
-#### Scenario: Second admission
-
-- **WHEN** a Ticket admitted at 18:32 is admitted again at 18:40
-- **THEN** its admit time stays 18:32 and Admit reports AlreadyAdmitted with 18:32
-
 #### Scenario: Concurrent admissions
 
 - **WHEN** two Admit calls for the same admissible Ticket run at the same time
 - **THEN** exactly one reports Admitted and the other reports AlreadyAdmitted
+
+### Requirement: Admit changes nothing for a Ticket it cannot admit
+
+When the Ticket is not admissible, Admit SHALL change nothing and report why ("Admit reports why a Ticket is not admissible"). Admit SHALL fail with NotFound when no Ticket has the id.
+
+#### Scenario: Second admission
+
+- **WHEN** a Ticket admitted at 18:32 is admitted again at 18:40
+- **THEN** its admit time stays 18:32 and Admit reports AlreadyAdmitted with 18:32
 
 #### Scenario: Voided ticket
 

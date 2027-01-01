@@ -72,7 +72,7 @@ An Artist SHALL have an MBID that is a UUID of 36 characters and a name of at le
 - **THEN** the artist is invalid
 
 ### Requirement: A new artist starts without images
-A new Artist SHALL get a fresh unique id and SHALL start with no fanart, no fanart_sync_time, no hero_fanart_image_id and no official_site_check_time. Its listening_mbid SHALL be the listening MBID it is created with (none for an artist registered from a fan's choice among namesakes), and its mbid_status SHALL be Unverified unless it is created with its MBID already verified or found ambiguous. Its activity_ended SHALL be false unless it is created Verified with the activity status the music catalog gives for its mbid.
+A new Artist SHALL get a fresh unique id and SHALL start with no fanart, no fanart_sync_time, no hero_fanart_image_id and no official_site_check_time.
 
 #### Scenario: New artist
 - **WHEN** an artist is created from a name and an MBID
@@ -81,6 +81,9 @@ A new Artist SHALL get a fresh unique id and SHALL start with no fanart, no fana
 #### Scenario: Two new artists
 - **WHEN** two artists are created from the same name and MBID
 - **THEN** their ids differ
+
+### Requirement: A new artist's listening MBID, status and activity follow how it is created
+A new Artist's listening_mbid SHALL be the listening MBID it is created with (none for an artist registered from a fan's choice among namesakes), and its mbid_status SHALL be Unverified unless it is created with its MBID already verified or found ambiguous. Its activity_ended SHALL be false unless it is created Verified with the activity status the music catalog gives for its mbid.
 
 #### Scenario: New artist created verified
 - **WHEN** an artist is created from a name, listening MBID A, MBID B, mbid_status Verified and activity ended true

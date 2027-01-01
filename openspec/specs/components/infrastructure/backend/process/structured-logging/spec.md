@@ -49,7 +49,7 @@ The summary line that a scheduled job writes at the end of a run SHALL report th
 
 ### Requirement: A normal stop or a retry is not logged as an error
 
-A backend process SHALL NOT log at ERROR when it stops normally, when its health endpoint stops as part of shutdown, or when it cleans up after a start that failed. A retry while waiting for a dependency SHALL be logged at WARNING. A failed try of a workflow step that is tried again SHALL be logged at WARNING or below, also by the workflow engine. A process that a step calls records a request that it failed as it records any failed request: it cannot know that its caller tries again, and the failure is its own. When a start fails, the failure itself SHALL be the only ERROR entry for that start.
+A backend process SHALL NOT log at ERROR when it stops normally, when its health endpoint stops as part of shutdown, or when it cleans up after a start that failed. A retry while waiting for a dependency SHALL be logged at WARNING. When a start fails, the failure itself SHALL be the only ERROR entry for that start.
 
 #### Scenario: Normal shutdown
 
@@ -61,15 +61,19 @@ A backend process SHALL NOT log at ERROR when it stops normally, when its health
 - **WHEN** the workflow worker retries reaching the database during startup
 - **THEN** each retry is recorded at WARNING
 
-#### Scenario: Workflow step tried again
-
-- **WHEN** a step of a workflow fails with Unavailable and succeeds on its next try
-- **THEN** no entry is recorded at ERROR for the failed try
-
 #### Scenario: Failed start
 
 - **WHEN** a backend process gives up at startup
 - **THEN** exactly one entry is recorded at ERROR for that start
+
+### Requirement: A failed try of a workflow step that is tried again is not logged as an error
+
+A failed try of a workflow step that is tried again SHALL be logged at WARNING or below, also by the workflow engine. A process that a step calls records a request that it failed as it records any failed request: it cannot know that its caller tries again, and the failure is its own.
+
+#### Scenario: Workflow step tried again
+
+- **WHEN** a step of a workflow fails with Unavailable and succeeds on its next try
+- **THEN** no entry is recorded at ERROR for the failed try
 
 ### Requirement: A shutdown logs an error only when work may be lost
 
@@ -92,7 +96,7 @@ A backend process SHALL log at WARNING or below what a stop interrupts without l
 
 ### Requirement: A condition that needs an admin is logged while the step is still tried again
 
-When a requirement says an admin is told while a step is still being tried again, the process SHALL record that condition at ERROR in a line of its own once for every failed try, so an error alert sees it for as long as it holds. The failed try itself SHALL still be logged at WARNING or below ("A normal stop or a retry is not logged as an error").
+When a requirement says an admin is told while a step is still being tried again, the process SHALL record that condition at ERROR in a line of its own once for every failed try, so an error alert sees it for as long as it holds. The failed try itself SHALL still be logged at WARNING or below ("A failed try of a workflow step that is tried again is not logged as an error").
 
 #### Scenario: Admin needed while a step is tried again
 

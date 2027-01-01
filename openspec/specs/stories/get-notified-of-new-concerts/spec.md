@@ -24,7 +24,7 @@ tf 12 ui Fan_Notifications
 
 ### Requirement: New concerts reach matched followers' browsers and are recorded
 
-When concerts are added for an artist, NotificationUseCase.NotifyNewConcerts SHALL choose the followers whose hype level matches the new concerts and request one new_concerts notification per chosen follower, naming the artist and that follower's matched concerts, and NotificationUseCase.Deliver SHALL record each requested notification as a Notification and push its message to every browser that follower has registered. The Notification SHALL be recorded whether or not a browser accepts the message, so it is listed in the fan's notification center.
+When concerts are added for an artist, NotificationUseCase.NotifyNewConcerts SHALL choose the followers whose hype level matches the new concerts and request one new_concerts notification per chosen follower, naming the artist and that follower's matched concerts, and NotificationUseCase.Deliver SHALL record each requested notification as a Notification and push its message to every browser that follower has registered.
 
 #### Scenario: Away follower with one browser
 
@@ -32,15 +32,19 @@ When concerts are added for an artist, NotificationUseCase.NotifyNewConcerts SHA
 - **THEN** that browser receives one message titled Vaundy whose text starts with 新着ライブが1件発表されたよ!! (in Japanese) and that links to the concert
 - **AND** the fan has one new_concerts Notification
 
-#### Scenario: Matched follower without a browser
-
-- **WHEN** a concert is added for an artist that a fan follows at Away, and the fan has no registered browser
-- **THEN** the fan has one new_concerts Notification, listed in the notification center
-
 #### Scenario: Watch follower
 
 - **WHEN** a concert is added for an artist that a fan follows at Watch
 - **THEN** the fan's browsers receive nothing and no Notification is recorded for the fan
+
+### Requirement: A Notification is recorded whether or not a browser accepts the message
+
+The Notification of each requested new_concerts notification SHALL be recorded whether or not a browser accepts the message, so it is listed in the fan's notification center.
+
+#### Scenario: Matched follower without a browser
+
+- **WHEN** a concert is added for an artist that a fan follows at Away, and the fan has no registered browser
+- **THEN** the fan has one new_concerts Notification, listed in the notification center
 
 #### Scenario: Browser gone
 

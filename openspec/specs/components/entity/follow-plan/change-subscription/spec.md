@@ -7,20 +7,10 @@ Moves a paid subscription to another tier at the payment provider: a bigger tier
 
 ### Requirement: ChangeSubscription moves the subscription between tiers
 
-Given a change id, a provider subscription id, its current tier, a requested tier and optionally a quote time, ChangeSubscription SHALL replace any scheduled move or end with the requested change, so at most one change is ever scheduled:
-- for a bigger tier, charge the fan's saved card the difference for the rest of the current period and, once it is paid, move the subscription at once and withdraw a scheduled change. With a quote time, the difference is computed as of that time, so the charge equals what PreviewSubscriptionChange quoted for it; a quote time before the current period began fails with Aborted, changing nothing;
+Given a change id, a provider subscription id, its current tier, a requested tier and optionally a quote time, ChangeSubscription SHALL make the change; at most one is ever scheduled. Any change but one to a bigger tier replaces a scheduled move or end:
 - for a smaller paid tier, schedule the subscription to move to it when the current period ends;
 - for LiveHouse, schedule the subscription to end when the current period ends;
 - for the current tier, withdraw any scheduled move or end.
-
-The change id names one change: repeating the call with the same change id SHALL NOT charge the fan a second time, also when the answer to the first call was lost.
-
-It SHALL fail with NotFound when the subscription does not exist or has ended, and with Unavailable when the payment provider cannot be reached.
-
-#### Scenario: Hall to Arena
-
-- **WHEN** a Hall subscription with 15 of 30 days left is changed to Arena
-- **THEN** it is at Arena at once and the fan is charged about half of the 400 JPY monthly difference
 
 #### Scenario: Arena to Hall
 
@@ -37,25 +27,29 @@ It SHALL fail with NotFound when the subscription does not exist or has ended, a
 - **WHEN** a Hall subscription scheduled to end is changed to Hall
 - **THEN** it no longer ends and renews at Hall
 
-#### Scenario: Upgrade while an end is scheduled
-
-- **WHEN** a Hall subscription scheduled to end is changed to Arena
-- **THEN** it is at Arena at once, the fan is charged the difference, and it renews at Arena
-
 #### Scenario: Another smaller tier while one is scheduled
 
 - **WHEN** an Arena subscription scheduled to move to Hall is changed to LiveHouse
 - **THEN** the move to Hall is withdrawn and the subscription ends with the period
 
+### Requirement: A bigger tier is charged and applied at once
+
+For a bigger tier, ChangeSubscription SHALL charge the fan's saved card the difference for the rest of the current period and, once it is paid, move the subscription at once and withdraw a scheduled change. With a quote time, the difference is computed as of that time, so the charge equals what PreviewSubscriptionChange quoted for it; a quote time before the current period began fails with Aborted, changing nothing.
+
+#### Scenario: Hall to Arena
+
+- **WHEN** a Hall subscription with 15 of 30 days left is changed to Arena
+- **THEN** it is at Arena at once and the fan is charged about half of the 400 JPY monthly difference
+
+#### Scenario: Upgrade while an end is scheduled
+
+- **WHEN** a Hall subscription scheduled to end is changed to Arena
+- **THEN** it is at Arena at once, the fan is charged the difference, and it renews at Arena
+
 #### Scenario: Charged what was quoted
 
 - **WHEN** a Hall subscription is priced for Arena and, minutes later, changed to Arena with the quote's time
 - **THEN** the fan is charged exactly the quoted charge amount
-
-#### Scenario: Same change sent again
-
-- **WHEN** a Hall subscription is changed to Arena, the answer is lost, and the change is sent again with the same change id
-- **THEN** the fan is charged the difference once
 
 #### Scenario: Quote of an earlier period
 
@@ -66,6 +60,29 @@ It SHALL fail with NotFound when the subscription does not exist or has ended, a
 
 - **WHEN** a Hall subscription is changed to Arena and the card is declined
 - **THEN** ChangeSubscription succeeds, the subscription stays at Hall with any earlier scheduled change still in place, and the charge waits for the fan's payment
+
+### Requirement: A repeated change id does not charge twice
+
+The change id names one change: repeating the ChangeSubscription call with the same change id SHALL NOT charge the fan a second time, also when the answer to the first call was lost.
+
+#### Scenario: Same change sent again
+
+- **WHEN** a Hall subscription is changed to Arena, the answer is lost, and the change is sent again with the same change id
+- **THEN** the fan is charged the difference once
+
+### Requirement: ChangeSubscription fails for no subscription or provider
+
+ChangeSubscription SHALL fail with NotFound when the subscription does not exist or has ended, and with Unavailable when the payment provider cannot be reached.
+
+#### Scenario: Change of an ended subscription
+
+- **WHEN** ChangeSubscription is called for a subscription that has ended
+- **THEN** it fails with NotFound
+
+#### Scenario: Provider unreachable during a change
+
+- **WHEN** ChangeSubscription is called and the payment provider cannot be reached
+- **THEN** it fails with Unavailable
 
 ### Requirement: An upgrade the saved card does not pay waits for the fan
 

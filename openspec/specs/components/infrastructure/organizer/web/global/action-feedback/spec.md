@@ -44,22 +44,26 @@ While an action started from a button is running, the button SHALL show a progre
 
 ### Requirement: Irreversible actions ask first and name the effect
 
-Before an action that cannot be undone or that affects people outside the console runs, the console SHALL ask for confirmation in a dialog whose title names the action and its object and whose text states the effect; the confirming button SHALL name the action (公開する, 中止する, 取り消す), and the other button SHALL be やめる (Cancel in English). The dialog SHALL take focus, SHALL keep focus inside it, SHALL close on Escape as やめる, and SHALL return focus to the control that opened it. These actions are: publishing an event (the performers' followers are notified and the event cannot return to draft), 中止 (cancelling) an event or a concert, and revoking a scanner or revoking and reissuing it (the device using it stops working).
+Before an action that cannot be undone or that affects people outside the console runs, the console SHALL ask for confirmation in a dialog whose title names the action and its object and whose text states the effect. These actions are: publishing an event (the performers' followers are notified and the event cannot return to draft), 中止 (cancelling) an event or a concert, and revoking a scanner or revoking and reissuing it (the device using it stops working).
 
 #### Scenario: Publish asks first
 
 - **WHEN** a member presses 公開する on a draft event of XX Tour 2026
 - **THEN** a dialog asks whether to publish it, says the performers' followers will be notified and that it cannot return to draft, and nothing is published until the member presses 公開する in the dialog
 
-#### Scenario: Member changes their mind
-
-- **WHEN** the member presses やめる or Escape in that dialog
-- **THEN** the dialog closes, nothing changes, and focus returns to the 公開する button
-
 #### Scenario: Revoke a scanner
 
 - **WHEN** a member chooses to revoke 受付1
 - **THEN** a dialog says the device using 受付1 will stop working, and 受付1 is revoked only after the member confirms
+
+### Requirement: The confirmation dialog names the action, offers やめる and holds focus
+
+In the confirmation dialog for an action that cannot be undone or that affects people outside the console, the confirming button SHALL name the action (公開する, 中止する, 取り消す), and the other button SHALL be やめる (Cancel in English). The dialog SHALL take focus, SHALL keep focus inside it, SHALL close on Escape as やめる, and SHALL return focus to the control that opened it.
+
+#### Scenario: Member changes their mind
+
+- **WHEN** the member presses やめる or Escape in that dialog
+- **THEN** the dialog closes, nothing changes, and focus returns to the 公開する button
 
 ### Requirement: Unsaved changes are not lost by leaving
 
@@ -77,12 +81,16 @@ When a member has changed a form and not saved it, leaving the page through navi
 
 ### Requirement: Small motions confirm what happened
 
-Copying a value SHALL turn the copy icon into a check mark for 2 seconds and announce コピーしました to screen readers. Changing tabs SHALL slide the tab indicator to the selected tab. A newly issued scanner link SHALL enter its list by fading in and sliding into place. Moving between pages SHALL use a short shared-axis transition. Every motion SHALL take at most 500 ms, and under the system's reduce-motion setting every motion SHALL be replaced by an instant change, except a menu's fade of at most 100 ms with no movement.
+Copying a value SHALL turn the copy icon into a check mark for 2 seconds and announce コピーしました to screen readers. Changing tabs SHALL slide the tab indicator to the selected tab. A newly issued scanner link SHALL enter its list by fading in and sliding into place. Moving between pages SHALL use a short shared-axis transition.
 
 #### Scenario: Copy a link
 
 - **WHEN** a member presses the copy icon next to a scanner URL
 - **THEN** the URL is on the clipboard and the icon shows a check mark for 2 seconds, then returns to the copy icon
+
+### Requirement: Motions are short and replaced under reduce motion
+
+Every motion SHALL take at most 500 ms, and under the system's reduce-motion setting every motion SHALL be replaced by an instant change, except a menu's fade of at most 100 ms with no movement.
 
 #### Scenario: Reduced motion
 

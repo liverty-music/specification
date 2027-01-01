@@ -226,15 +226,23 @@ An application by an account for a ticket count of one SeatType SHALL fit the Ev
 
 ### Requirement: Start and open times are times of day at the Venue
 
-An Event's start time and open time SHALL each be a time of day on its local date, read in the time zone of its Venue. The instant of the start SHALL be computed from the local date, the start time and the Venue's time zone whenever a rule needs one, so a change of the zone's rules before the event moves the instant and keeps the announced wall-clock time. A start or open time that does not exist on the local date in the Venue's time zone, because the clocks skip it when daylight saving time starts, SHALL be invalid. A start time that occurs twice on the local date, because the clocks repeat it when daylight saving time ends, SHALL stand for the earlier of the two instants. Both times fall on the local date, so an Event cannot state that it starts on the day after its doors open; Series.Create and Series.Update reject an open time after the start time.
+An Event's start time and open time SHALL each be a time of day on its local date, read in the time zone of its Venue. Both times fall on the local date, so an Event cannot state that it starts on the day after its doors open; Series.Create and Series.Update reject an open time after the start time.
 
 #### Scenario: Show in Seoul
 - **WHEN** an Event at a Venue in Asia/Seoul is on 2027-03-14 and starts at 18:30
 - **THEN** its start is the instant 2027-03-14 09:30 UTC, which is 18:30 in Japan time
 
+### Requirement: The start instant follows the Venue's time zone
+
+The instant of the start SHALL be computed from the local date, the start time and the Venue's time zone whenever a rule needs one, so a change of the zone's rules before the event moves the instant and keeps the announced wall-clock time.
+
 #### Scenario: Show in London
 - **WHEN** an Event at a Venue in Europe/London is on 2026-11-10 and starts at 19:30
 - **THEN** its start is the instant 2026-11-10 19:30 UTC, which is 04:30 on 11 November in Japan time
+
+### Requirement: A skipped or repeated wall-clock time
+
+A start or open time that does not exist on the local date in the Venue's time zone, because the clocks skip it when daylight saving time starts, SHALL be invalid. A start time that occurs twice on the local date, because the clocks repeat it when daylight saving time ends, SHALL stand for the earlier of the two instants.
 
 #### Scenario: Start in the spring-forward gap
 - **WHEN** an Event at a Venue in America/New_York is on 2027-03-14 and starts at 02:30, which the clocks skip that night
@@ -285,13 +293,7 @@ An Event's cancellation limit SHALL be its current start time plus 24 hours; an 
 
 ### Requirement: Mergeable into another event
 
-An Event (the source) SHALL be mergeable into another Event (the target) only when every one of these holds; they are checked in this order, and the first that fails decides the refusal:
-
-1. The two are different Events; otherwise the merge is refused with InvalidArgument.
-2. The two have the same local date; otherwise the merge is refused with InvalidArgument.
-3. The source is neither PUBLISHED nor CANCELLED; otherwise the merge is refused with FailedPrecondition.
-4. "A source with an EventDraft needs an unprepared target" holds; otherwise the merge is refused with FailedPrecondition.
-5. "The last Event of a Series with a TicketSale needs a fitting target" holds; otherwise the merge is refused with FailedPrecondition.
+An Event (the source) SHALL be mergeable into another Event (the target) only when every check of "A merge needs two different Events on one date" and of "The source's state allows the merge" holds; the checks are made in the order of their numbers, and the first that fails decides the refusal.
 
 Apart from these, Venues and start times play no part: one concert may be listed at two Venues, and an Event without a start time is mergeable into one with a start time.
 
@@ -299,6 +301,18 @@ Apart from these, Venues and start times play no part: one concert may be listed
 
 - **WHEN** a discovered Event without a start time and a discovered Event starting at 18:00 are at the same Venue on 2026-12-19, and the source is not the last Event of a Series with a TicketSale
 - **THEN** the source is mergeable into the target
+
+#### Scenario: Different venue
+
+- **WHEN** a discovered Event listed at "日本ガイシホール" and one listed at "クロコくんホール" are on the same date at two Venues
+- **THEN** the source is mergeable into the target
+
+### Requirement: A merge needs two different Events on one date
+
+An Event (the source) SHALL be mergeable into another Event (the target) only when both of these hold; they are checked first, in this order, and the first that fails decides the refusal:
+
+1. The two are different Events; otherwise the merge is refused with InvalidArgument.
+2. The two have the same local date; otherwise the merge is refused with InvalidArgument.
 
 #### Scenario: Same event
 
@@ -310,10 +324,13 @@ Apart from these, Venues and start times play no part: one concert may be listed
 - **WHEN** the source is on 2026-12-19 and the target on 2026-12-20 at the same Venue
 - **THEN** the merge is refused with InvalidArgument
 
-#### Scenario: Different venue
+### Requirement: The source's state allows the merge
 
-- **WHEN** a discovered Event listed at "日本ガイシホール" and one listed at "クロコくんホール" are on the same date at two Venues
-- **THEN** the source is mergeable into the target
+After checks 1 and 2, the source MUST pass these to merge into the target, in this order; the first that fails decides the refusal:
+
+3. The source is neither PUBLISHED nor CANCELLED; otherwise the merge is refused with FailedPrecondition.
+4. "A source with an EventDraft needs an unprepared target" holds; otherwise the merge is refused with FailedPrecondition.
+5. "The last Event of a Series with a TicketSale needs a fitting target" holds; otherwise the merge is refused with FailedPrecondition.
 
 #### Scenario: First-party event
 

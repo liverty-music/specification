@@ -26,7 +26,7 @@ Resolve and ListByCountry SHALL require a signed-in caller holding the admin rol
 
 ### Requirement: Resolve returns the first-level Area of an entered area
 
-Resolve SHALL fail with InvalidArgument, before any usecase runs, when the request carries no area text or one longer than 100 characters, or a country code that is not exactly two uppercase letters. It SHALL return the first-level Area that AreaUseCase.Resolve returns, with its code, kind, country code, English name, Japanese name when it has one and time zone when it has one, and return the usecase's failures unchanged: NotFound when the text stands for no first-level Area or for more than one.
+Resolve SHALL return the first-level Area that AreaUseCase.Resolve returns, with its code, kind, country code, English name, Japanese name when it has one and time zone when it has one, and return the usecase's failures unchanged: NotFound when the text stands for no first-level Area or for more than one.
 
 #### Scenario: Admin enters a lower-level code
 
@@ -42,6 +42,10 @@ Resolve SHALL fail with InvalidArgument, before any usecase runs, when the reque
 
 - **WHEN** a signed-in admin calls Resolve with `Victoria` and no country code
 - **THEN** it fails with NotFound
+
+### Requirement: Resolve requests are validated before any usecase runs
+
+Resolve SHALL fail with InvalidArgument, before any usecase runs, when the request carries no area text or one longer than 100 characters, or a country code that is not exactly two uppercase letters.
 
 #### Scenario: Empty area text
 

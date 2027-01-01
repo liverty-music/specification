@@ -7,11 +7,11 @@ UserUseCase.SendPasskeyRecoveryLink sends the passkey registration link for each
 
 ### Requirement: Each recovery request sends one registration link
 
-SendPasskeyRecoveryLink SHALL run when UserUseCase.RequestPasskeyRecovery starts it, with the User whose address was given. It SHALL read the User with User.Get and send the link with User.SendPasskeyRegistrationLink. When User.Get or User.SendPasskeyRegistrationLink fails with NotFound, or User.SendPasskeyRegistrationLink fails with FailedPrecondition, it SHALL log the outcome and finish without sending. A read that fails with Unavailable SHALL be tried again, and an unavailable send is repeated only by EmailUseCase.Send; a step tried again after a link was sent sends no second email, because SendPasskeyRecoveryLink sends through EmailUseCase.Send. Any other failure SHALL end SendPasskeyRecoveryLink with that failure, and it is reported for an admin.
+SendPasskeyRecoveryLink SHALL run when UserUseCase.RequestPasskeyRecovery starts it, with the User whose address was given. It SHALL read the User with User.Get and send the link with User.SendPasskeyRegistrationLink. When User.Get or User.SendPasskeyRegistrationLink fails with NotFound, or User.SendPasskeyRegistrationLink fails with FailedPrecondition, it SHALL log the outcome and finish without sending.
 
 #### Scenario: Fan with a verified address
 
-- **WHEN** RequestPasskeyRecovery starts SendPasskeyRecoveryLink for a User whose identity's address is verified
+- **WHEN** RequestPasskeyRecovery starts SendPasskeyRecoveryLink for a User whose email is verified
 - **THEN** the User receives one email with a passkey registration link
 
 #### Scenario: Unverified address
@@ -23,6 +23,10 @@ SendPasskeyRecoveryLink SHALL run when UserUseCase.RequestPasskeyRecovery starts
 
 - **WHEN** User.Get fails with NotFound
 - **THEN** no email is sent and the request is finished
+
+### Requirement: A failed registration link email is retried or reported
+
+A read that fails with Unavailable in SendPasskeyRecoveryLink SHALL be tried again, and an unavailable send is repeated only by EmailUseCase.Send; a step tried again after a link was sent sends no second email, because SendPasskeyRecoveryLink sends through EmailUseCase.Send. Any other failure SHALL end SendPasskeyRecoveryLink with that failure, and it is reported for an admin.
 
 #### Scenario: Mail service down
 

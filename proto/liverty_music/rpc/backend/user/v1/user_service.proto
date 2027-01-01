@@ -12,79 +12,45 @@ import "liverty_music/entity/v1/user.proto";
 
 // UserService changes a fan's identity at the identity provider on behalf of
 // another backend workload. It is cluster-internal: it takes no requests from
-// outside the cluster and carries no sign-in. Each calling workload reaches
-// only the procedures it uses; the workflow worker calls
-// SendEmailVerification, ResendEmailVerification,
-// IssuePasskeyRegistrationLink and DeleteIdentity, and the fan API calls
-// VerifyEmail. A call to any other procedure is refused with PERMISSION_DENIED
-// and changes nothing.
+// outside the cluster and carries no sign-in. Only the workflow worker calls
+// it; a call from any other workload is refused with PERMISSION_DENIED and
+// changes nothing.
 //
 // Every request names the identity by the identity provider's ID for the
 // User, because the caller is a workload, not the fan.
 service UserService {
-  // SendEmailVerification issues a verification code for the identity's email
-  // address, at sign-up, and returns the address and the code. The identity
-  // provider sends nothing; the caller emails the code. The code is a
+  // IssuePasskeyRegistrationLink returns a link that registers a new passkey
+  // for the identity without a sign-in. The caller emails the link to the
+  // User's email, and asks for one only when that email is verified: the
+  // identity provider's own verified state is not looked at. The link stops
+  // working 1 hour after it is issued and once a registration has been started
+  // with it; the identity's existing passkeys stay registered. The link is a
   // credential: neither side logs it.
   //
   // Possible errors:
   // - PERMISSION_DENIED: The calling workload may not call this procedure.
   // - INVALID_ARGUMENT: The provider user id is missing or empty.
   // - NOT_FOUND: The identity does not exist.
-  // - FAILED_PRECONDITION: The identity's email address is already verified;
-  //   no code is issued.
-  // - UNAVAILABLE: The identity provider cannot be reached; a retry may
-  //   succeed.
-  // - INTERNAL: The identity provider failed to issue the code.
-  rpc SendEmailVerification(SendEmailVerificationRequest) returns (SendEmailVerificationResponse);
-
-  // ResendEmailVerification issues a new verification code for the identity's
-  // email address, when the fan asks for one, and returns the address and the
-  // code. Earlier codes stop working. The identity provider sends nothing; the
-  // caller emails the code. The code is a credential: neither side logs it.
-  //
-  // Possible errors:
-  // - PERMISSION_DENIED: The calling workload may not call this procedure.
-  // - INVALID_ARGUMENT: The provider user id is missing or empty.
-  // - NOT_FOUND: The identity does not exist.
-  // - FAILED_PRECONDITION: The identity's email address is already verified;
-  //   no code is issued.
-  // - UNAVAILABLE: The identity provider cannot be reached; a retry may
-  //   succeed.
-  // - INTERNAL: The identity provider failed to issue the code.
-  rpc ResendEmailVerification(ResendEmailVerificationRequest) returns (ResendEmailVerificationResponse);
-
-  // VerifyEmail marks the identity's email address verified with a code from
-  // its verification email. The code must be the latest one issued for the
-  // address and less than 1 hour old; a code is used up once it verifies.
-  //
-  // Possible errors:
-  // - PERMISSION_DENIED: The calling workload may not call this procedure.
-  // - INVALID_ARGUMENT: The provider user id or code is missing or empty, or
-  //   the code is wrong, older than 1 hour or already used; nothing changes.
-  // - NOT_FOUND: The identity does not exist.
-  // - UNAVAILABLE: The identity provider cannot be reached; a retry may
-  //   succeed.
-  // - INTERNAL: The identity provider failed to verify the address.
-  rpc VerifyEmail(VerifyEmailRequest) returns (VerifyEmailResponse);
-
-  // IssuePasskeyRegistrationLink returns the identity's verified email address
-  // and a link that registers a new passkey for the identity without a
-  // sign-in. The caller emails the link to that address. The link stops
-  // working 1 hour after it is issued and once a registration has been
-  // started with it; the identity's existing passkeys stay registered. The
-  // link is a credential: neither side logs it.
-  //
-  // Possible errors:
-  // - PERMISSION_DENIED: The calling workload may not call this procedure.
-  // - INVALID_ARGUMENT: The provider user id is missing or empty.
-  // - NOT_FOUND: The identity does not exist.
-  // - FAILED_PRECONDITION: The identity's email address is not verified;
-  //   nothing is issued.
   // - UNAVAILABLE: The identity provider cannot be reached; a retry may
   //   succeed.
   // - INTERNAL: The identity provider failed to issue the link.
   rpc IssuePasskeyRegistrationLink(IssuePasskeyRegistrationLinkRequest) returns (IssuePasskeyRegistrationLinkResponse);
+
+  // SetIdentityEmail gives the identity the User's email, as its address and as
+  // its sign-in name, together or not at all. The address is marked verified
+  // there, so the identity provider asks for no confirmation and sends no
+  // email. The identity's passkeys stay registered. Setting the same address
+  // again succeeds.
+  //
+  // Possible errors:
+  // - PERMISSION_DENIED: The calling workload may not call this procedure.
+  // - INVALID_ARGUMENT: The provider user id or email is missing or malformed.
+  // - NOT_FOUND: The identity does not exist.
+  // - ALREADY_EXISTS: Another identity has the sign-in name; nothing changes.
+  // - UNAVAILABLE: The identity provider cannot be reached; a retry may
+  //   succeed.
+  // - INTERNAL: The identity provider failed to set the address.
+  rpc SetIdentityEmail(SetIdentityEmailRequest) returns (SetIdentityEmailResponse);
 
   // DeleteIdentity removes the identity, so it can no longer sign in. An
   // identity that no longer exists counts as removed, so a repeated call
@@ -99,53 +65,6 @@ service UserService {
   rpc DeleteIdentity(DeleteIdentityRequest) returns (DeleteIdentityResponse);
 }
 
-// SendEmailVerificationRequest identifies the identity to send a code to.
-message SendEmailVerificationRequest {
-  // Required. The identity provider's ID for the User.
-  entity.v1.User.ProviderUserId provider_user_id = 1 [(buf.validate.field).required = true];
-}
-
-// SendEmailVerificationResponse carries the address to email the code to and
-// the code.
-message SendEmailVerificationResponse {
-  // The identity's email address, not yet verified.
-  entity.v1.Email email = 1 [(buf.validate.field).required = true];
-
-  // The new verification code. It must not be logged.
-  entity.v1.EmailVerificationCode code = 2 [(buf.validate.field).required = true];
-}
-
-// ResendEmailVerificationRequest identifies the identity to send a new code
-// to.
-message ResendEmailVerificationRequest {
-  // Required. The identity provider's ID for the User.
-  entity.v1.User.ProviderUserId provider_user_id = 1 [(buf.validate.field).required = true];
-}
-
-// ResendEmailVerificationResponse carries the address to email the new code
-// to and the code.
-message ResendEmailVerificationResponse {
-  // The identity's email address, not yet verified.
-  entity.v1.Email email = 1 [(buf.validate.field).required = true];
-
-  // The new verification code. It must not be logged.
-  entity.v1.EmailVerificationCode code = 2 [(buf.validate.field).required = true];
-}
-
-// VerifyEmailRequest identifies the identity and carries the code from its
-// verification email.
-message VerifyEmailRequest {
-  // Required. The identity provider's ID for the User.
-  entity.v1.User.ProviderUserId provider_user_id = 1 [(buf.validate.field).required = true];
-
-  // Required. The code from the verification email. It must not be logged.
-  entity.v1.EmailVerificationCode code = 2 [(buf.validate.field).required = true];
-}
-
-// VerifyEmailResponse is returned once the identity's email address is
-// verified.
-message VerifyEmailResponse {}
-
 // IssuePasskeyRegistrationLinkRequest identifies the identity to issue a
 // passkey registration link for.
 message IssuePasskeyRegistrationLinkRequest {
@@ -153,16 +72,27 @@ message IssuePasskeyRegistrationLinkRequest {
   entity.v1.User.ProviderUserId provider_user_id = 1 [(buf.validate.field).required = true];
 }
 
-// IssuePasskeyRegistrationLinkResponse carries the address to send the link
-// to and the link.
+// IssuePasskeyRegistrationLinkResponse carries the link.
 message IssuePasskeyRegistrationLinkResponse {
-  // The identity's verified email address.
-  entity.v1.Email email = 1 [(buf.validate.field).required = true];
+  reserved 1;
+  reserved "email";
 
   // The link that registers a new passkey for the identity. It carries a
   // single-use code and must not be logged.
   entity.v1.Url link = 2 [(buf.validate.field).required = true];
 }
+
+// SetIdentityEmailRequest names the identity and the address to give it.
+message SetIdentityEmailRequest {
+  // Required. The identity provider's ID for the User.
+  entity.v1.User.ProviderUserId provider_user_id = 1 [(buf.validate.field).required = true];
+
+  // Required. The address the identity gets, also as its sign-in name.
+  entity.v1.Email email = 2 [(buf.validate.field).required = true];
+}
+
+// SetIdentityEmailResponse is returned once the identity has the address.
+message SetIdentityEmailResponse {}
 
 // DeleteIdentityRequest identifies the identity to remove.
 message DeleteIdentityRequest {

@@ -31,7 +31,7 @@ end
 
 ### Requirement: StartOnboarding opens the account when the Organizer has none
 
-StartOnboarding SHALL load the Organizer through Organizer.Get, failing with NotFound when it does not exist. When PayoutAccount.GetByOrganizerID finds no account, it SHALL open one through PayoutAccount.Create with the Organizer's owner email as contact and store it as pending through PayoutAccount.Upsert. When the Organizer already has an account, it SHALL open no other. When the account cannot be opened or stored, StartOnboarding SHALL fail with that error, such as Unavailable when the payment provider cannot be reached, and return no link.
+StartOnboarding SHALL load the Organizer through Organizer.Get, failing with NotFound when it does not exist. When PayoutAccount.GetByOrganizerID finds no account, it SHALL open one through PayoutAccount.Create with the Organizer's owner email as contact and store it as pending through PayoutAccount.Upsert. When the Organizer already has an account, it SHALL open no other.
 
 #### Scenario: First start
 
@@ -43,15 +43,19 @@ StartOnboarding SHALL load the Organizer through Organizer.Get, failing with Not
 - **WHEN** the Organizer's stored account is pending or restricted
 - **THEN** no account is opened and an onboarding link for the stored account is returned
 
-#### Scenario: Provider unreachable when opening
-
-- **WHEN** the account cannot be opened because the payment provider cannot be reached
-- **THEN** StartOnboarding fails with Unavailable, no account is stored and no link is returned
-
 #### Scenario: Unknown Organizer
 
 - **WHEN** no Organizer has the id
 - **THEN** StartOnboarding fails with NotFound and no account is opened
+
+### Requirement: StartOnboarding returns no link when the account cannot be opened
+
+When the account cannot be opened or stored, StartOnboarding SHALL fail with that error, such as Unavailable when the payment provider cannot be reached, and return no link.
+
+#### Scenario: Provider unreachable when opening
+
+- **WHEN** the account cannot be opened because the payment provider cannot be reached
+- **THEN** StartOnboarding fails with Unavailable, no account is stored and no link is returned
 
 ### Requirement: StartOnboarding returns a fresh onboarding link
 

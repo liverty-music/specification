@@ -18,7 +18,7 @@ completes.
 - **THEN** the sign-up flow SHALL read home and language from the user
   store's guest view and pass them to the user-create call as inputs
 - **AND** the user store SHALL persist them, switch its current user to the
-  authenticated entity, and clear its own guest localStorage for those fields
+  authenticated entity, and remove the guest home area from the device
 - **AND** no post-creation event SHALL be required to migrate home or language
 
 #### Scenario: Follows migrate after a guest authenticates
@@ -28,7 +28,7 @@ completes.
   lost when a returning user signs in
 - **AND** the follow store SHALL migrate guest follows and hype to the backend
   using idempotent calls now that a user id exists (a no-op when the queue is
-  empty; the per-account receipt guards against double-migration)
+  empty)
 - **AND** the follow store SHALL clear its own guest localStorage on success
 - **AND** follow migration SHALL be best-effort (a failed item SHALL be logged
   and SHALL NOT block the remaining items)
@@ -50,8 +50,8 @@ completes.
 
 ### Requirement: Boot Reconciliation of Unmerged Guest Data
 
-Each store SHALL reconcile leftover guest data at application start to heal
-partial-migration failures, without in-flight retry coordination. A successful
+Each store SHALL reconcile leftover guest data, except the home area and the
+display name (each has its own requirement), at application start to heal partial-migration failures, without in-flight retry coordination. A successful
 migration SHALL write a persistent per-account **guest-merge receipt**; the
 receipt — not the mere presence of guest data — SHALL decide whether a
 reconcile migrates, so reverted state is never resurrected.
@@ -117,43 +117,25 @@ The system SHALL sync locally stored guest data to the backend after
 successful authentication, using a per-store, event-driven transition with no
 central orchestrator. Home and language SHALL be migrated as Create-time
 inputs; follows and hype SHALL be migrated by the follow store after the user
-exists, reading hype and who set it from the unified `guest.followedArtists` entries. Each
-store SHALL clear its own guest data when its own migration completes; the
-follow store SHALL clear `guest.followedArtists` as part of this cleanup. Partial failures SHALL be healed by boot reconciliation (see the
-`entity-store-layer` capability), not by an in-flight retry barrier.
+exists, reading hype and who set it from the unified `guest.followedArtists` entries.
 
 #### Scenario: Guest hype merged from follow entries
 
 - **WHEN** Passkey authentication completes successfully
 - **AND** `guest.followedArtists` contains entries whose hype the guest set (`hypeSetBy === 'fan'`)
 - **THEN** the system SHALL call `FollowService.SetHype` for each such artist as part of the merge sequence, including an entry the guest set to `DEFAULT_HYPE`
-- **AND** hype merge SHALL occur after artist follow calls complete
-
-#### Scenario: Hype merge failure is non-blocking
-
-- **WHEN** a `FollowService.SetHype` call fails during merge
-- **THEN** the system SHALL log the error
-- **AND** the system SHALL continue with remaining hype calls (best-effort)
-- **AND** the artist whose hype failed SHALL stay in `guest.followedArtists`, so
-  boot reconciliation retries it on the next authenticated start and the hype
-  is not lost
-
-#### Scenario: Guest data cleared after merge
-
-- **WHEN** the data merge completes
-- **THEN** the system SHALL remove `guest.followedArtists` from localStorage as part of the standard guest data cleanup
+- **AND** an artist's hype call SHALL occur after that artist's follow call succeeds
 
 #### Scenario: Successful data merge
 
 - **WHEN** authentication completes successfully for a guest who has onboarding data
-- **THEN** the system SHALL call `UserService.Create` with the
-  user's email, home, and preferred language (home/language read from the
-  guest's stored preferences); for a returning sign-in `Create` returns the
-  existing account unchanged
+- **THEN** the system SHALL call `UserService.Get` and, when there is no
+  account, `UserService.Create` with the user's email, home, and preferred
+  language (home/language read from the guest's stored preferences)
 - **AND** on sign-up the system SHALL switch to the authenticated entity and
-  clear its own guest home/language localStorage
+  remove the guest home area from the device
 - **AND** on a returning sign-in the system SHALL also switch to the
-  authenticated entity and clear its own guest home/language localStorage — guest
+  authenticated entity and remove the guest home area from the device — guest
   preferences are discarded, the existing account's saved values win
 - **AND** on **every** successful authentication (sign-up AND returning sign-in)
   the system SHALL publish a `GuestMigrationRequested` event
@@ -183,17 +165,6 @@ follow store SHALL clear `guest.followedArtists` as part of this cleanup. Partia
 - **WHEN** a guest set an artist to Nearby on My Artists and signs up
 - **THEN** after the merge the account follows the artist at Nearby, set by the fan
 
-#### Scenario: Follow call fails during merge
-
-- **WHEN** any `FollowService.Follow` or `FollowService.SetHype` call fails during migration
-- **THEN** the system SHALL log the error
-- **AND** the system SHALL continue with remaining calls (best-effort)
-- **AND** the system SHALL still mark onboarding complete (`onboardingComplete`)
-- **AND** the artists whose migration fully succeeded SHALL be removed from
-  `guest.followedArtists` in one write after the loop, so only the failed items
-  remain in localStorage for boot reconciliation to retry idempotently on the
-  next authenticated start
-
 #### Scenario: Merge progress indication
 
 - **WHEN** sign-up is in progress
@@ -205,52 +176,47 @@ follow store SHALL clear `guest.followedArtists` as part of this cleanup. Partia
   in the background via `GuestMigrationRequested` (best-effort); failed items are
   healed by boot reconciliation rather than retried in-flight
 
-### Requirement: Guest Data Cleanup
+### Requirement: Each store clears its guest data, and boot reconciliation heals failures
 
-The system SHALL remove guest data from LocalStorage after a successful
-migration or when the user starts a fresh tutorial. Each store SHALL clear its
-own guest data; sign-out clearing SHALL be triggered by the `SignedOut` event
-and SHALL be idempotent and order-independent across stores.
+Each
+store SHALL clear its own guest data when its own migration completes; the
+follow store SHALL clear `guest.followedArtists` as part of this cleanup. Partial failures SHALL be healed by boot reconciliation (see
+"Boot Reconciliation of Unmerged Guest Data"), not by an in-flight retry barrier.
 
-#### Scenario: Cleanup after successful migration
+#### Scenario: Hype merge failure is non-blocking
 
-- **WHEN** a store's migration completes successfully
-- **THEN** that store SHALL remove its own guest keys from LocalStorage
-  (the user store: `guest.home` and the anonymous-period `language` key;
-  the follow store: `guest.followedArtists`)
+- **WHEN** a `FollowService.SetHype` call fails during merge
+- **THEN** the system SHALL log the error
+- **AND** the system SHALL continue with remaining hype calls (best-effort)
+- **AND** the artist whose hype failed SHALL stay in `guest.followedArtists`, so
+  boot reconciliation retries it on the next authenticated start and the hype
+  is not lost
 
-#### Scenario: Cleanup on sign-out
+#### Scenario: Guest data cleared after merge
 
-- **WHEN** the user signs out
-- **THEN** a `SignedOut` event SHALL be published
-- **AND** each store SHALL clear its own state idempotently, independent of order
+- **WHEN** the data merge completes
+- **THEN** the guest follows on the device SHALL hold no artist that was merged
 
-#### Scenario: Cleanup on fresh tutorial start
+#### Scenario: Follow call fails during merge
 
-- **WHEN** a user taps [Get Started] on the LP to begin the tutorial
-- **AND** stale guest keys exist in LocalStorage
-- **THEN** the system SHALL clear those keys before starting Step 1
+- **WHEN** any `FollowService.Follow` or `FollowService.SetHype` call fails during migration
+- **THEN** the system SHALL log the error
+- **AND** the system SHALL continue with remaining calls (best-effort)
+- **AND** the system SHALL still mark onboarding complete (`onboardingComplete`)
+- **AND** the artists whose migration fully succeeded SHALL be removed from
+  `guest.followedArtists` in one write after the loop, so only the failed items
+  (not those "Guest follows beyond the account's limit are not carried over"
+  drops) remain in localStorage for boot reconciliation to retry idempotently on the
+  next authenticated start
 
-### Requirement: Guest data accumulates before signup and clears after merge
+### Requirement: Each guest data action has a defined effect and origin
 
-Guest state SHALL be a simple data bag tracking ephemeral data accumulated before the user creates an account (followed artists and home location). On signup the data is merged into the backend, then cleared. There are no discrete named states, only data mutations. The key invariant is that following an artist as a guest is idempotent — following an artist a second time is a no-op.
-
-| Action                 | Effect                                                  | Origin                 |
-|------------------------|-----------------------------------------------------------|-------------------------|
-| Follow an artist       | Append `{ artistId, name }` to follows (skip if exists) | the discovery page      |
-| Unfollow an artist     | Remove entry by artistId                                | the followed-artists page |
-| Set home area          | Set home ISO-3166-2 code                                | the area selector (modal) |
-| Clear all guest data   | Reset follows to `[]` and home to `null`                | the welcome page, or after a signup merge |
-
-#### Scenario: guest/follow is idempotent
-
-- **WHEN** following an artist already present in the follows list
-- **THEN** the list SHALL be unchanged (no duplicate entry)
+Each action on guest state SHALL have the effect, and come from the origin, that the table of guest data actions names.
 
 #### Scenario: guest/follow appends a new artist
 
 - **WHEN** a new artist is followed from the discovery page
-- **THEN** `{ artistId, name }` SHALL be appended to the follows list
+- **THEN** `{ artist, hype, hypeSetBy }` SHALL be appended to the follows list
 
 #### Scenario: guest/unfollow removes an entry
 
@@ -262,10 +228,18 @@ Guest state SHALL be a simple data bag tracking ephemeral data accumulated befor
 - **WHEN** the home area is set from the area selector
 - **THEN** the guest home SHALL be set to the given ISO-3166-2 code
 
-#### Scenario: guest/clearAll resets on merge or welcome
+#### Scenario: The table of guest data actions
 
-- **WHEN** all guest data is cleared (from the welcome page or after a signup merge)
-- **THEN** follows SHALL be reset to `[]` and home to `null`
+- **WHEN** an action on guest state is taken from its origin
+- **THEN** the guest state changes as this table says:
+
+| Action                 | Effect                                                  | Origin                 |
+|------------------------|-----------------------------------------------------------|-------------------------|
+| Follow an artist       | Append `{ artist, hype, hypeSetBy }` to follows (skip if exists) | the discovery page or a concert page |
+| Unfollow an artist     | Remove entry by artistId                                | the followed-artists page |
+| Set home area          | Set home ISO-3166-2 code                                | the area selector, also in Settings |
+| Set display name       | Set the display name, or `null` when it is removed      | the display name sheet  |
+| Clear all guest data   | Reset follows to `[]`, and home and display name to `null` | the merge of a sign-up or a sign-in, or sign-out |
 
 ### Requirement: The merge reports how many follows it carried over
 
@@ -293,3 +267,147 @@ When the merge follows a guest's artist and the account refuses it because it is
 
 - **WHEN** follows left over from an earlier merge are refused for the account's limit while the app is starting, before any screen is shown
 - **THEN** the message that they were not carried over is shown once the screen is
+
+### Requirement: Guest data is removed after a merge and at sign-out, never on Welcome
+
+The app SHALL remove a guest's follows, home area and display name from the device once they are
+merged into an account, and whatever is left of them at sign-out, or when another account signs in over a lapsed session. Opening Welcome, tapping [Get Started] and starting
+sign-up or sign-in SHALL NOT remove any guest data: the guest who signs in from
+Welcome keeps their follows, which are merged into the account.
+
+#### Scenario: Cleanup after successful migration
+
+- **WHEN** a guest's follows, home area and display name have been merged into an account
+- **THEN** the device holds none of the merged follows, the home area and the display name
+- **AND** the language last applied on the device is kept
+
+#### Scenario: Cleanup on sign-out
+
+- **WHEN** the user signs out
+- **THEN** the device holds no guest follows, no guest home area and no guest display name
+
+#### Scenario: Account switch over a lapsed session drops the guest data
+
+- **WHEN** the device holds guest follows, a guest home area and a guest display name, and an account signs in over the lapsed session of another account
+- **THEN** all three are removed, and none reaches the account that signed in
+
+#### Scenario: Home area left by a failed sign-in is gone after sign-out
+
+- **WHEN** a guest with a home area signs in, their account cannot be loaded, and
+  they sign out
+- **THEN** the next visitor on this device has no home area
+
+#### Scenario: Get Started keeps the guest data
+
+- **WHEN** a guest who follows artists, chose a home area and set a display name opens Welcome and taps [Get Started]
+- **THEN** their follows, hype levels, home area and display name are still stored
+
+#### Scenario: Log In on Welcome keeps the guest data for the merge
+
+- **WHEN** a guest who follows artists, chose a home area and set a display name taps [Log In] on Welcome
+- **THEN** their follows, hype levels, home area and display name are still stored when hosted login opens
+
+### Requirement: Guest data accumulates until a sign-up or sign-in merges it
+
+Guest state SHALL be a simple data bag of what a guest chose before signing in (followed artists, home area and display name). It has no named states, only data mutations: it accumulates until a sign-up or a sign-in, and is then cleared as "Guest data is removed after a merge and at sign-out, never on Welcome" states. Following an artist as a guest SHALL be idempotent: following an artist a second time is a no-op.
+
+#### Scenario: guest/follow is idempotent
+
+- **WHEN** following an artist already present in the follows list
+- **THEN** the list SHALL be unchanged (no duplicate entry)
+
+#### Scenario: All guest data cleared after a merge
+
+- **WHEN** a sign-up or a sign-in has merged every guest follow into the account
+- **THEN** follows SHALL be reset to `[]`, and home and display name to `null`
+
+### Requirement: A home area left by a failed sign-in is settled at the next start
+
+When a fan is signed in and the device still holds the home area they chose as a guest, the next start of the app SHALL create a missing account with that home area and SHALL leave the home area of an existing account unchanged. Once the account is loaded, the app SHALL remove the home area from the device. No guest-merge receipt decides this.
+
+#### Scenario: Account created at the next start
+
+- **WHEN** a guest who chose home JP-13 signs up, creating the account fails, and the app starts again
+- **THEN** the account is created with home JP-13 and the device holds no guest home area
+
+#### Scenario: Existing account keeps its home area
+
+- **WHEN** a guest who chose home JP-13 signs in to an account with home JP-27, loading it fails, and the app starts again
+- **THEN** the account's home is still JP-27 and the device holds no guest home area
+
+### Requirement: A signed-in choice wins over waiting guest data
+
+When an unfollow or a hype level is saved for a signed-in fan, the app SHALL remove that artist from the guest follows still on the device, also while the merge is running. No later step of the merge and no later start SHALL follow that artist again or set the guest's level for it.
+
+#### Scenario: Unfollowed artist is not merged again
+
+- **WHEN** the merge followed Vaundy but could not set the guest's level, so Vaundy stays in the guest follows, and the signed-in fan unfollows Vaundy
+- **THEN** the next start sends nothing for Vaundy and the account does not follow Vaundy
+
+#### Scenario: Newer level is not overwritten
+
+- **WHEN** the merge followed Vaundy but could not set the guest's Away, and the signed-in fan then sets Vaundy to Home
+- **THEN** the next start sends nothing for Vaundy and the account keeps Home
+
+#### Scenario: Unfollow while the merge runs
+
+- **WHEN** the account already follows Vaundy, the merge has not reached the guest's Vaundy yet, and the fan unfollows Vaundy
+- **THEN** the merge skips Vaundy and the account does not follow Vaundy
+
+### Requirement: Merged artists show without another read
+
+An artist the merge has followed for the account SHALL be among the fan's follows on every screen from then on, at the guest's level when the merge set one, also when the follow list was read before the merge reached that artist.
+
+#### Scenario: List read before the merge finished
+
+- **WHEN** a guest with 5 follows signs in to an account without follows, and the follow list is read before the merge has followed any of them
+- **THEN** My Artists lists the 5 artists once the merge has finished, without reading the list again
+
+### Requirement: The merge ends at sign-out
+
+When the fan signs out while the merge is running, the app SHALL send no further call of that merge and SHALL write no guest-merge receipt for it.
+
+#### Scenario: Sign-out in the middle of the merge
+
+- **WHEN** the merge has followed 2 of a guest's 5 artists and the fan signs out
+- **THEN** the other 3 are not sent and the device holds no guest-merge receipt
+
+### Requirement: A guest's display name moves to the new account
+
+When a guest signs up, the display name kept on the device SHALL be given to the user-create call, also when the account is created only at the next start of the app, and SHALL be removed from the device once the account is loaded. When the guest signs in to an account that already exists, that account SHALL stay as it is and the guest's display name SHALL be removed from the device. A kept value that breaks the User's display name rule SHALL count as none, so that it never stops a sign-up.
+
+#### Scenario: Sign-up
+- **WHEN** a guest with the display name `りん` signs up
+- **THEN** the new account has the display name `りん`, and the device keeps none
+
+#### Scenario: Account created at the next start
+- **WHEN** a guest with the display name `りん` signs up, creating the account fails, and the app starts again
+- **THEN** the account is created with the display name `りん`, and the device keeps none
+
+#### Scenario: Sign-in to an existing account
+- **WHEN** a guest with the display name `りん` signs in to an account whose display name is `Rin`
+- **THEN** the account's display name stays `Rin`, and the device keeps none
+
+#### Scenario: Unusable value on the device
+- **WHEN** the value kept on the device has 21 characters and the guest signs up
+- **THEN** the account is created without a display name
+
+### Requirement: A display name never stays on the device for the next person
+
+The display name of a signed-in fan SHALL NOT be kept in the device's guest data, and a guest display name that an interrupted sign-up left there SHALL be removed at the next start that loads the account, at sign-out, and when another account signs in over a lapsed session.
+
+#### Scenario: Next person on a shared browser
+- **WHEN** a fan with the display name `りん` signs out, and another person then opens the Tier view as a guest on that browser
+- **THEN** the tier list image carries no display name
+
+#### Scenario: Sign-up interrupted before the cleanup
+- **WHEN** the page closed after the account was created and before the device's `りん` was removed, and the fan later signs out
+- **THEN** the device keeps no display name
+
+#### Scenario: Leftover removed at the next start
+- **WHEN** the page closed after the account was created and before the device's `りん` was removed, and the app starts again with the fan still signed in
+- **THEN** the account's display name is unchanged, and once the account is loaded the device keeps no display name
+
+#### Scenario: Another account over a lapsed session
+- **WHEN** the device still holds `りん` from an interrupted sign-up, the fan's session has lapsed, and another person signs in to their own account on that browser
+- **THEN** that account's display name is unchanged and the device keeps no display name

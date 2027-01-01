@@ -24,8 +24,6 @@ FilterNewSeries SHALL compare events by local date and listed venue name, two na
 - an event with no start time is known when anything is known at that date and venue;
 - an event with a start time, a time of day at the venue, is known only when that exact start time is known there, so a start time announced after an unknown-start Concert is kept.
 
-Existing Concerts without a listed venue name SHALL be ignored. Events with a blank listed venue name SHALL be dropped. Each event kept SHALL count as known for the events after it. Title, open time, source page and admin area SHALL play no part.
-
 #### Scenario: Same wall-clock start
 
 - **WHEN** an existing Concert starts at 18:00 and a discovered event at the same date and venue starts at 18:00
@@ -60,6 +58,10 @@ Existing Concerts without a listed venue name SHALL be ignored. Events with a bl
 
 - **WHEN** two discovered events share a date at different venues and nothing is known there
 - **THEN** both are kept
+
+### Requirement: FilterNewSeries counts kept events as known and ignores other details
+
+Existing Concerts without a listed venue name SHALL be ignored by FilterNewSeries. Events with a blank listed venue name SHALL be dropped. Each event kept SHALL count as known for the events after it. Title, open time, source page and admin area SHALL play no part.
 
 #### Scenario: Duplicate within the batch
 

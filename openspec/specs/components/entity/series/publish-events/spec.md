@@ -19,7 +19,7 @@ PublishEvents SHALL fail with FailedPrecondition, changing nothing, when a given
 
 ### Requirement: New concerts of a public series are announced with the publish
 
-When PublishEvents publishes at least one Event that was not in the catalog and the Series' visibility is PUBLIC, it SHALL announce the new concerts as created (Concert.Created) once for each performing Artist of those Events: carrying the Concerts this call brought into the catalog at which that Artist performs, together with the publish: both are stored or neither is. Events discovery had already found, whose followers were told then, Events published before, and every Event of an UNLISTED Series SHALL NOT be announced. When it fails it SHALL announce nothing. When one cannot be recorded, it SHALL fail with Unavailable and every given Event SHALL stay DRAFT.
+When PublishEvents publishes at least one Event that was not in the catalog and the Series' visibility is PUBLIC, it SHALL announce the new concerts as created (Concert.Created) once for each performing Artist of those Events: carrying the Concerts this call brought into the catalog at which that Artist performs, together with the publish: both are stored or neither is.
 
 #### Scenario: Two performers
 
@@ -31,6 +31,10 @@ When PublishEvents publishes at least one Event that was not in the catalog and 
 - **WHEN** a PUBLIC Series has three PUBLISHED Events and PublishEvents makes a fourth PUBLISHED
 - **THEN** each announcement carries only the fourth Concert
 
+### Requirement: Found, already published and unlisted Events are not announced
+
+Events discovery had already found, whose followers were told then, Events published before, and every Event of an UNLISTED Series SHALL NOT be announced by PublishEvents.
+
 #### Scenario: Only claimed events
 
 - **WHEN** discovery had already found every given DRAFT Event
@@ -41,6 +45,10 @@ When PublishEvents publishes at least one Event that was not in the catalog and 
 - **WHEN** PublishEvents makes an Event of an UNLISTED Series PUBLISHED
 - **THEN** nothing is announced
 
+### Requirement: A failed publish announces nothing
+
+When PublishEvents fails it SHALL announce nothing. When an announcement cannot be recorded, it SHALL fail with Unavailable and every given Event SHALL stay DRAFT.
+
 #### Scenario: Announcement cannot be recorded
 
 - **WHEN** PublishEvents would make an Event of a PUBLIC Series PUBLISHED and the announcement cannot be recorded
@@ -48,7 +56,7 @@ When PublishEvents publishes at least one Event that was not in the catalog and 
 
 ### Requirement: Share token stored with the publish
 
-PublishEvents SHALL take an optional share token. When one is given, PublishEvents SHALL make it the Series' share token together with the publish: both are stored or neither is. A share token SHALL be given only for a Series that can take a first share token (Series, "Share token only on an unlisted series"), judged on the Series as it is when the token is stored: PublishEvents SHALL fail with FailedPrecondition, changing nothing, when the Series is not UNLISTED or already has one, and with AlreadyExists, changing nothing, when another Series holds the given token. When PublishEvents fails for any reason, the Series SHALL keep the share token it had before.
+PublishEvents SHALL take an optional share token. When one is given, PublishEvents SHALL make it the Series' share token together with the publish: both are stored or neither is. When PublishEvents fails for any reason, the Series SHALL keep the share token it had before.
 
 #### Scenario: Token stored with the first publish
 
@@ -59,6 +67,10 @@ PublishEvents SHALL take an optional share token. When one is given, PublishEven
 
 - **WHEN** PublishEvents is given the token T for an UNLISTED Series without a share token and a given Event is already PUBLISHED
 - **THEN** PublishEvents fails with FailedPrecondition, every given Event stays DRAFT and the Series has no share token
+
+### Requirement: A share token is given only to a Series that can take one
+
+A share token SHALL be given only for a Series that can take a first share token (Series, "Share token only on an unlisted series"), judged on the Series as it is when the token is stored: PublishEvents SHALL fail with FailedPrecondition, changing nothing, when the Series is not UNLISTED or already has one, and with AlreadyExists, changing nothing, when another Series holds the given token.
 
 #### Scenario: Token for a public series
 

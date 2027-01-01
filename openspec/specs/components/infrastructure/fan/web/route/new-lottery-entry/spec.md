@@ -7,7 +7,7 @@ The fan's lottery entry screen, where a fan picks a ticket count of one seat typ
 
 ### Requirement: Phone number entry
 
-The 本人確認 phone number field SHALL accept either a Japanese domestic number — 10 or 11 digits starting with 0 — or an E.164 number, in both cases with or without spaces, hyphens and parentheses. The screen SHALL send the number in E.164 form: a domestic number becomes `+81` followed by the digits without the leading 0, and an E.164 number is sent without its separators. While the entered number fits neither form, the screen SHALL keep the step's continue action disabled and show that the phone number is invalid.
+The 本人確認 phone number field SHALL accept either a Japanese domestic number — 10 or 11 digits starting with 0 — or an E.164 number, both with or without spaces, hyphens and parentheses. The screen SHALL send the number in E.164 form: a domestic number becomes `+81` followed by the digits without the leading 0, and an E.164 number is sent without its separators. While the number fits neither form, the screen SHALL keep the step's continue action disabled and show that the number is invalid.
 
 #### Scenario: Domestic number with hyphens
 
@@ -31,7 +31,7 @@ The 本人確認 phone number field SHALL accept either a Japanese domestic numb
 
 ### Requirement: Saved details are prefilled
 
-When the fan has given a full name and phone number before, the screen SHALL open with them filled in, and SHALL say that the details are saved on the account and shown on the face of the fan's tickets. A change the fan makes on the screen SHALL be saved on the account when the fan authorizes their card (LotteryEntryService.AuthorizeCard). The screen SHALL make the entry with LotteryEntryService.AuthorizeCard, for the chosen ticket count, and Confirm, and SHALL show the entry as made only after Confirm succeeds. When the fan changes the ticket count after authorizing, the screen SHALL authorize the card again for the new count.
+When the fan has given a full name and phone number before, the screen SHALL open with them filled in, and SHALL say that the details are saved on the account and shown on the face of the fan's tickets. A change the fan makes on the screen SHALL be saved on the account when the fan authorizes their card (LotteryEntryService.AuthorizeCard).
 
 #### Scenario: Returning fan
 - **WHEN** a fan who entered a lottery before with 山田 花子 and `+819012345678` opens the entry screen for another sale
@@ -40,6 +40,10 @@ When the fan has given a full name and phone number before, the screen SHALL ope
 #### Scenario: First entry
 - **WHEN** a fan who never gave a name or phone number opens the entry screen
 - **THEN** both fields are empty
+
+### Requirement: The entry is made once its card authorization is confirmed
+
+The screen SHALL make the entry with LotteryEntryService.AuthorizeCard, for the chosen ticket count, and Confirm, and SHALL show the entry as made only after Confirm succeeds. When the fan changes the ticket count after authorizing, the screen SHALL authorize the card again for the new count.
 
 #### Scenario: Count changed after authorizing
 - **WHEN** the fan authorizes their card for 2 tickets, goes back and chooses 3 tickets
@@ -103,12 +107,7 @@ The lottery entry form for one seat type of a lottery sale SHALL be served at `/
 
 ### Requirement: A refused card authorization is explained
 
-The screen SHALL call LotteryEntryService.AuthorizeCard only with a count from 1 to the event's per-account limit; for any other count it SHALL return to the count step, say the per-account limit and send nothing. When AuthorizeCard fails with InvalidArgument, the screen SHALL return to the 本人確認 step with the entered name and phone number and say that they could not be used. When AuthorizeCard fails with FailedPrecondition, the screen SHALL say that the window has closed when it has, that the fan already has an entry in this sale for this event when they do, that the fan's tickets for the event are of another seat type when they are, that the per-account limit would be exceeded when the tickets the fan holds for the event plus the count exceed it, returning the fan to the count step, and otherwise that the entry was not made and cannot be made now.
-
-#### Scenario: Name or phone number refused
-
-- **WHEN** the window is open, the fan has no entry and holds no tickets for the event, chooses 2 tickets with a limit of 4, and AuthorizeCard fails with InvalidArgument
-- **THEN** the screen shows the 本人確認 step with the entered name and phone number and says to check them, not the per-account limit
+When AuthorizeCard fails with FailedPrecondition, the screen SHALL say that the window has closed when it has, that the fan already has an entry in this sale for this event when they do, that the fan's tickets for the event are of another seat type when they are, that the per-account limit would be exceeded when the tickets the fan holds for the event plus the count exceed it, returning the fan to the count step, and otherwise that the entry was not made and cannot be made now.
 
 #### Scenario: Over the limit with held tickets
 
@@ -120,7 +119,34 @@ The screen SHALL call LotteryEntryService.AuthorizeCard only with a count from 1
 - **WHEN** the window is open, the fan has no entry and holds no tickets for the event, and AuthorizeCard fails with FailedPrecondition because the concert was cancelled
 - **THEN** the screen says the entry was not made and cannot be made now, and does not say the per-account limit
 
+### Requirement: A refused name or phone number returns to 本人確認
+
+When AuthorizeCard fails with InvalidArgument, the screen SHALL return to the 本人確認 step with the entered name and phone number and say that they could not be used.
+
+#### Scenario: Name or phone number refused
+
+- **WHEN** the window is open, the fan has no entry and holds no tickets for the event, chooses 2 tickets with a limit of 4, and AuthorizeCard fails with InvalidArgument
+- **THEN** the screen shows the 本人確認 step with the entered name and phone number and says to check them, not the per-account limit
+
+### Requirement: A count outside the limit is not sent
+
+The screen SHALL call LotteryEntryService.AuthorizeCard only with a count from 1 to the event's per-account limit; for any other count it SHALL return to the count step, say the per-account limit and send nothing.
+
 #### Scenario: Count above the limit is not sent
 
 - **WHEN** the count to enter is 5 and the event's per-account limit is 4
 - **THEN** the screen says the per-account limit and AuthorizeCard is not called
+
+### Requirement: The card step needs a verified email
+
+When a fan whose email is not verified reaches the card step, the screen SHALL ask for no card, SHALL say that the email address has to be verified first, and SHALL offer to open Settings. When AuthorizeCard fails with FailedPrecondition, the screen SHALL read the User again and say the same when the email is not verified, before it looks for another reason.
+
+#### Scenario: Not verified
+
+- **WHEN** a fan whose email is not verified continues from the 本人確認 step
+- **THEN** no card is asked for, and the screen says that the address has to be verified and offers Settings
+
+#### Scenario: Refused by the server
+
+- **WHEN** AuthorizeCard fails with FailedPrecondition and the User read again has an email that is not verified
+- **THEN** the screen says that the address has to be verified, and gives no other reason

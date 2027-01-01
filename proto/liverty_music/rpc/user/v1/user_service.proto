@@ -11,12 +11,12 @@ import "liverty_music/entity/v1/user.proto";
 //
 // Every per-user call acts on the signed-in caller's own User: no request
 // names a User, and the backend resolves the caller from the sign-in identity.
-// A returned User carries its id, email, provider user ID, name, preferred
-// language when set, home (country code and level 1) when set, and its full
-// name and phone number when set. Whether the User is verified is read from
+// A returned User carries its id, email, whether the email is verified,
+// provider user ID, preferred language, home (country code and level 1) when
+// set, and its display name, full name and phone number when set. Whether the
+// User passed an identity check is read from
 // liverty_music.rpc.identity_verification.v1.IdentityVerificationService.Get.
-// RequestPasskeyRecovery and VerifyEmail are the only calls that need no
-// sign-in.
+// RequestPasskeyRecovery is the only call that needs no sign-in.
 service UserService {
   // Get retrieves the profile of the authenticated user, so the same profile
   // is restored on every device.
@@ -36,7 +36,7 @@ service UserService {
   // Create is idempotent on a duplicate provider user ID: a second call for
   // the same provider user ID returns the existing user as a successful response
   // (CreateResponse.user populated) rather than ALREADY_EXISTS. The
-  // pre-existing email and name fields on the stored row are NOT overwritten
+  // pre-existing email and display name on the stored row are NOT overwritten
   // — the duplicate call is a read, not an upsert. This gives the frontend a
   // uniform "resolve-or-provision" bootstrap RPC (e.g., on a fresh device).
   //
@@ -53,6 +53,10 @@ service UserService {
   // row's language is not overwritten, mirroring the rule for home. Use
   // SetPreferredLanguage to change an already-provisioned user's preferred
   // display language.
+  //
+  // The display_name field may be provided when the user chose a display name
+  // before signing up. On the idempotent-return path it is IGNORED, like home.
+  // Use SetDisplayName to change an already-provisioned user's display name.
   //
   // Possible errors:
   // - INVALID_ARGUMENT: The provided user data is missing required fields or is malformed.
@@ -100,18 +104,16 @@ service UserService {
   // - UNAUTHENTICATED: The request lacks valid authentication credentials.
   rpc SetHome(SetHomeRequest) returns (SetHomeResponse);
 
-  // ResendEmailVerification triggers a new email verification message for the
-  // authenticated user via the identity provider. Whether
-  // verification is available, resolving the caller, and the limit of 3
-  // resends per 10 minutes per User are decided by the backend usecase.
+  // SetDisplayName sets, changes or removes the authenticated user's display
+  // name, the public name on the images they share. A request without a
+  // display_name removes the stored one. A malformed display name is rejected
+  // before the caller is resolved, so it fails the same way for every caller.
   //
   // Possible errors:
-  // - FAILED_PRECONDITION: The user's email is already verified.
+  // - INVALID_ARGUMENT: The display name breaks the rule of entity.v1.DisplayName.
   // - NOT_FOUND: No user record exists for the authenticated identity.
-  // - RESOURCE_EXHAUSTED: The user has exceeded the resend rate limit.
   // - UNAUTHENTICATED: The request lacks valid authentication credentials.
-  // - UNAVAILABLE: The email verification service is not configured.
-  rpc ResendEmailVerification(ResendEmailVerificationRequest) returns (ResendEmailVerificationResponse);
+  rpc SetDisplayName(SetDisplayNameRequest) returns (SetDisplayNameResponse);
 
   // RequestPasskeyRecovery asks for a link, sent to the given address, that
   // registers a new passkey on the device it is opened on. The fan app calls
@@ -129,25 +131,6 @@ service UserService {
   // - RESOURCE_EXHAUSTED: The client made more than 10 requests in the last 60
   //   minutes.
   rpc RequestPasskeyRecovery(RequestPasskeyRecoveryRequest) returns (RequestPasskeyRecoveryResponse);
-
-  // VerifyEmail confirms a User's email address with the User id and code
-  // from the link in that User's verification email. The fan app calls it
-  // from the email verification screen when the fan taps to confirm, so it
-  // needs no sign-in and uses no sign-in identity even when one is presented.
-  // An unknown User and a wrong, expired or already used code fail alike, so
-  // the answer never reveals whether a User exists. At most 5 attempts are
-  // accepted for one User id and at most 10 from one client in any 60
-  // minutes, whatever their outcome.
-  //
-  // Possible errors:
-  // - INVALID_ARGUMENT: The User id is missing or not a UUID, the code is
-  //   missing or longer than 32 characters, no User has the id, or the code
-  //   is wrong, older than 1 hour or already used.
-  // - RESOURCE_EXHAUSTED: Too many attempts were made for the User id or from
-  //   the client in the last 60 minutes.
-  // - UNAVAILABLE: The identity provider cannot be reached; a retry may
-  //   succeed.
-  rpc VerifyEmail(VerifyEmailRequest) returns (VerifyEmailResponse);
 
   // ListDeletionBlockers returns what currently stops the caller's own User
   // from being deleted: each kind of in-progress activity with how many of it
@@ -202,9 +185,9 @@ message GetResponse {
 }
 
 // CreateRequest provides the necessary details to register a new user profile.
-// The provider user ID (the token's subject) and name are extracted from the
-// authenticated JWT context by the backend and MUST NOT be provided by the
-// client. See the Create RPC documentation for the idempotent-return semantics
+// The provider user ID (the token's subject) is extracted from the authenticated
+// JWT context by the backend and MUST NOT be provided by the client. No name is
+// taken from the token. See the Create RPC documentation for the idempotent-return semantics
 // on a duplicate provider user ID.
 message CreateRequest {
   // Required. The user's email address for account identity.
@@ -234,6 +217,12 @@ message CreateRequest {
       pattern: "^[a-z]{2}$"
     }
   ];
+
+  // Optional. The public name the user chose before signing up, persisted
+  // atomically with the new user record. When absent, the user has none and can
+  // choose one later via SetDisplayName. Ignored on the idempotent-return path
+  // (duplicate provider user ID), mirroring the rule for home.
+  optional entity.v1.DisplayName display_name = 4;
 }
 
 // CreateResponse returns the user profile as successfully created.
@@ -309,17 +298,19 @@ message SetPreferredLanguageResponse {
   entity.v1.User user = 1 [(buf.validate.field).required = true];
 }
 
-// ResendEmailVerificationRequest is the request for resending the email
-// verification message. It names no User; the caller is taken from the
-// sign-in.
-message ResendEmailVerificationRequest {
-  reserved 1;
-  reserved "user_id";
+// SetDisplayNameRequest provides the new display name for the authenticated
+// user. It names no User; the caller is taken from the sign-in.
+message SetDisplayNameRequest {
+  // Optional. The new display name. Unset removes the stored one.
+  optional entity.v1.DisplayName display_name = 1;
 }
 
-// ResendEmailVerificationResponse is returned when the verification email has
-// been successfully queued for delivery.
-message ResendEmailVerificationResponse {}
+// SetDisplayNameResponse returns the updated user profile after the display
+// name change.
+message SetDisplayNameResponse {
+  // The updated user entity, without a display name when it was removed.
+  entity.v1.User user = 1 [(buf.validate.field).required = true];
+}
 
 // RequestPasskeyRecoveryRequest carries the address to send the passkey
 // registration link to.
@@ -331,19 +322,6 @@ message RequestPasskeyRecoveryRequest {
 // RequestPasskeyRecoveryResponse is empty, so the answer never reveals whether
 // the address belongs to a User.
 message RequestPasskeyRecoveryResponse {}
-
-// VerifyEmailRequest carries the User and code from the link in the User's
-// verification email.
-message VerifyEmailRequest {
-  // Required. The User the verification email was sent to.
-  entity.v1.UserId user_id = 1 [(buf.validate.field).required = true];
-
-  // Required. The code from the verification email. It must not be logged.
-  entity.v1.EmailVerificationCode code = 2 [(buf.validate.field).required = true];
-}
-
-// VerifyEmailResponse is returned once the User's email address is verified.
-message VerifyEmailResponse {}
 
 // ListDeletionBlockersRequest is the request for what stops the caller's
 // deletion. It names no User; the caller is taken from the sign-in.

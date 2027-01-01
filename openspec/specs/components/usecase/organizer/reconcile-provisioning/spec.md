@@ -48,11 +48,10 @@ ReconcileProvisioning SHALL run every 5 minutes, the first run 5 minutes after t
 
 ### Requirement: Completes every Organizer left provisioning
 
-ReconcileProvisioning SHALL find the Organizers in status provisioning through Organizer.ListByStatus and complete each the way Create does, reusing the recorded Organization when there is one:
+ReconcileProvisioning SHALL find the Organizers in status provisioning through Organizer.ListByStatus and complete each the way Create does, reusing the recorded Organization when there is one. Once its Organization is recorded, it SHALL:
 
-1. only when none is recorded, create the Organization through Organization.Create; when that fails with AlreadyExists, resolve it through Organization.GetByName, where NotFound fails with Internal and leaves the Organizer provisioning for the next run; then record it through Organizer.SetProviderOrganizerID;
-2. complete it through Organization.Provision;
-3. move the Organizer from provisioning to active through Organizer.CompareAndSetStatus.
+1. complete it through Organization.Provision;
+2. move the Organizer from provisioning to active through Organizer.CompareAndSetStatus.
 
 #### Scenario: Organizer left provisioning
 
@@ -63,6 +62,10 @@ ReconcileProvisioning SHALL find the Organizers in status provisioning through O
 
 - **WHEN** an Organizer left provisioning already has a recorded Organization
 - **THEN** that Organization is completed and no other Organization is created
+
+### Requirement: ReconcileProvisioning records an Organization when none is recorded
+
+Only when a provisioning Organizer has no recorded Organization, ReconcileProvisioning SHALL create the Organization through Organization.Create; when that fails with AlreadyExists, resolve it through Organization.GetByName, where NotFound fails with Internal and leaves the Organizer provisioning for the next run; then record it through Organizer.SetProviderOrganizerID.
 
 #### Scenario: Organization created but not recorded
 
@@ -82,12 +85,14 @@ When completing one Organizer fails, ReconcileProvisioning SHALL leave it provis
 
 When an Organizer was deactivated while its provisioning was being completed, ReconcileProvisioning SHALL leave it deactivated and SHALL turn off the identities of its Organization through Organization.DeactivateIdentities. When turning them off fails, it SHALL report the Organizer to an admin, who turns them off by calling OrganizerUseCase.Deactivate again.
 
-The same SHALL hold when the provisioning fails after the deactivation, since it may have created identities before it failed; the Organizer is then left deactivated and not retried.
-
 #### Scenario: Deactivated meanwhile
 
 - **WHEN** an Organizer is deactivated before ReconcileProvisioning moves it to active
 - **THEN** it stays deactivated and its owner's identity is turned off
+
+### Requirement: A provisioning that fails after a deactivation is not retried
+
+When the provisioning fails after the Organizer was deactivated meanwhile, ReconcileProvisioning SHALL turn off the identities of its Organization through Organization.DeactivateIdentities, since it may have created identities before it failed; the Organizer is then left deactivated and not retried. When turning them off fails, it SHALL report the Organizer to an admin, who turns them off by calling OrganizerUseCase.Deactivate again.
 
 #### Scenario: Provisioning fails after a deactivation
 

@@ -26,7 +26,7 @@ rf 15 cmd ScannerUseCase_Revoke ->> 13
 
 ### Requirement: From draft to the door by navigation
 
-Starting from Home, a member SHALL be able to reach a draft event of their concert through Concerts and the concert page, add a seat type on the concert page (SeatTypeUseCase.Create), publish the event after confirming (SeriesUseCase.Publish for that event), stock the seat type for it on its Sales tab (TicketStockUseCase.Create), start a lottery from its Sales tab (TicketSaleUseCase.Create), see the sale on the Sales tab (TicketSaleUseCase.ListOwnByEvent), and issue a scanner from its Reception tab, without typing any address, and Home SHALL stop listing each item once it is resolved.
+Starting from Home, a member SHALL be able to reach a draft event of their concert through Concerts and the concert page, add a seat type on the concert page (SeatTypeUseCase.Create), publish the event after confirming (SeriesUseCase.Publish for that event), and stock the seat type for it on its Sales tab (TicketStockUseCase.Create), without typing any address, and Home SHALL stop listing each item once it is resolved.
 
 #### Scenario: Whole flow on a PC
 
@@ -37,6 +37,15 @@ Starting from Home, a member SHALL be able to reach a draft event of their conce
 
 - **WHEN** a member does the same in a 390 px window
 - **THEN** every step is reached through the bottom navigation bar, the back links and the tabs, and gives the same result
+
+### Requirement: The sale and the scanner are reached from the event without an address
+
+Starting from Home, a member SHALL be able to start a lottery from the Sales tab of the event they published (TicketSaleUseCase.Create), see the sale on the Sales tab (TicketSaleUseCase.ListOwnByEvent), and issue a scanner from its Reception tab, without typing any address.
+
+#### Scenario: Lottery and scanner from the event
+
+- **WHEN** a member starting at Home opens a published event, creates a lottery from its Sales tab and issues a scanner from its Reception tab, without typing any address
+- **THEN** the Sales tab lists the lottery and the Reception tab lists the scanner
 
 ### Requirement: Nothing irreversible happens without confirmation
 

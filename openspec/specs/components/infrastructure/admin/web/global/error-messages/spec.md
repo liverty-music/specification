@@ -7,12 +7,7 @@ How every admin console screen reports a failed call to the admin: with copy the
 
 ### Requirement: A failed call shows copy the console owns
 
-When a call from any admin console screen fails, the screen SHALL show copy the admin console owns, chosen from the error code and, where the screen knows it, the operation that failed. It SHALL NOT show the error message the server sent or the text of an error raised in the browser. An error code the screen has no copy for, and a failure that carries no error code (the network is down, the response cannot be read), SHALL show the screen's copy for that operation failing. The console SHALL record the failed call, with the server's message, in the browser console log.
-
-#### Scenario: Server message stays off the screen
-
-- **WHEN** Approve on the approval queue fails with Internal and the message `begin transaction: connection reset (internal)`
-- **THEN** the row shows `Approval failed. Try again.`, the text `connection reset` appears nowhere on the screen, and the browser console log has the message
+When a call from any admin console screen fails, the screen SHALL show copy the admin console owns, chosen from the error code and, where the screen knows it, the operation that failed. An error code the screen has no copy for, and a failure that carries no error code (the network is down, the response cannot be read), SHALL show the screen's copy for that operation failing.
 
 #### Scenario: Failure without an error code
 
@@ -23,6 +18,15 @@ When a call from any admin console screen fails, the screen SHALL show copy the 
 
 - **WHEN** Delete on the published concerts screen fails with InvalidArgument and the message `event_id: value must be a valid UUID`
 - **THEN** the row shows `Delete failed. Try again.` and not the server's message
+
+### Requirement: A failed call's server message goes to the browser console log, not the screen
+
+When a call from any admin console screen fails, the screen SHALL NOT show the error message the server sent or the text of an error raised in the browser. The console SHALL record the failed call, with the server's message, in the browser console log.
+
+#### Scenario: Server message stays off the screen
+
+- **WHEN** Approve on the approval queue fails with Internal and the message `begin transaction: connection reset (internal)`
+- **THEN** the row shows `Approval failed. Try again.`, the text `connection reset` appears nowhere on the screen, and the browser console log has the message
 
 ### Requirement: A form the screen checks shows fixed copy for InvalidArgument
 

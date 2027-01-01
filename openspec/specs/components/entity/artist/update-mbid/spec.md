@@ -6,7 +6,7 @@ Replaces the MBID of a registered artist whose MBID names a namesake, keeps the 
 ## Requirements
 
 ### Requirement: UpdateMBID replaces the MBID and marks it verified
-UpdateMBID SHALL take an artist id, an MBID and the music catalog's name and activity status for that MBID, and set, in one change, the artist's mbid to the MBID, its name to the given name, its activity_ended to the given status, its mbid_status to Verified and its mbid_candidates to none, keeping its listening_mbid. All of them are stored or none. It SHALL fail with NotFound when no artist has the id, with InvalidArgument when the MBID is not a UUID of 36 characters, and with AlreadyExists, changing nothing, when another artist has the MBID as its mbid or its listening_mbid. Given the artist's own mbid, it SHALL set the name, activity_ended and mbid_status, clear mbid_candidates and clear nothing else (the images, official site and check times describe the same person). It SHALL announce nothing.
+UpdateMBID SHALL take an artist id, an MBID and the music catalog's name and activity status for that MBID, and set, in one change, the artist's mbid to the MBID, its name to the given name, its activity_ended to the given status, its mbid_status to Verified and its mbid_candidates to none, keeping its listening_mbid. All of them are stored or none. It SHALL announce nothing.
 
 #### Scenario: New MBID
 - **WHEN** UpdateMBID is called for an Unverified artist with mbid A and listening_mbid A, with MBID B
@@ -20,13 +20,12 @@ UpdateMBID SHALL take an artist id, an MBID and the music catalog's name and act
 - **WHEN** the artist's mbid is B and its listening_mbid is A, and UpdateMBID is called with A
 - **THEN** its mbid is A and its listening_mbid is A
 
-#### Scenario: Own MBID
-- **WHEN** UpdateMBID is called for an Ambiguous artist with its current mbid
-- **THEN** its mbid_status becomes Verified, its name and activity_ended are the given ones, and its images and official site are kept
-
 #### Scenario: Candidates removed
 - **WHEN** UpdateMBID is called for an Ambiguous artist that has mbid_candidates
 - **THEN** its mbid_status is Verified and it has no mbid_candidates
+
+### Requirement: UpdateMBID refuses an unknown artist and a malformed or taken MBID
+UpdateMBID SHALL fail with NotFound when no artist has the id, with InvalidArgument when the given MBID is not a UUID of 36 characters, and with AlreadyExists, changing nothing, when another artist has the given MBID as its mbid or its listening_mbid.
 
 #### Scenario: MBID of another artist
 - **WHEN** another artist has the given MBID as its mbid or its listening_mbid
@@ -39,6 +38,13 @@ UpdateMBID SHALL take an artist id, an MBID and the music catalog's name and act
 #### Scenario: Malformed MBID
 - **WHEN** the given MBID is not 36 characters long
 - **THEN** it fails with InvalidArgument and nothing changes
+
+### Requirement: UpdateMBID keeps the images and site when given the artist's own MBID
+Given the artist's own mbid, UpdateMBID SHALL set the name, activity_ended and mbid_status (the name and activity_ended to the given ones, mbid_status to Verified), clear mbid_candidates and clear nothing else (the images, official site and check times describe the same person).
+
+#### Scenario: Own MBID
+- **WHEN** UpdateMBID is called for an Ambiguous artist with its current mbid
+- **THEN** its mbid_status becomes Verified, its name and activity_ended are the given ones, and its images and official site are kept
 
 ### Requirement: UpdateMBID clears what came from the replaced MBID
 When UpdateMBID changes the MBID, it SHALL in the same change remove the artist's images (fanart) and fanart_sync_time, remove its official_site_check_time and remove its official site, so that none of them still describes the person of the replaced MBID; activity_ended takes the given status.
