@@ -23,14 +23,14 @@ None.
 ### Modified Capabilities
 
 - `components/infrastructure/fan/web/route/welcome`: which film plays, the address that names a film, the sound of Beam and Signal, the controls without tabs, and the events of the opening.
-- `components/infrastructure/fan/web/global/sound-effects` (Purpose): no longer says that every sound is made in the browser, because the two film sounds are audio files. Its requirements are unchanged and cover the new sounds.
+- `components/infrastructure/fan/web/global/analytics`: events kept until the analytics SDK is ready are no longer lost when the visitor leaves while they are being sent. Its other rules already remove `?film=` from every event's address and apply the fan's analytics choice to the new events.
 
-`components/infrastructure/fan/web/global/analytics` is unchanged: its rules already remove `?film=` from every event's address and apply the fan's analytics choice to the new events.
+`components/infrastructure/fan/web/global/sound-effects` keeps its requirements, which cover the new sounds.
 
 ## Impact
 
 - **specification**: `docs/analytics/event-catalog.md`, `docs/analytics/feature-flag-policy.md`.
-- **frontend**: `src/routes/welcome/` (opening, player, route; `welcome-film-tabs` removed), `src/services/audio-engine.ts` (plays an audio file for the first time), analytics events, storage key, locales, stories, E2E, the build's file loaders. Two sounds with a tap sound each, about 220 kB in total, loaded only when a visitor turns the sound on.
+- **frontend**: `src/routes/welcome/` (opening, player, route; `welcome-film-tabs` removed), `src/services/audio-engine.ts` (plays a rendered sound from any moment), analytics events, storage key, locales, stories, E2E. Two sounds with a tap sound each, synthesized in the browser; their code, about 4 kB, loads only when a visitor turns the sound on.
 - **cloud-provisioning**: the prod Pulumi stack gains the flag `welcome-opening-film` and its Experiment as a draft. The PostHog management key needs two more scopes.
 - **backend**: none.
 - `prepare-fan-web-for-public-launch`, in flight, changes two other requirements of the same Welcome spec; the deltas do not overlap.
