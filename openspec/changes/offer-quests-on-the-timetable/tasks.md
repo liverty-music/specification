@@ -26,10 +26,10 @@
 - [x] 3.13 After checking for held pre-releases, publish a `fan-web` pre-release to `preview.liverty-music.app`; verify there with a Chrome performance trace (4× CPU) that the Timetable's first paint of dates is no slower than on production and that scrolling past the tickets drops no frames
 - [x] 3.14 Ask the owner to check the preview on the Android device (motion, sound, vibration, legibility, sign-up, install, push) and approve
 - [x] 3.15 Promote to production and verify on `https://liverty-music.app` that tickets appear and complete, with read-only checks and the `quest.ticket.shown` event arriving in PostHog
-- [ ] 3.16 Fix the push Quest counting as done when only the browser, not the backend, holds the push subscription; the test "registration failed, then the Timetable opens again" fails without the fix
-- [ ] 3.17 Stop the gloss sweep and the scroll-linked foil when the app's animation setting is off, with a test
-- [ ] 3.18 Keep places per session instead of a place per Quest: fill them from the top in priority order each time the Timetable opens, and always put the first on the first date; one test per scenario of "The first view holds a ticket", "Further tickets stand apart" and "Tickets stand in priority order"; verify on a local build at 360×640 and 412×915 that one whole ticket is on the screen before any scroll, also when every lane of the first date holds a concert
-- [ ] 3.19 Release 3.16 to 3.18 and verify them on `https://liverty-music.app`
+- [x] 3.16 Fix the push Quest counting as done when only the browser, not the backend, holds the push subscription; the test "registration failed, then the Timetable opens again" fails without the fix
+- [x] 3.17 Stop the gloss sweep and the scroll-linked foil when the app's animation setting is off, with a test
+- [x] 3.18 Keep places per session instead of a place per Quest: fill them from the top in priority order each time the Timetable opens, and always put the first on the first date; one test per scenario of "The first view holds a ticket", "Further tickets stand apart" and "Tickets stand in priority order"; verify on a local build at 360×640 and 412×915 that one whole ticket is on the screen before any scroll, also when every lane of the first date holds a concert
+- [x] 3.19 Release 3.16 to 3.18 and verify them on `https://liverty-music.app`
 
 ## 4. specification (before the archive)
 
