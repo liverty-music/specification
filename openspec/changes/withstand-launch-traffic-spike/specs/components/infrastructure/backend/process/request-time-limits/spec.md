@@ -4,12 +4,17 @@
 
 ### Requirement: A call waits at most 3 seconds for a database connection
 
-When all database connections of an API server or the webhook server are in use, a call or event SHALL wait at most 3 seconds for one. A call then SHALL fail with Unavailable, and an event SHALL be answered with an error, so that work the server cannot do does not hold back what it can. The limit covers only the wait: a query that has its connection keeps the time of its call.
+When all database connections of an API server or the webhook server are in use, a call or event SHALL wait at most 3 seconds for one. A call then SHALL fail with Unavailable, and an event SHALL be answered with 500 Internal Server Error, so that work the server cannot do does not hold back what it can. The limit covers only the wait: a query that has its connection keeps the time of its call.
 
 #### Scenario: No connection becomes free
 
 - **WHEN** a call needs the database while every connection stays in use for more than 3 seconds
 - **THEN** the call fails with Unavailable after 3 seconds
+
+#### Scenario: Event finds no free connection
+
+- **WHEN** an event needs the database while every connection of the webhook server stays in use for more than 3 seconds
+- **THEN** the webhook server answers it with 500 Internal Server Error after 3 seconds
 
 #### Scenario: A connection becomes free in time
 
