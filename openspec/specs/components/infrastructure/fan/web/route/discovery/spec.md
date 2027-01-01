@@ -898,7 +898,7 @@ Switching views SHALL rewrite the address (`/discovery?view=concerts` or `/disco
 
 ### Requirement: Concerts view list
 
-The Concerts view SHALL display concerts returned by `ConcertService.ListByLocation` using the same concert timetable as the timetable, with HOME and NEARBY lanes only. The list SHALL build only a window of dates around where the fan is looking and keep every group aligned with the stage header, as the timetable requirement "The timetable renders a window of dates around the fan" states for the timetable.
+The Concerts view SHALL display concerts returned by `ConcertService.ListByLocation` using the same concert timetable as the timetable, with HOME and NEARBY lanes only. The list SHALL build only a window of dates around where the fan is looking and keep every group aligned with the stage header, as "The timetable renders a window of dates around the fan" and "Every date group's lanes align with the stage header" state for the timetable.
 
 #### Scenario: HOME and NEARBY lanes rendered
 
