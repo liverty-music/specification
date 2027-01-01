@@ -39,11 +39,11 @@ Where `.typeface-brand` goes:
 | Celebration | `celebration-text` | unchanged |
 | Prompt card | `prompt-card-title` | title-medium → title-large |
 
-The quest ticket reads the token in its own stylesheet (`--_hook-face` and `.message`), as its type is sized to the ticket. `welcome-opening-name`, the lane names and the Timetable card's `artist-name` take `--typeface-logo`.
+The quest ticket reads the token in its own stylesheet (its hook and `.message`), as its type is sized to the ticket. `welcome-opening-name`, the lane names and the Timetable card's `artist-name` take `--typeface-logo`.
 
 ### The quest ticket is included
 
-The owner asked for the "side quest card" in 851マカポップ; that is the quest ticket, which replaced the Timetable's prompt card. Its hook lines are sized from a weight of 1 per full-width character (`hook-lines.ts`), which leaves 851マカポップ's narrower kana short of the ticket's edge. The weight becomes the line's width measured on a canvas in the typeface it is drawn in, once `questFonts` has settled, which the ticket already waits for. A line then fills the ticket in 851マカポップ and still fits when the font cannot be had and Noto Sans JP, with its wider kana, draws it. Dela Gothic One is no longer loaded; Anton stays on the ticket's number and in its drawing.
+The owner asked for the "side quest card" in 851マカポップ; that is the quest ticket, which replaced the Timetable's prompt card. Its hook lines are sized from a weight of 1 per full-width character (`hook-lines.ts`), which leaves 851マカポップ's narrower kana short of the ticket's edge. The weight becomes the line's width measured on a canvas in the typeface it is drawn in, once `questFonts` has settled, which the ticket already waits for. The hook is set without tracking and without the space `text-autospace` adds, which a canvas does not measure. A line then fills the ticket in 851マカポップ and still fits when the font cannot be had and Noto Sans JP, with its wider kana, draws it. Dela Gothic One is no longer loaded; Anton stays on the ticket's number and in its drawing.
 
 Alternative: a table of the font's advances, generated with the font files. Rejected: it is right only for 851マカポップ, so a line would pass the ticket's edge in the fallback typeface.
 
@@ -51,11 +51,11 @@ In the small ticket the longest lines are about 16 to 18 px at a 112 px lane, th
 
 ### Font files: generated once, kept in the repository
 
-`scripts/generate-brand-typeface.py`, run with a pinned `fonttools`, reads the original font and writes WOFF2 files and their `@font-face` rules into `src/styles/brand-typeface/`. They are committed: the font has not changed since 2022, and a build does not depend on the maker's site. A README there names the maker, the version, the terms and the command.
+`scripts/generate-brand-typeface.py`, run with a pinned `fonttools`, reads the original font and writes WOFF2 files and a module with each file's URL and `unicode-range` into `src/styles/brand-typeface/`. They are committed: the font has not changed since 2022, and a build does not depend on the maker's site. A README there names the maker, the version, the terms and the command.
 
-- **The file of fixed texts:** the characters of the app's fixed brand texts in Japanese and English (Welcome, prompt cards, celebration, quest tickets) and ASCII. 207 characters, 24 KB, where Welcome's texts alone would take about 110 KB from the other files.
-- **The other files:** the remaining characters with a drawn glyph, split by the unicode ranges Google Fonts uses for Noto Sans JP. About 124 files, 2.4 MB in all; a name takes 3 to 6 of them, 30 to 60 KB.
-- Characters with an empty glyph are left out of the files and of `unicode-range`, so the browser draws them in Noto Sans JP.
+- **The file of fixed texts:** the characters of the app's fixed brand texts in Japanese and English (Welcome, prompt cards, celebration, quest tickets) and ASCII. About 200 characters, 23 KB, where Welcome's texts alone would take about 110 KB from the other files.
+- **The other files:** the remaining characters with a drawn glyph, split by the unicode ranges Google Fonts uses for Noto Sans JP. 123 files, 2.5 MB in all; a name takes 3 to 6 of them, 30 to 60 KB.
+- Characters with an empty glyph are left out of `unicode-range`, so the browser draws them in Noto Sans JP. So are all spaces but the ordinary and the full-width one: a file of nothing but spaces has no outline, and Chrome refuses to load it.
 - A character added later to a fixed text comes from the other files until the script is run again, so nothing has to guard it.
 
 Alternatives: one file (4.4 MB, far more than any name needs); only the 2,136 jōyō kanji (names use 髙, 﨑, 凛 and the like); splitting at build time (a Python step in every build for output that never changes).
@@ -63,10 +63,10 @@ Alternatives: one file (4.4 MB, far more than any name needs); only the 2,136 j�
 ### Loading
 
 - `font-display: swap` on every face: the name is readable at once and changes when the font arrives. `optional` would leave the first visit in Noto Sans JP for good, and `block` would hide names.
-- All the `@font-face` rules are one stylesheet, loaded after the first render, so that no screen waits for it. A font file is then fetched when a text on the page needs it.
+- A script, imported after the first render, registers the faces as `FontFace` objects, so that no screen waits for them. A font file is then fetched when a text on the page needs it. It is not a stylesheet, because the build puts the CSS of every module into the one stylesheet the page waits for, and these would be 124 rules.
 - Nothing is preloaded. Welcome begins with the opening, whose name is in Righteous, and the hero title is a screen below it. The title is laid out from the start, so the browser fetches its file while the opening film plays, which takes up to 4 seconds to complete the name. A visitor who scrolls sooner on a slow connection sees the title change once, like any name.
-- The quest ticket waits for its font as it does today (`questFonts`), now for this stylesheet and the brand typeface.
-- The files stay out of the precache through a `globIgnores` entry, which `verify-precache` checks: 2.4 MB at install is not worth a name's look offline.
+- The small quest ticket waits for its fonts as it does today (`questFonts`), now for this script and the brand typeface. An opened one does not wait, and measures its lines again once they are here.
+- The files stay out of the precache through a `globIgnores` entry, which `verify-precache` checks: 2.5 MB at install is not worth a name's look offline.
 
 ### Preview
 
