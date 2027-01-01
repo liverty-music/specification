@@ -43,7 +43,7 @@ Alternatives: a limiter per case in memory (a deployment empties it, and product
 
 ### 2. Where Record runs
 
-Record always runs before the effect and in its own transaction. An effect that fails after Record stays counted, which `EmailVerification.Create` already requires for its limit of 3 in 10 minutes ("counting those that failed for another reason"). `Create` records for the User first and for the address second, so a User whose limit is used up cannot use up the limit of an address. A search that a follow starts is recorded in `SearchNewConcerts`, after the checks that may skip it, because an Artist an Organizer represents never gets a ConcertSearch and every follow of it would count. That is the safe side: a failed search or payment may have cost money too.
+Record always runs before the effect and in its own transaction. An effect that fails after Record stays counted, which `EmailVerification.Create` already requires for its limit of 3 in 10 minutes ("counting those that failed for another reason"). `Create` records for the User first and for the address second, so a User whose limit is used up cannot use up the limit of an address. A search that a follow starts is recorded in `SearchNewConcerts`, after the checks that may skip it, because an Artist an Organizer represents never gets a ConcertSearch and every follow of it would count. A discovery that tracking starts is recorded once per artist, in a step of its workflow, so its up to 3 tries count as one; the cost of failed calls is part of the ¥2.3 in decision 3. That is the safe side: a failed search or payment may have cost money too.
 
 ### 3. The numbers
 
@@ -82,7 +82,9 @@ Not covered: the payment of an upgrade from Hall to Arena. Only a fan who alread
 
 The step of `ApplyEmailChange` that sets the customer's email goes into the same order of the same User, so the later email wins without a database lock. The implementation first lists every transaction in `internal/usecase` whose body calls an external port, and treats each the same way; reading the code found these two.
 
-Alternative: idempotency keys at Stripe without an order. Two calls at once would still create two subscriptions to pay.
+`Sync`, `SetTier` and `StopRenewal` stay in the order of their subscription and store under the User's lock, which no longer spans a call. A plan can become active in the moment between the second reading and the call to Stripe; the subscription started then waits for a payment nobody makes and lapses.
+
+Alternative: put every change of a FollowPlan in the order of the User. A notice from Stripe names a subscription, and the order of the running workflows would change with the release. Alternative: idempotency keys at Stripe without an order. Two calls at once would still create two subscriptions to pay.
 
 ### 7. Calls that change something
 
@@ -117,7 +119,7 @@ The eleventh subscription: `Create` locks the User's row, upserts, and deletes a
 
 1. Proto Release with the maximum lengths and the markers. Old clients keep working.
 2. Backend migration: the new table. It applies on merge, before the release uses it.
-3. Backend release. Stored subscriptions with another host, if the first task finds any, are deleted by the same migration.
+3. Backend release. From then on no subscription with another host can be stored. Those stored before, if task 2.1 finds any, are deleted by a second migration, merged after the rollout (task 3.7).
 4. Stripe event added in cloud-provisioning after the backend release that handles it, so no notice arrives unhandled.
 
 Rollback: the previous backend version ignores the table. Workflows of the new names that are still running need the version that knows them, as in every release.

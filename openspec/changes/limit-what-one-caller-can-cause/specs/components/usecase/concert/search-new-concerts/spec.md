@@ -32,7 +32,7 @@ After recording the ConcertSearch as pending, SearchNewConcerts SHALL start the 
 
 ### Requirement: Fans' actions start at most 20 searches in 24 hours
 
-When a fan's follow runs SearchNewConcerts, it SHALL record a SearchStartedByFan for the whole product (LimitedAction.Record) with the limit of 20 in 24 hours, which TicketSaleDiscoveryUseCase.DiscoverOnTracking shares. It SHALL do so only once nothing speaks against the search, just before it records the ConcertSearch. When it does not fit, SearchNewConcerts SHALL start no search and leave the Artist without a ConcertSearch.
+When a fan's follow runs SearchNewConcerts, it SHALL record a SearchStartedByFan for the whole product (LimitedAction.Record) with the limit of 20 in 24 hours, which TicketSaleDiscoveryUseCase.DiscoverForArtist shares. It SHALL do so only once nothing speaks against the search, just before it records the ConcertSearch. When it does not fit, SearchNewConcerts SHALL start no search and leave the Artist without a ConcertSearch.
 
 #### Scenario: Within the limit
 
@@ -67,6 +67,25 @@ The daily run SHALL take the Artists never searched first and then the others by
 
 - **WHEN** 15 Artists are due for a search
 - **THEN** all 15 are searched
+
+### Requirement: SearchNewConcerts tells whether it started a search
+
+SearchNewConcerts SHALL tell its caller whether it started a background search. When it starts none because nothing is due, the Artist is not to be searched, or the limit on fans' searches is used up, it SHALL succeed and say so; that is no failure.
+
+#### Scenario: Fresh ConcertSearch
+
+- **WHEN** SearchNewConcerts runs for an Artist whose ConcertSearch is fresh
+- **THEN** it succeeds and says that no search started, and the daily run does not count the Artist
+
+#### Scenario: Limit of fans' searches used up
+
+- **WHEN** a follow runs SearchNewConcerts and the SearchStartedByFan does not fit
+- **THEN** it succeeds and says that no search started
+
+#### Scenario: Search started
+
+- **WHEN** the background search was started
+- **THEN** it says so, and the daily run counts it
 
 ### Requirement: A daily run that leaves Artists for later says so
 

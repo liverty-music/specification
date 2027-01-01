@@ -24,6 +24,7 @@ Each code task lands its tests, one per scenario of the specs it names, marked w
 - [ ] 3.4 `FollowPlan.EndPendingSubscription`, `RecordDeclinedPayment` and the notice of a declined card (`components/entity/follow-plan/end-pending-subscription`, `components/usecase/limited-action/record-declined-payment`, `components/adapter/fan/api/webhook/payment-events`).
 - [ ] 3.5 Extend the Stripe Sandbox E2E with a declined card followed by a good one, and run it. It must show the plan active and two PaymentAttempts.
 - [ ] 3.6 Cut the backend release. Verify read-only in production that the migration is applied, the rollout is complete and the next daily runs log how many searches they started.
+- [ ] 3.7 When 2.1 found subscriptions with another host, merge a migration that deletes them, after the rollout of 3.6. Verify read-only in production that none is left.
 
 ## 4. cloud-provisioning: the notice of a declined payment
 

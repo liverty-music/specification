@@ -1,3 +1,19 @@
+## MODIFIED Requirements
+
+### Requirement: Device family of a push address
+
+A PushSubscription's device family SHALL be derived from the push service its endpoint points to, as one of android, apple, firefox or windows. The device family is the only information about a browser that may be reported outside the subscription; the endpoint itself SHALL NOT be.
+
+#### Scenario: Recognised push service
+
+- **WHEN** the endpoint points to the push service of Apple browsers
+- **THEN** the device family is apple
+
+#### Scenario: Unrecognised push service
+
+- **WHEN** the endpoint points to a push service that is not recognised
+- **THEN** the subscription is invalid, so it has no device family
+
 ## ADDED Requirements
 
 ### Requirement: A push address belongs to a known push service

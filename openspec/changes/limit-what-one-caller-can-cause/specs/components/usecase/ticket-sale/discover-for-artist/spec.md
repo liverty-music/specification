@@ -8,6 +8,18 @@ DiscoverForArtist SHALL run once a day at 21:00 Japan time for each artist that 
 - **WHEN** the daily discovery time is reached
 - **THEN** DiscoverForArtist runs once for each followed artist until the limit is reached
 
+### Requirement: A successful search is recorded
+
+When SearchPublishedSales succeeds, DiscoverForArtist SHALL call TicketSaleSearch.Record for every series it searched, with the time of the search, whether or not any sale was found. When the search fails, no search time SHALL be recorded, only the try ("Every search is recorded as tried before it is made"), so those series still need a search on the next daily run. When recording fails, DiscoverForArtist SHALL fail with that error after storing the discovered sales.
+
+#### Scenario: Search finds nothing
+- **WHEN** SearchPublishedSales returns no sales for a searched series
+- **THEN** the series' search is recorded and it is not searched again for 10 days
+
+#### Scenario: Search fails with a spend cap
+- **WHEN** SearchPublishedSales fails because the spend cap is reached
+- **THEN** no search time is recorded and the series still needs a search on the next daily run
+
 ## ADDED Requirements
 
 ### Requirement: A daily discovery searches at most 10 artists
@@ -37,3 +49,22 @@ Before it calls SearchPublishedSales, DiscoverForArtist SHALL record the try for
 
 - **WHEN** SearchPublishedSales fails for a series searched 20 days ago
 - **THEN** the series has the new try time and its old search time, so it still needs a search
+
+### Requirement: A discovery a fan started is counted once per artist
+
+With the trigger tracking, DiscoverForArtist SHALL record one SearchStartedByFan for the whole product (LimitedAction.Record) with the limit of 20 in 24 hours, which SearchNewConcerts shares, once it knows that the artist has a series to search and before the first try. Further tries of that search SHALL NOT count again. When it does not fit, DiscoverForArtist SHALL search nothing, record no try and succeed. The daily run SHALL record none.
+
+#### Scenario: Search tried three times
+
+- **WHEN** a discovery a fan started fails with Unavailable twice and then succeeds
+- **THEN** one SearchStartedByFan is recorded
+
+#### Scenario: Nothing to search
+
+- **WHEN** a fan starts tracking an event of a series searched 3 days ago
+- **THEN** no SearchStartedByFan is recorded
+
+#### Scenario: Two performers with one series
+
+- **WHEN** a fan starts tracking a concert of A and B whose only series was never searched
+- **THEN** the series is searched with A, and one SearchStartedByFan is recorded
