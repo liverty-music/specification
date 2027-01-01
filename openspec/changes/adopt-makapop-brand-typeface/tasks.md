@@ -17,6 +17,6 @@
 
 ## 3. frontend: release
 
-- [ ] 3.1 After `fan-web` v1.221.0 is promoted or withdrawn and no other pre-release is held, publish a pre-release and check on `https://preview.liverty-music.app` that names and invitations are in 851マカポップ, screen titles in Noto Sans JP, and the font files answer 200 with an immutable cache header
+- [x] 3.1 After `fan-web` v1.221.0 is promoted or withdrawn and no other pre-release is held, publish a pre-release and check on `https://preview.liverty-music.app` that names and invitations are in 851マカポップ, screen titles in Noto Sans JP, and the font files answer 200 with an immutable cache header
 - [ ] 3.2 Owner: check Welcome, the concert sheet, the quest tickets, My Artists and Tickets on the Android phone, and approve
 - [ ] 3.3 Promote to production and verify on `https://liverty-music.app`, read-only, the same points as 3.1
