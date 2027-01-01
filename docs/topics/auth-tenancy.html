@@ -980,7 +980,7 @@ footer { padding: 30px 0 40px; color: var(--muted); font-size: .82rem; }
         <tr><td>User と identity の 1 対 1、メールの一意性 (大文字小文字を区別しない、165 文字以内)</td><td><code>components/entity/user/spec.md</code>, <code>components/entity/user/create/spec.md</code></td></tr>
         <tr><td>登録は自分で選んだボタンからだけ、戻り先、Create で User を決める、サインアウトで忘れる</td><td><code>stories/sign-up-or-sign-in/spec.md</code></td></tr>
         <tr><td>Create が既存の User を返す、AlreadyExists、確認済みの状態を引き継ぐ、メールは送らない</td><td><code>components/usecase/user/create/spec.md</code>, <code>components/adapter/fan/api/rpc/user/spec.md</code></td></tr>
-        <tr><td>Create はメールをトークンの identity から取る、User id を持たない per-user 呼び出し、トークン不要の 2 つの呼び出し、退会の 5 分ルール</td><td><code>components/adapter/fan/api/rpc/user/spec.md</code></td></tr>
+        <tr><td>Create はメールをトークンの identity から取る、User id を持たない per-user 呼び出し、トークン不要の呼び出しは <code>RequestPasskeyRecovery</code> だけ、退会の 5 分ルール</td><td><code>components/adapter/fan/api/rpc/user/spec.md</code></td></tr>
         <tr><td>起動時に User と言語を復元する、起動時のサイレントリフレッシュ</td><td><code>stories/restore-session-on-cold-start/spec.md</code></td></tr>
         <tr><td>タイマーなし、3 つの更新時点、single-flight、再送は 1 回、セッション切れの扱い、ゲストの 401</td><td><code>stories/maintain-authenticated-session/spec.md</code></td></tr>
         <tr><td>トークン寿命 30 分・30 日・90 日、パスキーのみのポリシー、パスワード設定ページの not-found、ログイン画面の言語、登録リンクと追加の条件</td><td><code>components/infrastructure/fan/web/global/hosted-login/spec.md</code></td></tr>

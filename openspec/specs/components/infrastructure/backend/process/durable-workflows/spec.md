@@ -189,11 +189,16 @@ The workflow worker SHALL look for new work in a queue more often than about onc
 - **WHEN** the periodic report looks for deliveries that have not started, beside the records of 30 days of ended workflows
 - **THEN** it reads the workflows that have not ended, and no more of the ended ones than the last that each queue started
 
-### Requirement: The fan API starts only with the key of the codes
+### Requirement: The fan API and the workflow worker start only with the key of the codes
 
-Outside local development, the fan API SHALL NOT start without the secret key the codes of an EmailVerification follow from, because it could check no code.
+Outside local development, neither the fan API nor the workflow worker SHALL start without the secret key the codes of an EmailVerification follow from: the fan API could check no code, and the workflow worker could email none.
 
 #### Scenario: Key missing in the fan API
 
 - **WHEN** the fan API starts in production without that key
+- **THEN** it fails to start and names the missing setting
+
+#### Scenario: Key missing in the workflow worker
+
+- **WHEN** the workflow worker starts in production without that key
 - **THEN** it fails to start and names the missing setting
