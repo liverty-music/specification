@@ -25,7 +25,7 @@ The fan API SHALL refuse a request message larger than 256 KiB, after any compre
 
 ### Requirement: Every text in a request has a maximum length
 
-Every text a caller can send to the fan API SHALL have a maximum length, and a longer one SHALL be refused with InvalidArgument before a usecase runs. It SHALL be 100 characters for a name search, the length the text's entity states where it states one, and 2,048 characters for every other text.
+Every text a caller can send to the fan API SHALL have a maximum length, and a longer one SHALL be refused with InvalidArgument before a usecase runs. It SHALL be 100 characters for a name search, 8,192 characters for an ID token, the length the text's entity states where it states one, and 2,048 characters for every other text.
 
 #### Scenario: Search query too long
 
@@ -41,3 +41,8 @@ Every text a caller can send to the fan API SHALL have a maximum length, and a l
 
 - **WHEN** a browser is registered with a push address of 2,049 characters
 - **THEN** it is refused with InvalidArgument and nothing is stored
+
+#### Scenario: ID token of a fan with a long email
+
+- **WHEN** a fan whose email has 165 characters deletes their account with an ID token of 2,400 characters
+- **THEN** the request reaches the usecase

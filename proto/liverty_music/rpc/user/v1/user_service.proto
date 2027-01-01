@@ -340,8 +340,12 @@ message ListDeletionBlockersResponse {
 message DeleteRequest {
   // Required. The ID token the identity provider issued to the fan app for a
   // sign-in the caller made within the last 5 minutes. It is a credential and
-  // must not be logged.
-  string id_token = 1 [(buf.validate.field).string.min_len = 1];
+  // must not be logged. It repeats the caller's email in several claims, so its
+  // maximum is well above the longest other text.
+  string id_token = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 8192
+  }];
 }
 
 // DeleteResponse is returned once the caller's User is removed, or while the
