@@ -32,7 +32,7 @@ The endpoint SHALL refuse a notice larger than 1 MiB with ResourceExhausted, bef
 
 ### Requirement: A declined card is counted
 
-On a notice that a card was declined for a payment, the endpoint SHALL find the User the payment belongs to and start LimitedActionUseCase.RecordDeclinedPayment for it, at most once per notice. A payment of no User SHALL be acknowledged without effect.
+On a notice that a card was declined for a payment, the endpoint SHALL find the User the payment belongs to and start LimitedActionUseCase.RecordDeclinedPayment for it, at most once per notice. A payment of no User, and a payment of a plan subscription other than its first one, such as a renewal, SHALL be acknowledged without effect.
 
 #### Scenario: Card declined for a ticket
 
@@ -43,6 +43,11 @@ On a notice that a card was declined for a payment, the endpoint SHALL find the 
 
 - **WHEN** the same notice is delivered twice
 - **THEN** one PaymentAttempt is counted
+
+#### Scenario: Renewal declined
+
+- **WHEN** a notice says that the card for the renewal of a fan's Hall was declined
+- **THEN** it is acknowledged and RecordDeclinedPayment does not start
 
 #### Scenario: Payment of no User
 

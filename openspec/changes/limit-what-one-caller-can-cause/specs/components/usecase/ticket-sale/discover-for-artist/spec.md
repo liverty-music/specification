@@ -52,7 +52,7 @@ Before it calls SearchPublishedSales, DiscoverForArtist SHALL record the try for
 
 ### Requirement: A discovery a fan started is counted once per artist
 
-With the trigger tracking, DiscoverForArtist SHALL record one SearchStartedByFan for the whole product (LimitedAction.Record) with the limit of 20 in 24 hours, which SearchNewConcerts shares, once it knows that the artist has a series to search and before the first try. Further tries of that search SHALL NOT count again. When it does not fit, DiscoverForArtist SHALL search nothing, record no try and succeed. The daily run SHALL record none.
+With the trigger tracking, DiscoverForArtist SHALL record one SearchStartedByFan for the whole product (LimitedAction.Record) with the limit of 20 in 24 hours, which SearchNewConcerts shares, once it knows that the artist has a series to search and before it calls SearchPublishedSales. Only that call is tried again after a failure, so its further tries SHALL NOT count again. When it does not fit, DiscoverForArtist SHALL search nothing, record no try and succeed. The daily run SHALL record none.
 
 #### Scenario: Search tried three times
 
