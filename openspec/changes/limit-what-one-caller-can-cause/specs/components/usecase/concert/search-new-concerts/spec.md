@@ -12,7 +12,42 @@ Every day at 18:00 JST, SearchNewConcerts SHALL be run for each Artist that at l
 - **WHEN** the search fails for 3 consecutive Artists
 - **THEN** the run stops without searching the remaining Artists
 
+### Requirement: SearchNewConcerts returns without waiting for the background search
+
+After recording the ConcertSearch as pending, SearchNewConcerts SHALL start the rest of the search (Concert.Search, the filtering, the hand-on, the status update and the completed signal) as a background search for the Artist and the search time of its ConcertSearch, and SHALL return without concerts and without waiting for it. When it cannot be started, SearchNewConcerts SHALL fail.
+
+#### Scenario: Daily run starts searches and ends
+- **WHEN** the daily run reaches 30 followed Artists that are due for a search
+- **THEN** each of them has a pending ConcertSearch and a queued background search, and the run ends without waiting for any of them
+
+#### Scenario: Same search started twice
+- **WHEN** the background search of one Artist and search time is started twice
+- **THEN** it runs once
+
+#### Scenario: Cannot be started
+- **WHEN** the ConcertSearch is recorded as pending and the background search cannot be started
+- **THEN** SearchNewConcerts fails
+
 ## ADDED Requirements
+
+### Requirement: Fans' actions start at most 20 searches in 24 hours
+
+When a fan's follow runs SearchNewConcerts, it SHALL record a SearchStartedByFan for the whole product (LimitedAction.Record) with the limit of 20 in 24 hours, which TicketSaleDiscoveryUseCase.DiscoverOnTracking shares. It SHALL do so only once nothing speaks against the search, just before it records the ConcertSearch. When it does not fit, SearchNewConcerts SHALL start no search and leave the Artist without a ConcertSearch.
+
+#### Scenario: Within the limit
+
+- **WHEN** 5 searches were started by fans' actions in the last 24 hours and a fan follows a never-searched Artist
+- **THEN** a SearchStartedByFan is recorded and the search starts at once
+
+#### Scenario: Artist that is not searched
+
+- **WHEN** 30 fans follow an Artist an active Organizer represents, which has no ConcertSearch
+- **THEN** no search starts and no SearchStartedByFan is recorded
+
+#### Scenario: Daily run
+
+- **WHEN** the daily run searches 15 Artists
+- **THEN** no SearchStartedByFan is recorded
 
 ### Requirement: A daily run starts at most 40 searches
 

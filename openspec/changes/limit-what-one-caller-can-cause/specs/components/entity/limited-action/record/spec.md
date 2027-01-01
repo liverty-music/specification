@@ -6,12 +6,17 @@ Counts an action against its limits, or refuses it when one of them is used up.
 
 ### Requirement: Record stores an action that fits and refuses one that does not
 
-LimitedAction.Record SHALL take an action, a subject, an amount and the limits. When the action fits within every limit, it SHALL store the LimitedAction with the current time. Otherwise it SHALL store nothing and fail with ResourceExhausted. Records of the same action and subject SHALL be judged one after the other, so calls at the same time never pass a limit together.
+LimitedAction.Record SHALL take an action, a subject, an amount and the limits. When the action fits within every limit, it SHALL store the LimitedAction with the current time and return how much more fits, the smallest rest of all its limits. Otherwise it SHALL store nothing and fail with ResourceExhausted. Records of the same action and subject SHALL be judged one after the other, so calls at the same time never pass a limit together.
 
 #### Scenario: Action that fits
 
 - **WHEN** Record is called for an action that fits
 - **THEN** the LimitedAction is stored
+
+#### Scenario: Last action that fits
+
+- **WHEN** the limit is 20, 19 are counted and Record is called with the amount 1
+- **THEN** it is stored and Record returns that 0 more fit
 
 #### Scenario: Action that does not fit
 

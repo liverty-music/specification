@@ -15,7 +15,7 @@ RecordDeclinedPayment SHALL take a payment that a User started and whose card wa
 
 ### Requirement: A payment on which the limit is used up is ended
 
-When that PaymentAttempt does not fit, or is the last one that fits, RecordDeclinedPayment SHALL end the payment: a CardAuthorization with CardAuthorization.Release, and a subscription with FollowPlan.EndPendingSubscription. A payment that was charged or has ended meanwhile SHALL count as done. An end that fails with Unavailable SHALL be tried again.
+When that PaymentAttempt does not fit, or LimitedAction.Record returns that no more fit, RecordDeclinedPayment SHALL end the payment: a CardAuthorization with CardAuthorization.Release, and a subscription with FollowPlan.EndPendingSubscription. A payment that was charged or has ended meanwhile SHALL count as done. An end that fails with Unavailable SHALL be tried again.
 
 #### Scenario: Twentieth attempt
 

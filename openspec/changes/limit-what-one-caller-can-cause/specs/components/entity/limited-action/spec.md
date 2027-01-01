@@ -4,7 +4,7 @@ A LimitedAction is one thing a caller made the product do that costs something e
 
 | attribute | meaning | constraint |
 |-----------|---------|------------|
-| action | what was done | required; one of VerificationEmail, PasskeyRecoveryEmail, PasskeyRecoveryRequest, SearchStartedByFan, ArtistRegistration, PaymentAttempt |
+| action | what was done | required; one of VerificationEmail, PasskeyRecoveryEmail, PasskeyRecoveryRequest, SignInLinkEmail, SearchStartedByFan, ArtistRegistration, PaymentAttempt |
 | subject | who or what it is counted for: a User, an email address, a client address, or the whole product | required; an email address and a client address are kept only in a form they cannot be read from |
 | amount | how many it counts as | required; 1 or more |
 | create time | when it was done | required |

@@ -12,7 +12,7 @@ Each code task lands its tests, one per scenario of the specs it names, marked w
 - [ ] 2.3 Entity LimitedAction and `Record` (`components/entity/limited-action`, `components/entity/limited-action/record`). Verify "Ten calls at once" and "User deleted" against PostgreSQL.
 - [ ] 2.4 Move the three in-memory limits to LimitedAction and add the limits per address and per day to `components/usecase/email-verification/create`. Remove `slidingWindowLimiter`. Verify that the existing tests of `usecase/user/request-passkey-recovery` and `usecase/organizer/send-sign-in-links` pass against the new count.
 - [ ] 2.5 The limits of `components/usecase/artist/search` and `components/usecase/artist/list-similar`, with the error log line an admin is alerted by.
-- [ ] 2.6 The order and the limits of the two daily runs, and the limit on searches fans start (`components/usecase/concert/search-new-concerts`, `search-new-concerts-on-first-follow`, `components/usecase/ticket-sale/discover-for-artist`, `discover-on-tracking`).
+- [ ] 2.6 The order and the limits of the two daily runs, and the limit on searches fans start with the migration for the try time (`components/entity/ticket-sale-search`, `components/entity/ticket-sale-search/record-try`, `components/usecase/concert/search-new-concerts`, `search-new-concerts-on-first-follow`, `components/usecase/ticket-sale/discover-for-artist`, `discover-on-tracking`).
 - [ ] 2.7 `components/entity/push-subscription` and `create`: one function for host and device family, at most 10 per fan. Verify "Two new browsers at once" against PostgreSQL.
 - [ ] 2.8 The second limit per User and the size limits (`components/infrastructure/fan/api/server/rate-limiting`, `request-size`, and "A notice is at most 1 MiB" of `components/adapter/fan/api/webhook/payment-events`), with a test that lists the fan methods counted as changing something.
 
@@ -38,4 +38,4 @@ Each code task lands its tests, one per scenario of the specs it names, marked w
 
 ## 6. specification: diagrams
 
-- [ ] 6.1 Update the Purpose diagrams of `components/usecase/concert/search-new-concerts` and `components/usecase/follow-plan/subscribe` and the events of `FollowPlan` if they change. Verify with `openspec validate --strict`.
+- [ ] 6.1 Update the Purpose of `components/entity/ticket-sale-search` and the Purpose diagrams of `components/usecase/concert/search-new-concerts`, `components/usecase/ticket-sale/discover-for-artist` and `components/usecase/follow-plan/subscribe` and the events of `FollowPlan` if they change. Verify with `openspec validate --strict`.

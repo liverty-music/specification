@@ -32,7 +32,7 @@ Measured in production:
 
 ### 1. One entity counts every limited effect
 
-Table `limited_actions`: `id` (UUIDv7, primary key), `action`, `subject`, `user_id` (null unless the subject is a User; foreign key, on delete cascade), `amount`, `create_time`, with an index on (`action`, `subject`, `create_time`). `LimitedActionRepository.Record(ctx, action, subject, amount, limits...)` takes a transaction-scoped advisory lock on (`action`, `subject`), sums the amounts within each limit's time, and inserts or fails with ResourceExhausted. The rule whether an amount fits is a pure function of the entity package.
+Table `limited_actions`: `id` (UUIDv7, primary key), `action`, `subject`, `user_id` (null unless the subject is a User; foreign key, on delete cascade), `amount`, `create_time`, with an index on (`action`, `subject`, `create_time`). `LimitedActionRepository.Record(ctx, action, subject, amount, limits...)` takes a transaction-scoped advisory lock on (`action`, `subject`), sums the amounts within each limit's time, and inserts and returns how much more fits, or fails with ResourceExhausted. The rule whether an amount fits is a pure function of the entity package.
 
 - **Lock**: every path that inserts for a subject takes the same advisory lock, so nothing is let through between the sum and the insert.
 - **Email and client addresses** are stored as an HMAC-SHA-256 with a key derived from a secret the process already has, so the table names nobody.
@@ -43,7 +43,7 @@ Alternatives: a limiter per case in memory (a deployment empties it, and product
 
 ### 2. Where Record runs
 
-Record runs before the effect and in its own transaction, except for the verification email, whose record is part of the transaction that stores the EmailVerification. An effect that fails after Record stays counted. That is the safe side: a failed search or payment may have cost money too.
+Record always runs before the effect and in its own transaction. An effect that fails after Record stays counted, which `EmailVerification.Create` already requires for its limit of 3 in 10 minutes ("counting those that failed for another reason"). `Create` records for the User first and for the address second, so a User whose limit is used up cannot use up the limit of an address. A search that a follow starts is recorded in `SearchNewConcerts`, after the checks that may skip it, because an Artist an Organizer represents never gets a ConcertSearch and every follow of it would count. That is the safe side: a failed search or payment may have cost money too.
 
 ### 3. The numbers
 
@@ -63,7 +63,7 @@ Retries of one search for a busy service are not counted: a refused call costs n
 
 ### 4. The order of the daily runs
 
-`cmd/job/concert-discovery` and `cmd/job/sales-phase-discovery` read the followed artists with their last search time and sort: never searched first, then oldest first. The job stops when it has started the configured number of searches. `SearchNewConcerts` therefore tells its caller whether it started one. A weekly rhythm of quiet artists stays as it is; the limit spreads the peaks that backend#864 describes.
+`cmd/job/concert-discovery` and `cmd/job/sales-phase-discovery` read the followed artists with their last search time and sort: never searched first, then oldest first. For concerts the search time is set when a search begins, so a failing artist moves to the end. A ticket sale search records only its success today, and an artist whose search always fails would stay first every day and use up the 10 searches, or stop the run after 3 failures. `TicketSaleSearch` therefore gets a try time, set before the search (`ticket_sale_searches.try_time`; `search_time` becomes nullable), and the run sorts by it. The job stops when it has started the configured number of searches. `SearchNewConcerts` therefore tells its caller whether it started one. A weekly rhythm of quiet artists stays as it is; the limit spreads the peaks that backend#864 describes.
 
 ### 5. Payments
 

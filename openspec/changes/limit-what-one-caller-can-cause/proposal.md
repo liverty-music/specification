@@ -26,14 +26,16 @@ Nobody has to change how they use the app. The limits are meant to stay above or
 - `components/entity/limited-action/record`: counts an action, or refuses it
 - `components/usecase/limited-action/record-declined-payment`: counts a declined card and ends the payment when the limit is used up
 - `components/entity/follow-plan/end-pending-subscription`: ends a subscription nobody has paid yet
+- `components/entity/ticket-sale-search/record-try`: records that a search is about to be made
 - `components/infrastructure/fan/api/server/request-size`: the largest request and the longest text the fan API reads
 
 ### Modified Capabilities
 
 - `components/usecase/email-verification/create`: limits per address and per day
-- `components/usecase/concert/search-new-concerts` (also Purpose): at most 40 artists in a daily run, longest-waiting first
-- `components/usecase/concert/search-new-concerts-on-first-follow`, `components/usecase/ticket-sale/discover-on-tracking`: at most 20 searches a day started by fans' actions
-- `components/usecase/ticket-sale/discover-for-artist`: at most 10 artists searched in a daily run
+- `components/usecase/concert/search-new-concerts` (also Purpose): at most 40 artists in a daily run, longest-waiting first, and at most 20 searches a day started by fans' actions
+- `components/usecase/concert/search-new-concerts-on-first-follow`, `components/usecase/ticket-sale/discover-on-tracking`: what happens when those 20 are used up
+- `components/usecase/ticket-sale/discover-for-artist` (also Purpose): at most 10 artists searched in a daily run
+- `components/entity/ticket-sale-search` (also Purpose): when a search was last tried, apart from when it last worked
 - `components/usecase/artist/search`, `components/usecase/artist/list-similar`: at most 1,500 new artists in 60 minutes
 - `components/usecase/follow-plan/subscribe`, `components/usecase/checkout/authorize-card`, `components/usecase/lottery-entry/authorize-card`, `components/usecase/resale-entry/authorize-card`: the limit on payments
 - `components/entity/push-subscription`, `components/entity/push-subscription/create`: known push services, at most 10 per fan
@@ -46,7 +48,7 @@ Nobody has to change how they use the app. The limits are meant to stay above or
 ## Impact
 
 - **specification**: maximum lengths in `rpc.artist.v1`, `rpc.email_verification.v1` and `rpc.user.v1`; a marker on the calls that only read. No message changes its shape.
-- **backend**: fan API, webhook server, workflow worker, both daily search jobs; one new table.
+- **backend**: fan API, webhook server, workflow worker, both daily search jobs; one new table and one new column.
 - **cloud-provisioning**: the payment provider also sends the notice of a declined payment. Needs a prod `pulumi up` by the owner.
 - **frontend**: no new screen. The existing messages for ResourceExhausted are checked where a new limit can answer with it.
 - **Analytics**: no new event. No screen or fan action is added; a refused call is in the access log.
