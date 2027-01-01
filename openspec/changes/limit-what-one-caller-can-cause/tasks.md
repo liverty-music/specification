@@ -22,6 +22,7 @@ Each code task lands its tests, one per scenario of the specs it names, marked w
 - [ ] 3.4 When 2.1 found subscriptions with another host, merge a migration that deletes them, after the rollout of 3.3. Verify read-only in production that none is left.
 - [ ] 3.5 File an issue for the week after the launch: count the refused calls per limit in the access log and the artists the daily run leaves, and adjust the numbers. Verify that the issue names the queries.
 - [ ] 3.6 After the rollout of 3.3, merge a backend migration that revokes from `fan_api` the INSERT and UPDATE on `app.follow_plans` that only the release before `start-follow-plan` used, and empty `waiting` of `internal/testutil/dbprivilege`. Verify that the privilege test passes and, read-only in production, that the migration is applied.
+- [x] 3.7 `forget-removed-customer`: a removal leaves no email address on the Stripe Customer, also when one was being written (`components/usecase/user/delete`). Verify with tests on the workflow engine that interleave the removal with `apply-email-change` and with `start-follow-plan`, failing without the fix. Goes into the release of 3.3.
 
 ## 4. frontend: answers of the new limits
 

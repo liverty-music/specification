@@ -139,6 +139,14 @@ How `start-follow-plan` runs:
 
 Alternative: put every change of a FollowPlan in the order of the User. A notice from Stripe names a subscription, and the order of the running workflows would change with the release. Alternative: idempotency keys at Stripe without an order. Two calls at once would still create two subscriptions to pay.
 
+**An email written while the account is deleted.** The removal unsets the address on the Stripe Customer (`EndSubscriptions`) and then removes the User. A run that had read the User before (the email step of `apply-email-change` or of `start-follow-plan`) could write the address afterwards, and it stayed. The lock that both held before did not prevent it, because the removal unsets the address without that lock.
+
+So `remove-user` reads the customer id under the User's lock, and `delete-user` then starts the workflow `forget-removed-customer` in the order of the User, which calls `EndSubscriptions` again. Every writer of the address is in that order: one that runs has ended before it, and a later one finds no User. The removal does not wait for it. A new run of `start-follow-plan` reads the User first, so one that waited behind the removal creates nothing at Stripe.
+
+No other outside service has this problem: `delete-user` removes the identity, and a write to a removed identity fails; it clears nothing at Postmark or PostHog.
+
+Alternative: run all of `delete-user` in the order of the User. An account would stay while a run before it keeps retrying, for up to 24 hours, although the fan was told it is deleted. Alternative: mark the User as being deleted and refuse the writes. A write already under way would still arrive, and the mark is a new state.
+
 ### 7. Requests
 
 The limit per signed-in fan is 100 a second today, which lets one account keep the small production database busy. It becomes 10 a second with a burst of 100. Only the two defaults change. The limit for guests stays, because several guests share an address and the nightly load test sends its calls as guests.
