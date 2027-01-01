@@ -59,7 +59,7 @@ The system SHALL allow users to control push notification delivery for the curre
 
 #### Scenario: Turning OFF while the server cannot be reached
 - **WHEN** a user toggles the switch OFF and `PushSubscriptionService.Delete` fails with Unavailable
-- **THEN** the browser subscription is ended all the same and the toggle SHALL reflect OFF
+- **THEN** the browser subscription is ended all the same, the browser SHALL remember that notifications were turned off, and the toggle SHALL reflect OFF
 
 ## ADDED Requirements
 
@@ -71,6 +71,11 @@ When a fan turns notifications off, the browser SHALL remember it until notifica
 
 - **WHEN** a fan turns notifications off, closes the app and opens it again
 - **THEN** the browser is not subscribed and the toggle is off
+
+#### Scenario: Another fan signs in
+
+- **WHEN** fan A turned notifications off and signs out, and fan B signs in on the same browser, which still has the permission
+- **THEN** the browser is subscribed for fan B
 
 #### Scenario: Turned on again
 

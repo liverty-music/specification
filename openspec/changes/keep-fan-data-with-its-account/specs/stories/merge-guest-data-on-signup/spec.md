@@ -30,7 +30,9 @@ completes.
 #### Scenario: Sign-out clears each store independently
 - **WHEN** the user signs out
 - **THEN** a `SignedOut` event SHALL be published
-- **AND** each store SHALL clear its own state independently
+- **AND** each store SHALL clear its own state independently, except that the
+  follow store SHALL keep guest follows that were never merged because the User
+  was never loaded
 - **AND** clearing SHALL be idempotent and order-independent across stores
 
 #### Scenario: Sign-out evicts user-specific caches
@@ -151,6 +153,38 @@ Welcome keeps their follows, which are merged into the account.
 
 - **WHEN** a guest with 5 follows signs up, creating the User fails with AlreadyExists, and the fan signs out and signs in with their other account
 - **THEN** the 5 follows are merged into that account
+
+### Requirement: Each guest data action has a defined effect and origin
+
+Each action on guest state SHALL have the effect, and come from the origin, that the table of guest data actions names.
+
+#### Scenario: guest/follow appends a new artist
+
+- **WHEN** a new artist is followed from the discovery page
+- **THEN** `{ artist, hype, hypeSetBy }` SHALL be appended to the follows list
+
+#### Scenario: guest/unfollow removes an entry
+
+- **WHEN** an artist present in the list is unfollowed
+- **THEN** the matching entry SHALL be removed by `artistId`
+
+#### Scenario: guest/setUserHome sets the home code
+
+- **WHEN** the home area is set from the area selector
+- **THEN** the guest home SHALL be set to the given ISO-3166-2 code
+
+#### Scenario: The table of guest data actions
+
+- **WHEN** an action on guest state is taken from its origin
+- **THEN** the guest state changes as this table says:
+
+| Action                 | Effect                                                  | Origin                 |
+|------------------------|-----------------------------------------------------------|-------------------------|
+| Follow an artist       | Append `{ artist, hype, hypeSetBy }` to follows (skip if exists) | the discovery page or a concert page |
+| Unfollow an artist     | Remove entry by artistId                                | the followed-artists page |
+| Set home area          | Set home ISO-3166-2 code                                | the area selector, also in Settings |
+| Set display name       | Set the display name, or `null` when it is removed      | the display name sheet  |
+| Clear all guest data   | Reset follows to `[]`, and home and display name to `null` | the merge of a sign-up or a sign-in, or sign-out of a fan whose User was loaded |
 
 ## ADDED Requirements
 
