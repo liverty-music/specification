@@ -32,10 +32,10 @@ The report email SHALL stay short enough for a mail app that limits the length o
 - **THEN** the email SHALL redact those tokens
 
 ### Requirement: A failed navigation leaves the fan on the last screen
-When a screen fails to open, the app SHALL keep the fan on the screen shown before, capture the error with the source "navigation error" and so show the error banner. An address that matches no screen SHALL show a 404 page that links to the Timetable.
+When a screen fails to open, the app SHALL keep the fan on the screen shown before, and capture the error with the source "navigation error", so the error banner opens as for any captured error. An address that matches no screen SHALL show a 404 page that links to the Timetable.
 
 #### Scenario: A screen fails to open
-- **WHEN** a fan on one screen opens another that fails while loading
+- **WHEN** a fan on one screen opens another that fails while loading, for the first time
 - **THEN** the first screen SHALL stay displayed with its own header
 - **AND** the error banner SHALL open
 
@@ -78,10 +78,10 @@ The system SHALL capture every unhandled error and unhandled promise rejection f
 - **AND** the system SHALL NOT report the error to the team
 
 ### Requirement: Error banner offers reload, close and an email report
-When an error is captured, the app SHALL show an error banner over the page. The banner SHALL offer, in this order, メールで状況を伝える (Tell us what happened by email) as its primary button, ページを読み込み直す (Reload page) and 閉じる (Close). Once the fan has tapped メールで状況を伝える, the banner SHALL also show the contact address, for a fan whose device opens no mail app. The banner SHALL NOT link to GitHub or any other public tracker.
+A captured error SHALL open an error banner over the page, except a repeat that "One error opens the banner once" holds back. The banner SHALL offer, in this order, メールで状況を伝える (Tell us what happened by email) as its primary button, ページを読み込み直す (Reload page) and 閉じる (Close). Once the fan has tapped メールで状況を伝える, the banner SHALL also show the contact address, for a fan whose device opens no mail app. The banner SHALL NOT link to GitHub or any other public tracker.
 
 #### Scenario: Error banner renders with error details
-- **WHEN** an error is captured
+- **WHEN** an error is captured that is not such a repeat
 - **THEN** an error banner SHALL cover part of the current page
 - **AND** the banner SHALL display a user-friendly error message
 - **AND** the banner SHALL NOT display the Error ID
