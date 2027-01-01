@@ -2,7 +2,7 @@
 
 ### Requirement: A new code can be sent after 60 seconds
 
-The code step SHALL offer 「コードを再送」 once 60 seconds have passed since the EmailVerification's create time, counting down until then. It SHALL send it to the same address, also a new one, without a new sign-in. When Create fails with ResourceExhausted, the sheet SHALL say that too many codes were requested and to try again later; it SHALL name no time, because the answer does not tell which limit was reached and the fan would have to wait from 10 minutes to 24 hours. It SHALL suggest looking in the spam folder.
+The code step SHALL offer 「コードを再送」 once 60 seconds have passed since the EmailVerification's create time, counting down until then. It SHALL send it to the same address, also a new one, without a new sign-in. When Create fails with ResourceExhausted, the sheet SHALL say that too many codes were requested and to try again later, without naming a time. It SHALL suggest looking in the spam folder.
 
 #### Scenario: Sent again
 
