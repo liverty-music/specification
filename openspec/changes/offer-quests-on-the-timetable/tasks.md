@@ -1,7 +1,7 @@
 ## 1. specification
 
-- [ ] 1.1 Add `hype_set_by` to `FollowedArtist` in `proto/liverty_music/entity/v1/follow.proto`; verify `buf lint`, `buf format -d` and `buf breaking` pass in CI
-- [ ] 1.2 Add the `quest.*` events and the new `quest_ticket` values to `docs/analytics/event-catalog.md`, and mark the values no longer sent; verify the PR's catalogue check passes
+- [x] 1.1 Add `hype_set_by` to `FollowedArtist` in `proto/liverty_music/entity/v1/follow.proto`; verify `buf lint`, `buf format -d` and `buf breaking` pass in CI
+- [x] 1.2 Add the `quest.*` events and the new `quest_ticket` values to `docs/analytics/event-catalog.md`, and mark the values no longer sent; verify the PR's catalogue check passes
 - [ ] 1.3 Merge, publish a GitHub Release and verify BSR generation succeeded for its version
 
 ## 2. backend
@@ -30,3 +30,4 @@
 ## 4. specification (before the archive)
 
 - [ ] 4.1 Edit the Purpose of `global/prompt-card` (My Artists only), `global/celebration-overlay` (no post-signup tier) and `global/notification-prompt` (the push quest ticket instead of the post-signup offer) on the change's branch; verify no Purpose names a removed surface
+- [ ] 4.2 After the `fan-web` release reaches production and `quest.ticket.shown` arrives in PostHog, mark the four `quest.*` events `active` in `docs/analytics/event-catalog.md` on the change's branch; verify the catalogue lists them as `active`
