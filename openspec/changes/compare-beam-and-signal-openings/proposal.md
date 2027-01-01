@@ -23,10 +23,9 @@ None.
 ### Modified Capabilities
 
 - `components/infrastructure/fan/web/route/welcome`: which film plays, the address that names a film, the sound of Beam and Signal, the controls without tabs, and the events of the opening.
+- `components/infrastructure/fan/web/global/analytics`: events kept until the analytics SDK is ready are no longer lost when the visitor leaves while they are being sent. Its other rules already remove `?film=` from every event's address and apply the fan's analytics choice to the new events.
 
 `components/infrastructure/fan/web/global/sound-effects` keeps its requirements, which cover the new sounds.
-
-`components/infrastructure/fan/web/global/analytics` is unchanged: its rules already remove `?film=` from every event's address and apply the fan's analytics choice to the new events.
 
 ## Impact
 

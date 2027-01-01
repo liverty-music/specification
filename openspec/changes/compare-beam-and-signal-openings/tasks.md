@@ -20,7 +20,8 @@
 
 ## 4. frontend: release
 
-- [ ] 4.1 Merge, wait for the image of the merge commit and publish a release; verify on `https://liverty-music.app/welcome` that a new device sees Beam or Signal and sees the same film after a reload, that `?film=` plays all six films, that the sound of both films plays, and that PostHog receives `welcome.opening.viewed` with the matching `$feature/welcome-opening-film`, and `welcome.sound.played`
+- [x] 4.1 Merge, wait for the image of the merge commit and publish a release; verify on `https://liverty-music.app/welcome` that a new device sees Beam or Signal and sees the same film after a reload, that `?film=` plays all six films, that the sound of both films plays, and that PostHog receives `welcome.opening.viewed` with the matching `$feature/welcome-opening-film`, and `welcome.sound.played`
+- [ ] 4.2 Send the kept events that are still unsent when the page is left or hidden (decision 3); verify the test of "A visit ends while kept events are being sent", which fails without the change, and, after the release, that on production a visit which ends while the film draws still sends its events
 
 ## 5. cloud-provisioning: the Experiment as a draft
 
