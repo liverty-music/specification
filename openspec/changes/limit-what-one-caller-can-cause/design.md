@@ -126,6 +126,15 @@ On 2027-01-02 every call in `internal/usecase` that runs a body in a transaction
 
 The transaction of `create-from-discovered` reaches code that can ask the place catalog, but runs it with the places sealed, so it calls nothing outside the database.
 
+The living spec `components/infrastructure/backend/process/database-decisions` allowed exactly these calls under a lock, so the change drops that exception from it.
+
+How `start-follow-plan` runs:
+
+- Its one step is tried once, because a caller waits. An expected failure (Unavailable, DeadlineExceeded, FailedPrecondition, NotFound) is its result, so that the caller gets the code and no admin is paged; any other failure is an error of the workflow.
+- A Subscribe whose workflow has not ended after 8 seconds fails with Unavailable; the workflow goes on, and a repeated Subscribe continues with its subscription.
+- The runs of the order of a User wait for each other, so a Subscribe sent while `apply-email-change` of that fan is still retrying waits behind it.
+- Subscribe in the fan API no longer stores the FollowPlan. The release still running does, so `fan_api` keeps INSERT and UPDATE on `app.follow_plans` (listed in `waiting` of the privilege test) until a migration after the release revokes them.
+
 `Sync`, `SetTier` and `StopRenewal` stay in the order of their subscription and store under the User's lock, which no longer spans a call. A plan can become active in the moment between the second reading and the call to Stripe; the subscription started then waits for a payment nobody makes and lapses.
 
 Alternative: put every change of a FollowPlan in the order of the User. A notice from Stripe names a subscription, and the order of the running workflows would change with the release. Alternative: idempotency keys at Stripe without an order. Two calls at once would still create two subscriptions to pay.

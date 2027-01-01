@@ -36,6 +36,7 @@ No new table, entity or service is needed: two more limits of a kind that exists
 - `components/usecase/artist/search`, `components/usecase/artist/list-similar`: no registration after 1,500 new artists in 60 minutes
 - `components/usecase/follow-plan/subscribe`: the order of a fan's calls, without a lock during the call to the payment provider
 - `components/entity/follow-plan/get-subscription`: also returns the secret of a first payment that can still be made
+- `components/infrastructure/backend/process/database-decisions`: drops the two calls to the payment provider that were allowed under a lock
 - `components/entity/push-subscription`, `components/entity/push-subscription/create`: known push services, at most 10 per fan
 - `components/adapter/fan/api/webhook/payment-events`: the size of a notice
 - `components/infrastructure/fan/api/server/rate-limiting`: the lower limit per signed-in fan
