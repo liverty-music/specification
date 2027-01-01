@@ -29,5 +29,5 @@ Each code task lands its tests, one per scenario of the specs it names, marked w
 
 ## 7. frontend: release
 
-- [ ] 7.1 Publish a pre-release. Owner: on the preview with an Android phone, sign in with notifications on, sign out, and check that a test notification no longer arrives; sign in again and check that one does; turn notifications off and restart the app. Approve the promotion in the frontend session.
-- [ ] 7.2 Promote the release. Verify in production that signing in, signing out and the Tickets screen work with a test account, and that the error reports show no new error of this release.
+- [ ] 7.1 Publish the release. Verify that the rollout is complete.
+- [ ] 7.2 In production with a test account in Chrome: sign in with notifications on, sign out, and verify read-only in the database that the account's push subscription is gone; sign in again and verify that there is a new one without a prompt; turn notifications off, reload, and verify that there is none. Verify that the Tickets screen works and that the error reports show no new error of this release. If a step fails, roll back to the previous release first.

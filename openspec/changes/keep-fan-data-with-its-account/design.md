@@ -59,8 +59,8 @@ An account that can never be loaded leaves only the sign-out. The guest's follow
 
 ### 7. Delivery
 
-- **Preview:** yes. Sign-in and notifications on a real phone can hardly be checked by CI, and a mistake would lock fans out or leave their data behind.
-- **Approval before archive:** the approval on the preview is enough.
+- **Preview:** no, the owner's decision of 2027-01-01. Playwright runs every end of a session in a local build, and after the release a test account signs in and out in production, where the server's push subscriptions show whether notifications ended (task 7.2).
+- **Approval before archive:** yes, because the change alters sign-in and sign-out and is not approved on a preview.
 
 ## Risks / Trade-offs
 
@@ -70,4 +70,4 @@ An account that can never be loaded leaves only the sign-out. The guest's follow
 
 ## Migration Plan
 
-One release of the fan web app. A fan who turned notifications off before it is subscribed once more at most, as today, and stays off after turning them off again. Rollback: the previous release ignores the new key.
+One release of the fan web app, straight to production. A fan who turned notifications off before it is subscribed once more at most, as today, and stays off after turning them off again. Rollback: the previous release ignores the new key.
