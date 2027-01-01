@@ -279,7 +279,7 @@ When preview data is available, the landing page SHALL present a single guided p
 
 - **WHEN** an unauthenticated user with preview data available scrolls the demo into view
 - **THEN** the system SHALL start the sequence by presenting a mock new-concert push notification
-- **AND** the notification SHALL tilt up into place with the scroll to draw attention, indicating new activity, and a pulsing hint SHALL invite the visitor to advance
+- **AND** the notification SHALL tilt up into place with the scroll to draw attention, indicating new activity, and a hint below it SHALL invite the visitor to advance
 
 #### Scenario: Notification advances to the timetable
 
@@ -318,7 +318,7 @@ An opening film SHALL take the same time on every device: the complete name SHAL
 **Migration**: As for "Tabs switch the opening film".
 
 ### Requirement: The visitor can pause the opening film
-**Reason**: A visitor starts the film with a tap, and it lasts about 3 seconds. The opening shows nothing beside its picture, and a pause control would stand in the way of it.
+**Reason**: A visitor starts the film with a tap, and it lasts about 3 seconds. The scroll control already takes the picture off the screen, and a pause control would stand in the way of the opening.
 **Migration**: None. Reduced motion still shows a picture that does not move.
 
 ### Requirement: Reduced motion shows the finished name
