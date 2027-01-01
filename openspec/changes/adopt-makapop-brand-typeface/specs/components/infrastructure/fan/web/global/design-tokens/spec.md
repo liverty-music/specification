@@ -44,12 +44,17 @@ The brand typeface SHALL be 851マカポップ. It SHALL set the names of events
 
 ### Requirement: The brand typeface is set at 22 px or larger
 
-Text in the brand typeface SHALL be at least 22 px, because its thin strokes are hard to read below that. The one exception is the hook of a small quest ticket, whose lines are sized to the ticket's width.
+Text in the brand typeface SHALL be at least 22 px, because its thin strokes are hard to read below that. The one exception is the hook of a small quest ticket, whose lines are sized to the ticket's width. Each line SHALL fit that width in the typeface it is drawn in.
 
 #### Scenario: Smallest brand text on a screen
 
 - **WHEN** My Artists shows a prompt card
 - **THEN** its title is 22 px
+
+#### Scenario: Quest ticket without the brand typeface
+
+- **WHEN** the brand typeface cannot be fetched and a quest ticket is shown
+- **THEN** its hook is drawn in Noto Sans JP, and no line passes the ticket's edge
 
 ### Requirement: The logo typeface
 
@@ -107,7 +112,7 @@ The state-layer opacities, easing curves, durations, type styles, elevation leve
 
 ### Requirement: Fan app typefaces
 
-Every type style SHALL use Noto Sans JP, display and headline styles included. A text uses another typeface only where "Names and invitations use the brand typeface", "The logo typeface" or the spec of its own surface says so: what a text is decides its typeface, not its size. If a font cannot be loaded, text SHALL show in the device's Japanese system font. Weights a typeface does not have SHALL NOT be synthesized.
+Every type style SHALL use Noto Sans JP, display and headline styles included. A text uses another typeface only where "Names and invitations use the brand typeface", "The logo typeface" or the spec of its own surface says so, or in the print and drawing of a virtual ticket or a quest ticket: what a text is decides its typeface, not its size. If a font cannot be loaded, text SHALL show in the device's Japanese system font. Weights a typeface does not have SHALL NOT be synthesized.
 
 #### Scenario: Japanese text looks the same on every device
 

@@ -43,13 +43,15 @@ The quest ticket reads the token in its own stylesheet (`--_hook-face` and `.mes
 
 ### The quest ticket is included
 
-The owner asked for the "side quest card" in 851マカポップ; that is the quest ticket, which replaced the Timetable's prompt card. Its hook lines are sized from a weight of 1 per full-width character (`hook-lines.ts`), which leaves 851マカポップ's narrower kana short of the ticket's edge. The weight becomes the sum of the line's advances in the font, from a table generated with the font files, so that a line still fills the ticket. Dela Gothic One is no longer loaded; Anton stays.
+The owner asked for the "side quest card" in 851マカポップ; that is the quest ticket, which replaced the Timetable's prompt card. Its hook lines are sized from a weight of 1 per full-width character (`hook-lines.ts`), which leaves 851マカポップ's narrower kana short of the ticket's edge. The weight becomes the line's width measured on a canvas in the typeface it is drawn in, once `questFonts` has settled, which the ticket already waits for. A line then fills the ticket in 851マカポップ and still fits when the font cannot be had and Noto Sans JP, with its wider kana, draws it. Dela Gothic One is no longer loaded; Anton stays on the ticket's number and in its drawing.
+
+Alternative: a table of the font's advances, generated with the font files. Rejected: it is right only for 851マカポップ, so a line would pass the ticket's edge in the fallback typeface.
 
 In the small ticket the longest lines are about 16 to 18 px at a 112 px lane, thinner than in Dela Gothic One. The plan page shows both, and the owner decides with the plan whether the quest ticket changes.
 
 ### Font files: generated once, kept in the repository
 
-`scripts/generate-brand-typeface.py`, run with a pinned `fonttools`, reads the original font and writes WOFF2 files, their `@font-face` rules and the table of advances into `src/styles/brand-typeface/`. They are committed: the font has not changed since 2022, and a build does not depend on the maker's site. A README there names the maker, the version, the terms and the command.
+`scripts/generate-brand-typeface.py`, run with a pinned `fonttools`, reads the original font and writes WOFF2 files and their `@font-face` rules into `src/styles/brand-typeface/`. They are committed: the font has not changed since 2022, and a build does not depend on the maker's site. A README there names the maker, the version, the terms and the command.
 
 - **First file:** the characters of the app's fixed brand texts in Japanese and English (Welcome, prompt cards, celebration, quest tickets) and ASCII. 207 characters, 24 KB.
 - **The other files:** the remaining characters with a drawn glyph, split by the unicode ranges Google Fonts uses for Noto Sans JP. About 124 files, 2.4 MB in all; a name takes 3 to 6 of them, 30 to 60 KB.
