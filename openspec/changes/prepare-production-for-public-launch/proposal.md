@@ -4,7 +4,8 @@ The fan web app opens to the public this month, with ads on X and YouTube. Produ
 
 ## What Changes
 
-- **Database tier.** Move the production database from `db-f1-micro` to `db-g1-small` (decided by the owner: 1.7 GB memory, 50 connections, about 3,700 JPY more a month), in a quiet hour days before launch, and rewrite the connection budget and the connection alerts for the new limit.
+- **Database tier, raised with the traffic.** Open on `db-g1-small` (1.7 GB memory, 50 connections, about 3,700 JPY more a month) and raise it as real traffic grows: to `db-custom-1-3840`, then to `db-custom-N4-2-4096` (decided by the owner on 2027-01-01). The CPU alert opens before a tier is used up, and a runbook holds each step. For a day with an expected peak, such as an announcement, the database goes to 4 vCPU the day before and back afterwards. The connection budget and the connection alerts are rewritten for the 50 connections.
+- **CPU and memory of the fan API and the fan web app.** Both are raised to what the load tests of `withstand-launch-traffic-spike` showed, before the fan API scales by its CPU use.
 - **Two of each user-facing server.** The fan API and the sign-in service run two replicas spread across nodes, each with a disruption budget that keeps one serving. The fan API also scales out under load, up to a ceiling that fits the database's connection budget.
 - **Edge protection in front of the API.** A security policy in front of the fan API adds a per-address request limit and the preconfigured attack-pattern rules, first in observation mode. An admin is alerted when the rules match more often than usual; after 1 to 2 weeks of observation the rules are switched to enforcing.
 - **Cached static files.** The fan web app's built files are served from the load balancer's edge cache instead of from the two fan-web Pods on every request.
@@ -31,7 +32,7 @@ Database, billing and third-party quota alerts concern the platform, not one aud
 
 ## Impact
 
-- **cloud-provisioning**: Cloud SQL tier and connection budget (`src/gcp/components/postgres.ts`), alert policies and uptime checks (`src/gcp/components/monitoring.ts`, `zitadel-monitoring.ts`), the billing budget, a Cloud Armor security policy, prod overlays of `fan-api`, `zitadel` and `fan-web` (replicas, topology spread, PDB, HPA, `GCPBackendPolicy`, `GCPHTTPFilter`), the Stripe dynamic resources (`src/stripe/dynamic/`), and runbooks under `docs/runbooks/`.
+- **cloud-provisioning**: Cloud SQL tier and connection budget (`src/gcp/components/postgres.ts`), alert policies and uptime checks (`src/gcp/components/monitoring.ts`, `zitadel-monitoring.ts`), the billing budget, a Cloud Armor security policy, prod overlays of `fan-api`, `zitadel` and `fan-web` (replicas, topology spread, PDB, HPA, `GCPBackendPolicy`, `GCPHTTPFilter`), the Stripe dynamic resources (`src/stripe/dynamic/`), and runbooks under `docs/runbooks/`, a new one for the database tier among them.
 - **backend**: the payment-mode startup guard in `pkg/config` and the processes that read the Stripe key.
 - **Owner steps**: the prod `pulumi up` runs (they apply on merge through Pulumi Deployments only for dev), the Gemini API spend cap (set by hand, `docs/runbooks/paid-api-limits.md`), and the Stripe live dashboard settings when the owner switches to live.
 - **Related changes**: `payments-legal-compliance` (owns the livemode switch, task 4.1), `cap-follows-with-fan-plans` (its task 2.6 sets the sandbox's billing settings; this change adds the live counterpart). backend#864 (spreading concert searches over days) stays its own issue; this change adds the alert that tells when the daily search count nears the cap.
