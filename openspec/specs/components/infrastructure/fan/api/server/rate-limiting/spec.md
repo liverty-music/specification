@@ -51,9 +51,9 @@ The system SHALL enforce per-IP rate limiting on public (unauthenticated) Connec
 - **WHEN** one unauthenticated client exceeds the rate limit while a second client at another address sends 1 request per second
 - **THEN** every request of the second client SHALL be processed normally
 
-### Requirement: Rate limiter interceptor placement
+### Requirement: A refused request is traced and logged, and a health check is never refused
 
-The rate limit interceptor SHALL be placed in the Connect-RPC interceptor chain after the tracing interceptor and before the access log interceptor.
+A request that the rate limiter refuses SHALL leave a trace and an access log entry, as every other request does, so that who was refused, and when, can be looked up. Health checks SHALL NOT be rate limited.
 
 #### Scenario: Rate-limited request is traced and logged
 
