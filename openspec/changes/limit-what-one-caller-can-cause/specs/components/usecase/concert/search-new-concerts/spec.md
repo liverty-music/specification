@@ -2,7 +2,7 @@
 
 ### Requirement: Daily run over followed artists
 
-Every day at 18:00 JST, SearchNewConcerts SHALL be run for each Artist that at least one User follows (Follow.ListAll), one Artist at a time, up to the limit "A daily run starts at most 40 searches" states. A failure for one Artist SHALL NOT stop the run, but the run SHALL stop after 3 consecutive Artists fail; a success SHALL reset that count.
+Every day at 18:00 JST, SearchNewConcerts SHALL be run for each Artist that at least one User follows (Follow.ListAll), one Artist at a time, in the order and up to the limit "A daily run starts at most 40 searches, the longest overdue first" states. A failure for one Artist SHALL NOT stop the run, but the run SHALL stop after 3 consecutive Artists fail; a success SHALL reset that count.
 
 #### Scenario: Isolated failure
 - **WHEN** the search fails for one Artist and succeeds for the next
@@ -30,14 +30,14 @@ After recording the ConcertSearch as pending, SearchNewConcerts SHALL start the 
 
 ## ADDED Requirements
 
-### Requirement: Fans' actions start at most 20 searches in 24 hours
+### Requirement: Fans' actions start at most 600 searches in 30 days
 
-When a fan's follow runs SearchNewConcerts, it SHALL record a SearchStartedByFan for the whole product (LimitedAction.Record) with the limit of 20 in 24 hours, which TicketSaleDiscoveryUseCase.DiscoverForArtist shares. It SHALL do so only once nothing speaks against the search, just before it records the ConcertSearch. When it does not fit, SearchNewConcerts SHALL start no search and leave the Artist without a ConcertSearch.
+When a fan's follow runs SearchNewConcerts, it SHALL record a SearchStartedByFan for the whole product (LimitedAction.Record) with the limit of 600 in 30 days, which TicketSaleDiscoveryUseCase.DiscoverForArtist shares. It SHALL do so only once nothing speaks against the search, just before it records the ConcertSearch. When it does not fit, SearchNewConcerts SHALL start no search and leave the Artist without a ConcertSearch.
 
-#### Scenario: Within the limit
+#### Scenario: Many new fans on one day
 
-- **WHEN** 5 searches were started by fans' actions in the last 24 hours and a fan follows a never-searched Artist
-- **THEN** a SearchStartedByFan is recorded and the search starts at once
+- **WHEN** 5 searches were started by fans' actions in the last 30 days and fans follow 200 never-searched Artists within one day
+- **THEN** 200 SearchStartedByFan are recorded and each search starts at once
 
 #### Scenario: Artist that is not searched
 
@@ -49,19 +49,24 @@ When a fan's follow runs SearchNewConcerts, it SHALL record a SearchStartedByFan
 - **WHEN** the daily run searches 15 Artists
 - **THEN** no SearchStartedByFan is recorded
 
-### Requirement: A daily run starts at most 40 searches
+### Requirement: A daily run starts at most 40 searches, the longest overdue first
 
-The daily run SHALL take the Artists never searched first and then the others by the search time of their ConcertSearch, oldest first. It SHALL end once it has started 40 searches; an Artist it skips, because the ConcertSearch is fresh for example, does not count. The number is a default, configurable per environment.
+The daily run SHALL take the followed Artists by the time since when a search is due, the earliest first: for an Artist searched before, the time from which its ConcertSearch no longer makes SearchNewConcerts skip it; for one never searched, the time its first present follower followed it. It SHALL end once it has started 40 searches; an Artist that is skipped does not count. The number is a default, configurable per environment.
 
 #### Scenario: More Artists due than fit
 
-- **WHEN** 60 Artists searched before are due today and no other Artist becomes due tomorrow
-- **THEN** the 40 searched longest ago are searched today and the other 20 tomorrow
+- **WHEN** 60 Artists are due today and no other Artist becomes due tomorrow
+- **THEN** the 40 that became due first are searched today and the other 20 tomorrow
 
-#### Scenario: Newly followed Artist
+#### Scenario: Many Artists followed for the first time
 
-- **WHEN** 50 Artists are due and one of them was never searched
-- **THEN** that Artist is searched first
+- **WHEN** an Artist has been due for 2 days and fans follow 50 never-searched Artists today without a search starting
+- **THEN** today's run searches the Artist due for 2 days before any of the 50
+
+#### Scenario: Quiet Artist and active Artist
+
+- **WHEN** the freshness window is 96 hours, and a quiet Artist and an Artist found 20 days ago were both searched 8 days ago
+- **THEN** the Artist found 20 days ago, due for 4 days, is searched before the quiet one, due for 1 day
 
 #### Scenario: Fewer Artists due
 
@@ -89,9 +94,9 @@ SearchNewConcerts SHALL tell its caller whether it started a background search. 
 
 ### Requirement: A daily run that leaves Artists for later says so
 
-When a daily run reaches the limit with followed Artists it did not get to, it SHALL log how many, so an admin sees when the number of followed Artists outgrows the limit. The run SHALL count as successful.
+When a daily run reaches the limit with Artists that are due, it SHALL log how many are left and for how many days the first of them has been due, so an admin sees by how much the searches of an Artist are further apart than intended. The run SHALL count as successful.
 
 #### Scenario: Artists left
 
-- **WHEN** a run ends after 40 searches and did not get to 20 Artists
-- **THEN** its log says that 20 are left and the run is recorded as successful
+- **WHEN** a run ends after 40 searches and 20 Artists are still due, the first of them for 3 days
+- **THEN** its log says that 20 are left and that the first has been due for 3 days, and the run is recorded as successful

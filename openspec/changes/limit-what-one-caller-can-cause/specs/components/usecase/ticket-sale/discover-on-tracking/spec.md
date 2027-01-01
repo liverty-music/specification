@@ -6,5 +6,5 @@ When DiscoverForArtist searches nothing because the limit "A discovery a fan sta
 
 #### Scenario: Limit used up
 
-- **WHEN** 20 searches were started by fans' actions in the last 24 hours and a fan starts tracking an event of a never-searched series
+- **WHEN** 600 searches were started by fans' actions in the last 30 days and a fan starts tracking an event of a never-searched series
 - **THEN** no search is made now, the journey stays Tracking, and the series is due in the daily run

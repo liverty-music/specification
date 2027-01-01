@@ -39,11 +39,11 @@ Record SHALL count the LimitedActions of every backend process, and a restart of
 
 ### Requirement: A LimitedAction is removed when no limit needs it
 
-A LimitedAction older than 48 hours SHALL be removed within 24 hours, and the LimitedActions of a User SHALL be removed with the User.
+A LimitedAction older than 30 days, the longest time of a limit, SHALL be removed within 24 hours, and the LimitedActions of a User SHALL be removed with the User.
 
 #### Scenario: Old LimitedAction
 
-- **WHEN** a LimitedAction is 73 hours old
+- **WHEN** a LimitedAction is 32 days old
 - **THEN** it is no longer stored
 
 #### Scenario: User deleted

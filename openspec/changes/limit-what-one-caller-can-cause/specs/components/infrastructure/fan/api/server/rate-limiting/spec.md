@@ -1,34 +1,40 @@
-## ADDED Requirements
+## MODIFIED Requirements
 
-### Requirement: Calls that change something have a lower limit per user
+### Requirement: Per-user rate limiting for authenticated endpoints
 
-The fan API SHALL limit the calls of a signed-in fan that change something to a burst of 120 and 12 more per minute, both configurable per environment. A call over the limit SHALL be refused with ResourceExhausted and a `Retry-After` header.
+The system SHALL enforce per-user rate limiting on all authenticated Connect-RPC endpoints using a token bucket algorithm keyed on the JWT `sub` claim.
+
+#### Scenario: Authenticated user within rate limit
+
+- **WHEN** an authenticated user sends requests within the configured rate limit (default: 10 req/sec, burst 100)
+- **THEN** all requests SHALL be processed normally
+
+#### Scenario: Authenticated user exceeds rate limit
+
+- **WHEN** an authenticated user exceeds the configured rate limit
+- **THEN** the system SHALL return `connect.CodeResourceExhausted`
+- **AND** the response SHALL include a `Retry-After` header
+
+#### Scenario: Different users have independent rate limits
+
+- **WHEN** user A exceeds their rate limit
+- **THEN** user B's requests SHALL NOT be affected
 
 #### Scenario: Guest data merged at sign-up
 
-- **WHEN** a fan signs up with 30 follows and 30 hype levels made as a guest, which the app sends in 60 calls
+- **WHEN** a fan signs up with 30 follows and 30 hype levels made as a guest, which the app sends in 60 calls, and the app makes 20 other calls in the same second
 - **THEN** every call is served
 
-#### Scenario: Same change over and over
+### Requirement: Rate limit configuration via environment variables
 
-- **WHEN** a fan changes the hype of one artist 200 times within one minute
-- **THEN** at most 132 calls are served and the others are refused with ResourceExhausted and a `Retry-After` header
+Rate limit parameters SHALL be configurable via environment variables.
 
-### Requirement: Calls that only read do not count as changes
+#### Scenario: Custom authenticated rate limit
 
-A call SHALL count as changing something unless its method is declared as only reading. Calls of the organizer, admin and reception APIs SHALL NOT be counted by this limit.
+- **WHEN** `RATE_LIMIT_AUTH_RPS` is set to `50` and `RATE_LIMIT_AUTH_BURST` is set to `100`
+- **THEN** authenticated users SHALL be limited to 50 requests per second with a burst of 100
 
-#### Scenario: Reading goes on
+#### Scenario: Default values when not configured
 
-- **WHEN** a fan has used up the limit on calls that change something and opens the Timetable
-- **THEN** the calls that only read are served
-
-#### Scenario: Method without a declaration
-
-- **WHEN** a method is not declared as only reading
-- **THEN** its calls are counted
-
-#### Scenario: Reception at the door
-
-- **WHEN** a member scans 300 tickets in 10 minutes
-- **THEN** no scan is refused by this limit
+- **WHEN** rate limit environment variables are not set
+- **THEN** the system SHALL use defaults: authenticated 10 rps / 100 burst, unauthenticated 30 rps / 60 burst

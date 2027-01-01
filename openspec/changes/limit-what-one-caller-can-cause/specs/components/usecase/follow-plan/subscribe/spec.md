@@ -18,7 +18,7 @@ Subscribe SHALL run one after the other with the fan's other Subscribe calls and
 
 ### Requirement: Subscribe counts as a payment attempt
 
-Before it starts a subscription, Subscribe SHALL record a PaymentAttempt for the fan (LimitedAction.Record) with the limit of 20 in 24 hours, which every way of starting a payment shares and a declined card counts towards. When it does not fit, Subscribe SHALL fail with ResourceExhausted and start nothing. A call refused for another reason SHALL record nothing.
+Before it starts a subscription, Subscribe SHALL record a PaymentAttempt for the fan (LimitedAction.Record) with the limit of 20 in 24 hours, which every way of starting a payment shares. When it does not fit, Subscribe SHALL fail with ResourceExhausted and start nothing. A call refused for another reason SHALL record nothing.
 
 #### Scenario: Limit used up
 

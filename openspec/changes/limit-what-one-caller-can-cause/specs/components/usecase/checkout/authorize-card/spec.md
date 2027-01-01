@@ -2,7 +2,7 @@
 
 ### Requirement: AuthorizeCard counts as a payment attempt
 
-Before it opens a card authorization, AuthorizeCard SHALL record a PaymentAttempt for the fan (LimitedAction.Record) with the limit of 20 in 24 hours, which every way of starting a payment shares and a declined card counts towards. When it does not fit, AuthorizeCard SHALL fail with ResourceExhausted and open nothing. A call that opens no new card authorization SHALL record nothing.
+Before it opens a card authorization, AuthorizeCard SHALL record a PaymentAttempt for the fan (LimitedAction.Record) with the limit of 20 in 24 hours, which every way of starting a payment shares. When it does not fit, AuthorizeCard SHALL fail with ResourceExhausted and open nothing. A call that opens no new card authorization SHALL record nothing.
 
 #### Scenario: Limit used up
 
