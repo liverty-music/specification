@@ -166,6 +166,8 @@ liverty-music/cloud-provisioning#1021 went live on 2026-12-30 (image `v4.23.2-lm
 
 The archive gate does not see the tests inside the login image patches.
 
+@spec-manual components/infrastructure/fan/web/global/hosted-login "Sign-in field asks for the email address" -- unit test in `zitadel-login/patches/0009` (`username-form-label.test.tsx`), run by the image build, and the production sign-in screen (task 3.5)
+@spec-manual components/infrastructure/organizer/web/global/hosted-login "Member's sign-in field asks for the email address" -- unit test in `zitadel-login/patches/0009` (`username-form-label.test.tsx`), run by the image build, and the production sign-in screen (task 3.5)
 @spec-manual components/infrastructure/fan/web/global/hosted-login "Identity without a name" -- unit test in `zitadel-login/patches/0005` (`register.test.ts`), run by the image build, and the container run of 2026-12-30 (decision 5)
 @spec-manual components/infrastructure/fan/web/global/hosted-login "Account named by its email" -- unit test in `zitadel-login/patches/0005` (`user-avatar.test.tsx`), run by the image build, and the account list and signed-in page in the container run of 2026-12-30 (decision 5)
 @spec-manual components/infrastructure/fan/web/global/hosted-login "Fan with a display name" -- unit test in `zitadel-login/patches/0005` (`register-passkey.test.tsx`), run by the image build: the passkey gets an empty second name whatever the identity holds

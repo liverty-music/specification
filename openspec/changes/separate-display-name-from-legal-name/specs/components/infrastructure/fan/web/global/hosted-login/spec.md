@@ -28,6 +28,14 @@ A passkey registered at the hosted login SHALL be given the person's sign-in nam
 - **WHEN** a fan whose display name is `りん` adds a passkey
 - **THEN** the passkey does not contain `りん`
 
+### Requirement: The sign-in field asks for the email address
+
+The hosted login's sign-in screen SHALL label its one input as the email address, in Japanese and in English.
+
+#### Scenario: Sign-in field asks for the email address
+- **WHEN** a fan opens the sign-in screen from the fan app
+- **THEN** the input is labelled メールアドレス in Japanese and Email in English, and no page text calls it a login name
+
 ## MODIFIED Requirements
 
 ### Requirement: The hosted login offers no way to set a password
