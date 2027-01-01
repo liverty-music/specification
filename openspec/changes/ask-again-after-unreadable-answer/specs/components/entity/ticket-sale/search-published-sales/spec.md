@@ -39,7 +39,7 @@ A readable result that lists no sale SHALL return no sales without an error.
 
 SearchPublishedSales SHALL call the search service once per search, and again only in these cases, each at most once:
 
-- The service rejects the first request as invalid: the same request without the optional report of the search service's own tool calls.
+- The service rejects a request as invalid: the same request without the optional report of the search service's own tool calls.
 - A result ends normally but cannot be read, because it has no text or its text is not the structured result asked for: the same request, in the form the service accepted.
 
 #### Scenario: Invalid request recovered without the tool report
