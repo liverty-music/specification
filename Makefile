@@ -1,5 +1,10 @@
 .PHONY: lint breaking fix words diagrams check
 
+# GATE_LOCK: in a commit gate, the local hooks pass a command here that runs its
+# arguments while no other gate runs a heavy command (dotfiles
+# .claude/hooks/gate-lock.sh). Put it before a command that keeps several CPUs
+# busy for more than a few seconds. Nothing here does: `lint` takes 0.6 seconds.
+
 ## lint: buf lint + format check. Breaking change detection is `make breaking`:
 ## an intended breaking change passes CI with the `buf skip breaking` label,
 ## which a local pre-commit gate cannot see, so it is not part of lint.

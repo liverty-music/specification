@@ -14,10 +14,10 @@ is a lifecycle action in `specification/openspec/config.yaml`; `openspec instruc
 point, and you follow it. This skill has the rest: publishing the plan, the sessions and the handover between them.
 
 ```
-parent session                    propose -> plan PR + review + HTML page (in parallel) -> owner's OK -> merge
+parent session                    propose -> plan PR + review + HTML page (in parallel) -> owner's OK, unless already given -> merge
                                   -> start the sessions -> specification tasks in their turn
 one session per code repository   its tasks -> PR -> merge -> release -> production check -> hand over
-parent session                    verify -> approval when needed -> archive -> clean up -> report,
+parent session                    verify -> archive -> clean up -> report,
                                   archive the finished sessions, hand the follow-ups to the top-level session
 ```
 
@@ -68,13 +68,10 @@ them to open a new session for the change, with a prompt that names the change a
 
 Then run `/openspec-propose` from `<store>` (`cd "<store>"` first). Its `change.create.before` action updates
 `<store>` and creates `<W>`, which is the OpenSpec root from there on. Split `tasks.md` by repository, in the order the
-sections must happen, and name the repository in each section heading. `design.md` states two decisions so
-the owner approves them with the plan:
-
-- **Preview:** whether the release goes to the preview hostname first (workspace `CLAUDE.md` "Preview before
-  production"), and why.
-- **Approval before archive:** needed when the change alters the UI, is high risk (rewrites stored data,
-  payments, sign-in or authorization, infrastructure that is hard to revert) or is complex; otherwise not.
+sections must happen, and name the repository in each section heading. `design.md` states whether the release
+goes to the preview hostname first (workspace `CLAUDE.md` "Preview before production"), and why, so the owner
+approves that with the plan. The preview is the only point where the owner looks at the result before it ships;
+nothing waits for the owner after the release.
 
 A step only the owner can do is written as a task that says so. A task that has to wait for days (watching
 logs for a week) is not a task: file it as an issue.
@@ -91,18 +88,21 @@ logs for a week) is not a task: file it as an issue.
    - `gemini-review` in the background;
    - build the page that explains the plan with the `plannotator-effective-html:html` skill, in Japanese,
      with large diagrams and little text: what changes for whom, the order of work by repository, what the
-     owner has to do by hand, the preview and approval decisions. **Show it to the owner as soon as it is
-     built**, so they read while the reviews run. Say which reviews are still running, and that OK merges the
-     plan and starts the implementation sessions once those are answered.
+     owner has to do by hand, the preview decision. **Show it to the owner as soon as it is
+     built**, so they read while the reviews run. Say which reviews are still running, and that the plan merges and
+     the implementation sessions start once those are answered: on the owner's OK, or, when the owner already
+     gave it (step 4), without one.
 3. Fix the findings. When a fix changes what the page says, update the page, mark what changed and show it
    again.
-4. Ask for OK unless the owner already gave it. An early OK holds unless a finding then changes what the
-   owner agreed to; ask again only about that. Whenever the OK came, merge only after CI is green and every
+4. Ask for OK unless the owner already gave it. An OK to the approach in `/openspec-explore`, or earlier in the
+   discussion, is that OK: compare the written plan with what the owner agreed to, and ask only about what
+   differs or was not discussed (a finding of the reviews can change it too). When nothing differs, tell the
+   owner that the plan follows what they approved, and go on. Whenever the OK came, merge only after CI is green and every
    finding of the reviews is fixed or answered.
 
-Do not merge or start anything before the owner answers.
+Do not merge or start anything before the owner answers a question you asked here.
 
-## 3. Start the sessions (parent, on the owner's OK)
+## 3. Start the sessions (parent, with the owner's OK)
 
 1. Merge the plan PR with a merge commit, then `git -C "<store>" fetch origin && git -C "<store>" merge --ff-only origin/main`.
 2. For each code repository a task changes, create its worktree:
@@ -186,10 +186,10 @@ cd "<W>" && openspec instructions archive --change <change> --json
 
 1. **`lifecycle.before`**: every PR released and checked in production, `/openspec-verify-change <change>` with
    every valid finding fixed (run it in a subagent: you wrote the plan, so a reader that did not checks the
-   implementation), the owner's approval when `design.md` asks for it, `origin/main` merged. Send a
+   implementation), the delta specs checked against the living specs, `origin/main` merged. Send a
    verify finding in a code repository to that repository's session, and answer an invalid one with the
-   evidence. To ask for the approval, build a page (same skill and style as the plan page) that shows what
-   shipped, with screenshots for UI changes.
+   evidence. Then archive without asking the owner, also when the `design.md` of an older change asks for an
+   approval before archive.
 2. **Archive:**
 
    ```bash

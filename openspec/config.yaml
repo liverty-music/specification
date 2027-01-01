@@ -72,12 +72,12 @@ lifecycle:
         Every task is checked, but the change is not finished until it is archived. Commit and push the change's specification worktree.
         If this session does not close the change out, tell the change's parent session that the tasks are done and what was released, and end the turn. Otherwise go on with the close-out (change-workflow skill, section 5).
     check-ready-to-archive:
-      title: Check that the change is released, verified and approved
+      title: Check that the change is released and verified
       instructions: |
-        The specification README, "Lifecycle of a change", step 5, defines each condition. Do what is missing; stop only for the owner's approval.
+        The specification README, "Lifecycle of a change", step 5, defines each condition. Do what is missing, and go on to the archive without asking the owner.
         1. Every pull request of the change is merged, and each one that changes what production runs is in a release that was checked in production. Cite them.
         2. The openspec-verify-change skill ran on the change and every valid finding is fixed.
-        3. The owner approved the change, when design.md asks for an approval and the owner has not given it on the preview hostname.
+        3. The delta specs fit the living specs: the Purpose and the diagrams of each touched spec describe the behavior after the change, no other living spec still states what the change replaced, and every condition a requirement names has a scenario.
         Then merge origin/main into the change's branch in its specification worktree: `git fetch origin && git merge origin/main`.
     land-archive:
       title: Merge the archive and clean up
