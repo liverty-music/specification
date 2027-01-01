@@ -7,4 +7,4 @@
 
 ## 2. frontend: release and production check
 
-- [ ] 2.1 Release fan-web. Verify that production serves the released version, and, in a browser as a guest with a followed artist, that picking a past date still shows the concerts from that date. A guest cannot reproduce the failure, because the guest's list is not read again for another date, so 1.4 is the check of the failure
+- [x] 2.1 Release fan-web. Verify that production serves the released version, and, in a browser as a guest with a followed artist, that picking a past date still shows the concerts from that date. A guest cannot reproduce the failure, because the guest's list is not read again for another date, so 1.4 is the check of the failure
