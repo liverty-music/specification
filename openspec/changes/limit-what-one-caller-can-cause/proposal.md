@@ -24,12 +24,15 @@ Nobody has to change how they use the app. The limits are meant to stay above or
 
 - `components/entity/limited-action`: an action that costs something, and how many of them fit in a time
 - `components/entity/limited-action/record`: counts an action, or refuses it
+- `components/entity/concert-search/list-by-artists`: the searches of many artists in one read
 - `components/infrastructure/fan/api/server/request-size`: the largest request and the longest text the fan API reads
 
 ### Modified Capabilities
 
 - `components/usecase/email-verification/create`: limits per address and per day
 - `components/usecase/concert/search-new-concerts` (also Purpose): at most 40 artists in a daily run, the longest overdue first, and at most 600 searches in 30 days started by fans' actions
+- `components/entity/concert-search`: the time since when a search is due
+- `components/entity/follow/list-all`: also returns the time of the oldest follow of each artist
 - `components/usecase/concert/search-new-concerts-on-first-follow`, `components/usecase/ticket-sale/discover-on-tracking`: what happens when those 600 are used up
 - `components/usecase/ticket-sale/discover-for-artist` (also Purpose): at most 10 artists searched in a daily run
 - `components/usecase/artist/search`, `components/usecase/artist/list-similar`: at most 1,500 new artists in 60 minutes

@@ -51,7 +51,7 @@ When a fan's follow runs SearchNewConcerts, it SHALL record a SearchStartedByFan
 
 ### Requirement: A daily run starts at most 40 searches, the longest overdue first
 
-The daily run SHALL take the followed Artists by the time since when a search is due, the earliest first: for an Artist searched before, the time from which its ConcertSearch no longer makes SearchNewConcerts skip it; for one never searched, the time its first present follower followed it. It SHALL end once it has started 40 searches; an Artist that is skipped does not count. The number is a default, configurable per environment.
+The daily run SHALL take the followed Artists by the time since when a search is due, the earliest first: for an Artist searched before, the time its ConcertSearch is due since; for one never searched, the create time of its oldest present Follow (Follow.ListAll). It SHALL end once it has started 40 searches; an Artist that is skipped does not count. The number is a default, configurable per environment.
 
 #### Scenario: More Artists due than fit
 
