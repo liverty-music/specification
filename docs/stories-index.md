@@ -5,7 +5,7 @@ story; read the story itself in its spec.
 
 **The spec is the source.** Each story lives in
 `openspec/specs/stories/<story>/spec.md`: its Purpose (condensed to one line
-below), an `eventmodeling` diagram of the flow (31 of the 37 have one), and
+below), an `eventmodeling` diagram of the flow (33 of the 40 have one), and
 its requirements and scenarios. The tests cite those scenarios with
 `@spec stories/<story> "<scenario>"`; the last column lists the files that do.
 
@@ -21,7 +21,8 @@ To see a fan story's screens in order, run the frontend's
 
 Keep this index in step: a change that adds, renames or removes a story
 updates its row. The Tests column was read from the `main` branches of
-`frontend` and `backend` on 2026-11-21.
+`frontend` and `backend` on 2026-11-21; the rows added or changed since,
+on 2026-12-31.
 
 ## Fans: getting started
 
@@ -32,7 +33,8 @@ updates its row. The Tests column was read from the `main` branches of
 | [set-home-area](../openspec/specs/stories/set-home-area/spec.md) | A person sets the home area that decides the HOME lane, in onboarding and in Settings. | — none cites it yet |
 | [sign-up-or-sign-in](../openspec/specs/stories/sign-up-or-sign-in/spec.md) | A person signs up or signs in with a passkey from a control they chose. | [frontend: `sign-up-or-sign-in.spec.ts`](https://github.com/liverty-music/frontend/blob/main/e2e/functional/sign-up-or-sign-in.spec.ts)<br>[frontend: `ticket-notify-sign-up.spec.ts`](https://github.com/liverty-music/frontend/blob/main/e2e/functional/ticket-notify-sign-up.spec.ts) |
 | [merge-guest-data-on-signup](../openspec/specs/stories/merge-guest-data-on-signup/spec.md) | What a guest collected (follows, hype, home area) moves into the new account. | [frontend: `merge-guest-data-on-signup.spec.ts`](https://github.com/liverty-music/frontend/blob/main/e2e/functional/merge-guest-data-on-signup.spec.ts) |
-| [verify-email-address](../openspec/specs/stories/verify-email-address/spec.md) | A new fan verifies their email address from the verification email. | — none cites it yet |
+| [verify-email-address](../openspec/specs/stories/verify-email-address/spec.md) | A fan confirms their email address with a code, while signing up or later in Settings. | [frontend: `verify-email-address.spec.ts`](https://github.com/liverty-music/frontend/blob/main/e2e/functional/verify-email-address.spec.ts)<br>[backend: `email_verification_story_integration_test.go`](https://github.com/liverty-music/backend/blob/main/internal/infrastructure/database/rdb/email_verification_story_integration_test.go) |
+| [change-email-address](../openspec/specs/stories/change-email-address/spec.md) | A fan moves their account to another email address, and the old address is told. | [frontend: `change-email-address.spec.ts`](https://github.com/liverty-music/frontend/blob/main/e2e/functional/change-email-address.spec.ts) |
 | [restore-session-on-cold-start](../openspec/specs/stories/restore-session-on-cold-start/spec.md) | A signed-in fan stays signed in when the app starts again. | [frontend: `restore-session-on-cold-start.spec.ts`](https://github.com/liverty-music/frontend/blob/main/e2e/functional/restore-session-on-cold-start.spec.ts) |
 
 ## Fans: artists and concerts
@@ -41,9 +43,11 @@ updates its row. The Tests column was read from the `main` branches of
 |---|---|---|
 | [discover-artists](../openspec/specs/stories/discover-artists/spec.md) | A fan finds artists by name, popular charts or similar artists. | [backend: `discover_artists_story_test.go`](https://github.com/liverty-music/backend/blob/main/internal/infrastructure/database/rdb/discover_artists_story_test.go) |
 | [follow-an-artist](../openspec/specs/stories/follow-an-artist/spec.md) | A fan follows an artist; a first concert search starts if none ran before. | — none cites it yet |
+| [choose-a-follow-plan](../openspec/specs/stories/choose-a-follow-plan/spec.md) | A fan who wants to follow more artists pays for a bigger plan, and can go back to a smaller one. | [frontend: `follow-store.spec.ts`](https://github.com/liverty-music/frontend/blob/main/src/services/follow-store.spec.ts)<br>[frontend: `concert-route.spec.ts`](https://github.com/liverty-music/frontend/blob/main/test/routes/concert-route.spec.ts)<br>[frontend: `discovery-route.spec.ts`](https://github.com/liverty-music/frontend/blob/main/test/routes/discovery-route.spec.ts)<br>[frontend: `concert-sheet-follow.fixture.spec.ts`](https://github.com/liverty-music/frontend/blob/main/test/components/concert-sheet/concert-sheet-follow.fixture.spec.ts)<br>[backend: `follow_plan_story_integration_test.go`](https://github.com/liverty-music/backend/blob/main/internal/infrastructure/payment/follow_plan_story_integration_test.go) |
 | [set-hype-for-an-artist](../openspec/specs/stories/set-hype-for-an-artist/spec.md) | A fan chooses how far they will travel for an artist (hype level). | [frontend: `infer-hype-and-journey.spec.ts`](https://github.com/liverty-music/frontend/blob/main/e2e/functional/infer-hype-and-journey.spec.ts) |
 | [find-concerts-nearby](../openspec/specs/stories/find-concerts-nearby/spec.md) | A signed-in fan finds concerts near their area in a period and follows from one. | [frontend: `find-concerts-nearby.spec.ts`](https://github.com/liverty-music/frontend/blob/main/e2e/functional/find-concerts-nearby.spec.ts) |
 | [open-a-shared-event-link](../openspec/specs/stories/open-a-shared-event-link/spec.md) | A fan opens a shared event link and lands on the event's public page. | [frontend: `open-a-shared-event-link.authenticated.spec.ts`](https://github.com/liverty-music/frontend/blob/main/e2e/prod/open-a-shared-event-link.authenticated.spec.ts)<br>[frontend: `open-a-shared-event-link.guest.spec.ts`](https://github.com/liverty-music/frontend/blob/main/e2e/prod/open-a-shared-event-link.guest.spec.ts) |
+| [recommend-liverty-music-to-a-friend](../openspec/specs/stories/recommend-liverty-music-to-a-friend/spec.md) | A fan shares the app, images or a Concert page, without being identified. | [frontend: `recommend-liverty-music-to-a-friend.guest.spec.ts`](https://github.com/liverty-music/frontend/blob/main/e2e/prod/recommend-liverty-music-to-a-friend.guest.spec.ts)<br>[frontend: `recommend-tier-list.spec.ts`](https://github.com/liverty-music/frontend/blob/main/e2e/functional/recommend-tier-list.spec.ts) |
 
 ## Fans: notifications
 

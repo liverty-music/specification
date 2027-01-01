@@ -1,0 +1,180 @@
+diff --git i/openspec/specs/components/entity/user/spec.md w/openspec/specs/components/entity/user/spec.md
+index 7358173..6cde8c0 100644
+--- i/openspec/specs/components/entity/user/spec.md
++++ w/openspec/specs/components/entity/user/spec.md
+@@ -11,6 +11,7 @@ User
+ | id | the user's platform identifier | required; assigned when the User is created and never changes |
+ | provider user ID | the identity provider's ID for the User | required; non-empty; no two Users share it |
+ | email | primary contact and account address | required; an email address of at most 165 characters; no two Users share it, letter case ignored |
++| email verified | whether the User confirmed the email with a code sent to it | required; true or false; set from the sign-up when the User is created, true after EmailVerification.Confirm |
+ | name | display name taken from the identity provider | required; may be empty text |
+ | preferred language | display language for the UI and notifications | required; exactly two lowercase letters (ISO 639-1, e.g. `ja`, `en`); given when the User is created |
+ | time zone | the time zone in which the User's notifications show times | optional; an IANA time zone name (e.g. `Asia/Tokyo`); absent or unknown means Asia/Tokyo |
+@@ -33,10 +34,12 @@ Events announced about it:
+ |-------|--------------|---------|
+ | User.Created | User.Create | the User's id, provider user ID and email address |
+ | User.SignedIn | User.RecordLogin | the User with its new last login time |
++| User.EmailChanged | EmailVerification.Confirm | the User's id, the previous email and whether that one was verified |
+
+ ```mermaid
+ erDiagram
+   User ||--o| Home : "lives in"
++  User ||--o| EmailVerification : "confirms an address with"
+   User ||--o{ Follow : "follows artists through"
+   User ||--o{ TicketJourney : "tracks events through"
+   User ||--o{ PushSubscription : "receives push on"
+diff --git i/openspec/specs/components/usecase/checkout/authorize-card/spec.md w/openspec/specs/components/usecase/checkout/authorize-card/spec.md
+index 28652cd..5320a62 100644
+--- i/openspec/specs/components/usecase/checkout/authorize-card/spec.md
++++ w/openspec/specs/components/usecase/checkout/authorize-card/spec.md
+@@ -20,6 +20,10 @@ end
+ break name or phone number missing or invalid
+   Note over UC: fail with InvalidArgument
+ end
++UC->>User: Get
++break email not verified
++  Note over UC: FailedPrecondition
++end
+ UC->>User: UpdatePersonalDetails
+ alt Checkout has no card authorization
+   UC->>CardAuthorization: Create "the Checkout's amount"
+diff --git i/openspec/specs/components/usecase/follow-plan/subscribe/spec.md w/openspec/specs/components/usecase/follow-plan/subscribe/spec.md
+index 31d9b16..8b8b9bb 100644
+--- i/openspec/specs/components/usecase/follow-plan/subscribe/spec.md
++++ w/openspec/specs/components/usecase/follow-plan/subscribe/spec.md
+@@ -9,6 +9,10 @@ autonumber
+ participant UC as FollowPlanUseCase.Subscribe
+ participant FollowPlan
+ participant User
++UC->>User: Get
++break email not verified
++  Note over UC: FailedPrecondition
++end
+ rect rgba(128, 128, 128, 0.15)
+   Note over UC: one change of the fan's FollowPlan at a time
+   UC->>FollowPlan: GetByUserID
+@@ -20,8 +24,11 @@ rect rgba(128, 128, 128, 0.15)
+     UC->>FollowPlan: Upsert
+   end
+ end
+-UC->>User: Get
+-UC->>FollowPlan: SetCustomerEmail
++rect rgba(128, 128, 128, 0.15)
++  Note over UC: not overlapping with UserUseCase.ApplyEmailChange
++  UC->>User: Get
++  UC->>FollowPlan: SetCustomerEmail
++end
+ Note over UC: return the payment secret
+ ```
+
+diff --git i/openspec/specs/components/usecase/lottery-entry/authorize-card/spec.md w/openspec/specs/components/usecase/lottery-entry/authorize-card/spec.md
+index cec09ec..3c76bc3 100644
+--- i/openspec/specs/components/usecase/lottery-entry/authorize-card/spec.md
++++ w/openspec/specs/components/usecase/lottery-entry/authorize-card/spec.md
+@@ -44,6 +44,10 @@ UC->>LotteryEntry: ListByTicketSaleAndUser
+ break already entered for the event
+   Note over UC: FailedPrecondition
+ end
++UC->>User: Get
++break email not verified
++  Note over UC: FailedPrecondition
++end
+ UC->>User: UpdatePersonalDetails
+ UC->>CardAuthorization: Create "stock, count and code"
+ Note over UC: returns the id and secret, stores no Order and no LotteryEntry
+diff --git i/openspec/specs/components/usecase/resale-entry/authorize-card/spec.md w/openspec/specs/components/usecase/resale-entry/authorize-card/spec.md
+index 9c37f79..090d582 100644
+--- i/openspec/specs/components/usecase/resale-entry/authorize-card/spec.md
++++ w/openspec/specs/components/usecase/resale-entry/authorize-card/spec.md
+@@ -3,6 +3,39 @@
+ ## Purpose
+ ResaleEntryUseCase.AuthorizeCard opens the card authorization a fan's official resale (公式リセール) application is paid with, for a ticket count of one sold-out TicketStock.
+
++```mermaid
++sequenceDiagram
++autonumber
++participant UC as ResaleEntryUseCase.AuthorizeCard
++participant TicketStock
++participant Event
++participant Order
++participant User
++participant CardAuthorization
++UC->>TicketStock: Get
++break ticket count or identity details invalid
++  Note over UC: InvalidArgument, or FailedPrecondition above the per-account limit
++end
++UC->>Event: IsEventPublished
++break resale not open, or event not published
++  Note over UC: FailedPrecondition
++end
++UC->>Order: GetHeldForEvent
++break the application does not fit the event
++  Note over UC: FailedPrecondition
++end
++break verification required and no Active IdentityVerification
++  Note over UC: FailedPrecondition
++end
++UC->>User: Get
++break email not verified
++  Note over UC: FailedPrecondition
++end
++UC->>User: UpdatePersonalDetails
++UC->>CardAuthorization: Create
++Note over UC: return the CardAuthorization
++```
++
+ ## Requirements
+
+ ### Requirement: Card authorized for an application while resale is open
+diff --git i/openspec/specs/stories/sign-up-or-sign-in/spec.md w/openspec/specs/stories/sign-up-or-sign-in/spec.md
+index d7ccf38..ad19acd 100644
+--- i/openspec/specs/stories/sign-up-or-sign-in/spec.md
++++ w/openspec/specs/stories/sign-up-or-sign-in/spec.md
+@@ -7,9 +7,10 @@ Defines user authentication behavior: sign up / sign in, session restoration on
+ ```mermaid
+ eventmodeling
+ tf 01 ui Fan_HostedLogin
+-tf 02 rmo UserUseCase_Get
+-tf 03 cmd UserUseCase_Create
+-tf 04 evt User_Created
++tf 02 ui Fan_CodeScreen
++tf 03 rmo UserUseCase_Get
++tf 04 cmd UserUseCase_Create
++tf 05 evt User_Created
+ ```
+
+ ## Requirements
+diff --git i/openspec/specs/stories/verify-email-address/spec.md w/openspec/specs/stories/verify-email-address/spec.md
+index cbd260b..4d418e6 100644
+--- i/openspec/specs/stories/verify-email-address/spec.md
++++ w/openspec/specs/stories/verify-email-address/spec.md
+@@ -1,20 +1,19 @@
+ # stories/verify-email-address Specification
+
+ ## Purpose
+-A fan who signs up verifies their email address from the verification email, in their own language, and comes back to the app, so the address can later receive a passkey recovery link.
++A fan has a verified email address from the moment they sign up, by typing the code emailed to it before registering a passkey. A fan who signed up before the code was part of the sign-up verifies it from Settings. Payments and passkey recovery links go only to a verified address.
+
+ ```mermaid
+ eventmodeling
+ tf 01 ui Fan_HostedLogin
+-tf 02 cmd UserUseCase_Create
+-tf 03 evt User_Created
+-tf 04 ui Fan_VerifyEmail
+-tf 05 cmd UserUseCase_VerifyEmail
+-rf 06 ui Fan_Settings
+-tf 07 cmd UserUseCase_ResendEmailVerification
+-tf 08 cmd UserUseCase_ReissueEmailVerification
+-rf 09 ui Fan_VerifyEmail ->> 08
+-tf 10 cmd UserUseCase_VerifyEmail
++tf 02 ui Fan_CodeScreen
++tf 03 cmd UserUseCase_Create
++tf 04 evt User_Created
++rf 05 ui Fan_Settings
++tf 06 cmd EmailVerificationUseCase_Create
++tf 07 cmd EmailVerificationUseCase_Send
++rf 08 ui Fan_EmailVerificationSheet ->> 07
++tf 09 cmd EmailVerificationUseCase_Confirm
+ ```
+
+ ## Requirements

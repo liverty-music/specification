@@ -248,7 +248,6 @@ The system SHALL maintain a single registry table in this spec listing every Lay
   - `Screen title — Resale Entry` — JA: `Resale Entry` / EN: `Resale Entry` (key `nav.newResaleEntry`)
   - `Screen title — Resale Entries` — JA: `Resale Entries` / EN: `Resale Entries` (key `nav.resaleEntries`)
   - `Screen title — Can't Sign In` — JA: `Can't Sign In` / EN: `Can't Sign In` (key `nav.signInHelp`)
-  - `Screen title — Verify Email` — JA: `Verify Email` / EN: `Verify Email` (key `nav.verifyEmail`)
   - `Screen title — Welcome` — JA: `Welcome` / EN: `Welcome` (key `nav.welcome`)
   - `Screen title — Privacy & Analytics` — JA: `Privacy & Analytics` / EN: `Privacy & Analytics` (key `nav.consent`)
   - `Screen title — Terms of Service` — JA: `Terms of Service` / EN: `Terms of Service` (key `nav.legalTerms`)
