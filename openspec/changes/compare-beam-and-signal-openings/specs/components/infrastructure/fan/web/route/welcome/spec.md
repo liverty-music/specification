@@ -152,6 +152,18 @@ The opening and Screen 1 SHALL stay in place while one changes into the other as
 - **WHEN** the device asks for reduced motion and the visitor scrolls to Screen 1
 - **THEN** the opening fades into Screen 1, and nothing grows, shrinks or moves
 
+### Requirement: Only the screen in view can be reached
+
+Of the opening, Screen 1 and Screen 2, only the one in view SHALL be reachable by keyboard and by assistive technology. When the keyboard focus is in the screen the visitor leaves, it SHALL go on to the screen that comes into view.
+
+#### Scenario: One screen at a time
+- **WHEN** Screen 1 is in view
+- **THEN** the controls of Screen 1 can be reached, and those of the opening and of the demo cannot
+
+#### Scenario: The keyboard goes along
+- **WHEN** the visitor activates the scroll control with Enter, Screen 1 comes into view and they press Tab
+- **THEN** the focus is on the first control of Screen 1
+
 ### Requirement: Screen 1 can be read on a low screen
 
 When the content of Screen 1 is taller than the viewport, the visitor SHALL be able to scroll to all of it before the page moves on to the demo.

@@ -151,6 +151,11 @@ Until now Screen 1 slid over a fixed picture that dimmed. Now the opening and Sc
 - **Everything else fades:** the other four films, a still picture and the name as text. This is the default, and the two others replace it.
 - **No code runs per scroll step.** `setScrolled` of the player and its shader value go; CSS is the only home of the changes.
 - **Screens that are not in view are `inert`**, because all three are in the viewport for the browser. What counts as seen follows the snap points: `welcome.hero.viewed`, the start of the demo, and the rest of the film and its sound once Screen 1 has taken the opening's place.
+- **The focus goes along.** An `inert` screen loses the focus, and the next Tab would start at the top of the page. Where the focus was in the screen left behind, it moves to the screen that comes.
+- **A control glides the page in 1.3 seconds** (`src/lib/dom/glide.ts`): the scroll control and the button that leads to the demo. The browser's own smooth scroll took about half a second in Chromium, too short to see one screen change into the other. A wheel or a finger takes over at once, and under reduced motion the page jumps.
+- **Screen 1 comes before the opening in the document**, so that the opening paints over it without a `z-index`, which frontend's stylesheets do not use. Assistive technology meets only the screen in view, so it still reads the opening first.
+- **The demo's content comes ahead of its section.** With the section alone, the screen was empty between the moment Screen 1 had gone and the moment the notification came in.
+- **The page shows no scrollbar.** Holding the page would take the bar away and change the width of the picture at the tap.
 - **A low screen:** Screen 1 scrolls inside its layer when its content is taller than the viewport, so its buttons stay within reach.
 
 No fallback for browsers without `animation-timeline`: no supported one lacks it. Alternative: the View Transitions API. It plays a change once at its own pace; here the visitor's finger sets the pace and can turn back.
