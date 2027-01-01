@@ -2,7 +2,7 @@
 
 ## Purpose
 
-A Series groups the Events of one engagement — a tour, a single-venue run, or a festival — and owns what they share: title, type and source page. A Series authored by an Organizer (first-party) also carries a description, a cover image and a visibility; a Series found by discovery has none of these. A first-party Series stores no publish state of its own: its publish state is derived from its Events (PUBLISHED when one is PUBLISHED, else CANCELLED when one is CANCELLED, else DRAFT), and each Event is published or cancelled on its own.
+A Series groups the Events of one engagement — a tour, a single-venue run, or a festival — and owns what they share: title, type and source page. The Events of a first-party Series are those that belong to it and those whose EventDraft belongs to it. A Series authored by an Organizer (first-party) also carries a description, a cover image and a visibility; a Series found by discovery has none of these. A first-party Series stores no publish state of its own: its publish state is derived from its Events (PUBLISHED when one is PUBLISHED, else CANCELLED when one is CANCELLED, else DRAFT), and each Event is published or cancelled on its own.
 
 | attribute | meaning | constraint |
 |-----------|---------|------------|
@@ -19,6 +19,7 @@ A Series groups the Events of one engagement — a tour, a single-venue run, or 
 ```mermaid
 erDiagram
   Series ||--o{ Event : "groups"
+  Series ||--o{ EventDraft : "will publish"
   Organizer |o--o{ Series : "authors"
   Series |o--o| SeriesImage : "has cover"
   Series ||--o{ ConcertCandidate : "holds pending"
@@ -41,11 +42,15 @@ A Series' type SHALL be TOUR (events at several venues by the same performers un
 
 ### Requirement: Every event belongs to one series
 
-Every Event SHALL belong to exactly one Series, and a Series' title and source page SHALL be shared by all its Events.
+An Event in the catalog SHALL belong to exactly one Series, and an EventDraft to exactly one first-party Series, which may be another than the Event's own until it is published. The Events of a first-party Series are the Events that belong to it and the Events whose EventDraft belongs to it. A Series' title and source page SHALL be shared by all its Events.
 
 #### Scenario: Tour with three stops
 - **WHEN** a tour has three stops on different dates and venues
 - **THEN** one Series holds the title and source page, and each stop is an Event of that Series
+
+#### Scenario: Discovered event being prepared
+- **WHEN** an Event of the discovered Series D has an EventDraft of the Organizer's Series S
+- **THEN** fans see it under D's title, and S's Organizer sees it among the Events of S
 
 ### Requirement: Share token only on an unlisted series
 
@@ -154,7 +159,7 @@ When the removal of Events leaves a Series with no Event, the Series SHALL be re
 
 ### Requirement: Same tour title
 
-Two Series titles SHALL be the same tour title when they are equal once full-width and half-width forms are folded to one form (a half-width katakana with a voicing mark becoming the one voiced katakana), the case of Latin-script letters is ignored, and every character that is neither a letter nor a number (spaces, punctuation, quotation marks, symbols) is removed. Numbers of every form, such as Roman or circled numerals, SHALL be kept as they are. No other rule, such as a year, a numeral or a word that differs, SHALL make two titles the same.
+Two Series titles SHALL be the same tour title when they are equal once full-width and half-width forms are folded to one form (a half-width katakana and its voicing mark become one katakana), CJK radicals are replaced by their ideographs (see Venue, "CJK radicals in a listed venue name"), the case of Latin-script letters is ignored, and every character that is neither a letter nor a number is removed. Numbers of every form SHALL be kept as they are. No other rule SHALL make two titles the same.
 
 #### Scenario: Quotation marks and case differ
 
@@ -195,3 +200,8 @@ Two Series titles SHALL be the same tour title when they are equal once full-wid
 
 - **WHEN** one title is "ARENA TOUR 2026" and the other is "ARENA TOUR 2027"
 - **THEN** they are not the same tour title
+
+#### Scenario: CJK radical in one title
+
+- **WHEN** one title is "⾳楽の⽉" with the radicals U+2FB3 and U+2F49 and the other is "音楽の月" with the ideographs
+- **THEN** they are the same tour title

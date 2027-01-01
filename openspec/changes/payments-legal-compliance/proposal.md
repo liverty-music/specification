@@ -22,7 +22,7 @@ Paid ticketing (roadmap ⑤ `ticket-purchase-and-issuance`) is implemented and v
 
 ### Modified Capabilities
 
-- `components/infrastructure/fan/web/global/legal-document`: Cross-border data-transfer disclosure and retention; the Terms of Service state the ticket purchase terms
+- `components/infrastructure/fan/web/global/legal-document`: the Terms of Service state the ticket purchase terms
 
 Already specified and shipped elsewhere (reviewed by counsel under §2.4, no delta here): 総額表示 and the 特商法 final confirmation of a first-come purchase are `components/infrastructure/fan/web/route/checkout` ("Choose the count and hold the tickets", "特商法 final confirmation") and `components/usecase/notification/send-order-confirmation`, shipped by `first-come-ticket-sales` (archived 2026-10-11). The lottery entry screen is not used for the pilot (liverty-music/specification#1074) and is left to the change that brings the lottery to real money.
 

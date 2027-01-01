@@ -27,8 +27,12 @@ message DeletionBlocker {
     KIND_PENDING_LOTTERY_ENTRY = 3;
 
     // A payment in progress: a Checkout Committed, or Held before its hold
-    // expiry, or a LotteryEntry in state Won whose Order is not Paid yet.
+    // expiry, or a LotteryEntry or ResaleEntry in state Won whose Order is
+    // still Pending.
     KIND_PAYMENT_IN_PROGRESS = 4;
+
+    // A ResaleEntry in state Entered, awaiting its draw.
+    KIND_PENDING_RESALE_ENTRY = 5;
   }
 
   // What is still in progress.

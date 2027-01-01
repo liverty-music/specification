@@ -1,31 +1,33 @@
 # components/infrastructure/backend/process/durable-workflows Specification
 
 ## Purpose
-How a backend workflow, a business process written as ordered steps, survives a stopped process, which process runs it and when that process is ready, how its failures are retried and reported, how the events it announces keep one id, and how long its records are kept.
+How a backend workflow, a business process written as ordered steps, survives a stopped process, which process runs it and when that process is ready, how its failures are retried and reported, how long its records are kept, and how little waiting for work costs the database.
 
 ## Requirements
 
 ### Requirement: A started workflow resumes after a stop
 
-A workflow that was started SHALL run to its end even when the process running it stops. When that process starts again, the workflow SHALL continue with the step after its last completed one; a completed step SHALL NOT run again, and its recorded result SHALL be used instead. Starting a workflow again with the id of one that exists SHALL NOT start a second run: the caller SHALL get the existing run and its result.
-
-A workflow worker that is stopping SHALL start no further step and SHALL record each running step that ends within 20 seconds, so that step does not run again and its effect, such as an email, is not repeated. A step still running after that, or running when the process is killed without a stop, runs again.
+A workflow that was started SHALL run to its end even when the process running it stops. When that process starts again, the workflow SHALL continue with the step after its last completed one; a completed step SHALL NOT run again, and its recorded result SHALL be used instead. Starting a workflow again with the id of one that exists SHALL NOT start a second run: the caller SHALL get the existing run, and its result where the caller may read results.
 
 #### Scenario: Worker stops between two steps
 - **WHEN** the workflow worker stops after the first of two steps of a workflow completed and starts again
 - **THEN** the workflow runs only its second step and ends
 
+#### Scenario: Same workflow started twice
+- **WHEN** two instances of the fan API start a workflow with the same id at the same time
+- **THEN** it runs once and both get its result
+
+### Requirement: A stopping worker records running steps that end within 20 seconds
+
+A workflow worker that is stopping SHALL start no further step and SHALL record each running step that ends within 20 seconds, so that step does not run again and its effect, such as an email, is not repeated. A step still running after that, or running when the process is killed without a stop, runs again.
+
 #### Scenario: Worker stops while a step runs
 - **WHEN** the workflow worker is told to stop while a step that sends a message runs, and the step ends within 20 seconds
 - **THEN** its result is recorded, no further step starts, and the next worker continues with the following step without sending the message again
 
-#### Scenario: Same workflow started twice
-- **WHEN** two API servers start a workflow with the same id at the same time
-- **THEN** it runs once and both get its result
-
 ### Requirement: Only the workflow worker runs workflows
 
-The workflow worker SHALL be the only backend process that runs workflows, their queues and their schedules, and at most one workflow worker SHALL run at a time, also while it is redeployed. API servers, event consumers and jobs SHALL only start workflows, send them signals and wait for their results.
+The workflow worker SHALL be the only backend process that runs workflows, their queues and their schedules, and at most one workflow worker SHALL run at a time, also while it is redeployed. API servers and jobs SHALL only start workflows; only the fan API and the admin console API also wait for their results.
 
 #### Scenario: Worker redeployed
 - **WHEN** the workflow worker is redeployed while a workflow is waiting between two steps
@@ -45,7 +47,7 @@ The workflow worker SHALL report ready only after it has connected to the databa
 
 ### Requirement: Transient failures are retried; a workflow that cannot finish is reported
 
-A step that fails with Unavailable or DeadlineExceeded SHALL be tried again, first after 1 second and then at doubling intervals of at most 1 hour, until it succeeds or the workflow's deadline passes; a send of an email SHALL first wait 1 minute. A business outcome, such as a card that can no longer be charged, SHALL be a result of the workflow, not a failure. A workflow SHALL be reported for an admin within 5 minutes, and SHALL stay reported until an admin resumes or deletes it, when it ends with any other error, when its process stopped during it more than 100 times, or when it passes its deadline.
+A step that fails with Unavailable or DeadlineExceeded SHALL be tried again, first after 1 second and then at doubling intervals of at most 1 hour, until it succeeds or the workflow's deadline passes; a send of an email SHALL first wait 1 minute. A workflow SHALL be reported for an admin within 5 minutes, and SHALL stay reported until an admin resumes or deletes it, when it ends with any other error, when its process stopped during it more than 100 times, or when it passes its deadline.
 
 #### Scenario: Payment provider unavailable for 10 minutes
 - **WHEN** a step fails with Unavailable for 10 minutes and then succeeds
@@ -62,6 +64,14 @@ A step that fails with Unavailable or DeadlineExceeded SHALL be tried again, fir
 #### Scenario: Email provider unavailable
 - **WHEN** a send of an email fails with Unavailable
 - **THEN** the next try starts at least 1 minute later
+
+### Requirement: A business outcome is a result of the workflow, not a failure
+
+A business outcome, such as a card that can no longer be charged, SHALL be a result of the workflow, not a failure.
+
+#### Scenario: Card that can no longer be charged
+- **WHEN** a step of a workflow finds that a card can no longer be charged
+- **THEN** that is a result of the workflow, not a failure
 
 ### Requirement: Workflow records are kept for 30 days
 
@@ -99,11 +109,14 @@ When the database or an external service a step uses is overloaded, limits the r
 - **THEN** the step fails with Internal and the workflow is reported for an admin
 
 ### Requirement: A failure is never recorded as a success
-A step whose action failed SHALL fail; it SHALL NOT end as successful with the failure only logged or returned as a value. A step SHALL have at most one effect outside the product database, apart from reads, and a step that writes the product database SHALL make no such effect. Issuing a verification code or a link that the email of the same step carries, and that is not recorded, is part of that send. A step that writes the product database SHALL be applied exactly once, also when it is run again.
+A step whose action failed SHALL fail; it SHALL NOT end as successful with the failure only logged or returned as a value. The one exception to the first sentence is a paid ticket sale search that a fan's tracking started (TicketSale.DiscoverOnTracking): when it fails for good, its run SHALL end with the failure as its result, because the daily run searches the same series again.
 
 #### Scenario: A send fails for good
 - **WHEN** the email provider refuses a send
 - **THEN** the workflow ends with that failure and is reported for an admin
+
+### Requirement: A step has at most one effect outside the product database
+A step SHALL have at most one effect outside the product database, apart from reads, and a step that writes the product database SHALL make no such effect. Issuing a verification code or a link that the email of the same step carries, and that is not recorded, is part of that send.
 
 #### Scenario: Code carried by the step's email
 - **WHEN** a step issues a verification code and sends the email that carries it
@@ -113,6 +126,9 @@ A step whose action failed SHALL fail; it SHALL NOT end as successful with the f
 - **WHEN** a code or a link has to be kept for a later step
 - **THEN** it is not issued as part of another step's send
 
+### Requirement: A step that writes the product database is applied exactly once
+A step that writes the product database SHALL be applied exactly once, also when it is run again.
+
 #### Scenario: Worker killed after a database write
 - **WHEN** the worker is killed right after a step wrote the database, and starts again
 - **THEN** the write is applied once and the step's result is the one of the first run
@@ -121,12 +137,16 @@ A step whose action failed SHALL fail; it SHALL NOT end as successful with the f
 Every workflow SHALL have a deadline. Taking a run up again SHALL NOT depend on the time it happens: a run taken up after the deadline of something it started SHALL continue with what it recorded.
 
 #### Scenario: A failure that never passes
-- **WHEN** a step of an email workflow still fails with Unavailable 24 hours after the workflow started
+- **WHEN** a step of an email workflow, other than the one for an EmailVerification, still fails with Unavailable 24 hours after the workflow started
 - **THEN** the workflow stops and is reported for an admin
 
 #### Scenario: Replayed after a deadline
 - **WHEN** a workflow that started another workflow with a deadline is taken up again after that deadline
 - **THEN** it continues with its next step
+
+#### Scenario: Email of an EmailVerification
+- **WHEN** a step of the workflow that emails an EmailVerification still fails with Unavailable when the EmailVerification is 1 hour old
+- **THEN** the workflow stops and is reported for an admin
 
 ### Requirement: The record of a failure holds no secret
 What is kept of a failed step SHALL name the failure's code and the external request's id, and SHALL NOT hold a payment client secret, a token, a verification code or a link.
@@ -156,3 +176,29 @@ A step that runs again after its process stopped SHALL NOT store a second Notifi
 #### Scenario: Two requests
 - **WHEN** a fan asks for a passkey registration link twice
 - **THEN** each request sends its own email
+
+### Requirement: Waiting for work costs the database little
+
+The workflow worker SHALL look for new work in a queue more often than about once a second only when a person waits for the workflows of that queue. What the periodic report of what an admin must look at reads SHALL NOT grow with the number of workflows that have ended successfully.
+
+#### Scenario: No announcement waits
+- **WHEN** no announcement waits for its delivery
+- **THEN** the workflow worker reads the queue of the announcements, and the queue of the receivers that start a workflow or write the database, about once a second each
+
+#### Scenario: Report beside 30 days of ended workflows
+- **WHEN** the periodic report looks for deliveries that have not started, beside the records of 30 days of ended workflows
+- **THEN** it reads the workflows that have not ended, and no more of the ended ones than the last that each queue started
+
+### Requirement: The fan API and the workflow worker start only with the key of the codes
+
+Outside local development, neither the fan API nor the workflow worker SHALL start without the secret key the codes of an EmailVerification follow from: the fan API could check no code, and the workflow worker could email none.
+
+#### Scenario: Key missing in the fan API
+
+- **WHEN** the fan API starts in production without that key
+- **THEN** it fails to start and names the missing setting
+
+#### Scenario: Key missing in the workflow worker
+
+- **WHEN** the workflow worker starts in production without that key
+- **THEN** it fails to start and names the missing setting

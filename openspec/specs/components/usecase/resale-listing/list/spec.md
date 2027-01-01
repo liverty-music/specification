@@ -20,3 +20,7 @@ List SHALL take the calling fan and the current time and return the fan's listin
 #### Scenario: Sold and refunded
 - **WHEN** the fan reads a Sold listing whose refund was recorded
 - **THEN** it is returned Sold with its sell time and refund time
+
+#### Scenario: Being sold after the close time
+- **WHEN** the fan reads a listing that the last draw allocated to another fan, who is still being charged
+- **THEN** it is returned Listed

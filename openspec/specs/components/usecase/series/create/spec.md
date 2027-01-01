@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Create lets a member of an Organizer start a new first-party concert — a Series with one or more DRAFT Events and the Artists it represents as performers — that no fan can see and nobody is notified about until its Events are published.
+Create lets a member of an Organizer start a new first-party concert — a Series with one or more DRAFT Events and the Artists it represents as performers — whose prepared details no fan can see and nobody is notified about until its Events are published. A date the member confirms to be a concert discovery has found prepares that Event instead of adding one, and fans go on seeing it as before.
 
 ```mermaid
 sequenceDiagram
@@ -36,7 +36,7 @@ loop each event
     UC->>Venue: Create
   end
 end
-UC->>Series: CreateDraft "one DRAFT Event per event, with the performers"
+UC->>Series: CreateDraft "one DRAFT Event per event, with the performers and the discovered Event it names"
 UC->>Series: GetAuthored
 ```
 
@@ -84,19 +84,11 @@ Create SHALL store the Series, owned by the caller's Organizer, with one DRAFT E
 
 ### Requirement: Each event's venue is a picked place
 
-Every event SHALL give the place id of a place the member picked from the map catalog; an event without one SHALL fail Create with InvalidArgument, storing nothing. For each event, Create SHALL use the Venue holding the place id when one is held (Venue.GetByPlaceID), and SHALL then ignore any venue name, admin area and time zone the event gives. Otherwise the event SHALL give the venue name, admin area and time zone the member saved, and Create SHALL read the place from the map catalog (Venue.GetPlace) and create a Venue (Venue.Create) with the place id, that venue name, admin area and time zone, and the place's coordinates with the time they were read. The place's name, suggested admin area and time zone from the map catalog SHALL NOT be stored unless the member saved them. An event for a new place without a venue name, without an admin area, with an admin area that is not the code of a first-level Area, without a time zone, or with a time zone a Venue in that Area may not have (see Venue, "Time zone of a venue") SHALL fail Create with InvalidArgument, storing nothing. When the catalog cannot be reached it SHALL fail with Unavailable, storing nothing; when the catalog has no such place it SHALL fail with InvalidArgument, storing nothing.
+Every event SHALL give the place id of a place the member picked from the map catalog; an event without one SHALL fail Create with InvalidArgument, storing nothing. For each event, Create SHALL use the Venue holding the place id when one is held (Venue.GetByPlaceID), and SHALL then ignore any venue name, admin area and time zone the event gives.
 
 #### Scenario: Known place id
 - **WHEN** an event gives a place id that a Venue holds
 - **THEN** that Venue is used and the catalog is not read
-
-#### Scenario: New place
-- **WHEN** an event gives the place id of Zepp Haneda, which no Venue holds, with the venue name "Zepp Haneda", the admin area JP-13 and the time zone Asia/Tokyo the member saved
-- **THEN** a Venue named "Zepp Haneda" is created with that place id, its coordinates and their fetch time, JP-13 and Asia/Tokyo
-
-#### Scenario: Member's values differ from the place's
-- **WHEN** the map catalog names the place "Gocheok Sky Dome" and suggests KR-11, and the member saved the name "高尺スカイドーム", the admin area KR-11 and the time zone Asia/Seoul
-- **THEN** the Venue is created named "高尺スカイドーム" in KR-11 with the time zone Asia/Seoul
 
 #### Scenario: Same name in two cities
 - **WHEN** one event picks CLUB QUATTRO in Shibuya and another picks CLUB QUATTRO in Umeda
@@ -106,6 +98,22 @@ Every event SHALL give the place id of a place the member picked from the map ca
 - **WHEN** an event gives a venue name but no place id
 - **THEN** Create fails with InvalidArgument and nothing is stored
 
+### Requirement: A new place becomes a Venue with the member's values
+
+When no Venue holds the place id, the event SHALL give the venue name, admin area and time zone the member saved, and Create SHALL read the place from the map catalog (Venue.GetPlace) and create a Venue (Venue.Create) with the place id, that venue name, admin area and time zone, and the place's coordinates with the time they were read. The place's name, suggested admin area and time zone from the map catalog SHALL NOT be stored unless the member saved them.
+
+#### Scenario: New place
+- **WHEN** an event gives the place id of Zepp Haneda, which no Venue holds, with the venue name "Zepp Haneda", the admin area JP-13 and the time zone Asia/Tokyo the member saved
+- **THEN** a Venue named "Zepp Haneda" is created with that place id, its coordinates and their fetch time, JP-13 and Asia/Tokyo
+
+#### Scenario: Member's values differ from the place's
+- **WHEN** the map catalog names the place "Gocheok Sky Dome" and suggests KR-11, and the member saved the name "高尺スカイドーム", the admin area KR-11 and the time zone Asia/Seoul
+- **THEN** the Venue is created named "高尺スカイドーム" in KR-11 with the time zone Asia/Seoul
+
+### Requirement: An event for a new place needs a name, an area and a time zone
+
+An event for a new place without a venue name, without an admin area, with an admin area that is not the code of a first-level Area, without a time zone, or with a time zone a Venue in that Area may not have (see Venue, "Time zone of a venue") SHALL fail Create with InvalidArgument, storing nothing.
+
 #### Scenario: New place without a saved area or time zone
 - **WHEN** an event gives a place id that no Venue holds and no admin area or no time zone
 - **THEN** Create fails with InvalidArgument and nothing is stored
@@ -113,6 +121,10 @@ Every event SHALL give the place id of a place the member picked from the map ca
 #### Scenario: Time zone of another country
 - **WHEN** an event for a new place gives the admin area JP-13 and the time zone Asia/Seoul
 - **THEN** Create fails with InvalidArgument and nothing is stored
+
+### Requirement: A new place that cannot be read fails Create
+
+When Create reads a new place and the catalog cannot be reached, it SHALL fail with Unavailable, storing nothing; when the catalog has no such place, it SHALL fail with InvalidArgument, storing nothing.
 
 #### Scenario: Catalog down for a new place
 - **WHEN** no Venue holds the given place id and the catalog cannot be reached
@@ -145,3 +157,15 @@ Create SHALL take each event's open and start times as times of day at its Venue
 #### Scenario: Time skipped by daylight saving
 - **WHEN** an event at a Venue in America/New_York on 2027-03-14 starts at 02:30
 - **THEN** Create fails with InvalidArgument and nothing is stored
+
+### Requirement: A date can be a concert fans already see
+
+Create SHALL take, for each event, an optional discovered Event that the member confirmed to be the same concert, and pass it on to Series.CreateDraft. A failure because another Event is in the way SHALL be returned unchanged as FailedPrecondition, storing no Series and no Event.
+
+#### Scenario: Member confirms the discovered concert
+- **WHEN** a member saves an event at Zepp Haneda on 2027-03-01 at 18:00 and names the discovered Event there, which has no start time
+- **THEN** the returned Series has that Event as its DRAFT Event, fans see the same Concert as before, and nobody is notified
+
+#### Scenario: Unanswered discovered concert
+- **WHEN** a member saves the same event without naming the discovered Event
+- **THEN** Create fails with FailedPrecondition and nothing is stored

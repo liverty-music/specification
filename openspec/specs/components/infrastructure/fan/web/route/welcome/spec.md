@@ -2,23 +2,13 @@
 
 ## Purpose
 
-Presents the guest-facing landing page that introduces the product, offers passkey sign-in, lets a visitor switch language, and previews a live interactive timetable demo before redirecting already-authenticated users on to their timetable.
+Presents the guest-facing landing page that opens with the service name on a screen of its own, introduces the product, offers passkey sign-in, lets a visitor switch language, and previews a live interactive timetable demo before redirecting already-authenticated users on to their timetable.
 
 ## Requirements
 
 ### Requirement: Passkey Authentication CTA
 
-The system SHALL provide both a primary `[Get Started]` CTA and a secondary `[Log In]` CTA to unauthenticated users on the landing page. When the timetable preview is available (Screen 2 is rendered), both CTAs SHALL be rendered only within Screen 2 adjacent to the preview, and SHALL NOT appear on the hero screen (Screen 1). When the timetable preview is unavailable and Screen 2 is not rendered, both CTAs SHALL fall back to inline placement within Screen 1 so that unauthenticated users always have a way to start onboarding or sign in. Both CTAs SHALL always be reachable on the page regardless of `onboardingStep` value. Both CTAs SHALL be rendered as `<button>` elements for accessibility.
-
-#### Scenario: With preview data — both CTAs appear on Screen 2 only
-
-- **WHEN** an unauthenticated user visits `/` and the preview data is available
-- **THEN** the system SHALL display a primary `[Get Started]` button on Screen 2
-- **AND** the system SHALL display a secondary `[Log In]` button on Screen 2, below the primary CTA
-- **AND** the primary CTA SHALL use the brand accent color with a filled background
-- **AND** the secondary CTA SHALL use an outline/ghost style with brand color text
-- **AND** both buttons SHALL have a minimum tap target of 48px height
-- **AND** neither `[Get Started]` nor `[Log In]` SHALL be rendered on Screen 1
+The system SHALL provide both a primary `[Get Started]` CTA and a secondary `[Log In]` CTA to unauthenticated users on the landing page. When the timetable preview is unavailable and Screen 2 is not rendered, both CTAs SHALL fall back to inline placement within Screen 1 so that unauthenticated users always have a way to start onboarding or sign in. Both CTAs SHALL always be reachable on the page regardless of `onboardingStep` value, and SHALL be rendered as `<button>` elements for accessibility.
 
 #### Scenario: Without preview data — CTAs fall back to Screen 1
 
@@ -45,9 +35,23 @@ The system SHALL provide both a primary `[Get Started]` CTA and a secondary `[Lo
 - **THEN** the system SHALL NOT display email/password fields or social login buttons (Google, Spotify, etc.)
 - **AND** Passkey SHALL be the sole authentication method
 
+### Requirement: Both CTAs stand beside the timetable preview
+
+When the timetable preview is available (Screen 2 is rendered), the `[Get Started]` and `[Log In]` CTAs SHALL be rendered only within Screen 2 adjacent to the preview, and SHALL NOT appear on the hero screen (Screen 1).
+
+#### Scenario: With preview data — both CTAs appear on Screen 2 only
+
+- **WHEN** an unauthenticated user visits `/` and the preview data is available
+- **THEN** the system SHALL display a primary `[Get Started]` button on Screen 2
+- **AND** the system SHALL display a secondary `[Log In]` button on Screen 2, below the primary CTA
+- **AND** the primary CTA SHALL use the brand accent color with a filled background
+- **AND** the secondary CTA SHALL use an outline/ghost style with brand color text
+- **AND** both buttons SHALL have a minimum tap target of 48px height
+- **AND** neither `[Get Started]` nor `[Log In]` SHALL be rendered on Screen 1
+
 ### Requirement: Hero Screen Scroll Affordance
 
-The landing page Screen 1 SHALL provide a single, clearly labeled affordance that invites the user to reveal the guided demo below, whenever the demo is rendered. This affordance SHALL be the only primary interactive control on Screen 1 (apart from the language switcher) when the demo is present, preserving the "message-first" intent of the hero screen. When the demo is not rendered (no preview data), the scroll-affordance SHALL NOT be displayed, because there is no target to scroll to — the inline CTA fallback takes its place (see `Passkey Authentication CTA`). The affordance label and behavior are unchanged from the prior single-preview-screen design.
+The landing page Screen 1 SHALL provide a single, clearly labeled affordance that invites the user to reveal the guided demo below, whenever the demo is rendered. This affordance SHALL be the only primary interactive control on Screen 1 (apart from the language switcher) when the demo is present, preserving the "message-first" intent of the hero screen. The affordance label and behavior are unchanged from the prior single-preview-screen design.
 
 #### Scenario: Scroll affordance button is rendered when preview is available
 
@@ -70,18 +74,22 @@ The landing page Screen 1 SHALL provide a single, clearly labeled affordance tha
 - **AND** the user activates the scroll-affordance button
 - **THEN** the system SHALL jump directly to the demo without a smooth-scroll animation
 
-#### Scenario: Scroll affordance hidden when preview data is unavailable
-
-- **WHEN** an unauthenticated user visits `/` and preview data is unavailable
-- **THEN** the system SHALL NOT render the scroll-affordance button
-- **AND** the hero Screen 1 SHALL instead render inline `[Get Started]` and `[Log In]` CTAs (see `Passkey Authentication CTA`)
-
 #### Scenario: Button label is localized
 
 - **WHEN** the landing page is rendered in Japanese
 - **THEN** the button label SHALL display the Japanese scroll-affordance label
 - **WHEN** the landing page is rendered in English
 - **THEN** the button label SHALL display the English scroll-affordance label
+
+### Requirement: No scroll affordance without the demo
+
+When the demo is not rendered (no preview data), the scroll-affordance of Screen 1 SHALL NOT be displayed, because there is no target to scroll to — the inline CTA fallback takes its place (see `Passkey Authentication CTA`).
+
+#### Scenario: Scroll affordance hidden when preview data is unavailable
+
+- **WHEN** an unauthenticated user visits `/` and preview data is unavailable
+- **THEN** the system SHALL NOT render the scroll-affordance button
+- **AND** the hero Screen 1 SHALL instead render inline `[Get Started]` and `[Log In]` CTAs (see `Passkey Authentication CTA`)
 
 ### Requirement: Authenticated User Redirect
 
@@ -123,7 +131,7 @@ The landing page SHALL provide a language toggle for unauthenticated users to sw
 
 ### Requirement: Guided Product Demo Sequence
 
-When preview data is available, the landing page SHALL present a single guided product-demo sequence below the hero that replays the product's core journey — new-concert notification, auto-collected timetable, and ticket/goods detail — as one connected flow. The sequence SHALL begin when it scrolls into view. It SHALL communicate all three value pillars. All sequence motion SHALL be disabled when the user prefers reduced motion, and the demo's end state (an interactive timetable the visitor can explore) SHALL remain reachable regardless of whether the sequence animates.
+When preview data is available, the landing page SHALL present a single guided product-demo sequence below the hero that replays the product's core journey — new-concert notification, auto-collected timetable, and ticket/goods detail — as one connected flow. The sequence SHALL begin when it scrolls into view. It SHALL communicate all three value pillars.
 
 #### Scenario: Demo begins on scroll entry
 
@@ -145,6 +153,10 @@ When preview data is available, the landing page SHALL present a single guided p
 - **WHEN** reduced motion is preferred
 - **THEN** the system SHALL present the timetable directly without transition motion
 
+### Requirement: The demo's end state needs no motion
+
+All motion of the guided product-demo sequence SHALL be disabled when the user prefers reduced motion, and the demo's end state (an interactive timetable the visitor can explore) SHALL remain reachable regardless of whether the sequence animates.
+
 #### Scenario: Reduced motion presents the interactive end state directly
 
 - **WHEN** the user has `prefers-reduced-motion: reduce` set in their environment
@@ -158,7 +170,7 @@ When preview data is available, the landing page SHALL present a single guided p
 
 ### Requirement: Interactive Timetable Detail
 
-The landing page SHALL present the concert auto-collection pillar as the product's own timetable, rendered as a complete composed frame, and SHALL make its concert cards interactive so that activating a card opens the product's real concert detail view. The detail view SHALL surface the official-information link, venue information, and the calendar affordance. Controls that require authentication or start sign-up SHALL NOT be shown to the anonymous visitor: the detail view on Welcome SHALL show no ticket-journey status, no ticket sale notification button (「🔔 チケット販売の通知を受け取る」) and no push line, and no guide moment. The landing page SHALL guide the visitor to this interaction rather than relying on a hover-only affordance.
+The landing page SHALL present the concert auto-collection pillar as the product's own timetable, rendered as a complete composed frame, and SHALL make its concert cards interactive so that activating a card opens the product's real concert detail view. The detail view SHALL surface the official-information link, venue information, and the calendar affordance.
 
 #### Scenario: Timetable shown as a composed frame
 
@@ -166,11 +178,25 @@ The landing page SHALL present the concert auto-collection pillar as the product
 - **THEN** the system SHALL display the concert timetable as a complete composed frame, not a cropped peek
 - **AND** the system SHALL communicate that this timetable is auto-collected from the user's followed artists
 
+#### Scenario: Timetable absent without preview data
+
+- **WHEN** preview data is unavailable
+- **THEN** the system SHALL NOT render the demo or the timetable
+- **AND** the landing page SHALL fall back to the hero inline CTA behavior defined by `Passkey Authentication CTA`
+
+### Requirement: The landing page guides the visitor to open a concert
+
+The landing page SHALL guide the visitor to open a concert card of its timetable rather than relying on a hover-only affordance.
+
 #### Scenario: Guidance to open a concert
 
 - **WHEN** the timetable becomes interactive in the demo
 - **THEN** the system SHALL surface a guidance affordance directing the visitor to open a concert card
 - **AND** the guidance SHALL NOT depend on a pointer hover state
+
+### Requirement: The detail view on Welcome shows nothing that needs an account
+
+Controls that require authentication or start sign-up SHALL NOT be shown to the anonymous visitor: the detail view on Welcome SHALL show no ticket-journey status, no ticket sale notification button (「🔔 チケット販売の通知を受け取る」) and no push line, and no guide moment.
 
 #### Scenario: Card opens the real detail view
 
@@ -179,12 +205,6 @@ The landing page SHALL present the concert auto-collection pillar as the product
 - **AND** the view SHALL surface official-information, venue, and calendar affordances
 - **AND** the system SHALL NOT display authentication-gated controls such as the ticket-journey tracker
 - **AND** the view SHALL show no ticket sale notification button, no push line and no guide moment
-
-#### Scenario: Timetable absent without preview data
-
-- **WHEN** preview data is unavailable
-- **THEN** the system SHALL NOT render the demo or the timetable
-- **AND** the landing page SHALL fall back to the hero inline CTA behavior defined by `Passkey Authentication CTA`
 
 ### Requirement: New-Concert Notification Cue
 
@@ -196,28 +216,22 @@ The landing page SHALL represent the new-concert push notification pillar with a
 - **THEN** the system SHALL display a mock notification card representing a new-concert alert
 - **AND** the card SHALL communicate that new concerts are delivered via push notification
 
-### Requirement: Hero Kinetic Brand Treatment
-
-The landing page hero SHALL present the product brand wordmark with a continuous, ambient kinetic treatment consistent with the product's festival-spotlight visual vocabulary, so the hero reads as a living product rather than static text. The treatment SHALL animate only compositor-friendly properties and SHALL be disabled under reduced motion, leaving the brand fully legible.
-
-#### Scenario: Brand wordmark is kinetic
-
-- **WHEN** an unauthenticated user views the hero and reduced motion is not preferred
-- **THEN** the system SHALL animate the brand wordmark with an ambient kinetic treatment
-- **WHEN** reduced motion is preferred
-- **THEN** the system SHALL render the brand wordmark in a static, fully legible state
-
 ### Requirement: Ambient Background
 
-The landing page SHALL render an ambient background effect behind its content to give the dark surface depth and reinforce the product's discovery theme. The effect SHALL be decorative, SHALL NOT capture pointer input, SHALL keep foreground content legible, and SHALL be disabled or static under reduced motion.
+The landing page SHALL render an ambient background effect behind the content of Screen 1 and Screen 2 to give the dark surface depth and reinforce the product's discovery theme. The effect SHALL use the brand's magenta and lime. The effect SHALL be decorative, SHALL NOT capture pointer input, SHALL keep foreground content legible, SHALL rest while the opening fills the viewport, and SHALL be disabled or static under reduced motion.
 
 #### Scenario: Ambient background is decorative and non-blocking
 
-- **WHEN** the landing page renders
+- **WHEN** Screen 1 or Screen 2 is in view
 - **THEN** the system SHALL display the ambient background behind the content
 - **AND** the ambient background SHALL NOT intercept pointer interaction with the content
 - **WHEN** reduced motion is preferred
 - **THEN** the system SHALL disable or freeze the ambient background motion
+
+#### Scenario: Ambient background rests behind the opening
+
+- **WHEN** the opening fills the viewport
+- **THEN** the ambient background is not seen and does not move
 
 ### Requirement: Landing Page Value Pillars Scope
 
@@ -229,52 +243,6 @@ The landing page SHALL communicate only the product capabilities that currently 
 - **THEN** the system SHALL present only concert-information auto-collection, ticket and goods information, and new-concert push notifications, and the line of "A friend from a shared tier list reads what they can make" where that requirement shows it
 - **AND** the system SHALL NOT present any capability that is not currently offered
 - **AND** the system SHALL NOT present usage statistics, social-proof material, or a promotional name marquee as value signals
-
-### Requirement: Live Timetable Preview on Welcome Page
-
-The system SHALL display an interactive, read-only timetable preview on the Welcome page using live concert data from a curated popular-artist fallback list.
-
-#### Scenario: Preview loads with live data via ListWithProximity RPC
-
-- **WHEN** the Welcome page renders
-- **THEN** the system SHALL call the `ListWithProximity` RPC with the curated artist UUIDs and a fixed home location of Tokyo (JP, JP-13)
-- **AND** the system SHALL render the response using the `<timetable-grid>` custom element in readonly mode
-- **AND** concerts SHALL be correctly classified into home/nearby/away lanes by the backend's proximity calculation
-
-#### Scenario: Fallback when artist has no concerts
-
-- **WHEN** a curated artist has no upcoming concerts in the database
-- **THEN** that artist SHALL be excluded from the preview data
-- **AND** the system SHALL continue fetching from the remaining list until at least 5 artists with concerts are found
-
-#### Scenario: Preview is read-only
-
-- **WHEN** the user interacts with concert cards in the preview
-- **THEN** tapping a card SHALL NOT navigate or open a detail sheet
-- **AND** the preview SHALL serve as a visual demonstration only
-
-#### Scenario: Two-screen scroll-snap layout with hero-only Screen 1 and preview-with-CTA Screen 2
-
-- **WHEN** the Welcome page renders with preview data
-- **THEN** the page SHALL use a two-screen scroll-snap layout composed of:
-  - **Screen 1 (hero)**: brand, headline, subtitle, language selector, and a single `[See how it works ↓]` scroll-affordance button — with no `[Get Started]` or `[Log In]` buttons present
-  - **Screen 2 (preview + CTA)**: a contextual label, the `<timetable-grid>` preview (capped at approximately 30 concerts), a fade-out gradient mask at the bottom, and the `[Get Started]` + `[Log In]` CTAs
-- **AND** Screen 1 SHALL be sized so that the top edge of Screen 2 is faintly visible above the fold of the initial viewport (Screen 1 occupying approximately 95% of the small viewport height, revealing approximately 5% of Screen 2 as a peek)
-- **AND** the scroll container SHALL use `scroll-snap-type: y proximity` so the viewport snaps only when the user's scroll position is near a snap point, allowing mid-scroll reading of the peek
-- **AND** the user SHALL be able to scroll between screens via natural scroll gestures, with the proximity-snap providing soft alignment at the two snap points
-- **AND** the system SHALL NOT render a floating arrow or icon-only scroll-hint element at any position
-
-#### Scenario: Guest-friendly copy shown alongside preview
-
-- **WHEN** the Welcome page renders
-- **THEN** the page SHALL display the text "アカウント不要でお試しいただけます" near the CTA buttons on Screen 2
-
-#### Scenario: Artist list is environment-configurable
-
-- **WHEN** the application is built for a given environment
-- **THEN** the curated artist UUID list SHALL be sourced from the `VITE_PREVIEW_ARTIST_IDS` environment variable (comma-separated UUIDs)
-- **AND** the corresponding artist display names SHALL be sourced from the `VITE_PREVIEW_ARTIST_NAMES` environment variable (comma-separated, same order as IDs)
-- **AND** all IDs in the list SHALL be valid UUIDs accepted by the `ConcertService/List` RPC
 
 ### Requirement: Sign-in help link next to Log In
 
@@ -323,7 +291,7 @@ The welcome page SHALL be served at `/welcome`, and `/` SHALL lead to it for eve
 
 ### Requirement: The demo's guide points to a concert card
 
-5 seconds after the demo timetable becomes interactive, Welcome SHALL show its guide on the first concert card of the demo timetable with the line 「カードをタップして、チケットや会場をチェック」 (the English locale SHALL show an equivalent line), unless the visitor has already tapped a card. The guide SHALL use the tutorial screen (global/guide-moment "Every guide is a tutorial screen that never blocks"). It SHALL wait up to 5 more seconds for a card that is not yet visible, and SHALL NOT be shown when none becomes visible. A tap on the card SHALL open that concert's detail, as without the guide, and close the guide; a tap on the dimmed area, Escape and leaving Welcome SHALL close it too. It SHALL never change the onboarding state, and SHALL NOT be remembered: it can appear again on a later visit.
+5 seconds after the demo timetable becomes interactive, Welcome SHALL show its guide on the first concert card of the demo timetable with the line 「カードをタップして、チケットや会場をチェック」 (an equivalent line in the English locale), unless the visitor has already tapped a card. The guide SHALL use the tutorial screen (global/guide-moment "Every guide is a tutorial screen that never blocks"). It SHALL wait up to 5 more seconds for a card that is not yet visible, and SHALL NOT be shown when none becomes visible.
 
 #### Scenario: The demo's guide appears after 5 seconds
 - **WHEN** the demo timetable has been interactive for 5 seconds and the visitor has not tapped a concert card
@@ -332,6 +300,10 @@ The welcome page SHALL be served at `/welcome`, and `/` SHALL lead to it for eve
 #### Scenario: A card tap before 5 seconds cancels the guide
 - **WHEN** the visitor taps a concert card before the 5 seconds pass
 - **THEN** the guide does not appear on that visit to the demo
+
+### Requirement: How the demo's guide closes
+
+While the demo's guide is shown, a tap on the card SHALL open that concert's detail, as without the guide, and close the guide; a tap on the dimmed area, Escape and leaving Welcome SHALL close it too. The guide SHALL never change the onboarding state, and SHALL NOT be remembered: it can appear again on a later visit.
 
 #### Scenario: Target tap performs the target's own action
 - **WHEN** the visitor taps the card the guide lights
@@ -356,3 +328,235 @@ When Welcome is opened at an address whose campaign values name a shared tier li
 #### Scenario: Any other visitor
 - **WHEN** a visitor opens Welcome with no campaign values
 - **THEN** no line about what the visitor can make is shown
+
+### Requirement: The Welcome demo timetable shows live concerts of curated artists
+
+The demo timetable on the Welcome page ("Guided Product Demo Sequence") SHALL show live concerts of a curated list of popular artists, whose ids and display names come from the app's runtime configuration. It SHALL ask ConcertService for those artists' concerts as seen from a fixed home of Tokyo (JP, JP-13), so the concerts are sorted into the home, nearby and away lanes as for a fan living there. Tapping a concert card SHALL open the concert sheet, as "Interactive Timetable Detail" describes.
+
+#### Scenario: Live concerts from Tokyo
+- **WHEN** the Welcome page loads and at least 5 curated artists have upcoming concerts
+- **THEN** the demo timetable shows their concerts in the home, nearby and away lanes as seen from Tokyo
+
+#### Scenario: A card opens the concert sheet
+- **WHEN** a visitor taps a concert card in the demo timetable
+- **THEN** the concert sheet opens for that concert
+
+### Requirement: Which concerts the Welcome demo timetable leaves out
+
+The Welcome demo timetable SHALL show only concerts on or after today's date in Japan, because a sample dated in the past tells a visitor the service is stale. Concerts whose performer could not be resolved SHALL NOT be shown.
+
+#### Scenario: No past concert in the demo
+- **WHEN** the Welcome page renders on 2026-12-14 and a curated artist has concerts on 2026-07-14 and 2027-02-17
+- **THEN** the demo shows the concert on 2027-02-17 and not the one on 2026-07-14
+
+#### Scenario: Unresolved performers are left out
+- **WHEN** a concert's performer could not be resolved
+- **THEN** that concert's card is not shown
+
+### Requirement: How many concerts the Welcome demo timetable shows
+
+Date rows SHALL be added to the Welcome demo timetable in date order until the rows shown hold 30 concerts or more, and no row SHALL be added after that. When fewer than 5 of the curated artists have an upcoming concert, the demo SHALL NOT be shown and the hero offers its call to action instead.
+
+#### Scenario: The rows stop at 30 concerts
+- **WHEN** the first date rows hold 12, 14 and 9 concerts and more rows follow
+- **THEN** the demo shows those three rows (35 concerts) and no later row
+
+#### Scenario: Too few artists with concerts
+- **WHEN** fewer than 5 curated artists have an upcoming concert
+- **THEN** no demo is shown and the hero shows its call to action
+
+### Requirement: The opening shows only the service name
+
+Welcome SHALL begin with the opening, a screen that comes before Screen 1 (the hero) and Screen 2 (the demo) and fills the viewport. The opening SHALL show the service name "Liverty Music", played as an opening film, and the controls of the opening: the film tabs, the pause control and the scroll control. It SHALL show no headline, body text, language choice, `[Get Started]` or `[Log In]`; those stay on the screens below.
+
+#### Scenario: First sight of Welcome
+- **WHEN** a guest opens `/welcome`
+- **THEN** the opening fills the viewport and plays an opening film of the service name
+- **AND** the headline, the language choice, `[Get Started]` and `[Log In]` are outside the viewport
+
+### Requirement: The opening's scroll control leads to Screen 1
+
+The scroll control of the opening SHALL be a button of at least 48×48px with a localized name, shown once the name is complete. Activating it SHALL scroll to Screen 1, smoothly by default and with a jump under reduced motion. The visitor SHALL be able to scroll at any moment, before the name is complete too.
+
+#### Scenario: The scroll control leads to Screen 1
+- **WHEN** the visitor activates the scroll control
+- **THEN** Screen 1 comes into view with its headline
+
+#### Scenario: Scrolling before the name is complete
+- **WHEN** the visitor scrolls 1 second after the page opened
+- **THEN** Screen 1 comes into view, and nothing holds the visitor on the opening
+
+#### Scenario: Reduced motion jumps
+- **WHEN** the device asks for reduced motion and the visitor activates the scroll control
+- **THEN** Screen 1 is shown without a scroll animation
+
+### Requirement: Six opening films build the service name
+
+Every opening film SHALL show LIVE and LIBERTY, which meet and become LIVERTY, and then MUSIC joining it. The films:
+
+- Horizon: the words ride a turning record's edge; light rises behind LIVERTY, and MUSIC from the record
+- Scratch: they lie on a record scratched back and forth
+- Beam: two lamps turn over a record until they meet
+- Signal: a broken picture signal settles on the name
+- Cross: LIVE drops, LIBERTY crosses it, the column swings down
+- Warp: the letters fly in from the depth
+
+#### Scenario: The name is built from Live and Liberty
+- **WHEN** an opening film plays from its start
+- **THEN** LIVE and LIBERTY are shown, then LIVERTY, then LIVERTY MUSIC
+- **AND** LIVERTY MUSIC stands complete within 4 seconds
+
+### Requirement: Every opening film has an electric bleed
+
+Every opening film SHALL contain an electric bleed: for a moment the letters tear and smear in the direction "The direction of an opening film's bleed" states. In Signal, short pieces of the letters SHALL also drop out during the bleed. The letters SHALL use the brand's magenta, the brand's lime, and the white that the two make together.
+
+#### Scenario: Pieces drop out in Signal only
+- **WHEN** Signal bleeds
+- **THEN** short pieces of its letters are missing until the bleed ends
+- **WHEN** any other film bleeds
+- **THEN** its letters tear and smear, and no piece of them drops out
+
+### Requirement: The direction of an opening film's bleed
+
+The electric bleed of an opening film SHALL follow the film's movement:
+
+- Horizon: along the record's edge; vertical while MUSIC rises and, while the name rests, in every second of three bursts
+- Scratch: around the record, reversing with the scratch
+- Beam: around the record, following the light
+- Signal: horizontal
+- Cross: vertical, then horizontal, then along the swing
+- Warp: along the rays from the centre
+
+#### Scenario: The bleed follows the movement
+- **WHEN** Horizon bleeds while the words ride the record, and again while MUSIC rises
+- **THEN** the first bleed runs along the record's edge and the second one runs vertically
+
+### Requirement: A tap on the finished name makes the bleed burst
+
+A tap on the finished name of an opening film SHALL make the bleed burst from the tapped point, at most once per 0.6 seconds.
+
+#### Scenario: A tap on the name
+- **WHEN** the visitor taps the finished name twice within 0.6 seconds
+- **THEN** the bleed bursts once, from the first tapped point
+
+### Requirement: Tabs switch the opening film
+
+The opening SHALL show one tab per film at the bottom of the screen, in the order Horizon, Scratch, Beam, Signal, Cross, Warp, to every visitor. Horizon SHALL be selected whenever Welcome opens; the choice SHALL NOT be remembered and SHALL NOT change the page's address. Selecting a tab SHALL play its film from the start, and tapping the selected tab SHALL play the same film again. The film names SHALL be the same in every language.
+
+#### Scenario: Horizon plays first
+- **WHEN** a visitor opens Welcome, whether or not they chose another film on an earlier visit
+- **THEN** the Horizon tab is selected and Horizon plays
+
+#### Scenario: Another film
+- **WHEN** the visitor selects the Scratch tab
+- **THEN** Scratch plays from its start, the Scratch tab is the selected one, and the page's address is unchanged
+
+#### Scenario: The same film again
+- **WHEN** the visitor taps the selected tab
+- **THEN** its film plays again from the start
+
+### Requirement: The film tabs can be read, reached and kept in view
+
+Each film tab SHALL be at least 48px high, SHALL state its name and whether it is selected to assistive technology, and SHALL be reachable by keyboard. When the tabs are wider than the screen, their row SHALL scroll sideways and keep the selected tab in view.
+
+#### Scenario: A narrow phone
+- **WHEN** the opening is shown at a width of 320px and the visitor selects Warp
+- **THEN** the page does not scroll sideways, and the Warp tab is in view
+
+### Requirement: The visitor can pause the opening film
+
+The opening SHALL offer a pause control of at least 48×48px with a localized name. Pausing SHALL hold the picture as it is, and activating the control again SHALL continue from that picture. Selecting a tab SHALL end the pause. The control SHALL stay shown while the film is paused, and SHALL NOT be shown when no film plays: under reduced motion, or while the text stands in for a film that cannot play.
+
+#### Scenario: Pause and continue
+- **WHEN** the visitor pauses the film and activates the control again 10 seconds later
+- **THEN** the control stayed on the screen, the picture did not change in those 10 seconds, and it continues from where it stood
+
+#### Scenario: A tab ends the pause
+- **WHEN** the film is paused and the visitor selects another tab
+- **THEN** that film plays from its start
+
+### Requirement: Reduced motion shows the finished name
+
+When the device asks for reduced motion, the opening SHALL show the complete name of the selected film as a still picture from the first moment, without a bleed, and the tabs SHALL switch between the still pictures. A change of the device's setting while the page is open SHALL take effect without a reload.
+
+#### Scenario: Still picture
+- **WHEN** the device asks for reduced motion and a guest opens Welcome
+- **THEN** the opening shows the finished name of Horizon, nothing on it moves, and there is no pause control
+
+#### Scenario: Switching still pictures
+- **WHEN** the device asks for reduced motion and the visitor selects the Beam tab
+- **THEN** the opening shows the finished name of Beam without motion
+
+### Requirement: The service name is there without a film
+
+The opening SHALL show the service name as text that fills the width of the screen until the film's first picture is drawn, and SHALL keep showing it when the film cannot start or stops for good. While the text stands in for a film that cannot play, the tabs and the pause control SHALL NOT be shown. Assistive technology SHALL read the service name once and SHALL NOT meet the film's picture.
+
+#### Scenario: The browser cannot draw the film
+- **WHEN** a guest opens Welcome in a browser that offers no 3D drawing
+- **THEN** the opening shows "Liverty Music" as text and the scroll control, without tabs and without a pause control
+
+#### Scenario: The film stops while it plays
+- **WHEN** the browser takes the drawing away from the page and does not give it back
+- **THEN** the opening shows "Liverty Music" as text
+
+#### Scenario: Screen reader
+- **WHEN** a screen reader reads the opening while a film plays
+- **THEN** it reads "Liverty Music" once, then the controls
+
+### Requirement: No opening film flashes
+
+No opening film SHALL flash more than 3 times within any 1 second over more than 25% of the opening, at any moment from its start through two repeats of its slow movement, taps on the name included. A flash is a pair of opposing changes in relative luminance of 10% or more of the maximum where the darker one is below 0.80, as WCAG 2.2 success criterion 2.3.1 defines a general flash.
+
+#### Scenario: Every film stays within the limit
+- **WHEN** each of the six films is measured on a phone-shaped and on a PC-shaped screen
+- **THEN** in every 1-second window at most 25% of the picture flashes more than 3 times
+
+### Requirement: The opening film keeps time and rests out of sight
+
+An opening film SHALL take the same time on every device: the complete name SHALL stand within 4 seconds of the start and stay, with a slow movement that repeats. On a device that draws late, the picture SHALL lose resolution instead of slowing down. The film SHALL stand still while the opening is outside the viewport or the page is in the background, and SHALL continue from the same picture when it is seen again.
+
+#### Scenario: A slow device
+- **WHEN** a device needs 30 milliseconds to draw a picture at full resolution on a 60 Hz display
+- **THEN** the picture's resolution is lowered, and LIVERTY MUSIC still stands complete within 4 seconds
+
+#### Scenario: Out of sight
+- **WHEN** the visitor scrolls to Screen 2 and returns to the opening 30 seconds later
+- **THEN** nothing was drawn for the opening in between, and the film continues from the picture it stopped at
+
+### Requirement: An opening film returns to its full resolution
+
+An opening film's picture that lost resolution because the starting app held it up SHALL be back at its full resolution within 5 seconds after its pictures come in time again. On a display that refreshes slowly by itself, where a lower resolution gains nothing, the picture SHALL be back at its full resolution within 5 seconds of the start and SHALL stay there.
+
+#### Scenario: A busy start
+- **WHEN** a 60 Hz display shows the pictures late for the first 2 seconds, while the app starts, and in time afterwards
+- **THEN** the picture has its full resolution again 5 seconds later
+
+#### Scenario: A slow display
+- **WHEN** the display refreshes 40 times a second and the device draws each picture in 10 milliseconds
+- **THEN** the picture has its full resolution 5 seconds after the start and keeps it
+
+### Requirement: The opening is measured
+
+Welcome SHALL send a film-selected event with the film's name each time the visitor selects another film, and SHALL send a hero-viewed event with the name of the selected film the first time Screen 1 comes into view on a visit to the page. Both SHALL follow the fan's analytics choice like every other event.
+
+#### Scenario: Selecting a film
+- **WHEN** the visitor selects the Signal tab
+- **THEN** one film-selected event with the film Signal is sent
+
+#### Scenario: Playing the same film again
+- **WHEN** the visitor taps the selected tab
+- **THEN** no film-selected event is sent
+
+#### Scenario: Reaching Screen 1
+- **WHEN** the visitor scrolls to Screen 1, returns to the opening and scrolls to Screen 1 again
+- **THEN** one hero-viewed event is sent
+
+### Requirement: The Welcome demo shows every concert unmatched
+
+Every card of the Welcome demo SHALL be unmatched (global/timetable-grid "Timetable cards show whether the hype level matches the concert"), as for an artist at hype level Watch, whatever the visitor's own follows. The demo therefore SHALL show no laser beam.
+
+#### Scenario: A visitor sees unmatched cards only
+
+- **WHEN** the demo shows concerts in the home, nearby and away lanes
+- **THEN** no card SHALL be matched
+- **AND** no laser beam SHALL be shown

@@ -65,16 +65,18 @@ A fan tracking an event of an Organizer's Published Series SHALL receive the sam
 
 ### Requirement: Milestone reminders reach tracking fans
 
-For each known TicketSale of a series, discovered or the Organizer's own, TicketSaleReminderUseCase.ScanDueReminders SHALL find the milestones that have become due for each fan in the milestone's audience, and TicketSaleReminderDeliveryUseCase.DeliverReminder SHALL deliver each of them. The fan SHALL receive one push per milestone on each registered browser within 15 minutes of the milestone, outside the fan's quiet hours, and SHALL have one sales reminder Notification recorded for it. The milestones and their audiences are:
-
-- for a first-come sale: 30 minutes before it opens, to each fan whose journey on an event of the series is Tracking
-- for a lottery: when it opens and 24 hours before it closes, to each fan whose journey on an event of the series is Tracking
-
-Tapping a reminder SHALL open the detail sheet of the fan's earliest upcoming tracked event that the sale is for.
+For each known TicketSale of a series, discovered or the Organizer's own, TicketSaleReminderUseCase.ScanDueReminders SHALL find the milestones that have become due for each fan in the milestone's audience, and TicketSaleReminderDeliveryUseCase.DeliverReminder SHALL deliver each of them. The fan SHALL receive one push per milestone on each registered browser within 15 minutes of the milestone, outside the fan's quiet hours, and SHALL have one sales reminder Notification recorded for it.
 
 #### Scenario: First-come sale about to open
 - **WHEN** a tracked tour's first-come sale opens at 19:00 in the fan's time zone
 - **THEN** by 18:45 the fan's browser receives one push titled with the artist alone whose text starts with まもなくチケット先着!! and names the opening date and time and the tour
+
+### Requirement: Each kind of sale has its own reminder milestones and audiences
+
+For each known TicketSale of a series, discovered or the Organizer's own, the milestones and their audiences SHALL be:
+
+- for a first-come sale: 30 minutes before it opens, to each fan whose journey on an event of the series is Tracking
+- for a lottery: when it opens and 24 hours before it closes, to each fan whose journey on an event of the series is Tracking
 
 #### Scenario: Lottery reminders
 - **WHEN** a tracked tour's discovered lottery opens on 5 October 18:00 and closes on 22 October 23:59
@@ -83,3 +85,11 @@ Tapping a reminder SHALL open the detail sheet of the fan's earliest upcoming tr
 #### Scenario: Fan who has applied
 - **WHEN** a fan sets their journey on the tour's event to Applied more than 24 hours before the lottery closes, and the lottery's page states that results are announced on 3 November 15:00
 - **THEN** the fan receives no closing reminder for it and no push on 3 November
+
+### Requirement: Tapping a reminder opens the fan's earliest tracked event of the sale
+
+Tapping a reminder SHALL open the detail sheet of the fan's earliest upcoming tracked event that the sale is for.
+
+#### Scenario: Tapping a reminder
+- **WHEN** a fan taps a reminder for a sale that is for two upcoming events the fan tracks, on 20 December and 27 December
+- **THEN** the detail sheet of the 20 December event opens

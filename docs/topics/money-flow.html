@@ -462,7 +462,7 @@ svg text { font-family: var(--sans); }
           <g class="bd-hold"><rect x="314" y="354" width="64" height="20" rx="10"/><text x="346" y="368" text-anchor="middle">与信</text></g>
           <line class="lg" x1="468" y1="342" x2="490" y2="342" marker-end="url(#ah-grey)"/>
           <rect class="bx" x="494" y="302" width="166" height="80" rx="8"/>
-          <text class="t" x="508" y="326">毎日 12:00 に抽選</text>
+          <text class="t" x="508" y="326">毎日抽選</text>
           <text class="c" x="508" y="344">Entry.Draw</text>
           <g class="bd-none"><text x="508" y="370">枚数ぶん揃えば当選</text></g>
           <line class="lg" x1="662" y1="342" x2="684" y2="342" marker-end="url(#ah-grey)"/>
@@ -627,7 +627,7 @@ svg text { font-family: var(--sans); }
       <p class="scrollhint">図は横にスクロールできます。</p>
       <figcaption>A の Order の split は 9,500 円から 4,750 円に減ります (売れた枚数 k ÷ まだ有効な枚数 m の割合を減らし、減らす額は円未満切り捨て)。全部売れたら A の Settlement は Reversed になります。合計は、売れた 1 枚につき最大 1 円の端数を除いて変わりません。</figcaption>
     </figure>
-    <p class="prose">出品者への返金は、買った人への課金から 2 分以内に行います。失敗しても 24 時間までリトライし、それでも駄目なら admin に知らせます。出品の締め切りと最後の抽選は同じ時刻で、公演当日の 12:00 (会場のタイムゾーン) と開演 3 時間前 (入場開始) の早いほうです。売れ残った券は出品者のもので、そのまま入場に使えます。</p>
+    <p class="prose">出品者への返金は、買った人への課金から 2 分以内に行います。失敗しても 24 時間までリトライし、それでも駄目なら admin に知らせます。出品の締め切りと最後の抽選は同じ時刻で、開演の 4 時間前です。当選者への課金は入場開始 (開演の 3 時間前) まで試みます。売れ残った券は出品者のもので、そのまま入場に使えます。</p>
   </div>
 </section>
 
@@ -746,7 +746,7 @@ svg text { font-family: var(--sans); }
           <tr><th scope="row">課金の途中で処理が止まった</th><td>止まった所から再開し、もう一度は課金しない。抽選は同じ当選者のまま再開する。</td></tr>
           <tr><th scope="row">与信がもう使えない (カード解約など)</th><td>先着は確保を戻して Order を Void。抽選・リセールは Lost にして、当選の取り消しをメールで伝える。</td></tr>
           <tr><th scope="row">与信の解放に失敗</th><td>24 時間までリトライし、失敗や期限切れは admin に知らせる。与信が解放されないまま放置されることはない。</td></tr>
-          <tr><th scope="row">リセールの課金が開演まで終わらない</th><td>課金をやめて与信を解放する。解放できれば Lost (請求なし)。解放が「課金済み」で失敗したら、課金は通っていたので発券する。</td></tr>
+          <tr><th scope="row">リセールの課金が入場開始まで終わらない</th><td>課金をやめて与信を解放する。解放できれば Lost (請求なし)。解放が「課金済み」で失敗したら、課金は通っていたので発券する。</td></tr>
           <tr><th scope="row">振込に失敗</th><td>その Settlement だけ Held のまま残り、5 分後にもう一度試す。ほかの振込は止まらない。</td></tr>
         </tbody>
       </table>
@@ -805,7 +805,7 @@ svg text { font-family: var(--sans); }
       <dd><code>components/entity/order/spec.md</code>, <code>components/entity/order/issue/spec.md</code></dd>
       <dt>先着の 15 分・確定・期限切れ</dt>
       <dd><code>stories/buy-tickets-first-come/spec.md</code>, <code>components/entity/checkout/spec.md</code>, <code>components/usecase/checkout/start/spec.md</code>, <code>…/checkout/authorize-card/spec.md</code>, <code>…/checkout/expire/spec.md</code>, <code>components/usecase/order/place/spec.md</code></dd>
-      <dt>課金と発行 (3 つの買い方)、24 時間での停止、開演までの課金</dt>
+      <dt>課金と発行 (3 つの買い方)、24 時間での停止、リセールの入場開始までの課金</dt>
       <dd><code>components/usecase/order/issue/spec.md</code></dd>
       <dt>与信の解放とリトライ</dt>
       <dd><code>components/usecase/order/release-card-authorization/spec.md</code></dd>

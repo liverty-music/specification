@@ -6,62 +6,15 @@ Provides the primary bottom tab navigation for moving between the app's main rou
 
 ## Requirements
 
-### Requirement: Conditional Navigation Display
-The system SHALL conditionally show or hide the navigation bar based on the current route context. The navigation bar SHALL be visible on all pages except the Landing Page and auth callback. The shell-hosted page header SHALL follow the same visibility condition as the navigation bar.
-
-#### Scenario: App shell uses CSS Grid layout with named areas
-- **WHEN** the application shell renders
-- **THEN** the root container SHALL use CSS Grid with `grid-template-areas: "header" "viewport" "dock" "nav"` and `grid-template-rows: auto 1fr auto auto`
-- **AND** the container height SHALL be `100dvh` (dynamic viewport height)
-- **AND** the shell-hosted `<page-header>` SHALL occupy the `header` area
-- **AND** `<au-viewport>` SHALL be a direct child of the root container (no intermediate wrapper div) and SHALL be explicitly assigned `grid-area: viewport`
-- **AND** `<au-viewport>` SHALL receive ONLY grid-area placement from `app-shell.css` (no other layout styling) — its block-size is determined by the `viewport` row's grid stretch. The explicit placement is required so the viewport never auto-places into the `auto` `header` row when the header/nav are hidden (which would collapse the route to zero block-size)
-- **AND** the dock for docked controls (app-shell "Route content ends above a docked control") SHALL occupy the `dock` area between the viewport and the navigation bar, and SHALL take no height while no control is docked
-- **AND** `<bottom-nav-bar>` SHALL be explicitly assigned `grid-area: nav`
-- **AND** the navigation bar SHALL NOT use `position: fixed`, `position: absolute`, or the Popover API
-
-#### Scenario: Navigation hidden on Landing Page and auth callback only
-- **WHEN** the user is on the Landing Page or Auth Callback route
-- **THEN** the system SHALL NOT display the bottom navigation bar
-- **AND** the system SHALL NOT display the shell-hosted page header
-- **AND** the `1fr` viewport row SHALL expand to fill the full `100dvh` height
-
-#### Scenario: Navigation shown during onboarding (discover, timetable, my-artists)
-- **WHEN** the user is on the Artist Discovery, Timetable, or My Artists route during onboarding
-- **THEN** the system SHALL display the bottom navigation bar
-- **AND** each tab SHALL open its screen when tapped, except the Timetable tab while the Discovery progress is below 100% (story complete-onboarding, "Onboarding is one latched state")
-
-#### Scenario: Navigation shown on post-onboarding routes
-- **WHEN** the user is on the Timetable or post-onboarding routes
-- **THEN** the system SHALL display the bottom navigation bar in the `nav` grid area
-- **AND** the navigation bar SHALL include tab icons and labels for Timetable, Discovery, My Artists and Tickets, in that order, two on each side of an empty centre slot reserved for the action menu
-- **AND** the navigation bar SHALL NOT include a Settings tab
-
-#### Scenario: Navigation remains visible beneath area setup dialog
-- **WHEN** the home-area prompt is displayed on the Timetable
-- **THEN** the prompt SHALL render in the browser's Top Layer
-- **AND** the bottom navigation bar SHALL remain in its normal grid position beneath the Top Layer
-- **AND** the navigation bar SHALL be dimmed with the rest of the page, which is dimmed except the HOME column
-
-#### Scenario: Timetable icon data attribute for coach mark targeting
-- **WHEN** the bottom navigation bar renders
-- **THEN** the Timetable tab link SHALL carry `data-nav="timetable"`, the route name, which identifies the tab for tests and analytics (no guide targets a navigation tab)
-- **AND** the My Artists tab link SHALL carry `data-nav="my-artists"`
-
-#### Scenario: Pages do not compensate for navigation bar height
-- **WHEN** any route component renders inside the `<au-viewport>` element
-- **THEN** the route component SHALL NOT apply viewport-relative height constraints (e.g., `100dvh`, `100vh`) or bottom padding (e.g., `pb-14`) to account for the navigation bar
-- **AND** the CSS Grid layout SHALL ensure the route content fills the available space within the `1fr` track
-
 ### Requirement: App shell hides navigation on fullscreen routes
 The app shell's navigation-visibility state SHALL be `false` for fullscreen routes and `true` for other routes.
 
 #### Scenario: Fullscreen route
-- **WHEN** the active route path is `welcome`, `onboarding/discover`, or `auth/callback`
+- **WHEN** the active route path is `welcome`, `auth/callback`, `auth/passkeys-callback`, or `timetable/pick`
 - **THEN** the navigation SHALL be hidden
 
 #### Scenario: Non-fullscreen route
-- **WHEN** the active route path is `timetable` or `about`
+- **WHEN** the active route path is `timetable` or `consent`
 - **THEN** the navigation SHALL be shown
 
 ### Requirement: In-flight state is shown via the route's existing UI
@@ -124,7 +77,7 @@ SHALL highlight that tab.
 - **THEN** no tab SHALL be highlighted
 
 ### Requirement: Menu-tab navigation never waits on data
-Every bottom-nav menu-tab route SHALL NOT block the router view swap on its data fetch. The route's `loading()` hook SHALL complete without awaiting network/RPC work, so the incoming view attaches immediately and the outgoing view is never held frozen waiting for data. This applies to every route reachable from the bottom nav, not to an enumerated subset: adding a tab brings that route under this requirement. A `loading()` hook SHALL also not assign render-bound state from a cache; reflecting render state belongs to the component lifecycle. A route MAY reflect cached content before its first render when the render it causes is bounded by what the fan can see, so that re-entry shows the content in its first paint instead of a loading placeholder followed by the content. A route MAY deliberately block navigation on data when showing the incoming view in an intermediate state would be wrong (for example, parking an unverified fan before a payment step); such a case SHALL be documented as an exception at the call site.
+Every bottom-nav menu-tab route SHALL NOT block the router view swap on its data fetch. The route's `loading()` hook SHALL complete without awaiting network/RPC work, so the incoming view attaches immediately and the outgoing view is never held frozen waiting for data.
 
 #### Scenario: Tapping a menu tab swaps the view immediately
 - **WHEN** the user taps a bottom-nav menu tab whose route fetches data
@@ -136,11 +89,8 @@ Every bottom-nav menu-tab route SHALL NOT block the router view swap on its data
 - **THEN** the data fetch SHALL be started as fire-and-forget (not awaited inside `loading()`)
 - **AND** `loading()` SHALL resolve as soon as its synchronous prelude completes
 
-#### Scenario: A cached result is reflected from the component lifecycle
-- **WHEN** a menu-tab route can serve its content from a cache on re-entry
-- **THEN** `loading()` SHALL NOT assign that cached content to render-bound state
-- **AND** the cached content SHALL be reflected from the component lifecycle
-- **AND** where it is reflected before the first render, the render it causes SHALL be bounded by what the fan can see
+### Requirement: Every bottom-nav tab is covered, and blocking is a documented exception
+The rule that a menu-tab route does not block the router view swap on its data fetch applies to every route reachable from the bottom nav, not to an enumerated subset: adding a tab brings that route under it. A route MAY deliberately block navigation on data when showing the incoming view in an intermediate state would be wrong (for example, parking an unverified fan before a payment step); such a case SHALL be documented as an exception at the call site.
 
 #### Scenario: A newly added bottom-nav tab is covered
 - **WHEN** a route is added to the bottom navigation
@@ -149,7 +99,7 @@ Every bottom-nav menu-tab route SHALL NOT block the router view swap on its data
 
 ### Requirement: Navigation bar size
 
-The navigation bar SHALL be 64 px tall, not counting the safe area of the device, as in Material 3 Expressive. Tab icons SHALL be 24 px and tab labels SHALL use the label-medium style. On a bar narrower than 360 px, where four label-medium labels and the floating button do not fit side by side, the labels SHALL use the label-small size with no letter spacing instead (measured with Noto Sans JP, label-small alone leaves 1.5 px between two labels), so that no two labels touch and no tab's touch target overlaps the floating button.
+The navigation bar SHALL be 64 px tall, not counting the safe area of the device, as in Material 3 Expressive.
 
 #### Scenario: Bar height
 
@@ -161,6 +111,10 @@ The navigation bar SHALL be 64 px tall, not counting the safe area of the device
 - **WHEN** the same screen is opened on a phone with a bottom safe area
 - **THEN** the bar is 64 px tall plus the safe area, and the tabs stay above the safe area
 
+### Requirement: Tab icon and label sizes
+
+Tab icons SHALL be 24 px and tab labels SHALL use the label-medium style. On a bar narrower than 360 px, where four label-medium labels and the floating button do not fit side by side, the labels SHALL use the label-small size with no letter spacing instead (measured with Noto Sans JP, label-small alone leaves 1.5 px between two labels), so that no two labels touch and no tab's touch target overlaps the floating button.
+
 #### Scenario: Bar on a 320 px screen
 
 - **WHEN** a screen with the navigation bar is opened on a 320 px wide phone
@@ -168,13 +122,7 @@ The navigation bar SHALL be 64 px tall, not counting the safe area of the device
 
 ### Requirement: Selection controls show their selected state
 
-Selection controls (bottom-nav tabs, filter chips) SHALL show their selected state driven by a real
-selection attribute (not hover), with a reduced-motion fallback. The selected bottom-nav tab SHALL show a
-pill behind its icon, the Material 3 active indicator, which spans the icon only and leaves the label
-outside it, and the pill SHALL be round from its first frame: no tab SHALL animate its corner radius, and
-nothing SHALL be drawn along a tab's top edge. Filter chips SHALL NOT shape-morph — a Material 3 chip keeps
-its shape in every state; instead a chip signals selection with the `secondary-container` fill and a
-leading checkmark.
+Selection controls (bottom-nav tabs, filter chips) SHALL show their selected state driven by a real selection attribute (not hover), with a reduced-motion fallback. The selected bottom-nav tab SHALL show a pill behind its icon, the Material 3 active indicator, which spans the icon only and leaves the label outside it, and the pill SHALL be round from its first frame: no tab SHALL animate its corner radius, and nothing SHALL be drawn along a tab's top edge.
 
 #### Scenario: Selecting a nav tab shows its pill
 
@@ -182,16 +130,20 @@ leading checkmark.
 - **THEN** a pill appears behind the selected tab's icon, round from its first frame, and the tab's label takes the selected color and weight
 - **AND** the tab's own corner radius does not change, and no line is drawn along its top edge
 
+#### Scenario: Selection is driven by state, not hover
+
+- **WHEN** the selected treatment is evaluated
+- **THEN** it reflects the actual selected/`aria`-state attribute and does not trigger on hover alone
+
+### Requirement: A selected filter chip keeps its shape
+
+Filter chips SHALL NOT shape-morph — a Material 3 chip keeps its shape in every state; instead a chip signals selection with the `secondary-container` fill and a leading checkmark.
+
 #### Scenario: Selecting a filter chip is clearly signalled without a shape morph
 
 - **WHEN** a user selects a filter chip
 - **THEN** the chip takes its selected treatment via the `secondary-container` fill and a leading checkmark
   (its shape is unchanged), avoiding a radius tween
-
-#### Scenario: Selection is driven by state, not hover
-
-- **WHEN** the selected treatment is evaluated
-- **THEN** it reflects the actual selected/`aria`-state attribute and does not trigger on hover alone
 
 ### Requirement: Tab labels do not overlap at larger text
 
@@ -203,24 +155,28 @@ With the text size at 130% on a screen 360 px wide, the labels of the bottom nav
 
 ### Requirement: A tab's state layer sits inside its pill
 
-A navigation tab SHALL show its hover, focus and pressed state layers only inside the 56 × 32 px pill area behind its icon, with the pill's fully rounded shape, as Material 3's navigation bar does (`md.comp.nav-bar.item.active.hovered.state-layer.opacity` 0.08 for hover, the shared pressed opacity while pressed); the rest of the tab, its label included, SHALL show no state layer. On an unselected tab the state layer SHALL appear in the pill's place without the pill's fill. A hover state layer SHALL appear only on a device whose primary pointer can hover, so a tap on a touch screen leaves no layer behind after the finger lifts. The tab's touch target SHALL stay the whole tab.
+A navigation tab SHALL show its hover, focus and pressed state layers only inside the 56 × 32 px pill area behind its icon, with the pill's fully rounded shape, as Material 3's navigation bar does (`md.comp.nav-bar.item.active.hovered.state-layer.opacity` 0.08 for hover, the shared pressed opacity while pressed); the rest of the tab, its label included, SHALL show no state layer. The tab's touch target SHALL stay the whole tab.
 
 #### Scenario: Pressing a tab on a phone
 - **WHEN** the fan presses the My Artists tab on a touch screen
 - **THEN** a rounded state layer appears in the 56 × 32 px area behind the icon, and nothing is drawn over the rest of the tab
 - **AND** once the finger lifts, no state layer stays on the tab
 
-#### Scenario: Hovering a tab with a mouse
-- **WHEN** a mouse pointer rests over an unselected tab
-- **THEN** a rounded state layer at 8% opacity appears behind its icon only
-
 #### Scenario: Tap anywhere in the tab
 - **WHEN** the fan taps the tab's label
 - **THEN** the tab is selected
 
+### Requirement: A hover state layer appears only where the pointer can hover
+
+On an unselected navigation tab the state layer SHALL appear in the pill's place without the pill's fill. A hover state layer SHALL appear only on a device whose primary pointer can hover, so a tap on a touch screen leaves no layer behind after the finger lifts.
+
+#### Scenario: Hovering a tab with a mouse
+- **WHEN** a mouse pointer rests over an unselected tab
+- **THEN** a rounded state layer at 8% opacity appears behind its icon only
+
 ### Requirement: The bar keeps a centre slot and a notch around the action menu
 
-The navigation bar SHALL keep a centre slot between its second and third tabs on every route where it is shown, so that the four tabs stay at the same positions on every route. While the action menu is shown, the bar SHALL cut a notch around the action menu in its top edge at the centre slot, including while the action menu is sunk under a snack bar (see action menu Menu), so that the sunk action menu reads as resting in its socket. While the action menu is not shown, the bar SHALL show no notch and the centre slot SHALL stay empty.
+The navigation bar SHALL keep a centre slot between its second and third tabs on every route where it is shown, so that the four tabs stay at the same positions on every route. While the action menu is shown, the bar SHALL cut a notch around the action menu in its top edge at the centre slot, including while the action menu is sunk under a snack bar (see action-menu "The action menu yields to a snack bar"), so that the sunk action menu reads as resting in its socket.
 
 #### Scenario: Route with action menu actions
 - **WHEN** the timetable is displayed and the action menu is shown
@@ -228,13 +184,8 @@ The navigation bar SHALL keep a centre slot between its second and third tabs on
 
 #### Scenario: Tickets shows the action menu
 - **WHEN** the Tickets route is displayed
-- **THEN** the action menu is shown with the Settings item (see action menu Menu)
+- **THEN** the action menu is shown with the Settings item (see action-menu "The launcher ends with Settings on the tab pages")
 - **AND** the bar's top edge SHALL have a notch around it
-
-#### Scenario: Route without action menu actions
-- **WHEN** the Settings route is displayed and the launcher has no item
-- **THEN** the bar's top edge SHALL be straight, with no notch
-- **AND** the centre slot SHALL be empty
 
 #### Scenario: action menu sunk under a snack bar
 - **WHEN** the timetable is displayed with the action menu shown while a snack bar is open
@@ -244,3 +195,66 @@ The navigation bar SHALL keep a centre slot between its second and third tabs on
 #### Scenario: Tabs do not move between routes
 - **WHEN** the user moves from the timetable (action menu shown) to Settings (action menu hidden)
 - **THEN** each of the four tabs SHALL stay at the same horizontal position
+
+### Requirement: No notch while the action menu is not shown
+
+While the action menu is not shown, the navigation bar SHALL show no notch and the centre slot SHALL stay empty.
+
+#### Scenario: Route without action menu actions
+- **WHEN** the Settings route is displayed and the launcher has no item
+- **THEN** the bar's top edge SHALL be straight, with no notch
+- **AND** the centre slot SHALL be empty
+
+### Requirement: The selected tab's icon hops and fills
+
+When the fan selects a navigation tab, its icon SHALL change from its outlined form to its filled form and SHALL hop up by about 4 px and settle, with Material 3's fast spatial spring (350 ms), overshooting slightly; the tab SHALL NOT change its size. An unselected tab SHALL show the outlined form. Opening the app or moving between screens without the fan selecting the tab SHALL show the filled icon without the hop. Under reduced motion the icon SHALL change form without moving.
+
+#### Scenario: Selecting My Artists
+- **WHEN** the fan taps the My Artists tab while the Timetable is shown
+- **THEN** the My Artists icon fills and hops once, and the Timetable icon returns to its outlined form
+
+#### Scenario: Opening the app
+- **WHEN** the app opens on the Timetable
+- **THEN** the Timetable icon is filled and does not hop
+
+#### Scenario: Reduced motion
+- **WHEN** the fan selects a tab while `prefers-reduced-motion: reduce` is active
+- **THEN** the icon fills without moving
+
+### Requirement: The navigation bar and header frame the screen
+
+The navigation bar SHALL be shown on every screen except the fullscreen ones ("App shell hides navigation on fullscreen routes"), and the page header never where the bar is hidden. The header stays at the top, the bar at the bottom, and the screen fills the space between.
+
+#### Scenario: Header, screen and navigation bar stack
+
+- **WHEN** a screen with a header and the navigation bar is shown
+- **THEN** the header is at the top, the screen below it and the navigation bar at the bottom
+- **AND** a control docked above the bar takes room only while it is shown
+
+#### Scenario: Navigation hidden on fullscreen screens
+- **WHEN** the user is on a fullscreen screen, such as the landing page or the sign-in return
+- **THEN** the system SHALL NOT display the bottom navigation bar
+- **AND** the system SHALL NOT display the shell-hosted page header
+- **AND** the screen SHALL fill the whole height
+
+#### Scenario: Navigation shown during onboarding (discover, timetable, my-artists)
+- **WHEN** the user is on the Artist Discovery, Timetable, or My Artists route during onboarding
+- **THEN** the system SHALL display the bottom navigation bar
+- **AND** each tab SHALL open its screen when tapped, except the Timetable tab while the Discovery progress is below 100% (story complete-onboarding, "The Timetable tab is held until the onboarding progress is 100%")
+
+#### Scenario: Navigation shown on post-onboarding routes
+- **WHEN** the user is on the Timetable or post-onboarding routes
+- **THEN** the system SHALL display the bottom navigation bar at the bottom of the screen
+- **AND** the navigation bar SHALL include tab icons and labels for Timetable, Discovery, My Artists and Tickets, in that order, two on each side of an empty centre slot reserved for the action menu
+- **AND** the navigation bar SHALL NOT include a Settings tab
+
+#### Scenario: Navigation remains visible beneath area setup dialog
+- **WHEN** the home-area prompt is displayed on the Timetable
+- **THEN** the prompt SHALL cover the screen
+- **AND** the bottom navigation bar SHALL stay in its place beneath the prompt
+- **AND** the navigation bar SHALL be dimmed with the rest of the page, which is dimmed except the HOME column
+
+#### Scenario: Navigation tabs carry their route names
+- **WHEN** the bottom navigation bar renders
+- **THEN** the Timetable tab link SHALL carry `data-nav="timetable"`, the route name, which identifies the tab for tests (no guide targets a navigation tab)
+- **AND** the My Artists tab link SHALL carry `data-nav="my-artists"`

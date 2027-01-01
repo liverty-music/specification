@@ -18,15 +18,7 @@ Search SHALL fail with Unavailable when the copy of the music catalog cannot be 
 - **THEN** Search fails with Unavailable
 
 ### Requirement: Search returns ranked name matches from the copy
-Search SHALL return at most 25 catalog artists, each once, with its name and MBID, whose name or alias matches the query in Liverty Music's copy of the music catalog; the results are not registered artists. Names are compared in their normalized form (as for an Artist's known_names), also ignoring the difference between hiragana and katakana. A match is exact when a name equals the query, prefix when a name starts with it, and partial when a name contains it elsewhere. Exact and prefix matches SHALL be found among every catalog artist; partial matches only among the catalog artists relevant to a configured market and the catalog artists a registered Artist holds as its mbid. The results SHALL be ordered by exact, then prefix, then partial match, each artist at its best match; within each, artists matched by their own name before artists matched only by an alias, then artists relevant to a configured market whose country is that market's country, then the other artists relevant to a configured market, then artists with a knowledge-base entry, then by name and MBID. When nothing matches, Search SHALL return an empty list.
-
-#### Scenario: Alias written in the other kana
-- **WHEN** Search is called with 「よるしか」 and the copy holds ヨルシカ
-- **THEN** ヨルシカ is returned with its MBID
-
-#### Scenario: Alias in Latin letters
-- **WHEN** Search is called with "Yorushika", an alias of ヨルシカ
-- **THEN** ヨルシカ is returned under its catalog name
+The results of Search, artists whose name or alias matches the query in Liverty Music's copy of the music catalog, SHALL be ordered by exact, then prefix, then partial match, each artist at its best match; within each, artists matched by their own name before artists matched only by an alias, then artists relevant to a configured market whose country is that market's country, then the other artists relevant to a configured market, then artists with a knowledge-base entry, then by name and MBID.
 
 #### Scenario: Exact before prefix before partial
 - **WHEN** Search is called with "lisa" and the copy holds artists named "LiSA", "Lisa Loeb" and "Mona Lisa Twins", each relevant to Japan
@@ -44,6 +36,9 @@ Search SHALL return at most 25 catalog artists, each once, with its name and MBI
 - **WHEN** two catalog artists are named "Sid", one relevant to Japan and one not
 - **THEN** the one relevant to Japan is returned first
 
+### Requirement: Search finds partial matches only among relevant or registered artists
+A match of Search is exact when a name equals the query, prefix when a name starts with it, and partial when a name contains it elsewhere. Exact and prefix matches SHALL be found among every catalog artist; partial matches only among the catalog artists relevant to a configured market and the catalog artists a registered Artist holds as its mbid.
+
 #### Scenario: Part of the name of an artist relevant to no market
 - **WHEN** Search is called with "oise" and the only artist whose name contains it is "Noise Unit", relevant to no market and not registered
 - **THEN** Search returns an empty list
@@ -51,6 +46,17 @@ Search SHALL return at most 25 catalog artists, each once, with its name and MBI
 #### Scenario: Full name of an artist relevant to no market
 - **WHEN** Search is called with "Noise Unit"
 - **THEN** "Noise Unit" is returned
+
+### Requirement: Search returns at most 25 matching catalog artists
+Search SHALL return at most 25 catalog artists, each once, with its name and MBID, whose name or alias matches the query in Liverty Music's copy of the music catalog; the results are not registered artists. Names are compared in their normalized form (as for an Artist's known_names), also ignoring the difference between hiragana and katakana. When nothing matches, Search SHALL return an empty list.
+
+#### Scenario: Alias written in the other kana
+- **WHEN** Search is called with 「よるしか」 and the copy holds ヨルシカ
+- **THEN** ヨルシカ is returned with its MBID
+
+#### Scenario: Alias in Latin letters
+- **WHEN** Search is called with "Yorushika", an alias of ヨルシカ
+- **THEN** ヨルシカ is returned under its catalog name
 
 #### Scenario: More than 25 matches
 - **WHEN** 40 catalog artists match the query

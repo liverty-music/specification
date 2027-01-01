@@ -1,6 +1,6 @@
 # Analytics Event Catalogue
 
-This document is the single source of truth for every product-analytics event emitted by Liverty Music. It is referenced by the OpenSpec capability `product-analytics` and is the authority that frontend and backend event-name constants are reviewed against.
+This document is the single source of truth for every product-analytics event emitted by Liverty Music. It is the authority that frontend and backend event-name constants are reviewed against.
 
 - **Frontend constants**: [`frontend/src/services/analytics-events.ts`](https://github.com/liverty-music/frontend/blob/main/src/services/analytics-events.ts)
 - **Backend constants**: [`backend/internal/usecase/analytics_events.go`](https://github.com/liverty-music/backend/blob/main/internal/usecase/analytics_events.go)
@@ -13,12 +13,12 @@ Every change that adds, removes, or renames an event MUST update this catalogue.
 ## Naming conventions
 
 - **Event name**: `<domain>.<action>[.<qualifier>][.<outcome>]`, lowercase, dot-separated, snake_case segments. Matches `^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){1,3}$`. The optional qualifier supports four-segment names like `ticket.lottery.entry.submitted`.
-- **Property keys**: snake_case, lowercase. Matches `^[a-z][a-z0-9_]*$`.
+- **Property keys**: snake_case, lowercase. Matches `^[a-z][a-z0-9_]*$`. The one exception is `$feature/<flag key>` on the exposure event of an experiment whose variant the app assigns itself: PostHog fixes that name ([feature flag policy](feature-flag-policy.md#experiments-before-sign-in)).
 - **Outcomes**: `requested`, `submitted`, `initiated` (frontend intent); `completed`, `accepted`, `rejected`, `failed`, `verified`, `served`, `assigned`, `delivered`, `dismissed`, `opened` (state-confirming).
 
 ## PII handling
 
-Properties are classified into three layers per the `product-analytics` capability:
+Properties are classified into three layers. The fan app enforces part of this in code (`components/infrastructure/fan/web/global/analytics` "Sensitive categories never leave the app"):
 
 - **Block**: email, phone, real name, address, exact birth date, payment details, raw IP, ZK proof / commitment values. Never sent.
 - **Bucketize**: birth year (decade bucket), signup month, region (prefecture only), ticket price (bucket like `3000-4999`).
@@ -31,6 +31,15 @@ The `distinct_id` on every event is the platform-internal `UserId` (UUID), never
 ## OpenTelemetry bridge
 
 Conversion-critical events MAY include a `trace_id` property carrying the active OTel trace ID at emission time. This is the single permitted bridge between the analytics and observability tools.
+
+## Properties of every page event
+
+Every event that the fan app sends from a page carries the properties below, so the rows of the [Event catalogue](#event-catalogue) do not list them. Events the service worker sends, which run outside any page, carry neither.
+
+| Property | Value | Spec requirement |
+| --- | --- | --- |
+| `display_mode` | `standalone` (the installed app) or `browser` (a browser tab) | components/infrastructure/fan/web/global/analytics "Events state how the app is running" |
+| `release_version` | The release of the app that sent the event, as Settings shows it, such as `v1.214.0`. Absent when the app has no release version, and from events sent before the release of `smooth-first-bubble-field` | components/infrastructure/fan/web/global/analytics "Events state the app's release" |
 
 ## Event catalogue
 
@@ -48,7 +57,7 @@ Events that were removed (never fired, duplicated another event, or double-count
 | `artist.follow.guest` | frontend | artist | active | `artist_id`, `followed_count`, `source`, `trace_id?` | Guest funnel from landing to the first follow, by screen. `source` is `discovery`, `concert_page` or `other` | components/infrastructure/fan/web/global/analytics "Guest follows record where they came from" |
 | `artist.search` | frontend | artist | active | `query_length`, `result_count`, `trace_id?` | Search quality | — |
 | `auth.failed` | frontend | auth | active | `flow`, `failure_kind`, `source`, `trace_id?` | Sign-up and sign-in failures by kind and starting screen. `flow` is `sign_up` or `sign_in`, and `flow` and `source` are `unknown` when the tab kept no record of the start. `failure_kind` is `rejected`, `network`, `state_missing` or `other` | components/infrastructure/fan/web/global/analytics "Failed sign-ins and sign-ups are recorded" |
-| `auth.started` | frontend | auth | active | `kind`, `source`, `trace_id?` | Sign-up and sign-in funnel by the screen it started on. Paired with `user.created` / `user.signed_in` | — |
+| `auth.started` | frontend | auth | active | `kind`, `source`, `trace_id?` | Sign-up and sign-in funnel by the screen it started on. Paired with `user.created` / `user.signed_in`. `source` `quest_ticket` is the sign-up quest ticket; `timetable_prompt` is no longer sent from the release of `offer-quests-on-the-timetable` | — |
 | `browser_handoff.chosen` | frontend | browser_handoff | active | `choice`, `trace_id?` | Share of visitors who move to their usual browser. `choice` is `open_in_browser` or `continue` | components/infrastructure/fan/web/global/browser-handoff "Handoff choices are recorded" |
 | `browser_handoff.shown` | frontend | browser_handoff | active | `app`, `trigger`, `trace_id?` | How many visitors arrive in an in-app browser, by app. `app` is a lowercase key such as `twitter`, `line` or `youtube`, or `unknown`. `trigger` is `get_started` or `follow` | components/infrastructure/fan/web/global/browser-handoff "Handoff choices are recorded" |
 | `checkout.step.viewed` | frontend | checkout | active | `event_id`, `ticket_stock_id`, `step`, `trace_id?` | Checkout drop-off by step | — |
@@ -56,6 +65,10 @@ Events that were removed (never fired, duplicated another event, or double-count
 | `concert.detail.viewed` | frontend | concert | active | `event_id`, `artist_id`, `source`, `trace_id?` | Concert detail funnel | — |
 | `concert.shared` | frontend | concert | active | `event_id`, `method`, `outcome`, `trace_id?` | Concert page sharing | — |
 | `concert.source.clicked` | frontend | concert | active | `event_id`, `artist_id`, `trace_id?` | Outbound clicks to a concert's source | — |
+| `display_name.changed` | frontend | display_name | active | `surface`, `is_set`, `trace_id?` | How many fans put a name on their images, and where they set it. `surface` is `tier` or `settings`. `is_set` is false when the name was removed. The name itself is never sent | components/infrastructure/fan/web/global/display-name-sheet "A change of the display name is reported without the name" |
+| `email_verification.dismissed` | frontend | email_verification | active | `step`, `trace_id?` | Where fans close the sheet without verifying. `step` is `code` or `address` | components/infrastructure/fan/web/global/email-verification-sheet "Opening, closing and verifying are recorded" |
+| `email_verification.opened` | frontend | email_verification | active | `trace_id?` | How often fans set out to verify or change their address | components/infrastructure/fan/web/global/email-verification-sheet "Opening, closing and verifying are recorded" |
+| `email_verification.verified` | frontend | email_verification | active | `is_change`, `trace_id?` | Addresses verified. `is_change` says whether the verified address replaced the User's email | components/infrastructure/fan/web/global/email-verification-sheet "Opening, closing and verifying are recorded" |
 | `entry.checkin.attempted` | frontend | entry | dormant | `event_id`, `trace_id?` | Entry funnel — activates when venue entry ships | — |
 | `follow_limit.shown` | frontend | follow_limit | active | `tier`, `source`, `trace_id?` | How often fans reach the follow limit, and where. `tier` is `live_house`, `hall`, `arena`, or `guest` for a visitor without an account. `source` is `discovery`, `concert_page` or `other` | components/infrastructure/fan/web/global/analytics "Reaching the follow limit and choosing a plan are recorded" |
 | `follow_plan.chosen` | frontend | follow_plan | active | `tier`, `previous_tier`, `trace_id?` | Plan interest: the tier chosen from the Plan screen or the follow limit sheet. `tier` and `previous_tier` are `live_house`, `hall` or `arena` | components/infrastructure/fan/web/global/analytics "Reaching the follow limit and choosing a plan are recorded" |
@@ -67,28 +80,36 @@ Events that were removed (never fired, duplicated another event, or double-count
 | `home_area.prompt.shown` | frontend | home_area | active | `surface`, `is_onboarding`, `trace_id?` | Home area: how many people are asked for one. `surface` is `timetable` | — |
 | `notification.dismissed` | frontend | notification | active | `notification_id`, `type?`, `milestone?`, `path`, `trace_id?` | Notification fatigue | — |
 | `notification.opened` | frontend | notification | active | `notification_id`, `type?`, `milestone?`, `path`, `trace_id?` | Notification CTR | — |
-| `notification.permission.result` | frontend | notification | active | `answer`, `source`, `trace_id?` | Push opt-in by the place that asked | — |
+| `notification.permission.result` | frontend | notification | active | `answer`, `source`, `trace_id?` | Push opt-in by the place that asked. `source` `quest_ticket` is the push quest ticket; `post_signup_dialog` is no longer sent from the release of `offer-quests-on-the-timetable` | — |
 | `my_artists.view.changed` | frontend | my_artists | active | `view`, `source`, `trace_id?` | How fans reach the Tier view. `view` is `list` or `tier`, `source` is `swap_tile` or `onboarding` | — |
 | `onboarding.started` | frontend | onboarding | active | `trace_id?` | Acquisition funnel: `[Get Started]` tapped | — |
 | `onboarding.timetable.ready` | frontend | onboarding | active | `followed_count`, `artists_with_concerts_count`, `trace_id?` | Onboarding completion | — |
-| `perf.discovery_frames` | frontend | perf | active | `frames`, `interval_p50_ms`, `interval_p95_ms`, `longest_ms`, `over_50ms`, `bubbles`, `names_off_main_thread` | Smoothness of the artist bubbles | — |
+| `perf.discovery_frames` | frontend | perf | active | `frames`, `interval_p50_ms`, `interval_p95_ms`, `longest_ms`, `over_50ms`, `bubbles`, `names_off_main_thread`, `entrance_frames?`, `entrance_p95_ms?`, `entrance_longest_ms?` | Smoothness of the artist bubbles. The `entrance_*` properties cover the entrance of the first bubble field, the first 2.2 s after its first bubble is drawn. They are absent when no field bled in on the visit, or when the visit ended or the field was paused before those 2.2 s were over | components/infrastructure/fan/web/route/discovery "Discovery frame timings are reported", "The entrance's frames are reported" |
 | `perf.discovery_reveal` | frontend | perf | active | `entry`, `path`, `seed_count`, `ghosts_ms`, `first_name_ms`, `all_names_ms` | Time until Discovery shows artist names | — |
 | `perf.long_animation_frame` | frontend | perf | active | `duration_ms`, `top_function`, `top_script`, `route` | Main-thread jank by route | — |
 | `perf.rpc_call_telemetry` | frontend | perf | active | `window_ms`, `total`, `ok`, `deadline_exceeded`, `canceled`, `error`, `buckets`, `methods` | Client-observed RPC latency and deadline rate | — |
 | `perf.slow_interaction` | frontend | perf | active | `interaction_type`, `duration_ms`, `route` | Slow interactions by route | — |
-| `prompt_card.dismissed` | frontend | prompt_card | active | `kind`, `screen`, `trace_id?` | Prompt cards: how often each card is closed. `kind` is `sign_up` or `install`, `screen` is `timetable` or `my_artists` | components/infrastructure/fan/web/global/prompt-card "Prompt cards are reported" |
+| `prompt_card.dismissed` | frontend | prompt_card | active | `kind`, `screen`, `trace_id?` | Prompt cards: how often each card is closed. `kind` is `sign_up` or `install`, `screen` is `my_artists`; `timetable` is no longer sent from the release of `offer-quests-on-the-timetable` | components/infrastructure/fan/web/global/prompt-card "Prompt cards are reported" |
 | `prompt_card.shown` | frontend | prompt_card | active | `kind`, `screen`, `trace_id?` | Prompt cards: how often each card is seen, once per visit to the screen. `kind` and `screen` as for `prompt_card.dismissed` | components/infrastructure/fan/web/global/prompt-card "Prompt cards are reported" |
-| `pwa.install.answered` | frontend | pwa | active | `answer`, `placement`, `trace_id?` | Install funnel: which place leads to an install. `placement` is `prompt_card`, `settings`, `action_menu`, `push_offer`, `post_signup` or `checkout`, and is absent from events sent before the release of `unify-fan-web-ui-with-m3` (December 2026) | components/infrastructure/fan/web/global/home-screen-install "Installing is reported" |
+| `pwa.install.answered` | frontend | pwa | active | `answer`, `placement`, `trace_id?` | Install funnel: which place leads to an install. `placement` is `prompt_card`, `settings`, `action_menu`, `push_offer`, `quest_ticket` or `checkout` (`post_signup` is no longer sent from the release of `offer-quests-on-the-timetable`), and is absent from events sent before the release of `unify-fan-web-ui-with-m3` (December 2026) | components/infrastructure/fan/web/global/home-screen-install "Installing is reported" |
 | `pwa.installed` | frontend | pwa | active | `via`, `trace_id?` | Install funnel | — |
+| `quest.completed` | frontend | quest | dormant | `quest`, `trace_id?` | Quest funnel: a Quest the fan opened from a quest ticket is done. `quest` is `follow`, `sign_up`, `install`, `push`, `journey`, `hype`, `share_tier_list` or `share_lineup` | components/infrastructure/fan/web/global/quest-ticket "Quest tickets are reported" |
+| `quest.ticket.declined` | frontend | quest | dormant | `quest`, `trace_id?` | Quest funnel: 「あとで」 pressed on a quest ticket. `quest` as for `quest.completed` | components/infrastructure/fan/web/global/quest-ticket "Quest tickets are reported" |
+| `quest.ticket.opened` | frontend | quest | dormant | `quest`, `trace_id?` | Quest funnel: a quest ticket opened, each time. `quest` as for `quest.completed` | components/infrastructure/fan/web/global/quest-ticket "Quest tickets are reported" |
+| `quest.ticket.shown` | frontend | quest | dormant | `quest`, `trace_id?` | Quest funnel: a quest ticket seen, once per session. `quest` as for `quest.completed` | components/infrastructure/fan/web/global/quest-ticket "Quest tickets are reported" |
 | `share.preview.opened` | frontend | share | active | `kind`, `item_count`, `trace_id?` | Word of mouth: how many fans get as far as seeing their image. `kind` is `timetable`. `item_count` 0 is a fan sent to mark a concert | components/infrastructure/fan/web/global/share-preview "Previews and shares are reported" |
 | `ticket.image.shared` | frontend | ticket | active | `event_id`, `outcome`, `trace_id?` | Word of mouth: a virtual ticket image shared. `outcome` is `completed`, `cancelled` or `downloaded` | components/infrastructure/fan/web/route/tickets "Sharing a ticket image is reported" |
 | `ticket.lottery.entry.started` | frontend | ticket | active | `event_id`, `ticket_stock_id`, `ticket_count`, `trace_id?` | Lottery funnel: entry started (card authorised) | — |
 | `ticket.lottery.entry.submitted` | frontend | ticket | active | `event_id`, `ticket_stock_id`, `ticket_count`, `trace_id?` | Lottery funnel: entry confirmed. Paired with `lottery_entry.won` / `lottery_entry.lost` | — |
 | `ticket.purchase.initiated` | frontend | ticket | active | `event_id`, `ticket_stock_id`, `ticket_count`, `price_bucket`, `trace_id?` | Purchase funnel: tickets held. Paired with `order.paid` / `checkout.expired` | — |
-| `tier.shared` | frontend | tier | active | `outcome`, `artist_count`, `excluded_count`, `trace_id?` | Word of mouth: the tier list image shared, and whether fans keep artists off it (「載せない」). `outcome` is `completed`, `cancelled` or `downloaded` | components/infrastructure/fan/web/global/share-preview "Previews and shares are reported" |
+| `tier.shared` | frontend | tier | active | `outcome`, `artist_count`, `excluded_count`, `has_display_name`, `trace_id?` | Word of mouth: the tier list image shared, and whether fans keep artists off it (「載せない」). `outcome` is `completed`, `cancelled` or `downloaded`. `has_display_name` says whether the image carried a display name; absent from events sent before the release of `separate-display-name-from-legal-name` | components/infrastructure/fan/web/global/share-preview "Previews and shares are reported" |
 | `timetable.first_shown` | frontend | timetable | active | `concert_count`, `is_guest`, `trace_id?` | Activation: the first Timetable with concerts on a device | components/infrastructure/fan/web/route/timetable "The first Timetable with concerts is recorded" |
-| `timetable.shared` | frontend | timetable | active | `outcome`, `concert_count`, `images`, `trace_id?` | Word of mouth: the live lineup images shared. `outcome` is `completed`, `cancelled` or `downloaded`. `images` is `poster`, `timetable` or `both` | components/infrastructure/fan/web/route/timetable "Share an image of upcoming concerts" |
+| `timetable.shared` | frontend | timetable | active | `outcome`, `concert_count`, `images`, `has_display_name`, `trace_id?` | Word of mouth: the live lineup images shared. `outcome` is `completed`, `cancelled` or `downloaded`. `images` is `poster`, `timetable` or `both`. `has_display_name` says whether the image carried a display name; absent from events sent before the release of `separate-display-name-from-legal-name` | components/infrastructure/fan/web/route/timetable "Share an image of upcoming concerts" |
 | `web.vitals` | frontend | web | active | `name`, `value`, `rating`, `navigation_type`, `route` | Core Web Vitals by route | — |
+| `welcome.film.selected` | frontend | welcome | active | `film`, `trace_id?` | Which opening films visitors try. `film` is the film selected: `horizon`, `scratch`, `beam`, `signal`, `cross` or `warp` | components/infrastructure/fan/web/route/welcome "The opening is measured" |
+| `welcome.hero.viewed` | frontend | welcome | active | `film`, `trace_id?` | Share of `/welcome` page views that get past the opening to Screen 1. Sent once per visit to the page. `film` is the film of the visit: `horizon`, `scratch`, `beam`, `signal`, `cross` or `warp` | components/infrastructure/fan/web/route/welcome "The opening reports which film was seen, heard and left" |
+| `welcome.opening.viewed` | frontend | welcome | dormant | `film`, `$feature/welcome-opening-film`, `trace_id?` | Exposure event of the Experiment `welcome-opening-film`: the first picture of the film assigned to the device was drawn. Sent once per visit to the page, and not for a film the address names, not under reduced motion and not while the text stands in for the film. Both properties hold the film, `beam` or `signal`. Break results down by `film`: on every other event, `$feature/welcome-opening-film` is a value PostHog's SDK adds, not the film the visitor saw | components/infrastructure/fan/web/route/welcome "The opening reports which film was seen, heard and left" |
+| `welcome.sound.played` | frontend | welcome | dormant | `film`, `trace_id?` | Share of visitors who hear the opening film's sound. Sent once per visit to the page. `film` is `beam` or `signal` | components/infrastructure/fan/web/route/welcome "The opening reports which film was seen, heard and left" |
 | `$ai_generation` | backend | ai | active | PostHog LLM analytics properties (`$ai_*`) | LLM cost and latency per request. The name is PostHog's, so it does not follow the naming convention | — |
 | `artist.represented` | backend | artist | active | `organizer_id`, `artist_id`, `trace_id?` | Organizer↔artist roster growth. Keyed on `organizer_id` | — |
 | `checkout.expired` | backend | checkout | active | `checkout_id`, `ticket_stock_id`, `ticket_count` | Purchase funnel: a hold that lapsed | — |
@@ -111,7 +132,7 @@ Events that were removed (never fired, duplicated another event, or double-count
 
 ### Removed events
 
-The following events were removed from the collected set. Each is recorded here with the reason so a future reviewer can see why the name is intentionally absent (and MUST NOT be silently re-added — see the anti-phantom requirement in the `product-analytics` capability).
+The following events were removed from the collected set. Each is recorded here with the reason so a future reviewer can see why the name is intentionally absent (and MUST NOT be silently re-added).
 
 | Event name | Source | Removal reason |
 | --- | --- | --- |
@@ -138,7 +159,7 @@ The following events were removed from the collected set. Each is recorded here 
 
 ### Sign-in source notes
 
-- `user.signed_in` is sourced from a Zitadel Actions v2 **event execution** on `session.user.checked`: the backend `/account-login-event` webhook records the sign-in (User.RecordLogin), which announces `USER.signed_in` on the `USER` stream, and the analytics consumer forwards it under the same name in lower case. `session.user.checked` is stored once per interactive login through the hosted Login UI; a silent `refresh_token` grant touches only the `oidc_session` aggregate and a machine `jwt_profile` grant never creates a Login-UI session, so the event is emitted **exactly once per interactive login and never on token refresh or machine grant** — the sign-in metric is never inflated. An event execution is fire-and-forget and cannot alter the auth request/response (unlike the reverted `response`-on-`CreateSession` approach, which broke sign-in). The event was named `account.login`, then `account.signin`, and took its subject's name in `align-event-names-with-entities`; see the anti-phantom / naming notes in the `product-analytics` capability.
+- `user.signed_in` is sourced from a Zitadel Actions v2 **event execution** on `session.user.checked`: the backend `/account-login-event` webhook records the sign-in (User.RecordLogin), which announces `USER.signed_in`, and the receiver `track-user-signed-in` records it under the same name in lower case. `session.user.checked` is stored once per interactive login through the hosted Login UI; a silent `refresh_token` grant touches only the `oidc_session` aggregate and a machine `jwt_profile` grant never creates a Login-UI session, so the event is emitted **exactly once per interactive login and never on token refresh or machine grant** — the sign-in metric is never inflated. An event execution is fire-and-forget and cannot alter the auth request/response (unlike the reverted `response`-on-`CreateSession` approach, which broke sign-in). The event was named `account.login`, then `account.signin`, and took its subject's name in `align-event-names-with-entities`.
 - **Signup is represented by `user.created`, not a separate `account.signup.completed` event.** Signup occurs at the same instant `user.created` is emitted, so a distinct completion event would double-count signups; `account.signup.completed` is therefore an alias of `user.created` and is not emitted. (The former FE pre-consent `account.signup.started` intent event was removed — it never fired; see the Removed events section.)
 
 ## Funnels and dashboards
@@ -154,6 +175,6 @@ Initial PostHog dashboards built on top of this catalogue:
 1. Decide the repository (frontend for UI and intent, backend for trust-critical state changes, both only for the paired-events set).
 2. Add a row to the [Event catalogue](#event-catalogue) table with the name, repository, domain, properties, consumers and spec requirement, and merge it.
 3. Add the corresponding constant to [`frontend/src/services/analytics-events.ts`](https://github.com/liverty-music/frontend/blob/main/src/services/analytics-events.ts) or [`backend/internal/usecase/analytics_events.go`](https://github.com/liverty-music/backend/blob/main/internal/usecase/analytics_events.go).
-4. If the event is emitted from the backend, configure the relevant subject in the `analytics-consumer` worker so that the corresponding NATS payload is decoded and forwarded.
+4. If the event is emitted from the backend and follows a stored change, add a handler to `event.AnalyticsConsumer` and a `track-*` row for it in the table of receivers (`backend/internal/di/receivers.go`), on the queue `analytics`; see [event-delivery-design.md](../event-delivery-design.md).
 
 To remove an event, remove its constant first, then move its row to [Removed events](#removed-events) with the reason.

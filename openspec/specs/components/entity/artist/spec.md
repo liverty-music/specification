@@ -2,17 +2,17 @@
 
 ## Purpose
 
-An Artist is a musical performer or group that fans follow for concert news. It is registered once per music-catalog identity (MBID) and carries community-curated images of itself. Artists are found by name search in the music catalog, among the similar artists the listening service lists for an artist, and among the registered artists with upcoming concerts; the music catalog says which artist an MBID names. The music catalog is read from Liverty Music's copy of the catalog's published data, brought in line with each new dump the catalog publishes.
+An Artist is a musical performer or group that fans follow for concert news. It is registered once per music-catalog identity (MBID) and carries community-curated images of itself. Artists are found by name search in the music catalog, among the artists similar to an artist, and among the registered artists with upcoming concerts; the music catalog says which artist an MBID names. The artists similar to an Artist are the Artists that the same people listen to, worked out from the listening service's published statistics. The music catalog is read from Liverty Music's copy of the catalog's published data, brought in line with each new dump the catalog publishes.
 
 | attribute | meaning | constraint |
 |-----------|---------|------------|
 | id | the artist's identity in Liverty Music | required; a UUID, fresh for every new artist |
 | name | display name of the performer or group | required; at least 1 character |
-| mbid | the artist's identifier in the music catalog: the artist itself, which may differ from listening_mbid when the listening service's MBID names a namesake | required; a UUID of 36 characters; one artist per MBID |
-| listening_mbid | the MBID the artist was first found under (until 2026-12 the former listening service's, which could name a namesake); a later search or similar-artist result under it still resolves to the artist | optional; absent for an artist registered from a fan's choice among namesakes; a UUID of 36 characters; equal to mbid unless mbid was corrected; an MBID is the mbid or listening_mbid of one artist only |
+| mbid | the artist's identifier in the music catalog: the artist itself, which may differ from listening_mbid when the listening service's MBID names a namesake; when the music catalog merges a Verified artist's mbid into another MBID, the artist gets that MBID, unless another registered artist has it | required; a UUID of 36 characters; one artist per MBID |
+| listening_mbid | the MBID the artist was first found under (until 2026-12 the former listening service's, which could name a namesake); a later search or similar-artist result under it still resolves to the artist | optional; absent for an artist registered from a fan's choice among namesakes; a UUID of 36 characters; equal to mbid unless mbid was corrected or the music catalog merged the MBID into another; an MBID is the mbid or listening_mbid of one artist only |
 | mbid_status | whether mbid is known to name this artist and not a namesake in the music catalog | required; Unverified, Verified or Ambiguous |
 | mbid_candidates | the well-known namesakes recorded when mbid was found ambiguous, among which a fan chooses whom to follow (and an admin may set the MBID) without a read of the catalog | optional; an ordered list of CatalogArtists, the artist's own mbid first when it is one of them; absent unless mbid_status is Ambiguous, and removed when the artist becomes Verified |
-| known_names | the names the artist is known by: its name and the music catalog's aliases for it, normalized so a name the listening service writes differently still matches | one or more once stored, each once; holds only the name until the catalog's aliases have been read; two artists may share a known name |
+| known_names | the names the artist is found by: its name and the music catalog's aliases for it, each in normalized form | one or more once stored, each once; holds only the name until the catalog's aliases have been read; two artists may share a known name |
 | fanart | the artist's community-curated images, grouped by kind: artist_thumb (square portrait), artist_background (wide backdrop), music_banner (wide banner) | optional; absent when the images were never checked or the last check found none; each kind holds zero or more images |
 | fanart image | one image of a kind: its catalog id, URL, like count and language | URL required; like count 0 or more |
 | fanart_sync_time | when the artist's images were last checked | optional; absent means never checked |
@@ -38,6 +38,7 @@ erDiagram
   Series }o--o{ Artist : "drafts as performers"
   Organizer |o--o{ Artist : "represents"
   Artist }o--o{ CatalogArtist : "shares its name with"
+  Artist }o--o{ Artist : "is similar to"
 ```
 
 States of mbid_status:
@@ -71,7 +72,7 @@ An Artist SHALL have an MBID that is a UUID of 36 characters and a name of at le
 - **THEN** the artist is invalid
 
 ### Requirement: A new artist starts without images
-A new Artist SHALL get a fresh unique id and SHALL start with no fanart, no fanart_sync_time, no hero_fanart_image_id and no official_site_check_time. Its listening_mbid SHALL be the MBID the listening service returned for it (none for an artist registered from a fan's choice among namesakes), and its mbid_status SHALL be Unverified unless it is created with its MBID already verified or found ambiguous. Its activity_ended SHALL be false unless it is created Verified with the activity status the music catalog gives for its mbid.
+A new Artist SHALL get a fresh unique id and SHALL start with no fanart, no fanart_sync_time, no hero_fanart_image_id and no official_site_check_time.
 
 #### Scenario: New artist
 - **WHEN** an artist is created from a name and an MBID
@@ -80,6 +81,9 @@ A new Artist SHALL get a fresh unique id and SHALL start with no fanart, no fana
 #### Scenario: Two new artists
 - **WHEN** two artists are created from the same name and MBID
 - **THEN** their ids differ
+
+### Requirement: A new artist's listening MBID, status and activity follow how it is created
+A new Artist's listening_mbid SHALL be the listening MBID it is created with (none for an artist registered from a fan's choice among namesakes), and its mbid_status SHALL be Unverified unless it is created with its MBID already verified or found ambiguous. Its activity_ended SHALL be false unless it is created Verified with the activity status the music catalog gives for its mbid.
 
 #### Scenario: New artist created verified
 - **WHEN** an artist is created from a name, listening MBID A, MBID B, mbid_status Verified and activity ended true

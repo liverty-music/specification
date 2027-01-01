@@ -1,7 +1,7 @@
 # components/infrastructure/fan/web/global/page-delivery Specification
 
 ## Purpose
-How the fan web app's pages and built files reach the browser: where a page's Content Security Policy is declared, how scripts and styles are compressed, and how large the start-up JavaScript may be.
+How the fan web app's pages and built files reach the browser: where a page's Content Security Policy is declared, how scripts and styles are compressed, how large the start-up JavaScript and stylesheets may be, which files the app needs to start, and when the running app reloads for a file it cannot load. It also holds how the web servers of the fan, admin, organizer and reception apps behave: they answer for the built files of every release, keep a connection and finish their requests behind the load balancer, and are stopped when unhealthy. It holds when a release may roll out, too.
 
 ## Requirements
 
@@ -54,3 +54,104 @@ The JavaScript loaded before the first screen SHALL NOT include the OpenTelemetr
 - **WHEN** the fan opens an entry code
 - **THEN** the screen shows its "making" text until the QR code encoder has loaded and a code has been signed
 - **AND** it then shows the QR code
+
+### Requirement: Start-up stylesheets stay within their size budget
+
+The stylesheets of the app's own build that load before its first screen SHALL together be at most 50 kB when compressed with brotli, so that a first visit on a slow network does not wait for what its first screen does not draw.
+
+#### Scenario: The start-up stylesheets of a build
+- **WHEN** the stylesheets a production build holds and loads before its first screen are compressed with brotli
+- **THEN** together they are at most 50 kB
+
+### Requirement: The app starts with the files of the opened screen only
+
+To show its first screen the app SHALL need no file that only another screen uses. The other screens' files SHALL be fetched after the first screen is shown, or when the fan opens them; a failure to fetch one ahead SHALL NOT affect the screen shown. When a file of the opened screen cannot be loaded while the app starts and the device is online, the app SHALL reload itself, at most once in 1 minute.
+
+#### Scenario: Another screen's file cannot be loaded
+- **WHEN** the fan opens the app on Welcome and the file of Timetable cannot be loaded, or has not arrived
+- **THEN** Welcome is shown and works
+- **AND** no error page appears
+
+#### Scenario: The opened screen's file cannot be loaded at the start
+- **WHEN** the file of the screen the app is opened on cannot be loaded while the app starts, and the device is online
+- **THEN** the app reloads itself once
+- **AND** shows that screen when the file loads then
+
+### Requirement: Idle connections to the web servers outlive the load balancer's
+
+The load balancer keeps an idle connection to a web server for 600 seconds and may send the next request on it at any moment until then. The web server of each app (fan, admin, organizer and reception) SHALL keep an idle connection for more than 600 seconds, so that a page or a file never fails with a gateway error (502 or 503) because the server closed the connection first.
+
+#### Scenario: Page opened after a quiet period
+
+- **WHEN** the load balancer asks a web server of any of the four apps for a page on a connection that has been idle for 600 seconds
+- **THEN** the connection is still open and the page is served
+
+### Requirement: A stopping web server finishes its requests
+
+When an instance of the web server of an app (fan, admin, organizer or reception) stops, the load balancer SHALL let the requests it has already sent there finish for up to 30 seconds, and the instance SHALL keep running for at least that long.
+
+#### Scenario: Release while a page loads
+
+- **WHEN** a release replaces a web server's instance while it sends a page or a file
+- **THEN** the browser receives the whole page or file
+
+### Requirement: An unhealthy web server is stopped within 15 seconds
+
+When an instance of the web server of an app (fan, admin, organizer or reception) fails its health check, it SHALL be stopped within 15 seconds and started again. The wait that lets a stopping instance finish its requests during a release SHALL NOT delay this.
+
+#### Scenario: Web server that stopped answering
+
+- **WHEN** an instance of a web server fails its health check
+- **THEN** it is stopped within 15 seconds and started again
+
+### Requirement: Web servers answer for the built files of every release
+
+A built file is a file under `/assets/`, whose name changes with its content. The web server of each app (fan, admin, organizer and reception) SHALL answer a request for a built file of any release published to production, whichever release the server itself runs, so that a page works when servers of two releases answer side by side and after its own release was replaced. A built file SHALL be cacheable for a year. A name that no release built SHALL be answered with 404, which nothing caches.
+
+#### Scenario: App opened while a release rolls out
+- **WHEN** a fan opens the app while servers of the previous and of the new release both answer
+- **THEN** the opened screen is shown, without a reload and without an error page
+
+#### Scenario: Built file of another release
+- **WHEN** a page asks a web server of any of the four apps for a built file that only another release has
+- **THEN** the server answers with that file, as a file of the same type, cacheable for a year
+
+#### Scenario: Page opened before a release
+- **WHEN** a release replaced the one a page was opened with, and the fan opens another screen in that page
+- **THEN** the screen is shown without a reload
+
+#### Scenario: File that no release built
+- **WHEN** a browser asks for a name under `/assets/` that no release built
+- **THEN** the answer is 404 and is not cached
+
+### Requirement: A release rolls out only once its built files are available
+
+A release SHALL replace no web server in production before the built files of all its apps can be loaded from outside the servers that ship them. When one of them cannot, the release SHALL stop and the current release SHALL keep serving.
+
+#### Scenario: All files are available
+- **WHEN** a release is published and every built file of its four apps can be loaded
+- **THEN** the release rolls out
+
+#### Scenario: A file is not available
+- **WHEN** a release is published and one of its built files cannot be loaded, or is served as another type
+- **THEN** the release does not roll out and names the file
+
+#### Scenario: A name already holds other content
+- **WHEN** a release is published and one of its built files has the name of a file published before, with other content
+- **THEN** the release does not roll out and names the file
+
+### Requirement: The running app reloads once for a screen it cannot load
+
+When the file of a screen the fan opens in the running app cannot be loaded and the device is online, the app SHALL reload itself, at most once in 1 minute. When it may not reload again, the app SHALL keep the screen that is shown. A file fetched ahead that cannot be loaded SHALL NOT make the app reload.
+
+#### Scenario: The file of the opened screen cannot be loaded
+- **WHEN** the fan opens another screen, its file cannot be loaded and the device is online
+- **THEN** the app reloads itself once and shows that screen when the file loads then
+
+#### Scenario: The file still cannot be loaded after the reload
+- **WHEN** the file of the opened screen cannot be loaded within 1 minute of such a reload
+- **THEN** the app does not reload again and keeps the screen that is shown
+
+#### Scenario: A file fetched ahead is missing
+- **WHEN** a file of a screen the fan has not opened cannot be loaded
+- **THEN** the app does not reload

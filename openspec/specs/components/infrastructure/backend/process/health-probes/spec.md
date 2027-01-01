@@ -1,13 +1,13 @@
 # components/infrastructure/backend/process/health-probes Specification
 
 ## Purpose
-What the liveness and readiness checks of backend API servers and event consumers report. The platform should restart only a process that cannot recover by itself, and should route traffic only to a process that can serve it, without the checks adding load to the database.
+What the liveness and readiness checks of the backend's API servers and of the identity service report, and how fast an unhealthy API server, identity service or series image process is stopped. The platform should restart only a process that cannot recover by itself, and should route traffic only to a process that can serve it, without the checks adding load to the database.
 
 ## Requirements
 
 ### Requirement: API liveness reflects only the process
 
-An API server's liveness check SHALL report alive whenever the process can answer it, whether or not the database, the message broker or the sign-in service is reachable.
+An API server's liveness check SHALL report alive whenever the process can answer it, whether or not the database or the sign-in service is reachable.
 
 #### Scenario: Database unreachable
 
@@ -37,20 +37,6 @@ However many readiness checks an API server receives at once, it SHALL run at mo
 - **WHEN** 10 readiness checks arrive within one second while each database check takes 8 seconds
 - **THEN** one database check runs, all 10 checks share its result, and the server holds no more database connections than before the checks
 
-### Requirement: Event consumer liveness reflects consumption, not broker reachability
-
-An event consumer's liveness check SHALL report not alive when the consumer is connected to the message broker but has not been consuming every subscription it expects for 2 minutes. While the consumer is disconnected from the broker and reconnecting, its liveness check SHALL keep reporting alive.
-
-#### Scenario: Broker restarts
-
-- **WHEN** the message broker is unreachable for 3 minutes while an event consumer is running
-- **THEN** the consumer is not restarted, and it resumes consuming once the broker is reachable
-
-#### Scenario: Connected but not consuming
-
-- **WHEN** an event consumer is connected to the broker, but one of its expected subscriptions has stayed unbound for 2 minutes
-- **THEN** its liveness check reports not alive, and the process is restarted
-
 ### Requirement: Identity service health reflects only the process
 
 The identity service has no database. Its liveness check SHALL report alive whenever the process can answer it. Its readiness check SHALL report ready once it accepts requests from its callers, and not ready while it is shutting down. Neither check SHALL depend on whether the identity provider is reachable; while the identity provider is unreachable, a request to the identity service SHALL fail with Unavailable.
@@ -64,3 +50,22 @@ The identity service has no database. Its liveness check SHALL report alive when
 
 - **WHEN** the identity service is shutting down
 - **THEN** its readiness check reports not ready
+
+### Requirement: An unhealthy backend process is stopped within 15 seconds
+
+When an API server, the identity service or the series image process fails its liveness check, or an API server does not become alive in the time it has to start, it SHALL be stopped within 15 seconds of that decision and started again. The wait that lets a stopping instance finish its calls during a release SHALL NOT delay this.
+
+#### Scenario: API server that stopped answering
+
+- **WHEN** an API server fails its liveness check
+- **THEN** it is stopped within 15 seconds and started again
+
+#### Scenario: API server that does not finish starting
+
+- **WHEN** an API server is not alive at the end of the time it has to start
+- **THEN** it is stopped within 15 seconds and started again
+
+#### Scenario: Internal process that stopped answering
+
+- **WHEN** the identity service or the series image process fails its liveness check
+- **THEN** it is stopped within 15 seconds and started again

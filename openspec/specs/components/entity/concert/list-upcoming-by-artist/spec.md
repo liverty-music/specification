@@ -7,7 +7,7 @@ Lists the Concerts at which one Artist performs from the current date at their V
 
 ### Requirement: Upcoming concerts of one artist, oldest first
 
-ListUpcomingByArtist SHALL take an Artist and the current time, and SHALL return every Concert whose performers include the Artist and that is upcoming at that time (Event, "Upcoming at an instant": its local date is on or after the current date at its Venue, the date in the Venue's own time zone), ordered by local date ascending, each with its Venue (name, admin area and time zone), Series and performers. Concerts that are not visible to fans (see Concert) SHALL be left out. An Artist with no upcoming concerts, or an unknown Artist, SHALL yield an empty list.
+ListUpcomingByArtist SHALL take an Artist and the current time, and SHALL return every Concert whose performers include the Artist and that is upcoming at that time (Event, "Upcoming at an instant": its local date is on or after the current date at its Venue, the date in the Venue's own time zone), ordered by local date ascending, each with its Venue (name, admin area and time zone), Series and performers. Concerts that are not visible to fans (see Concert) SHALL be left out.
 
 #### Scenario: Past concert left out
 - **WHEN** the Artist performs on a past date and a future date
@@ -32,6 +32,10 @@ ListUpcomingByArtist SHALL take an Artist and the current time, and SHALL return
 #### Scenario: Draft Organizer concert excluded
 - **WHEN** the Artist performs at a future DRAFT Event of a first-party Series
 - **THEN** that Concert is not returned
+
+### Requirement: ListUpcomingByArtist is empty for an artist without upcoming concerts
+
+An Artist with no upcoming concerts, or an unknown Artist, SHALL yield an empty list from ListUpcomingByArtist.
 
 #### Scenario: No upcoming concerts
 - **WHEN** the Artist performs only on past dates

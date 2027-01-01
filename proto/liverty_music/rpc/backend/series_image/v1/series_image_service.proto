@@ -1,0 +1,52 @@
+syntax = "proto3";
+
+// Package liverty_music.rpc.backend.series_image.v1 provides the
+// SeriesImageService that the workflow worker calls to make the variants of
+// an uploaded SeriesImage. It is served by the series image process, the only
+// backend process that decodes uploaded files.
+package liverty_music.rpc.backend.series_image.v1;
+
+import "buf/validate/validate.proto";
+import "liverty_music/entity/v1/series_image.proto";
+
+// SeriesImageService decodes the original of a SeriesImage on behalf of the
+// workflow worker. It is cluster-internal: only the workflow worker reaches
+// it, and it carries no sign-in. It stores nothing: it receives an original
+// and returns a variant. It decodes at most one image at a time.
+service SeriesImageService {
+  // RenderVariant makes one variant of an original: a WebP image at most
+  // 800 px wide (thumb) or at most 1920 px wide (large), with the aspect ratio
+  // kept, nothing cropped and all embedded metadata removed. The original
+  // must be a JPEG, PNG or WebP image whose width and height are each at most
+  // 8000 px and whose pixel count is at most 50,000,000; this is checked
+  // before the image is fully decoded.
+  //
+  // Possible errors:
+  // - INVALID_ARGUMENT: The original or the variant is missing, or the
+  //   original is not an accepted image (another format, corrupt, or over the
+  //   size limits above). The same original fails again.
+  // - RESOURCE_EXHAUSTED: The request is larger than the process accepts.
+  // - UNAVAILABLE: The process cannot be reached; a retry may succeed.
+  // - DEADLINE_EXCEEDED: The process was still decoding another image when
+  //   the caller's deadline passed; a retry may succeed.
+  // - INTERNAL: The image could not be processed for another reason.
+  rpc RenderVariant(RenderVariantRequest) returns (RenderVariantResponse);
+}
+
+// RenderVariantRequest carries the original and names the variant to make.
+message RenderVariantRequest {
+  // Required. The uploaded file.
+  entity.v1.SeriesImageOriginal original = 1 [(buf.validate.field).required = true];
+
+  // Required. The variant to make.
+  entity.v1.SeriesImageVariant variant = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).enum.defined_only = true
+  ];
+}
+
+// RenderVariantResponse carries the variant that was asked for.
+message RenderVariantResponse {
+  // The encoded variant.
+  entity.v1.SeriesImageVariantFile file = 1 [(buf.validate.field).required = true];
+}

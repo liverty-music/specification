@@ -28,19 +28,27 @@ When no blocker is returned, the screen SHALL state, before the delete control: 
 - **WHEN** a fan with no blocker opens the withdrawal screen
 - **THEN** the screen shows each of these statements, the Privacy Policy link and a delete control
 
+### Requirement: Deleting the account is confirmed in a modal dialog
+
+Activating the delete control SHALL open a modal confirmation dialog whose Cancel control receives initial focus; Cancel and Escape SHALL close it without deleting.
+
+#### Scenario: Fan cancels
+
+- **WHEN** the fan activates delete and then presses Escape
+- **THEN** the dialog closes, no sign-in is asked for and UserService.Delete is not called
+
 ### Requirement: Deleting asks for a fresh sign-in
 
-Activating the delete control SHALL open a modal confirmation dialog whose Cancel control receives initial focus; Cancel and Escape SHALL close it without deleting. Confirming SHALL send the fan to the hosted login to sign in again with a passkey and return them to the withdrawal screen, the same fresh sign-in passkey management uses, and the app SHALL then call UserService.Delete with the proof of that sign-in. The proof SHALL be kept in memory only and dropped once the call returns or the fan leaves the screen. When the fresh sign-in is abandoned or fails, or names a different account from the signed-in fan, UserService.Delete SHALL NOT be called and the screen SHALL say the account was not deleted.
+Confirming in the delete control's confirmation dialog SHALL send the fan to the hosted login to sign in again with a passkey and return them to the withdrawal screen, the same fresh sign-in passkey management uses, and the app SHALL then call UserService.Delete with the proof of that sign-in. The proof SHALL be kept in memory only and dropped once the call returns or the fan leaves the screen.
 
 #### Scenario: Fan confirms
 
 - **WHEN** a fan with no blocker activates delete, confirms, and signs in again with their passkey
 - **THEN** UserService.Delete is called once for the fan
 
-#### Scenario: Fan cancels
+### Requirement: A failed or mismatched fresh sign-in deletes nothing
 
-- **WHEN** the fan activates delete and then presses Escape
-- **THEN** the dialog closes, no sign-in is asked for and UserService.Delete is not called
+When the fresh sign-in that deleting the account asks for is abandoned or fails, or names a different account from the signed-in fan, UserService.Delete SHALL NOT be called and the screen SHALL say the account was not deleted.
 
 #### Scenario: Fresh sign-in abandoned
 

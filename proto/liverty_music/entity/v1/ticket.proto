@@ -42,8 +42,10 @@ enum TicketStatus {
 // Order becomes Paid (a won LotteryEntry or a Committed Checkout). Admission at the venue is
 // recorded on it as `admit_time`.
 //
-// A ticket is admissible exactly when it is ISSUED and has no `admit_time`:
-// a VOIDED ticket is refused, and an admitted ticket is never admitted again.
+// A ticket is admissible exactly when it is ISSUED, has no `admit_time` and
+// none of its ResaleListings is being sold: a VOIDED ticket is refused, an
+// admitted ticket is never admitted again, and a ticket being sold is refused
+// until the sale ends.
 //
 // Every issued Ticket is a covered ticket (特定興行入場券) carrying ALL THREE legal
 // conditions:

@@ -1,6 +1,7 @@
 ---
 name: story-flow-page
-description: Turn one user story spec (openspec/specs/stories/<id>) into a Japanese HTML page of diagrams that a person can review without reading the spec's English - who can do what, one sequence diagram per scene, the entity's state transitions, the rules that always hold, and a map from each spec scenario to its place on the page. Use when the user asks to see, review, explain or diagram a story's flow or business logic (ストーリーを図にして, フローを見せて, フローチャートで確認したい, このストーリーの分岐を図で, track-ticket-journey の図), or wants the same kind of page for another story. Not for a design proposal before a spec exists (html-plan) or a single diagram in a PR (mermaid-diagrams alone).
+description: >-
+  Turn one user story spec (openspec/specs/stories/<id>) into a Japanese HTML page of diagrams a person can review without reading the spec's English. Use it when the user asks to see, review or diagram a story's flow or business logic (ストーリーを図にして, フローを見せて, このストーリーの分岐を図で). Not for a design before a spec exists (html-plan) or a single diagram (mermaid-diagrams).
 ---
 
 # Story flow page

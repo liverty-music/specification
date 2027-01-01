@@ -97,9 +97,10 @@ publishable key — it ends up in the frontend bundle anyway, so direct ConfigMa
 embed is appropriate and routing through GCP Secret Manager would add no
 security value (only complexity and rotation latency).
 
-Copy the token from **Settings → Project token & ID** into two files per env:
+Copy the token from **Settings → Project token & ID** into these files per env:
 
-- **Backend**: `cloud-provisioning/k8s/namespaces/backend/overlays/<env>/consumer/configmap.env`
+- **Backend**: `cloud-provisioning/k8s/namespaces/backend/overlays/<env>/workflow-worker/configmap.env`
+  and `.../overlays/<env>/cronjob/sales-phase-discovery/configmap.env`
 
   Add the line:
 
@@ -137,9 +138,9 @@ When a new env (e.g. staging) is provisioned later:
 1. Create a new project `liverty-music-<env>` in the existing organisation
    (left sidebar project switcher → "+ Create project").
 2. Repeat §4 (project-level toggles all OFF) on the new project.
-3. Copy the Project token and add it to the env's backend `consumer/configmap.env`
+3. Copy the Project token and add it to the env's backend `configmap.env` files
    and frontend `configmap.yaml` per §5.
-4. Open a single PR with both files; ArgoCD sync activates the integration on
+4. Open a single PR with these files; ArgoCD sync activates the integration on
    the next env-cluster reconciliation.
 
 Billing limits set in §2 apply to the organisation as a whole — no per-project

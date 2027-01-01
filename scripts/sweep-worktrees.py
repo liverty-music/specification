@@ -2,7 +2,7 @@
 """Remove the worktrees that finished changes left behind.
 
 Looks at `<repo>/.claude/worktrees/*` in the store's main checkout and in every
-sibling checkout whose `openspec/config.yaml` points at the store. A worktree is
+sibling checkout that uses the store (store_repositories.py). A worktree is
 removed only when removing it loses nothing and nobody is using it:
 
 - its branch has a merged pull request and no open one;
@@ -35,14 +35,17 @@ import subprocess
 import sys
 import time
 
+from store_repositories import implementing_repositories
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # Ignored paths that a build, a test run or a download recreates. Anything else
 # ignored may be somebody's only copy, so generic names such as tmp/ stay out.
 REGENERABLE = re.compile(
     r"(^|/)(node_modules|dist(-(admin|organizer|reception))?|coverage|test-results|playwright-report|"
-    r"storybook-static|\.vitest-attachments|\.vite|__pycache__)(/|$)"
-    r"|^(bin|sdks/posthog/bin)/"  # Go binaries and the compiled Pulumi SDK
+    r"storybook-static|\.vitest-attachments|\.vitest|\.vite|__pycache__)(/|$)"
+    r"|^(bin|sdks/[^/]+/bin)/"  # Go binaries and the compiled Pulumi SDKs
     r"|^k8s/.*/charts/$"  # Helm charts kustomize downloads
+    r"|^openspec/\.local/(\.gitignore|store-checkout\.yaml)$"  # which store checkout `openspec store bind` chose
     r"|\.(pyc|tsbuildinfo)$")
 CHANGE_SUFFIX = re.compile(r"-(proto\d*|plan|archive)$")
 RECENT_SECONDS = 24 * 60 * 60
@@ -62,16 +65,6 @@ def git(repo, *args, check=True):
 def main_checkout():
     common = pathlib.Path(git(ROOT, "rev-parse", "--path-format=absolute", "--git-common-dir").stdout.strip())
     return common.parent
-
-
-def repositories(store):
-    sid = re.search(r"^id:\s*(\S+)", (store / ".openspec-store" / "store.yaml").read_text(), re.M).group(1)
-    repos = [store]
-    for d in sorted(store.parent.iterdir()):
-        cfg = d / "openspec" / "config.yaml"
-        if d != store and cfg.is_file() and re.search(rf"^store:\s*{re.escape(sid)}\s*$", cfg.read_text(), re.M):
-            repos.append(d)
-    return repos
 
 
 def worktrees(repo):
@@ -208,7 +201,7 @@ def main():
         sys.exit("error: the in-use checks need /proc")
 
     store = main_checkout()
-    repos = repositories(store)
+    repos = [store, *implementing_repositories(store)]
     for repo in repos:
         git(repo, "fetch", "--quiet", "origin")
     listed = git(store, "ls-tree", "-d", "--name-only", "origin/main", "openspec/changes/").stdout.split()

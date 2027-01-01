@@ -61,3 +61,33 @@ message SeriesImage {
   reserved 2, 3;
   reserved "kind", "attributes";
 }
+
+// SeriesImageVariant names one of the processed variants of a SeriesImage.
+enum SeriesImageVariant {
+  // Default value, rejected at the boundary: every use names a variant.
+  SERIES_IMAGE_VARIANT_UNSPECIFIED = 0;
+
+  // The thumbnail variant, at most 800 px wide.
+  SERIES_IMAGE_VARIANT_THUMB = 1;
+
+  // The large variant, at most 1920 px wide.
+  SERIES_IMAGE_VARIANT_LARGE = 2;
+}
+
+// SeriesImageOriginal is the file a member uploaded for a SeriesImage, as
+// uploaded. It is decoded only to make the variants and is never served.
+message SeriesImageOriginal {
+  // The bytes of the file, at most 10 MiB (10,485,760 bytes). Nothing about
+  // their content is trusted or validated here.
+  bytes value = 1 [(buf.validate.field).bytes = {
+    min_len: 1
+    max_len: 10485760
+  }];
+}
+
+// SeriesImageVariantFile is the encoded image of one variant of a
+// SeriesImage.
+message SeriesImageVariantFile {
+  // The bytes of a WebP image without embedded metadata.
+  bytes value = 1 [(buf.validate.field).bytes.min_len = 1];
+}

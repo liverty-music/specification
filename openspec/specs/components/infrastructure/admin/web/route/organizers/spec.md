@@ -82,22 +82,26 @@ Activating Delete SHALL open a modal confirmation dialog that names the Organize
 
 ### Requirement: Delete's outcome is shown
 
-When Delete succeeds, the screen SHALL close the dialog, remove the Organizer from the list and return the detail to its no-selection state. When Delete fails with FailedPrecondition, the screen SHALL close the dialog, keep the Organizer listed and selected, and show `This organizer cannot be deleted while it has a paid order, a settlement that is not reversed, a purchase in progress, or a payout account.`, whatever reason the server gives. Any other failure SHALL be shown as an error with the Organizer kept.
+When Delete succeeds, the screen SHALL close the dialog, remove the Organizer from the list and return the detail to its no-selection state. A Delete failure other than FailedPrecondition SHALL be shown as an error with the Organizer kept.
 
 #### Scenario: Delete succeeds
 
 - **WHEN** Delete succeeds for the selected Organizer
 - **THEN** it is no longer listed and the detail asks the admin to select an Organizer
 
+#### Scenario: Delete fails otherwise
+
+- **WHEN** Delete fails with Internal
+- **THEN** the Organizer stays listed and selected, and the detail shows `Failed to delete the organizer.`
+
+### Requirement: A Delete refused with FailedPrecondition says what blocks it
+
+When Delete fails with FailedPrecondition, the screen SHALL close the dialog, keep the Organizer listed and selected, and show `This organizer cannot be deleted while it has a paid order, a settlement that is not reversed, a purchase in progress, or a payout account.`, whatever reason the server gives.
+
 #### Scenario: Delete blocked by an order
 
 - **WHEN** Delete fails with FailedPrecondition because an Event of the Organizer has a Paid Order
 - **THEN** the Organizer stays listed and selected, and the detail shows `This organizer cannot be deleted while it has a paid order, a settlement that is not reversed, a purchase in progress, or a payout account.` and not the server's message
-
-#### Scenario: Delete fails otherwise
-
-- **WHEN** Delete fails with Unavailable
-- **THEN** the Organizer stays listed and selected, and the detail shows `Failed to delete the organizer.`
 
 ### Requirement: A refused Create says what to change
 
@@ -120,7 +124,7 @@ When Create fails, the screen SHALL keep the form's values and show, by error co
 
 ### Requirement: An admin creates a test Artist for the Organizer
 
-A provisioning or active Organizer's detail SHALL offer `Create test artist` beside the artist search, with a name field. A test Artist has a name the admin chooses and a music-catalog id the screen generates at random, so it matches no real artist. Under the field the screen SHALL show `Use a name no real artist uses.` On submit, the screen SHALL register the Artist with ArtistService.Create, then associate it with the Organizer with OrganizerService.AssociateArtist, and show it in the roster. When the association fails after the Artist was registered, the screen SHALL keep that Artist and offer to retry only the association, so a retry registers no second Artist. An empty name SHALL be refused by the screen without a call. A deactivated Organizer's detail SHALL NOT offer `Create test artist`.
+On submit of `Create test artist`, the screen SHALL register the Artist with ArtistService.Create, then associate it with the Organizer with OrganizerService.AssociateArtist, and show it in the roster. When the association fails after the Artist was registered, the screen SHALL keep that Artist and offer to retry only the association, so a retry registers no second Artist.
 
 #### Scenario: Test artist created and associated
 
@@ -131,6 +135,10 @@ A provisioning or active Organizer's detail SHALL offer `Create test artist` bes
 
 - **WHEN** ArtistService.Create succeeds and OrganizerService.AssociateArtist fails with Unavailable
 - **THEN** the screen shows an error and offers to retry the association, and retrying calls only OrganizerService.AssociateArtist for the same Artist
+
+### Requirement: Create test artist is offered with a name field on a provisioning or active Organizer
+
+A provisioning or active Organizer's detail SHALL offer `Create test artist` beside the artist search, with a name field. A test Artist has a name the admin chooses and a music-catalog id the screen generates at random, so it matches no real artist. Under the field the screen SHALL show `Use a name no real artist uses.` An empty name SHALL be refused by the screen without a call. A deactivated Organizer's detail SHALL NOT offer `Create test artist`.
 
 #### Scenario: Empty name
 
@@ -145,3 +153,12 @@ Each Artist in the selected Organizer's roster SHALL link to the Artist concerts
 
 - **WHEN** the admin activates the link of a represented Artist
 - **THEN** the Artist concerts screen opens for that Artist
+
+### Requirement: A deletion that is still running is shown as such
+
+When Delete fails with Unavailable, because the deletion is still running, the screen SHALL keep the Organizer listed and say so.
+
+#### Scenario: Delete still running
+
+- **WHEN** Delete fails with Unavailable
+- **THEN** the Organizer stays listed and selected, and the detail shows `The organizer is still being deleted. Reload in a moment to see whether it is gone.`

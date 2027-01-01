@@ -27,3 +27,7 @@ An admin SHALL be able to retire an Organizer entirely from the Organizers scree
 
 - **WHEN** the admin deletes a deactivated Organizer with no Orders and no payout account and confirms
 - **THEN** the Organizer is no longer listed, also after the screen is reloaded, and OrganizerService.Get for its id fails with NotFound
+
+#### Scenario: Discovered concert outlives the Organizer that prepared it
+- **WHEN** the admin deletes a deactivated Organizer that was preparing a discovered Concert without publishing it
+- **THEN** the Organizer is gone and fans still see the Concert

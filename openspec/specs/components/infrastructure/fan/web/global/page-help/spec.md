@@ -13,8 +13,8 @@ Timetable, and My Artists pages, for all users regardless of onboarding state, v
 help item in the action menu (see the `fab-action-launcher` capability). The
 page header SHALL NOT host a separate `?` help trigger button; help is contributed as
 a launcher item on these pages. Help SHALL open only when the fan chooses that
-item; it SHALL never open on its own. Guide moments (the guide-moment surface)
-point fans to features instead.
+item, never on its own. Guide moments (the guide-moment surface)
+point fans to features.
 
 #### Scenario: Help icon is always visible
 
@@ -41,7 +41,7 @@ point fans to features instead.
 
 ### Requirement: Page-specific Help Content
 
-The help bottom-sheet SHALL display page-specific guide content when opened. Only the active page's content SHALL be rendered. Each page's content SHALL be composed of one or more discrete sub-sections (see "Multi-section help sheet structure"), so the sheet can address multiple topics without conflating them. Help text SHALL describe the controls the page shows today, in the friend voice. Every sheet SHALL end with the 困ったときは section, which tells the fan how to reach support. A section whose feature has a guide moment SHALL end with a 「チュートリアル」 button that replays that moment while the moment's target is on the screen, and SHALL show no such button while it is not, as the guide-moment surface's "Help replays a guide moment" states.
+The help bottom-sheet SHALL show only the active page's guide content, in one or more discrete sub-sections (see "Multi-section help sheet structure"). Help text SHALL describe the page's current controls, in the friend voice. Every sheet SHALL end with the 困ったときは section, which tells the fan how to reach support. A section whose feature has a guide moment SHALL end with a 「チュートリアル」 button that replays it, only while its target is on the screen (guide-moment, "Help replays a guide moment").
 
 #### Scenario: Discovery help content
 
@@ -74,8 +74,8 @@ The help bottom-sheet SHALL display page-specific guide content when opened. Onl
     - The description sentence: JA `Hype（熱量）で通知の範囲が変わります。` / EN `Hype controls how far away you get notified.` (the dots on each row explain themselves; the help does not describe them)
     - The tier table (see "Hype tier table is a 3-column grid") explaining the four hype tier values: `Watch / 通知なし` · `Home / HOMEエリアのライブを通知` · `Nearby / 近くのライブも通知` · `Away / 全てのライブを通知`
     - A practical tip: JA `遠征してでも見たいアーティストは Away に設定してみましょう！` / EN `Set artists you'd travel for to Away to never miss them!`
-  - "Tier 表をシェア" / "Sharing Your Tier List" — containing the description that the swap tile at the bottom switches between the list and the Tier view, that moving an artist between AWAY, NEARBY and HOME in the Tier view changes its Hype, that 「画像に載せない」 keeps an artist off the image without changing its Hype, and that 「この Tier 表を Share」 under the Tier view's rows shares the tier list image; while the Tier view shows an artist under NEARBY or HOME, the 「チュートリアル」 button that replays the Tier view's guide moment
-  - "フォロー解除" / "Unfollowing" — containing the sentence that the followed artists count against the follow limit (for a signed-in fan, the plan's limit, with Settings showing the bigger plans; for a guest, 30 artists, with signing up opening the bigger plans), and: JA `画面下中央のアクションメニューで「編集」を選ぶと、各行に削除ボタンが表示され、フォローを解除できます。` / EN `Choose Edit in the action menu at the bottom centre to show a remove button on each row and unfollow artists.`
+  - "Tier 表をシェア" / "Sharing Your Tier List" — containing the description that the swap tile at the bottom switches between the list and the Tier view, that choosing Edit in the action menu on the Tier view lets the fan move artists, by dragging a card or tapping it and then a row, and that Done ends it, that moving an artist between AWAY, NEARBY and HOME changes its Hype, that 「画像に載せない」 keeps an artist off the image without changing its Hype, and that 「この Tier 表を Share」 under the Tier view's rows shares the tier list image; while the Tier view shows an artist under NEARBY or HOME, the 「チュートリアル」 button that replays the Tier view's guide moment
+  - "フォロー解除" / "Unfollowing" — containing the sentence that the followed artists count against the follow limit (for a signed-in fan, the plan's limit, with Settings showing the bigger plans; for a guest, 30 artists, with signing up opening the bigger plans), and: JA `リスト表示で画面下中央のアクションメニューから「編集」を選ぶと、各行に削除ボタンが表示され、フォローを解除できます。` / EN `On the list, choose Edit in the action menu at the bottom centre to show a remove button on each row and unfollow artists.`
   - "困ったときは" / "If you're stuck"
 - **AND** the help text does not mention a slider, a header Edit control, a long-press gesture, or a menu at the bottom right (the action menu is centred in the bottom navigation bar)
 
@@ -113,7 +113,7 @@ Each page-help sheet (Discovery, Timetable, My Artists) SHALL be composed of one
 ### Requirement: Hype tier table is a 3-column grid
 
 The My Artists help sheet's hype tier explanation SHALL render as a list of four rows laid out on one shared 3-column grid, where:
-- Column 1 is sized to its widest cell and contains the tier icon (`👀`, `🔥`, `🔥🔥`, `🔥🔥🔥`), centered. The eyes are hidden from assistive technology; each set of flames is an image named with its count.
+- Column 1 is sized to its widest cell and contains the tier icon (`👀`, `🔥`, `🔥🔥`, `🔥🔥🔥`), centered.
 - Column 2 is sized to its widest cell and contains the invariant English tier label (`Watch`, `Home`, `Nearby`, `Away`), start-aligned.
 - Column 3 takes the remaining width and contains the notification-scope description sentence, start-aligned.
 
@@ -134,6 +134,10 @@ The My Artists help sheet's hype tier explanation SHALL render as a list of four
   - `🔥🔥🔥` · `Away` · "全てのライブを通知" (JA) / "Notify for every concert" (EN)
 - **AND** the tier labels in column 2 are the invariant English forms regardless of locale
 - **AND** the Away description does not contain the word `全国`
+
+### Requirement: The hype tier icons for assistive technology
+
+In the My Artists help sheet's hype tier explanation the eyes SHALL be hidden from assistive technology, and each set of flames SHALL be an image named with its count.
 
 #### Scenario: Semantic markup
 

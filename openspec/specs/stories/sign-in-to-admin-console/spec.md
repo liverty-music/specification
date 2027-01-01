@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The developer admin console frontend foundation: a dedicated Vite MPA entry in the `frontend` repo, bundle-isolated from the consumer SPA, authenticated via Zitadel OIDC (admin org + Google Workspace IDP), with an authenticated route guard and a post-login welcome page that links to the console's screens.
+The developer admin console frontend foundation: an entry HTML of its own in the `frontend` repo, bundle-isolated from the consumer SPA, authenticated via Zitadel OIDC (admin org + Google Workspace IDP), with an authenticated route guard and a post-login welcome page that links to the console's screens.
 
 ## Requirements
 
@@ -13,13 +13,7 @@ secret) scoped to the `admin` role org, carrying the admin org id in the
 `urn:zitadel:iam:org:id:<id>` scope so that Zitadel applies the admin org's
 Google Workspace IDP login policy rather than the consumer product-org policy;
 only accounts that can complete the Google Workspace sign-in SHALL gain access,
-since authentication itself is the access boundary. Every admin console route
-SHALL require authentication by default: an unauthenticated visitor MUST be
-redirected into the sign-in flow before any admin content renders, with the
-OIDC callback route as the only exception, where the console completes the
-OIDC code exchange and establishes the authenticated session. After successful
-authentication the admin console SHALL open a welcome page that links to the
-approval queue, approved concerts, Organizers and users screens. Admin APIs
+since authentication itself is the access boundary. Admin APIs
 additionally require the admin role.
 
 #### Scenario: Internal developer signs in
@@ -42,6 +36,14 @@ additionally require the admin role.
   `urn:zitadel:iam:org:id:<id>` scope so Zitadel applies the admin org login
   policy rather than the consumer product-org policy
 
+### Requirement: Every admin console route requires sign-in except the OIDC callback
+
+Every admin console route SHALL
+require authentication by default: an unauthenticated visitor MUST be
+redirected into the sign-in flow before any admin content renders, with the
+OIDC callback route as the only exception, where the console completes the
+OIDC code exchange and establishes the authenticated session.
+
 #### Scenario: Unauthenticated access is redirected
 
 - **WHEN** an unauthenticated visitor navigates to any admin console route other
@@ -54,6 +56,12 @@ additionally require the admin role.
 - **WHEN** Zitadel redirects back to the admin console's `/auth/callback`
 - **THEN** the console completes the OIDC code exchange and establishes the
   authenticated session
+
+### Requirement: A welcome page opens after authentication
+
+After successful
+authentication the admin console SHALL open a welcome page that links to the
+approval queue, approved concerts, Organizers and users screens.
 
 #### Scenario: Welcome page after login
 

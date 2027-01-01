@@ -36,7 +36,14 @@ After an Organizer adds a SeatType to a Series with SeatTypeUseCase.Create, stoc
 2. authorize their card with CheckoutUseCase.AuthorizeCard, giving their full name and phone number, and complete card authentication;
 3. place the order with OrderUseCase.Place.
 
-Their Tickets SHALL then be in TicketUseCase.List, and a confirmation email SHALL arrive within 5 minutes.
+#### Scenario: Holding, authorizing and placing
+
+- **WHEN** a signed-in fan holds tickets of a TicketStock of a FirstCome TicketSale, authorizes their card with their full name and phone number and completes card authentication
+- **THEN** the fan can place the order
+
+### Requirement: Placed tickets are listed and confirmed by email
+
+After a signed-in fan places a FirstCome order with OrderUseCase.Place, their Tickets SHALL then be in TicketUseCase.List, and a confirmation email SHALL arrive within 5 minutes.
 
 #### Scenario: Two tickets bought
 

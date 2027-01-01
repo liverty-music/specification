@@ -176,7 +176,8 @@ message RejectedTicket {
     expression: "this.reason == 6 || (!has(this.earlier_admit_time) && !has(this.earlier_scanner_number))"
   };
 
-  // VOIDED (refunded or resold) or ALREADY_ADMITTED. The reserved value 4 is
+  // VOIDED (refunded or resold), ALREADY_ADMITTED or BEING_SOLD (allocated in
+  // official resale and not yet paid for). The reserved value 4 is
   // never returned (a ticket the user does not have for the event is refused
   // as a whole with FORGED); it stays accepted so older responses still validate.
   entity.v1.RejectedScanReason reason = 1 [(buf.validate.field).enum = {
@@ -184,7 +185,8 @@ message RejectedTicket {
     in: [
       4,
       5,
-      6
+      6,
+      7
     ]
   }];
 

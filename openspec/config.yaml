@@ -1,4 +1,7 @@
 schema: liverty-clean-arch
+# The skills OpenSpec generates are committed (.agents/skills, linked from .claude/skills), so cloud threads
+# and fresh clones have them.
+skillsScope: project
 
 context: |
   Product: Liverty Music - a personalized concert notification and ticketing platform.
@@ -17,7 +20,7 @@ context: |
       └── infrastructure/
           ├── fan/api/server/<component>/   a server-wide rule (rate limiting)
           ├── backend/process/<component>/  a rule every backend process obeys (startup, health checks, logging);
-          │                                 the one shared slot: API servers, event consumers and jobs serve no single audience
+          │                                 the one shared slot: API servers, the workflow worker and jobs serve no single audience
           └── <audience>/web/
               ├── route/<screen>/           one screen
               └── global/<surface>/         a surface shared by screens (shell, sheets, hosted login, service worker, i18n)
@@ -31,6 +34,7 @@ rules:
   design:
     - When the change adds or changes a screen or a fan action, design.md names the analytics event that measures it, its properties and the repository that emits it, and tasks add it to docs/analytics/event-catalog.md before the code that sends it.
   specs:
+    - "A requirement text (the lines between `### Requirement:` and its first scenario) is at most 500 characters: `openspec validate --strict` rejects a longer one. Split a longer requirement by behavior into requirements with their own scenarios. A MODIFIED requirement keeps every scenario the main spec has under its name, so move only what is new; when the main text is already longer than 500, the modified text is no longer than it."
     - Legal and commercial terms are written in Japanese with an English gloss on first use (特定興行入場券 covered ticket, 本人確認 identity check, 収納代行 collection agency, 特商法 表記, 中止, 延期, 繰上げ); enum values and channel names are English.
   tasks:
     - A task that creates or changes a persistent setting (GCP, Cloudflare, GitHub, Zitadel, PostHog and the like) implements it in cloud-provisioning's Pulumi program, through a provider or a dynamic resource over the service's API (cloud-provisioning AGENTS.md "Changing Pulumi code"). A task may say "by hand" only for a service without an API, an API that refuses API keys, a one-time action, or a setting the owner has decided to tune by hand, and design.md names which one applies, with the evidence.
@@ -39,12 +43,61 @@ rules:
 operations:
   apply:
     guidance:
-      - Work in the change's specification worktree (<specification>/.claude/worktrees/<change>, branch worktree-<change>) and run openspec there without --store. Check off tasks.md and update design.md there, and commit and push after each section. Write nothing in the registered checkout.
-      - When the change has one session per repository, do only your repository's tasks, and only when the first unchecked task is yours. Hand over as the change-workflow skill (section 4) says.
-      - Before editing in a repository whose AGENTS.md did not load when the session started, read that file.
-      - Checking the last task does not end the change. The specification session closes it out (README "Lifecycle of a change", step 5) - every PR of the change in a release checked in production, `/opsx:verify` with every valid finding fixed, the owner's approval when design.md asks for it, then the archive.
+      - Check off tasks.md and update design.md in the change's specification worktree (<specification>/.claude/worktrees/<change>, branch worktree-<change>), and commit and push there after each section.
+      - When the change has one session per repository, stop at the first unchecked task of another repository and hand over as the change-workflow skill (section 4) says.
   archive:
     guidance:
-      - Confirm every implementing PR is merged and cite them before archiving.
-      - Archive in the change's specification worktree after merging origin/main into its branch. Run `openspec archive <change> -y`; without `-y` it waits for a confirmation no agent can give. Stage only openspec/changes/<change>, openspec/changes/archive and openspec/specs, then push, open one PR and merge it.
-      - "After the archive PR merges, without asking the owner (the sweep script removes only what is safe): cd into the registered checkout, `git fetch origin && git merge --ff-only origin/main`, then `python3 scripts/sweep-worktrees.py --apply`. Never remove the change's worktrees by hand. Report the archive PR and each worktree the script keeps, with the printed reason, in the final message. Do not archive your own session: the parent session archives the finished ones."
+      - Run `openspec archive <change> -y` in the change's specification worktree instead of merging the delta specs and moving the directory by hand. The command rebuilds the main specs, and the local hook that checks validation, open tasks and scenario coverage runs on it. Without `-y` it waits for a confirmation no agent can give.
+
+# What happens at a fixed point of a change. OpenSpec hands an action to the agent at its hook and runs nothing
+# itself; what must hold whatever the agent does is checked in CI (.github/workflows/ci.yml).
+lifecycle:
+  actions:
+    create-change-worktree:
+      title: Create the change's specification worktree
+      instructions: |
+        <specification> is the main checkout of the specification repository. It stays on main and nothing is written in it.
+        Update it: `git -C <specification> fetch origin && git -C <specification> merge --ff-only origin/main`.
+        Create the worktree: `bash <specification>/.claude/skills/change-workflow/scripts/add-worktree.sh <specification> <specification>/.claude/worktrees/<change> worktree-<change>`. The script reuses a worktree that exists.
+        That worktree is the change's OpenSpec root from now on, whatever root was reported before: run `openspec new change` and every later command in it, and write the artifacts there.
+        If the update or the script fails, report it and stop before creating the change.
+    check-turn:
+      title: Check that it is this repository's turn
+      instructions: |
+        Read the change's tasks.md. When the change has one session per repository and the first unchecked task belongs to another repository, change nothing and end the turn: that repository's session hands over when it is done.
+        Before editing in a repository whose AGENTS.md did not load when the session started, read that file.
+    hand-over-to-close-out:
+      title: Hand the finished change over to its close-out
+      instructions: |
+        Every task is checked, but the change is not finished until it is archived. Commit and push the change's specification worktree.
+        If this session does not close the change out, tell the change's parent session that the tasks are done and what was released, and end the turn. Otherwise go on with the close-out (change-workflow skill, section 5).
+    check-ready-to-archive:
+      title: Check that the change is released, verified and approved
+      instructions: |
+        The specification README, "Lifecycle of a change", step 5, defines each condition. Do what is missing; stop only for the owner's approval.
+        1. Every pull request of the change is merged, and each one that changes what production runs is in a release that was checked in production. Cite them.
+        2. The openspec-verify-change skill ran on the change and every valid finding is fixed.
+        3. The owner approved the change, when design.md asks for an approval and the owner has not given it on the preview hostname.
+        Then merge origin/main into the change's branch in its specification worktree: `git fetch origin && git merge origin/main`.
+    land-archive:
+      title: Merge the archive and clean up
+      instructions: |
+        Stage only openspec/changes/<change>, openspec/changes/archive and openspec/specs, commit, push, open one pull request and get it merged (CI green, every review finding answered).
+        Then, without asking the owner, in the specification main checkout: `git fetch origin && git merge --ff-only origin/main`, then `python3 scripts/sweep-worktrees.py --apply`. The script removes only what is safe; never remove the change's worktrees by hand.
+        Report the archive pull request and each worktree the script keeps, with the printed reason. Do not archive your own session: the parent session archives the finished ones.
+  triggers:
+    - on: change.create.before
+      action: create-change-worktree
+      mode: auto
+    - on: change.apply.before
+      action: check-turn
+      mode: auto
+    - on: change.apply.completed
+      action: hand-over-to-close-out
+      mode: auto
+    - on: change.archive.before
+      action: check-ready-to-archive
+      mode: auto
+    - on: change.archive.completed
+      action: land-archive
+      mode: auto

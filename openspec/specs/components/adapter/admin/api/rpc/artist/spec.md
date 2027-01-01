@@ -8,7 +8,7 @@ The artist service as the admin console reaches it: the admin console uses Searc
 
 ### Requirement: Every artist call on the admin console needs the admin role
 
-Every artist call reached through the admin console SHALL require a signed-in caller holding the admin role. A caller who is not signed in SHALL fail with Unauthenticated; a signed-in caller without the admin role SHALL fail with PermissionDenied. Both checks come before the request is validated and before any usecase runs. The browsing calls that the fan boundary serves without sign-in (ListTop, ListSimilar, Search) are not open here — the admin console requires sign-in and the admin role for every artist call, browsing included.
+Every artist call reached through the admin console SHALL require a signed-in caller holding the admin role. A signed-in caller without the admin role SHALL fail with PermissionDenied. A caller who is not signed in SHALL fail with Unauthenticated. Both checks come before the request is validated and before any usecase runs.
 
 #### Scenario: Admin searches for an artist
 
@@ -20,15 +20,19 @@ Every artist call reached through the admin console SHALL require a signed-in ca
 - **WHEN** a signed-in caller without the admin role calls Search
 - **THEN** the call fails with PermissionDenied and no usecase runs
 
-#### Scenario: Guest browses
-
-- **WHEN** a caller who is not signed in calls ListTop
-- **THEN** the call fails with Unauthenticated and no usecase runs
-
 #### Scenario: Guest creates
 
 - **WHEN** a caller who is not signed in calls Create
 - **THEN** the call fails with Unauthenticated
+
+### Requirement: Browsing artists on the admin console needs a sign-in too
+
+The browsing calls that the fan boundary serves without sign-in (ListTop, ListSimilar, Search) SHALL NOT be open on the admin console: it requires sign-in and the admin role for every artist call, browsing included.
+
+#### Scenario: Guest browses
+
+- **WHEN** a caller who is not signed in calls ListTop
+- **THEN** the call fails with Unauthenticated and no usecase runs
 
 ### Requirement: Admin artist requests are validated as on the fan boundary
 

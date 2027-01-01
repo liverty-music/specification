@@ -15,7 +15,8 @@ import "liverty_music/entity/v1/follow_plan.proto";
 // FollowPlanService manages the signed-in fan's FollowPlan.
 //
 // The tier stored on the FollowPlan changes only when the payment provider
-// reports a change: Subscribe starts a payment the browser completes, and
+// reports a change. A payment the fan has to complete is completed in the
+// browser with the payment confirmation secret Subscribe or SetTier returns.
 // SetTier tries to bring the FollowPlan up to date before it answers.
 //
 // Every call acts only for the signed-in caller, resolved to their stored User;
@@ -58,6 +59,11 @@ service FollowPlanService {
   // SetTier moves a paying fan to another tier: a bigger one at once, charging
   // the prorated difference to the saved card; a smaller one or LIVE_HOUSE when
   // the current period ends; the current tier to withdraw a scheduled change.
+  // When the saved card does not pay the difference (it is declined, or its
+  // issuer asks the fan to authenticate), the fan stays at the tier and the
+  // response carries a payment confirmation secret: the browser completes the
+  // payment with it, and the client polls Get until the bigger tier shows. The
+  // payment lapses after 23 hours, or when the tier is changed again.
   // It returns the stored FollowPlan after bringing it up to date with the
   // payment provider. When that update fails, SetTier still succeeds, because
   // the change itself was made, and the returned plan may not show it yet. An
@@ -67,14 +73,15 @@ service FollowPlanService {
   //
   // Possible errors:
   // - INVALID_ARGUMENT: No tier or an undefined tier was given.
-  // - FAILED_PRECONDITION: The fan is on LIVE_HOUSE (use Subscribe), or the
-  //   charge for a bigger tier was declined or needs the fan to confirm it.
+  // - FAILED_PRECONDITION: The fan is on LIVE_HOUSE; use Subscribe.
   // - ABORTED: The change is an upgrade and its quote_time can no longer be
   //   used: it is in the future, more than an hour old, or before the current
   //   period began. Nothing is changed; call PreviewTier again.
   // - NOT_FOUND: The paid subscription has already ended at the payment
   //   provider and the plan has not caught up yet.
-  // - UNAVAILABLE: The payment provider could not be reached.
+  // - UNAVAILABLE: The payment provider could not be reached, or the change is
+  //   still being completed. A change that was started is finished in the
+  //   background; asking for the same tier again never charges twice.
   rpc SetTier(SetTierRequest) returns (SetTierResponse);
 
   // SetKeptArtists replaces the artists the fan chose to keep when the follow
@@ -160,6 +167,10 @@ message SetTierResponse {
   // the current tier with next_tier set for a scheduled downgrade; the plan
   // before the change when it could not be brought up to date (see SetTier).
   entity.v1.FollowPlan follow_plan = 1 [(buf.validate.field).required = true];
+
+  // Set when the fan still has to complete the payment of an upgrade: the
+  // secret the browser completes it with. Absent when nothing is left to pay.
+  entity.v1.PaymentConfirmationSecret payment_confirmation_secret = 2;
 }
 
 // SetKeptArtistsRequest carries the artists to keep.
