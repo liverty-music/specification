@@ -83,8 +83,12 @@ message ListResponse {
 
 // SearchRequest specifies the name query for finding artists.
 message SearchRequest {
-  // Required. The name query string to match against artist records.
-  string query = 1 [(buf.validate.field).string.min_len = 1];
+  // Required. The name query string to match against artist records, at most
+  // 100 characters.
+  string query = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 100
+  }];
 }
 
 // SearchResponse contains the results of an artist search.
@@ -120,7 +124,7 @@ message ListTopRequest {
   // 3166-1 short name. Artists with upcoming concerts in this country come
   // first. When empty or not recognized, artists are ordered by their upcoming
   // concerts in every country.
-  string country = 1;
+  string country = 1 [(buf.validate.field).string.max_len = 2048];
 
   // Ignored. Formerly a genre filter; kept for wire compatibility.
   string tag = 2 [(buf.validate.field).string.max_len = 50];

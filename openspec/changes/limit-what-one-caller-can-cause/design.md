@@ -66,8 +66,9 @@ Alternative: an entity LimitedAction with a table, a lock per subject and a dail
 | New artists, whole product | none once 1,500 were registered in 60 minutes | the look-ups start one per second and an artist needs two, so 1,800 artists an hour is the most they work off; six times the busiest hour |
 | Requests per signed-in fan | 10 a second, burst 100 | measured: 7 times the busiest 10 seconds of a person; the merge at sign-up sends 60 calls at once |
 | PushSubscription per User | 10 | measured: 3 times the most a User has |
-| Request, notice from Stripe | 256 KiB, 1 MiB | far above the longest text of 2,048 characters; the largest notice is measured in task 2.1 |
+| Request, notice from Stripe | 256 KiB, 1 MiB | far above the longest text of 8,192 characters; the largest notice is measured in task 2.1 |
 | Name search | 100 characters | measured: twice the longest artist name |
+| ID token | 8,192 characters | it repeats the email: about 1,500 characters for an email of 40, and about 2,300 for the longest one of 165 |
 
 The estimates have no measurement, because the product has no ordinary users yet. Every number is configuration, and the first weeks after the launch are looked at (task 3.5).
 
@@ -145,7 +146,7 @@ The eleventh subscription: `Create` locks the User's row, upserts, and deletes a
 
 ### 10. Sizes
 
-`connecthttp.WithReadMaxBytes(256 KiB)` for the fan API, and one `http.MaxBytesReader` around every handler of the webhook server with 1 MiB. Both counts are far above what is sent: the longest field of a fan request has 2,048 characters. A task measures the largest notice Stripe has sent before the limit goes live. The organizer API keeps its limit, because it takes other data.
+`connecthttp.WithReadMaxBytes(256 KiB)` for the fan API, and one `http.MaxBytesReader` around every handler of the webhook server with 1 MiB. Both counts are far above what is sent: the longest field of a fan request, the ID token, has 8,192 characters. A task measures the largest notice Stripe has sent before the limit goes live. The organizer API keeps its limit, because it takes other data.
 
 ### 11. Delivery
 
