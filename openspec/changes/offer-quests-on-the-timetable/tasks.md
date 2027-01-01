@@ -16,13 +16,13 @@
 - [x] 3.3 Record share presses (tier list, lineup images) in `quest.shared`; unit test "Share pressed and cancelled"
 - [x] 3.4 Add the small ticket (drawings, paper, hook, stub) from `prototype/`, with Storybook stories for all eight; verify in the Storybook visual project at 320 px and 412 px in ja and en
 - [x] 3.5 Place tickets in empty lanes (seats, session state, empty Timetable row, when they are shown) with tests for the placement scenarios of `quest-ticket`; verify with Playwright on a local build at 412×915 that no scroll position shows two
-- [ ] 3.6 Add entrance, opening, tilt, あとで, actions per Quest and the blocked push ticket, with tests for those scenarios
-- [ ] 3.7 Add completion (stamp, perforation, tear, paper bits, message, stub, next ticket, snack), the `stamp` paper sound, vibration, reduced motion and the animation setting, with tests for those scenarios; record a video of each motion on a local build and compare it with the prototype
-- [ ] 3.8 Keyboard, focus return, dialog name and announcements, with tests; check with the a11y tree that drawings are hidden
-- [ ] 3.9 Send the `quest.*` events and `quest_ticket` values, with tests including analytics off
+- [x] 3.6 Add entrance, opening, tilt, あとで, actions per Quest and the blocked push ticket, with tests for those scenarios
+- [x] 3.7 Add completion (stamp, perforation, tear, paper bits, message, stub, next ticket, snack), the `stamp` paper sound, vibration, reduced motion and the animation setting, with tests for those scenarios; record a video of each motion on a local build and compare it with the prototype
+- [x] 3.8 Keyboard, focus return, dialog name and announcements, with tests; check with the a11y tree that drawings are hidden
+- [x] 3.9 Send the `quest.*` events and `quest_ticket` values, with tests including analytics off
 - [x] 3.10 Remove the post-signup dialog, the post-signup celebration path, the Timetable prompt card and their texts, tests and flags; keep the My Artists prompt card and the first-launch confetti; verify `grep` finds no `postSignup` outside migration notes
 - [x] 3.11 Add the `stories/complete-a-quest` E2E test and update the E2E tests that used the removed surfaces; verify the functional project passes
-- [ ] 3.12 Add `@spec` annotations for every added or modified scenario of this change and verify the scenario coverage script reports none missing
+- [x] 3.12 Add `@spec` annotations for every added or modified scenario of this change and verify the scenario coverage script reports none missing
 - [ ] 3.13 After checking for held pre-releases, publish a `fan-web` pre-release to `preview.liverty-music.app`; verify there with a Chrome performance trace (4× CPU) that the Timetable's first paint of dates is no slower than on production and that scrolling past the tickets drops no frames
 - [ ] 3.14 Ask the owner to check the preview on the Android device (motion, sound, vibration, legibility, sign-up, install, push) and approve
 - [ ] 3.15 Promote to production and verify on `https://liverty-music.app` that tickets appear and complete, with read-only checks and the `quest.ticket.shown` event arriving in PostHog
