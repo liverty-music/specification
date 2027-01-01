@@ -2,7 +2,7 @@
 
 ## Purpose
 
-SearchNewConcerts records one Artist's search as pending and starts it in the background, without waiting. The background search looks for the Artist's newly announced concerts in external sources, in attempts that retry a busy service for up to 20 hours; it keeps only the events not already in the catalog, pending review or settled by an admin (the same listing as a RejectedConcert), and a known event that shares its date with a new one, hands them on to ConcertCreationUseCase.CreateFromDiscovered once per search, and reports its outcome. It serves any caller, a daily schedule runs it for every followed Artist, and SearchNewConcertsOnFirstFollow runs it for an Artist followed for the first time.
+SearchNewConcerts records one Artist's search as pending and starts it in the background, without waiting. The background search looks for the Artist's newly announced concerts in external sources, in attempts that retry a busy service for up to 20 hours; it keeps only the events not already in the catalog, pending review or settled by an admin (the same listing as a RejectedConcert), and a known event that shares its date with a new one, hands them on to ConcertCreationUseCase.CreateFromDiscovered once per search, and reports its outcome. It serves any caller, a daily schedule runs it for the followed Artists, the longest overdue first, until 40 searches have started, and SearchNewConcertsOnFirstFollow runs it for an Artist followed for the first time.
 
 ```mermaid
 sequenceDiagram
@@ -15,13 +15,13 @@ participant RejectedConcert
 participant DiscoveredSeries
 Note over UC: also run by any caller and by SearchNewConcertsOnFirstFollow
 Note over UC: a schedule runs it every day at 18.00 JST
-Follow-->>UC: ListAll (each followed Artist, one at a time)
-Note over UC: the daily run stops after 3 Artists fail in a row
+Follow-->>UC: ListAll (each followed Artist, one at a time, the longest overdue first)
+Note over UC: the daily run ends once 40 searches have started, or after 3 Artists fail in a row
 break activity ended or represented by an active Organizer
-  Note over UC: return without searching
+  Note over UC: return that no search started
 end
 break ConcertSearch fresh, recently discovered or in progress
-  Note over UC: return without searching
+  Note over UC: return that no search started
 end
 break Artist has no name or no MBID
   Note over UC: fail with Internal
@@ -30,7 +30,7 @@ UC->>ConcertSearch: Upsert "pending"
 break cannot be recorded
   Note over UC: fail without searching
 end
-Note over UC: start the background search and return without waiting
+Note over UC: start the background search and return that it started, without waiting
 break cannot be started
   Note over UC: fail
 end

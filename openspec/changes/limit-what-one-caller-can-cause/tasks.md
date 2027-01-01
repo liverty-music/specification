@@ -36,4 +36,4 @@ Each code task lands its tests, one per scenario of the specs it names, marked w
 
 ## 6. specification: diagrams
 
-- [ ] 6.1 Update the Purpose diagrams of `components/usecase/concert/search-new-concerts` and `components/usecase/follow-plan/subscribe`. Verify with `openspec validate --strict`.
+- [x] 6.1 Update the Purpose diagrams of `components/usecase/concert/search-new-concerts` and `components/usecase/follow-plan/subscribe`. Verify with `openspec validate --strict`.

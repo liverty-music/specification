@@ -1,7 +1,7 @@
 # components/usecase/follow-plan/subscribe Specification
 
 ## Purpose
-FollowPlanUseCase.Subscribe starts paying for Hall or Arena for a fan on LiveHouse and returns what the fan's app needs to take the first payment. The tier changes only when the payment provider reports the payment (FollowPlanUseCase.Sync).
+FollowPlanUseCase.Subscribe starts paying for Hall or Arena for a fan on LiveHouse and returns what the fan's app needs to take the first payment: the payment secret, which it reads with FollowPlan.GetSubscription. The tier changes only when the payment provider reports the payment (FollowPlanUseCase.Sync).
 
 ```mermaid
 sequenceDiagram
@@ -13,22 +13,27 @@ UC->>User: Get
 break email not verified
   Note over UC: FailedPrecondition
 end
+UC->>FollowPlan: GetByUserID
+break tier is Hall or Arena
+  Note over UC: FailedPrecondition
+end
 rect rgba(128, 128, 128, 0.15)
-  Note over UC: one change of the fan's FollowPlan at a time
+  Note over UC: after the fan's other Subscribe calls and UserUseCase.ApplyEmailChange, without a lock while the payment provider answers
   UC->>FollowPlan: GetByUserID
-  break tier is Hall or Arena
+  break tier became Hall or Arena
     Note over UC: FailedPrecondition
   end
   UC->>FollowPlan: StartSubscription
   opt no provider customer id was stored
     UC->>FollowPlan: Upsert
   end
-end
-rect rgba(128, 128, 128, 0.15)
-  Note over UC: not overlapping with UserUseCase.ApplyEmailChange
   UC->>User: Get
   UC->>FollowPlan: SetCustomerEmail
 end
+break the steps above take longer than 8 seconds
+  Note over UC: Unavailable, and the steps go on
+end
+UC->>FollowPlan: GetSubscription
 Note over UC: return the payment secret
 ```
 
