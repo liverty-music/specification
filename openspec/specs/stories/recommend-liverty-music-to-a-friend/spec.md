@@ -27,7 +27,7 @@ A guest SHALL be able to go from Welcome to a shared tier list without an accoun
 
 ### Requirement: A friend from a tier list makes one first
 
-A visitor whose first arrival in the tab carries `utm_source=share` and `utm_campaign=tier` SHALL follow the tier list story while onboarding: Welcome, then Discovery, whose onboarding progress leads with 「次へ」 to My Artists' Tier view, then the tier list's share, on the Tier view. Every other visitor SHALL follow the standard story: Welcome, then Discovery, then the Timetable, and makes a tier list later from My Artists. The story SHALL be chosen from the campaign values of the first arrival, as they survive the move to the device's browser (global/browser-handoff), and SHALL NOT change while the fan is onboarding. Each screen of either story SHALL stay reachable from the bottom navigation, as onboarding forces no navigation (stories/complete-onboarding).
+A visitor whose first arrival in the tab carries `utm_source=share` and `utm_campaign=tier` SHALL follow the tier list story while onboarding: Welcome, then Discovery, whose onboarding progress leads with 「次へ」 to My Artists' Tier view, then the tier list's share, on the Tier view. Every other visitor SHALL follow the standard story: Welcome, then Discovery, then the Timetable, and makes a tier list later from My Artists.
 
 #### Scenario: The friend makes a tier list first
 - **WHEN** a friend opens the shared address, taps [Get Started], follows 5 artists and taps 「次へ」
@@ -40,6 +40,10 @@ A visitor whose first arrival in the tab carries `utm_source=share` and `utm_cam
 #### Scenario: A visitor from an advertisement
 - **WHEN** a visitor arrives with `utm_source=x` and `utm_campaign=launch`, taps [Get Started] and follows 5 artists
 - **THEN** Discovery's progress becomes 「完成しました！」, which opens the Timetable
+
+### Requirement: The onboarding story is chosen once and forces no navigation
+
+The onboarding story SHALL be chosen from the campaign values of the first arrival, as they survive the move to the device's browser (global/browser-handoff), and SHALL NOT change while the fan is onboarding. Each screen of either story SHALL stay reachable from the bottom navigation, as onboarding forces no navigation (stories/complete-onboarding).
 
 #### Scenario: The friend leaves the share
 - **WHEN** a friend on the tier list story closes the device's share sheet without posting

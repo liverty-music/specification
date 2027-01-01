@@ -167,7 +167,7 @@ Every user service call that returns a User SHALL return its id, email, provider
 
 ### Requirement: RequestPasskeyRecovery checks the address and hands it to the usecase
 
-RequestPasskeyRecovery SHALL fail with InvalidArgument when the request carries no email address or one that is not a well-formed address of at most 165 characters. Otherwise it SHALL call UserUseCase.RequestPasskeyRecovery with the address and answer with the same empty success whatever the address. Requests are limited per client, identified by its network address, before the call: a client that made 10 requests in the last 60 minutes SHALL be refused with ResourceExhausted without the usecase running. It SHALL use no sign-in identity even when the caller presents one.
+RequestPasskeyRecovery SHALL fail with InvalidArgument when the request carries no email address or one that is not a well-formed address of at most 165 characters. Otherwise it SHALL call UserUseCase.RequestPasskeyRecovery with the address and answer with the same empty success whatever the address. It SHALL use no sign-in identity even when the caller presents one.
 
 #### Scenario: Well-formed address
 
@@ -178,6 +178,10 @@ RequestPasskeyRecovery SHALL fail with InvalidArgument when the request carries 
 
 - **WHEN** a caller requests recovery for `not-an-address`
 - **THEN** the call fails with InvalidArgument and nothing is announced
+
+### Requirement: RequestPasskeyRecovery is limited per client
+
+Requests to RequestPasskeyRecovery are limited per client, identified by its network address, before the usecase is called: a client that made 10 requests in the last 60 minutes SHALL be refused with ResourceExhausted without the usecase running.
 
 #### Scenario: Client over its limit
 
@@ -200,12 +204,7 @@ ListDeletionBlockers SHALL run UserUseCase.ListDeletionBlockers for the caller's
 
 ### Requirement: Delete requires a sign-in within the last 5 minutes
 
-Delete SHALL carry a proof of sign-in issued by the platform's sign-in service to the fan app. It SHALL fail with InvalidArgument, before any usecase runs, when the proof is missing. It SHALL fail with PermissionDenied, removing nothing, when the proof is not validly signed, was issued to another app, names an identity other than the caller's, or shows a sign-in older than 5 minutes. Otherwise it SHALL run UserUseCase.Delete for the caller's User and return an empty response; errors from the usecase SHALL be returned unchanged, so a caller with a blocker fails with FailedPrecondition.
-
-#### Scenario: Fresh sign-in
-
-- **WHEN** a caller with no blocker calls Delete with a proof of their own sign-in 2 minutes ago
-- **THEN** UserUseCase.Delete runs for the caller's User and the call succeeds
+Delete SHALL carry a proof of sign-in issued by the platform's sign-in service to the fan app. It SHALL fail with InvalidArgument, before any usecase runs, when the proof is missing. It SHALL fail with PermissionDenied, removing nothing, when the proof is not validly signed, was issued to another app, names an identity other than the caller's, or shows a sign-in older than 5 minutes.
 
 #### Scenario: Old sign-in
 
@@ -221,6 +220,15 @@ Delete SHALL carry a proof of sign-in issued by the platform's sign-in service t
 
 - **WHEN** a caller calls Delete without a proof of sign-in
 - **THEN** Delete fails with InvalidArgument and no usecase runs
+
+### Requirement: Delete with an accepted proof runs the usecase
+
+Delete whose proof of sign-in is not refused ("Delete requires a sign-in within the last 5 minutes") SHALL run UserUseCase.Delete for the caller's User and return an empty response; errors from the usecase SHALL be returned unchanged, so a caller with a blocker fails with FailedPrecondition.
+
+#### Scenario: Fresh sign-in
+
+- **WHEN** a caller with no blocker calls Delete with a proof of their own sign-in 2 minutes ago
+- **THEN** UserUseCase.Delete runs for the caller's User and the call succeeds
 
 #### Scenario: Caller with an upcoming ticket
 

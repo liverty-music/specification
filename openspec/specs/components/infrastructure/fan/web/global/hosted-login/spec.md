@@ -15,16 +15,22 @@ makes passkeys the only sign-in credential for every fan other than the automate
 org, which has its own admin-oriented login policy governed by separate
 requirements.
 
-Passkey-only is expressed by allowing passwordless sign-in and never issuing
+#### Scenario: Admin org isolation
+
+- **WHEN** the `liverty-music` product org login policy is applied
+- **THEN** the policy SHALL NOT be applied to the `admin` role org
+- **AND** the `admin` role org SHALL retain a separate login policy that
+  allows sign-in only through the admin Google identity provider, with local
+  sign-in and self-registration disabled
+
+### Requirement: Passkey-only keeps local authentication on
+
+Passkey-only SHALL be expressed by allowing passwordless sign-in and never issuing
 a fan a password, NOT by disabling local authentication: `UserLogin` gates all
 local authentication (email plus passkey or password), and with it off the
 hosted login renders no usable form. The product SHALL offer fans no password
 sign-up and no password reset (see "The hosted login offers no way to set a
-password"). The only identities in the product org with a password are the
-automated end-to-end test fans, in every environment that runs them,
-production included; they sign in with that password. No request a fan
-makes to the Zitadel API SHALL set a password on their identity; only
-provisioning sets the end-to-end test fans' passwords.
+password").
 
 #### Scenario: Apply Strict Passkeys Policy on product org
 
@@ -36,13 +42,13 @@ provisioning sets the end-to-end test fans' passwords.
 - **AND** `HidePasswordReset` SHALL be true
 - **AND** `AllowExternalIdp` SHALL be false
 
-#### Scenario: Admin org isolation
+### Requirement: Only the end-to-end test fans have a password
 
-- **WHEN** the `liverty-music` product org login policy is applied
-- **THEN** the policy SHALL NOT be applied to the `admin` role org
-- **AND** the `admin` role org SHALL retain a separate login policy that
-  allows sign-in only through the admin Google identity provider, with local
-  sign-in and self-registration disabled
+The only identities in the product org with a password SHALL be the
+automated end-to-end test fans, in every environment that runs them,
+production included; they sign in with that password. No request a fan
+makes to the Zitadel API SHALL set a password on their identity; only
+provisioning sets the end-to-end test fans' passwords.
 
 #### Scenario: Fan sets a password through the Zitadel API
 
@@ -52,21 +58,7 @@ provisioning sets the end-to-end test fans' passwords.
 
 ### Requirement: Configure Login UI Branding
 
-The system SHALL configure Liverty Music brand colors for the hosted Login UI v2 of the `liverty-music` product application, so its login flow presents product branding instead of the default Zitadel appearance. Because Zitadel defines branding only at instance or organization level (there is no application-level label policy), the system SHALL define an org-level label policy on the product org AND enforce it for the product application via the project's private-labeling setting. Branding SHALL be provisioned declaratively via the Zitadel Pulumi provider and activated.
-
-#### Scenario: Brand colors on the product org label policy
-
-- **WHEN** the Zitadel resources for the `liverty-music` product org are provisioned
-- **THEN** a label policy SHALL be applied to that org with the Liverty Music brand colors (primary, background, font, warn — including dark variants) sourced from the product's brand palette
-- **AND** the policy SHALL set `disableWatermark` so no Zitadel watermark is shown
-- **AND** the policy SHALL be activated (set active) so the hosted Login UI v2 renders it
-
-#### Scenario: Enforce product branding per application
-
-- **WHEN** the product `Project` is provisioned
-- **THEN** its private-labeling setting SHALL be `ENFORCE_PROJECT_RESOURCE_OWNER_POLICY`
-- **AND** the product application's login flow SHALL render the product org's label policy regardless of the logging-in user's organization
-- **AND** the separate admin/console org login SHALL remain unaffected (it is a different org)
+The system SHALL configure Liverty Music brand colors for the hosted Login UI v2 of the `liverty-music` product application, so its login flow presents product branding instead of the default Zitadel appearance.
 
 #### Scenario: Hosted Login UI v2 reflects the brand colors
 
@@ -86,15 +78,27 @@ The system SHALL configure Liverty Music brand colors for the hosted Login UI v2
 - **AND** no login logo SHALL be set (deferred until a brand logo asset exists)
 - **AND** login interface text strings SHALL remain the Zitadel Login UI v2 defaults except where a later capability (Localize Login UI Text for the Product) provisions a translation override
 
+### Requirement: The product org's label policy carries the login branding
+
+Because Zitadel defines branding only at instance or organization level (there is no application-level label policy), the system SHALL define an org-level label policy on the product org AND enforce it for the product application via the project's private-labeling setting. Branding SHALL be provisioned declaratively via the Zitadel Pulumi provider and activated.
+
+#### Scenario: Brand colors on the product org label policy
+
+- **WHEN** the Zitadel resources for the `liverty-music` product org are provisioned
+- **THEN** a label policy SHALL be applied to that org with the Liverty Music brand colors (primary, background, font, warn — including dark variants) sourced from the product's brand palette
+- **AND** the policy SHALL set `disableWatermark` so no Zitadel watermark is shown
+- **AND** the policy SHALL be activated (set active) so the hosted Login UI v2 renders it
+
+#### Scenario: Enforce product branding per application
+
+- **WHEN** the product `Project` is provisioned
+- **THEN** its private-labeling setting SHALL be `ENFORCE_PROJECT_RESOURCE_OWNER_POLICY`
+- **AND** the product application's login flow SHALL render the product org's label policy regardless of the logging-in user's organization
+- **AND** the separate admin/console org login SHALL remain unaffected (it is a different org)
+
 ### Requirement: Configure OIDC Token Lifetimes
 
-The system SHALL manage Zitadel instance-level OIDC token lifetimes explicitly via Infrastructure as Code, rather than relying on Zitadel built-in defaults. The configured values SHALL be:
-
-| Setting | Value | Purpose |
-|---|---|---|
-| `accessTokenLifetime` | `30m` | Short-lived access token limits exposure if leaked; cannot be revoked before expiry once issued. |
-| `refreshTokenIdleExpiration` | `30d` | Inactivity window — a refresh token unused for 30 days becomes invalid. |
-| `refreshTokenExpiration` | `90d` | Absolute lifetime — after 90 days the user must re-authenticate regardless of activity. |
+The system SHALL manage Zitadel instance-level OIDC token lifetimes explicitly via Infrastructure as Code, rather than relying on Zitadel built-in defaults.
 
 **Rationale**: A never-miss-a-live notification app benefits from long-lived sessions so fans stay signed in across gaps, while a short access-token lifetime keeps the security exposure window small. Pinning these values in IaC makes the intent durable and reviewable instead of implicitly inheriting whatever Zitadel ships as defaults.
 
@@ -104,6 +108,16 @@ The system SHALL manage Zitadel instance-level OIDC token lifetimes explicitly v
 - **THEN** the instance-level OIDC settings SHALL set `accessTokenLifetime` to `30m`
 - **AND** SHALL set `refreshTokenIdleExpiration` to `30d`
 - **AND** SHALL set `refreshTokenExpiration` to `90d`
+
+### Requirement: The OIDC token lifetimes
+
+The configured OIDC token lifetimes SHALL be:
+
+| Setting | Value | Purpose |
+|---|---|---|
+| `accessTokenLifetime` | `30m` | Short-lived access token limits exposure if leaked; cannot be revoked before expiry once issued. |
+| `refreshTokenIdleExpiration` | `30d` | Inactivity window — a refresh token unused for 30 days becomes invalid. |
+| `refreshTokenExpiration` | `90d` | Absolute lifetime — after 90 days the user must re-authenticate regardless of activity. |
 
 #### Scenario: Access token rejected after its lifetime
 
@@ -119,16 +133,7 @@ The system SHALL manage Zitadel instance-level OIDC token lifetimes explicitly v
 
 ### Requirement: Localize Login UI Text for the Product
 
-The system SHALL ensure the hosted Login UI v2 for the `liverty-music` product application renders correctly localized, product-branded interface text: Japanese for end users whose login language is Japanese (never falling back to English), and the product "Liverty Music" branding in the English login/register copy.
-
-As of Zitadel v4.17.0 the built-in hosted-login default translations include Japanese, and `GetHostedLoginTranslation` merges any product-org override **over** those defaults, back-filling keys absent from the override from the system default of the requested locale. Therefore the system SHALL rely on the upstream defaults for Japanese and SHALL NOT provision a Japanese Hosted Login Translation override carrying a pinned Japanese key set; it SHALL provision only a minimal English override that carries the product rebrand.
-
-#### Scenario: Japanese hosted login translation is provisioned
-
-- **WHEN** the Zitadel resources for the `liverty-music` product org are provisioned
-- **THEN** the product `ja` Hosted Login Translation override SHALL be provisioned as an **empty** payload (Settings v2 `SetHostedLoginTranslation`), neutralizing any historical pinned override
-- **AND** no pinned Japanese key set SHALL be applied, because Zitadel's built-in hosted-login defaults include Japanese as of v4.17.0
-- **AND** an empty upsert SHALL be used rather than deleting the resource, because Zitadel exposes no reset/delete API for hosted-login translations and the provider's delete is a no-op
+The system SHALL ensure the hosted Login UI v2 for the `liverty-music` product application renders correctly localized, product-branded interface text: Japanese for end users whose login language is Japanese (never falling back to English), and the product "Liverty Music" branding in the English login/register copy. It SHALL provision only a minimal English override that carries the product rebrand.
 
 #### Scenario: Japanese login screen renders Japanese
 
@@ -148,12 +153,6 @@ As of Zitadel v4.17.0 the built-in hosted-login default translations include Jap
 - **THEN** users with other language preferences (e.g. German) SHALL continue to see their existing language unchanged
 - **AND** the admin/console org login SHALL remain unaffected (the overrides are scoped to the product org)
 
-#### Scenario: Override is retired once upstream ships Japanese defaults
-
-- **WHEN** the deployed Zitadel version includes Japanese in its hosted-login default translations (v4.17.0+)
-- **THEN** the product SHALL NOT carry a pinned Japanese override
-- **AND** the Japanese login SHALL still render Japanese from the upstream defaults
-
 #### Scenario: Client recreation runbook covers prod
 
 - **WHEN** the prod OAuth client is accidentally deleted in the Google
@@ -164,6 +163,23 @@ As of Zitadel v4.17.0 the built-in hosted-login default translations include Jap
   URI → `esc env set liverty-music/prod`)
 - **AND** following the runbook SHALL restore the prod admin Google
   sign-in flow without any spec change
+
+### Requirement: Japanese login text comes from Zitadel's own defaults
+
+As of Zitadel v4.17.0 the built-in hosted-login default translations include Japanese, and `GetHostedLoginTranslation` merges any product-org override **over** those defaults, back-filling keys absent from the override from the system default of the requested locale. The system SHALL therefore rely on those defaults for Japanese and SHALL NOT provision a Japanese Hosted Login Translation override carrying a pinned Japanese key set.
+
+#### Scenario: Japanese hosted login translation is provisioned
+
+- **WHEN** the Zitadel resources for the `liverty-music` product org are provisioned
+- **THEN** the product `ja` Hosted Login Translation override SHALL be provisioned as an **empty** payload (Settings v2 `SetHostedLoginTranslation`), neutralizing any historical pinned override
+- **AND** no pinned Japanese key set SHALL be applied, because Zitadel's built-in hosted-login defaults include Japanese as of v4.17.0
+- **AND** an empty upsert SHALL be used rather than deleting the resource, because Zitadel exposes no reset/delete API for hosted-login translations and the provider's delete is a no-op
+
+#### Scenario: Override is retired once upstream ships Japanese defaults
+
+- **WHEN** the deployed Zitadel version includes Japanese in its hosted-login default translations (v4.17.0+)
+- **THEN** the product SHALL NOT carry a pinned Japanese override
+- **AND** the Japanese login SHALL still render Japanese from the upstream defaults
 
 ### Requirement: A fan signs in with their email as before
 
@@ -176,18 +192,12 @@ The product organization SHALL keep its identities' sign-in names equal to their
 
 ### Requirement: Login Screen Follows the Language the App Requests
 
-The hosted login screen SHALL choose its language with one rule: the language the app asked for when it redirected to the hosted login, else the browser's preferred language when the hosted login supports it, else English. A language remembered by the hosted login from an earlier visit (including one picked with the in-login language selector) SHALL NOT win over the language the app asks for. A language the app asks for that the hosted login does not allow SHALL be ignored, and the rest of the rule applies. The rule is the same for every app that sends users to the shared hosted login (fan app, organizer console, admin app).
+The hosted login screen SHALL choose its language with one rule: the language the app asked for when it redirected to the hosted login, else the browser's preferred language when the hosted login supports it, else English. A language the app asks for that the hosted login does not allow SHALL be ignored, and the rest of the rule applies. The rule is the same for every app that sends users to the shared hosted login (fan app, organizer console, admin app).
 
 #### Scenario: App language wins over the browser language
 
 - **WHEN** the app asks for Japanese
 - **AND** the browser's preferred language is English
-- **THEN** the hosted login screen is in Japanese
-
-#### Scenario: App language wins over a language remembered from an earlier visit
-
-- **WHEN** a user picked English with the in-login language selector on an earlier visit
-- **AND** the app now asks for Japanese
 - **THEN** the hosted login screen is in Japanese
 
 #### Scenario: No language requested
@@ -206,6 +216,16 @@ The hosted login screen SHALL choose its language with one rule: the language th
 
 - **WHEN** the fan app, showing English on a browser whose preferred language is German, sends the user to the hosted login
 - **THEN** the hosted login screen is in English, matching the app
+
+### Requirement: A language the hosted login remembers does not win over the app's
+
+A language remembered by the hosted login from an earlier visit (including one picked with the in-login language selector) SHALL NOT win over the language the app asks for.
+
+#### Scenario: App language wins over a language remembered from an earlier visit
+
+- **WHEN** a user picked English with the in-login language selector on an earlier visit
+- **AND** the app now asks for Japanese
+- **THEN** the hosted login screen is in Japanese
 
 ### Requirement: Fans have a recovery path for lost passkeys
 
