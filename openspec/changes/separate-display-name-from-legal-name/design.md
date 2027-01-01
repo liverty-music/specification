@@ -147,7 +147,7 @@ Emitted by the frontend. None carries the name.
 
 ### Approval before archive
 
-**Needed, and the approval on preview counts as it**, together with the owner's sign-up check. The change alters the UI and sign-up and drops a column.
+**Needed, and the approval on preview counts as it**, together with the owner's sign-up check. The change alters the UI and sign-up and drops a column. Both are given: the owner approved v1.219.1 on preview on 2026-12-31, and on 2027-01-01 signed up a new account in production on Android without a problem.
 
 ## Risks / Trade-offs
 
