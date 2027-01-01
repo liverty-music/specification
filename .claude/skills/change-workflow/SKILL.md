@@ -24,14 +24,16 @@ parent session                    verify -> approval when needed -> archive -> c
 The parent session does the `specification` part of its change itself: the `specification` tasks and the
 close-out. No session is started for `specification`.
 
-**A new change starts from the top-level session**, unless the owner says otherwise. The top-level session is
-the one no other session started: `mcp__ccd_session_mgmt__get_session` with `self` shows no `parentSessionId`
-there, and in any other session following `parentSessionId` leads to it. The parent of a change is the top-level
-session itself or a session it started for that change, so the owner finds every change directly under one session
-instead of nested below the change that happened to reveal it. A cloud thread is its own top-level session.
+**The top-level session is the parent of every change it starts.** It is the one no other session started:
+`mcp__ccd_session_mgmt__get_session` with `self` shows no `parentSessionId` there, and in any other session
+following `parentSessionId` leads to it. A cloud thread is its own top-level session. Another session is the parent
+only when the owner says in words that the change runs there ("run it here").
 
-**Within a change, only the parent starts sessions**, one per code repository (section 3). The other sessions
-report the follow-ups they find to the parent, and the parent hands them to the top-level session (section 6).
+**The only sessions of a change are one per code repository**, which the parent starts after the owner's OK
+(section 3). Never start a session to plan or coordinate a change: it puts a layer between the owner and the
+repository sessions, and it knows the discussion only from a summary. When the owner asks to start the
+implementation of something that has no change yet, begin at section 1 in your own session. The repository sessions
+report the follow-ups they find to the parent (section 6).
 
 ## Names
 
@@ -52,10 +54,10 @@ bound to `<store>`, where the change's progress is not visible, and `<repos>` it
 
 ## 1. Before propose writes anything (parent)
 
-If you are not the top-level session and it did not start you for this change, do not propose here. Send it a brief
-as section 6 describes, with the intended change name, the goal, what the owner has already decided and what is
-still open, and tell the owner that the change continues there. Run the change in your session only when the owner
-says so in words ("run it here"); `/openspec-propose` typed in your session does not say it.
+If you are not the top-level session, do not propose here. Send it a brief as section 6 describes, with the
+intended change name, the goal, what the owner has already decided and what is still open, and tell the owner that
+the change continues there. Run the change in your session only when the owner says so in words ("run it here");
+`/openspec-propose` typed in your session does not say it.
 
 In a local session, look for `mcp__ccd_session__start_session` with ToolSearch: section 3 needs it (a cloud
 thread never has it and follows the fallback in section 3). A local session created before
