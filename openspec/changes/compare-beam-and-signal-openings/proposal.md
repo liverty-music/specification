@@ -28,7 +28,7 @@ None.
 
 ### Modified Capabilities
 
-- `components/infrastructure/fan/web/route/welcome`: which film plays, the address that names a film, the waiting pictures, the tap and the sound of Beam and Signal, the controls without tabs, the hold of the page, the changes between the screens, and the events of the opening.
+- `components/infrastructure/fan/web/route/welcome`: which film plays, the address that names a film, the waiting pictures, the tap and the sound of Beam and Signal, the controls without tabs, the hold of the page, the changes between the screens, and the events of the opening. The requirement for the sign-up and sign-in buttons loses wording about a hero of 95% height and an onboarding step, which the app no longer has.
 - `components/infrastructure/fan/web/global/analytics`: events kept until the analytics SDK is ready are no longer lost when the visitor leaves while they are being sent. Its other rules already remove `?film=` from every event's address and apply the fan's analytics choice to the new events.
 - `components/infrastructure/fan/web/global/bottom-sheet`: the exception for a browser without scroll-driven animations goes, because every supported browser has them.
 
@@ -40,4 +40,3 @@ None.
 - **frontend**: `src/routes/welcome/` (opening, player, route; `welcome-film-tabs` removed), `src/services/audio-engine.ts` (plays a rendered sound from any moment), analytics events, storage key, locales, stories, E2E. Two sounds with a tap sound each, synthesized in the browser; their code, about 4 kB, loads while the opening waits.
 - **cloud-provisioning**: the prod Pulumi stack gains the flag `welcome-opening-film` and its Experiment as a draft. The PostHog management key needs two more scopes.
 - **backend**: none.
-- `prepare-fan-web-for-public-launch`, in flight, changes two other requirements of the same Welcome spec; the deltas do not overlap.

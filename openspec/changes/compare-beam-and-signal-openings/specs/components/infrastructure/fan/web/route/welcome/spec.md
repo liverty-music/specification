@@ -331,6 +331,34 @@ No opening film and no waiting picture SHALL flash more than 3 times within any 
 - **WHEN** the waiting pictures of Beam and Signal are measured on a phone-shaped and on a PC-shaped screen, while they wait and through a tap into the film
 - **THEN** in every 1-second window at most 25% of the picture flashes more than 3 times
 
+### Requirement: Passkey Authentication CTA
+
+The landing page SHALL offer unauthenticated users a primary `[Get Started]` CTA and a secondary `[Log In]` CTA, both as `<button>` elements, whether or not onboarding is complete. When the timetable preview is unavailable and Screen 2 is not rendered, both SHALL stand inline within Screen 1, so that there is always a way to start onboarding or sign in.
+
+#### Scenario: Without preview data — CTAs fall back to Screen 1
+
+- **WHEN** an unauthenticated user visits `/` and preview data is unavailable (no Screen 2)
+- **THEN** the system SHALL display the `[Get Started]` and `[Log In]` buttons inline on Screen 1 below the hero copy
+- **AND** the system SHALL NOT render the scroll-affordance button (since there is no Screen 2 to scroll to)
+- **AND** Screen 1 SHALL fill the viewport, as it does when Screen 2 follows
+
+#### Scenario: Get Started initiates onboarding without clearing guest data
+
+- **WHEN** an unauthenticated user taps `[Get Started]` (on Screen 2 or the Screen 1 fallback)
+- **THEN** the system SHALL navigate to `/discovery`
+- **AND** the system SHALL NOT clear the artists the guest follows or the guest's home
+
+#### Scenario: Log In initiates OAuth sign-in
+
+- **WHEN** an unauthenticated user taps `[Log In]` (on Screen 2 or the Screen 1 fallback)
+- **THEN** the system SHALL initiate the Zitadel OIDC sign-in flow
+
+#### Scenario: No alternative auth methods displayed
+
+- **WHEN** the landing page is displayed
+- **THEN** the system SHALL NOT display email/password fields or social login buttons (Google, Spotify, etc.)
+- **AND** Passkey SHALL be the sole authentication method
+
 ## REMOVED Requirements
 
 ### Requirement: Tabs switch the opening film
