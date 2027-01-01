@@ -10,8 +10,9 @@ The first release (frontend v1.220.2) played the film in silence at once and off
 - `/welcome?film=<name>` plays any of the six films, for a look or a demo. Such a visit is not counted in the comparison.
 - The film tabs are removed: a visitor who switches films no longer belongs to one of the two.
 - Beam and Signal wait for a tap. Beam waits as a record with a champagne gold needle that almost touches it, Signal as a ring of light that tears now and then. After 4 seconds the words "Tap to play" and the way on to Screen 1 fade in.
-- The tap plays the film with its sound: "Rhodes" for Beam, "Bass Cut" for Signal. A sound control silences it, before the tap too. The other four films play by themselves and have no sound.
-- **The page does not scroll while the film the visitor started plays**, about 3 seconds. Until now it always did. It scrolls on the waiting screen, after a pause and once the name is complete.
+- The tap plays the film with its sound: "Rhodes" for Beam, "Bass Cut" for Signal. The other four films play by themselves and have no sound.
+- **The sound and pause controls go.** The opening shows its picture, the words and the arrow to Screen 1, and nothing else.
+- **The page does not scroll while the film the visitor started plays**, about 3 seconds. Until now it always did. It scrolls on the waiting screen and once the name is complete.
 - The opening changes into Screen 1 with the scroll instead of being covered by it: the visitor passes through the letters of Beam, and Signal shrinks to a line of light that opens as Screen 1. The demo's notification then comes up from below.
 - The comparison is a PostHog Experiment. The measure that decides it is the share of visitors who saw a film and then tapped `[Get Started]`.
 - Analytics events (`docs/analytics/event-catalog.md`): `welcome.opening.viewed` (who saw which film) and `welcome.sound.played` (who heard it) are new; `welcome.film.selected` ends with the tabs; `welcome.hero.viewed` and `onboarding.started` stay as they are. `welcome.opening.viewed` counts from the waiting picture on, so a visitor who never taps counts too.

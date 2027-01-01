@@ -66,7 +66,7 @@ On every visit, an opening whose film is Beam or Signal SHALL first show that fi
 
 #### Scenario: Keyboard
 - **WHEN** the visitor moves the focus to the picture and presses Enter
-- **THEN** the film starts, and the focus is on a control of the opening
+- **THEN** the film starts, and once the name is complete the next Tab reaches the scroll control
 
 #### Scenario: A film that plays by itself
 - **WHEN** a guest opens `/welcome?film=warp`
@@ -74,11 +74,11 @@ On every visit, an opening whose film is Beam or Signal SHALL first show that fi
 
 ### Requirement: The waiting screen says what a tap does
 
-When the visitor has not tapped 4 seconds after the waiting picture appeared, the opening SHALL fade in the words "Tap to play", thin and dimmed, below Beam's record or inside Signal's ring, and with them the scroll control and the pause control. The words SHALL be the same in every language and SHALL go with the tap. The name of the picture for assistive technology SHALL begin with these words and go on in the visitor's language, from the first moment.
+When the visitor has not tapped 4 seconds after the waiting picture appeared, the opening SHALL fade in the words "Tap to play", thin and dimmed, below Beam's record or inside Signal's ring, and with them the scroll control. The words SHALL be the same in every language and SHALL go with the tap. The name of the picture for assistive technology SHALL begin with these words and go on in the visitor's language, from the first moment.
 
 #### Scenario: The words appear
 - **WHEN** 4 seconds have passed since the waiting picture appeared without a tap
-- **THEN** "Tap to play", the scroll control and the pause control fade in
+- **THEN** "Tap to play" and the scroll control fade in
 
 #### Scenario: A tap before the words
 - **WHEN** the visitor taps the waiting picture after 2 seconds
@@ -90,7 +90,7 @@ When the visitor has not tapped 4 seconds after the waiting picture appeared, th
 
 ### Requirement: The opening film plays with its sound
 
-Beam and Signal SHALL each have a sound of their own, which SHALL start with the film the visitor's tap starts and SHALL follow the volume of Sound Effects. The film SHALL wait at most 1 second for a sound that is not ready; after that it SHALL start in silence, and the sound SHALL join at the moment the film has reached. The other four films SHALL have no sound, and while Sound Effects are off every film SHALL play in silence.
+Beam and Signal SHALL each have a sound of their own, which SHALL start with the film the visitor's tap starts and SHALL follow the volume of Sound Effects. The film SHALL wait at most 1 second for a sound that is not ready; after that it SHALL start in silence, and the sound SHALL join at the moment the film has reached. The other four films SHALL have no sound, and while Sound Effects are off every film SHALL play in silence. The opening SHALL show no control for sound or pause.
 
 #### Scenario: Film and sound start together
 - **WHEN** the visitor taps the waiting picture of Beam
@@ -102,39 +102,15 @@ Beam and Signal SHALL each have a sound of their own, which SHALL start with the
 
 #### Scenario: The sound cannot be loaded
 - **WHEN** the visitor taps the waiting picture and the app cannot load or make the sound, for example because the device is offline
-- **THEN** the film plays without sound, and the sound control states that the sound is off
+- **THEN** the film plays to its complete name without sound, and no error is shown
 
 #### Scenario: Sound Effects off
 - **WHEN** a guest who turned Sound Effects off opens `/welcome` and taps the waiting picture
-- **THEN** the film plays without sound, and the opening shows no sound control
-
-### Requirement: The visitor can silence the opening film
-
-The opening SHALL offer a sound control of at least 48×48px with a localized name that states whether the sound is on, from the waiting picture on. The sound SHALL be on at the start of every visit. Turned off, the film SHALL play or go on in silence; turned on after the film started, it SHALL play from its start with its sound. The control SHALL be shown only for a film that can play and has a sound, while Sound Effects are on.
-
-#### Scenario: Silence before the tap
-- **WHEN** the visitor turns the sound off on the waiting screen and taps the picture
 - **THEN** the film plays, and nothing is heard
-
-#### Scenario: Turning the sound off
-- **WHEN** the visitor turns the sound off 1 second into the film
-- **THEN** the sound stops, and the film goes on from the same picture
-
-#### Scenario: Turning the sound on
-- **WHEN** the visitor turns the sound on again after the name is complete
-- **THEN** the film plays from its start, and its sound is heard
-
-#### Scenario: Not remembered
-- **WHEN** a guest who turned the sound off opens `/welcome` again
-- **THEN** the sound control states that the sound is on
-
-#### Scenario: A film without a sound
-- **WHEN** a guest opens `/welcome?film=horizon`
-- **THEN** the opening shows no sound control
 
 ### Requirement: The page holds still while the visitor's film plays
 
-While a film plays that the visitor started, from the tap until the name is complete, the page SHALL NOT scroll; a scroll already under way at the tap SHALL end on the opening. The page SHALL scroll again as soon as the name is complete, the visitor pauses the film, or the film cannot go on. The waiting picture and a film that plays by itself SHALL NOT hold the page.
+While a film plays that the visitor started, from the tap until the name is complete, the page SHALL NOT scroll; a scroll already under way at the tap SHALL end on the opening. The page SHALL scroll again as soon as the name is complete or the film cannot go on. The waiting picture and a film that plays by itself SHALL NOT hold the page.
 
 #### Scenario: A swipe during the film
 - **WHEN** the visitor swipes 1 second after the tap that started the film
@@ -142,10 +118,6 @@ While a film plays that the visitor started, from the tap until the name is comp
 
 #### Scenario: The name is complete
 - **WHEN** the name is complete and the visitor swipes
-- **THEN** the page scrolls to Screen 1
-
-#### Scenario: A pause releases the page
-- **WHEN** the visitor pauses the film 1 second after its start and swipes
 - **THEN** the page scrolls to Screen 1
 
 #### Scenario: A lost film releases the page
@@ -158,11 +130,15 @@ While a film plays that the visitor started, from the tap until the name is comp
 
 ### Requirement: The opening changes into Screen 1 with the scroll
 
-The opening and Screen 1 SHALL stay in place while one changes into the other as far as the visitor has scrolled, forwards and backwards. Beam's picture, waiting or finished, SHALL come closer until the visitor passes through the light in its letters. Signal's SHALL shrink to a line of light that opens as Screen 1. The other films, a still picture and the name as text SHALL fade into Screen 1.
+The opening and Screen 1 SHALL stay in place while one changes into the other as far as the visitor has scrolled, forwards and backwards. Beam's finished name SHALL come closer until the visitor passes through the light in its letters, and its waiting record until the grooves fill the screen. Signal's picture SHALL shrink to a line of light that opens as Screen 1. The other films, a still picture and the name as text SHALL fade into Screen 1.
 
 #### Scenario: Through the letters of Beam
 - **WHEN** the visitor scrolls slowly from Beam's finished name to Screen 1
 - **THEN** the letters grow past the edges of the screen, Screen 1 appears through them, and the headline then stands alone
+
+#### Scenario: Into the record without a tap
+- **WHEN** the visitor scrolls from the waiting picture of Beam to Screen 1 without a tap
+- **THEN** the record grows until its grooves fill the screen, and they give way to Screen 1
 
 #### Scenario: Signal's line
 - **WHEN** the visitor scrolls slowly from Signal's finished name to Screen 1
@@ -186,11 +162,7 @@ When the content of Screen 1 is taller than the viewport, the visitor SHALL be a
 
 ### Requirement: The sound keeps to the picture
 
-While the sound is on, it SHALL be heard within 0.1 seconds of the movement it belongs to, allowing for the output delay the browser reports. It SHALL stop whenever the picture stands still (paused, behind Screen 1 or Screen 2, in the background, or taken away by the browser) and SHALL go on from the same moment with the picture. The slow movement of the finished name SHALL be silent. A tap on the finished name that makes the bleed burst SHALL play the film's short tap sound.
-
-#### Scenario: Pause and continue with sound
-- **WHEN** the visitor pauses the film 1 second after its start with the sound on, and continues 10 seconds later
-- **THEN** nothing is heard during the pause, and the sound goes on from 1 second
+The sound of the opening film SHALL be heard within 0.1 seconds of the movement it belongs to, allowing for the output delay the browser reports. It SHALL stop whenever the picture stands still (behind Screen 1 or Screen 2, in the background, or taken away by the browser) and SHALL go on from the same moment with the picture. The slow movement of the finished name SHALL be silent. A tap on the finished name that makes the bleed burst SHALL play the film's short tap sound.
 
 #### Scenario: Slow headphones
 - **WHEN** the browser reports an output delay of 0.2 seconds and the visitor starts the film
@@ -201,32 +173,12 @@ While the sound is on, it SHALL be heard within 0.1 seconds of the movement it b
 - **THEN** the sound stops once the opening has given way to Screen 1
 
 #### Scenario: The finished name
-- **WHEN** the name has stood complete for 10 seconds with the sound on
+- **WHEN** the name has stood complete for 10 seconds
 - **THEN** nothing is heard
 
 #### Scenario: Two quick taps with sound
-- **WHEN** the visitor taps the finished name twice within 0.6 seconds with the sound on
+- **WHEN** the visitor taps the finished name twice within 0.6 seconds
 - **THEN** the tap sound is heard once
-
-#### Scenario: Taps without sound
-- **WHEN** the visitor taps the finished name while the sound is off
-- **THEN** the bleed bursts, and nothing is heard
-
-### Requirement: The visitor can pause and continue the opening film
-
-The opening SHALL offer a pause control of at least 48×48px with a localized name once a film has started and, after 4 seconds, on the waiting screen. Pausing SHALL hold everything that moves on the opening, and activating the control again SHALL continue from that picture. Starting the film and turning the sound on SHALL end the pause. The control SHALL NOT be shown under reduced motion or while the text stands in for a film that cannot play.
-
-#### Scenario: Pause and continue
-- **WHEN** the visitor pauses the film and activates the control again 10 seconds later
-- **THEN** the control stayed on the screen, the picture did not change in those 10 seconds, and it continues from where it stood
-
-#### Scenario: Pausing the waiting picture
-- **WHEN** the visitor pauses the waiting picture
-- **THEN** the picture and "Tap to play" stand still, and a tap on the picture starts the film
-
-#### Scenario: The sound ends the pause
-- **WHEN** the film is paused and the visitor turns the sound on
-- **THEN** the film plays from its start with its sound
 
 ### Requirement: Reduced motion shows the finished name of the film
 
@@ -234,7 +186,7 @@ When the device asks for reduced motion, the opening SHALL show the complete nam
 
 #### Scenario: Still picture
 - **WHEN** the device asks for reduced motion and a guest opens Welcome
-- **THEN** the opening shows the finished name of Beam or Signal, nothing on it moves, and there is neither a pause control nor a sound control
+- **THEN** the opening shows the finished name of Beam or Signal, nothing on it moves, and no tap is asked for
 
 #### Scenario: A named still picture
 - **WHEN** the device asks for reduced motion and a guest opens `/welcome?film=warp`
@@ -261,8 +213,8 @@ Welcome SHALL send three events, each at most once per visit to the page and wit
 - **THEN** no opening-viewed event is sent
 
 #### Scenario: Hearing the film
-- **WHEN** the visitor starts the film with its sound, turns the sound off and on again
-- **THEN** one sound-played event with the film's name is sent, at the first start
+- **WHEN** the visitor starts the film with its sound and then taps the finished name
+- **THEN** one sound-played event with the film's name is sent, when the film starts
 
 #### Scenario: Analytics off
 - **WHEN** a guest who turned Analytics off opens `/welcome`
@@ -272,7 +224,7 @@ Welcome SHALL send three events, each at most once per visit to the page and wit
 
 ### Requirement: The opening shows only the service name
 
-Welcome SHALL begin with the opening, a screen that comes before Screen 1 (the hero) and Screen 2 (the demo) and fills the viewport. The opening SHALL show the service name "Liverty Music", played as an opening film, before it the waiting picture of Beam or Signal, and the controls of the opening: the sound, pause and scroll controls. It SHALL show no headline, body text, language choice, `[Get Started]` or `[Log In]`; those stay on the screens below.
+Welcome SHALL begin with the opening, a screen that comes before Screen 1 (the hero) and Screen 2 (the demo) and fills the viewport. The opening SHALL show the service name "Liverty Music", played as an opening film, before it the waiting picture of Beam or Signal, and the scroll control, its only button that can be seen. It SHALL show no headline, body text, language choice, `[Get Started]` or `[Log In]`; those stay on the screens below.
 
 #### Scenario: First sight of Welcome
 - **WHEN** a guest opens `/welcome`
@@ -281,7 +233,7 @@ Welcome SHALL begin with the opening, a screen that comes before Screen 1 (the h
 
 ### Requirement: The opening's scroll control leads to Screen 1
 
-The scroll control of the opening SHALL be a button of at least 48×48px with a localized name, shown 4 seconds after the waiting picture appeared and once the name is complete, and hidden while the film plays. Activating it SHALL scroll to Screen 1, smoothly by default and with a jump under reduced motion. The visitor SHALL be able to scroll at any moment except while "The page holds still while the visitor's film plays" applies.
+The scroll control of the opening SHALL be a button of at least 48×48px with a localized name, shown 4 seconds after the waiting picture appeared, hidden while the film plays, and shown once the name is complete or stands as text for a film that cannot play. Activating it SHALL scroll to Screen 1, smoothly by default and with a jump under reduced motion. The visitor SHALL be able to scroll at any moment but while a film they started plays.
 
 #### Scenario: The scroll control leads to Screen 1
 - **WHEN** the visitor activates the scroll control
@@ -297,7 +249,7 @@ The scroll control of the opening SHALL be a button of at least 48×48px with a 
 
 ### Requirement: The service name is there without a film
 
-The opening SHALL show the service name as text that fills the width of the screen when its first picture takes longer than 1 second, until that picture is drawn, and whenever the film cannot start or stops for good. While the text stands in for a film that cannot play, the pause and sound controls SHALL NOT be shown. Assistive technology SHALL read the service name once and SHALL NOT meet the film's picture.
+The opening SHALL show the service name as text that fills the width of the screen when its first picture takes longer than 1 second, until that picture is drawn, and whenever the film cannot start or stops for good. Assistive technology SHALL read the service name once and SHALL NOT meet the film's picture.
 
 #### Scenario: The first picture comes quickly
 - **WHEN** the waiting picture is drawn 0.5 seconds after the opening appeared
@@ -309,7 +261,7 @@ The opening SHALL show the service name as text that fills the width of the scre
 
 #### Scenario: The browser cannot draw the film
 - **WHEN** a guest opens Welcome in a browser that offers no 3D drawing
-- **THEN** the opening shows "Liverty Music" as text and the scroll control, without a pause control and without a sound control
+- **THEN** the opening shows "Liverty Music" as text and the scroll control
 
 #### Scenario: The film stops while it plays
 - **WHEN** the browser takes the drawing away from the page and does not give it back
@@ -317,7 +269,7 @@ The opening SHALL show the service name as text that fills the width of the scre
 
 #### Scenario: Screen reader
 - **WHEN** a screen reader reads the opening while a film plays
-- **THEN** it reads "Liverty Music" once, then the controls
+- **THEN** it reads "Liverty Music" once, then the scroll control
 
 ### Requirement: Guided Product Demo Sequence
 
@@ -366,8 +318,8 @@ An opening film SHALL take the same time on every device: the complete name SHAL
 **Migration**: As for "Tabs switch the opening film".
 
 ### Requirement: The visitor can pause the opening film
-**Reason**: Without tabs, no tab ends a pause; starting the film and turning the sound on do. The waiting picture can be paused too.
-**Migration**: "The visitor can pause and continue the opening film" keeps the rest of the requirement.
+**Reason**: A visitor starts the film with a tap, and it lasts about 3 seconds. The opening shows nothing beside its picture, and a pause control would stand in the way of it.
+**Migration**: None. Reduced motion still shows a picture that does not move.
 
 ### Requirement: Reduced motion shows the finished name
 **Reason**: There are no tabs to switch between still pictures, and Horizon is no longer the film a visitor sees first.

@@ -2,7 +2,7 @@
 
 See proposal.md for the motivation. What shapes the approach:
 
-- An opening film is drawn with WebGL2 as a pure function of the film clock (`opening-player.ts`, `opening-clock.ts`). The clock starts after the first picture, follows real time also on a slow device, and stands still while the film is paused, out of sight, in the background or without its drawing context.
+- An opening film is drawn with WebGL2 as a pure function of the film clock (`opening-player.ts`, `opening-clock.ts`). The clock starts after the first picture, follows real time also on a slow device, and stands still while the film is out of sight, in the background or without its drawing context.
 - The opening shows its film's picture as soon as Welcome is shown. PostHog loads later, when the app is idle, so its answer cannot choose the film without delaying it.
 - For a visitor who is new to a site, a browser starts sound only after a tap, a click or a key (https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay).
 - Frontend supports only the latest Chrome and Safari (its `AGENTS.md`, "Supported browsers"). Both run CSS animations on a scroll: Chrome since 115, Safari since 26 (MDN browser-compat-data, read on 2027-01-01).
@@ -66,7 +66,7 @@ All are sent by frontend, at most once per visit to the page, and follow the fan
 | `welcome.sound.played` (new) | `film` (`beam`, `signal`) | the film first starts with its sound |
 | `welcome.hero.viewed` (unchanged) | `film` (all six) | Screen 1 first comes into view |
 
-**The count begins with the waiting picture**, not with the tap. The variants differ from that picture on, and a visitor who leaves without a tap is a result of the variant. Nearly every visitor who taps hears the sound, so `welcome.sound.played` also shows how many tap; only those who silence the opening first are missing. No further event is needed.
+**The count begins with the waiting picture**, not with the tap. The variants differ from that picture on, and a visitor who leaves without a tap is a result of the variant. Nearly every visitor who taps hears the sound, so `welcome.sound.played` also shows how many tap; only those with Sound Effects off, or on a device that cannot make the sound, are missing. No further event is needed.
 
 `welcome.film.selected` ends. Its catalogue row moves to "Removed events" only after the release without it: frontend's CI fails on a constant the catalogue does not list.
 
@@ -88,7 +88,7 @@ Like every other sound of the app, the two sounds are made from Web Audio nodes:
 - **Where the values come from.** Pitches, overtones and levels were measured on the recordings the first mixes used (Freesound 236932, 401010, 117511 and 556722, all CC0 1.0). No recording is part of the app or of the repository.
 - **Bass Cut on a phone.** Without the range below 400 Hz, which a phone's speaker hardly plays, the bass alone loses about 10 dB. Overtones of the same bass bring the loss to 4 dB.
 - **Loudness.** Both film sounds are at -18 LUFS and both tap sounds at -22 LUFS, so that neither film of the comparison is the louder one.
-- **Made once, then played as a clip.** Each sound is rendered into an `AudioBuffer` with an `OfflineAudioContext`. The film pauses, scrolls away and comes back at any moment, and a clip starts at any moment; nodes scheduled live would have to be rebuilt from the middle of the score each time.
+- **Made once, then played as a clip.** Each sound is rendered into an `AudioBuffer` with an `OfflineAudioContext`. The film stands still and goes on at any moment, for example when the browser goes to the background, and a clip starts at any moment; nodes scheduled live would have to be rebuilt from the middle of the score each time.
 - **Made while the opening waits.** The code of a sound (about 4 kB compressed) loads once the waiting picture is drawn, through `IOpeningSoundLoader`, as the film's code does through `IOpeningPlayerLoader`. Rendering offline needs no tap; only playing does. A visitor who taps sooner than that waits for at most 1 second (decision 8).
 - **The picture goes on meanwhile.** Building the nodes and the noise takes the main thread, and rendering does not. The building is therefore cut into steps with a pause between them, the noise is made once and shared, and the three saws of the bass share one wave instead of 18.
 
@@ -102,17 +102,17 @@ Alternative: Ogg Opus files. They are ready sooner, but need the original record
 
 ### 6. The sound follows the film clock
 
-`OpeningPlayer` reports two more moments to its owner: the clock runs from film time *t*, and the clock stands. Every start, pause, scroll, background and lost context already passes through these two points in the player (`update` and `stopLoop`), so the sound needs no rules of its own for them.
+`OpeningPlayer` reports two more moments to its owner: the clock runs from film time *t*, and the clock stands. Every start, scroll, background and lost context already passes through these two points in the player (`update` and `stopLoop`), so the sound needs no rules of its own for them.
 
 An `OpeningSound` class receives them. On "runs from *t*" it asks `AudioEngine` for the rendered sound from *t*; on "stands" it stops it. `AudioEngine`, which owns the `AudioContext`, starts the sound further in by the output latency the browser reports (`AudioContext.outputLatency`), so that *t* is what is heard. Chrome has the property since 102 and Safari since 18.4 (https://developer.mozilla.org/en-US/docs/Web/API/AudioContext/outputLatency#browser_compatibility; WebKit declares it without a condition in `Source/WebCore/Modules/webaudio/AudioContext.idl`; both read on 2026-12-31), so every supported browser has it and no fallback is needed; a reported 0 means no correction. `AudioEngine` gains one method, which plays a rendered buffer from an offset through the master gain; volume and mute therefore keep their single home.
 
-The tap on the waiting picture unlocks the context and starts the film with its sound. A sound that is ready later joins through the same "runs from *t*". If it cannot be made, the control goes to "off" and the reason is logged. Turning the sound on after the film started plays the film from its start. A tap on the finished name plays the tap sound only when `countTap` accepts the tap, so the pause between two bursts (`TAP_PAUSE`) stays in one place.
+The tap on the waiting picture unlocks the context and starts the film with its sound. A sound that is ready later joins through the same "runs from *t*". If it cannot be made, the film plays in silence and the reason is logged. A tap on the finished name plays the tap sound only when `countTap` accepts the tap, so the pause between two bursts (`TAP_PAUSE`) stays in one place.
 
-The choice of the sound control is never remembered: every visit begins with the sound on. A visitor who wants silence everywhere has Sound Effects in Settings.
+There is no switch for the sound on the opening: the visitor's own tap starts it, it lasts a few seconds, and the volume of the device and Sound Effects in Settings govern it. On 2027-01-01 the owner asked to remove the sound and pause controls, because they stand in the way of the picture.
 
 ### 7. The opening without tabs
 
-`welcome-film-tabs` and its strings go. The controls at the bottom are the sound control, the pause control and the scroll control, in the size and state layers of the present icon buttons (Material 3 icon button, toggle; the toggle's name states whether the sound is on). The scroll control and the pause control wait for the 4 seconds of decision 8. The player no longer compiles the other films when idle (`compileWhenIdle`): nothing can switch to them.
+`welcome-film-tabs` and its strings go. The scroll control is the only button that can be seen, in the size and state layers of the present icon buttons. The player no longer compiles the other films when idle (`compileWhenIdle`): nothing can switch to them.
 
 No value on this screen comes from an RPC; the film is the app's own choice, and nothing is written on a server.
 
@@ -126,11 +126,11 @@ The owner chose the two waiting pictures, the words and both changes between the
 | After the tap | film and sound at once | film and sound after 0.3 s, when the ripple of the tap no longer lies behind LIVE |
 | "Tap to play" | below the record | inside the ring |
 
-- **One player, one canvas.** The waiting picture is one more scene of the film's player. It shares the WebGL context, the resolution, the pause, the rest out of sight and the handling of a lost context with the film, and for 0.5 s after the tap it is added over the film's first pictures. The sample uses a second canvas; in the app that would be a second context to lose.
+- **One player, one canvas.** The waiting picture is one more scene of the film's player. It shares the WebGL context, the resolution, the rest out of sight and the handling of a lost context with the film, and for 0.5 s after the tap it is added over the film's first pictures. The sample uses a second canvas; in the app that would be a second context to lose.
 - **States.** The opening is in one of four: *waiting*, *playing* (from the tap), *complete*, *standing in* (text). Controls, words, the hold of the page and the sound follow from the state alone. Reduced motion and the four films without a sound never enter *waiting*.
-- **A real button** covers the waiting picture, so a click, a tap and a key start the film, and a swipe does not. Its name begins with the visible words, as WCAG 2.5.3 Label in Name asks. It goes with the tap; a focus on it moves to the pause control.
+- **A real button** covers the waiting picture, so a click, a tap and a key start the film, and a swipe does not. Its name begins with the visible words, as WCAG 2.5.3 Label in Name asks. It goes with the tap; the focus then stays at the opening, so that the next Tab reaches the scroll control.
 - **"Tap to play" in English for everyone.** It reads as part of the picture, and the owner wanted words of this kind. "Tap here" would say where and not what happens.
-- **The pause control on the waiting screen.** The sample has none. WCAG 2.2.2 asks for a way to pause movement that starts by itself and lasts more than 5 seconds; it appears with the words after 4 seconds, so that the first sight stays empty.
+- **No pause control.** WCAG 2.2.2 asks for one where movement starts by itself, lasts more than 5 seconds *and* stands beside other content. The film starts with the visitor's tap. The waiting picture is alone on the screen, a case for which W3C's explanation says that "no mechanism to pause, stop or hide it needs to be provided" (https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html, examples of a loading animation and a full-page advertisement, read on 2027-01-01). Reduced motion shows a still picture.
 - **The name as text comes only after 1 second.** Until now it stood from the first moment until the film was drawn. Before a picture without the name it would flash up and vanish. The text stays in the page for assistive technology.
 
 Alternatives: playing in silence at once and offering the sound (the first release; the owner expects most visitors to overlook the control); starting in silence after 4 seconds without a tap (the visitor misses the sound for good, and the picture that invites the tap is gone).
@@ -139,13 +139,14 @@ Alternatives: playing in silence at once and offering the sound (the first relea
 
 Scrolling away during the 3 seconds loses the name the film builds, and the visitor asked for the film. The scroller gets `overflow: hidden` in the state *playing* and is taken back to its start: a scroll the browser had already begun can still land after the tap. In the sample that moved the opening out of sight, the film stood still there, and the page stayed held for good.
 
-Nielsen Norman Group advises against taking over the scroll (https://www.nngroup.com/articles/scrolljacking-101/). The hold therefore never applies to a visitor who has not tapped, and a pause, the complete name and a lost film end it.
+Nielsen Norman Group advises against taking over the scroll (https://www.nngroup.com/articles/scrolljacking-101/). The hold therefore never applies to a visitor who has not tapped, and the complete name and a lost film end it.
 
 ### 10. The screens change into each other with the scroll
 
 Until now Screen 1 slid over a fixed picture that dimmed. Now the opening and Screen 1 lie in one layer that sticks to the viewport. Two empty snap points give them their places in the scroll, and CSS animations on the view timeline of the second point (`animation-timeline`) move the layers. The demo stays an ordinary section behind them: as it scrolls in, Screen 1 draws back and the notification tilts up.
 
 - **Beam, "through the letters":** the picture is multiplied over light, so the white letters become windows; it grows towards the I of MUSIC until that letter fills the screen, and the light gives way to Screen 1.
+  The waiting record has no letters: it grows the same way until its grooves fill the screen, and they fade into Screen 1 without the light.
 - **Signal, "one line":** the picture shrinks to a line of light, which opens as Screen 1.
 - **Everything else fades:** the other four films, a still picture and the name as text. This is the default, and the two others replace it.
 - **No code runs per scroll step.** `setScrolled` of the player and its shader value go; CSS is the only home of the changes.
@@ -156,21 +157,21 @@ No fallback for browsers without `animation-timeline`: no supported one lacks it
 
 ### 11. Release and approval
 
-- **Preview:** yes, `https://preview.liverty-music.app`. The change reworks the first screen every visitor sees, and its smoothness, its touch handling and its sound show only on a real phone. The owner approves both films there, on a PC and on Android, before the promotion to production. `?film=beam` and `?film=signal` name them.
-- **Approval before archive:** none beyond the preview approval.
-- The first release (v1.220.2 to now) stays in production until then. It shares the stored assignment and the events, so nothing has to be migrated.
+- **Preview:** none, by the owner's decision of 2027-01-01. Nobody but the owner and one tester visits Welcome before the ads start.
+- **Approval before archive:** needed, because the change alters the UI and its smoothness, its touch handling and its sound show only on a real phone. The owner checks both films in production, on a PC and on Android; `?film=beam` and `?film=signal` name them. What is not right is fixed in a further release before the Experiment starts.
+- The first release (v1.220.2 to now) stays in production until this one replaces it. It shares the stored assignment and the events, so nothing has to be migrated.
 
 ## Risks / Trade-offs
 
 - [Visitors do not understand that they should tap] → after 4 seconds the words and the way on appear, and scrolling works from the first moment. `welcome.sound.played` over `welcome.opening.viewed` shows the share that taps, per film.
-- [Sound surprises a visitor in a quiet place] → the sound control stands on the waiting screen and states that the sound is on, and "Tap to play" announces playback. The volume follows Sound Effects.
-- [Holding the page annoys visitors who want to move on] → it lasts about 3 seconds, only after the visitor's own tap, and pausing ends it.
-- [A slow phone needs longer to make the sound; no phone was measured] → it is made while the opening waits, and the film waits for it at most 1 second. The owner checks on Android in the preview.
-- [The waiting needle costs more drawing than the ring: about 1.8 times as long per picture in software rendering, measured on an earlier needle on 2027-01-01] → the picture lowers its resolution as the films do (`OpeningResolution`). The owner checks it on Android in the preview.
-- [Beam's finished name is enlarged 26 times on its way to Screen 1, which no phone was measured with] → only `transform` and `opacity` change on large layers, and the film stands still while the page scrolls. The owner checks it on Android in the preview.
+- [Sound surprises a visitor in a quiet place] → nothing sounds without a tap, "Tap to play" announces playback, and the sound lasts a few seconds. A visitor who taps within the first 4 seconds has not read the words; the owner accepts this.
+- [Holding the page annoys visitors who want to move on] → it lasts about 3 seconds, and only after the visitor's own tap.
+- [A slow phone needs longer to make the sound; no phone was measured] → it is made while the opening waits, and the film waits for it at most 1 second. The owner checks on Android before the archive.
+- [The waiting needle costs more drawing than the ring: about 1.8 times as long per picture in software rendering, measured on an earlier needle on 2027-01-01] → the picture lowers its resolution as the films do (`OpeningResolution`). The owner checks it on Android before the archive.
+- [Beam's finished name is enlarged 26 times on its way to Screen 1, which no phone was measured with] → only `transform` and `opacity` change on large layers, and the film stands still while the page scrolls. The owner checks it on Android before the archive.
 - [Bluetooth headphones can add 0.1 seconds and more] → the sound starts that much further in, so it matches the picture but loses its first moment, which can be the first burst of LIVE. Holding the film back instead would delay the answer to the tap. A headset that reports less than its real delay stays out of step; no browser tells the app.
 - [The ads bring fewer than 3,200 visitors in 8 weeks] → the end is fixed before the start. Without a clear difference the result is recorded as "no difference confirmed", and the owner chooses.
-- [Nobody has heard the sounds on a phone's speaker] → the owner listens on Android in the preview. No iPhone is available; iOS stays unverified, and there the hardware mute switch silences the sound, as with all sounds of the app.
+- [Nobody has heard the sounds on a phone's speaker] → the owner listens on Android before the archive. No iPhone is available; iOS stays unverified, and there the hardware mute switch silences the sound, as with all sounds of the app.
 - [Launching the Experiment turns the flag on in PostHog, which Pulumi would see as drift] → the change that starts the Experiment sets `active: true` on the flag together with the state `running`.
 - [A browser that clears its storage assigns the film again, and one person sees both] → the Experiment excludes people seen in both variants, which PostHog recommends for an even split; their share shows in the Experiment's exposure chart.
 - [Returning visitors saw Horizon or the tabs before] → before the ads they are a handful, and test accounts are excluded.
@@ -180,7 +181,7 @@ No fallback for browsers without `animation-timeline`: no supported one lacks it
 1. specification: catalogue and policy, so that frontend's CI accepts the new events.
 2. frontend: one release. From then on visitors see Beam or Signal and the exposure event is recorded. Rollback: the previous release; a stored assignment is ignored by it. (Done on 2027-01-01.)
 3. cloud-provisioning: the flag and the Experiment as a draft, after PostHog has received the new events. The owner first adds the scopes `feature_flag:write` and `experiment:write` to the management key and later runs the prod `pulumi up`.
-4. frontend: a second release with the waiting screens, by way of the preview (decision 11). It must be in production before the Experiment starts: the two releases are different experiences, and an Experiment counts only from its start. Rollback: the previous release.
+4. frontend: a second release with the waiting screens (decision 11). It must be in production before the Experiment starts: the two releases are different experiences, and an Experiment counts only from its start. Rollback: the previous release.
 5. specification: `welcome.film.selected` moves to "Removed events", and an issue takes over the rest:
    - **Start**, on the day the ads start: state `running` and flag `active: true`, and the owner's `pulumi up`. The flag's `KILL_DATE`, 90 days after its creation by the policy, is renewed then, with the start as the reason.
    - **End**, at 3,200 exposed visitors or 8 weeks after the start, whichever comes first. Results are not acted on earlier.
