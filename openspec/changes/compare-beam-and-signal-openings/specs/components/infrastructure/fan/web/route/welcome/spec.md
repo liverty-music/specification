@@ -52,6 +52,10 @@ Beam and Signal SHALL each have a sound of their own. The opening SHALL start si
 - **WHEN** the visitor turns the sound on
 - **THEN** the film plays from its start, and its sound is heard
 
+#### Scenario: The sound is not ready yet
+- **WHEN** the visitor turns the sound on and the app is still loading or making it
+- **THEN** the film goes on without sound, the sound control states that the sound is off, and the film starts over with its sound once it is ready
+
 #### Scenario: Turning the sound off
 - **WHEN** the visitor turns the sound off 1 second into the film
 - **THEN** the sound stops, and the film goes on from the same picture
@@ -65,7 +69,7 @@ Beam and Signal SHALL each have a sound of their own. The opening SHALL start si
 - **THEN** the opening shows no sound control
 
 #### Scenario: The sound cannot be loaded
-- **WHEN** the visitor turns the sound on while the device is offline and the sound was never loaded
+- **WHEN** the visitor turns the sound on and the app cannot load or make it, for example because the device is offline
 - **THEN** the film goes on without sound, and the sound control states that the sound is off
 
 ### Requirement: The sound keeps to the picture
