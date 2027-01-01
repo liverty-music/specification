@@ -32,7 +32,7 @@ Alternatives considered:
 
 ### D2. A successful background refresh clears the error
 
-`refreshInBackground()` sets `loadError` to null where it assigns the concerts.
+`refreshInBackground()` sets `loadError` to null where it assigns the concerts. It also sets `timetableLoaded`, which a failed cold load leaves false: the celebration and the end of onboarding wait for it, and would otherwise run only on the next visit.
 
 ## Risks / Trade-offs
 
