@@ -8,6 +8,6 @@
 
 ## 2. backend: release and production check
 
-- [ ] 2.1 Release the backend, and verify that the workflow worker and the daily jobs run the new version
+- [x] 2.1 Release the backend, and verify that the workflow worker and the daily jobs run the new version (v1.214.1)
 - [ ] 2.2 After the next daily run (18:00 JST), verify read-only that concert searches completed and that no search failed with an error that this change introduced
-- [ ] 2.3 File an issue in backend to find the cause of the broken answers from the new log when the next one occurs
+- [x] 2.3 File an issue in backend to find the cause of the broken answers from the new log when the next one occurs (liverty-music/backend#1229)
