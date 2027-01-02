@@ -43,11 +43,11 @@ While the fan tries again, the view-model must not fall back to its skeleton, or
 
 The component listens to `online` while it shows `offline` or `noAnswer`, and calls `retry-action` once per appearance.
 
-Illustrations are six inline SVG symbols in the component's own folder, drawn with `currentColor` and tokens, so that they need no request: the failure they explain may be that requests fail. The one-sentence-per-line layout comes from the copy: a line break in the catalog's string, kept by `white-space: pre-line`, and `word-break: auto-phrase` keeps Japanese phrases whole.
+Illustrations are five inline SVG drawings, one per cause, with one staff pass for both accounts that cannot be used, in a folder of their own, drawn with `currentColor` and tokens, so that they need no request: the failure they explain may be that requests fail. The one-sentence-per-line layout comes from the copy: a line break in the catalog's string, kept by `white-space: pre-line`, and `word-break: auto-phrase` keeps Japanese phrases whole.
 
 ### 4. `IFailureSnack.show(whatKey, err, options?)`
 
-It publishes an `error` snack with the two lines. All fan-side failure snacks go through it; a unit test fails when a file of `src/` outside it publishes a `Snack` with the severity `error` or `warning`. The snack gains a second line (`detail`), which counts for the display time.
+It publishes an `error` snack with the two lines. All fan-side failure snacks go through it; a unit test fails when a file of `src/` outside it publishes a `Snack` with the severity `error` or `warning`. The snack gains a second line (`detail`), which counts for the display time (`global/snack-bar`, "A snack's display time follows the Material 3 snackbar durations").
 
 Inside a sheet or a form, `<failure-note>` shows the same two lines beside the button, with `role="alert"`. The home area choices hold their own, so every caller that saves a home area only has to reject.
 
@@ -66,6 +66,8 @@ A failure the browser throws as a `DOMException` (the share sheet, the notificat
 ### 7. The expired sign-in
 
 `AuthService.endSession('rejected' | 'forced')` runs just before the document is replaced, so the reason has to outlive it: one flag in `sessionStorage`, written beside the return-to location, read and removed by the shell at its next start. The same flag covers a rejection at the start, where the shell of the same page reads it. It is named in the list of device data that stays (`e2e/support/device-data.ts`), because it holds nothing about the fan.
+
+Its snack stays until the fan acts, as the offer of an update does. The snack bar already lets such a snack step aside for the others, but remembers one only: with both waiting, a failed follow would wait behind them for ever. It keeps a list instead.
 
 ### 8. Colours and motion
 

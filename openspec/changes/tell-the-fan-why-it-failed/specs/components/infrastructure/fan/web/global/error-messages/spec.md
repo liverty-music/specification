@@ -2,7 +2,7 @@
 
 ### Requirement: A failure shows copy the app owns
 
-When a call or an action on any fan app screen fails, the screen SHALL show copy from the app's own catalog in the fan's language: the copy of the failure's cause ("The cause of a failure") and, for an action, what could not be done. A refusal that only one operation knows, such as a wrong code or a declined card, SHALL show that operation's own copy instead.
+When a call or an action on any fan app screen fails, the screen SHALL show copy from the app's own catalog in the fan's language: the copy of the failure's cause ("The cause of a failure") and, for an action, what could not be done. A refusal that only one operation knows, such as a wrong code or a declined card, SHALL show that operation's own copy instead. So SHALL a failed payment, lottery entry or official resale application, whatever its code.
 
 #### Scenario: Timetable fails to load
 
@@ -13,6 +13,20 @@ When a call or an action on any fan app screen fails, the screen SHALL show copy
 
 - **WHEN** the fan confirms an email address with a wrong code
 - **THEN** the sheet says that the code is wrong, not a cause
+
+#### Scenario: A payment that gets no answer
+
+- **WHEN** the payment at checkout fails with Unavailable
+- **THEN** the checkout shows its own copy for a failed payment, not the copy of a cause
+
+### Requirement: Card failures are told apart by kind, and unknown codes get the operation's copy
+
+A card payment failure SHALL be told apart only by its kind (the card details are incomplete or invalid, the card was declined or could not be authenticated, anything else). For a payment, a lottery entry and an official resale application, an error code the screen has no copy for, and a failure that carries no error code, SHALL show the screen's copy for that operation failing.
+
+#### Scenario: Card declined at checkout
+
+- **WHEN** authorizing the card at checkout fails because the card issuer declined it, and the card payment form returns the message `Your card has insufficient funds.`
+- **THEN** the checkout says カードを利用できませんでした。 (The card could not be used.) followed by its hint that another card can be tried, and the payment form's message is not shown
 
 ### Requirement: A failed sign-in shows fixed copy
 
@@ -208,7 +222,7 @@ The copy of the two accounts SHALL be:
 
 ### Requirement: An expired sign-in is told
 
-When the app ends a fan's session because it cannot be renewed, the screen the fan is then shown SHALL say ログインの期限が切れました / もう一度ログインすると続きから使えます。 (Your login expired / Log in again to pick up where you left off.) in a snack with the action ログイン (Log In). It SHALL stay until the fan acts on it or swipes it away, and SHALL NOT appear after a sign-out the fan asked for.
+When the app ends a fan's session because it cannot be renewed, the screen the fan is then shown SHALL say ログインの期限が切れました / もう一度ログインすると続きから使えます。 (Your login expired / Log in again to pick up where you left off.) in a snack with the action ログイン (Log In). It SHALL stay until the fan acts on it or swipes it away, SHALL give way to other snacks (`components/infrastructure/fan/web/global/snack-bar`), and SHALL NOT appear after a sign-out the fan asked for.
 
 #### Scenario: Expired while the app is open
 

@@ -19,7 +19,7 @@ When a screen of the fan app cannot load what it shows, it SHALL show one page e
 
 ### Requirement: The illustration says the cause without words
 
-Each cause (`components/infrastructure/fan/web/global/error-messages`) SHALL have its own illustration, 144 × 112 px, still and hidden from screen readers: offline an unplugged cable, too many a level meter, no answer signal bars, service an unlit stage light, an account that cannot be used a staff pass with a cross. It SHALL be drawn in blue, and in red only for an account that cannot be used. The title SHALL always stand below it.
+Each cause (`components/infrastructure/fan/web/global/error-messages`) SHALL have its own illustration, 144 × 112 px, still and hidden from screen readers: offline an unplugged cable, too many a level meter, no answer signal bars, service an unlit stage light, an account that cannot be used, whether its address is taken or it was deleted, one staff pass with a cross. It SHALL be drawn in blue, and in red only for an account that cannot be used. The title SHALL always stand below it.
 
 #### Scenario: Without a connection
 

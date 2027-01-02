@@ -2,7 +2,7 @@ Each code task lands its tests, one per scenario of the specs it names, marked w
 
 ## 1. specification: the event catalog
 
-- [ ] 1.1 Point `account.load_failed` in `docs/analytics/event-catalog.md` at `global/analytics` "A failed account load is reported once per session". Verify that the catalog check of CI passes.
+- [ ] 1.1 Point `account.load_failed` in `docs/analytics/event-catalog.md` at `global/analytics` "A failed account load is reported once per session". Verify that every reference to `global/account-load-notice` is gone from `docs/`.
 
 ## 2. frontend: the cause, the copy and the page error (global/error-messages, global/ui-primitives)
 
@@ -10,10 +10,11 @@ Each code task lands its tests, one per scenario of the specs it names, marked w
 - [ ] 2.2 `<page-error>` with the causes, the illustrations, the small form, the retry, the return of the connection and the fades (decision 3). Verify with one story per cause and form at 360 px and 1280 px, and with Playwright for the retry and the return of the connection.
 - [ ] 2.3 Move the 18 templates to it and remove their load-failure copy. Verify in a local build with Playwright that Timetable, My Artists, Tickets and a Concert page show the right cause for no connection, no answer and Internal.
 
-## 3. frontend: failed actions (global/snack-bar, global/design-tokens, route/discovery, global/email-verification-sheet)
+## 3. frontend: failed actions (global/snack-bar, global/design-tokens, route/discovery, route/settings, global/email-verification-sheet, global/concert-sheet, global/share-preview, global/i18n)
 
 - [ ] 3.1 The inverse roles and the error snack with two lines. Verify the contrast of every scenario in a story.
-- [ ] 3.2 `IFailureSnack` and `<failure-note>`, used by every failed action of the fan app (decision 4). Verify with the test that finds a failure snack published elsewhere, and with one Playwright test of a change that is put back.
+- [ ] 3.2 A snack that stays gives way to every other one, also when two of them wait. Verify with a unit test that fails while only one can step aside.
+- [ ] 3.3 `IFailureSnack` and `<failure-note>`, used by every failed action of the fan app (decision 4). Verify with the test that finds a failure snack published elsewhere, and with one Playwright test of a change that is put back.
 
 ## 4. frontend: the account and the session (global/error-messages)
 
