@@ -16,11 +16,37 @@ Only required the first time, when the Liverty Music PostHog organisation does
 not yet exist.
 
 - **Region: European Union** at [`eu.posthog.com`](https://eu.posthog.com).
-  Japan ↔ EU has APPI Article 28 adequacy designation since January 2019; Japan
-  ↔ US does not, which would force per-user explicit cross-border consent
-  capture for every event. Region is fixed at sign-up and **cannot be
-  migrated** afterwards — the choice is one-way.
+  The data is then stored in Germany. The region is fixed at sign-up and
+  **cannot be migrated** afterwards. It does not decide the legal basis of the
+  transfer: the contract party is PostHog, Inc. in the United States for every
+  region, and it also processes the data there.
 - Organisation name: `Liverty Music` (one organisation across all envs).
+
+### The agreement with PostHog
+
+Article 28 of Japan's Act on the Protection of Personal Information (APPI)
+allows a transfer to a company abroad without each person's consent when the
+company's country is designated or when the company keeps measures equivalent to
+the Act. The EU is designated and the United States is not, so our basis is a
+contract: PostHog's [Data Processing Agreement](https://posthog.com/dpa). The
+Privacy Policy tells fans so. Two steps, both by the owner:
+
+1. Generate the agreement at `app.posthog.com/legal` and sign it. It binds
+   nobody until then.
+2. In the organisation settings, opt out of PostHog's use of our data for its
+   own product and model development ([terms](https://posthog.com/terms) 5.1).
+   The Privacy Policy says that PostHog handles the data only on our behalf.
+
+| Step | State |
+| --- | --- |
+| Agreement signed | not yet |
+| Opted out of PostHog's own use | not yet |
+
+Write the date here when a step is done, and never the signer's name or
+address: this repository is public. The signer is an individual until Liverty
+Music is incorporated. The company is then a new party and signs its own
+agreement. Article 28, paragraph 3 also asks us to check every year that PostHog
+keeps the measures ([#1866](https://github.com/liverty-music/specification/issues/1866)).
 
 ## 2. Plan selection
 
