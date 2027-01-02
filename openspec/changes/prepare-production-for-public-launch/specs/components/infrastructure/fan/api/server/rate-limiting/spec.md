@@ -34,7 +34,7 @@ The system SHALL enforce per-user rate limiting on all authenticated Connect-RPC
 
 ### Requirement: Per-IP rate limiting for unauthenticated endpoints
 
-The system SHALL enforce per-IP rate limiting on public (unauthenticated) Connect-RPC endpoints using a token bucket algorithm keyed on client IP address. Each fan API instance SHALL keep its own buckets, so with several instances an address's requests are limited per instance that serves them; the edge limit per client address bounds the total across instances.
+The system SHALL enforce per-IP rate limiting on public (unauthenticated) Connect-RPC endpoints using a token bucket algorithm keyed on the client address (`components/infrastructure/backend/process/client-address`). Each fan API instance SHALL keep its own buckets, so with several instances a client address's requests are limited per instance that serves them; the edge limit per client address bounds the total across instances.
 
 #### Scenario: Anonymous client within rate limit
 
@@ -48,10 +48,14 @@ The system SHALL enforce per-IP rate limiting on public (unauthenticated) Connec
 
 #### Scenario: IP extraction from X-Forwarded-For
 
-- **WHEN** the request contains an `X-Forwarded-For` header (from GKE Ingress/load balancer)
-- **THEN** the system SHALL use the **rightmost** IP entry appended by the trusted GCP load balancer
-- **AND** SHALL NOT use the leftmost entry, which is client-supplied and trivially spoofable
-- **AND** SHALL fall back to `X-Real-Ip`, then an empty string if the header is absent
+- **WHEN** a request holds both `X-Client-Address` and `X-Forwarded-For`
+- **THEN** the system SHALL count it by the address in `X-Client-Address`
+- **AND** SHALL NOT use any entry of `X-Forwarded-For`, whose last entry is the load balancer's own address and whose first entries the caller can write
+
+#### Scenario: Another guest exceeds the rate limit
+
+- **WHEN** one unauthenticated client exceeds the rate limit while a second client at another address sends 1 request per second
+- **THEN** every request of the second client SHALL be processed normally
 
 #### Scenario: Anonymous requests spread over two instances
 
@@ -62,7 +66,7 @@ The system SHALL enforce per-IP rate limiting on public (unauthenticated) Connec
 
 ### Requirement: An edge limit per client address protects the fan API
 
-Before a request reaches a fan API instance, the load balancer SHALL count requests per client address to the fan API's public address. While the limit is in observation mode, a request over the limit SHALL be served and counted; once enforced, a request over the limit SHALL be refused with HTTP 429 and never reach an instance. The limit SHALL be TODO(threshold) requests per minute per address, set from the observed traffic before the limit is enforced. Health checks of the load balancer SHALL NOT count.
+Before a request reaches a fan API instance, the load balancer SHALL count requests per client address to the fan API's public address, leaving out its own health checks. While the limit is in observation mode, a request over the limit SHALL be served and counted; once enforced, it SHALL be refused with HTTP 429 and never reach an instance. The limit SHALL be TODO(threshold) requests per minute per address, set from the observed traffic before the limit is enforced.
 
 #### Scenario: Over the limit while observing
 
