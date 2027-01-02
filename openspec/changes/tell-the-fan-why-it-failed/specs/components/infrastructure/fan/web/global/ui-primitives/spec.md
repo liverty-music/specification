@@ -61,7 +61,12 @@ While a read that the fan asked for again runs, the page error SHALL stay, with 
 
 ### Requirement: A page error reads again when the connection returns
 
-When the device reports that its connection is back while a page error of the cause "offline" or "no answer" is shown, the app SHALL read the content again once. It SHALL NOT read again by itself at any other time.
+When the device reports that its connection is back while a page error of the cause "offline" or "no answer" is shown, the app SHALL read the content again once. Reading again SHALL renew an expired access token first, so that the fan is not taken for a guest. It SHALL NOT read again by itself at any other time.
+
+#### Scenario: The connection returns after a long time
+
+- **WHEN** a signed-in fan's Timetable shows a page error, the access token expires without a connection, and the connection returns
+- **THEN** the session is renewed and the fan's own concerts are shown, and while it cannot be renewed the page error stays
 
 #### Scenario: The connection returns
 
