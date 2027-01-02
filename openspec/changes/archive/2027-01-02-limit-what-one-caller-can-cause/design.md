@@ -66,7 +66,7 @@ Alternative: an entity LimitedAction with a table, a lock per subject and a dail
 | New artists, whole product | none once 1,500 were registered in 60 minutes | the look-ups start one per second and an artist needs two, so 1,800 artists an hour is the most they work off; six times the busiest hour |
 | Requests per signed-in fan | 10 a second, burst 100 | measured: 7 times the busiest 10 seconds of a person; the merge at sign-up sends 60 calls at once |
 | PushSubscription per User | 10 | measured: 3 times the most a User has |
-| Request, notice from Stripe | 256 KiB, 1 MiB | far above the longest text of 8,192 characters; the largest notice is measured in task 2.1 |
+| Request, notice from Stripe | 256 KiB, 1 MiB | far above the longest text of 8,192 characters; the largest notice of 30 days was 9,043 bytes |
 | Name search | 100 characters | measured: twice the longest artist name |
 | ID token | 8,192 characters | it repeats the email: about 1,500 characters for an email of 40, and about 2,300 for the longest one of 165 |
 
@@ -100,6 +100,8 @@ The log line of the daily run shows how many artists are left and how long the f
 
 Retries of one search for a busy service are not counted: a refused call costs nothing. A call that times out may be billed; 769 calls failed in the measured period, and the ¥2.3 above already holds their cost.
 
+**Verified on 2027-01-02** with the run's own code over 60 days and 500 followed artists in the measured mix: artists of one interval searched on the same day differed in how long they had waited by at most 31 hours (every 14 days), 24 hours (every 4 days) and 27 hours (quiet), and no artist left for later had been due longer than one searched that day.
+
 ### 5. No limit on starting payments
 
 Many calls to Stripe cost nothing and harm no other fan. Stripe limits an account to 100 requests a second in live mode (docs.stripe.com/rate-limits), which the limit per signed-in fan keeps far away, and it protects against the trying of stolen cards itself: the Payment Element has "many automated and manual controls in place to mitigate card testing, including rate limiters, AI models, CAPTCHA triggers, ongoing reviews, and so on" (docs.stripe.com/disputes/prevention/card-testing). So this change counts neither payments nor declined cards.
@@ -110,17 +112,46 @@ What does harm others is a database connection that waits for Stripe: decision 6
 
 `Subscribe` calls Stripe while it holds the lock on the fan's row, and each further call of the same fan waits for that lock. Every one of them holds one of the 10 database connections of the instance, so one fan who sends 10 calls at once takes all of them, and that instance answers nobody else until Stripe has answered or the waiting calls give up after 5 seconds (`lock_timeout`). The fan can repeat this.
 
-Instead, `Subscribe` checks the fan and the plan, then starts the workflow `start-follow-plan`, ordered by User id (`InOrderOf`), and waits for it as `SetTier` does (`awaitForCaller`). The workflow creates or reuses the customer, stores its id, sets the email and starts the subscription. It returns the subscription's id, not the payment secret, because results of workflows are stored; `Subscribe` then reads the secret from Stripe.
+Instead, `Subscribe` checks the fan and the plan, then starts the workflow `start-follow-plan`, ordered by User id (`InOrderOf`), and waits for it as `SetTier` does (`awaitForCaller`). The workflow creates or reuses the customer, stores its id, sets the email and starts the subscription. It returns the subscription's id, not the payment secret, because results of workflows are stored; `Subscribe` then reads the secret from Stripe with `FollowPlan.GetSubscription`, which therefore also returns the secret of a first payment that can still be made (`components/entity/follow-plan/get-subscription`).
 
 The step of `ApplyEmailChange` that sets the customer's email goes into the same order of the same User, so the later email wins without a database lock. The implementation first lists every transaction in `internal/usecase` whose body calls an external port, and treats each the same way; reading the code found these two.
+
+On 2027-01-02 every call in `internal/usecase` that runs a body in a transaction (`Transactor`, `Transaction`, and the `Prepare` of each email) was traced to the ports it reaches. Three calls reach an external port:
+
+| Transaction | Call |
+|---|---|
+| `FollowPlanUseCase.Subscribe`, the first `LockUser` | `FollowPlan.StartSubscription` |
+| `FollowPlanUseCase.Subscribe`, the second `LockUser` | `FollowPlan.SetCustomerEmail` |
+| the step of `ApplyEmailChange` that sets the customer's email | `FollowPlan.SetCustomerEmail` |
+
+The transaction of `create-from-discovered` reaches code that can ask the place catalog, but runs it with the places sealed, so it calls nothing outside the database.
+
+The living spec `components/infrastructure/backend/process/database-decisions` allowed exactly these calls under a lock, so the change drops that exception from it.
+
+How `start-follow-plan` runs:
+
+- The call to Stripe, the store of the customer id and the email are steps of their own, each tried once because a caller waits, so a resumed run goes on with the customer it already has. An expected failure (Unavailable, DeadlineExceeded, FailedPrecondition, NotFound) is its result, so that the caller gets the code and no admin is paged; any other failure is an error of the workflow.
+- A Subscribe whose workflow has not ended after 8 seconds fails with Unavailable; the workflow goes on, and a repeated Subscribe continues with its subscription.
+- The runs of the order of a User wait for each other, so a Subscribe sent while `apply-email-change` of that fan is still retrying waits behind it.
+- Subscribe in the fan API no longer stores the FollowPlan. The release still running does, so `fan_api` keeps INSERT and UPDATE on `app.follow_plans` (listed in `waiting` of the privilege test) until a migration after the release revokes them.
 
 `Sync`, `SetTier` and `StopRenewal` stay in the order of their subscription and store under the User's lock, which no longer spans a call. A plan can become active in the moment between the second reading and the call to Stripe; the subscription started then waits for a payment nobody makes and lapses.
 
 Alternative: put every change of a FollowPlan in the order of the User. A notice from Stripe names a subscription, and the order of the running workflows would change with the release. Alternative: idempotency keys at Stripe without an order. Two calls at once would still create two subscriptions to pay.
 
+**An email written while the account is deleted.** The removal unsets the address on the Stripe Customer (`EndSubscriptions`) and then removes the User. A run that had read the User before (the email step of `apply-email-change` or of `start-follow-plan`) could write the address afterwards, and it stayed. The lock that both held before did not prevent it, because the removal unsets the address without that lock.
+
+So `remove-user` reads the customer id under the User's lock, and `delete-user` then starts the workflow `forget-removed-customer` in the order of the User, which calls `EndSubscriptions` again. Every writer of the address is in that order: one that runs has ended before it, and a later one finds no User. The removal does not wait for it. A new run of `start-follow-plan` reads the User first, so one that waited behind the removal creates nothing at Stripe.
+
+No other outside service has this problem: `delete-user` removes the identity, and a write to a removed identity fails; it clears nothing at Postmark or PostHog.
+
+Alternative: run all of `delete-user` in the order of the User. An account would stay while a run before it keeps retrying, for up to 24 hours, although the fan was told it is deleted. Alternative: mark the User as being deleted and refuse the writes. A write already under way would still arrive, and the mark is a new state.
+
 ### 7. Requests
 
 The limit per signed-in fan is 100 a second today, which lets one account keep the small production database busy. It becomes 10 a second with a burst of 100. Only the two defaults change. The limit for guests stays, because several guests share an address and the nightly load test sends its calls as guests.
+
+A refused `Follow` shows the message of the daily limit of new follows, because both limits answer with ResourceExhausted and nothing else the browser reads. That is accepted: a burst of 100 is more than a fan reaches by tapping, and telling the two apart would need a new error detail for that one call.
 
 Alternative: a second, lower limit for calls that change something. It would need a marker on every reading method of every service, and would not help against reading, which costs the database more than most changes.
 
@@ -140,17 +171,17 @@ Left out because they add more than they protect: an entity that counts effects,
 
 ### 9. Push addresses
 
-The accepted hosts are `fcm.googleapis.com`, `*.push.apple.com`, `updates.push.services.mozilla.com` and `*.notify.windows.com`. One function of the entity package parses the address and gives the device family or refuses it; both the RPC and `DeviceFamily` use it. Apple documents `*.push.apple.com`, and Microsoft asks senders to check that the domain is `notify.windows.com`. The other two are the hosts the code recognises today; the first task confirms them against the stored subscriptions.
+The accepted hosts are `fcm.googleapis.com`, `*.push.apple.com`, `updates.push.services.mozilla.com` and `*.notify.windows.com`. One function of the entity package parses the address and gives the device family or refuses it; both the RPC and `DeviceFamily` use it. Apple documents `*.push.apple.com`, and Microsoft asks senders to check that the domain is `notify.windows.com`. The other two are the hosts the code recognises today. On 2027-01-02 all 5 stored subscriptions were on `fcm.googleapis.com`, so no stored row has to be deleted.
 
 The eleventh subscription: `Create` locks the User's row, upserts, and deletes all but the newest 10 in the same transaction.
 
 ### 10. Sizes
 
-`connecthttp.WithReadMaxBytes(256 KiB)` for the fan API, and one `http.MaxBytesReader` around every handler of the webhook server with 1 MiB. Both counts are far above what is sent: the longest field of a fan request, the ID token, has 8,192 characters. A task measures the largest notice Stripe has sent before the limit goes live. The organizer API keeps its limit, because it takes other data.
+`connecthttp.WithReadMaxBytes(256 KiB)` for the fan API, and one `http.MaxBytesReader` around every handler of the webhook server with 1 MiB. Both counts are far above what is sent: the longest field of a fan request, the ID token, has 8,192 characters. The largest of the 24 notices Stripe sent in the 30 days to 2027-01-02 was 9,043 bytes, headers included. The organizer API keeps its limit, because it takes other data.
 
 ### 11. Delivery
 
-- **Preview:** no. No screen changes, and the limits are verified by tests against PostgreSQL and by the Stripe Sandbox E2E.
+- **Preview:** no. On the screens only error messages change and the search field takes at most 100 characters, both checked by component tests; the limits are verified by tests against PostgreSQL and by the Stripe Sandbox E2E.
 - **Approval before archive:** yes. The change touches how a paid plan starts, which is live.
 
 ## Risks / Trade-offs
@@ -159,7 +190,7 @@ The eleventh subscription: `Create` locks the User's row, upserts, and deletes a
 - [One account tries many stolen cards] → Left to Stripe's own protection (decision 5). Stripe's dashboard shows blocked payments.
 - [Several people behind one address] → No new limit counts per client address.
 - [The estimates are wrong] → Every number is configuration. The access log shows each refusal, and the first weeks after the launch are looked at (task 3.5).
-- [A browser with another push service, such as a fork of Chrome] → It cannot get notifications. The first task lists the hosts in use.
+- [A browser with another push service, such as a fork of Chrome] → It cannot get notifications. No stored subscription uses another host.
 
 ## Migration Plan
 
@@ -167,4 +198,27 @@ The eleventh subscription: `Create` locks the User's row, upserts, and deletes a
 2. Backend migration: the database function that starts the new workflow, and its grants. It applies on merge, before the release uses it.
 3. Backend release. From then on no subscription with another host can be stored. Those stored before, if task 2.1 finds any, are deleted by a second migration, merged after the rollout (task 3.4).
 
-Rollback: the previous backend version does not use the function. Workflows of the new names that are still running need the version that knows them, as in every release.
+Rollback: the previous backend version does not use the function. Since migration `20270101180056` (task 3.6), `fan_api` may no longer write FollowPlans, which a version before v1.215.0 does when a subscription starts: a rollback to one needs a migration that grants those writes again, first. Workflows of the new names that are still running need the version that knows them, as in every release.
+
+## Production check
+
+Backend v1.215.0, released 2027-01-02 at 03:47 JST after the Stripe Sandbox E2E run 53180992872.
+
+| Check | Result |
+|---|---|
+| Rollout | every workload on v1.215.0 and ready |
+| Migrations | up to `20270101180056`, applied |
+| Nightly load test, 04:05 JST (run 53185098264) | failed on the files of the fan web app: 32% had no answer within 10 s. The calls to the fan API had no failure, p95 672 ms |
+| The same load again, 04:26 JST (run 53187657674), same Pods | passed: no failure; p95 352 ms for the files, 287 ms for the calls |
+
+The failure is not of this change. A fan-web Pod may use 0.1 CPU, and the load takes up to 97% of that, so a backlog at the start does not clear. `prepare-production-for-public-launch` task 3.1 raises it.
+
+Fan web app v1.225.0, released 2027-01-02, checked at 05:18 JST with the E2E test fan in Chrome against production: the search field takes 100 characters, a search finds the artist, the follow is kept, and a hype change from Nearby to Away is still there after a reload. No call was refused, and the pages raised no error.
+
+**First daily run with the limit**, 2027-01-02 at 18:00 JST: 173 followed artists, 2 searches started, 0 failures, 0 left for a later run. `first_left_due_days` is absent, as intended when none is left. Read-only in the database, the 2 were the only artists due at that moment: 18 others had passed their time, and all of them have ended their activity, so they are never searched. No error in the backend namespace. The limit itself was not reached, so only the tests show what a run does then.
+
+**An interval is mostly one day longer than its window.** 10 more artists became due 0.4 to 2 seconds after the run had read the list, so they wait for the next run. A search takes place some seconds after its run began, and its window of 96 hours ends the same number of seconds after the beginning of a later run. In the 30 days before this release the searches of one artist were 5 days apart 51 times and 4 days 26 times, 8 days 197 times and 7 days 47 times. This is as the specs say (an artist is due once the whole window has passed), this change did not cause it, and it makes fewer searches than the 21 a day of decision 4, not more.
+
+## Scenarios no automated test can verify
+
+@spec-manual components/infrastructure/fan/web/global/hosted-login "Metrics asked for from outside" -- the sign-in service runs in production only. After the setting of cloud-provisioning#1044 is live, request the path from outside the cluster and expect 404. A test in cloud-provisioning fails when the setting is removed. Checked on 2027-01-01 at 16:05 UTC, after the rollout: 404.

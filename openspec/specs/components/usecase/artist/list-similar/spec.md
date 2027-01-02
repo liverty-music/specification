@@ -4,6 +4,30 @@
 
 ArtistUseCase.ListSimilar returns artists musically similar to a given artist, up to a caller-chosen number. It reads the stored similar artists of the seed, so a fan never waits for the listening service. Each result is registered as an artist (Unverified when new), and only the artists offered to fans, Verified and with an activity that has not ended, are returned, so each can be followed.
 
+```mermaid
+sequenceDiagram
+autonumber
+participant UC as ArtistUseCase.ListSimilar
+participant Artist
+UC->>Artist: Get "the seed"
+break unknown seed
+  Note over UC: NotFound
+end
+UC->>Artist: ListSimilar "up to 50"
+opt some are returned without an id
+  UC->>Artist: ListByMBIDs "the ones without an id"
+  opt some are not registered
+    UC->>Artist: CountRegisteredSince "60 minutes ago"
+    alt fewer than 1,500
+      UC->>Artist: Create "the others, Unverified"
+    else 1,500 or more
+      Note over UC: register none, and tell an admin
+    end
+  end
+end
+Note over UC: return the Verified and active ones, up to the requested number
+```
+
 ## Requirements
 
 ### Requirement: ListSimilar reports failures
@@ -67,3 +91,12 @@ For the similar artists Artist.ListSimilar returns without an id, and only for t
 
 - **WHEN** Artist.ListSimilar returns registered artists only
 - **THEN** ListSimilar calls neither Artist.ListByMBIDs nor Artist.Create
+
+### Requirement: No similar artist is registered after 1,500 new ones in 60 minutes
+
+When 1,500 or more Artists were registered in the last 60 minutes (Artist.CountRegisteredSince), ArtistUseCase.ListSimilar SHALL register none, return the registered ones as usual, and tell an admin. ArtistUseCase.Search has the same limit.
+
+#### Scenario: Many new artists already
+
+- **WHEN** 1,500 Artists were registered in the last 60 minutes and 5 of the 50 similar artists are not registered
+- **THEN** ListSimilar returns the offered ones of the other 45, registers nothing, and an admin is told

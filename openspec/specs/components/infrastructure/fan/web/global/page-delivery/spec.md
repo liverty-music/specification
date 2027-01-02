@@ -21,11 +21,11 @@ The app's built scripts and styles SHALL be served compressed with brotli to a b
 - **THEN** the response is brotli-encoded
 
 ### Requirement: Start-up code stays within its size budget
-The JavaScript the app loads before its first screen SHALL be at most 430 kB when compressed with brotli.
+The JavaScript the app loads before its first screen SHALL be at most 360 kB when compressed with brotli.
 
 #### Scenario: The start-up code of a build
 - **WHEN** the start-up JavaScript of a production build is compressed with brotli
-- **THEN** it is at most 430 kB
+- **THEN** it is at most 360 kB
 
 ### Requirement: The first screen leaves out what it does not use
 The JavaScript loaded before the first screen SHALL NOT include the OpenTelemetry SDK, the web-vitals library, the QR code encoder or the descriptor of `buf/validate/validate.proto`. The app SHALL load the first two beside the bootstrap, after it has started, and the encoder when the first entry code opens. Each SHALL be a chunk of its own, loaded only by a dynamic import. A request sent before the SDK has started carries no `traceparent` header and records no span; that SHALL NOT fail it.
@@ -55,6 +55,18 @@ The JavaScript loaded before the first screen SHALL NOT include the OpenTelemetr
 - **THEN** the screen shows its "making" text until the QR code encoder has loaded and a code has been signed
 - **AND** it then shows the QR code
 
+### Requirement: A backend service's code is loaded at its first call
+The JavaScript loaded before the first screen SHALL NOT include the generated code of the backend's API, which a slow phone takes long to run and a screen can paint without. The app SHALL load the RPC client of a service, and the generated code with it, at the client's first call. A call whose client cannot be loaded SHALL fail like a request that could not be sent, and the next call SHALL try to load the client again.
+
+#### Scenario: The backend's generated code is not in the start-up code
+- **WHEN** a production build is checked after the build
+- **THEN** the start-up JavaScript contains no generated descriptor of the backend's API
+
+#### Scenario: A client cannot be loaded
+- **WHEN** a screen calls a backend service for the first time and the client's file cannot be loaded
+- **THEN** the call fails, and the screen shows what it shows when a request could not be sent
+- **AND** the next call to that service tries to load the client again
+
 ### Requirement: Start-up stylesheets stay within their size budget
 
 The stylesheets of the app's own build that load before its first screen SHALL together be at most 50 kB when compressed with brotli, so that a first visit on a slow network does not wait for what its first screen does not draw.
@@ -79,16 +91,16 @@ To show its first screen the app SHALL need no file that only another screen use
 
 ### Requirement: The opened screen's files are requested with the page
 
-A page of the fan app SHALL name, for the browser to preload, every script that the screen it is opened on needs besides the entry script and what that imports, so that a first visit does not wait for the entry script to run before it requests them. It SHALL name no script that only another screen needs. The page at the root address (`/`) is the same for every visitor and names the scripts of Welcome, also for a signed-in fan, whom Welcome sends on to Timetable.
+A page of the fan app SHALL name, for the browser to preload, every script that the screen it is opened on needs besides the entry script and what that imports, so that a first visit requests them without waiting for the entry script to run. These include the RPC clients the screen calls while it opens for a guest, but not those only a signed-in fan's visit adds. It SHALL name no script that only another screen needs. The page at the root address (`/`) names those of Welcome for every visitor.
 
 #### Scenario: The opened screen's files are requested with the page
 - **WHEN** a browser requests the page of any screen of the fan app
-- **THEN** the page preloads that screen's module and the scripts it imports
+- **THEN** the page preloads that screen's module, the RPC clients the screen calls while it opens for a guest, and the scripts those import
 - **AND** it preloads no other screen's module
 
 #### Scenario: The root address
 - **WHEN** a browser requests the page at `/`, whether its fan is signed in or not
-- **THEN** the page preloads Welcome's module and the scripts it imports, and no other screen's module
+- **THEN** the page preloads what the page of Welcome preloads, and no other screen's module
 
 ### Requirement: Idle connections to the web servers outlive the load balancer's
 
