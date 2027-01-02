@@ -79,12 +79,16 @@ To show its first screen the app SHALL need no file that only another screen use
 
 ### Requirement: The opened screen's files are requested with the page
 
-A page of the fan app SHALL name, for the browser to preload, every script that the screen it is opened on needs besides the entry script and what that imports, so that a first visit does not wait for the entry script to run before it requests them. It SHALL name no script that only another screen needs. The root address (`/`) counts as Welcome, the screen it leads to.
+A page of the fan app SHALL name, for the browser to preload, every script that the screen it is opened on needs besides the entry script and what that imports, so that a first visit does not wait for the entry script to run before it requests them. It SHALL name no script that only another screen needs. The page at the root address (`/`) is the same for every visitor and names the scripts of Welcome, also for a signed-in fan, whom Welcome sends on to Timetable.
 
 #### Scenario: The opened screen's files are requested with the page
 - **WHEN** a browser requests the page of any screen of the fan app
 - **THEN** the page preloads that screen's module and the scripts it imports
 - **AND** it preloads no other screen's module
+
+#### Scenario: The root address
+- **WHEN** a browser requests the page at `/`, whether its fan is signed in or not
+- **THEN** the page preloads Welcome's module and the scripts it imports, and no other screen's module
 
 ### Requirement: Idle connections to the web servers outlive the load balancer's
 

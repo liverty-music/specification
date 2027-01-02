@@ -125,6 +125,10 @@ When the app is opened on Discovery, the analytics SDK and the session recorder 
 - **WHEN** the fan moves to another screen before an artist name is drawn
 - **THEN** the analytics SDK is requested
 
+#### Scenario: Discovery is not shown
+- **WHEN** Discovery is refused, as in an in-app browser that gets the entrance screen instead (`components/infrastructure/fan/web/global/browser-handoff`), or fails to open
+- **THEN** the analytics SDK is requested
+
 ### Requirement: Analytics does not delay the first screen
 When the app is opened on a screen other than Discovery, the analytics SDK and the session recorder SHALL start loading only once that screen, or the one it leads to, is shown, it is refused or fails to open, the app sends an error report (`components/infrastructure/fan/web/global/error-banner`), or 10 s pass.
 
@@ -134,7 +138,7 @@ When the app is opened on a screen other than Discovery, the analytics SDK and t
 - **AND** it is requested once the screen is shown
 
 #### Scenario: No screen is shown
-- **WHEN** the opened screen, Discovery included, is refused, as in an in-app browser that gets the entrance screen instead, or fails to open
+- **WHEN** the opened screen is refused, as in an in-app browser that gets the entrance screen instead (`components/infrastructure/fan/web/global/browser-handoff`), or fails to open
 - **THEN** the analytics SDK is requested
 
 #### Scenario: The opened screen leads to another
