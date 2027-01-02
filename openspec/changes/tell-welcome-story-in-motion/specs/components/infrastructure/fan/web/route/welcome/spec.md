@@ -61,11 +61,15 @@ The demo timetable of Screen 2 SHALL fill the screen with date rows and SHALL NO
 
 ### Requirement: The demo needs five artists with concerts
 
-When fewer than 5 of the curated artists have an upcoming concert, Screen 2 SHALL NOT be shown, and Screen 1 offers the actions itself ("Passkey Authentication CTA").
+When fewer than 5 of the curated artists have an upcoming concert, or their concerts have not arrived when the story of Screen 1 ends, Screen 2 SHALL NOT be shown on that visit, and Screen 1 offers the actions itself ("Passkey Authentication CTA").
 
 #### Scenario: Too few artists with concerts
 - **WHEN** fewer than 5 curated artists have an upcoming concert
 - **THEN** no demo is shown and the hero shows its call to action
+
+#### Scenario: The concerts arrive late
+- **WHEN** the concerts arrive 3 seconds after Screen 1 showed `[Get Started]` at the end of its story
+- **THEN** the actions of Screen 1 stay as they are, and no Screen 2 appears below
 
 ### Requirement: The tapes stand out from the timetable
 
@@ -217,7 +221,7 @@ The stories of Screen 1 and Screen 2 SHALL NOT flash more than 3 times within an
 
 ### Requirement: The opening leads a guest with a timetable back to it
 
-When the guest's onboarding is complete and they follow at least one artist, the opening SHALL offer 「自分のタイムテーブルを開く」 (EN "Open my timetable") as its primary action, which opens the Timetable, and `[Log In]` as a text button below it.
+When the guest's onboarding is complete and they follow at least one artist, the opening SHALL offer 「自分のタイムテーブルを開く」 (EN "Open my timetable") as its primary action, which opens the Timetable, and `[Log In]` as a text button below it with the "can't sign in" link.
 
 #### Scenario: A guest comes back
 - **WHEN** a guest whose onboarding is complete and who follows 5 artists opens Welcome and taps 「自分のタイムテーブルを開く」
@@ -359,7 +363,7 @@ Wherever the welcome page shows the `[Log In]` CTA, it SHALL show a "can't sign 
 
 #### Scenario: Link below Log In
 
-- **WHEN** an unauthenticated user sees the `[Log In]` CTA on Screen 2, in the Screen 1 fallback or as the primary action of the opening
+- **WHEN** an unauthenticated user sees the `[Log In]` CTA on Screen 2, in the Screen 1 fallback or on the opening
 - **THEN** a "can't sign in" link is shown beside or directly below it
 
 #### Scenario: Link opens the sign-in help screen

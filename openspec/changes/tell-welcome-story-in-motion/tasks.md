@@ -14,7 +14,7 @@
 
 ## 4. frontend: Screen 2
 
-- [ ] 4.1 Choose the period of the demo timetable (decision 8) and remove the 30-concert limit; verify unit tests for "The fullest period", "Never every lane" and "Too few artists with concerts"
+- [ ] 4.1 Choose the period of the demo timetable (decision 8) and remove the 30-concert limit; verify unit tests for "The fullest period", "Never every lane", "Too few artists with concerts" and "The concerts arrive late"
 - [ ] 4.2 Build the full-screen timetable and the notifications that become its cards, in place of `welcome-notification-demo`; verify stories for "Three lanes", "A lane without a card", "A swipe on the timetable" and "Timetable shown as a composed frame"
 - [ ] 4.3 Draw the two tapes with WebGL and the streamers, the haze and the blur (decisions 3 and 4); verify browser specs for "The timetable steps back", "A card under the haze" and "A browser that cannot draw foil", a lost context included
 - [ ] 4.4 Let the actions rise at the end, with `[Log In]` and the "can't sign in" link as text buttons; verify stories for "The story of Screen 2", "The actions of Screen 2 arrive", "Link below Log In" and "Card opens the real detail view"

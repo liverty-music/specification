@@ -103,7 +103,7 @@ The notification's words are the ones `notification-mock-card` shows today.
 
 The period is a pure function of the date rows, the number of rows that fit, and nothing else (spec "Screen 2 shows a period with a card in every lane"). It runs again when the window's height changes before the story starts, and not after.
 
-If the preview data arrives after the story of Screen 1 has ended with the fallback actions, they stay and Screen 2 appears below; the visitor can scroll to it.
+Whether there is a Screen 2 is decided once, when the actions of Screen 1 come. Preview data that arrives later is dropped: `[Get Started]` is already there, and swapping it for the scroll button could catch a tap. It has the whole opening and 12 seconds to arrive; with reduced motion only the opening, so such a visitor on a slow connection may not see the demo.
 
 ### 9. Analytics
 
