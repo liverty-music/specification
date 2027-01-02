@@ -69,8 +69,8 @@ settings → Billing → Spending controls):
 
 | Product | Hard cap | Rationale |
 | --- | --- | --- |
-| Product Analytics | **$20/month** | Only actively-used product. $20 covers ~80M events above the 1M free tier — generous headroom while bounding runaway-bug cost. This is an org-level cap sized for prod traffic; dev and staging have negligible traffic and will naturally stay within it. |
-| Session Replay | **$0** | Disabled at SDK level and project level (see §4). Cap-at-zero locks accidental enablement out. |
+| Product Analytics | **$20/month** | $20 covers ~80M events above the 1M free tier — generous headroom while bounding runaway-bug cost. This is an org-level cap sized for prod traffic; dev and staging have negligible traffic and will naturally stay within it. |
+| Session Replay | **$0** | In use (see §4), within the free tier of 5K recordings a month: prod stored 214 in the 30 days before 2027-01-02. At $0, recording stops once the free tier is used up instead of costing money. |
 | Feature Flags | **$0** | `IAnalyticsService.getFeatureFlag` is wired but no flags are evaluated yet. Bump only when an actual flag goes into rollout. |
 | Experiments | **$0** | Not used. |
 | Surveys | **$0** | Not used. |
@@ -118,7 +118,13 @@ Set **all of the following toggles OFF** on every project (dev, staging, prod):
 | Autocapture frontend interactions | OFF | Our typed catalogue (`frontend/src/services/analytics-events.ts`) enforces `Events.X` + `EventProps<E>` at compile time. Autocapture bypasses this and captures user-entered DOM text as event props — PII leak risk. SDK-side `autocapture: false` is the primary defense; project-level OFF is belt-and-suspenders. |
 | Heatmaps | OFF | Coupled with autocapture (data source). Mouse-move / scroll batches blow through the 1M events/month free tier without contributing to catalogue funnels. |
 | Web vitals autocapture | OFF | LCP / INP are valuable signals but emit as `$web_vitals` side-channel events, outside the typed catalogue. If we want them later, integrate via a typed `AnalyticsService.captureWebVital(...)` method so the single-source-of-truth architecture stays intact. |
-| Session Replay | OFF | No recordings are kept today (none in the 30 days before 2027-01-02). The app is ready for them: with Analytics and Session replay on in Settings it asks the SDK to record, with every text and input masked and the checkout, lottery entry, resale entry, identity check and Settings screens left out (requirement "Session recordings hide what the fan types and reads" of `components/infrastructure/fan/web/global/analytics`). This toggle alone keeps recording off, so turning it on starts recording fans at once. |
+
+Set **Session Replay ON**. The app records a fan whose Analytics and Session
+replay are both on in Settings, with every text and input masked and the
+checkout, lottery entry, resale entry, identity check and Settings screens left
+out (requirement "Session recordings hide what the fan types and reads" of
+`components/infrastructure/fan/web/global/analytics`). Turned off here, this
+toggle stops recording for every fan without a release of the app.
 
 ## 5. Project token handoff
 
