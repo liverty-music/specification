@@ -36,6 +36,7 @@ No new analytics event is needed: `account.load_failed` and the error reports al
 - `components/infrastructure/fan/web/global/analytics`: `account.load_failed`, and the links to the error report.
 - `components/infrastructure/fan/web/global/email-verification-sheet`: the reason and the label of its retry.
 - `components/infrastructure/fan/web/route/discovery`: error snacks instead of warning snacks.
+- `components/infrastructure/fan/web/global/concert-sheet`, `components/infrastructure/fan/web/global/share-preview` and `components/infrastructure/fan/web/route/settings`: a failed save in a sheet is told in the sheet, beside what was pressed.
 
 ## Impact
 
