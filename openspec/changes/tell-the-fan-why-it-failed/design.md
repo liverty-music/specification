@@ -18,7 +18,7 @@ Measured in Chromium: a request without an answer rejects with `TypeError: Faile
 **Non-Goals:**
 
 - The copy of payments, the lottery and official resale, which says what happened to the money.
-- The organizer and admin consoles. The shared snack bar keeps its `warning` severity for them.
+- The organizer and admin consoles. Neither console published a `warning` snack, so the shared snack bar drops that severity.
 - A list of the screens that work offline.
 
 ## Decisions
@@ -47,7 +47,7 @@ Illustrations are five inline SVG drawings, one per cause, with one staff pass f
 
 ### 4. `IFailureSnack.show(whatKey, err, options?)`
 
-It publishes an `error` snack with the two lines. All fan-side failure snacks go through it; a unit test fails when a file of `src/` outside it publishes a `Snack` with the severity `error` or `warning`. The snack gains a second line (`detail`), which counts for the display time (`global/snack-bar`, "A snack's display time follows the Material 3 snackbar durations").
+It publishes an `error` snack with the two lines. All fan-side failure snacks go through it; a unit test fails when a file of `src/` outside it publishes a `Snack` with the severity `error`. The snack gains a second line (`detail`), which counts for the display time (`global/snack-bar`, "A snack's display time follows the Material 3 snackbar durations").
 
 Inside a sheet or a form, `<failure-note>` shows the same two lines beside the button, with `role="alert"`. The home area choices hold their own, so every caller that saves a home area only has to reject.
 
@@ -102,3 +102,5 @@ One release of the fan web app, straight to production. Rollback: the previous r
 - **In the small form the support address breaks at the @**, since the whole address does not fit beside the picture.
 - **A page error stands only for a read.** The screen that deletes an account used one for a failed deletion, and its automatic read would have sent the fan to the sign-in of the deletion when the connection returned. A failed deletion is a failed action: it is told in a note, and the delete control is offered again.
 - **A sheet can be closed while it saves.** `IFailureSnack.beside(open, failure)` decides between the note and the snack for every sheet and form.
+- **One failed navigation was reported twice.** The router announces the failure and also rejects a promise nobody handles with the same error. The error reporter sends an error object once, with the source that caught it first.
+- **A screen can be left while its action runs.** The passkeys screen, the concert sheet and the home area prompt told such a failure in a note nobody saw; they count as closed now.

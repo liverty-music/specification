@@ -34,7 +34,7 @@ The system SHALL capture every unhandled error and unhandled promise rejection f
 
 ### Requirement: Every captured error is reported to the team
 
-Every error the app captures SHALL be sent as an error report to the error-reporting service of the app's usage analytics, with analytics on or off, unless the error came from a browser extension. The fan SHALL see nothing of the capture or the report. Failing to send a report SHALL NOT throw.
+Every error the app captures SHALL be sent as an error report to the error-reporting service of the app's usage analytics, with analytics on or off, unless the error came from a browser extension. An error caught in more than one place SHALL be sent once, with the source that caught it first. The fan SHALL see nothing of the capture or the report. Failing to send a report SHALL NOT throw.
 
 #### Scenario: Error is reported with its steps
 
@@ -46,6 +46,11 @@ Every error the app captures SHALL be sent as an error report to the error-repor
 
 - **WHEN** a fan who turned analytics off in Settings hits an unhandled error
 - **THEN** one error report is sent, as "The report of a fan with analytics off identifies nobody" says
+
+#### Scenario: An error that is caught twice
+
+- **WHEN** a screen's code cannot be fetched, so the navigation fails and its promise rejects with the same error
+- **THEN** one error report is sent, with the source "navigation error"
 
 #### Scenario: Reporting fails
 
