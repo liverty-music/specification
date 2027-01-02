@@ -7,8 +7,8 @@
 
 ## 2. backend: plan changes (components/entity/follow-plan/upsert, components/infrastructure/backend/process/product-analytics)
 
-- [ ] 2.1 Add the subject `FOLLOW_PLAN.changed`, `*entity.FollowPlan` to the announced types and the `AnnouncementEncoder`, and make `FollowPlanRepository.Upsert` announce a changed tier, status or next tier with the fan in `About`; document it under `# Announces`. Verify with one repository test per scenario of "Upsert announces a change of the plan", annotated with `@spec`
-- [ ] 2.2 Add `HandleFollowPlanChanged`, the constant `follow_plan.changed` and the receiver `track-follow-plan-changed` on the queue `analytics`. Verify with one test per scenario of "A change of a fan's plan is recorded", including that no amount, provider id or kept artist id is forwarded, and that `TestReceivers_CoverEveryEvent` passes
+- [x] 2.1 Add the subject `FOLLOW_PLAN.changed`, `*entity.FollowPlan` to the announced types and the `AnnouncementEncoder`, and make `FollowPlanRepository.Upsert` announce a changed tier, status or next tier with the fan in `About`; document it under `# Announces`. Verify with one repository test per scenario of "Upsert announces a change of the plan", annotated with `@spec`
+- [x] 2.2 Add `HandleFollowPlanChanged`, the constant `follow_plan.changed` and the receiver `track-follow-plan-changed` on the queue `analytics`. Verify with one test per scenario of "A change of a fan's plan is recorded", including that no amount, provider id or kept artist id is forwarded, and that `TestReceivers_CoverEveryEvent` passes
 - [ ] 2.3 Release the backend. Verify in production that the workflow worker rolled out without errors, and, after a plan change of a test account in the Sandbox, that PostHog holds one `follow_plan.changed` for it
 
 ## 3. frontend: events of the app

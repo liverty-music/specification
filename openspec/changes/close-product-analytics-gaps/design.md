@@ -55,21 +55,23 @@ The payload is the existing `entity/v1` `FollowPlan` message. It has no user id,
 
 ### Upsert compares under the lock it already takes
 
-`Upsert` locks the `users` row of the fan (`followPlanUserLockQuery`) before it writes, and every writer of a FollowPlan takes the same lock. It reads the stored tier, status and next tier after the lock and before the write, so no other write falls between the comparison and the store. A repeated Sync stores the same values and announces nothing. Only the workflow worker writes plans, and its database role may already call `app.record_announcements`: no migration.
+`Upsert` locks the `users` row of the fan (`followPlanUserLockQuery`) before it writes, and every `Upsert` for the fan takes the same lock. `SetKeptArtists` does not take it, but it writes none of the three compared values. It reads the stored tier, status and next tier after the lock and before the write, so no other write falls between the comparison and the store. A repeated Sync stores the same values and announces nothing. Only the workflow worker writes plans, and its database role may already call `app.record_announcements`: no migration.
 
 Deleting an account deletes its plan without an announcement. `account.deleted` records that.
 
 ### The quest board keeps what it saw open, for each fan
 
-The board keeps, in `localStorage`, the kinds it found open and not done, each with whether the fan opened its ticket since. When a kept kind is done, it removes the kind and sends the event. This gives the three properties the spec asks for:
+The board keeps one finding for each Quest in `localStorage`: `open` (can be done and is not), `opened` (the same, and the fan opened its ticket since) or `done`. When a Quest found `open` or `opened` is done, the finding becomes `done` and the event is sent. `done` is final. This gives the three properties the spec asks for:
 
-- an old fan on a new device sends nothing, because a Quest already done was never kept;
-- the event is sent once, because the kind is removed first;
+- an old fan on a new device sends nothing, because the first finding of a Quest already done is `done`;
+- the event is sent once, because the finding is saved as `done` before the event is sent, and a Quest the fan undoes and does again stays `done`;
 - a Quest done outside the Timetable, or in a later session, counts at the next visit to the Timetable.
 
 The event's time is therefore the visit, not the action. The action has its own event (`follow.created`, `pwa.install.answered`, `push_subscription.subscribed`, ...).
 
-The record belongs to one fan, so a sign-out and a sign-in both clear it, and the next look at the Timetable fills it from the account. Otherwise a fan who signs in on a new device would complete, in one moment, everything the account did long ago. One kind is carried over: `sign-up`, and only when the sign-in created the account. The user store knows this, because it calls `UserService.Create` only after `Get` found no User. An account is created once, so signing out and in again never repeats the event. The cost is small: a guest who follows a fifth artist and signs up before seeing the Timetable again is not counted for `follow`.
+The findings are kept with whether they were made for a guest or for a signed-in fan. When the board finds the other one, it starts from nothing, and a sign-out removes them. Otherwise a fan who signs in on a new device would complete, in one moment, everything the account did long ago. One finding is carried over: `sign-up`, and only when the sign-in created the account. The user store knows this, because it calls `UserService.Create` only after `Get` found no User, and says so in `UserLoaded`. An account is created once, so signing out and in again never repeats the event. The cost is small: a guest who follows a fifth artist and signs up before seeing the Timetable again is not counted for `follow`.
+
+While a signed-in fan's guest follows are still being merged into the account, the board judges nothing: the account's number of followed artists would pass through "not done" and then complete the follow Quest.
 
 The push Quest is judged only once the browser's registration has been read. Before that the board assumes an allowed browser is registered, which would count a permission without a subscription.
 
