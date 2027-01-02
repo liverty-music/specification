@@ -30,4 +30,4 @@ Each code task lands its tests, one per scenario of the specs it names, marked w
 - [x] 6.1 Publish the release. Verify that the rollout is complete.
 - [x] 6.2 In production, in Chrome at 390 px: open My Artists, Timetable and Settings without a connection and with a blocked server, change a hype level without a connection, and let the connection return. Verify the copy, the put-back value and the automatic read, and take the screenshots for the owner.
 - [x] 6.3 Settings tells a User that cannot be loaded once, in the Account section (decision 6). Verify with the Playwright test of the scenario "Settings", and in production after the release.
-- [ ] 6.4 The owner looks at the screenshots, and taps the support address on an Android phone: the mail app opens with the address and the subject filled in.
+- [x] 6.4 The owner looks at the screenshots, and taps the support address on an Android phone: the mail app opens with the address and the subject filled in.
