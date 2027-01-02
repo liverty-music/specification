@@ -171,7 +171,7 @@ The copy of "no answer" and of "service" SHALL be:
 
 ### Requirement: A User that cannot be loaded is told where it is needed
 
-While a signed-in fan's User cannot be loaded, Timetable and My Artists SHALL show one page error for the whole content, and Settings SHALL show one in the place of the Account section's rows and one in the place of the チケットの名義 row; no row SHALL say 未設定 for a value that was not read. Every other screen SHALL stay as it is. Trying again SHALL load the User and then read the screen's content.
+While a signed-in fan's User cannot be loaded, Timetable and My Artists SHALL show one page error for the whole content, and Settings SHALL show one in the place of the Account section's rows and leave the チケットの名義 section out, since both show the User; no row SHALL say 未設定 for a value that was not read. Every other screen SHALL stay as it is. Trying again SHALL load the User and then read the screen's content.
 
 #### Scenario: Timetable and My Artists
 
@@ -181,7 +181,7 @@ While a signed-in fan's User cannot be loaded, Timetable and My Artists SHALL sh
 #### Scenario: Settings
 
 - **WHEN** the User cannot be loaded and the fan opens Settings
-- **THEN** アカウント and チケットの名義 each show a page error, no row says 未設定, and the other settings and Sign Out can be used
+- **THEN** アカウント shows one page error, the チケットの名義 section is not shown, no row says 未設定, and the other settings and Sign Out can be used
 
 #### Scenario: Trying again
 

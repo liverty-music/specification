@@ -61,7 +61,7 @@ A navigation that fails is told by the shell (`au:router:navigation-error`), whi
 
 ### 6. The User
 
-`<account-error>` shows the page error of `UserStore.loadFailure`: it knows the two causes of an account that cannot be used, and its retry calls `ensureLoaded`. Timetable and My Artists show it in place of their content, before their own error, and load their content when the User is there. Settings shows its small form in place of the two groups of rows. The card's `openScreenAgain` goes with the card.
+`<account-error>` shows the page error of `UserStore.loadFailure`: it knows the two causes of an account that cannot be used, and its retry calls `ensureLoaded`. Timetable and My Artists show it in place of their content, before their own error, and load their content when the User is there. Settings shows its small form in place of the Account section's rows and leaves the チケットの名義 section out: both show the User, so a second error would repeat the first, and either button would read both again. (v1.227.2 still showed two; the owner asked for one on 2027-01-02.) The card's `openScreenAgain` goes with the card.
 
 `account.load_failed` is sent by `UserStore` already, once per session.
 
