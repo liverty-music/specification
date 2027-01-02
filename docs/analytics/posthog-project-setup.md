@@ -16,11 +16,38 @@ Only required the first time, when the Liverty Music PostHog organisation does
 not yet exist.
 
 - **Region: European Union** at [`eu.posthog.com`](https://eu.posthog.com).
-  Japan ↔ EU has APPI Article 28 adequacy designation since January 2019; Japan
-  ↔ US does not, which would force per-user explicit cross-border consent
-  capture for every event. Region is fixed at sign-up and **cannot be
-  migrated** afterwards — the choice is one-way.
+  The data is then stored in Germany. The region is fixed at sign-up and
+  **cannot be migrated** afterwards. It does not decide the legal basis of the
+  transfer: the contract party is PostHog, Inc. in the United States for every
+  region, and it also processes the data there.
 - Organisation name: `Liverty Music` (one organisation across all envs).
+
+### The agreement with PostHog
+
+Article 28 of Japan's Act on the Protection of Personal Information (APPI)
+allows a transfer to a company abroad without each person's consent when the
+company's country is designated or when the company keeps measures equivalent to
+the Act. The EU is designated and the United States is not, so the basis we chose
+is a contract: PostHog's [Data Processing Agreement](https://posthog.com/dpa).
+It is no basis until it is signed, so the Privacy Policy names it only after both
+steps below are done. The owner does both:
+
+1. Generate the agreement at `app.posthog.com/legal` and sign it. It binds
+   nobody until then.
+2. In the organisation settings, opt out of PostHog's use of our data for its
+   own product and model development ([terms](https://posthog.com/terms) 5.1).
+   The Privacy Policy says that PostHog handles the data only on our behalf.
+
+| Step | State |
+| --- | --- |
+| Agreement signed | not yet |
+| Opted out of PostHog's own use | not yet |
+
+Write the date here when a step is done, and never the signer's name or
+address: this repository is public. The signer is an individual until Liverty
+Music is incorporated. The company is then a new party and signs its own
+agreement. Article 28, paragraph 3 also asks us to check every year that PostHog
+keeps the measures ([#1866](https://github.com/liverty-music/specification/issues/1866)).
 
 ## 2. Plan selection
 
@@ -75,10 +102,14 @@ the prod quota.
 Each project's **Settings → Project** has feature toggles that gate the SDK
 remotely. We rely on the SDK-side configuration in
 [`frontend/src/lib/analytics/analytics-service.ts`](https://github.com/liverty-music/frontend/blob/main/src/lib/analytics/analytics-service.ts)
-as the primary control (`autocapture: false`, `capture_pageview: false`,
-`disable_session_recording: true`, etc.), but the project-level toggles act as
-defense-in-depth — they block ingestion even if a future SDK config drift
-re-enables the feature.
+as the primary control (`autocapture: false`, `capture_exceptions: false`,
+etc.), but the project-level toggles act as defense-in-depth — they block
+ingestion even if a future SDK config drift re-enables the feature.
+
+Two automatic events are on by design and have no toggle in the table below: the
+SDK sends `$pageview` on every screen change (`capture_pageview:
+'history_change'`) and `$pageleave` when the fan leaves the app
+(`capture_pageleave: true`).
 
 Set **all of the following toggles OFF** on every project (dev, staging, prod):
 
@@ -87,7 +118,7 @@ Set **all of the following toggles OFF** on every project (dev, staging, prod):
 | Autocapture frontend interactions | OFF | Our typed catalogue (`frontend/src/services/analytics-events.ts`) enforces `Events.X` + `EventProps<E>` at compile time. Autocapture bypasses this and captures user-entered DOM text as event props — PII leak risk. SDK-side `autocapture: false` is the primary defense; project-level OFF is belt-and-suspenders. |
 | Heatmaps | OFF | Coupled with autocapture (data source). Mouse-move / scroll batches blow through the 1M events/month free tier without contributing to catalogue funnels. |
 | Web vitals autocapture | OFF | LCP / INP are valuable signals but emit as `$web_vitals` side-channel events, outside the typed catalogue. If we want them later, integrate via a typed `AnalyticsService.captureWebVital(...)` method so the single-source-of-truth architecture stays intact. |
-| Session Replay | OFF | PII redaction prerequisites (introduce-analytics-tool Section 8 tasks 8.1–8.3: input masking, `data-pii` tagging, `.ph-no-capture` on payment + ZK regions) are not yet implemented. Recording without redaction would capture form inputs / addresses / ZK proof entry / ticket QR as raw video — PII leak. Revisit once Section 8 tasks ship. |
+| Session Replay | OFF | No recordings are kept today (none in the 30 days before 2027-01-02). The app is ready for them: with Analytics and Session replay on in Settings it asks the SDK to record, with every text and input masked and the checkout, lottery entry, resale entry, identity check and Settings screens left out (requirement "Session recordings hide what the fan types and reads" of `components/infrastructure/fan/web/global/analytics`). This toggle alone keeps recording off, so turning it on starts recording fans at once. |
 
 ## 5. Project token handoff
 
@@ -148,35 +179,7 @@ configuration needed.
 
 ## 8. Internal & E2E traffic exclusion
 
-Internal sessions (the Pulumi-managed E2E user and developer/staff accounts using
-the production app) must not pollute funnels, conversion rates, or retention
-cohorts. Exclusion is **marker-based, not heuristic**: a session is internal iff
-its platform `UserId` is on a configured allowlist.
+The team and the automated tests use the production app, and the preview hostname sends its events to the prod project. Their events are recorded and left out of every figure about fans. The requirement is `components/infrastructure/backend/process/product-analytics`; the settings, how to mark an account the rules do not cover, and how to check the result are in the cloud-provisioning runbook `docs/runbooks/posthog-project-settings.md`, "Traffic that is not a fan's".
 
-**How it works (SDK side, shipped):** the frontend reads `internalTrafficUserIds`
-(a string array of platform `UserId`s) from the runtime `config.json`. When
-`AnalyticsService.identify` runs for a `UserId` on that list, it tags the session
-with `internal_traffic: true` as both a PostHog **person property** and a
-registered **super-property** — so every event from that session carries the flag
-and the person profile is marked. A `UserId` not on the list (and the empty
-default) is untouched. Tagging — not suppression — keeps the data while making it
-filterable.
-
-**Operating the allowlist:**
-
-1. Find the internal account's **platform `UserId`** (the UUID in the `users`
-   table / `GetMe` response — NOT the email or the Zitadel `sub`).
-2. Add it to `internalTrafficUserIds` in that environment's frontend
-   `configmap.yaml` (cloud-provisioning) and open a PR; ArgoCD sync activates it
-   on the next reconciliation. No code change or redeploy of the app is needed.
-   - The dev E2E user (`e2e-test-password@dev.liverty-music.app`) goes in the
-     **dev** project's list; staff accounts that sign in to the **prod** app go in
-     the **prod** list.
-3. In each PostHog project, set the default dashboard/insight filter to exclude
-   `internal_traffic = true` (project → "internal users" filter and/or a saved
-   global filter), so dashboards apply the exclusion regardless of SDK tagging.
-
-**When onboarding a new internal account:** repeat steps 1–2 (add its `UserId` to
-the relevant env list). Because the marker is the `UserId`, no heuristic or email
-matching is involved, and a forgotten account simply appears as a normal user
-until added — it never breaks capture.
+- **Accounts:** the backend marks the person of a new User whose email is at an internal email domain with PostHog's person property `$internal_or_test_user`. The email is not sent. Accounts from before this rule are marked once by hand when it ships, and so is any later account at another domain.
+- **Hosts:** the project's "internal and test users" filter leaves out the preview hostname and local builds.
