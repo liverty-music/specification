@@ -33,7 +33,7 @@ Each cause (`components/infrastructure/fan/web/global/error-messages`) SHALL hav
 
 ### Requirement: A part that cannot be read shows a smaller page error
 
-Where only a part of a screen cannot be read, its page error SHALL be a card with an outline: the illustration at 88 × 70 px on the left, and the title, the text and the button on its right.
+Where only a part of a screen cannot be read, its page error SHALL be a card with an outline: the illustration at 88 × 68 px on the left, and the title, the text and the button on its right.
 
 #### Scenario: A section of Settings
 

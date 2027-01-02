@@ -92,3 +92,11 @@ The fades use the existing tokens: out with the fast effects spring (150 ms), in
 ## Migration Plan
 
 One release of the fan web app, straight to production. Rollback: the previous release; the flag of decision 7 is ignored by it.
+
+## Findings while building
+
+- **A failed first screen stopped the whole start.** The router rejects Aurelia's start when the first route cannot be loaded, and the static start-up error page took over. The start now goes on when the app shell holds the failure, so the page error stands in the screen's place.
+- **The end of a session is reported twice** (the refused request, then the forced sign-out). The expired sign-in remembers that it has been told, because a replaced snack counts as dismissed and would be forgotten.
+- **A retry whose read rejects counts as a failed one.** Without that, the line with the time never appeared for a caller that rejects.
+- **The small form's picture is 88 × 68 px**, the height its 144 × 112 drawing has at that width.
+- **In the small form the support address breaks at the @**, since the whole address does not fit beside the picture.
