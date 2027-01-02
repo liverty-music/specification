@@ -57,6 +57,8 @@ A failure the browser throws as a `DOMException` (the share sheet, the notificat
 
 `ErrorBoundaryService` becomes `ErrorReporter`: it captures, keeps the steps and reports. The Error ID goes: its only use was to match a report email. `error_id` leaves the exception's properties; PostHog gives each exception its own id.
 
+A navigation that fails is told by the shell (`au:router:navigation-error`), which reports it in every case. With a screen on display it shows the snack, and the router puts that screen back. With none, at the start of the app, it shows `<page-error>` in the viewport's place, and trying again reloads the document: that also fetches the code of a newer release when the old one is gone.
+
 ### 6. The User
 
 `<account-error>` shows the page error of `UserStore.loadFailure`: it knows the two causes of an account that cannot be used, and its retry calls `ensureLoaded`. Timetable and My Artists show it in place of their content, before their own error, and load their content when the User is there. Settings shows its small form in place of the two groups of rows. The card's `openScreenAgain` goes with the card.
@@ -65,7 +67,7 @@ A failure the browser throws as a `DOMException` (the share sheet, the notificat
 
 ### 7. The expired sign-in
 
-`AuthService.endSession('rejected' | 'forced')` runs just before the document is replaced, so the reason has to outlive it: one flag in `sessionStorage`. `ExpiredSignIn` writes it when it hears `SignedOut` with one of the two reasons, and the shell asks it at each start whether to tell the fan. It removes the flag when the fan acts on the snack or signs in, so a reload in between shows the snack again. It is named in the list of device data that stays (`e2e/support/device-data.ts`), because it holds nothing about the fan.
+`AuthService.endSession('rejected' | 'forced')` runs just before the document is replaced, so the reason has to outlive it: one flag in `sessionStorage`. `ExpiredSignIn` writes it when it hears `SignedOut` with one of the two reasons, and the shell asks it at each start whether to tell the fan. It removes the flag when the snack is dismissed, by its action or by a swipe, and when the fan signs in, so only a reload before that shows the snack again. It is named in the list of device data that stays (`e2e/support/device-data.ts`), because it holds nothing about the fan.
 
 Its snack stays until the fan acts, as the offer of an update does. The snack bar already lets such a snack step aside for the others, but remembers one only: with both waiting, a failed follow would wait behind them for ever. It keeps a list instead.
 

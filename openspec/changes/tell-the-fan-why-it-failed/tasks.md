@@ -23,7 +23,7 @@ Each code task lands its tests, one per scenario of the specs it names, marked w
 
 ## 5. frontend: errors nobody expected (global/error-report, global/app-shell)
 
-- [ ] 5.1 Remove the error banner and its report email, keep the report (decision 5), and tell a screen that cannot be opened in a snack. Verify with one test per scenario, and search the frontend for what is left of the banner, the Error ID and the notice.
+- [ ] 5.1 Remove the error banner and its report email, keep the report (decision 5), and tell a screen that cannot be opened in a snack, or, when it is the first one, in a page error in its place. Verify with one test per scenario, and search the frontend for what is left of the banner, the Error ID and the notice.
 
 ## 6. frontend: release
 

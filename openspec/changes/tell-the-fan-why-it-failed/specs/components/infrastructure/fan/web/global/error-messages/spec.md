@@ -222,7 +222,7 @@ The copy of the two accounts SHALL be:
 
 ### Requirement: An expired sign-in is told
 
-When the app ends a fan's session because it cannot be renewed, the screen the fan is then shown SHALL say ログインの期限が切れました / もう一度ログインすると続きから使えます。 (Your login expired / Log in again to pick up where you left off.) in a snack with the action ログイン (Log In). It SHALL stay until the fan acts on it or swipes it away, SHALL give way to other snacks (`components/infrastructure/fan/web/global/snack-bar`), and SHALL NOT appear after a sign-out the fan asked for.
+When the app ends a fan's session because it cannot be renewed, the screen the fan is then shown SHALL say ログインの期限が切れました / もう一度ログインすると続きから使えます。 (Your login expired / Log in again to pick up where you left off.) in a snack with the action ログイン (Log In). It SHALL stay, also over a reload, until the fan taps ログイン, swipes it away or signs in, SHALL give way to other snacks (`components/infrastructure/fan/web/global/snack-bar`), and SHALL NOT appear after a sign-out the fan asked for.
 
 #### Scenario: Expired while the app is open
 
@@ -239,6 +239,21 @@ When the app ends a fan's session because it cannot be renewed, the screen the f
 - **WHEN** the fan taps ログイン on the snack that followed an expiry on My Artists and signs in
 - **THEN** My Artists is shown
 
+#### Scenario: A reload before the fan answers
+
+- **WHEN** the fan reloads Welcome while the snack is shown
+- **THEN** Welcome shows the snack again
+
+#### Scenario: A reload after the fan swiped it away
+
+- **WHEN** the fan swipes the snack away and reloads Welcome
+- **THEN** the snack is not shown
+
+#### Scenario: A reload after signing in
+
+- **WHEN** the fan signs in again and reloads the screen
+- **THEN** the snack is not shown
+
 #### Scenario: A sign-out the fan asked for
 
 - **WHEN** the fan signs out in Settings
@@ -246,7 +261,7 @@ When the app ends a fan's session because it cannot be renewed, the screen the f
 
 ### Requirement: A screen that cannot be opened leaves the fan where they were
 
-When a screen fails to open, the app SHALL keep the fan on the screen shown before, with its own header, tell it in one error snack whose first line is 画面を開けませんでした (Couldn't open the screen), and report the error to the team with the source "navigation error". When no screen was shown before, the page error of the cause SHALL stand in the place of the screen, and trying again SHALL open the address again.
+When a screen fails to open, the app SHALL keep the fan on the screen shown before, with its own header, tell it in one error snack whose first line is 画面を開けませんでした (Couldn't open the screen), and report the error to the team with the source "navigation error". When no screen was shown before, the page error of the cause SHALL stand in the place of the screen instead of the snack, and trying again SHALL open the address again.
 
 #### Scenario: A screen fails to open
 
@@ -259,3 +274,4 @@ When a screen fails to open, the app SHALL keep the fan on the screen shown befo
 - **WHEN** a fan starts the app at My Artists and its code cannot be fetched
 - **THEN** a page error with the cause stands in the place of the screen
 - **AND** もう一度試す opens My Artists again
+- **AND** no snack is shown, and the error is reported to the team with the source "navigation error"
