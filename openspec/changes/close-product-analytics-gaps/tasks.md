@@ -9,7 +9,8 @@
 
 - [x] 2.1 Add the subject `FOLLOW_PLAN.changed`, `*entity.FollowPlan` to the announced types and the `AnnouncementEncoder`, and make `FollowPlanRepository.Upsert` announce a changed tier, status or next tier with the fan in `About`; document it under `# Announces`. Verify with one repository test per scenario of "Upsert announces a change of the plan", annotated with `@spec`
 - [x] 2.2 Add `HandleFollowPlanChanged`, the constant `follow_plan.changed` and the receiver `track-follow-plan-changed` on the queue `analytics`. Verify with one test per scenario of "A change of a fan's plan is recorded", including that no amount, provider id or kept artist id is forwarded, and that `TestReceivers_CoverEveryEvent` passes
-- [ ] 2.3 Release the backend. Verify in production that the workflow worker rolled out without errors, and, after a plan change of a test account in the Sandbox, that PostHog holds one `follow_plan.changed` for it
+- [x] 2.3 Release the backend (v1.216.0) and verify in production that the workflow worker rolled out without errors
+- [ ] 2.4 Find one `follow_plan.changed` in PostHog after a plan change of the owner's account in production. Production charges real money since 2026-12-26 and the Sandbox E2E runs against a CI database, so this is the owner's step; scheduling a smaller plan and taking it back changes the next tier and costs nothing
 
 ## 3. frontend: events of the app
 
