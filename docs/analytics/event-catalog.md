@@ -168,7 +168,7 @@ The following events were removed from the collected set. Each is recorded here 
 
 ### The screen of a server event
 
-The events of the backend (`follow.created`, `follow.removed`, `follow.hype_changed`, `ticket_journey.status_changed`) say what was stored and not on which screen the fan acted, because the backend does not know the screen. The fan app sends `$pageview` on every arrival on a screen, so the last `$pageview` of the same person before the event names it. The query below counts the events of the last 30 days by screen:
+The events of the backend (`follow.created`, `follow.removed`, `follow.hype_changed`, `ticket_journey.status_changed`) say what was stored and not on which screen the fan acted, because the backend does not know the screen. The fan app sends `$pageview` on every arrival on a screen (requirement "Every screen change and every leave is recorded" of `components/infrastructure/fan/web/global/analytics`), so the last `$pageview` of the same person before the event names it. The query below counts the events of the last 30 days by screen:
 
 ```sql
 WITH server AS (

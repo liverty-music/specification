@@ -75,10 +75,14 @@ the prod quota.
 Each project's **Settings → Project** has feature toggles that gate the SDK
 remotely. We rely on the SDK-side configuration in
 [`frontend/src/lib/analytics/analytics-service.ts`](https://github.com/liverty-music/frontend/blob/main/src/lib/analytics/analytics-service.ts)
-as the primary control (`autocapture: false`, `capture_pageview: false`,
-`disable_session_recording: true`, etc.), but the project-level toggles act as
-defense-in-depth — they block ingestion even if a future SDK config drift
-re-enables the feature.
+as the primary control (`autocapture: false`, `capture_exceptions: false`,
+etc.), but the project-level toggles act as defense-in-depth — they block
+ingestion even if a future SDK config drift re-enables the feature.
+
+Two automatic events are on by design and have no toggle in the table below: the
+SDK sends `$pageview` on every screen change (`capture_pageview:
+'history_change'`) and `$pageleave` when the fan leaves the app
+(`capture_pageleave: true`).
 
 Set **all of the following toggles OFF** on every project (dev, staging, prod):
 
@@ -87,7 +91,7 @@ Set **all of the following toggles OFF** on every project (dev, staging, prod):
 | Autocapture frontend interactions | OFF | Our typed catalogue (`frontend/src/services/analytics-events.ts`) enforces `Events.X` + `EventProps<E>` at compile time. Autocapture bypasses this and captures user-entered DOM text as event props — PII leak risk. SDK-side `autocapture: false` is the primary defense; project-level OFF is belt-and-suspenders. |
 | Heatmaps | OFF | Coupled with autocapture (data source). Mouse-move / scroll batches blow through the 1M events/month free tier without contributing to catalogue funnels. |
 | Web vitals autocapture | OFF | LCP / INP are valuable signals but emit as `$web_vitals` side-channel events, outside the typed catalogue. If we want them later, integrate via a typed `AnalyticsService.captureWebVital(...)` method so the single-source-of-truth architecture stays intact. |
-| Session Replay | OFF | PII redaction prerequisites (introduce-analytics-tool Section 8 tasks 8.1–8.3: input masking, `data-pii` tagging, `.ph-no-capture` on payment + ZK regions) are not yet implemented. Recording without redaction would capture form inputs / addresses / ZK proof entry / ticket QR as raw video — PII leak. Revisit once Section 8 tasks ship. |
+| Session Replay | OFF | No recordings are kept today (none in the 30 days before 2027-01-02). The app is ready for them: with Analytics and Session replay on in Settings it asks the SDK to record, with every text and input masked and the payment, identity check and Settings screens left out (requirement "Session recordings hide what the fan types and reads" of `components/infrastructure/fan/web/global/analytics`). This toggle alone keeps recording off, so turning it on starts recording fans at once. |
 
 ## 5. Project token handoff
 
