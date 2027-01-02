@@ -106,7 +106,7 @@ Every analytics event sent from a page of the fan app SHALL state whether the fa
 - **THEN** the event states that the app runs in a browser tab
 
 ### Requirement: Analytics does not delay Discovery's first artist name
-When the app is opened on Discovery, the analytics SDK and the session recorder SHALL start loading only once the first artist name is drawn, the fan moves to another screen, Discovery is refused or fails to open, the app sends an error report (`components/infrastructure/fan/web/global/error-banner`), or 10 s pass.
+When the app is opened on Discovery, the analytics SDK SHALL start loading only once the first artist name is drawn, the fan moves to another screen, Discovery is refused or fails to open, the app sends an error report (`components/infrastructure/fan/web/global/error-banner`), or 10 s pass.
 
 #### Scenario: A fan opens Discovery
 - **WHEN** a fan opens the app on Discovery and no artist name is drawn yet
@@ -130,7 +130,7 @@ When the app is opened on Discovery, the analytics SDK and the session recorder 
 - **THEN** the analytics SDK is requested
 
 ### Requirement: Analytics does not delay the first screen
-When the app is opened on a screen other than Discovery, the analytics SDK and the session recorder SHALL start loading only once that screen, or the one it leads to, is shown, it is refused or fails to open, the app sends an error report (`components/infrastructure/fan/web/global/error-banner`), or 10 s pass.
+When the app is opened on a screen other than Discovery, the analytics SDK SHALL start loading only once that screen, or the one it leads to, is shown, it is refused or fails to open, the app sends an error report (`components/infrastructure/fan/web/global/error-banner`), or 10 s pass.
 
 #### Scenario: A fan opens another screen
 - **WHEN** a fan opens the app on Settings and the screen is not shown yet
@@ -148,6 +148,18 @@ When the app is opened on a screen other than Discovery, the analytics SDK and t
 #### Scenario: The screen takes long
 - **WHEN** 10 s pass and the opened screen is not shown
 - **THEN** the analytics SDK is requested
+
+### Requirement: Session recording starts after the fan's first seconds
+After each page load, the fan app SHALL load and start the session recorder only once 5 s have passed since the analytics SDK became ready. Starting it keeps the page from answering for up to about half a second on a slow phone, which would otherwise meet the fan's first taps. A recording therefore lacks what happens before; the analytics events of that time are sent. The recorder SHALL write the app's stylesheet into the recording in idle time after its start, not as part of it.
+
+#### Scenario: A fan starts using the app
+- **WHEN** a recorded fan opens the app on Welcome and less than 5 s have passed since the analytics SDK became ready
+- **THEN** the session recorder is not requested
+- **AND** it is requested and recording starts once the 5 s have passed
+
+#### Scenario: The recording shows the app's styles
+- **WHEN** the recording has started and the page has been idle
+- **THEN** the recording holds the app's stylesheet
 
 ### Requirement: Events captured before the analytics SDK is ready are kept
 The first 100 events the app itself captures before the analytics SDK is ready SHALL be kept and sent once it is, and later ones dropped; signing out discards the kept ones. Once the SDK is ready, kept events that are still unsent when the fan leaves or hides the app SHALL be sent at that moment. A visit that ends before the SDK is ready sends nothing, except that a start of sign-up or sign-in is kept on the device and sent when the SDK next loads (`stories/sign-up-or-sign-in`).
