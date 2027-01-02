@@ -1,7 +1,7 @@
 # components/usecase/follow-plan/subscribe Specification
 
 ## Purpose
-FollowPlanUseCase.Subscribe starts paying for Hall or Arena for a fan on LiveHouse and returns what the fan's app needs to take the first payment. The tier changes only when the payment provider reports the payment (FollowPlanUseCase.Sync).
+FollowPlanUseCase.Subscribe starts paying for Hall or Arena for a fan on LiveHouse and returns what the fan's app needs to take the first payment: the payment secret, which it reads with FollowPlan.GetSubscription. The tier changes only when the payment provider reports the payment (FollowPlanUseCase.Sync).
 
 ```mermaid
 sequenceDiagram
@@ -13,22 +13,27 @@ UC->>User: Get
 break email not verified
   Note over UC: FailedPrecondition
 end
+UC->>FollowPlan: GetByUserID
+break tier is Hall or Arena
+  Note over UC: FailedPrecondition
+end
 rect rgba(128, 128, 128, 0.15)
-  Note over UC: one change of the fan's FollowPlan at a time
+  Note over UC: after the fan's other Subscribe calls and UserUseCase.ApplyEmailChange, without a lock while the payment provider answers
   UC->>FollowPlan: GetByUserID
-  break tier is Hall or Arena
+  break tier became Hall or Arena
     Note over UC: FailedPrecondition
   end
   UC->>FollowPlan: StartSubscription
   opt no provider customer id was stored
     UC->>FollowPlan: Upsert
   end
-end
-rect rgba(128, 128, 128, 0.15)
-  Note over UC: not overlapping with UserUseCase.ApplyEmailChange
   UC->>User: Get
   UC->>FollowPlan: SetCustomerEmail
 end
+break the steps above take longer than 8 seconds
+  Note over UC: Unavailable, and the steps go on
+end
+UC->>FollowPlan: GetSubscription
 Note over UC: return the payment secret
 ```
 
@@ -59,12 +64,17 @@ Subscribe SHALL read the fan's FollowPlan (FollowPlan.GetByUserID; none means a 
 
 ### Requirement: A fan's Subscribe calls run one after the other
 
-Subscribe SHALL run one after the other with the fan's other Subscribe calls and with every other change of the fan's FollowPlan, from reading the FollowPlan to storing it, so a second Subscribe of the fan, such as a repeated tap, starts with the provider customer id the first one stored and the payment provider sees one customer.
+Subscribe SHALL run one after the other with the fan's other Subscribe calls and with a change of the fan's email at the payment provider, so a second Subscribe, such as a repeated tap, starts with the provider customer id the first one stored. Other changes of the FollowPlan MAY happen while it waits for the payment provider; Subscribe SHALL read the FollowPlan again just before it starts the subscription, and SHALL never overwrite such a change.
 
 #### Scenario: Subscribe twice at once
 
 - **WHEN** a fan with no FollowPlan sends Subscribe for Hall twice at the same time
 - **THEN** one provider customer is created, and the second Subscribe starts with it
+
+#### Scenario: Plan became active meanwhile
+
+- **WHEN** a fan's first payment for Hall is completed while their second Subscribe waits for its turn
+- **THEN** the second Subscribe fails with FailedPrecondition and starts nothing
 
 ### Requirement: A failed Subscribe step is returned with its own code
 
@@ -139,3 +149,21 @@ Reading the fan's email and setting it on the customer record SHALL NOT overlap 
 
 - **WHEN** the fan's email changes to `new@example.com` between Subscribe storing the FollowPlan and setting the email address
 - **THEN** the customer record ends with `new@example.com`
+
+### Requirement: Subscribe waits at most 8 seconds for the payment provider
+
+Once its checks have passed, Subscribe SHALL start the subscription, store the provider customer id and set the email address in the background, and SHALL wait at most 8 seconds for that, because the fan's app gives up after 10. When it takes longer, Subscribe SHALL fail with Unavailable while the background work goes on, and a repeated Subscribe SHALL continue with the same subscription.
+
+#### Scenario: Payment provider answers late
+
+- **WHEN** the payment provider takes 20 seconds to start the subscription, and the fan sends Subscribe again after that
+- **THEN** the first Subscribe fails with Unavailable after 8 seconds, and the second returns the payment secret of the same subscription
+
+### Requirement: Subscribe returns only a secret that can still be paid
+
+After the background work has ended, Subscribe SHALL read the subscription (FollowPlan.GetSubscription) and return its payment secret. When the subscription no longer waits for a payment, Subscribe SHALL fail with FailedPrecondition.
+
+#### Scenario: Paid in the meantime
+
+- **WHEN** the fan makes the first payment in another tab before Subscribe reads the subscription
+- **THEN** Subscribe fails with FailedPrecondition and returns no payment secret

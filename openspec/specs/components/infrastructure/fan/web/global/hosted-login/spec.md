@@ -564,3 +564,12 @@ The hosted login's sign-in screen SHALL label its one input as the email address
 #### Scenario: Sign-in field asks for the email address
 - **WHEN** a fan opens the sign-in screen from the fan app
 - **THEN** the input is labelled メールアドレス in Japanese and Email in English, and no page text calls it a login name
+
+### Requirement: The sign-in service shows its metrics to nobody outside
+
+The public address of the sign-in service SHALL NOT answer with the service's own metrics, such as how often each of its operations is called. A request for them SHALL be answered as not found.
+
+#### Scenario: Metrics asked for from outside
+
+- **WHEN** anyone requests the metrics path of the sign-in service on its public address
+- **THEN** the answer is 404 and holds no metric
