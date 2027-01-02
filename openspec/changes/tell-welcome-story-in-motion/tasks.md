@@ -1,6 +1,6 @@
 ## 1. specification: event catalog
 
-- [ ] 1.1 Add `welcome.story.finished`, `welcome.demo.viewed` and `welcome.opening.continued` to `docs/analytics/event-catalog.md` with the moments and properties of design.md decision 9, including when `welcome.story.finished` is not sent (spec requirement "The story is reported"); done when the pull request is merged, so that frontend CI accepts the names
+- [x] 1.1 Add `welcome.story.finished`, `welcome.demo.viewed` and `welcome.opening.continued` to `docs/analytics/event-catalog.md` with the moments and properties of design.md decision 9, including when `welcome.story.finished` is not sent (spec requirement "The story is reported"); done when the pull request is merged, so that frontend CI accepts the names
 
 ## 2. frontend: the story's clock and its handwriting
 
