@@ -13,14 +13,14 @@
 
 ## 3. frontend: events of the app
 
-- [ ] 3.1 Concert page (route/concert): send `concert.detail.viewed` with `source` `concert_page` when the page shows an Event. Verify with one unit test per scenario of "Opening the Concert page is recorded"
-- [ ] 3.2 Notifications (route/notifications, global/service-worker): keep the Notification's type in the app's entity, send `notification.opened` from the center, and add `source` to both senders. Verify with one unit test per scenario of the two requirements, and by opening an item in `e2e/functional/notification-center.spec.ts`
-- [ ] 3.3 Guests (global/analytics): send `artist.unfollow.guest` and `artist.hype_change.guest` from the follow store. Verify with one unit test per scenario of "A guest's unfollows and hype changes are recorded"
-- [ ] 3.4 Shares (global/share-preview, route/my-artists, route/timetable, route/settings): send the outcome `failed` from the tier list, live lineup and app shares, add `screen` to `timetable.shared` and `share.preview.opened`, and send the preview event when the picking screen shows its poster. Verify with one unit test per added scenario, and check every other caller of `navigator.share` and `shareFile` for the same gap
+- [x] 3.1 Concert page (route/concert): send `concert.detail.viewed` with `source` `concert_page` when the page shows an Event. Verify with one unit test per scenario of "Opening the Concert page is recorded"
+- [x] 3.2 Notifications (route/notifications, global/service-worker): keep the Notification's type in the app's entity, send `notification.opened` from the center, and add `source` to both senders. Verify with one unit test per scenario of the two requirements, and by opening an item in `e2e/functional/notification-center.spec.ts`
+- [x] 3.3 Guests (global/analytics): send `artist.unfollow.guest` and `artist.hype_change.guest` from the follow store. Verify with one unit test per scenario of "A guest's unfollows and hype changes are recorded"
+- [x] 3.4 Shares (global/share-preview, route/my-artists, route/timetable, route/settings): send the outcome `failed` from the tier list, live lineup and app shares, add `screen` to `timetable.shared` and `share.preview.opened`, and send the preview event when the picking screen shows its poster. Verify with one unit test per added scenario, and check every other caller of `navigator.share` and `shareFile` for the same gap
 
 ## 4. frontend: completed Quests (global/quest-ticket)
 
-- [ ] 4.1 Keep the open Quests and their opened tickets on the device for each fan, and send `quest.completed` with `ticket_opened` from the quest board instead of from the stamp; judge push only once the registration is read. Verify with one unit test per scenario of "A completed Quest is reported once" and "A new account completes only the sign-up Quest"
+- [x] 4.1 Keep the open Quests and their opened tickets on the device for each fan, and send `quest.completed` with `ticket_opened` from the quest board instead of from the stamp; judge push only once the registration is read. Verify with one unit test per scenario of "A completed Quest is reported once" and "A new account completes only the sign-up Quest"
 - [ ] 4.2 Extend `e2e/functional/quest-ticket.spec.ts` so that a Quest done without opening its ticket sends one `quest.completed`, a stamped one sends one, and with analytics off none is sent. Verify that the spec passes in Chromium and WebKit
 - [ ] 4.3 Release the frontend. Verify in production with a test account: open a Concert page and an item in the notification center, complete a Quest without its ticket, and find `concert.detail.viewed` (`concert_page`), `notification.opened` (`notification_center`) and one `quest.completed` (`ticket_opened` false) in PostHog
 
@@ -30,5 +30,5 @@
 
 ## 6. specification: close-out
 
-- [ ] 6.1 Add the events table with FollowPlan.Changed (announced by FollowPlan.Upsert, carries the FollowPlan as stored) to the Purpose of `components/entity/follow-plan`. Verify with `openspec validate --specs --strict`
+- [x] 6.1 Add the events table with FollowPlan.Changed (announced by FollowPlan.Upsert, carries the FollowPlan as stored) to the Purpose of `components/entity/follow-plan`. Verify with `openspec validate --specs --strict`
 - [ ] 6.2 Start the `analytics-drift` workflow by hand once both releases have sent events. Verify that it reports none of this change's events as unlisted

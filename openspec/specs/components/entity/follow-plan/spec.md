@@ -14,6 +14,12 @@ A FollowPlan is the plan a fan holds, which sets how many artists the fan may fo
 | provider customer id | the payment provider's record of the fan as a paying customer | optional; set once the fan first starts paying |
 | provider subscription id | the payment provider's subscription for a paid tier | present while tier is Hall or Arena; unique |
 
+Events announced about it:
+
+| event | announced by | carries |
+|-------|--------------|---------|
+| FollowPlan.Changed | FollowPlan.Upsert | the FollowPlan as stored |
+
 ```mermaid
 erDiagram
   User ||--o| FollowPlan : "holds"
