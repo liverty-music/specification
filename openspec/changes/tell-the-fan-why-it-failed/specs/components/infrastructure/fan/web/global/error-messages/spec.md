@@ -246,10 +246,16 @@ When the app ends a fan's session because it cannot be renewed, the screen the f
 
 ### Requirement: A screen that cannot be opened leaves the fan where they were
 
-When a screen fails to open, the app SHALL keep the fan on the screen shown before, with its own header, tell it in one error snack whose first line is 画面を開けませんでした (Couldn't open the screen), and report the error to the team with the source "navigation error".
+When a screen fails to open, the app SHALL keep the fan on the screen shown before, with its own header, tell it in one error snack whose first line is 画面を開けませんでした (Couldn't open the screen), and report the error to the team with the source "navigation error". When no screen was shown before, the page error of the cause SHALL stand in the place of the screen, and trying again SHALL open the address again.
 
 #### Scenario: A screen fails to open
 
 - **WHEN** a fan on one screen opens another that fails while loading
 - **THEN** the first screen stays displayed with its own header
 - **AND** one error snack says 画面を開けませんでした and the cause
+
+#### Scenario: The first screen fails to open
+
+- **WHEN** a fan starts the app at My Artists and its code cannot be fetched
+- **THEN** a page error with the cause stands in the place of the screen
+- **AND** もう一度試す opens My Artists again

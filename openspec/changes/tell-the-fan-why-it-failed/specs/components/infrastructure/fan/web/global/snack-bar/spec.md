@@ -118,8 +118,8 @@ In the fan app, a snack that stays until the fan acts, the offer of an update or
 
 #### Scenario: Two snacks that stay
 
-- **WHEN** the offer of an update and an expired sign-in are both waiting for the fan and a follow fails
-- **THEN** the error snack of the follow appears next, and both come back after it
+- **WHEN** an update is offered, then the sign-in expires, then a follow fails
+- **THEN** the error snack of the follow appears next, then the expired sign-in, and the offer of the update once the fan has closed that
 
 ## REMOVED Requirements
 

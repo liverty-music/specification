@@ -65,7 +65,7 @@ A failure the browser throws as a `DOMException` (the share sheet, the notificat
 
 ### 7. The expired sign-in
 
-`AuthService.endSession('rejected' | 'forced')` runs just before the document is replaced, so the reason has to outlive it: one flag in `sessionStorage`, written beside the return-to location, read and removed by the shell at its next start. The same flag covers a rejection at the start, where the shell of the same page reads it. It is named in the list of device data that stays (`e2e/support/device-data.ts`), because it holds nothing about the fan.
+`AuthService.endSession('rejected' | 'forced')` runs just before the document is replaced, so the reason has to outlive it: one flag in `sessionStorage`. `ExpiredSignIn` writes it when it hears `SignedOut` with one of the two reasons, and the shell asks it at each start whether to tell the fan. It removes the flag when the fan acts on the snack or signs in, so a reload in between shows the snack again. It is named in the list of device data that stays (`e2e/support/device-data.ts`), because it holds nothing about the fan.
 
 Its snack stays until the fan acts, as the offer of an update does. The snack bar already lets such a snack step aside for the others, but remembers one only: with both waiting, a failed follow would wait behind them for ever. It keeps a list instead.
 
