@@ -2,8 +2,8 @@
 
 ## 1. specification: catalogue and query
 
-- [ ] 1.1 Update `docs/analytics/event-catalog.md` from design.md "Events": add `follow_plan.changed`, `artist.unfollow.guest` and `artist.hype_change.guest`; update `quest.completed`, `concert.detail.viewed`, `notification.opened`, `share.preview.opened`, `timetable.shared`, `tier.shared` and `app.shared`, each with its spec requirement and, where a meaning changes, "from the release of `close-product-analytics-gaps`". Done when `python3 scripts/analytics-drift.py` still parses the table and the pull request is merged
-- [ ] 1.2 Add a section "The screen of a server event" to `docs/analytics/event-catalog.md`: why the backend's events carry no screen, the HogQL query (last `$pageview` of the person, with merged guest follows told apart through `artist.follow.guest`), and that Discovery's two views share one address. Done when the query, copied from the document, runs in PostHog and returns the screens of the last 30 days
+- [x] 1.1 Update `docs/analytics/event-catalog.md` from design.md "Events": add `follow_plan.changed`, `artist.unfollow.guest` and `artist.hype_change.guest`; update `quest.completed`, `concert.detail.viewed`, `notification.opened`, `share.preview.opened`, `timetable.shared`, `tier.shared` and `app.shared`, each with its spec requirement and, where a meaning changes, "from the release of `close-product-analytics-gaps`". Done when `python3 scripts/analytics-drift.py` still parses the table and the pull request is merged
+- [x] 1.2 Add a section "The screen of a server event" to `docs/analytics/event-catalog.md`: why the backend's events carry no screen, the HogQL query (last `$pageview` of the person, with merged guest follows told apart through `artist.follow.guest`), and that Discovery's two views share one address. Done when the query, copied from the document, runs in PostHog and returns the screens of the last 30 days
 
 ## 2. backend: plan changes (components/entity/follow-plan/upsert, components/infrastructure/backend/process/product-analytics)
 
