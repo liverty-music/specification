@@ -109,3 +109,9 @@ One release of the fan web app, straight to production. Rollback: the previous r
 - **A row of Settings stayed "could not be read" after the connection returned**, while the page errors beside it were read again. The rows are read again at the same moment.
 - **An unknown address below a screen showed the static start-up error.** The router takes `/tickets` as a match for `/tickets/x` and fails on the rest. Each screen now has a route for what follows its address, which shows the 404 page.
 - **Reading again could take the fan for a guest.** An access token lives 30 minutes, and the app renews it at a start, on return to the foreground and before a request. A read after a longer time without a connection found no usable token and sent nothing, or asked as a guest. The page error and the rows of Settings renew the session before they read again, and open Welcome when it is over, as a request does (`src/services/renew-stale-session.ts`).
+
+## Production check
+
+- v1.227.0 (2027-01-02 14:03 JST) showed the copy, the time of a retry and the automatic read as specified, and the defects listed above under "Findings while building": page errors not centred, rows of Settings not read again, the 404 page below a screen.
+- v1.227.2 (2027-01-02, frontend#1547) fixes them. Checked in Chrome at 390 px, in Japanese, signed in: My Artists, Timetable and Settings without a connection and with a blocked server show their cause and read by themselves when the connection returns; a retry that fails shows its time; a hype level changed without a connection goes back and the error snack says why; the page error stands in the middle on twelve screens; `/tickets/lottery` shows the 404 page.
+- The test account follows nobody, so the list of one artist for the hype check was answered in the browser. The failed change itself was the app's own request.
