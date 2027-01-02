@@ -58,7 +58,7 @@ The Privacy Policy says that PostHog handles the data only on our behalf. The te
 | Privacy Policy 4 | PostHog（プロダクト分析およびエラー情報の収集）。米国の PostHog, Inc. が運営します。 |
 | Privacy Policy 6, recipient and basis | 本サービスは、利用状況の分析データおよびエラー情報を、米国の PostHog, Inc. に移転します。データは EU (ドイツ) のデータセンターに保存され、米国その他の国で取り扱われることがあります。PostHog, Inc. は当方の委託先として、当方の指示に基づきこのデータを取り扱います。当方は、個人情報保護法第28条に基づき、同法が求める措置に相当する措置を PostHog, Inc. が継続して講じることを契約で定めています。この措置の内容は、お問い合わせいただいた場合に遅滞なくお知らせします。 |
 | Privacy Policy 6, data | The records taken on the device, the records the service keeps with the user id, and the error reports. The screens never recorded also name 公式リセール申込 |
-| Privacy Policy 7 | Heading 利用状況の分析の停止. 設定画面の「画面の利用状況を共有する」をオフにすると、見た画面や操作の記録の送信を停止します。アカウントの作成、ログイン、フォロー、チケット状況、通知の設定、抽選の結果、購入、入場、プランの記録は、本サービスの提供のために保存するものであり、オフの間も本サービスの改善のための分析に利用します。The sentences on error reports and recordings stay. |
+| Privacy Policy 7 | Heading 利用状況の分析の停止. 設定画面の「画面の利用状況を共有する」をオフにすると、見た画面や操作の記録の送信を停止します。アカウントの作成、ログイン、フォロー、チケット状況、通知の設定、抽選の結果、購入、入場、プランの記録は、本サービスの提供のために保存するものであり、オフの間も本サービスの改善のための分析に利用します。The sentences on error reports and recordings stay, with the toggle's new name. |
 
 The label says 画面 because the setting governs what happens on the screen. English follows the same meaning, with the label "Share screen usage".
 
