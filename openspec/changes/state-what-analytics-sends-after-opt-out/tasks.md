@@ -12,7 +12,7 @@
 
 ## 3. backend: the service's own records (components/infrastructure/backend/process/product-analytics)
 
-- [ ] 3.1 Annotate a test that a follow is recorded in product analytics from the announcement alone, with no input from the app's setting, as the scenario "Follow with the setting off"
+- [x] 3.1 Annotate a test that a follow is recorded in product analytics from the announcement alone, with no input from the app's setting, as the scenario "Follow with the setting off"
 
 ## 4. frontend: the words (global/legal-document, route/settings)
 
