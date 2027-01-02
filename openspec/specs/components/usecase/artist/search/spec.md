@@ -4,6 +4,33 @@
 
 ArtistUseCase.Search finds artists whose names match a fan's query in the music catalog's search and returns the registered ones offered to fans: Verified, with an activity that has not ended, so any result can be followed. A match not registered before is registered Unverified without reading the music catalog and is not returned; its announcement verifies its MBID, and a later search returns it. A result reused from an earlier search is filtered again with the artists' current status.
 
+```mermaid
+sequenceDiagram
+autonumber
+participant UC as ArtistUseCase.Search
+participant Artist
+break the same query was answered within the last 6 hours
+  UC->>Artist: ListByMBIDs "the artists of the earlier result"
+  Note over UC: return the ones offered in name search now
+end
+UC->>Artist: Search
+UC->>Artist: FilterArtistsByMBID
+break no match has an MBID
+  Note over UC: NotFound
+end
+UC->>Artist: ListByMBIDs "their MBIDs"
+opt some are not registered
+  UC->>Artist: CountRegisteredSince "60 minutes ago"
+  alt fewer than 1,500
+    UC->>Artist: Create "the others, Unverified"
+  else 1,500 or more
+    Note over UC: register none, and tell an admin
+  end
+end
+Note over UC: keep the result for 6 hours, unless new matches were left unregistered
+Note over UC: return the ones offered in name search, in the order of the matches
+```
+
 ## Requirements
 
 ### Requirement: Search returns the catalog's matches as registered artists

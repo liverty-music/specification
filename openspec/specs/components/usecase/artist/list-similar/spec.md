@@ -4,6 +4,30 @@
 
 ArtistUseCase.ListSimilar returns artists musically similar to a given artist, up to a caller-chosen number. It reads the stored similar artists of the seed, so a fan never waits for the listening service. Each result is registered as an artist (Unverified when new), and only the artists offered to fans, Verified and with an activity that has not ended, are returned, so each can be followed.
 
+```mermaid
+sequenceDiagram
+autonumber
+participant UC as ArtistUseCase.ListSimilar
+participant Artist
+UC->>Artist: Get "the seed"
+break unknown seed
+  Note over UC: NotFound
+end
+UC->>Artist: ListSimilar "up to 50"
+opt some are returned without an id
+  UC->>Artist: ListByMBIDs "the ones without an id"
+  opt some are not registered
+    UC->>Artist: CountRegisteredSince "60 minutes ago"
+    alt fewer than 1,500
+      UC->>Artist: Create "the others, Unverified"
+    else 1,500 or more
+      Note over UC: register none, and tell an admin
+    end
+  end
+end
+Note over UC: return the Verified and active ones, up to the requested number
+```
+
 ## Requirements
 
 ### Requirement: ListSimilar reports failures
