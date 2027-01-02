@@ -63,6 +63,11 @@ Content that cannot be read SHALL be replaced by one page error in its own place
 - **WHEN** saving fails in an open sheet
 - **THEN** the sheet stays open with what the fan typed, the failure is told beside the pressed button and no snack is shown
 
+#### Scenario: An action fails after its sheet was closed
+
+- **WHEN** the fan closes a sheet while a change is being saved and saving then fails
+- **THEN** one error snack tells it, and the sheet says nothing of it when it is opened again
+
 #### Scenario: An error nobody expected
 
 - **WHEN** an unhandled error occurs while a screen is shown

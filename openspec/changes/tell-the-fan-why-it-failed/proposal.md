@@ -37,6 +37,7 @@ No new analytics event is needed: `account.load_failed` and the error reports al
 - `components/infrastructure/fan/web/global/email-verification-sheet`: the reason and the label of its retry.
 - `components/infrastructure/fan/web/route/discovery`: error snacks instead of warning snacks.
 - `components/infrastructure/fan/web/global/concert-sheet`, `components/infrastructure/fan/web/global/share-preview`, `components/infrastructure/fan/web/global/i18n` and `components/infrastructure/fan/web/route/settings`: a failed save in a sheet is told in the sheet, beside what was pressed.
+- `components/infrastructure/fan/web/route/delete-account`: a failed deletion is told with its reason, and only the fan starts it again.
 
 ## Impact
 

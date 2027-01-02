@@ -100,3 +100,5 @@ One release of the fan web app, straight to production. Rollback: the previous r
 - **A retry whose read rejects counts as a failed one.** Without that, the line with the time never appeared for a caller that rejects.
 - **The small form's picture is 88 × 68 px**, the height its 144 × 112 drawing has at that width.
 - **In the small form the support address breaks at the @**, since the whole address does not fit beside the picture.
+- **A page error stands only for a read.** The screen that deletes an account used one for a failed deletion, and its automatic read would have sent the fan to the sign-in of the deletion when the connection returned. A failed deletion is a failed action: it is told in a note, and the delete control is offered again.
+- **A sheet can be closed while it saves.** `IFailureSnack.beside(open, failure)` decides between the note and the snack for every sheet and form.
