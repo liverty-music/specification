@@ -36,9 +36,7 @@
 ## 7. frontend: the whole walk, then production
 
 - [ ] 7.1 Update the E2E specs and the helpers that walk through Welcome (`e2e/support/welcome-screens.ts`, `e2e/prod/onboarding.ts`, `e2e/smoke/post-deploy.spec.ts`, the auth capture script), and add a Playwright walk from the opening to Discovery on a local build, once by waiting, once by tapping and once by keyboard; verify it passes, and look at its screenshots at phone and PC size
-- [ ] 7.2 Merge the pull request and publish a pre-release; verify that `https://preview.liverty-music.app/welcome` serves it, and walk Welcome there with Playwright in Japanese and in English
-- [ ] 7.3 Owner only: look at Welcome on `https://preview.liverty-music.app/welcome` on an Android phone and a PC (pace, smoothness of the foil and the blur, tapping through both screens, the opening after a sign-out), and approve the promotion
-- [ ] 7.4 Promote the release; verify in production that Welcome plays to `[Get Started]` at the new release version, and that PostHog has received `welcome.story.finished` for both screens and `welcome.demo.viewed`
+- [ ] 7.2 Merge the pull request and release it; verify in production that the new version is served, that a Playwright walk of Welcome reaches `[Get Started]` in Japanese and in English, and that PostHog has received `welcome.story.finished` for both screens and `welcome.demo.viewed`
 
 ## 8. specification: the story map
 

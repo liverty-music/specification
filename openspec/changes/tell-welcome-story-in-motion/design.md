@@ -61,7 +61,7 @@ Before the actions come, the bottom edge of the screen is visible, so the tapes 
 
 ### 4. Haze and blur in one still layer
 
-One element between the timetable and the tapes carries the haze and `backdrop-filter: blur(2.5px)`, and starts below the lane names. Nothing under it moves once it is there, so the browser does not need to blur again on each frame. This was not measured: the prototype's environment has no GPU. If the Android check on the preview stutters, the blur moves to a `filter` on the rows of the timetable, which looks the same.
+One element between the timetable and the tapes carries the haze and `backdrop-filter: blur(2.5px)`, and starts below the lane names. Nothing under it moves once it is there, so the browser does not need to blur again on each frame. This was not measured: the prototype's environment has no GPU. If it stutters on a real phone after the release, the blur moves to a `filter` on the rows of the timetable, which looks the same.
 
 ### 5. Actions are hidden from the eye, not from focus
 
@@ -130,7 +130,7 @@ The prototype's page said "a guest with follows on the device". The condition is
 ## Risks / Trade-offs
 
 - [A first visitor sees no button for up to 12 seconds and may leave] → A swipe leads on at any moment, a tap winds forward, and the funnel of decision 9 shows where visitors stop. The paces are one table, so a faster story is a small change.
-- [Foil and blur may stutter on a mid-range Android phone] → Resolution drops before frames do (decision 3), the blur has a second form (decision 4), and the owner checks the preview on a real Android phone before promotion.
+- [Foil and blur may stutter on a mid-range Android phone] → Resolution drops before frames do (decision 3), and the blur has a second form (decision 4). No preview comes before the release, so a stutter that only a real phone shows would be found in production; the fix is a patch release or a rollback.
 - [iPhones are checked only by CI's WebKit, since the owner has none] → The stories use only features both engines have; the flat tapes cover a WebGL failure.
 - [Tests and scripts that walk through Welcome wait for its button] → They go through `e2e/support/welcome-screens.ts`, which finishes a story by focusing its action, as a keyboard user does. The production checks in `e2e/prod` and `e2e/smoke` change in the same pull request.
 - [Stroke data for a new line is forgotten when a text changes] → The unit test of decision 2 fails; in the app the letter still appears whole at its turn.
@@ -138,7 +138,7 @@ The prototype's page said "a guest with follows on the device". The condition is
 ## Migration Plan
 
 1. `specification`: the catalog rows merge first, because frontend CI refuses an event the catalog does not list.
-2. `frontend`: one pull request, merged without a release, then a **pre-release** to `preview.liverty-music.app`. The change reworks a main flow, and CI cannot judge motion, foil and blur on a real GPU, so it meets both conditions for a preview. The owner looks at it on an Android phone and a PC, and approves.
-3. Promotion, then a read-only check in production.
+2. `frontend`: one pull request, then a release straight to production. The change meets both conditions for a preview, a reworked main flow and motion that CI cannot judge on a real GPU; the owner decided on 2027-01-02 to skip it.
+3. A read-only check in production.
 
 Rollback is the previous release. Nothing is stored on the device or the server, so there is nothing to migrate back.

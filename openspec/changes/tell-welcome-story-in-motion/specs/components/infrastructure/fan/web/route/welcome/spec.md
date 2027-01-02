@@ -225,10 +225,10 @@ The stories of Screen 1 and Screen 2 SHALL NOT flash more than 3 times within an
 
 ### Requirement: The opening leads a guest with a timetable back to it
 
-When the guest's onboarding is complete and they follow at least one artist, the opening SHALL offer 「自分のタイムテーブルを開く」 (EN "Open my timetable") as its primary action, which opens the Timetable, and `[Log In]` as a text button below it with the "can't sign in" link.
+When the guest's onboarding is complete and they follow at least one artist, the opening SHALL offer 「タイムテーブルを開く」 (EN "Open my timetable") as its primary action, which opens the Timetable, and `[Log In]` as a text button below it with the "can't sign in" link.
 
 #### Scenario: A guest comes back
-- **WHEN** a guest whose onboarding is complete and who follows 5 artists opens Welcome and taps 「自分のタイムテーブルを開く」
+- **WHEN** a guest whose onboarding is complete and who follows 5 artists opens Welcome and taps 「タイムテーブルを開く」
 - **THEN** the Timetable opens with the concerts of those artists, and no sign-in is asked for
 
 ### Requirement: The opening offers Log In to a fan who signed out
@@ -272,7 +272,7 @@ Welcome SHALL send: story-finished when the actions of a screen come, at most on
 - **THEN** one demo-viewed event and no story-finished event is sent
 
 #### Scenario: Back to the timetable
-- **WHEN** a guest taps 「自分のタイムテーブルを開く」 on the opening
+- **WHEN** a guest taps 「タイムテーブルを開く」 on the opening
 - **THEN** one opening-continued event that names the Timetable is sent
 
 #### Scenario: Analytics off for the story
