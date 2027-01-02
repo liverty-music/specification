@@ -243,6 +243,11 @@ When the app ends a fan's session because it cannot be renewed, the screen the f
 - **WHEN** a request finds the session expired and the app opens Welcome
 - **THEN** Welcome shows the snack, and it is still there after 30 seconds
 
+#### Scenario: A retry after the sign-in expired
+
+- **WHEN** a page error reads again and the session can no longer be renewed
+- **THEN** the app opens Welcome with the snack, and the screen does not take the fan for a guest
+
 #### Scenario: Expired when the app starts
 
 - **WHEN** the app starts with a session that cannot be renewed
