@@ -53,7 +53,7 @@ flowchart TD
     T -.-> L[My Artists: tier list, later]
     Q -- "yes: 「次へ」" --> V[My Artists: Tier view]
     V --> S[Share the tier list]
-    S -- "shared or downloaded" --> T2[Timetable]
+    S -. "by its tab" .-> T2[Timetable]
 ```
 
 | Story | Arrival | Order |
@@ -61,8 +61,8 @@ flowchart TD
 | Standard | Advertisements, search, a shared live lineup image, a direct visit | Welcome → Discovery → Timetable; the tier list comes later from My Artists |
 | Tier list | `utm_source=share` and `utm_campaign=tier` | Welcome → Discovery → Tier view → Share → Timetable |
 
-A friend who closes the share sheet without sharing stays on the Tier view and
-reaches the Timetable from its tab.
+A friend stays on the Tier view after sharing, or after closing the share sheet
+without sharing, and reaches the Timetable from its tab.
 
 ## Story map
 
@@ -120,9 +120,8 @@ Source: `route/welcome`, `global/guide-moment`, `global/browser-handoff`.
   card. A returning guest sees Welcome again; nothing redirects them.
 - A card opens the real concert sheet, which on Welcome shows no 🔔 button, no
   push line and no guide moment (route/welcome "Card opens the real detail view").
-- A friend from a shared image reads what they can make next to [Get Started]:
-  「あなただけの遠征 Tier 表を作ろう！」 for a tier list, 「あなただけのタイムテーブルを作ろう！」
-  for a live lineup image.
+- A friend from a shared tier list reads what they can make next to [Get Started]:
+  「あなただけの遠征 Tier 表を作ろう！」. A friend from a live lineup image reads no such line.
 - [Get Started] starts onboarding on Discovery. In the in-app browser of a
   social or messaging app, the handoff dialog first offers the usual browser.
 
