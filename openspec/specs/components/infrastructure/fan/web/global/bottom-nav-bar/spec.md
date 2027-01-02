@@ -17,6 +17,21 @@ The app shell's navigation-visibility state SHALL be `false` for fullscreen rout
 - **WHEN** the active route path is `timetable` or `consent`
 - **THEN** the navigation SHALL be shown
 
+### Requirement: The navigation follows the opened address while the app starts
+Until the first screen's route loads, the navigation SHALL be shown or hidden as the screen of the opened address has it: a navigation bar that shows while a fullscreen screen loads and then vanishes looks like a fault. When the first screen could not be opened, the navigation SHALL be shown, so that the fan can go elsewhere.
+
+#### Scenario: The app is opened on a fullscreen screen
+- **WHEN** a guest opens the app at `/` or `/welcome`, or the app is opened at the address of another fullscreen route
+- **THEN** the navigation SHALL NOT be shown at any moment until that screen is displayed
+
+#### Scenario: The app is opened on another screen
+- **WHEN** the app is opened at the address of a screen that shows the navigation
+- **THEN** the navigation SHALL be shown while that screen's files are loading
+
+#### Scenario: A signed-in fan opens the root address
+- **WHEN** the app is opened at `/` on a device that keeps a session
+- **THEN** the navigation SHALL be shown from the start until the Timetable is displayed, because Welcome sends a signed-in fan on to it
+
 ### Requirement: In-flight state is shown via the route's existing UI
 While a menu-tab route's data is loading, the attached view SHALL present that route's existing loading indicator (spinner/skeleton) or empty state, and SHALL surface an error state if the fetch fails. This SHALL hold on re-entry as well as on first load: a route serving cached content SHALL present its loading indicator for as long as the content is not yet reflected, and SHALL NOT present an empty state during that window.
 
