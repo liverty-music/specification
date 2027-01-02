@@ -201,11 +201,15 @@ When the device asks for reduced motion, Screen 1 and Screen 2 SHALL show the en
 
 ### Requirement: The story fits every screen
 
-Every line, notification and tape text of the stories SHALL lie whole inside the viewport, at any width from 320px and on a phone on its side, on a large window in the same composition as on a phone. The handwritten lines and the words on the tapes SHALL be sized to the screen, 22px or larger.
+Every line, notification and tape text of the stories SHALL lie whole inside the viewport, at any width from 320px and on a phone on its side, on a large window in the same composition as on a phone. The handwritten lines and the words on the tapes SHALL be sized to the screen, 22px or larger. Only the actions Screen 1 shows without preview data may need a scroll ("Screen 1 can be read on a low screen").
 
 #### Scenario: A small phone
 - **WHEN** Welcome is shown on a viewport of 320×568px in Japanese and in English
 - **THEN** no letter of a line, of a notification or of a tape is cut off at any resting point, and the actions are whole
+
+#### Scenario: A phone on its side during the story
+- **WHEN** Welcome is shown on a viewport of 740×320px
+- **THEN** no letter of a line, of a notification or of a tape is cut off at any resting point, and with preview data the button of Screen 1 is whole without a scroll
 
 #### Scenario: A PC
 - **WHEN** Welcome is shown on a viewport of 1280×800px

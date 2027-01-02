@@ -73,21 +73,27 @@ The texts a story ends with are in the document as whole lines from the start; t
 
 ### 6. One tap listener per screen
 
-A capturing click listener on the screen decides what a tap is, before any card or button sees it. Until the last resting point every tap winds forward, at a rate that arrives after 240 ms; taps within 400 ms of the one before are swallowed; the actions take taps 400 ms after they came. The language choice is let through. The resting points and how long a story waits at each after a tap:
+A capturing click listener on the screen decides what a tap is, before any card or button sees it. Until the last resting point every tap winds forward, at a rate that arrives after 240 ms; taps within 400 ms of the one before are swallowed; the actions take taps 400 ms after they came. The language choice is let through. The resting points, in order, and the wait that a tap adds at each:
 
-| Screen 1 | wait | Screen 2 | wait |
+| Screen | resting point | added wait | message stands in all |
 |---|---|---|---|
-| the stroke starts | 0.4 s | the notifications stand | 1.2 s |
-| 「パトロールはもう終わり」 is written and its glow has cooled | 0.8 s | the tapes are about to be shot | 0.4 s |
-| the hero title is written | 0 | the headline is across | 0 |
-| 「Liverty Music が」 is about to push | 0.5 s | the actions | 0 |
-| the button | 0 | | |
+| 1 | the screen full of cards, as the stroke starts | 0.4 s | 0.4 s |
+| 1 | 「パトロールはもう終わり」, once its glow has cooled | 0.8 s | 1.33 s |
+| 1 | the hero title | 0 | it stays |
+| 1 | 「あなたが 追う」, as 「Liverty Music が」 is about to push | 0.5 s | 0.5 s |
+| 1 | the button | 0 | it stays |
+| 2 | 「アーティストをフォローするだけで」 with the notifications | 1.2 s | 1.40 s |
+| 2 | the timetable before the tapes | 0.4 s | 0.4 s |
+| 2 | both tapes with their words | 0 | they stay |
+| 2 | the actions | 0 | they stay |
+
+The spec governs what the visitor gets ("A message that leaves can be read after a tap"): its times are the least that the last column may be. The last column is the added wait plus the time the message stands at its own pace anyway; 1.33 s and 1.40 s were measured on the prototype. So a change of pace can change the added wait, but not the spec.
 
 A wait applies only after a tap; a story nobody taps never waits.
 
 ### 7. Geometry follows the viewport
 
-The prototype's fixed 390×844 px becomes a unit: lengths are multiples of the smaller of 1/390 of the width and 1/844 of the height, with a cap so that a large window does not show giant letters. Cards, notifications and lines are placed in that unit around the centre of the screen. The tapes' courses take their horizontal points from the real width, so that they cross a PC window from edge to edge, and their words stay centred. On a phone on its side the unit would push the brand typeface below its 22 px minimum; there the lines are set at 22 px and broken into fewer rows.
+The prototype's fixed 390×844 px becomes a unit: lengths are multiples of the smaller of 1/390 of the width and 1/844 of the height, with a cap so that a large window does not show giant letters. Cards, notifications and lines are placed in that unit around the centre of the screen. The tapes' courses take their horizontal points from the real width, so that they cross a PC window from edge to edge, and their words stay centred. On a phone on its side the unit would push the brand typeface below its 22 px minimum; there the lines are set at 22 px and broken into fewer rows. The lines and the scroll button fit 740×320 px that way. The actions Screen 1 shows without preview data are taller, and stay reachable by scrolling ("Screen 1 can be read on a low screen", unchanged).
 
 English lines are longer than Japanese ones: each language has its own line breaks and, where needed, its own size factor in the same table.
 
@@ -111,7 +117,7 @@ All three events are sent by `frontend`, and enter `docs/analytics/event-catalog
 
 | Event | When | Properties |
 |---|---|---|
-| `welcome.story.finished` | the actions of a screen come, once per screen and visit | `screen`: `hero` or `demo`; `taps`: how many taps wound the story forward |
+| `welcome.story.finished` | a story has played, with or without taps, until the actions of its screen come; once per screen and visit. Not when its end is shown at once (reduced motion) or the visitor scrolled past it | `screen`: `hero` or `demo`; `taps`: how many taps wound the story forward |
 | `welcome.demo.viewed` | Screen 2 first comes into view on a visit | none |
 | `welcome.opening.continued` | a guest takes an action of the opening | `to`: `timetable` or `sign_in` |
 

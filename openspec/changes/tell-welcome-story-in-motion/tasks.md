@@ -1,6 +1,6 @@
 ## 1. specification: event catalog
 
-- [ ] 1.1 Add `welcome.story.finished`, `welcome.demo.viewed` and `welcome.opening.continued` to `docs/analytics/event-catalog.md` with the properties of design.md decision 9 and the spec requirement "The story is reported"; done when the pull request is merged, so that frontend CI accepts the names
+- [ ] 1.1 Add `welcome.story.finished`, `welcome.demo.viewed` and `welcome.opening.continued` to `docs/analytics/event-catalog.md` with the moments and properties of design.md decision 9, including when `welcome.story.finished` is not sent (spec requirement "The story is reported"); done when the pull request is merged, so that frontend CI accepts the names
 
 ## 2. frontend: the story's clock and its handwriting
 
@@ -23,7 +23,7 @@
 
 - [ ] 5.1 Add the tap listener (decision 6); verify browser specs for "Taps through Screen 1", "Taps through Screen 2", "Five quick taps" and "Tapping as the button comes"
 - [ ] 5.2 Add focus, assistive technology, scrolling and reduced motion (decision 5); verify tests for "A screen reader", "Tab during the story", "A swipe during the story of Screen 1", "Reduced motion" and "The setting changes during the story"
-- [ ] 5.3 Lay the stories out in the viewport's unit (decision 7); verify "A small phone" and "A PC" in both languages with a check at every resting point that no text leaves the viewport, and look at 320×568, 390×844, 740×360 and 1280×800 px rendered
+- [ ] 5.3 Lay the stories out in the viewport's unit (decision 7); verify "A small phone", "A phone on its side during the story" and "A PC" in both languages, and "A phone on its side" of "Screen 1 can be read on a low screen", with a check at every resting point that no text leaves the viewport, and look at 320×568, 390×844, 740×320 and 1280×800 px rendered
 - [ ] 5.4 Measure both stories with the opening's flash meter; verify "Both stories stay within the limit"
 
 ## 6. frontend: the opening, Discovery and what goes away
