@@ -215,6 +215,10 @@ The failure is not of this change. A fan-web Pod may use 0.1 CPU, and the load t
 
 Fan web app v1.225.0, released 2027-01-02, checked at 05:18 JST with the E2E test fan in Chrome against production: the search field takes 100 characters, a search finds the artist, the follow is kept, and a hype change from Nearby to Away is still there after a reload. No call was refused, and the pages raised no error.
 
+**First daily run with the limit**, 2027-01-02 at 18:00 JST: 173 followed artists, 2 searches started, 0 failures, 0 left for a later run. `first_left_due_days` is absent, as intended when none is left. Read-only in the database, the 2 were the only artists due at that moment: 18 others had passed their time, and all of them have ended their activity, so they are never searched. No error in the backend namespace. The limit itself was not reached, so only the tests show what a run does then.
+
+**An interval is mostly one day longer than its window.** 10 more artists became due 0.4 to 2 seconds after the run had read the list, so they wait for the next run. A search takes place some seconds after its run began, and its window of 96 hours ends the same number of seconds after the beginning of a later run. In the 30 days before this release the searches of one artist were 5 days apart 51 times and 4 days 26 times, 8 days 197 times and 7 days 47 times. This is as the specs say (an artist is due once the whole window has passed), this change did not cause it, and it makes fewer searches than the 21 a day of decision 4, not more.
+
 ## Scenarios no automated test can verify
 
 @spec-manual components/infrastructure/fan/web/global/hosted-login "Metrics asked for from outside" -- the sign-in service runs in production only. After the setting of cloud-provisioning#1044 is live, request the path from outside the cluster and expect 404. A test in cloud-provisioning fails when the setting is removed. Checked on 2027-01-01 at 16:05 UTC, after the rollout: 404.
