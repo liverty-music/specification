@@ -77,6 +77,15 @@ To show its first screen the app SHALL need no file that only another screen use
 - **THEN** the app reloads itself once
 - **AND** shows that screen when the file loads then
 
+### Requirement: The opened screen's files are requested with the page
+
+A page of the fan app SHALL name, for the browser to preload, every script that the screen it is opened on needs besides the entry script and what that imports, so that a first visit does not wait for the entry script to run before it requests them. It SHALL name no script that only another screen needs. The root address (`/`) counts as Welcome, the screen it leads to.
+
+#### Scenario: The opened screen's files are requested with the page
+- **WHEN** a browser requests the page of any screen of the fan app
+- **THEN** the page preloads that screen's module and the scripts it imports
+- **AND** it preloads no other screen's module
+
 ### Requirement: Idle connections to the web servers outlive the load balancer's
 
 The load balancer keeps an idle connection to a web server for 600 seconds and may send the next request on it at any moment until then. The web server of each app (fan, admin, organizer and reception) SHALL keep an idle connection for more than 600 seconds, so that a page or a file never fails with a gateway error (502 or 503) because the server closed the connection first.

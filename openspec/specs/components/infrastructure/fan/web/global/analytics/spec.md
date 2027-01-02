@@ -106,7 +106,7 @@ Every analytics event sent from a page of the fan app SHALL state whether the fa
 - **THEN** the event states that the app runs in a browser tab
 
 ### Requirement: Analytics does not delay Discovery's first artist name
-When the app is opened on Discovery, the analytics SDK and the session recorder SHALL start loading only once the first artist name is drawn, the fan moves to another screen, the app sends an error report (`components/infrastructure/fan/web/global/error-banner`), or 10 s pass.
+When the app is opened on Discovery, the analytics SDK and the session recorder SHALL start loading only once the first artist name is drawn, the fan moves to another screen, Discovery is refused or fails to open, the app sends an error report (`components/infrastructure/fan/web/global/error-banner`), or 10 s pass.
 
 #### Scenario: A fan opens Discovery
 - **WHEN** a fan opens the app on Discovery and no artist name is drawn yet
@@ -123,6 +123,26 @@ When the app is opened on Discovery, the analytics SDK and the session recorder 
 
 #### Scenario: The fan leaves Discovery early
 - **WHEN** the fan moves to another screen before an artist name is drawn
+- **THEN** the analytics SDK is requested
+
+### Requirement: Analytics does not delay the first screen
+When the app is opened on a screen other than Discovery, the analytics SDK and the session recorder SHALL start loading only once that screen, or the one it leads to, is shown, it is refused or fails to open, the app sends an error report (`components/infrastructure/fan/web/global/error-banner`), or 10 s pass.
+
+#### Scenario: A fan opens another screen
+- **WHEN** a fan opens the app on Settings and the screen is not shown yet
+- **THEN** the analytics SDK is not requested
+- **AND** it is requested once the screen is shown
+
+#### Scenario: No screen is shown
+- **WHEN** the opened screen, Discovery included, is refused, as in an in-app browser that gets the entrance screen instead, or fails to open
+- **THEN** the analytics SDK is requested
+
+#### Scenario: The opened screen leads to another
+- **WHEN** a signed-in fan opens the app at its root address, which leads to Timetable
+- **THEN** the analytics SDK is not requested before Timetable is shown
+
+#### Scenario: The screen takes long
+- **WHEN** 10 s pass and the opened screen is not shown
 - **THEN** the analytics SDK is requested
 
 ### Requirement: Events captured before the analytics SDK is ready are kept
