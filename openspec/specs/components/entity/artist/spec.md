@@ -164,3 +164,12 @@ An Artist's known_names SHALL hold its name and every alias the music catalog gi
 #### Scenario: Part of a name
 - **WHEN** an artist's only name is `tomoo kosugi`
 - **THEN** it is not known by `tomoo`
+
+### Requirement: An Artist's id tells when it was registered
+
+An Artist's id SHALL be a UUIDv7 made when the Artist is registered, so the time in the id is the time of registration. Correcting the MBID or refreshing the Artist SHALL NOT change the id.
+
+#### Scenario: Artist registered
+
+- **WHEN** an Artist is registered on 10 January at 12:00
+- **THEN** the time in its id is 10 January at 12:00

@@ -12,7 +12,7 @@ The system SHALL enforce per-user rate limiting on all authenticated Connect-RPC
 
 #### Scenario: Authenticated user within rate limit
 
-- **WHEN** an authenticated user sends requests within the configured rate limit (default: 100 req/sec, burst 200)
+- **WHEN** an authenticated user sends requests within the configured rate limit (default: 10 req/sec, burst 100)
 - **THEN** all requests SHALL be processed normally
 
 #### Scenario: Authenticated user exceeds rate limit
@@ -25,6 +25,11 @@ The system SHALL enforce per-user rate limiting on all authenticated Connect-RPC
 
 - **WHEN** user A exceeds their rate limit
 - **THEN** user B's requests SHALL NOT be affected
+
+#### Scenario: Guest data merged at sign-up
+
+- **WHEN** a fan signs up with 30 follows and 30 hype levels made as a guest, which the app sends in 60 calls, and the app makes 20 other calls in the same second
+- **THEN** every call is served
 
 ### Requirement: Per-IP rate limiting for unauthenticated endpoints
 
@@ -92,4 +97,4 @@ Rate limit parameters SHALL be configurable via environment variables.
 #### Scenario: Default values when not configured
 
 - **WHEN** rate limit environment variables are not set
-- **THEN** the system SHALL use defaults: authenticated 100 rps / 200 burst, unauthenticated 30 rps / 60 burst
+- **THEN** the system SHALL use defaults: authenticated 10 rps / 100 burst, unauthenticated 30 rps / 60 burst
