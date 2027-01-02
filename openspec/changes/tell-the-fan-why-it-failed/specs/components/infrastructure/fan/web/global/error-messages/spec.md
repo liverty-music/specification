@@ -56,7 +56,7 @@ Content that cannot be read SHALL be replaced by one page error in its own place
 
 ### Requirement: A failed action says what could not be done and why
 
-What tells a failed action SHALL have two lines: what could not be done, such as Hype を変更できませんでした, and the title of its cause. For a failure of the service the second line SHALL be サービスに不具合が起きています (Something is wrong on our side), because that title speaks of showing content.
+What tells a failed action SHALL have two lines: what could not be done, such as Hype を変更できませんでした, and the title of its cause. For a failure of the service the second line SHALL be サービスに不具合が起きています (Something is wrong on our side), because that title speaks of showing content. A failure the operation knows, and one the device itself refused, such as its share sheet, SHALL have the first line alone.
 
 #### Scenario: Without a connection
 
@@ -67,6 +67,11 @@ What tells a failed action SHALL have two lines: what could not be done, such as
 
 - **WHEN** the same change fails with Internal
 - **THEN** the second line is サービスに不具合が起きています
+
+#### Scenario: The device refuses
+
+- **WHEN** the share sheet of the device cannot be opened
+- **THEN** the failure says シェアできませんでした and gives no cause
 
 ### Requirement: The cause of a failure
 

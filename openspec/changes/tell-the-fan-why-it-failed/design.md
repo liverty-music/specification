@@ -49,7 +49,9 @@ Illustrations are six inline SVG symbols in the component's own folder, drawn wi
 
 It publishes an `error` snack with the two lines. All fan-side failure snacks go through it; a unit test fails when a file of `src/` outside it publishes a `Snack` with the severity `error` or `warning`. The snack gains a second line (`detail`), which counts for the display time.
 
-Inside a sheet or a form, `<failure-note>` shows the same two lines beside the button, with `role="alert"`.
+Inside a sheet or a form, `<failure-note>` shows the same two lines beside the button, with `role="alert"`. The home area choices hold their own, so every caller that saves a home area only has to reject.
+
+A failure the browser throws as a `DOMException` (the share sheet, the notification prompt) was refused by the device: no request was made and none of the causes explains it, so it has the first line alone.
 
 ### 5. Reporting without showing
 
