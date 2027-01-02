@@ -41,7 +41,7 @@ When completing sign-in fails and the fan has no session, the sign-in callback p
 
 ### Requirement: A failure is shown in one of two places, or not at all
 
-Content that cannot be read SHALL be replaced by one page error in its own place; a detail that a screen's own spec leaves out, such as a badge, is left out. An action that fails SHALL be undone on the screen and told: beside the pressed button when that button is in an open sheet or form, otherwise in one error snack. Any other error SHALL show the fan nothing. The static error page of an app that cannot start is the one exception.
+Content that cannot be read SHALL be replaced by one page error in its own place; a detail that a screen's own spec leaves out, such as a badge, is left out. A row of Settings whose value could not be read SHALL be read again when the connection returns. An action that fails SHALL be undone on the screen and told: beside the pressed button when that button is in an open sheet or form, otherwise in one error snack. Any other error SHALL show the fan nothing. The static error page of an app that cannot start is the one exception.
 
 #### Scenario: A whole screen cannot be read
 
@@ -52,6 +52,11 @@ Content that cannot be read SHALL be replaced by one page error in its own place
 
 - **WHEN** one part of a screen cannot be read and the rest can
 - **THEN** the page error stands in the place of that part, and the rest can be used
+
+#### Scenario: A row of Settings that could not be read
+
+- **WHEN** the state of 本人確認 could not be read without a connection and the connection returns
+- **THEN** the row shows the state without the fan leaving Settings
 
 #### Scenario: An action fails on a screen
 

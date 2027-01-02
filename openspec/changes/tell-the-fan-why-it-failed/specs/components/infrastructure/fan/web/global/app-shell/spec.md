@@ -49,9 +49,9 @@ When the app shows the static error page, or a page error in the place of its fi
 
 ### Requirement: An address that matches no screen shows a 404 page
 
-An address that matches no screen SHALL show a page saying 404 that links to the Timetable.
+An address that matches no screen, also one that goes on below a screen's address, SHALL show a page saying 404 that links to the Timetable.
 
 #### Scenario: 404 fallback route
 
-- **WHEN** a fan opens an address that matches no screen
+- **WHEN** a fan opens an address that matches no screen, such as `/no/such/page` or `/tickets/no-such-page`
 - **THEN** a page saying 404 is displayed, and it links to the Timetable
