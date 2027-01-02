@@ -1042,7 +1042,7 @@ When the Timetable reads the concerts on screen again, for the same date, home a
 
 ### Requirement: Loaded concerts are reused for 24 hours
 
-While the app stays open, concerts read once SHALL be shown again without waiting for 24 hours. They are read again after that, after a restart, when the home area changes or the fan signs out, when the installed app returns to the foreground, after a follow or unfollow, and after a signed-in fan changes a hype level. The hype levels behind the highlight are read on each load.
+While the app stays open, concerts read once SHALL be shown again without waiting for 24 hours. They are read again after that, after a restart, when the home area changes or the fan signs out, when the installed app returns to the foreground, after a follow or unfollow, when a merge of guest follows ends, and after a signed-in fan changes a hype level. The hype levels behind the highlight are read on each load.
 
 #### Scenario: Returning within 24 hours
 
@@ -1068,6 +1068,11 @@ While the app stays open, concerts read once SHALL be shown again without waitin
 
 - **WHEN** the fan follows or unfollows, or a signed-in fan changes a hype level, and it is saved
 - **THEN** the next Timetable reads the concerts again
+
+#### Scenario: A merge of guest follows ends
+
+- **WHEN** a guest with 5 follows signs up and the Timetable opens before the last of them is saved
+- **THEN** the Timetable reads the concerts again when the merge ends and shows those of all 5 artists, without the fan doing anything
 
 #### Scenario: A change that is not saved
 
