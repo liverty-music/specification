@@ -111,7 +111,7 @@ SDK sends `$pageview` on every screen change (`capture_pageview:
 'history_change'`) and `$pageleave` when the fan leaves the app
 (`capture_pageleave: true`).
 
-Set **all of the following toggles OFF** on every project (dev, staging, prod):
+Set these three toggles **OFF** on every project (dev, staging, prod):
 
 | Setting | State | Reasoning |
 | --- | --- | --- |
@@ -119,7 +119,7 @@ Set **all of the following toggles OFF** on every project (dev, staging, prod):
 | Heatmaps | OFF | Coupled with autocapture (data source). Mouse-move / scroll batches blow through the 1M events/month free tier without contributing to catalogue funnels. |
 | Web vitals autocapture | OFF | LCP / INP are valuable signals but emit as `$web_vitals` side-channel events, outside the typed catalogue. If we want them later, integrate via a typed `AnalyticsService.captureWebVital(...)` method so the single-source-of-truth architecture stays intact. |
 
-Set **Session Replay ON**. The app records a fan whose Analytics and Session
+Set **Session Replay ON** on every project. The app records a fan whose Analytics and Session
 replay are both on in Settings, with every text and input masked and the
 checkout, lottery entry, resale entry, identity check and Settings screens left
 out (requirement "Session recordings hide what the fan types and reads" of
@@ -174,7 +174,7 @@ When a new env (e.g. staging) is provisioned later:
 
 1. Create a new project `liverty-music-<env>` in the existing organisation
    (left sidebar project switcher → "+ Create project").
-2. Repeat §4 (project-level toggles all OFF) on the new project.
+2. Repeat §4 (three toggles OFF, Session Replay ON) on the new project.
 3. Copy the Project token and add it to the env's backend `configmap.env` files
    and frontend `configmap.yaml` per §5.
 4. Open a single PR with these files; ArgoCD sync activates the integration on
