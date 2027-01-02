@@ -1,5 +1,25 @@
 ## MODIFIED Requirements
 
+### Requirement: Stale subscription self-healing on settings load
+
+For a signed-in fan whose account is loaded, who granted the notification permission and did not turn notifications off on this browser, the system SHALL bring the browser's push subscription and the one stored in the backend together by itself, whichever of the two is missing (see "A browser that lost its push subscription gets a fresh one"). For anybody else it SHALL NOT subscribe or register the browser by itself.
+
+#### Scenario: Self-heal on settings page load
+
+- **WHEN** the settings page loads for a signed-in fan whose account is loaded and who did not turn notifications off on this browser
+- **AND** `PushManager.getSubscription()` returns a non-null subscription
+- **AND** `PushSubscriptionService.Get` returns `NOT_FOUND` for that endpoint
+- **THEN** the system SHALL call `PushSubscriptionService.Create` with the browser's existing subscription material
+- **AND** on success, the UI toggle SHALL reflect the ON state
+- **AND** the user SHALL NOT be prompted to re-grant notification permission
+
+#### Scenario: Self-heal failure degrades to OFF
+
+- **WHEN** the self-heal `subscribe()` or `Create` call fails
+- **THEN** the UI toggle SHALL reflect the OFF state
+- **AND** the system SHALL surface the error via standard frontend error handling
+- **AND** SHALL NOT swallow the failure silently
+
 ### Requirement: A browser that lost its push subscription gets a fresh one
 
 When the browser has no active push subscription (e.g., after the push service invalidated it, a `410 Gone` cleanup on the backend, a PWA reinstall, or site-data clearing), even though permission is still granted, the system SHALL, for a signed-in fan with a loaded account who did not turn notifications off, create a fresh browser subscription with the configured VAPID application server key and register it via `PushSubscriptionService.Create`. Such a fan SHALL NOT stay silently unsubscribed.

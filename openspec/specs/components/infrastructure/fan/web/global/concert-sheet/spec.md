@@ -120,7 +120,7 @@ When a signed-in fan's Applied, Unpaid or Paid in the concert sheet is saved and
 
 ### Requirement: Status controls are shown to signed-in fans only
 
-The row of the other four statuses SHALL be rendered only when the user is authenticated, and only an authenticated user's press of the ticket sale notification button SHALL change a status. An unauthenticated (guest) user SHALL see the ticket sale notification button, which starts sign-up as "A guest's notification button starts sign-up" states, and the official site button, and no status row.
+The row of the other four statuses SHALL be rendered only when the user is authenticated, and only an authenticated user's press of the ticket sale notification button SHALL change a status. An unauthenticated (guest) user SHALL see the ticket sale notification button, which starts sign-up as "A guest's notification button starts sign-up" states, and the official site button when the concert has one, and no status row.
 
 #### Scenario: Authenticated user sees the status controls
 
@@ -151,7 +151,7 @@ The ticket sale notification button and each status in the row SHALL be a button
 
 ### Requirement: The ticket section follows the venue and holds the official site button
 
-The ticket section, which comes after the venue in the concert sheet, SHALL hold, in this order, the ticket sale notification button (not with Paid or on Welcome's demo), the row of the other four statuses for a signed-in fan, the push line when the status has one, and the button that opens the concert's official page (「公式サイトでチケットを見る」, EN "See tickets on the official site"). The sheet SHALL show no other button that opens the official page.
+The ticket section, which comes after the venue in the concert sheet, SHALL hold, in this order, the ticket sale notification button (not with Paid or on Welcome's demo), the row of the other four statuses for a signed-in fan, the push line when the status has one, and the button that opens the concert's official page (「公式サイトでチケットを見る」, EN "See tickets on the official site") when the concert has one. The sheet SHALL show no other button that opens the official page.
 
 #### Scenario: Back from the official site
 
@@ -279,7 +279,7 @@ Each press of the notification button by a guest SHALL open a dialog over the sh
 
 ### Requirement: A guest's ticket section has no push line
 
-A guest SHALL see the ticket section with 「🔔 チケット販売の通知を受け取る」 as its primary button and the official site button, and no push line.
+A guest SHALL see the ticket section with 「🔔 チケット販売の通知を受け取る」 as its primary button and the official site button when the concert has one, and no push line.
 
 #### Scenario: No guest line in the ticket section
 
@@ -501,3 +501,22 @@ A fan who already follows as many artists as the plan allows SHALL get the follo
 
 - **WHEN** the server refuses the follow for the daily cap
 - **THEN** the button reads 「Follow」 again and the daily-cap snack is shown
+
+### Requirement: The official site button opens only web pages
+
+A concert SHALL have an official site button only when the source page of its Series is an http or https address. Without the button, the rest of the ticket section SHALL stay as it is.
+
+#### Scenario: Source page that is no web page
+
+- **WHEN** a signed-in fan opens the sheet of a concert whose Series has a source page with another scheme
+- **THEN** the ticket section shows the notification button and the row of statuses, and no official site button
+
+#### Scenario: No source page
+
+- **WHEN** the sheet opens for a concert whose Series has no source page
+- **THEN** it has no official site button
+
+#### Scenario: Web page
+
+- **WHEN** the source page is `https://artist.example/live`
+- **THEN** the button opens it
