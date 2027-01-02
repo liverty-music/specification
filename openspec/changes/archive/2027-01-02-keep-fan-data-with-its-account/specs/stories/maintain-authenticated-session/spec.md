@@ -1,3 +1,22 @@
+## MODIFIED Requirements
+
+### Requirement: A forced logout cleans up like a voluntary sign-out
+**Forced-logout cleanup parity**: an involuntary logout triggered by an
+unrecoverable session SHALL clear session state the same way a
+voluntary sign-out does — it SHALL publish the same signed-out signal so that
+user-specific caches/stores self-clear. The involuntary and voluntary logout
+paths SHALL NOT diverge in what they clean up on the device (a forced logout
+MUST NOT leave stale user data behind).
+
+#### Scenario: Forced logout clears user data like a voluntary sign-out
+- **WHEN** an unrecoverable session forces a logout
+- **THEN** the app SHALL publish the same signed-out signal a voluntary sign-out
+  publishes
+- **AND** user-specific caches/stores SHALL be cleared
+- **AND** no stale user data SHALL remain on the device after the forced logout
+- **AND** the browser's push subscription is ended; the one stored in the
+  backend stays until the next send fails, because no valid session can delete it
+
 ## ADDED Requirements
 
 ### Requirement: Every end of a session clears the same data on the device

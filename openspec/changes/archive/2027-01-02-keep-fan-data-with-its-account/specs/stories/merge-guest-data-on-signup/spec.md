@@ -1,5 +1,41 @@
 ## MODIFIED Requirements
 
+### Requirement: Boot Reconciliation of Unmerged Guest Data
+
+Each store SHALL reconcile leftover guest data, except the home area and the
+display name (each has its own requirement), when the User is first loaded in a session, to heal partial-migration failures, without in-flight retry coordination. A successful
+migration SHALL write a persistent per-account **guest-merge receipt**; the
+receipt — not the mere presence of guest data — SHALL decide whether a
+reconcile migrates, so reverted state is never resurrected.
+
+#### Scenario: Leftover guest data migrated on first authenticated boot
+- **WHEN** the application starts with a signed-in fan and their User is loaded
+- **AND** no guest-merge receipt exists for the account
+- **AND** a store finds leftover guest data in localStorage
+- **THEN** the store SHALL run its idempotent migration, then write the
+  per-account receipt (e.g. `guestMerged:<userId>`), then clear the
+  leftover guest data
+
+#### Scenario: Reconciliation does not resurrect reverted state
+- **WHEN** the User is first loaded in a session
+- **AND** a guest-merge receipt already exists for the account
+- **AND** residual guest data is still present (a prior clear failed)
+- **THEN** the store SHALL clear the residual guest data WITHOUT re-running the
+  migration
+- **AND** state the user changed after signup SHALL NOT be resurrected
+
+#### Scenario: Per-item drain for the follow queue
+- **WHEN** the follow store migrates the guest follow queue
+- **THEN** it SHALL remove from `guest.followedArtists` exactly the artists
+  whose migration fully succeeded (`Follow`, and `SetHype` where the fan chose
+  a level), in one write after the migration loop
+- **AND** the leftover queue SHALL therefore contain only items that failed
+- **AND** a subsequent reconcile SHALL retry only those failed items, never
+  re-following an artist the loop migrated
+- **NOTE** The one write replaces a write per artist. A migration cut short
+  before the write (the page closes mid-loop) leaves the whole queue for the
+  next reconcile.
+
 ### Requirement: Event-Driven Auth-Boundary Transitions
 
 Guest→authenticated transition and sign-out SHALL be handled per-store via
@@ -108,7 +144,8 @@ exists, reading hype and who set it from the unified `guest.followedArtists` ent
   (the awaited Create call)
 - **AND** the system SHALL NOT block navigation on follow migration, which runs
   in the background via `GuestMigrationRequested` (best-effort); failed items are
-  healed by boot reconciliation rather than retried in-flight
+  taken up again when the User is first loaded in the next session, not retried
+  in-flight
 
 ### Requirement: Guest data is removed after a merge and at sign-out, never on Welcome
 

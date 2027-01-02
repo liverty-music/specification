@@ -25,6 +25,7 @@ After the public launch a browser will be used by more than one person, in more 
 - `stories/merge-guest-data-on-signup`: the merge starts when the account is first loaded; two tabs keep all guest follows; an account that cannot be loaded costs a guest nothing
 - `components/infrastructure/fan/web/global/app-shell`: push ends with the session and is recovered only for a fan who did not turn it off
 - `components/infrastructure/fan/web/route/settings`: notifications turned off stay off, also when the server cannot be reached; a consent choice holds in every tab
+- `components/infrastructure/fan/web/route/timetable`: the concerts are read again when a merge of guest follows ends
 - `components/infrastructure/fan/web/global/concert-sheet`: the official site button opens only an http or https address
 
 `PushSubscriptionService` and `UserService` are used as they are.
