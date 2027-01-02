@@ -43,7 +43,7 @@ While the fan tries again, the view-model must not fall back to its skeleton, or
 
 The component listens to `online` while it shows `offline` or `noAnswer`, and calls `retry-action` once per appearance.
 
-Illustrations are six inline SVG symbols in the component's own folder, drawn with `currentColor` and tokens, so that they need no request: the failure they explain may be that requests fail. The one-sentence-per-line layout comes from the copy: each sentence is one array entry, and `word-break: auto-phrase` keeps Japanese phrases whole.
+Illustrations are six inline SVG symbols in the component's own folder, drawn with `currentColor` and tokens, so that they need no request: the failure they explain may be that requests fail. The one-sentence-per-line layout comes from the copy: a line break in the catalog's string, kept by `white-space: pre-line`, and `word-break: auto-phrase` keeps Japanese phrases whole.
 
 ### 4. `IFailureSnack.show(whatKey, err, options?)`
 
@@ -57,7 +57,7 @@ Inside a sheet or a form, `<failure-note>` shows the same two lines beside the b
 
 ### 6. The User
 
-Timetable and My Artists read `UserStore.loadFailure` before their own error. Their retry calls `ensureLoaded`, then their own load. Settings puts a small page error in place of the two groups of rows. The card's `openScreenAgain` goes with the card.
+`<account-error>` shows the page error of `UserStore.loadFailure`: it knows the two causes of an account that cannot be used, and its retry calls `ensureLoaded`. Timetable and My Artists show it in place of their content, before their own error, and load their content when the User is there. Settings shows its small form in place of the two groups of rows. The card's `openScreenAgain` goes with the card.
 
 `account.load_failed` is sent by `UserStore` already, once per session.
 

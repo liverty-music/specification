@@ -31,6 +31,7 @@ No new analytics event is needed: `account.load_failed` and the error reports al
 - `components/infrastructure/fan/web/global/ui-primitives`: the page error's look, its small form, trying again, its motion.
 - `components/infrastructure/fan/web/global/snack-bar`: the error snack.
 - `components/infrastructure/fan/web/global/design-tokens`: the inverse surface roles.
+- `components/infrastructure/fan/web/global/timetable-grid`: the page error in place of a message with a "Retry" button.
 - `components/infrastructure/fan/web/global/app-shell`: the 404 page, and overlays without the error banner.
 - `components/infrastructure/fan/web/global/analytics`: `account.load_failed`, and the links to the error report.
 - `components/infrastructure/fan/web/global/email-verification-sheet`: the reason and the label of its retry.

@@ -14,6 +14,15 @@ When a call or an action on any fan app screen fails, the screen SHALL show copy
 - **WHEN** the fan confirms an email address with a wrong code
 - **THEN** the sheet says that the code is wrong, not a cause
 
+### Requirement: A failed sign-in shows fixed copy
+
+When completing sign-in fails and the fan has no session, the sign-in callback page SHALL show a page error titled サインインできませんでした with the text ホームに戻ってもう一度お試しください。 (Could not sign in / Return home and try again.) and a link home, in the fan's language, and SHALL NOT show the error's own text.
+
+#### Scenario: Sign-in callback fails
+
+- **WHEN** completing sign-in fails with the error `No matching state found in storage` and the fan has no session
+- **THEN** the page shows サインインできませんでした, ホームに戻ってもう一度お試しください。 and the link home, and the error's text is not shown
+
 ## ADDED Requirements
 
 ### Requirement: A failure is shown in one of two places, or not at all
