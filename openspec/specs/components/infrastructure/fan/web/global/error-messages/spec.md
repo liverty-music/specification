@@ -1,7 +1,7 @@
 # components/infrastructure/fan/web/global/error-messages Specification
 
 ## Purpose
-How every fan app screen reports a failure to the fan: with copy from the app's own catalog in the fan's language, chosen from the error code and the operation that failed, never with the server's, the payment form's or a library's error text.
+How every fan app screen tells the fan about a failure: where it is told, why it happened and what the fan can do about it. The copy comes from the app's own catalog in the fan's language, never from the server, the payment form or a library.
 
 ## Requirements
 

@@ -37,7 +37,7 @@ In an error report (`components/infrastructure/fan/web/global/error-report`) sen
 - **THEN** the error report's current address is `/timetable?artists=a1,a2&journey=tour&from=welcome` on the app's origin
 
 ### Requirement: Analytics does not delay Discovery's first artist name
-When the app is opened on Discovery, the analytics SDK and the session recorder SHALL start loading only once the first artist name is drawn, the fan moves to another screen, Discovery is refused or fails to open, the app sends an error report (`components/infrastructure/fan/web/global/error-report`), or 10 s pass.
+When the app is opened on Discovery, the analytics SDK SHALL start loading only once the first artist name is drawn, the fan moves to another screen, Discovery is refused or fails to open, the app sends an error report (`components/infrastructure/fan/web/global/error-report`), or 10 s pass.
 
 #### Scenario: A fan opens Discovery
 - **WHEN** a fan opens the app on Discovery and no artist name is drawn yet
@@ -61,7 +61,7 @@ When the app is opened on Discovery, the analytics SDK and the session recorder 
 - **THEN** the analytics SDK is requested
 
 ### Requirement: Analytics does not delay the first screen
-When the app is opened on a screen other than Discovery, the analytics SDK and the session recorder SHALL start loading only once that screen, or the one it leads to, is shown, it is refused or fails to open, the app sends an error report (`components/infrastructure/fan/web/global/error-report`), or 10 s pass.
+When the app is opened on a screen other than Discovery, the analytics SDK SHALL start loading only once that screen, or the one it leads to, is shown, it is refused or fails to open, the app sends an error report (`components/infrastructure/fan/web/global/error-report`), or 10 s pass.
 
 #### Scenario: A fan opens another screen
 - **WHEN** a fan opens the app on Settings and the screen is not shown yet
