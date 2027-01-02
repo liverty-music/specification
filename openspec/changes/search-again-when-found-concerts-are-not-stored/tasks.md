@@ -10,4 +10,4 @@
 
 ## 3. specification: diagrams and the entity table
 
-- [ ] 3.1 When archiving, move ConcertSearch.MarkFound from the sequence diagram of `search-new-concerts` to the end of the one of `create-from-discovered`, and change the meaning of the last find time in the table of `concert-search`. Verify with `openspec validate --specs --strict` and by rendering both diagrams
+- [x] 3.1 When archiving, move ConcertSearch.MarkFound from the sequence diagram of `search-new-concerts` to the end of the one of `create-from-discovered`, and change the meaning of the last find time in the table and the Purpose of `concert-search`, the Purpose of `mark-found`, and the scenarios "Concert found recently" (`concert-search`) and "New concert found 3 days ago" (`search-new-concerts`). Verify with `openspec validate --specs --strict` and by rendering both diagrams

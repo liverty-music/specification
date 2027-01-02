@@ -2,14 +2,14 @@
 
 ## Purpose
 
-A ConcertSearch records, per Artist, the latest external concert search: when it started, how it ended, and when a search last found a new concert. It decides whether another external search for that Artist is worth running.
+A ConcertSearch records, per Artist, the latest external concert search: when it started, how it ended, and when a batch of found concerts was last stored or staged for review. It decides whether another external search for that Artist is worth running.
 
 | attribute | meaning | constraint |
 |-----------|---------|------------|
 | artist | the Artist searched | required; one ConcertSearch per Artist |
 | search time | when the latest search started | required |
 | status | pending, completed or failed | required |
-| last find time | when a search last found at least one new concert | optional; absent means never |
+| last find time | when a batch of found concerts last completed: each of them was then stored or staged for review | optional; absent means never |
 
 ```mermaid
 erDiagram
@@ -82,7 +82,7 @@ A ConcertSearch SHALL be due since the latest of its search time, the moment it 
 
 #### Scenario: Concert found recently
 
-- **WHEN** the same search found a new concert on 10 January at 18:00 and the discovery window is 14 days
+- **WHEN** the same search found a new concert, the last find time is 10 January at 18:00 and the discovery window is 14 days
 - **THEN** it is due since 24 January at 18:00
 
 #### Scenario: Failed search

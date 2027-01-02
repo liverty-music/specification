@@ -53,8 +53,7 @@ end
 Note over UC: drop events that are pending review as a ConcertCandidate or the same listing as a RejectedConcert
 UC->>DiscoveredSeries: FilterNewSeries "last"
 alt at least one event remains
-  Note over UC: start ConcertCreationUseCase.CreateFromDiscovered once
-  UC->>ConcertSearch: MarkFound
+  Note over UC: start ConcertCreationUseCase.CreateFromDiscovered once, which records the find when its batch completes
 else none remains
   Note over UC: start nothing
 end
@@ -92,7 +91,7 @@ SearchNewConcerts SHALL return no concerts, and SHALL perform no external search
 Before searching, SearchNewConcerts SHALL read the Artist's ConcertSearch and return no concerts, performing no external search, when the ConcertSearch is fresh, recently discovered (discovery window 14 days by default), or in progress (pending timeout 20 hours, the time a background search may keep retrying). An Artist never searched, whose last search failed and found nothing recently, or whose pending search started 20 hours ago or earlier, SHALL be searched.
 
 #### Scenario: New concert found 3 days ago
-- **WHEN** the last search completed 30 hours ago and found a new concert 3 days ago
+- **WHEN** the last search completed 30 hours ago and the last find time is 3 days ago
 - **THEN** no external search is performed
 
 #### Scenario: Another search running

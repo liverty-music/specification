@@ -2,7 +2,7 @@
 
 ## Purpose
 
-CreateFromDiscovered takes one Artist's batch of newly discovered series, started by ConcertUseCase.SearchNewConcerts once per search. For each event it decides, against what the catalog and Organizers already hold, whether it is already stored (nothing is done), is a concert an Organizer is preparing (it is stored in that Event), is another Artist's performance of the same show (the Artist joins that Event), fills an announced start time onto the Artist's own Event, is staged for admin review (its venue is unresolved, or it may be another Event of that day listed differently), or is published under its Series through Concert.Create, which tells the Artist's followers. A further concert of a day is published only when the same search listed both. A series joins the Series of the Artist's own show, or the Artist's upcoming tour of the same title, before a new Series is made. One batch is processed at a time.
+CreateFromDiscovered takes one Artist's batch of newly discovered series, started by ConcertUseCase.SearchNewConcerts once per search. For each event it decides, against what the catalog and Organizers already hold, whether it is already stored (nothing is done), is a concert an Organizer is preparing (it is stored in that Event), is another Artist's performance of the same show (the Artist joins that Event), fills an announced start time onto the Artist's own Event, is staged for admin review (its venue is unresolved, or it may be another Event of that day listed differently), or is published under its Series through Concert.Create, which tells the Artist's followers. A further concert of a day is published only when the same search listed both. A series joins the Series of the Artist's own show, or the Artist's upcoming tour of the same title, before a new Series is made. A batch that completes records the find, which keeps the Artist from being searched for the discovery window. One batch is processed at a time.
 
 ```mermaid
 sequenceDiagram
@@ -12,6 +12,7 @@ participant Concert
 participant Series
 participant Venue
 participant ConcertCandidate
+participant ConcertSearch
 Note over UC: started by ConcertUseCase.SearchNewConcerts once per search, on the discovery queue one batch at a time, run again on failure
 loop each series with a title and events
   UC->>Concert: FindEventsByArtistAndDate
@@ -84,6 +85,7 @@ loop each series with a title and events
     UC->>Concert: Create "all of the series' events at once"
   end
 end
+UC->>ConcertSearch: MarkFound
 Note over UC: sends one concert ingest completed signal
 ```
 

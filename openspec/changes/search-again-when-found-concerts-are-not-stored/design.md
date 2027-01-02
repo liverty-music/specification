@@ -42,7 +42,7 @@ A run of `search-concerts` that started before the release may have recorded the
 ## Risks / Trade-offs
 
 - [A batch that always fails repeats a paid search] → At most every 4 days at about ¥2.3 a search, and the admin is told about each failure.
-- [The change `limit-what-one-caller-can-cause` (specification#1842, not merged yet) limits how many searches a daily run starts] → The two fit together: that change orders the daily run by when a search is due, which it derives from the last find time, and an Artist whose batch failed is then due earlier. Neither change edits a requirement the other one edits.
+- [The change `limit-what-one-caller-can-cause` (specification#1842) limits how many searches a daily run starts] → The two fit together: that change orders the daily run by when a search is due, which it derives from the last find time, and an Artist whose batch failed is then due earlier. Neither change edits a requirement the other one edits.
 
 ## Migration Plan
 
@@ -54,3 +54,11 @@ Artists whose last find was recorded at a hand-on whose batch failed keep that t
 
 - **Preview:** none. The change has no screen, and a pre-release does not move the workflow worker.
 - **Approval before archive:** not needed. The change moves one write, stores no new data and can be taken back with a release.
+
+## Production check (task 2.1)
+
+Backend v1.215.0 has run in production since 2027-01-02 03:50 JST.
+
+- The daily run of 2027-01-02 searched two Artists. Both searches completed and found nothing new, so no batch ran and no find was recorded. What a stored batch records is still to be checked on the first day a search finds a new concert.
+- No workflow was unfinished or waited for an admin.
+- None of the `create-from-discovered` runs of the last 14 days failed; all 87 that are still recorded, since 2026-12-05, succeeded. No Artist is therefore known to wait for a find whose batch failed.

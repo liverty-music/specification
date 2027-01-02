@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Records that a search for an Artist found at least one new concert.
+Records that a batch of concerts found for an Artist completed: each of them was stored or staged for review.
 
 ## Requirements
 
