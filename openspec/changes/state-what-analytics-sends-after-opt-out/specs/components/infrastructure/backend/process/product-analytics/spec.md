@@ -9,4 +9,4 @@ The Analytics setting of the fan app governs what the app sends from the device 
 #### Scenario: Follow with the setting off
 
 - **WHEN** a signed-in fan whose Analytics setting is off follows an artist
-- **THEN** product analytics receives the follow from the backend and nothing from the app
+- **THEN** product analytics receives the follow from the backend, and the app sends no record of the screen or of the tap

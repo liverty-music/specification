@@ -18,7 +18,7 @@ In Japanese the consent section and its Analytics toggle SHALL read:
 
 ### Requirement: The onboarding consent notice makes no false claim
 
-The onboarding consent notice SHALL follow the rule of the Settings consent toggles: its introduction SHALL be true for a guest and for a signed-in fan, so it SHALL NOT call the analytics anonymous and SHALL say that they are linked to the account while the fan is signed in. What it says can be turned off SHALL be the records of the screens the fan sees and what they do on them, not analytics as a whole.
+The onboarding consent notice SHALL follow the rule of the Settings consent toggles: its introduction SHALL be true for a guest and for a signed-in fan, so it SHALL NOT call the analytics anonymous and SHALL say that they are linked to the account while the fan is signed in. What it says can be turned off SHALL be the records of the screens the fan sees and what they do on them, not analytics as a whole. It SHALL name the company that receives the data, its country and where the data is stored.
 
 #### Scenario: Consent notice makes no anonymity claim
 
@@ -31,3 +31,8 @@ The onboarding consent notice SHALL follow the rule of the Settings consent togg
 - **WHEN** the onboarding consent notice is shown, in any language
 - **THEN** it says that the records of the screens seen and of what the fan does on them can be turned off in Settings
 - **AND** it does not say that all analytics can be turned off
+
+#### Scenario: Consent notice names the recipient
+
+- **WHEN** the onboarding consent notice is shown, in any language
+- **THEN** it names PostHog, Inc. in the United States as the company the analysis is entrusted to, and says that the data is stored in the EU (Germany) and may be handled in the United States

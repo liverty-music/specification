@@ -50,7 +50,7 @@ The Privacy Policy SHALL state that, while the Session replay setting is on, the
 
 #### Scenario: Recording disclosed
 - **WHEN** the Privacy Policy is displayed
-- **THEN** it lists masked session recordings among the data transferred to PostHog, names the screens never recorded, and says how to stop recording
+- **THEN** it lists masked session recordings among the data transferred to PostHog, names the checkout, lottery entry, resale entry, identity check and Settings screens as never recorded, and says how to stop recording
 
 ## ADDED Requirements
 
@@ -61,4 +61,4 @@ The Privacy Policy SHALL list the data transferred to PostHog: the records of th
 #### Scenario: Both origins of the data are listed
 
 - **WHEN** the Privacy Policy is displayed
-- **THEN** it lists the records taken on the device through cookies and localStorage, the records the service keeps (creating an account, signing in, follows, ticket journeys, notification settings, lottery results, purchases, admissions, plans) and the error reports (what failed, on which screen, and the steps before it) as data transferred to PostHog, with the purposes
+- **THEN** it lists the records taken on the device through cookies and localStorage, the records the service keeps (creating an account, signing in, follows, ticket journeys, notification settings, lottery results, purchases, admissions, plans) and the error reports (what failed and on which screen, and, while the Analytics setting is on, the steps before it) as data transferred to PostHog, with the purposes
