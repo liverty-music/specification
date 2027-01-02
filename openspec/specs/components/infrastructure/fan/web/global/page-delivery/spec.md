@@ -100,7 +100,7 @@ A page of the fan app SHALL name, for the browser to preload, every script that 
 
 #### Scenario: The root address
 - **WHEN** a browser requests the page at `/`, whether its fan is signed in or not
-- **THEN** the page preloads Welcome's module and the scripts it imports, and no other screen's module
+- **THEN** the page preloads what the page of Welcome preloads, and no other screen's module
 
 ### Requirement: Idle connections to the web servers outlive the load balancer's
 
