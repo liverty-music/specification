@@ -27,9 +27,10 @@ not yet exist.
 Article 28 of Japan's Act on the Protection of Personal Information (APPI)
 allows a transfer to a company abroad without each person's consent when the
 company's country is designated or when the company keeps measures equivalent to
-the Act. The EU is designated and the United States is not, so our basis is a
-contract: PostHog's [Data Processing Agreement](https://posthog.com/dpa). The
-Privacy Policy tells fans so. Two steps, both by the owner:
+the Act. The EU is designated and the United States is not, so the basis we chose
+is a contract: PostHog's [Data Processing Agreement](https://posthog.com/dpa).
+It is no basis until it is signed, so the Privacy Policy names it only after both
+steps below are done. The owner does both:
 
 1. Generate the agreement at `app.posthog.com/legal` and sign it. It binds
    nobody until then.
