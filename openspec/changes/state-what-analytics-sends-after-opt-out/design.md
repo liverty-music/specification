@@ -54,11 +54,11 @@ The Privacy Policy says that PostHog handles the data only on our behalf. The te
 | Consent notice, introduction | アプリをもっと良くするために、利用状況の分析を最初からオンにしています。ログインしている間は、アカウントに紐づけて記録します。見た画面や操作の記録は、設定からいつでもオフにできます。 |
 | Consent notice, recipient | label: PostHog に分析を委託しています. Text: 利用データは、米国の PostHog, Inc. に分析を委託し、EU (ドイツ) のデータセンターに保存します。米国などで取り扱われることもあります。 |
 | Consent notice, opt-out | label: 画面の記録はいつでもオフ、販売はしません. Text: 氏名・連絡先・要配慮情報は分析に使わず、データを販売することもありません。「画面の利用状況を共有する」と「画面操作ログを共有する」は、設定でいつでもオフにできます。 |
-| Privacy Policy 2 and 5 | 2 adds that the analytics data includes records of creating an account, signing in, follows, notification settings, purchases and plans. 5 covers only what the device sends and keeps its rows |
+| Privacy Policy 2 and 5 | 2 adds that the analytics data includes records of creating an account, signing in, follows, ticket journeys, notification settings, lottery results, purchases, admissions and plans: every backend event about a fan in `docs/analytics/event-catalog.md`. 5 covers only what the device sends and keeps its rows |
 | Privacy Policy 4 | PostHog（プロダクト分析およびエラー情報の収集）。米国の PostHog, Inc. が運営します。 |
 | Privacy Policy 6, recipient and basis | 本サービスは、利用状況の分析データおよびエラー情報を、米国の PostHog, Inc. に移転します。データは EU (ドイツ) のデータセンターに保存され、米国その他の国で取り扱われることがあります。PostHog, Inc. は当方の委託先として、当方の指示に基づきこのデータを取り扱います。当方は、個人情報保護法第28条に基づき、同法が求める措置に相当する措置を PostHog, Inc. が継続して講じることを契約で定めています。この措置の内容は、お問い合わせいただいた場合に遅滞なくお知らせします。 |
 | Privacy Policy 6, data | The records taken on the device, the records the service keeps with the user id, and the error reports. The screens never recorded also name 公式リセール申込 |
-| Privacy Policy 7 | Heading 利用状況の分析の停止. 設定画面の「画面の利用状況を共有する」をオフにすると、見た画面や操作の記録の送信を停止します。アカウントの作成、ログイン、フォロー、通知の設定、購入、プランの記録は、本サービスの提供のために保存するものであり、オフの間も本サービスの改善のための分析に利用します。The sentences on error reports and recordings stay. |
+| Privacy Policy 7 | Heading 利用状況の分析の停止. 設定画面の「画面の利用状況を共有する」をオフにすると、見た画面や操作の記録の送信を停止します。アカウントの作成、ログイン、フォロー、チケットの取得状況、通知の設定、抽選の結果、購入、入場、プランの記録は、本サービスの提供のために保存するものであり、オフの間も本サービスの改善のための分析に利用します。The sentences on error reports and recordings stay. |
 
 The label says 画面 because the setting governs what happens on the screen. English follows the same meaning, with the label "Share screen usage".
 

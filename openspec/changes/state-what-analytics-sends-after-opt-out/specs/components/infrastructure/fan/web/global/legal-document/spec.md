@@ -15,7 +15,7 @@ The Privacy Policy SHALL accurately disclose, at minimum: the categories of pers
 #### Scenario: Consent withdrawal and rights are explained
 
 - **WHEN** the Privacy Policy is displayed
-- **THEN** it SHALL explain that the Analytics setting stops the records of the screens the fan sees and what they do on them, that the records the service keeps (creating an account, signing in, follows, notification settings, purchases, plans) are used for analytics whatever the setting is, and that error reports are still sent with the setting off, to detect and fix defects, and that those carry nothing that identifies the fan or the device and no steps before the error
+- **THEN** it SHALL explain that the Analytics setting stops the records of the screens the fan sees and what they do on them, that the records the service keeps (creating an account, signing in, follows, ticket journeys, notification settings, lottery results, purchases, admissions, plans) are used for analytics whatever the setting is, and that error reports are still sent with the setting off, to detect and fix defects, and that those carry nothing that identifies the fan or the device and no steps before the error
 - **AND** it SHALL provide a contact channel for disclosure / correction / deletion requests
 
 ### Requirement: The Privacy Policy names every recipient in a foreign country
@@ -61,4 +61,4 @@ The Privacy Policy SHALL list the data transferred to PostHog: the records of th
 #### Scenario: Both origins of the data are listed
 
 - **WHEN** the Privacy Policy is displayed
-- **THEN** it lists the records taken on the device through cookies and localStorage, the records the service keeps (creating an account, signing in, follows, notification settings, purchases, plans) and the error reports (what failed, on which screen, and the steps before it) as data transferred to PostHog, with the purposes
+- **THEN** it lists the records taken on the device through cookies and localStorage, the records the service keeps (creating an account, signing in, follows, ticket journeys, notification settings, lottery results, purchases, admissions, plans) and the error reports (what failed, on which screen, and the steps before it) as data transferred to PostHog, with the purposes
